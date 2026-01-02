@@ -17,10 +17,10 @@ export const BottomNavItem = ({
         key={label}
         href={href}
         className={cn(
-            'flex flex-col items-center gap-0.5 rounded-xl px-3 py-2 transition-all duration-200',
+            'flex flex-col items-center gap-0.5 rounded-xl p-2 transition-all duration-200',
             isActive
-                ? 'bg-nav-active-bg text-nav-active'
-                : 'text-nav-foreground hover:text-foreground hover:bg-accent',
+                ? 'text-blue-600'
+                : 'text-gray-600 hover:text-gray-950',
         )}
         aria-current={isActive ? 'page' : undefined}
     >
@@ -30,6 +30,6 @@ export const BottomNavItem = ({
                 isActive && 'scale-110',
             )}
         />
-        <span className="text-xs font-medium">{label}</span>
+        <span className="text-xs font-bold">{label}</span>
     </Link>
 );
