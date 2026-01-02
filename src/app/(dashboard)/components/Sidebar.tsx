@@ -4,11 +4,12 @@ import { usePathname } from 'next/navigation';
 
 import { LogoLink } from '@/components/LogoLink';
 
-import { navItems } from '../lib/constants';
+import { getNavItems } from '../lib/constants';
 import { SidebarItem } from './SidebarItem';
 
 export function Sidebar() {
     const pathname = usePathname();
+    const navItems = getNavItems('student'); // Replace 'student' with the actual user type
 
     return (
         <aside className="hidden min-h-screen w-64 flex-col border-r border-gray-200 bg-white md:flex">

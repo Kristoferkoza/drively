@@ -26,7 +26,7 @@ export const BottomNavItem = ({
     >
         <Icon
             className={cn(
-                'size-6 transition-transform duration-200',
+                'size-5 transition-transform duration-200',
                 isActive && 'scale-110',
             )}
         />
