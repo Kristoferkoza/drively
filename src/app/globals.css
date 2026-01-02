@@ -205,7 +205,7 @@
     --yellow-100: oklch(0.9619 0.0580 95.62); /* #FEF3C7 */
 
     --red-600: oklch(0.5771 0.2152 27.33); /* #DC2626 */
-    --red-100: oklch(0.8130 0.1057 19.61); /* #FFA6A6 */
+    --red-100: oklch(0.9383 0.0551 20.63); /* #FEE2E2 */
 
     /* ========= Optional: button state tokens (explicit hexes) ========= */
     --primary-hover: oklch(0.5034 0.1560 254.47); /* #0D63BA */
