@@ -1,13 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { LogoLink } from '@/components/LogoLink';
 
-import { cn } from '@/lib/cn';
-
 import { navItems } from '../lib/constants';
+import { SidebarItem } from './SidebarItem';
 
 export function Sidebar() {
     const pathname = usePathname();
@@ -20,34 +18,17 @@ export function Sidebar() {
             {/* Navigation */}
             <nav className="flex-1 px-3">
                 <ul className="space-y-1">
-                    {navItems.map((item) => {
-                        const isActive = pathname === item.href;
+                    {navItems.map(({ href, label, icon: Icon }) => {
+                        const isActive = pathname === href;
 
                         return (
-                            <li key={item.label}>
-                                <Link
-                                    href={item.href}
-                                    className={cn(
-                                        'flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all duration-200',
-                                        isActive
-                                            ? 'bg-sidebar-accent text-sidebar-primary'
-                                            : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
-                                    )}
-                                    aria-current={isActive ? 'page' : undefined}
-                                >
-                                    <item.icon
-                                        className={cn(
-                                            'size-5 transition-transform duration-200',
-                                            isActive && 'scale-110',
-                                        )}
-                                    />
-                                    <span>{item.label}</span>
-
-                                    {isActive && (
-                                        <div className="bg-sidebar-primary ml-auto size-2 rounded-full" />
-                                    )}
-                                </Link>
-                            </li>
+                            <SidebarItem
+                                key={href}
+                                label={label}
+                                href={href}
+                                icon={Icon}
+                                isActive={isActive}
+                            />
                         );
                     })}
                 </ul>
