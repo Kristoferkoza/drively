@@ -11,13 +11,13 @@ export function Sidebar() {
     const pathname = usePathname();
 
     return (
-        <aside className="bg-sidebar border-sidebar-border hidden min-h-screen w-64 flex-col border-r md:flex">
+        <aside className="hidden min-h-screen w-64 flex-col border-r border-gray-200 bg-white md:flex">
             {/* Logo */}
             <LogoLink />
 
             {/* Navigation */}
-            <nav className="flex-1 px-3">
-                <ul className="space-y-1">
+            <nav className="flex-1 px-4">
+                <ul className="space-y-2">
                     {navItems.map(({ href, label, icon: Icon }) => {
                         const isActive = pathname === href;
 
@@ -35,11 +35,11 @@ export function Sidebar() {
             </nav>
 
             {/* Footer */}
-            <div className="bg-sidebar-accent border-border mx-3 mb-4 rounded-xl border p-4">
-                <p className="text-sidebar-accent-foreground text-xs font-medium">
+            <div className="m-4 space-y-2 rounded-md border border-gray-200 bg-gray-100 p-4">
+                <p className="text-sm font-bold text-blue-600">
                     Potrzebujesz pomocy?
                 </p>
-                <p className="text-muted-foreground mt-1 text-xs">
+                <p className="text-xs text-gray-600">
                     Skontaktuj się ze swoją szkołą jazdy
                 </p>
             </div>

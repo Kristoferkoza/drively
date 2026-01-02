@@ -13,14 +13,14 @@ export const SidebarItem = ({
     href: string;
     isActive: boolean;
 }) => (
-    <li key={label}>
+    <li>
         <Link
             href={href}
             className={cn(
-                'flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all duration-200',
+                'flex items-center gap-3 rounded-md px-4 py-3 font-bold transition-all duration-200',
                 isActive
-                    ? 'bg-sidebar-accent text-sidebar-primary'
-                    : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
+                    ? 'bg-gray-100 text-blue-600'
+                    : 'text-gray-600 hover:bg-gray-100/50 hover:text-gray-900',
             )}
             aria-current={isActive ? 'page' : undefined}
         >
@@ -30,10 +30,10 @@ export const SidebarItem = ({
                     isActive && 'scale-110',
                 )}
             />
-            <span className={isActive ? 'font-bold' : ''}>{label}</span>
+            <span>{label}</span>
 
             {isActive && (
-                <div className="bg-sidebar-primary ml-auto size-2 rounded-full" />
+                <div className="ml-auto size-2 rounded-full bg-blue-600" />
             )}
         </Link>
     </li>
