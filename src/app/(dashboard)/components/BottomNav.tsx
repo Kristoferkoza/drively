@@ -14,7 +14,7 @@ export const BottomNav = () => {
             <div className="border-t border-gray-200 bg-white shadow-lg">
                 <div className="flex items-center justify-around p-2">
                     {navItems.map(({ href, label, icon: Icon }) => {
-                        const isActive = pathname === href;
+                        const isActive = pathname.startsWith(href);
 
                         return (
                             <BottomNavItem

@@ -10,7 +10,7 @@ export default function RootLayout({
 }>) {
     return (
         <NuqsAdapter>
-            <div className="bg-background flex min-h-screen w-full">
+            <div className="bg-background flex h-screen w-full">
                 <Sidebar />
                 <main className="flex-1 pb-20 md:pb-0">{children}</main>
                 <BottomNav />
