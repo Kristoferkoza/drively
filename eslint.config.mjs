@@ -1,50 +1,37 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import react from "eslint-plugin-react";
-import reactHooks from "eslint-plugin-react-hooks";
-import unusedImports from "eslint-plugin-unused-imports";
-import tailwindcss from "eslint-plugin-tailwindcss";
-import prettier from "eslint-config-prettier";
+import { FlatCompat } from '@eslint/eslintrc';
+import js from '@eslint/js';
+import security from 'eslint-plugin-security';
 
-export default defineConfig([
-    ...nextVitals,
-    ...nextTs,
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-    {
-        plugins: {
-            react,
-            "react-hooks": reactHooks,
-            "unused-imports": unusedImports,
-            tailwindcss,
-        },
+const compat = new FlatCompat({
+    baseDirectory: __dirname,
+    recommendedConfig: js.configs.recommended,
+    allConfig: js.configs.all,
+});
+
+const eslintConfig = [
+    ...compat.config({
+        extends: [
+            'next/core-web-vitals',
+            'next/typescript',
+            'prettier',
+            'plugin:jsx-a11y/recommended',
+        ],
         rules: {
-            "react/react-in-jsx-scope": "off",
-
-            "react-hooks/rules-of-hooks": "error",
-            "react-hooks/exhaustive-deps": "warn",
-
-            "unused-imports/no-unused-imports": "error",
-            "unused-imports/no-unused-vars": [
-                "warn",
-                {
-                    argsIgnorePattern: "^_",
-                    varsIgnorePattern: "^_",
-                },
+            'prefer-arrow-callback': ['error'],
+            '@typescript-eslint/consistent-type-imports': ['error'],
+            '@typescript-eslint/no-unused-vars': [
+                'error',
+                { argsIgnorePattern: '^_' },
             ],
-
-            "tailwindcss/no-custom-classname": "off",
-            "tailwindcss/classnames-order": "off",
         },
-        settings: {
-            react: {
-                version: "detect",
-            },
-        },
-    },
+    }),
+    security.configs.recommended,
+];
 
-    prettier,
-
-    globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
-]);
+export default eslintConfig;

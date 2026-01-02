@@ -1,0 +1,5 @@
+pnpm*
+.next
+out
+dist
+coverage
