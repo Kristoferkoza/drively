@@ -11,7 +11,7 @@ export function WorkInProgress({
     showHomeLink?: boolean;
 }) {
     return (
-        <div className="bg-background flex min-h-dvh w-full flex-col items-center overflow-hidden pt-8 md:pt-16">
+        <div className="bg-background flex size-full flex-col items-center justify-center overflow-hidden">
             <header className="flex justify-center">
                 <LogoLink />
             </header>
@@ -24,11 +24,15 @@ export function WorkInProgress({
                     />
                 </div>
 
-                <h1 className="text-2xl font-bold">Ta strona jest w budowie</h1>
+                <div className='space-y-2'>
+                    <h1 className="text-2xl font-bold">
+                        Ta strona jest w budowie
+                    </h1>
 
-                <p className="max-w-prose text-sm text-balance text-gray-600">
-                    Pracujemy nad tym widokiem. Wkrótce będzie dostępny.
-                </p>
+                    <p className="max-w-prose text-sm text-balance text-gray-600">
+                        Pracujemy nad tym widokiem. Wkrótce będzie dostępny.
+                    </p>
+                </div>
 
                 {showHomeLink && (
                     <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
