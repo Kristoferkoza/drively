@@ -1,4 +1,4 @@
-import { BookOpen, Car, Home, Search, TrendingUp, User } from 'lucide-react';
+import { Bell, BookOpen, Home, Search, User } from 'lucide-react';
 
 import type { UserType } from '@/lib/profile/schemas';
 
@@ -9,36 +9,12 @@ interface NavItem {
     roles: UserType[];
 }
 
-const navItems: NavItem[] = [
+export const bottomNavItems: NavItem[] = [
     {
-        icon: Home,
-        label: 'Strona główna',
-        href: '/strona-glowna',
+        icon: Bell,
+        label: 'Powiadomienia',
+        href: '/powiadomienia',
         roles: ['student', 'instructor', 'school', 'admin'],
-    },
-    {
-        icon: BookOpen,
-        label: 'Nauka teorii',
-        href: '/teoria',
-        roles: ['student'],
-    },
-    {
-        icon: Search,
-        label: 'Szkoły jazdy',
-        href: '/szkoly-jazdy',
-        roles: ['student'],
-    },
-    {
-        icon: Car,
-        label: 'Jazdy',
-        href: '/jazdy',
-        roles: ['student', 'instructor'],
-    },
-    {
-        icon: TrendingUp,
-        label: 'Postępy',
-        href: '/postep',
-        roles: ['student'],
     },
     {
         icon: User,
@@ -48,6 +24,40 @@ const navItems: NavItem[] = [
     },
 ];
 
-export const getNavItems = (userType: UserType) => {
-    return navItems.filter((item) => item.roles.includes(userType));
-}
+const homeItem: NavItem = {
+    icon: Home,
+    label: 'Strona główna',
+    href: '/strona-glowna',
+    roles: ['student', 'instructor', 'school', 'admin'],
+};
+
+const theoryItem: NavItem = {
+    icon: BookOpen,
+    label: 'Nauka teorii',
+    href: '/teoria',
+    roles: ['student'],
+};
+
+const schoolSearchItem: NavItem = {
+    icon: Search,
+    label: 'Szkoły jazdy',
+    href: '/szkoly-jazdy',
+    roles: ['student'],
+};
+
+const desktopNavItems: NavItem[] = [homeItem, theoryItem, schoolSearchItem];
+
+const mobileNavItems: NavItem[] = [
+    homeItem,
+    theoryItem,
+    schoolSearchItem,
+    ...bottomNavItems,
+];
+
+export const getSidebarNavItems = (userType: UserType) => {
+    return desktopNavItems.filter((item) => item.roles.includes(userType));
+};
+
+export const getMobileNavItems = (userType: UserType) => {
+    return mobileNavItems.filter((item) => item.roles.includes(userType));
+};

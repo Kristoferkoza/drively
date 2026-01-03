@@ -2,12 +2,12 @@
 
 import { usePathname } from 'next/navigation';
 
-import { getNavItems } from '../lib/constants';
 import { BottomNavItem } from './BottomNavItem';
+import { getMobileNavItems } from '../lib/constants';
 
 export const BottomNav = () => {
     const pathname = usePathname();
-    const navItems = getNavItems('student'); // Replace 'student' with the actual user type
+    const navItems = getMobileNavItems('student'); // Replace 'student' with the actual user type
 
     return (
         <nav className="fixed right-0 bottom-0 left-0 z-50 md:hidden">
