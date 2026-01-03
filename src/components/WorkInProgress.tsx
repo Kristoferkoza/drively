@@ -24,7 +24,7 @@ export function WorkInProgress({
                     />
                 </div>
 
-                <div className='space-y-2'>
+                <div className="space-y-2">
                     <h1 className="text-2xl font-bold">
                         Ta strona jest w budowie
                     </h1>
@@ -35,17 +35,15 @@ export function WorkInProgress({
                 </div>
 
                 {showHomeLink && (
-                    <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-                        <Button asChild>
-                            <Link href="/">
-                                Strona główna
-                                <Home
-                                    className="size-5 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            </Link>
-                        </Button>
-                    </div>
+                    <Button className='mt-4' asChild>
+                        <Link href="/">
+                            Strona główna
+                            <Home
+                                className="size-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
                 )}
             </main>
         </div>

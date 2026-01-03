@@ -26,9 +26,10 @@ export const SidebarItem = ({
         >
             <Icon
                 className={cn(
-                    'size-5 transition-transform duration-200',
+                    'size-5 shrink-0 transition-transform duration-200',
                     isActive && 'scale-110',
                 )}
+                aria-hidden="true"
             />
             <span>{label}</span>
 
