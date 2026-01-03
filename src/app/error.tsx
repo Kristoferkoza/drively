@@ -5,6 +5,8 @@ import { Mail, RefreshCcw } from 'lucide-react';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
+import { Footer } from './(dashboard)/components/Footer';
+
 export default function ErrorPage({
     error,
     reset,
@@ -82,10 +84,7 @@ export default function ErrorPage({
                 </div>
             </main>
 
-            {/* Minimalny footer (żeby nie komplikować) */}
-            <footer className="pt-8 pb-6 text-xs text-gray-500">
-                Drively • W razie problemów skontaktuj się ze swoją szkołą jazdy
-            </footer>
+            <Footer />
         </div>
     );
 }

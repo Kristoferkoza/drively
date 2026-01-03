@@ -44,10 +44,6 @@ export function WorkInProgress({
                     </div>
                 )}
             </main>
-
-            <footer className="pt-8 pb-6 text-xs text-gray-500">
-                Drively • W razie problemów skontaktuj się ze swoją szkołą jazdy
-            </footer>
         </div>
     );
 }
