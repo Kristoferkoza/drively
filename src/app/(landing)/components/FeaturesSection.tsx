@@ -59,12 +59,12 @@ export const FeaturesSection = () => {
     return (
         <section
             id="funkcje"
-            className="bg-card space-y-16 px-4 py-20 md:px-10 lg:px-16"
+            className="bg-white space-y-16 px-4 py-20 md:px-10 lg:px-16"
+            aria-labelledby="features-title"
         >
             <SectionHeader
                 title="Wszystko, czego potrzebujesz"
-                description="Drively to kompletne narzędzie do nauki - od pierwszego
-                    pytania po zdany egzamin"
+                description="Drively to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
             />
 
             <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">

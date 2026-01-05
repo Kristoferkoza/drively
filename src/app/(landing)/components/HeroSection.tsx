@@ -24,7 +24,7 @@ export const HeroSection = () => {
                 <div className="absolute inset-0 bg-linear-to-r from-gray-950/90 via-gray-950/70 to-gray-950/40" />
             </div>
 
-            <div className="relative z-10 mx-auto w-full max-w-6xl px-4 md:px-10 lg:px-16">
+            <div className="relative z-10 mx-auto w-full px-4 md:px-10 lg:px-16">
                 <SocialProofBadge />
 
                 <h1 className="animate-fade-up animation-delay-100 mb-6 text-2xl leading-tight font-bold text-white md:text-3xl">

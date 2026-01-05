@@ -1,6 +1,7 @@
 import { Award, BookOpen, UserPlus } from 'lucide-react';
-import { StepCard } from './StepCard';
+
 import { SectionHeader } from './SectionHeader';
+import { StepCard } from './StepCard';
 
 interface Step {
     title: string;
@@ -32,7 +33,7 @@ const steps: Step[] = [
 export const HowItWorksSection = () => (
     <section
         id="jak-to-dziala"
-        className="bg-background py-20 px-4 md:px-10 lg:px-16"
+        className="bg-background space-y-16 px-4 py-20 md:px-10 lg:px-16"
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
@@ -40,18 +41,18 @@ export const HowItWorksSection = () => (
             description="Trzy proste kroki dzielą Cię od prawa jazdy"
         />
 
-        <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 max-w-5xl mx-auto">
+        <ol className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-3">
             {steps.map(({ title, description, icon: Icon }, index) => (
                 <li
                     key={title}
-                    className="relative animate-fade-up"
+                    className="animate-fade-up relative"
                     style={{ animationDelay: `${index * 150}ms` }}
                     aria-label={`Krok ${index + 1}: ${title}`}
                 >
                     {/* Connector line */}
                     {index < steps.length - 1 && (
                         <div
-                            className="bg-gray-200 absolute top-12 left-1/2 w-full md:block"
+                            className="absolute top-12 left-1/2 w-full bg-gray-200 md:block"
                             style={{ height: '0.5px' }}
                             aria-hidden="true"
                         />
