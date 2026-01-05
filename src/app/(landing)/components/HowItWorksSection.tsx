@@ -51,7 +51,7 @@ export const HowItWorksSection = () => (
                     {/* Connector line */}
                     {index < steps.length - 1 && (
                         <div
-                            className="bg-border absolute top-12 left-1/2 w-full md:block"
+                            className="bg-gray-200 absolute top-12 left-1/2 w-full md:block"
                             style={{ height: '0.5px' }}
                             aria-hidden="true"
                         />
