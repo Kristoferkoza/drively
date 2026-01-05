@@ -22,10 +22,10 @@ export const HeroSection = () => {
             </div>
 
             {/* Content */}
-            <div className="relative z-10 container px-10">
+            <div className="relative z-10 container px-4 md:px-10 lg:px-16">
                 <SocialProofBadge />
 
-                <h1 className="text-card animate-fade-up animation-delay-100 mb-6 text-4xl leading-tight font-bold md:text-5xl lg:text-6xl">
+                <h1 className="text-card animate-fade-up animation-delay-100 mb-6 text-2xl leading-tight font-bold md:text-3xl">
                     Zdaj prawo jazdy
                     <br />
                     <span className="text-primary-light">

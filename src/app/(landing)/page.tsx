@@ -1,15 +1,23 @@
+import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
+import { LandingFooter } from './components/LandingFooter';
 import { LandingNavbar } from './components/LandingNavbar';
+import { StatsSection } from './components/StatsSection';
 
 export default function LandingPage() {
     return (
-        <div>
+        <div className="bg-background flex h-screen w-full">
             <LandingNavbar />
-            <main>
+            <main className="flex flex-1 flex-col overflow-auto">
                 <HeroSection />
-                {/* ADDITIONAL LANDING PAGE SECTIONS HERE */}
+                <StatsSection />
+                <HowItWorksSection />
+                <FeaturesSection />
+                {/* <FAQSection /> */}
+                {/* <CTASection /> */}
+                <LandingFooter />
             </main>
-            {/* FOOTER */}
         </div>
     );
 }
