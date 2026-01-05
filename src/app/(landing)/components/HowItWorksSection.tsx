@@ -30,19 +30,31 @@ const steps: Step[] = [
 ];
 
 export const HowItWorksSection = () => (
-    <section id="jak-to-dziala" className="bg-background space-y-16 py-20 px-4 md:px-10 lg:px-16">
-        <SectionHeader title='Jak to działa?' description='Trzy proste kroki dzielą Cię od prawa jazdy' />
+    <section
+        id="jak-to-dziala"
+        className="bg-background py-20 px-4 md:px-10 lg:px-16"
+        aria-labelledby="how-it-works-title"
+    >
+        <SectionHeader
+            title="Jak to działa?"
+            description="Trzy proste kroki dzielą Cię od prawa jazdy"
+        />
 
-        <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 max-w-5xl mx-auto">
             {steps.map(({ title, description, icon: Icon }, index) => (
-                <div
+                <li
                     key={title}
-                    className="animate-fade-up relative"
+                    className="relative animate-fade-up"
                     style={{ animationDelay: `${index * 150}ms` }}
+                    aria-label={`Krok ${index + 1}: ${title}`}
                 >
                     {/* Connector line */}
                     {index < steps.length - 1 && (
-                        <div className="bg-border absolute top-12 left-1/2 hidden h-0.5 w-full md:block" />
+                        <div
+                            className="bg-border absolute top-12 left-1/2 w-full md:block"
+                            style={{ height: '0.5px' }}
+                            aria-hidden="true"
+                        />
                     )}
 
                     <StepCard
@@ -51,8 +63,8 @@ export const HowItWorksSection = () => (
                         description={description}
                         icon={Icon}
                     />
-                </div>
+                </li>
             ))}
-        </div>
+        </ol>
     </section>
 );
