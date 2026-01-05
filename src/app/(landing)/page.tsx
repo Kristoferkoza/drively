@@ -1,3 +1,5 @@
+import { CTASection } from './components/CTASection';
+import { FAQSection } from './components/FAQSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
@@ -14,8 +16,8 @@ export default function LandingPage() {
                 <StatsSection />
                 <HowItWorksSection />
                 <FeaturesSection />
-                {/* <FAQSection /> */}
-                {/* <CTASection /> */}
+                <FAQSection />
+                <CTASection />
                 <LandingFooter />
             </main>
         </div>
