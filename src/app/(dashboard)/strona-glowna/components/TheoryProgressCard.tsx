@@ -12,7 +12,7 @@ export const TheoryProgressCard = ({
     totalQuestions,
 }: TheoryProgressCardProps) => {
     return (
-        <div className="animate-fade-up animation-delay-100 shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
+        <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
             <div className="flex items-start justify-between">
                 <div className="flex-1">
                     <div className="mb-2 flex items-center gap-2">

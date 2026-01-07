@@ -10,7 +10,7 @@ export const MotivationBanner = ({
     nextMilestone,
 }: MotivationBannerProps) => {
     return (
-        <div className="animate-fade-up animation-delay-400 rounded-2xl bg-blue-600 p-5 shadow-md">
+        <div className="rounded-2xl bg-blue-600 p-5 shadow-md">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className="rounded-xl bg-white/20 p-3">
