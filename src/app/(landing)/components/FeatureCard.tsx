@@ -1,19 +1,16 @@
 interface FeatureCardProps {
-    index: number;
     title: string;
     icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
     description: string;
 }
 
 export const FeatureCard = ({
-    index,
     title,
     icon: Icon,
     description,
 }: FeatureCardProps) => (
     <div
-        className="group border-border bg-background hover:shadow-card-hover animate-fade-up rounded-2xl border p-6 transition-all hover:border-blue-600/30"
-        style={{ animationDelay: `${index * 100}ms` }}
+        className="group border-border bg-background hover:shadow-card-hover rounded-2xl border p-6 transition-all hover:border-blue-600/30"
         aria-labelledby={`feature-${title}`}
     >
         {/* Icon Section */}

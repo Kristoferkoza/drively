@@ -37,10 +37,7 @@ const faqs: Faq[] = [
 
 export const FAQSection = () => {
     return (
-        <section
-            id="faq"
-            className="bg-background space-y-16 px-4 py-20 md:px-10 lg:px-16"
-        >
+        <section id="faq" className="bg-background space-y-16 px-10 lg:px-16 py-20">
             <SectionHeader
                 title="Często zadawane pytania"
                 description="Masz pytania? Mamy odpowiedzi!"

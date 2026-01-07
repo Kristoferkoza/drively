@@ -13,7 +13,7 @@ const benefits = [
 
 export const CTASection = () => {
     return (
-        <section className="bg-primary py-20 ">
+        <section className="bg-primary px-10 py-20 lg:px-16">
             <div className="mx-auto max-w-3xl text-center">
                 <h2 className="text-primary-foreground mb-6 text-3xl font-bold md:text-4xl">
                     Gotowy, żeby zdać za pierwszym razem?
@@ -29,7 +29,10 @@ export const CTASection = () => {
                             key={benefit}
                             className="bg-primary-foreground/10 flex items-center gap-2 rounded-full px-4 py-2"
                         >
-                            <CheckCircle2 className="text-primary-foreground size-4" aria-hidden='true' />
+                            <CheckCircle2
+                                className="text-primary-foreground size-4"
+                                aria-hidden="true"
+                            />
                             <span className="text-primary-foreground text-sm">
                                 {benefit}
                             </span>
@@ -44,7 +47,10 @@ export const CTASection = () => {
                 >
                     <Link href="/rejestracja">
                         Zarejestruj się za darmo
-                        <ArrowRight className="size-5 shrink-0" aria-hidden='true' />
+                        <ArrowRight
+                            className="size-5 shrink-0"
+                            aria-hidden="true"
+                        />
                     </Link>
                 </Button>
             </div>

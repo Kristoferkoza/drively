@@ -59,7 +59,7 @@ export const FeaturesSection = () => {
     return (
         <section
             id="funkcje"
-            className="bg-white space-y-16 px-4 py-20 md:px-10 lg:px-16"
+            className="space-y-16 bg-white px-10 py-20 lg:px-16"
             aria-labelledby="features-title"
         >
             <SectionHeader
@@ -68,10 +68,9 @@ export const FeaturesSection = () => {
             />
 
             <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {features.map(({ title, icon, description }, index) => (
+                {features.map(({ title, icon, description }) => (
                     <FeatureCard
                         key={title}
-                        index={index}
                         title={title}
                         icon={icon}
                         description={description}

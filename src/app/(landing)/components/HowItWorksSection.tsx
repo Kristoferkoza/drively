@@ -33,7 +33,7 @@ const steps: Step[] = [
 export const HowItWorksSection = () => (
     <section
         id="jak-to-dziala"
-        className="bg-background space-y-16 px-4 py-20 md:px-10 lg:px-16"
+        className="bg-background space-y-16 px-10 lg:px-16 py-20"
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
@@ -45,8 +45,7 @@ export const HowItWorksSection = () => (
             {steps.map(({ title, description, icon: Icon }, index) => (
                 <li
                     key={title}
-                    className="animate-fade-up relative"
-                    style={{ animationDelay: `${index * 150}ms` }}
+                    className="relative"
                     aria-label={`Krok ${index + 1}: ${title}`}
                 >
                     {/* Connector line */}
