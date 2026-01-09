@@ -33,7 +33,7 @@ const steps: Step[] = [
 export const HowItWorksSection = () => (
     <section
         id="jak-to-dziala"
-        className="bg-background space-y-16 px-10 lg:px-16 py-20"
+        className="bg-background space-y-16 px-10 py-20 lg:px-16"
         aria-labelledby="how-it-works-title"
     >
         <SectionHeader
@@ -51,8 +51,7 @@ export const HowItWorksSection = () => (
                     {/* Connector line */}
                     {index < steps.length - 1 && (
                         <div
-                            className="absolute top-12 left-1/2 w-full bg-gray-200 md:block"
-                            style={{ height: '0.5px' }}
+                            className="absolute top-12 left-1/2 h-px w-full bg-gray-200 md:block"
                             aria-hidden="true"
                         />
                     )}

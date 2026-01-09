@@ -55,28 +55,26 @@ const features: Feature[] = [
     },
 ];
 
-export const FeaturesSection = () => {
-    return (
-        <section
-            id="funkcje"
-            className="space-y-16 bg-white px-10 py-20 lg:px-16"
-            aria-labelledby="features-title"
-        >
-            <SectionHeader
-                title="Wszystko, czego potrzebujesz"
-                description="Drively to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
-            />
+export const FeaturesSection = () => (
+    <section
+        id="funkcje"
+        className="space-y-16 bg-white px-10 py-20 lg:px-16"
+        aria-labelledby="features-title"
+    >
+        <SectionHeader
+            title="Wszystko, czego potrzebujesz"
+            description="Drively to kompletne narzędzie do nauki - od pierwszego pytania po zdany egzamin"
+        />
 
-            <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {features.map(({ title, icon, description }) => (
-                    <FeatureCard
-                        key={title}
-                        title={title}
-                        icon={icon}
-                        description={description}
-                    />
-                ))}
-            </div>
-        </section>
-    );
-};
+        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map(({ title, icon, description }) => (
+                <FeatureCard
+                    key={title}
+                    title={title}
+                    icon={icon}
+                    description={description}
+                />
+            ))}
+        </div>
+    </section>
+);

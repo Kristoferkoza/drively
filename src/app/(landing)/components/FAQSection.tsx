@@ -35,32 +35,30 @@ const faqs: Faq[] = [
     },
 ];
 
-export const FAQSection = () => {
-    return (
-        <section id="faq" className="bg-background space-y-16 px-10 lg:px-16 py-20">
-            <SectionHeader
-                title="Często zadawane pytania"
-                description="Masz pytania? Mamy odpowiedzi!"
-            />
+export const FAQSection = () => (
+    <section id="faq" className="bg-background space-y-16 px-10 py-20 lg:px-16">
+        <SectionHeader
+            title="Często zadawane pytania"
+            description="Masz pytania? Mamy odpowiedzi!"
+        />
 
-            <div className="mx-auto max-w-3xl">
-                <Accordion type="single" collapsible className="space-y-4">
-                    {faqs.map(({ question, answer }, index) => (
-                        <AccordionItem
-                            key={index}
-                            value={`item-${index}`}
-                            className="bg-card border-border data-[state=open]:shadow-card rounded-xl border px-6"
-                        >
-                            <AccordionTrigger className="text-foreground py-5 text-left hover:no-underline">
-                                {question}
-                            </AccordionTrigger>
-                            <AccordionContent className="text-muted-foreground pb-5">
-                                {answer}
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
-            </div>
-        </section>
-    );
-};
+        <div className="mx-auto max-w-3xl">
+            <Accordion type="single" collapsible className="space-y-4">
+                {faqs.map(({ question, answer }, index) => (
+                    <AccordionItem
+                        key={index}
+                        value={`item-${index}`}
+                        className="bg-card border-gray-200 data-[state=open]:shadow-card rounded-xl border px-6"
+                    >
+                        <AccordionTrigger className="text-gray-900 py-5 text-left hover:no-underline">
+                            {question}
+                        </AccordionTrigger>
+                        <AccordionContent className="text-gray-600 pb-5">
+                            {answer}
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+        </div>
+    </section>
+);

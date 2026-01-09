@@ -241,7 +241,7 @@
     --warning: var(--yellow-100);
     --warning-foreground: var(--gray-900);
 
-    --info: var(--gray-100); /* PROPOSAL */
+    --info: var(--gray-100);
     --info-foreground: var(--blue-600);
 
     --destructive: var(--red-600);
