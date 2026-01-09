@@ -33,7 +33,7 @@ export const MotivationBanner = ({
                 <div className="hidden items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-white sm:flex">
                     <Award className="size-5" />
                     <div className="text-sm">
-                        <p className="font-medium">Następny cel</p>
+                        <p className="font-bold">Następny cel</p>
                         <p className="text-xs opacity-80">{nextMilestone}</p>
                     </div>
                 </div>

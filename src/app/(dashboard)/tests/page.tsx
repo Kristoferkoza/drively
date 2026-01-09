@@ -5,7 +5,7 @@ export default function Page() {
         <div className="bg-background min-h-screen p-6 md:p-10">
             <div className="mx-auto max-w-5xl space-y-10">
                 <header className="space-y-1">
-                    <h1 className="text-2xl font-bold text-gray-900">
+                    <h1 className="text-2xl font-bold">
                         Button playground
                     </h1>
                     <p className="text-sm text-gray-600">

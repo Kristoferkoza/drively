@@ -33,7 +33,7 @@ const actions: QuickAction[] = [
 export const QuickActions = () => {
     return (
         <div>
-            <h2 className="mb-3 text-sm font-semibold tracking-wide text-gray-600 uppercase">
+            <h2 className="mb-3 text-sm font-bold tracking-wide text-gray-600 uppercase">
                 Szybkie akcje
             </h2>
 
@@ -56,7 +56,7 @@ export const QuickActions = () => {
                         </div>
 
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-gray-900">
+                            <p className="text-sm font-bold">
                                 {label}
                             </p>
                             <p className="truncate text-xs text-gray-600">

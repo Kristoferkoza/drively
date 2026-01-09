@@ -19,7 +19,7 @@ export function WorkInProgress({
             <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
                 <div className="flex size-20 items-center justify-center rounded-2xl bg-yellow-100">
                     <Construction
-                        className="size-8 shrink-0 text-gray-900"
+                        className="size-8 shrink-0"
                         aria-hidden="true"
                     />
                 </div>
