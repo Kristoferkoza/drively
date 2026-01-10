@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 
 const benefits = [
@@ -17,29 +18,27 @@ export const CTASection = () => (
             <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">
                 Gotowy, żeby zdać za pierwszym razem?
             </h2>
-            <p className="mb-8 text-lg text-white/80">
+            <p className="mb-8 text-lg text-white/90">
                 Dołącz do 50 000+ kursantów, którzy zaufali Drively. Zacznij
                 naukę już dziś - to nic nie kosztuje!
             </p>
 
             <div className="mb-10 flex flex-wrap justify-center gap-4">
                 {benefits.map((benefit) => (
-                    <div
+                    <IconText
                         key={benefit}
-                        className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2"
+                        icon={CheckCircle2}
+                        className="rounded-full bg-white/10 px-4 py-2 text-white"
+                        iconClassName="text-white"
                     >
-                        <CheckCircle2
-                            className="size-4 text-white"
-                            aria-hidden="true"
-                        />
-                        <span className="text-sm text-white">{benefit}</span>
-                    </div>
+                        {benefit}
+                    </IconText>
                 ))}
             </div>
 
             <Button
                 asChild
-                className="bg-white hover:bg-white/90 text-blue-600"
+                className="bg-white text-blue-600 hover:bg-white/90"
             >
                 <Link href="/rejestracja">
                     Zarejestruj się za darmo

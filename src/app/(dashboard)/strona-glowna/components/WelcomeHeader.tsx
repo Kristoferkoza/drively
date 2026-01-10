@@ -20,7 +20,7 @@ export const WelcomeHeader = ({
             </p>
 
             <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-blue-600/10 bg-blue-600/10 px-3 py-1.5">
-                <Sparkles className="size-4 text-blue-600" />
+                <Sparkles className="size-4 text-blue-600" aria-hidden="true" />
                 <span className="text-sm font-bold text-blue-600">
                     {progressSummary}
                 </span>

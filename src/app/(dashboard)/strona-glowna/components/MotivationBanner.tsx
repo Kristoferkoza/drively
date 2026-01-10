@@ -14,7 +14,7 @@ export const MotivationBanner = ({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className="rounded-xl bg-white/20 p-3">
-                        <Flame className="size-6 text-white" />
+                        <Flame className="size-6 text-white" aria-hidden="true" />
                     </div>
 
                     <div className="text-white">
@@ -31,7 +31,7 @@ export const MotivationBanner = ({
                 </div>
 
                 <div className="hidden items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-white sm:flex">
-                    <Award className="size-5" />
+                    <Award className="size-5 shrink-0" aria-hidden="true" />
                     <div className="text-sm">
                         <p className="font-bold">Następny cel</p>
                         <p className="text-xs opacity-80">{nextMilestone}</p>

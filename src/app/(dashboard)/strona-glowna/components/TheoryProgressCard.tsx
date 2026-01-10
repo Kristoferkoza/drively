@@ -24,7 +24,7 @@ export const TheoryProgressCard = ({
                         </span>
                     </div>
 
-                    <h3 className="text-xl font-bold">
+                    <h3 className="text-xl font-bold text-gray-900">
                         Teoria
                     </h3>
 

@@ -1,5 +1,7 @@
-import { ArrowRight, Car, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowRight, Car, Clock } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 interface DrivingProgressCardProps {
@@ -31,13 +33,10 @@ export const DrivingProgressCard = ({
 
                     <h3 className="text-xl font-bold">Jazdy praktyczne</h3>
 
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Clock className="size-4 shrink-0" aria-hidden="true" />
-                        <span>
-                            Przejechane godziny: <b>{hoursCompleted}</b> /{' '}
-                            {totalHours}
-                        </span>
-                    </div>
+                    <IconText icon={Clock}>
+                        Przejechane godziny: <b>{hoursCompleted}</b> /{' '}
+                        {totalHours}
+                    </IconText>
 
                     {nextTopics.length > 0 && (
                         <div className="space-y-2">
@@ -46,16 +45,7 @@ export const DrivingProgressCard = ({
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 {nextTopics.map((topic, index) => (
-                                    <span
-                                        key={index}
-                                        className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-2 py-1 text-xs font-bold"
-                                    >
-                                        <CheckCircle2
-                                            className="size-4 text-green-600"
-                                            aria-hidden="true"
-                                        />
-                                        {topic}
-                                    </span>
+                                    <Badge key={index}>{topic}</Badge>
                                 ))}
                             </div>
                         </div>
