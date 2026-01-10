@@ -1,0 +1,82 @@
+import * as React from 'react';
+
+import { Slot } from '@radix-ui/react-slot';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { CheckIcon, CircleXIcon, ClockIcon, InfoIcon } from 'lucide-react';
+
+import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safeGet';
+
+const badgeVariants = cva(
+    'flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-4 gap-1 overflow-hidden',
+    {
+        variants: {
+            variant: {
+                default: 'bg-gray-100 text-gray-900 hover:bg-gray-100/90',
+                success: 'bg-green-600 text-white hover:bg-green-900/90',
+                warning: 'bg-yellow-500 text-white hover:bg-yellow-500/90',
+                destructive: 'bg-red-100 text-red-600 hover:bg-red-100/90',
+                pending: 'bg-blue-100 text-blue-600 hover:bg-blue-100/90',
+            },
+        },
+        defaultVariants: {
+            variant: 'default',
+        },
+    },
+);
+
+type BadgeVariant = Exclude<
+    VariantProps<typeof badgeVariants>['variant'],
+    undefined | null
+>;
+
+const badgeIcons: Record<
+    BadgeVariant,
+    React.ComponentType<{ className?: string }> | null
+> = {
+    default: null,
+    success: CheckIcon,
+    warning: InfoIcon,
+    destructive: CircleXIcon,
+    pending: ClockIcon,
+} as const;
+
+type BadgeProps = React.ComponentProps<'span'> &
+    VariantProps<typeof badgeVariants> & {
+        icon?: React.ComponentType<{ className?: string }>;
+        asChild?: boolean;
+        showIcon?: boolean;
+    };
+
+function Badge({
+    className,
+    variant = 'default',
+    icon,
+    showIcon = true,
+    asChild = false,
+    children,
+    ...props
+}: BadgeProps) {
+    const Comp = asChild ? Slot : 'span';
+
+    const variantIcon = variant ? safeGet(badgeIcons, variant) : null;
+    const Icon = icon ?? variantIcon;
+
+    return (
+        <Comp
+            data-slot="badge"
+            className={cn(badgeVariants({ variant }), className)}
+            {...props}
+        >
+            {showIcon && Icon && (
+                <Icon
+                    className="size-4 shrink-0 text-current"
+                    aria-hidden="true"
+                />
+            )}
+            {children}
+        </Comp>
+    );
+}
+
+export { Badge, type BadgeVariant };
