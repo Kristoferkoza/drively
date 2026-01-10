@@ -4,8 +4,7 @@ import { Mail, RefreshCcw } from 'lucide-react';
 
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
-
-import { Footer } from './(dashboard)/components/Footer';
+import { Footer } from '@/components/Footer';
 
 export default function ErrorPage({
     error,

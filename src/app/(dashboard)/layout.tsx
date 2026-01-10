@@ -1,7 +1,7 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { BottomNav } from './components/BottomNav';
-import { Footer } from './components/Footer';
+import { Footer } from '../../components/Footer';
 import { Sidebar } from './components/Sidebar';
 
 export default function RootLayout({
