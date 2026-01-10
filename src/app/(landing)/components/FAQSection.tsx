@@ -45,17 +45,9 @@ export const FAQSection = () => (
         <div className="mx-auto max-w-3xl">
             <Accordion type="single" collapsible className="space-y-4">
                 {faqs.map(({ question, answer }, index) => (
-                    <AccordionItem
-                        key={index}
-                        value={`item-${index}`}
-                        className="bg-card border-gray-200 data-[state=open]:shadow-card rounded-xl border px-6"
-                    >
-                        <AccordionTrigger className="text-gray-900 py-5 text-left hover:no-underline">
-                            {question}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-gray-600 pb-5">
-                            {answer}
-                        </AccordionContent>
+                    <AccordionItem key={index} value={`item-${index}`}>
+                        <AccordionTrigger>{question}</AccordionTrigger>
+                        <AccordionContent>{answer}</AccordionContent>
                     </AccordionItem>
                 ))}
             </Accordion>
