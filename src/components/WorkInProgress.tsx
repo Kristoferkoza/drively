@@ -2,50 +2,35 @@ import Link from 'next/link';
 
 import { Construction, Home } from 'lucide-react';
 
-import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
-export function WorkInProgress({
+export const WorkInProgress = ({
     showHomeLink = true,
 }: {
     showHomeLink?: boolean;
-}) {
+}) => {
     return (
-        <div className="bg-background flex size-full flex-col items-center justify-center overflow-hidden">
-            <header className="flex justify-center">
-                <LogoLink />
-            </header>
+        <div className="bg-background flex size-full flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 text-center">
+            <div className="flex size-20 items-center justify-center rounded-2xl bg-yellow-100">
+                <Construction className="size-8 shrink-0" aria-hidden="true" />
+            </div>
 
-            <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-yellow-100">
-                    <Construction
-                        className="size-8 shrink-0"
-                        aria-hidden="true"
-                    />
-                </div>
+            <div className="space-y-2">
+                <h1 className="text-2xl font-bold">Ta strona jest w budowie</h1>
 
-                <div className="space-y-2">
-                    <h1 className="text-2xl font-bold">
-                        Ta strona jest w budowie
-                    </h1>
+                <p className="max-w-prose text-sm text-balance text-gray-600">
+                    Pracujemy nad tym widokiem. Wkrótce będzie dostępny.
+                </p>
+            </div>
 
-                    <p className="max-w-prose text-sm text-balance text-gray-600">
-                        Pracujemy nad tym widokiem. Wkrótce będzie dostępny.
-                    </p>
-                </div>
-
-                {showHomeLink && (
-                    <Button className='mt-4' asChild>
-                        <Link href="/">
-                            Strona główna
-                            <Home
-                                className="size-5 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
-                    </Button>
-                )}
-            </main>
+            {showHomeLink && (
+                <Button className="mt-4" asChild>
+                    <Link href="/">
+                        Strona główna
+                        <Home className="size-5 shrink-0" aria-hidden="true" />
+                    </Link>
+                </Button>
+            )}
         </div>
     );
-}
+};
