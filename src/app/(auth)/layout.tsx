@@ -14,7 +14,7 @@ export default async function AuthLayout({
                 <LogoLink href="/logowanie" />
             </header>
 
-            <main className="w-full grow px-4">{children}</main>
+            <main className="w-full flex justify-center grow px-4">{children}</main>
 
             <Footer />
         </div>

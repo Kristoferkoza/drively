@@ -33,7 +33,7 @@ export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
                     {...props}
                 />
                 <InputGroupAddon>
-                    <LockIcon className="size-5" aria-hidden="true" />
+                    <LockIcon />
                 </InputGroupAddon>
                 <InputGroupAddon align="inline-end">
                     <InputGroupButton
@@ -48,26 +48,6 @@ export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>
-            {/* <IconInput
-                type={showPassword ? 'text' : 'password'}
-                startIcon={<LockIcon className="size-5" aria-hidden="true" />}
-                aria-label={props.placeholder}
-                {...props}
-            >
-                <button
-                    type="button"
-                    className={cn(
-                        'cursor-pointer',
-                        props.disabled && 'opacity-50',
-                    )}
-                    disabled={props.disabled}
-                    onClick={handleClick}
-                    aria-label="Pokaż lub ukryj hasło"
-                    aria-pressed={showPassword}
-                >
-                    <ToggleIcon className='size-5' aria-hidden="true" />
-                </button>
-            </IconInput> */}
 
             {/* ARIA Live Region */}
             {props.value && (

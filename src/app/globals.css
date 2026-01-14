@@ -211,6 +211,22 @@
     --red-600: oklch(0.5771 0.2152 27.33); /* #DC2626 */
     --red-100: oklch(0.9383 0.0551 20.63); /* #FEE2E2 */
 
+    /* ========= Optional: button state tokens (explicit hexes) ========= */
+    --primary-hover: oklch(0.5034 0.156 254.47); /* #0D63BA */
+    --primary-active: oklch(0.4884 0.1504 254.27); /* #0C5FB2 */
+
+    --secondary-hover: oklch(0.4536 0.1731 296.08); /* #6237A9 */
+    --secondary-active: oklch(0.4398 0.1668 295.58); /* #5D35A2 */
+
+    --success-hover: oklch(0.4975 0.1289 150.12); /* #137638 */
+    --success-active: oklch(0.4825 0.1243 150.33); /* #127136 */
+
+    --destructive-hover: oklch(0.542 0.2011 27.24); /* #CA2323 */
+    --destructive-active: oklch(0.5258 0.1953 27.26); /* #C22121 */
+
+    --warning-hover: oklch(0.7213 0.1542 70.21); /* #E1910A */
+    --warning-active: oklch(0.6994 0.1495 70.16); /* #D88B0A */
+
     /* ========= Semantic Variables ========= */
     --foreground: var(--gray-900);
 
