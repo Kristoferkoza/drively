@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Manrope } from 'next/font/google';
+import { Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
 
@@ -7,6 +7,12 @@ const manrope = Manrope({
     variable: '--font-manrope',
     weight: ['400', '700'],
     subsets: ['latin'],
+});
+
+const roboto = Roboto({
+    weight: ['400', '500', '700'],
+    subsets: ['latin'],
+    variable: '--font-roboto',
 });
 
 export const metadata: Metadata = {
@@ -28,7 +34,9 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="pl">
-            <body className={`${manrope.variable} antialiased`}>
+            <body
+                className={`${manrope.variable} ${roboto.variable} antialiased`}
+            >
                 {children}
             </body>
         </html>

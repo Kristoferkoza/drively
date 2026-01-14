@@ -1,0 +1,41 @@
+import { cn } from '@/lib/cn';
+import { getPublicApiUrl } from '@/server';
+
+import { GoogleIcon } from './GoogleIcon';
+
+const PUBLIC_API_URL = getPublicApiUrl();
+const GOOGLE_LOGIN_URL = `${PUBLIC_API_URL}/api/v1/auth/google/login`;
+
+const baseStyles = `
+    relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5
+    font-roboto text-sm font-medium leading-5 tracking-[0.25px]
+    bg-[#131314] text-[#E3E3E3]
+    border border-[#8E918F]
+    outline-none
+`;
+
+const afterStyles = `
+    after:absolute after:size-full
+    after:bg-background after:opacity-0
+    after:transition-opacity after:duration-[0.218s]
+`;
+
+const hoverStyles = `
+    transition-shadow duration-[0.218s]
+    hover:shadow-[0_1px_2px_0_rgba(60,64,67,0.3),_0_1px_3px_1px_rgba(60,64,67,0.15)]
+    hover:after:opacity-[8%]
+`;
+
+const focusStyles = `
+    focus:after:opacity-[12%] active:after:opacity-[12%]
+`;
+
+export const GoogleButton = () => (
+    <a
+        href={GOOGLE_LOGIN_URL}
+        className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
+    >
+        <GoogleIcon className="size-5" aria-hidden="true" />
+        Kontynuuj przy użyciu konta Google
+    </a>
+);
