@@ -11,6 +11,17 @@ const benefits: string[] = [
     'Pełna kontrola nad procesem nauki',
 ];
 
+interface Stat {
+    header: string;
+    text: string;
+}
+
+const stats: Stat[] = [
+    { header: '500+', text: 'szkół jazdy' },
+    { header: '10k+', text: 'kursantów' },
+    { header: '95%', text: 'zdawalność' },
+];
+
 export const LoginVisual = () => (
     <div className="bg-primary/5 relative hidden flex-1 overflow-hidden lg:flex">
         <div className="from-primary/10 via-primary/5 to-secondary/10 absolute inset-0 bg-linear-to-br" />
@@ -22,68 +33,43 @@ export const LoginVisual = () => (
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
             >
-                {/* Road */}
                 <RoadIcon />
-
-                {/* Car body */}
                 <CarIcon />
-
-                {/* Traffic signs */}
                 <TrafficSignsIcon />
-
-                {/* Trees/landscape elements */}
                 <LandscapeIcon />
             </svg>
         </div>
 
         {/* Content overlay */}
-        <div className="relative z-10 flex flex-col justify-center p-12 xl:p-16">
-            <div className="max-w-lg">
-                <h2 className="text-foreground mb-6 text-3xl leading-tight font-bold xl:text-4xl">
-                    Drively - nowoczesna platforma dla szkół jazdy
-                </h2>
+        <div className="relative z-10 flex max-w-lg flex-col justify-center p-12 xl:p-16">
+            <h2 className="text-foreground mb-6 text-3xl font-bold xl:text-4xl">
+                Nowoczesna platforma dla szkół jazdy
+            </h2>
 
-                <ul className="space-y-4">
-                    {benefits.map((benefit, index) => (
-                        <li
-                            key={index}
-                            className="text-muted-foreground flex items-start gap-3"
-                        >
-                            <CheckCircle2 className="text-primary size-5 shrink-0" />
-                            <span className="text-base xl:text-lg">
-                                {benefit}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
+            <ul className="space-y-4">
+                {benefits.map((benefit, index) => (
+                    <li
+                        key={index}
+                        className="text-muted-foreground flex items-center gap-2"
+                    >
+                        <CheckCircle2 className="text-primary size-5 shrink-0" />
+                        <span className="text-base xl:text-lg">{benefit}</span>
+                    </li>
+                ))}
+            </ul>
 
-                {/* Stats */}
-                <div className="border-border/50 mt-10 grid grid-cols-3 gap-6 border-t pt-8">
-                    <div>
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-6 pt-8">
+                {stats.map((stat, index) => (
+                    <div key={index}>
                         <p className="text-primary text-2xl font-bold xl:text-3xl">
-                            500+
+                            {stat.header}
                         </p>
                         <p className="text-muted-foreground text-sm">
-                            szkół jazdy
+                            {stat.text}
                         </p>
                     </div>
-                    <div>
-                        <p className="text-primary text-2xl font-bold xl:text-3xl">
-                            10k+
-                        </p>
-                        <p className="text-muted-foreground text-sm">
-                            kursantów
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-primary text-2xl font-bold xl:text-3xl">
-                            95%
-                        </p>
-                        <p className="text-muted-foreground text-sm">
-                            zdawalność
-                        </p>
-                    </div>
-                </div>
+                ))}
             </div>
         </div>
     </div>

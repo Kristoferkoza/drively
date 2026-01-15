@@ -95,7 +95,7 @@ export const LoginForm = () => {
 
                 <Button
                     type="submit"
-                    className="mt-6 w-full"
+                    className="mt-4 w-full"
                     disabled={pending}
                 >
                     Zaloguj się
