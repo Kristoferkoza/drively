@@ -8,9 +8,9 @@ import {
 
 export const EmailInput = (props: React.ComponentProps<'input'>) => (
     <InputGroup>
-        <InputGroupInput type="email" {...props} />
+        <InputGroupInput type="email" autoComplete="email" {...props} />
         <InputGroupAddon>
-            <MailIcon />
+            <MailIcon className="size-4 shrink-0" aria-hidden="true" />
         </InputGroupAddon>
     </InputGroup>
 );

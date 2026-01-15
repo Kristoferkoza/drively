@@ -33,7 +33,7 @@ export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
                     {...props}
                 />
                 <InputGroupAddon>
-                    <LockIcon />
+                    <LockIcon className="size-4 shrink-0" aria-hidden="true" />
                 </InputGroupAddon>
                 <InputGroupAddon align="inline-end">
                     <InputGroupButton

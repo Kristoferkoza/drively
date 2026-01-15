@@ -16,20 +16,23 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
             data-slot="input-group"
             role="group"
             className={cn(
-                'group/input-group border-input dark:bg-input/30 relative flex w-full items-center rounded-md border shadow-xs transition-[color,box-shadow] outline-none',
-                'h-9 min-w-0 has-[>textarea]:h-auto',
+                'group/input-group border-input bg-background relative flex w-full items-center overflow-hidden rounded-md border shadow-xs transition-[color,box-shadow] outline-none',
+                'min-w-0 has-[>textarea]:h-auto',
 
                 // Variants based on alignment.
-                'has-[>[data-align=inline-start]]:[&>input]:pl-2',
-                'has-[>[data-align=inline-end]]:[&>input]:pr-2',
-                'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3',
-                'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3',
+                'has-[>[data-align=inline-start]]:[&>input]:pl-2 has-[>[data-align=inline-start]]:[&>textarea]:pl-2',
+                'has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-end]]:[&>textarea]:pr-2',
+                'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=block-start]]:[&>textarea]:pb-3',
+                'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-end]]:[&>textarea]:pt-3',
 
                 // Focus state.
-                'has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]',
+                'has-[[data-slot=input-group-control]:focus-visible]:focus-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]',
 
                 // Error state.
-                'has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
+                'has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive',
+
+                // Disabled state (make the whole group feel disabled).
+                'has-[[data-slot=input-group-control]:disabled]:cursor-not-allowed has-[[data-slot=input-group-control]:disabled]:opacity-60',
 
                 className,
             )}
@@ -65,17 +68,26 @@ function InputGroupAddon({
     ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
     return (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
         <div
-            role="group"
             data-slot="input-group-addon"
             data-align={align}
             className={cn(inputGroupAddonVariants({ align }), className)}
             onClick={(e) => {
-                if ((e.target as HTMLElement).closest('button')) {
-                    return;
-                }
-                e.currentTarget.parentElement?.querySelector('input')?.focus();
+                if ((e.target as HTMLElement).closest('button')) return;
+
+                const root = e.currentTarget.parentElement;
+                const control = root?.querySelector<HTMLElement>(
+                    '[data-slot="input-group-control"]',
+                );
+
+                if (!control) return;
+                const asInput = control as
+                    | HTMLInputElement
+                    | HTMLTextAreaElement;
+                if ((asInput as HTMLInputElement).disabled) return;
+
+                control.focus();
             }}
             {...props}
         />
@@ -139,7 +151,7 @@ function InputGroupInput({
         <Input
             data-slot="input-group-control"
             className={cn(
-                'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent',
+                'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
             {...props}
@@ -155,7 +167,7 @@ function InputGroupTextarea({
         <Textarea
             data-slot="input-group-control"
             className={cn(
-                'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 dark:bg-transparent',
+                'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
             {...props}
