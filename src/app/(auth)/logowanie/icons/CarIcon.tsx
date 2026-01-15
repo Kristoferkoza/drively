@@ -6,7 +6,7 @@ export const CarIcon = () => (
             cy="55"
             rx="40"
             ry="8"
-            fill="hsl(var(--primary))"
+            fill="var(--primary)"
             className="opacity-10"
         />
 
@@ -17,19 +17,19 @@ export const CarIcon = () => (
             width="60"
             height="25"
             rx="5"
-            fill="hsl(var(--primary))"
+            fill="var(--primary)"
             className="opacity-80"
         />
         <path
             d="M15 20 L20 5 L50 5 L55 20"
-            fill="hsl(var(--primary))"
+            fill="var(--primary)"
             className="opacity-70"
         />
 
         {/* Windows */}
         <path
             d="M18 18 L22 7 L48 7 L52 18"
-            fill="hsl(var(--background))"
+            fill="var(--background)"
             className="opacity-90"
         />
 
@@ -38,28 +38,28 @@ export const CarIcon = () => (
             cx="18"
             cy="45"
             r="10"
-            fill="hsl(var(--foreground))"
+            fill="var(--foreground)"
             className="opacity-80"
         />
         <circle
             cx="18"
             cy="45"
             r="5"
-            fill="hsl(var(--muted))"
+            fill="var(--muted)"
             className="opacity-60"
         />
         <circle
             cx="52"
             cy="45"
             r="10"
-            fill="hsl(var(--foreground))"
+            fill="var(--foreground)"
             className="opacity-80"
         />
         <circle
             cx="52"
             cy="45"
             r="5"
-            fill="hsl(var(--muted))"
+            fill="var(--muted)"
             className="opacity-60"
         />
 
@@ -70,7 +70,7 @@ export const CarIcon = () => (
             width="8"
             height="5"
             rx="2"
-            fill="hsl(var(--secondary))"
+            fill="var(--secondary)"
             className="opacity-60"
         />
         <rect
@@ -79,7 +79,7 @@ export const CarIcon = () => (
             width="8"
             height="5"
             rx="2"
-            fill="hsl(var(--destructive))"
+            fill="var(--destructive)"
             className="opacity-40"
         />
     </g>

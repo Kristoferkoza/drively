@@ -5,21 +5,21 @@ export const TrafficSignsIcon = () => (
             y="0"
             width="4"
             height="50"
-            fill="hsl(var(--muted-foreground))"
+            fill="var(--muted-foreground)"
             className="opacity-40"
         />
         <circle
             cx="17"
             cy="-10"
             r="18"
-            fill="hsl(var(--primary))"
+            fill="var(--primary)"
             className="opacity-30"
         />
         <circle
             cx="17"
             cy="-10"
             r="14"
-            fill="hsl(var(--background))"
+            fill="var(--background)"
             className="opacity-80"
         />
         <text
@@ -28,7 +28,7 @@ export const TrafficSignsIcon = () => (
             textAnchor="middle"
             fontSize="12"
             fontWeight="bold"
-            fill="hsl(var(--primary))"
+            fill="var(--primary)"
             className="opacity-70"
         >
             50
