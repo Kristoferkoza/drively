@@ -1,0 +1,37 @@
+export const TrafficSignsIcon = () => (
+    <g transform="translate(300, 280)">
+        <rect
+            x="15"
+            y="0"
+            width="4"
+            height="50"
+            fill="hsl(var(--muted-foreground))"
+            className="opacity-40"
+        />
+        <circle
+            cx="17"
+            cy="-10"
+            r="18"
+            fill="hsl(var(--primary))"
+            className="opacity-30"
+        />
+        <circle
+            cx="17"
+            cy="-10"
+            r="14"
+            fill="hsl(var(--background))"
+            className="opacity-80"
+        />
+        <text
+            x="17"
+            y="-5"
+            textAnchor="middle"
+            fontSize="12"
+            fontWeight="bold"
+            fill="hsl(var(--primary))"
+            className="opacity-70"
+        >
+            50
+        </text>
+    </g>
+);
