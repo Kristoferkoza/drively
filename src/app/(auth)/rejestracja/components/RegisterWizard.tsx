@@ -21,6 +21,7 @@ import { StepRole } from './StepRole';
 import { WizardNav } from './WizardNav';
 import { StepInstructorDetails } from './StepInstructorDetails';
 import { StepStudentInfo } from './StepStudentInfo';
+import { StepConfirmation } from './StepConfirmation';
 
 const defaultValues: RegisterFormValues = {
     role: null,
@@ -94,7 +95,7 @@ export const RegisterWizard = () => {
                     ) : (
                         <StepStudentInfo />
                     ))}
-                {/* {step.id === 'confirm' && <StepConfirmation />} */}
+                {step.id === 'confirm' && <StepConfirmation />}
 
                 <WizardNav
                     isFirst={stepIndex === 0}

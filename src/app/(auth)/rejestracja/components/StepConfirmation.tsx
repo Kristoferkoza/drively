@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/form';
 
 import type { RegisterFormValues } from '../lib/schemas';
+import { StepHeader } from './StepHeader';
 
 export const StepConfirmation = () => {
     const { control, watch } = useFormContext<RegisterFormValues>();
@@ -18,14 +19,10 @@ export const StepConfirmation = () => {
 
     return (
         <div className="space-y-5">
-            <div className="text-center">
-                <h1 className="text-foreground mb-2 text-2xl font-bold">
-                    Potwierdzenie
-                </h1>
-                <p className="text-muted-foreground">
-                    Sprawdź dane i zaakceptuj regulamin
-                </p>
-            </div>
+            <StepHeader
+                title="Potwierdzenie"
+                description="Sprawdź dane i zaakceptuj regulamin"
+            />
 
             {/* Summary */}
             <div className="bg-muted/30 space-y-3 rounded-2xl p-5">

@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/cn';
 
 import type { RegisterFormValues } from '../lib/schemas';
+import { StepHeader } from './StepHeader';
 
 const CATEGORY_OPTIONS = [
     { value: 'AM', label: 'AM' },
@@ -115,14 +116,10 @@ export const StepInstructorDetails = () => {
 
     return (
         <div className="space-y-6">
-            <div className="text-center">
-                <h1 className="text-foreground mb-2 text-2xl font-bold">
-                    Szczegóły instruktora
-                </h1>
-                <p className="text-muted-foreground">
-                    Podaj swoje kwalifikacje i szkoły
-                </p>
-            </div>
+            <StepHeader
+                title="Szczegóły instruktora"
+                description="Podaj swoje kwalifikacje i szkoły"
+            />
 
             {/* Categories */}
             <div className="space-y-3">

@@ -12,20 +12,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import type { RegisterFormValues } from '../lib/schemas';
+import { StepHeader } from './StepHeader';
 
 export const StepPersonal = () => {
     const { control } = useFormContext<RegisterFormValues>();
 
     return (
         <div className="space-y-4">
-            <div className="text-center">
-                <h1 className="text-foreground mb-2 text-2xl font-bold">
-                    Dane osobowe
-                </h1>
-                <p className="text-muted-foreground">
-                    Podaj podstawowe informacje o sobie
-                </p>
-            </div>
+            <StepHeader
+                title="Dane osobowe"
+                description="Podaj podstawowe informacje o sobie"
+            />
 
             <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -72,11 +69,7 @@ export const StepPersonal = () => {
                     <FormItem>
                         <Label htmlFor="birthDate">Data urodzenia</Label>
                         <FormControl>
-                            <Input
-                                id="birthDate"
-                                type="date"
-                                {...field}
-                            />
+                            <Input id="birthDate" type="date" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

@@ -1,15 +1,13 @@
 import { Info } from 'lucide-react';
 
+import { StepHeader } from './StepHeader';
+
 export const StepStudentInfo = () => (
     <div className="space-y-4">
-        <div className="text-center">
-            <h1 className="text-foreground mb-2 text-2xl font-bold">
-                Prawie gotowe!
-            </h1>
-            <p className="text-muted-foreground">
-                Oto co będzie dalej po rejestracji
-            </p>
-        </div>
+        <StepHeader
+            title="Prawie gotowe!"
+            description="Oto co będzie dalej po rejestracji"
+        />
 
         <div className="bg-primary/5 border-primary/20 space-y-4 rounded-2xl border p-6">
             {[

@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
 
 import type { RegisterFormValues } from '../lib/schemas';
+import { StepHeader } from './StepHeader';
 
 type RoleCardProps = {
     selected: boolean;
@@ -118,14 +119,10 @@ export const StepRole = () => {
 
     return (
         <div className="space-y-4">
-            <div className="text-center">
-                <h1 className="text-foreground mb-2 text-2xl font-bold">
-                    Utwórz konto
-                </h1>
-                <p className="text-muted-foreground">
-                    Wybierz typ konta, które chcesz utworzyć
-                </p>
-            </div>
+            <StepHeader
+                title="Utwórz konto"
+                description="Wybierz typ konta, które chcesz utworzyć"
+            />
 
             {roleError && (
                 <p className="text-destructive text-center text-sm">
