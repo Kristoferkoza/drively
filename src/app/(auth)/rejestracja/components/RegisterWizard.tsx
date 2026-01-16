@@ -16,9 +16,9 @@ import { getWizardSteps } from '../lib/constants';
 import { registerSchema, type RegisterFormValues } from '../lib/schemas';
 // import { StepConfirmation } from './StepConfirmation';
 import { StepIndicator } from './StepIndicator';
-import { StepRole } from './StepRole';
 // import { StepInstructorDetails } from './StepInstructorDetails';
-// import { StepPersonal } from './StepPersonal';
+import { StepPersonal } from './StepPersonal';
+import { StepRole } from './StepRole';
 // import { StepStudentInfo } from './StepStudentInfo';
 import { WizardNav } from './WizardNav';
 
@@ -87,7 +87,7 @@ export const RegisterWizard = () => {
                 <input type="hidden" name="payload" value={payload} />
 
                 {step.id === 'role' && <StepRole />}
-                {/* {step.id === 'personal' && <StepPersonal />} */}
+                {step.id === 'personal' && <StepPersonal />}
                 {/* {step.id === 'details' &&
                     (role === 'instructor' ? (
                         <StepInstructorDetails />
