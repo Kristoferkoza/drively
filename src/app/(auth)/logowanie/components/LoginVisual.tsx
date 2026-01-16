@@ -1,5 +1,5 @@
 export const LoginVisual = () => (
-    <div className="from-primary via-primary/80 to-secondary relative hidden flex-1 overflow-hidden bg-linear-to-br lg:flex">
+    <div className="from-primary via-primary/80 to-secondary relative hidden overflow-hidden bg-linear-to-br lg:flex">
         <div className="pointer-events-none absolute inset-0">
             <div
                 className="absolute size-96 rounded-full bg-white/10 blur-3xl"
