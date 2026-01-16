@@ -60,14 +60,14 @@ export const RegisterWizard = () => {
     const payload = JSON.stringify(allValues ?? defaultValues);
 
     const handleBack = () => {
-        if (stepIndex === 0) router.push('/auth/login');
+        if (stepIndex === 0) router.push('/logowanie');
         else setStepIndex((i) => i - 1);
     };
 
     const handleNext = async () => {
         // ✅ Walidujemy tylko pola z bieżącego kroku
-        const ok = await form.trigger(step.fields, { shouldFocus: true });
-        if (!ok) return;
+        const success = await form.trigger(step.fields, { shouldFocus: true });
+        if (!success) return;
 
         setStepIndex((i) => Math.min(i + 1, steps.length - 1));
     };
