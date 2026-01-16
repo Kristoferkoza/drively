@@ -28,7 +28,7 @@ export const StepIndicator = ({
                     const label = safeGet(labels, i) ?? `Krok ${stepNumber}`;
 
                     return (
-                        <>
+                        <React.Fragment key={stepNumber}>
                             <StepElement
                                 stepNumber={stepNumber}
                                 label={label}
@@ -46,7 +46,7 @@ export const StepIndicator = ({
                                     )}
                                 />
                             )}
-                        </>
+                        </React.Fragment>
                     );
                 })}
             </div>
