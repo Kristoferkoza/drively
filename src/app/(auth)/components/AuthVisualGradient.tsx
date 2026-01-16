@@ -1,4 +1,4 @@
-export const LoginVisual = () => (
+export const AuthVisualGradient = () => (
     <div className="from-primary via-primary/80 to-secondary relative hidden overflow-hidden bg-linear-to-br lg:flex">
         <div className="pointer-events-none absolute inset-0">
             <div

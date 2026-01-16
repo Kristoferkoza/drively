@@ -1,5 +1,7 @@
 import { Footer } from '@/components/Footer';
 
+import { AuthVisualGradient } from './components/AuthVisualGradient';
+
 export default async function AuthLayout({
     children,
 }: {
@@ -9,8 +11,9 @@ export default async function AuthLayout({
 
     return (
         <div className="flex h-screen w-full flex-col items-center overflow-auto">
-            <main className="w-full flex-1">
+            <main className="grid h-full w-full flex-1 grid-cols-1 overflow-hidden lg:grid-cols-2">
                 {children}
+                <AuthVisualGradient />
             </main>
 
             <Footer />
