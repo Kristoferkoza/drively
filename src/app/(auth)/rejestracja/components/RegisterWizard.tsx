@@ -53,9 +53,8 @@ export const RegisterWizard = () => {
     const role = form.watch('role');
     const steps = useMemo(() => getWizardSteps(role), [role]);
     const step = safeGet(steps, stepIndex);
-    if (!step) throw Error('REGISTER ERROR'); // NOTE: should never happen
+    if (!step) throw Error('REGISTER ERROR'); // should never happen
 
-    // ✅ To jest klucz: bierzemy całe wartości RHF i wysyłamy jako JSON w hidden input.
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
 
@@ -65,7 +64,6 @@ export const RegisterWizard = () => {
     };
 
     const handleNext = async () => {
-        // ✅ Walidujemy tylko pola z bieżącego kroku
         const success = await form.trigger(step.fields, { shouldFocus: true });
         if (!success) return;
 

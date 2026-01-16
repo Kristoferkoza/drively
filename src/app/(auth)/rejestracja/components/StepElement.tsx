@@ -63,7 +63,7 @@ export const StepElement = ({
                 <div
                     aria-hidden="true"
                     className={cn(
-                        'mx-3 h-0.5 flex-1',
+                        'mx-3 h-0.5 flex-1 mb-6',
                         isCompleted ? 'bg-primary' : 'bg-muted',
                     )}
                 />
