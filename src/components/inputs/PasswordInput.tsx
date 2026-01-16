@@ -16,11 +16,6 @@ import {
 export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
     const [showPassword, setShowPassword] = useState(false);
 
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-        e.preventDefault();
-        setShowPassword((prev) => !prev);
-    };
-
     const ToggleIcon = showPassword ? Eye : EyeOff;
     const toggleLabel = showPassword ? 'Ukryj hasło' : 'Pokaż hasło';
 
@@ -29,39 +24,43 @@ export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
             <InputGroup>
                 <InputGroupInput
                     type={showPassword ? 'text' : 'password'}
-                    aria-label={props.placeholder}
                     {...props}
                 />
+
                 <InputGroupAddon>
                     <LockIcon className="size-4 shrink-0" aria-hidden="true" />
                 </InputGroupAddon>
+
                 <InputGroupAddon align="inline-end">
                     <InputGroupButton
+                        type="button"
                         aria-label={toggleLabel}
+                        aria-pressed={showPassword}
                         className={cn(
                             'cursor-pointer',
                             props.disabled && 'opacity-50',
                         )}
-                        onClick={handleClick}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        disabled={props.disabled}
                     >
                         <ToggleIcon className="size-5" aria-hidden="true" />
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>
 
-            {/* ARIA Live Region */}
-            {props.value && (
-                <div
-                    className="sr-only"
-                    role="status"
-                    aria-live="polite"
-                    aria-atomic="true"
-                >
-                    {showPassword
+            {/* SR-only announcement (only meaningful when field has content) */}
+            <div
+                className="sr-only"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+                {props.value
+                    ? showPassword
                         ? 'Hasło jest teraz widoczne'
-                        : 'Hasło jest teraz ukryte'}
-                </div>
-            )}
+                        : 'Hasło jest teraz ukryte'
+                    : ''}
+            </div>
         </div>
     );
 };
