@@ -1,3 +1,6 @@
+import React from 'react';
+
+import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
 import { StepElement } from './StepElement';
@@ -12,29 +15,41 @@ export const StepIndicator = ({
     currentStep,
     totalSteps,
     labels,
-}: StepIndicatorProps) => (
-    <nav
-        aria-label="Postęp rejestracji"
-        className="mx-auto mb-6 w-full max-w-md"
-    >
-        <ol className="flex items-center justify-between">
-            {Array.from({ length: totalSteps }, (_, i) => {
-                const stepNumber = i + 1;
-                const isCompleted = stepNumber < currentStep;
-                const isCurrent = stepNumber === currentStep;
-                const label = safeGet(labels, i) ?? `Krok ${stepNumber}`;
+}: StepIndicatorProps) => {
+    return (
+        <nav aria-label="Postęp rejestracji" className="mx-auto mb-6 w-full">
+            <div role="list" className="flex w-full items-center">
+                {Array.from({ length: totalSteps }, (_, i) => {
+                    const stepNumber = i + 1;
+                    const isCompleted = stepNumber < currentStep;
+                    const isCurrent = stepNumber === currentStep;
+                    const isLast = i === totalSteps - 1;
 
-                return (
-                    <StepElement
-                        key={`${i}-${label}`}
-                        stepNumber={stepNumber}
-                        label={label}
-                        isCompleted={isCompleted}
-                        isCurrent={isCurrent}
-                        isLast={i === totalSteps - 1}
-                    />
-                );
-            })}
-        </ol>
-    </nav>
-);
+                    const label = safeGet(labels, i) ?? `Krok ${stepNumber}`;
+
+                    return (
+                        <>
+                            <StepElement
+                                stepNumber={stepNumber}
+                                label={label}
+                                isCompleted={isCompleted}
+                                isCurrent={isCurrent}
+                            />
+
+                            {!isLast && (
+                                <div
+                                    aria-hidden="true"
+                                    role="presentation"
+                                    className={cn(
+                                        'mx-3 h-0.5 flex-1 md:mb-6',
+                                        isCompleted ? 'bg-primary' : 'bg-muted',
+                                    )}
+                                />
+                            )}
+                        </>
+                    );
+                })}
+            </div>
+        </nav>
+    );
+};
