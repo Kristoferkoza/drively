@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 
 import { useWatch } from 'react-hook-form';
 
-import { LogoLink } from '@/components/LogoLink';
 import { Form } from '@/components/ui/form';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
@@ -17,9 +16,9 @@ import { getWizardSteps } from '../lib/constants';
 import { registerSchema, type RegisterFormValues } from '../lib/schemas';
 // import { StepConfirmation } from './StepConfirmation';
 import { StepIndicator } from './StepIndicator';
+import { StepRole } from './StepRole';
 // import { StepInstructorDetails } from './StepInstructorDetails';
 // import { StepPersonal } from './StepPersonal';
-// import { StepRole } from './StepRole';
 // import { StepStudentInfo } from './StepStudentInfo';
 import { WizardNav } from './WizardNav';
 
@@ -81,8 +80,6 @@ export const RegisterWizard = () => {
                 className="space-y-6"
                 aria-label="Formularz rejestracji"
             >
-                <LogoLink />
-
                 <StepIndicator
                     currentStep={stepIndex + 1}
                     totalSteps={steps.length}
@@ -91,15 +88,15 @@ export const RegisterWizard = () => {
 
                 <input type="hidden" name="payload" value={payload} />
 
-                {/* {step.id === 'role' && <StepRole />}
-                {step.id === 'personal' && <StepPersonal />}
-                {step.id === 'details' &&
+                {step.id === 'role' && <StepRole />}
+                {/* {step.id === 'personal' && <StepPersonal />} */}
+                {/* {step.id === 'details' &&
                     (role === 'instructor' ? (
                         <StepInstructorDetails />
                     ) : (
                         <StepStudentInfo />
-                    ))}
-                {step.id === 'confirm' && <StepConfirmation />} */}
+                    ))} */}
+                {/* {step.id === 'confirm' && <StepConfirmation />} */}
 
                 <WizardNav
                     isFirst={stepIndex === 0}
