@@ -29,7 +29,7 @@ const baseSchema = z.object({
         .regex(/^\+?[0-9\s-]{7,}$/, 'Podaj poprawny numer telefonu'),
 
     password: z.string().min(8, 'Hasło musi mieć minimum 8 znaków'),
-    confirmPassword: z.string().min(8),
+    confirmPassword: z.string().min(8, 'Hasło musi mieć minimum 8 znaków'),
 
     categories: z.array(z.string()),
     schoolCodes: z.array(schoolCodeSchema),

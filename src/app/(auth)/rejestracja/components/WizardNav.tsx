@@ -27,7 +27,6 @@ export const WizardNav = ({
                     type="button"
                     variant="outline"
                     onClick={onBack}
-                    className="h-12 gap-2 rounded-xl"
                     disabled={pending}
                 >
                     <ArrowLeft className="size-4" aria-hidden="true" />
@@ -37,7 +36,7 @@ export const WizardNav = ({
                 {!isLast ? (
                     <Button
                         type="button"
-                        className="h-12 flex-1 gap-2 rounded-xl"
+                        className="flex-1"
                         onClick={onNext}
                         disabled={pending}
                     >
@@ -45,11 +44,7 @@ export const WizardNav = ({
                         <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
                 ) : (
-                    <Button
-                        type="submit"
-                        className="h-12 flex-1 rounded-xl"
-                        disabled={pending}
-                    >
+                    <Button type="submit" disabled={pending}>
                         {pending ? (
                             <>
                                 <Spinner />
