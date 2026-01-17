@@ -39,14 +39,14 @@ export const CategoryPicker = ({
                             showIcon={false}
                             variant="default"
                             className={cn(
-                                'rounded-md px-3 py-1.5 text-sm font-bold',
-                                'border border-transparent',
+                                'focus-ring inline-flex items-center gap-1 rounded-md border px-3 py-1.5',
+                                'text-sm font-bold transition-colors select-none',
                                 active
-                                    ? 'bg-primary text-primary-foreground shadow-sm'
-                                    : 'bg-muted text-foreground hover:bg-muted/80 border-border',
+                                    ? 'border-primary has-[svg]:pl-3 bg-primary hover:bg-primary-hover text-primary-foreground shadow-sm'
+                                    : 'border-border text-foreground hover:bg-accent',
                             )}
                         >
-                            <span className="flex items-center gap-1">
+                            <span className="flex items-center gap-2">
                                 {category.label}
                                 {active && (
                                     <Check
