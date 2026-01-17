@@ -5,68 +5,62 @@ import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
-const CATEGORY_OPTIONS = [
-    { value: 'AM', label: 'AM' },
-    { value: 'A1', label: 'A1' },
-    { value: 'A2', label: 'A2' },
-    { value: 'A', label: 'A' },
-    { value: 'B1', label: 'B1' },
-    { value: 'B', label: 'B' },
-    { value: 'C1', label: 'C1' },
-    { value: 'C', label: 'C' },
-    { value: 'D1', label: 'D1' },
-    { value: 'D', label: 'D' },
-    { value: 'BE', label: 'B+E' },
-    { value: 'CE', label: 'C+E' },
-    { value: 'DE', label: 'D+E' },
-    { value: 'T', label: 'T' },
-] as const;
+import { CATEGORY_OPTIONS } from '../lib/constants';
 
 interface CategoryPickerProps {
     value: string[];
     error?: string;
     onToggle: (value: string) => void;
-};
+}
 
-export const CategoryPicker = ({ value, error, onToggle }: CategoryPickerProps) => {
-    return (
-        <section className="space-y-3" aria-label="Kategorie instruktora">
-            <Label>Kategorie prawa jazdy, które prowadzisz</Label>
+export const CategoryPicker = ({
+    value,
+    error,
+    onToggle,
+}: CategoryPickerProps) => (
+    <section className="space-y-3" aria-label="Kategorie instruktora">
+        <Label>Kategorie prawa jazdy, które prowadzisz</Label>
 
-            <div className="flex flex-wrap gap-2">
-                {CATEGORY_OPTIONS.map((cat) => {
-                    const active = value.includes(cat.value);
+        <div className="flex flex-wrap gap-2">
+            {CATEGORY_OPTIONS.map((category) => {
+                const active = value.includes(category.value);
 
-                    return (
-                        <button
-                            key={cat.value}
-                            type="button"
-                            onClick={() => onToggle(cat.value)}
-                            aria-pressed={active}
+                return (
+                    <button
+                        key={category.value}
+                        type="button"
+                        onClick={() => onToggle(category.value)}
+                        aria-pressed={active}
+                        className={
+                            'focus-ring rounded-md transition outline-none'
+                        }
+                    >
+                        <Badge
+                            showIcon={false}
+                            variant="default"
+                            className={cn(
+                                'rounded-md px-3 py-1.5 text-sm font-bold',
+                                'border border-transparent',
+                                active
+                                    ? 'bg-primary text-primary-foreground shadow-sm'
+                                    : 'bg-muted text-foreground hover:bg-muted/80 border-border',
+                            )}
                         >
-                            <Badge
-                                variant={active ? 'success' : 'default'}
-                                className={cn(
-                                    'px-3 py-1.5 text-sm transition-colors',
-                                    active
-                                        ? 'bg-primary hover:bg-primary/90'
-                                        : 'hover:bg-primary/10 hover:border-primary',
-                                )}
-                            >
-                                {cat.label}
+                            <span className="flex items-center gap-1">
+                                {category.label}
                                 {active && (
                                     <Check
-                                        className="ml-1 size-3"
+                                        className="size-4"
                                         aria-hidden="true"
                                     />
                                 )}
-                            </Badge>
-                        </button>
-                    );
-                })}
-            </div>
+                            </span>
+                        </Badge>
+                    </button>
+                );
+            })}
+        </div>
 
-            {error && <p className="text-destructive text-xs">{error}</p>}
-        </section>
-    );
-};
+        {error && <p className="text-destructive text-xs">{error}</p>}
+    </section>
+);

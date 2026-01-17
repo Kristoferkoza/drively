@@ -38,3 +38,20 @@ export const getWizardSteps = (role: RegisterRole | null): WizardStep[] => {
 
     return base;
 };
+
+export const CATEGORY_OPTIONS = [
+    { value: 'AM', label: 'AM' },
+    { value: 'A1', label: 'A1' },
+    { value: 'A2', label: 'A2' },
+    { value: 'A', label: 'A' },
+    { value: 'B1', label: 'B1' },
+    { value: 'B', label: 'B' },
+    { value: 'C1', label: 'C1' },
+    { value: 'C', label: 'C' },
+    { value: 'D1', label: 'D1' },
+    { value: 'D', label: 'D' },
+    { value: 'BE', label: 'B+E' },
+    { value: 'CE', label: 'C+E' },
+    { value: 'DE', label: 'D+E' },
+    { value: 'T', label: 'T' },
+] as const;
