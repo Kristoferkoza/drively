@@ -10,23 +10,23 @@ export default function Page() {
 
             <div className="space-y-4">
                 <div>
-                    <h2 className="text-2xl font-semibold">Domyślny</h2>
+                    <h2 className="text-2xl font-bold">Domyślny</h2>
                     <Badge variant="default">Domyślny Badge</Badge>
                 </div>
                 <div>
-                    <h2 className="text-2xl font-semibold">Sukces</h2>
+                    <h2 className="text-2xl font-bold">Sukces</h2>
                     <Badge variant="success">Sukces Badge</Badge>
                 </div>
                 <div>
-                    <h2 className="text-2xl font-semibold">Ostrzeżenie</h2>
+                    <h2 className="text-2xl font-bold">Ostrzeżenie</h2>
                     <Badge variant="warning">Ostrzeżenie Badge</Badge>
                 </div>
                 <div>
-                    <h2 className="text-2xl font-semibold">Destrukcyjny</h2>
+                    <h2 className="text-2xl font-bold">Destrukcyjny</h2>
                     <Badge variant="destructive">Destrukcyjny Badge</Badge>
                 </div>
                 <div>
-                    <h2 className="text-2xl font-semibold">Oczekujący</h2>
+                    <h2 className="text-2xl font-bold">Oczekujący</h2>
                     <Badge variant="pending">Oczekujący Badge</Badge>
                 </div>
             </div>

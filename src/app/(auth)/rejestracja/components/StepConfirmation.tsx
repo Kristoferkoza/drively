@@ -28,7 +28,7 @@ export const StepConfirmation = () => {
             <div className="bg-muted/30 space-y-3 rounded-2xl p-5">
                 <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Typ konta</span>
-                    <span className="font-medium">
+                    <span className="font-bold">
                         {v.role === 'student'
                             ? 'Uczeń'
                             : v.role === 'instructor'
@@ -40,17 +40,17 @@ export const StepConfirmation = () => {
                     <span className="text-muted-foreground">
                         Imię i nazwisko
                     </span>
-                    <span className="font-medium">
+                    <span className="font-bold">
                         {v.firstName} {v.lastName}
                     </span>
                 </div>
                 <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Email</span>
-                    <span className="font-medium">{v.email}</span>
+                    <span className="font-bold">{v.email}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Telefon</span>
-                    <span className="font-medium">{v.phone}</span>
+                    <span className="font-bold">{v.phone}</span>
                 </div>
 
                 {v.role === 'instructor' && (
@@ -59,7 +59,7 @@ export const StepConfirmation = () => {
                             <span className="text-muted-foreground">
                                 Kategorie
                             </span>
-                            <span className="font-medium">
+                            <span className="font-bold">
                                 {v.categories.join(', ')}
                             </span>
                         </div>
@@ -67,7 +67,7 @@ export const StepConfirmation = () => {
                             <span className="text-muted-foreground">
                                 Szkoły
                             </span>
-                            <span className="font-medium">
+                            <span className="font-bold">
                                 {v.schoolCodes.length}
                             </span>
                         </div>

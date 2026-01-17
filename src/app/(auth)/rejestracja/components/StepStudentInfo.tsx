@@ -29,12 +29,12 @@ export const StepStudentInfo = () => (
             ].map((item) => (
                 <div key={item.n} className="flex items-start gap-3">
                     <div className="bg-primary/10 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full">
-                        <span className="text-primary text-sm font-semibold">
+                        <span className="text-primary text-sm font-bold">
                             {item.n}
                         </span>
                     </div>
                     <div>
-                        <h3 className="text-foreground font-medium">
+                        <h3 className="text-foreground font-bold">
                             {item.title}
                         </h3>
                         <p className="text-muted-foreground text-sm">

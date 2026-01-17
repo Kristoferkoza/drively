@@ -222,7 +222,7 @@ export const StepInstructorDetails = () => {
                                         aria-hidden="true"
                                     />
                                     <div>
-                                        <p className="text-sm font-medium">
+                                        <p className="text-sm font-bold">
                                             {school.name}
                                         </p>
                                         <p className="text-muted-foreground text-xs">

@@ -79,7 +79,7 @@ const RoleCard = ({
 
                         <div className="flex-1">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-foreground text-lg font-semibold">
+                                <h3 className="text-foreground text-lg font-bold">
                                     {title}
                                 </h3>
 

@@ -7,13 +7,13 @@ export default async function AuthLayout({
 }: {
     children: React.ReactNode;
 }) {
-    // TODO: Jeśli użytkownik jest zalogowany, przekieruj go do panelu
-
     return (
-        <div className="flex h-screen w-full flex-col items-center overflow-auto">
-            <main className="grid h-full w-full flex-1 grid-cols-1 lg:grid-cols-2">
-                {children}
-                <AuthVisualGradient />
+        <div className="flex h-dvh w-full flex-col overflow-hidden">
+            <main className="min-h-0 flex-1 overflow-y-auto">
+                <div className="grid min-h-full w-full grid-cols-1 lg:grid-cols-2">
+                    {children}
+                    <AuthVisualGradient />
+                </div>
             </main>
 
             <Footer />
