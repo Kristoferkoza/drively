@@ -44,7 +44,7 @@ export const WizardNav = ({
                         <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
                 ) : (
-                    <Button type="submit" disabled={pending}>
+                    <Button type="submit" className="flex-1" disabled={pending}>
                         {pending ? (
                             <>
                                 <Spinner />
@@ -60,7 +60,7 @@ export const WizardNav = ({
             <p className="text-muted-foreground pt-4 text-center text-sm">
                 Masz już konto?{' '}
                 <Link
-                    href="/auth/login"
+                    href="/logowanie"
                     className="text-primary font-bold hover:underline"
                 >
                     Zaloguj się

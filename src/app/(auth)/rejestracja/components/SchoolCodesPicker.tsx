@@ -67,7 +67,7 @@ export const SchoolCodesPicker = ({
                     {value.map((school) => (
                         <div
                             key={school.code}
-                            className="bg-muted/50 flex items-center justify-between rounded-xl p-3"
+                            className="bg-muted/70 flex items-center justify-between rounded-md p-3"
                         >
                             <div className="flex items-center gap-3">
                                 <CheckCircle2
@@ -75,9 +75,9 @@ export const SchoolCodesPicker = ({
                                     aria-hidden="true"
                                 />
                                 <div>
-                                    <p className="text-sm font-bold">
+                                    <b className="text-sm">
                                         {school.name}
-                                    </p>
+                                    </b>
                                     <p className="text-muted-foreground text-xs">
                                         Kod: {school.code}
                                     </p>
