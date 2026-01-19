@@ -10,7 +10,7 @@ export const userTypeSchema = z.enum([
 ]);
 export const profileStatusSchema = z.enum(['inactive', 'active']);
 
-export const baseProfileSchema = z.object({
+const baseProfileSchema = z.object({
     id: z.uuid(),
     firstName: z.string(),
     lastName: z.string(),
@@ -21,21 +21,21 @@ export const baseProfileSchema = z.object({
     dateOfBirth: dateSchema,
 });
 
-export const studentProfileSchema = baseProfileSchema.extend({
+const studentProfileSchema = baseProfileSchema.extend({
     userType: z.literal('student'),
 });
 
-export const instructorProfileSchema = baseProfileSchema.extend({
+const instructorProfileSchema = baseProfileSchema.extend({
     userType: z.literal('instructor'),
     // TODO: Change to schoolSchema
     school: z.string().nullable()
 });
 
-export const schoolManagerProfileSchema = baseProfileSchema.extend({
+const schoolManagerProfileSchema = baseProfileSchema.extend({
     userType: z.literal('school_manager'),
 });
 
-export const adminProfileSchema = baseProfileSchema.extend({
+const adminProfileSchema = baseProfileSchema.extend({
     userType: z.literal('admin'),
 });
 

@@ -1,14 +1,23 @@
+import { redirect } from 'next/navigation';
+
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
-import { BottomNav } from './components/BottomNav';
+import { getMyProfileBasic } from '@/lib/profile/basic';
+
 import { Footer } from '../../components/Footer';
+import { BottomNav } from './components/BottomNav';
 import { Sidebar } from './components/Sidebar';
 
-export default function RootLayout({
+export default async function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const profile = await getMyProfileBasic();
+    if (!profile) {
+        redirect('/logowanie');
+    }
+
     return (
         <NuqsAdapter>
             <div className="bg-background flex h-screen w-full">
