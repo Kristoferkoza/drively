@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 
 import { ArrowRightIcon } from 'lucide-react';
 
 import { ErrorBox } from '@/components/ErrorBox';
+import { EmailInput } from '@/components/inputs/EmailInput';
+import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
 import {
     Form,
@@ -20,8 +23,6 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { login } from '../lib/actions';
 import { loginSchema } from '../lib/schemas';
-import { EmailInput } from '@/components/inputs/EmailInput';
-import { PasswordInput } from '@/components/inputs/PasswordInput';
 
 export const LoginForm = () => {
     const alertRef = useRef<HTMLDivElement>(null);
@@ -84,6 +85,12 @@ export const LoginForm = () => {
                                     {...field}
                                 />
                             </FormControl>
+                            <Link
+                                href="/zapomnialem-hasla"
+                                className="text-primary ml-auto hover:text-primary/80 text-sm transition-colors"
+                            >
+                                Zapomniałeś hasła?
+                            </Link>
                             <FormMessage />
                         </FormItem>
                     )}
