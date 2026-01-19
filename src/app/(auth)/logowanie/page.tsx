@@ -22,11 +22,11 @@ export default function LoginPage() {
                     </p>
                 </div>
 
-                <GoogleButton />
+                <LoginForm />
 
                 <SeparatorWithText text="lub" />
 
-                <LoginForm />
+                <GoogleButton />
 
                 <p className="text-muted-foreground text-center text-sm">
                     Nie masz jeszcze konta?{' '}
