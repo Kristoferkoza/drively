@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 
-interface RoleCardProps {
+interface SelectCardProps {
     selected: boolean;
     accent: 'primary' | 'secondary';
     title: string;
@@ -13,14 +13,14 @@ interface RoleCardProps {
     onSelect: () => void;
 }
 
-export const RoleCard = ({
+export const SelectCard = ({
     selected,
     accent,
     title,
     description,
     Icon,
     onSelect,
-}: RoleCardProps) => {
+}: SelectCardProps) => {
     const ringClass =
         accent === 'primary'
             ? 'border-primary ring-primary/20'

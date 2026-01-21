@@ -1,8 +1,9 @@
 import { GraduationCap, UserCheck } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 
+import { SelectCard } from '@/components/SelectCard';
+
 import type { RegisterFormValues } from '../lib/schemas';
-import { RoleCard } from './RoleCard';
 import { StepHeader } from './StepHeader';
 
 export const StepRole = () => {
@@ -24,7 +25,7 @@ export const StepRole = () => {
             )}
 
             <div className="space-y-4">
-                <RoleCard
+                <SelectCard
                     selected={role === 'student'}
                     accent="primary"
                     title="Uczeń"
@@ -35,7 +36,7 @@ export const StepRole = () => {
                     }
                 />
 
-                <RoleCard
+                <SelectCard
                     selected={role === 'instructor'}
                     accent="secondary"
                     title="Instruktor"

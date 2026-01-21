@@ -1,8 +1,8 @@
-import { redirect } from 'next/navigation';
+// import { redirect } from 'next/navigation';
 
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
-import { getMyProfileBasic } from '@/lib/profile/basic';
+// import { getMyProfileBasic } from '@/lib/profile/basic';
 
 import { Footer } from '../../components/Footer';
 import { BottomNav } from './components/BottomNav';
@@ -13,10 +13,10 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const profile = await getMyProfileBasic();
-    if (!profile) {
-        redirect('/logowanie');
-    }
+    // const profile = await getMyProfileBasic();
+    // if (!profile) {
+    //     redirect('/logowanie');
+    // }
 
     return (
         <NuqsAdapter>
