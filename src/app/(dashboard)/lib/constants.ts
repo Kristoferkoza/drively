@@ -41,7 +41,7 @@ const theoryItem: NavItem = {
 const schoolSearchItem: NavItem = {
     icon: Search,
     label: 'Wyszukiwarka',
-    href: '/wyszukiwarka',
+    href: '/wyszukiwarka/wybierz-kategorie',
     roles: ['student'],
 };
 
