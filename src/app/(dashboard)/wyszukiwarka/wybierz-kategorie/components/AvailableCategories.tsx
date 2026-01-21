@@ -1,3 +1,5 @@
+'use client'
+
 import { SelectCard } from '@/components/SelectCard';
 import { Badge } from '@/components/ui/badge';
 
