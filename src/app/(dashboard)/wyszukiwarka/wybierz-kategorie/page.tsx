@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 
 import { AlertCircle, ArrowRight, GraduationCap } from 'lucide-react';
 
+import { SelectCard } from '@/components/SelectCard';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { CategoryCard } from './components/CategoryCard';
 import { licenseCategories } from './lib/constants';
 
 export default function CourseCategorySelectPage() {
@@ -64,20 +65,26 @@ export default function CourseCategorySelectPage() {
             </div>
 
             {/* Categories list */}
-            <div className="mb-2 space-y-3">
-                <h2 className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+            <div className="space-y-3">
+                <h2 className="text-muted-foreground text-sm font-bold uppercase">
                     Dostępne kategorie
                 </h2>
 
                 <div className="space-y-2">
-                    {licenseCategories.map((category) => (
-                        <CategoryCard
-                            key={category.id}
-                            {...category}
-                            isSelected={selectedCategory === category.id}
-                            onClick={() => handleSelect(category.id)}
-                        />
-                    ))}
+                    {licenseCategories.map(
+                        ({ id, name, description, icon, minAge }) => (
+                            <SelectCard
+                                key={id}
+                                selected={selectedCategory === id}
+                                accent="primary"
+                                title={name}
+                                description={description}
+                                icon={icon}
+                                onSelect={() => handleSelect(id)}
+                                titleSuffix={<Badge>od {minAge} lat</Badge>}
+                            />
+                        ),
+                    )}
                 </div>
             </div>
 
@@ -89,7 +96,7 @@ export default function CourseCategorySelectPage() {
                     onClick={handleContinue}
                 >
                     Szukaj szkół jazdy
-                    <ArrowRight className="ml-2 size-4" aria-hidden="true" />
+                    <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
             </div>
         </div>

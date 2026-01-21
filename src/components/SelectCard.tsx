@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-import { BgIcon } from '@/components/BgIcon'; // <- dostosuj import
+import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
@@ -12,6 +12,8 @@ interface SelectCardProps {
     description: string;
     icon: LucideIcon;
     onSelect: () => void;
+
+    titleSuffix?: React.ReactNode;
 }
 
 export const SelectCard = ({
@@ -21,6 +23,7 @@ export const SelectCard = ({
     description,
     icon,
     onSelect,
+    titleSuffix,
 }: SelectCardProps) => {
     const ringClass =
         accent === 'primary'
@@ -68,11 +71,15 @@ export const SelectCard = ({
                             iconClassName="text-current"
                         />
 
-                        <div className="flex-1 space-y-1">
-                            <h3 className="text-foreground text-lg font-bold">
-                                {title}
-                            </h3>
-                            <p className="text-muted-foreground text-sm">
+                        <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-2">
+                                <h3 className="text-foreground text-lg font-bold">
+                                    {title}
+                                </h3>
+                                {titleSuffix}
+                            </div>
+
+                            <p className="text-muted-foreground truncate text-sm">
                                 {description}
                             </p>
                         </div>
