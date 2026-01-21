@@ -32,10 +32,6 @@ export const SidebarItem = ({
                 aria-hidden="true"
             />
             <span>{label}</span>
-
-            {isActive && (
-                <div className="ml-auto size-2 rounded-full bg-blue-600" />
-            )}
         </Link>
     </li>
 );
