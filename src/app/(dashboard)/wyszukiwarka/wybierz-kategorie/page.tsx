@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 import { ArrowRight, GraduationCap } from 'lucide-react';
 
@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { AvailableCategories } from './components/AvailableCategories';
 
 export default function CourseCategorySelectPage() {
-    const router = useRouter();
     const [selectedCategory, setSelectedCategory] = useState<string | null>(
         null,
     );
@@ -20,14 +19,6 @@ export default function CourseCategorySelectPage() {
     const handleSelect = useCallback((id: string) => {
         setSelectedCategory(id);
     }, []);
-
-    const handleContinue = useCallback(() => {
-        if (!selectedCategory) return;
-
-        router.push(
-            `/wyszukiwarka/szkoly?category=${encodeURIComponent(selectedCategory)}`,
-        );
-    }, [router, selectedCategory]);
 
     return (
         <div className="mx-auto max-w-2xl space-y-6 p-4 pb-24">
@@ -55,13 +46,13 @@ export default function CourseCategorySelectPage() {
             </div>
 
             <div className="from-background via-background fixed right-0 bottom-20 left-0 bg-linear-to-t to-transparent p-4 md:static md:bg-none md:p-0">
-                <Button
-                    className="w-full"
-                    disabled={!selectedCategory}
-                    onClick={handleContinue}
-                >
-                    Szukaj szkół jazdy
-                    <ArrowRight className="size-4" aria-hidden="true" />
+                <Button asChild className="w-full" disabled={!selectedCategory}>
+                    <Link
+                        href={`wyszukiwarka/szkoly?category=${selectedCategory}`}
+                    >
+                        Szukaj szkół jazdy
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
                 </Button>
             </div>
         </div>
