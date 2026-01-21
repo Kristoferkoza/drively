@@ -1,37 +1,65 @@
+import { cva, type VariantProps } from 'class-variance-authority';
 import type { LucideIcon } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
 
-interface BgIconProps {
-    color?: 'white' | 'blue' | 'purple';
+const bgVariants = cva('shrink-0 rounded-xl transition-colors', {
+    variants: {
+        color: {
+            white: 'bg-white/20',
+            gray: 'bg-gray-900/10',
+            blue: 'bg-blue-600/10',
+            purple: 'bg-purple-700/10',
+        },
+        size: {
+            default: 'p-2',
+            xl: 'p-3',
+        },
+    },
+    defaultVariants: {
+        color: 'blue',
+        size: 'default',
+    },
+});
+
+const bgIconVariants = cva('', {
+    variants: {
+        color: {
+            white: 'text-white',
+            gray: 'text-gray-900',
+            blue: 'text-blue-600',
+            purple: 'text-purple-700',
+        },
+        size: {
+            default: 'size-5',
+            xl: 'size-6',
+        },
+    },
+    defaultVariants: {
+        color: 'blue',
+        size: 'default',
+    },
+});
+
+type BgIconVariantProps = VariantProps<typeof bgVariants>;
+
+interface BgIconProps extends BgIconVariantProps {
     icon: LucideIcon;
     className?: string;
     iconClassName?: string;
 }
 
-const COLOR_CLASSES: Record<
-    NonNullable<BgIconProps['color']>,
-    { bg: string; fg: string }
-> = {
-    white: { bg: 'bg-white/10', fg: 'text-white' },
-    blue: { bg: 'bg-blue-700/10', fg: 'text-blue-700' },
-    purple: { bg: 'bg-purple-700/10', fg: 'text-purple-700' },
-};
-
 export const BgIcon = ({
     color = 'blue',
+    size = 'default',
     icon: Icon,
     className,
     iconClassName,
 }: BgIconProps) => {
-    const c = safeGet(COLOR_CLASSES, color);
-    if (!c) return null;
-
     return (
-        <div className={cn('rounded-xl p-2 shrink-0', c.bg, className)}>
+        <div className={cn(bgVariants({ color, size }), className)}>
             <Icon
-                className={cn('size-5', c.fg, iconClassName)}
+                className={cn(bgIconVariants({ color, size }), iconClassName)}
                 aria-hidden="true"
             />
         </div>
