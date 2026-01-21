@@ -1,5 +1,5 @@
 import { WorkInProgress } from '@/components/WorkInProgress';
 
-export default function SzkolyJazdyPage() {
+export default function WyszukiwarkaPage() {
     return <WorkInProgress />;
 }

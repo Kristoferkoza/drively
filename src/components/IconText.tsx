@@ -1,9 +1,17 @@
+import React from 'react';
+
+import type { LucideIcon } from 'lucide-react';
+
+import { BgIcon } from '@/components/BgIcon';
+
 import { cn } from '@/lib/cn';
 
 interface IconTextProps extends React.HTMLAttributes<HTMLDivElement> {
-    icon?: React.ComponentType<{ className?: string }>;
+    icon?: LucideIcon;
     iconClassName?: string;
     align?: 'center' | 'start';
+    showBackground?: boolean;
+    bgColor?: 'white' | 'blue' | 'purple';
     children: React.ReactNode;
 }
 
@@ -11,6 +19,8 @@ export const IconText = ({
     icon: Icon,
     iconClassName,
     align = 'center',
+    showBackground = false,
+    bgColor = 'blue',
     children,
     className,
     ...props
@@ -24,10 +34,21 @@ export const IconText = ({
         {...props}
     >
         {Icon ? (
-            <Icon
-                className={cn('size-5 shrink-0 text-gray-500', iconClassName)}
-                aria-hidden="true"
-            />
+            showBackground ? (
+                <BgIcon
+                    icon={Icon}
+                    color={bgColor}
+                    iconClassName={iconClassName}
+                />
+            ) : (
+                <Icon
+                    className={cn(
+                        'size-5 shrink-0 text-gray-500',
+                        iconClassName,
+                    )}
+                    aria-hidden="true"
+                />
+            )
         ) : (
             <span
                 className={cn('size-5 shrink-0', iconClassName)}

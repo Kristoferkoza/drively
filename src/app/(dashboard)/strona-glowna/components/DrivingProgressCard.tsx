@@ -19,17 +19,11 @@ export const DrivingProgressCard = ({
         <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
             <div className="flex items-start justify-between">
                 <div className="flex-1 space-y-2">
-                    <div className="flex items-center gap-2">
-                        <div className="rounded-xl bg-purple-700/10 p-2">
-                            <Car
-                                className="size-5 text-purple-700"
-                                aria-hidden="true"
-                            />
-                        </div>
+                    <IconText showBackground={true} icon={Car} bgColor='purple'>
                         <span className="text-sm font-bold text-gray-950">
                             Praktyka
                         </span>
-                    </div>
+                    </IconText>
 
                     <h3 className="text-xl font-bold">Jazdy praktyczne</h3>
 

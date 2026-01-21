@@ -14,13 +14,13 @@ export const bottomNavItems: NavItem[] = [
         icon: Bell,
         label: 'Powiadomienia',
         href: '/powiadomienia',
-        roles: ['student', 'instructor', 'school', 'admin'],
+        roles: ['student', 'instructor', 'school_manager', 'admin'],
     },
     {
         icon: User,
         label: 'Profil',
         href: '/profil',
-        roles: ['student', 'instructor', 'school', 'admin'],
+        roles: ['student', 'instructor', 'school_manager', 'admin'],
     },
 ];
 
@@ -28,7 +28,7 @@ const homeItem: NavItem = {
     icon: Home,
     label: 'Strona główna',
     href: '/strona-glowna',
-    roles: ['student', 'instructor', 'school', 'admin'],
+    roles: ['student', 'instructor', 'school_manager', 'admin'],
 };
 
 const theoryItem: NavItem = {
@@ -40,8 +40,8 @@ const theoryItem: NavItem = {
 
 const schoolSearchItem: NavItem = {
     icon: Search,
-    label: 'Szkoły jazdy',
-    href: '/szkoly-jazdy',
+    label: 'Wyszukiwarka',
+    href: '/wyszukiwarka',
     roles: ['student'],
 };
 
