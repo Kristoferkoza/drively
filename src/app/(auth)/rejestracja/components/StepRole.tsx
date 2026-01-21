@@ -30,7 +30,7 @@ export const StepRole = () => {
                     accent="primary"
                     title="Uczeń"
                     description="Chcę przygotować się do egzaminu i śledzić postępy w nauce."
-                    Icon={GraduationCap}
+                    icon={GraduationCap}
                     onSelect={() =>
                         setValue('role', 'student', { shouldValidate: true })
                     }
@@ -41,7 +41,7 @@ export const StepRole = () => {
                     accent="secondary"
                     title="Instruktor"
                     description="Chcę zarządzać kursantami i pracować w wielu szkołach."
-                    Icon={UserCheck}
+                    icon={UserCheck}
                     onSelect={() =>
                         setValue('role', 'instructor', { shouldValidate: true })
                     }

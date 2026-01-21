@@ -3,24 +3,27 @@ import type { LucideIcon } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
-const bgVariants = cva('shrink-0 rounded-xl transition-colors', {
-    variants: {
-        color: {
-            white: 'bg-white/20',
-            gray: 'bg-gray-900/10',
-            blue: 'bg-blue-600/10',
-            purple: 'bg-purple-700/10',
+const bgVariants = cva(
+    'shrink-0 inline-flex items-center justify-center rounded-xl transition-colors',
+    {
+        variants: {
+            color: {
+                white: 'bg-white/20',
+                gray: 'bg-gray-900/10',
+                blue: 'bg-blue-600/10',
+                purple: 'bg-purple-700/10',
+            },
+            size: {
+                default: 'p-2',
+                xl: 'p-3',
+            },
         },
-        size: {
-            default: 'p-2',
-            xl: 'p-3',
+        defaultVariants: {
+            color: 'blue',
+            size: 'default',
         },
     },
-    defaultVariants: {
-        color: 'blue',
-        size: 'default',
-    },
-});
+);
 
 const bgIconVariants = cva('', {
     variants: {

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
+import { BgIcon } from '@/components/BgIcon'; // <- dostosuj import
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
@@ -9,7 +10,7 @@ interface SelectCardProps {
     accent: 'primary' | 'secondary';
     title: string;
     description: string;
-    Icon: LucideIcon;
+    icon: LucideIcon;
     onSelect: () => void;
 }
 
@@ -18,7 +19,7 @@ export const SelectCard = ({
     accent,
     title,
     description,
-    Icon,
+    icon,
     onSelect,
 }: SelectCardProps) => {
     const ringClass =
@@ -41,6 +42,8 @@ export const SelectCard = ({
             ? 'bg-primary/10 text-primary'
             : 'bg-secondary/10 text-secondary';
 
+    const iconWrapperClass = selected ? iconSelectedClass : iconDefaultClass;
+
     return (
         <button
             type="button"
@@ -58,14 +61,12 @@ export const SelectCard = ({
             >
                 <CardContent className="p-5">
                     <div className="flex items-start gap-4">
-                        <div
-                            className={cn(
-                                'flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors',
-                                selected ? iconSelectedClass : iconDefaultClass,
-                            )}
-                        >
-                            <Icon className="size-6" aria-hidden="true" />
-                        </div>
+                        <BgIcon
+                            icon={icon}
+                            size="xl"
+                            className={iconWrapperClass}
+                            iconClassName="text-current"
+                        />
 
                         <div className="flex-1 space-y-1">
                             <h3 className="text-foreground text-lg font-bold">
