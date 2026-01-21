@@ -5,12 +5,11 @@ import { useRouter } from 'next/navigation';
 
 import { ArrowRight, GraduationCap } from 'lucide-react';
 
+import { DashboardHeader } from '@/components/DashboardHeader';
 import { NoticeBox } from '@/components/NoticeBox';
-import { SelectCard } from '@/components/SelectCard';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { licenseCategories } from './lib/constants';
+import { AvailableCategories } from './components/AvailableCategories';
 
 export default function CourseCategorySelectPage() {
     const router = useRouter();
@@ -32,56 +31,29 @@ export default function CourseCategorySelectPage() {
 
     return (
         <div className="mx-auto max-w-2xl space-y-6 p-4 pb-24">
-            {/* Header */}
-            <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
-                        <GraduationCap
-                            className="text-primary size-5"
-                            aria-hidden="true"
-                        />
-                    </div>
-                    <h1 className="text-foreground text-xl font-bold">
-                        Zapisz się na kurs
-                    </h1>
-                </div>
-                <p className="text-muted-foreground">
-                    Wybierz kategorię prawa jazdy, która Cię interesuje
-                </p>
-            </div>
+            <DashboardHeader
+                icon={GraduationCap}
+                title="Zapisz się na kurs"
+                description="Wybierz kategorię prawa jazdy, która Cię interesuje"
+            />
 
-            {/* Course limit banner */}
             <NoticeBox
                 variant="warning"
                 title="Jeden kurs na raz"
                 description="W jednym momencie możesz być zapisany wyłącznie na jeden kurs prawa jazdy. Nowy kurs możesz rozpocząć po zdaniu egzaminu państwowego."
             />
 
-            {/* Categories list */}
             <div className="space-y-3">
                 <h2 className="text-muted-foreground text-lg font-bold uppercase">
                     Dostępne kategorie
                 </h2>
 
-                <div className="space-y-2">
-                    {licenseCategories.map(
-                        ({ id, name, description, icon, minAge }) => (
-                            <SelectCard
-                                key={id}
-                                selected={selectedCategory === id}
-                                accent="primary"
-                                title={name}
-                                description={description}
-                                icon={icon}
-                                onSelect={() => handleSelect(id)}
-                                titleSuffix={<Badge>od {minAge} lat</Badge>}
-                            />
-                        ),
-                    )}
-                </div>
+                <AvailableCategories
+                    selectedCategory={selectedCategory}
+                    handleSelect={handleSelect}
+                />
             </div>
 
-            {/* Continue button - fixed on mobile */}
             <div className="from-background via-background fixed right-0 bottom-20 left-0 bg-linear-to-t to-transparent p-4 md:static md:bg-none md:p-0">
                 <Button
                     className="w-full"
