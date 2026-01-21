@@ -3,8 +3,9 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { AlertCircle, ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, GraduationCap } from 'lucide-react';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import { SelectCard } from '@/components/SelectCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,23 +51,15 @@ export default function CourseCategorySelectPage() {
             </div>
 
             {/* Course limit banner */}
-            <div className="bg-warning/10 border-warning/30 flex items-start gap-3 rounded-xl border p-4">
-                <AlertCircle className="text-warning mt-0.5 h-5 w-5 shrink-0" />
-                <div>
-                    <p className="text-foreground text-sm font-medium">
-                        Jeden kurs na raz
-                    </p>
-                    <p className="text-muted-foreground mt-0.5 text-sm">
-                        W jednym momencie możesz być zapisany wyłącznie na jeden
-                        kurs prawa jazdy. Nowy kurs możesz rozpocząć po zdaniu
-                        egzaminu państwowego.
-                    </p>
-                </div>
-            </div>
+            <NoticeBox
+                variant="warning"
+                title="Jeden kurs na raz"
+                description="W jednym momencie możesz być zapisany wyłącznie na jeden kurs prawa jazdy. Nowy kurs możesz rozpocząć po zdaniu egzaminu państwowego."
+            />
 
             {/* Categories list */}
             <div className="space-y-3">
-                <h2 className="text-muted-foreground text-sm font-bold uppercase">
+                <h2 className="text-muted-foreground text-lg font-bold uppercase">
                     Dostępne kategorie
                 </h2>
 
