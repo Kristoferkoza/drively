@@ -1,0 +1,170 @@
+'use client';
+
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+
+interface RovingFocusItem {
+    value: string;
+    disabled?: boolean;
+}
+
+interface UseRovingFocusProps<T extends RovingFocusItem> {
+    items: T[];
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    onSelect?: (item: T) => void;
+}
+
+export const useRovingFocus = <T extends RovingFocusItem>({
+    items,
+    open,
+    onOpenChange,
+    onSelect,
+}: UseRovingFocusProps<T>) => {
+    const [focusedIndex, setFocusedIndex] = useState(-1);
+    const itemRefsMap = useRef(new Map<number, HTMLElement | null>());
+
+    // Get indices of all enabled items
+    const enabledIndices = useMemo(
+        () =>
+            items
+                .map((item, idx) => (!item.disabled ? idx : null))
+                .filter((idx): idx is number => idx !== null),
+        [items],
+    );
+
+    // Focus element when index changes
+    useLayoutEffect(() => {
+        if (focusedIndex >= 0 && focusedIndex < itemRefsMap.current.size) {
+            itemRefsMap.current.get(focusedIndex)?.focus();
+        }
+    }, [focusedIndex]);
+
+    // Reset focus when closing/opening
+    useLayoutEffect(() => {
+        if (!open) {
+            setFocusedIndex(-1);
+        } else {
+            setFocusedIndex(enabledIndices[0]);
+        }
+    }, [open, enabledIndices]);
+
+    // Container Key Down Handler
+    const handleContainerKeyDown = useCallback(
+        (e: React.KeyboardEvent) => {
+            if (!open) return;
+
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                return;
+            }
+
+            if (enabledIndices.length === 0) return;
+            const currentEnabledIndex = enabledIndices.indexOf(focusedIndex);
+            const lastEnabledIndex = enabledIndices.length - 1;
+
+            switch (e.key) {
+                case 'ArrowDown':
+                    e.preventDefault();
+
+                    if (focusedIndex === -1) {
+                        // Move to first
+                        setFocusedIndex(enabledIndices[0]);
+                    } else if (currentEnabledIndex < lastEnabledIndex) {
+                        // Move to next
+                        const next = enabledIndices[currentEnabledIndex + 1];
+                        setFocusedIndex(next);
+                    }
+                    break;
+
+                case 'ArrowUp':
+                    e.preventDefault();
+
+                    if (focusedIndex === -1) {
+                        // Move to first
+                        setFocusedIndex(enabledIndices[0]);
+                    } else if (currentEnabledIndex > 0) {
+                        // Move to prev
+                        const prev = enabledIndices[currentEnabledIndex - 1];
+                        setFocusedIndex(prev);
+                    }
+                    break;
+
+                case 'Home':
+                    e.preventDefault();
+                    setFocusedIndex(enabledIndices[0]);
+                    break;
+
+                case 'End':
+                    e.preventDefault();
+                    const last = enabledIndices.at(lastEnabledIndex);
+                    if (last) setFocusedIndex(last);
+                    break;
+
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    if (focusedIndex >= 0 && focusedIndex < items.length) {
+                        const item = items.at(focusedIndex);
+                        if (item && !item.disabled) {
+                            onSelect?.(item);
+                        }
+                    }
+                    break;
+            }
+        },
+        [open, focusedIndex, enabledIndices, items, onSelect],
+    );
+
+    // Trigger Key Down Handler
+    const handleTriggerKeyDown = useCallback(
+        (e: React.KeyboardEvent) => {
+            if (open) return;
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                onOpenChange(true);
+            }
+        },
+        [open, onOpenChange],
+    );
+
+    const focusElement = (el: HTMLElement) => {
+        const idx = el.dataset.index;
+        if (idx) setFocusedIndex(Number(idx));
+    };
+
+    const handleItemMouseEnter: React.MouseEventHandler<HTMLButtonElement> =
+        useCallback((e) => focusElement(e.currentTarget), []);
+
+    const handleItemFocus: React.FocusEventHandler<HTMLButtonElement> =
+        useCallback((e) => focusElement(e.currentTarget), []);
+
+    const getContainerProps = useCallback(
+        () => ({ onKeyDown: handleContainerKeyDown }),
+        [handleContainerKeyDown],
+    );
+
+    const getTriggerProps = useCallback(
+        () => ({ onKeyDown: handleTriggerKeyDown }),
+        [handleTriggerKeyDown],
+    );
+
+    const getItemProps = useCallback(
+        (index: number) => ({
+            ref: (el: HTMLElement | null) => {
+                itemRefsMap.current.set(index, el);
+            },
+            tabIndex: focusedIndex === index ? 0 : -1,
+            onMouseEnter: handleItemMouseEnter,
+            onFocus: handleItemFocus,
+            'data-index': index,
+        }),
+        [focusedIndex, handleItemMouseEnter, handleItemFocus],
+    );
+
+    return {
+        getContainerProps,
+        getTriggerProps,
+        getItemProps,
+    };
+};
