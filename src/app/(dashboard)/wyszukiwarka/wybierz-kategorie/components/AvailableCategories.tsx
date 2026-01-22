@@ -2,10 +2,10 @@
 
 import { SelectCard } from '@/components/SelectCard';
 import { Badge } from '@/components/ui/badge';
+import { LICENSE_CATEGORY_ICONS, licenseCategories } from '@/lib/category/constants';
 
 import { safeGet } from '@/utils/safeGet';
 
-import { LICENSE_CATEGORY_ICONS, licenseCategories } from '../lib/constants';
 
 interface AvailableCategoriesProps {
     selectedCategory: string | null;
@@ -17,19 +17,19 @@ export const AvailableCategories = ({
     selectedCategory,
 }: AvailableCategoriesProps) => (
     <div className="space-y-2">
-        {licenseCategories.map(({ id, name, description, iconKey, minAge }) => {
+        {licenseCategories.map(({ uuid, name, description, iconKey, minAge }) => {
             const Icon = safeGet(LICENSE_CATEGORY_ICONS, iconKey);
             if (!Icon) return null;
 
             return (
                 <SelectCard
-                    key={id}
-                    selected={selectedCategory === id}
+                    key={uuid}
+                    selected={selectedCategory === uuid}
                     accent="primary"
                     title={name}
                     description={description}
                     icon={Icon}
-                    onSelect={() => handleSelect(id)}
+                    onSelect={() => handleSelect(uuid)}
                     titleSuffix={<Badge>od {minAge} lat</Badge>}
                 />
             );
