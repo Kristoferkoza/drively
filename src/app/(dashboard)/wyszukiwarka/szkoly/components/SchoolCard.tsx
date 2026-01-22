@@ -26,19 +26,24 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
         school.imageUrl ||
         'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
+    const href = `/wyszukiwarka/szkoly/${school.uuid}?${new URLSearchParams({
+        category: selectedCategory,
+    }).toString()}`;
+
     return (
         <Card
             className="border-border cursor-pointer overflow-hidden transition-all duration-200 hover:shadow-lg"
-            onClick={() =>
-                router.push(
-                    `/wyszukiwarka/szkoly/${school.uuid}?category=${selectedCategory}`,
-                )
-            }
+            role="link"
+            tabIndex={0}
+            onClick={() => router.push(href)}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') router.push(href);
+            }}
         >
             <div className="relative h-36 overflow-hidden">
                 <Image
                     src={imageSrc}
-                    alt={school.name}
+                    alt={`Zdjęcie szkoły: ${school.name}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 600px"
                     className="object-cover"
