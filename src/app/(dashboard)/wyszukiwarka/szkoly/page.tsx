@@ -1,15 +1,27 @@
 import { Car } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-export default function SchoolsPage() {
+import { SchoolsList } from './components/SchoolsList';
+import { mockSchools } from './lib/constants';
+
+export default async function SchoolsPage(
+    {
+        // searchParams,
+    }: {
+        searchParams: Promise<SearchParams>;
+    },
+) {
     return (
         <div className="space-y-6">
             <DashboardHeader
                 icon={Car}
                 title="Szkoły jazdy"
-                description="Wybierz kategorię prawa jazdy, która Cię interesuje"
+                description="Wybierz szkołę, która najlepiej odpowiada Twoim oczekiwaniom"
             />
+
+            <SchoolsList schools={mockSchools} selectedCategory="B" />
         </div>
     );
 }
