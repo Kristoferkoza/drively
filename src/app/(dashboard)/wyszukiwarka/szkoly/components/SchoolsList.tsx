@@ -17,7 +17,7 @@ interface SchoolListProps {
 export const SchoolsList = ({ schools, selectedCategory }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
     return (
-        <div>
+        <>
             {/* FILTERS */}
             <SchoolListFilters startTransition={startTransition} />
 
@@ -29,6 +29,6 @@ export const SchoolsList = ({ schools, selectedCategory }: SchoolListProps) => {
 
             {/* PAGINATION - TODO */}
             {pending}
-        </div>
+        </>
     );
 };
