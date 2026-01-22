@@ -3,8 +3,9 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { exampleSchools } from '@/lib/school/constants';
+
 import { SchoolsList } from './components/SchoolsList';
-import { mockSchools } from './lib/constants';
 
 export default async function SchoolsPage(
     {
@@ -21,7 +22,11 @@ export default async function SchoolsPage(
                 description="Wybierz szkołę, która najlepiej odpowiada Twoim oczekiwaniom"
             />
 
-            <SchoolsList schools={mockSchools} selectedCategory="B" />
+            <SchoolsList
+                schools={exampleSchools.items}
+                totalCount={exampleSchools.totalCount}
+                selectedCategory="B"
+            />
         </div>
     );
 }

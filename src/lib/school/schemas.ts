@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 import { categorySchema } from '../category';
+import { courseSchema } from '../course/schemas';
+import { instructorSchema } from '../instructor/schemas';
+import { reviewSchema } from '../review/schemas';
+import { vehicleSchema } from '../vehicle/schemas';
 
 const drivingSchoolSchema = z.object({
     uuid: z.uuid(),
@@ -11,6 +15,7 @@ const drivingSchoolSchema = z.object({
     imageUrl: z.string(),
     rating: z.number(),
     passRate: z.number(),
+    courses: z.array(courseSchema),
 });
 
 export const drivingSchoolDetailsSchema = drivingSchoolSchema.extend({
@@ -21,10 +26,9 @@ export const drivingSchoolDetailsSchema = drivingSchoolSchema.extend({
     website: z.string().optional(),
     reviewCount: z.number(),
     refundPolicy: z.string(),
-    // instructors: Instructor[];
-    // vehicles: Vehicle[];
-    // courses: Course[];
-    // reviews: Review[];
+    instructors: z.array(instructorSchema),
+    vehicles: z.array(vehicleSchema),
+    reviews: z.array(reviewSchema),
 });
 
 export const drivingSchoolsSchema = z.object({

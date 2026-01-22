@@ -7,8 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { Category } from '@/lib/category';
+import type { DrivingSchool } from '@/lib/school/schemas';
 
-import type { DrivingSchool } from '../lib/constants';
 import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
@@ -23,7 +23,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
         : school.courses[0];
 
     const imageSrc =
-        school.images[0] ||
+        school.imageUrl ||
         'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
     return (
@@ -31,7 +31,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
             className="border-border cursor-pointer overflow-hidden transition-all duration-200 hover:shadow-lg"
             onClick={() =>
                 router.push(
-                    `/wyszukiwarka/szkoly/${school.id}?category=${selectedCategory}`,
+                    `/wyszukiwarka/szkoly/${school.uuid}?category=${selectedCategory}`,
                 )
             }
         >

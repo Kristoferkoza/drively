@@ -2,10 +2,11 @@
 
 import type { Category } from '@/lib/category';
 import { SchoolCard } from './SchoolCard';
-import type { DrivingSchool } from '../lib/constants';
+import type { DrivingSchool } from '@/lib/school/schemas';
 
 interface SchoolListProps {
     schools: DrivingSchool[];
+    totalCount: number
     selectedCategory: Category;
 }
 
