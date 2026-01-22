@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { createRawSchema } from '../schemas/transforms';
+
 const licenseCategoryIconKeySchema = z.enum(['bike', 'car', 'truck', 'bus']);
 
-const categorySchema = z.enum([
+export const categorySchema = z.enum([
     'AM',
     'A1',
     'A2',
@@ -21,7 +23,7 @@ const categorySchema = z.enum([
     'D1+E',
 ]);
 
-export const licenseCategorySchema = z.object({
+const licenseCategorySchema = z.object({
     uuid: z.uuid(),
     name: categorySchema,
     description: z.string(),
@@ -29,7 +31,11 @@ export const licenseCategorySchema = z.object({
     minAge: z.number().int().positive(),
 });
 
-export const licenseCategoriesSchema = z.array(licenseCategorySchema);
+const licenseCategoriesSchema = z.array(licenseCategorySchema);
+
+export const rawLicenseCategoriesSchema = createRawSchema(
+    licenseCategoriesSchema,
+);
 
 export type LicenseCategory = z.infer<typeof licenseCategorySchema>;
 export type LicenseCategoryIconKey = z.infer<
