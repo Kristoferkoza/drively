@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { Category } from '@/lib/category';
 
 import type { DrivingSchool } from '../lib/constants';
+import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
     school: DrivingSchool;
@@ -30,7 +31,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
             className="border-border cursor-pointer overflow-hidden transition-all duration-200 hover:shadow-lg"
             onClick={() =>
                 router.push(
-                    `/app/courses/schools/${school.id}?category=${selectedCategory}`,
+                    `/wyszukiwarka/szkoly/${school.id}?category=${selectedCategory}`,
                 )
             }
         >
@@ -54,36 +55,27 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                 </div>
             </div>
 
-            <CardContent className="p-4">
-                <h3 className="text-foreground mb-1 line-clamp-1 font-bold">
-                    {school.name}
-                </h3>
+            <CardContent className="space-y-4 p-4">
+                <div className="space-y-1">
+                    <h3 className="text-foreground text-lg font-bold">
+                        {school.name}
+                    </h3>
 
-                <div className="text-muted-foreground mb-3 flex items-center gap-1 text-sm">
-                    <MapPin className="size-4" />
-                    <span className="truncate">
-                        {school.address}, {school.city}
-                    </span>
+                    <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                        <MapPin
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="truncate">
+                            {school.address}, {school.city}
+                        </span>
+                    </div>
                 </div>
 
-                <div className="mb-3 flex flex-wrap gap-2">
-                    {school.categories.slice(0, 4).map((c) => (
-                        <Badge
-                            key={c}
-                            variant="default"
-                            className={
-                                c === selectedCategory
-                                    ? 'bg-secondary hover:bg-secondary/90 font-bold text-white'
-                                    : ''
-                            }
-                        >
-                            {c}
-                        </Badge>
-                    ))}
-                    {school.categories.length > 4 && (
-                        <Badge>+{school.categories.length - 4}</Badge>
-                    )}
-                </div>
+                <SchoolCategories
+                    categories={school.categories}
+                    selectedCategory={selectedCategory}
+                />
 
                 <div className="border-border flex items-center justify-between border-t pt-3">
                     <div className="text-muted-foreground flex items-center gap-2 text-sm">
