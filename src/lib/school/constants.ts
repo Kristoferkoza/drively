@@ -138,7 +138,7 @@ export const schoolGdansk: DrivingSchool = {
     city: 'Gdańsk',
     categories: ['C', 'C1', 'C+E', 'C1+E'],
     imageUrl:
-        'https://images.unsplash.com/photo-1520569499329-1b1bb74c1be9?w=1200&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1200&auto=format&fit=crop&q=80',
     rating: 4.5,
     passRate: 75,
     courses: [

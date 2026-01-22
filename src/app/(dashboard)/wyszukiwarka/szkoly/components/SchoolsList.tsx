@@ -22,10 +22,15 @@ export const SchoolsList = ({ schools, selectedCategory }: SchoolListProps) => {
             <SchoolListFilters startTransition={startTransition} />
 
             {/* CARDS */}
-            <SchoolCard
-                school={schools[0]}
-                selectedCategory={selectedCategory}
-            />
+            <div className="space-y-4">
+                {schools.map((school) => (
+                    <SchoolCard
+                        key={school.uuid}
+                        school={school}
+                        selectedCategory={selectedCategory}
+                    />
+                ))}
+            </div>
 
             {/* PAGINATION - TODO */}
             {pending}
