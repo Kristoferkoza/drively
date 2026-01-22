@@ -7,7 +7,7 @@ import { CategorySelect } from './components/CategorySelect';
 
 export default function CourseCategorySelectPage() {
     return (
-        <div className="mx-auto max-w-2xl space-y-6 p-4 pb-24">
+        <div className="space-y-6">
             <DashboardHeader
                 icon={GraduationCap}
                 title="Zapisz się na kurs"
