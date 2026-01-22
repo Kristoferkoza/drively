@@ -1,24 +1,34 @@
 'use client';
 
+import { useTransition } from 'react';
+
 import type { Category } from '@/lib/category';
-import { SchoolCard } from './SchoolCard';
 import type { DrivingSchool } from '@/lib/school/schemas';
+
+import { SchoolCard } from './SchoolCard';
+import { SchoolListFilters } from './SchoolsListFilters';
 
 interface SchoolListProps {
     schools: DrivingSchool[];
-    totalCount: number
+    totalCount: number;
     selectedCategory: Category;
 }
 
 export const SchoolsList = ({ schools, selectedCategory }: SchoolListProps) => {
+    const [pending, startTransition] = useTransition();
     return (
         <div>
             {/* FILTERS */}
+            <SchoolListFilters startTransition={startTransition} />
 
             {/* CARDS */}
-            <SchoolCard school={schools[0]} selectedCategory={selectedCategory} />
+            <SchoolCard
+                school={schools[0]}
+                selectedCategory={selectedCategory}
+            />
 
-            {/* PAGINATION */}
+            {/* PAGINATION - TODO */}
+            {pending}
         </div>
     );
 };

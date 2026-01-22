@@ -13,7 +13,6 @@ export const SchoolCategories = ({
         {categories.slice(0, 4).map((c) => (
             <Badge
                 key={c}
-                variant="default"
                 className={
                     c === selectedCategory
                         ? 'bg-secondary hover:bg-secondary/90 font-bold text-white'
