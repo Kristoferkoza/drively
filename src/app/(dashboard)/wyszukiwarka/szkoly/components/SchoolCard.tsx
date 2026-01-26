@@ -16,12 +16,21 @@ interface SchoolCardProps {
     selectedCategory: Category | null;
 }
 
+const getCheapestCourse = (courses: DrivingSchool['courses']) => {
+    return courses.reduce<(typeof courses)[number] | null>(
+        (cheapest, current) => {
+            if (!cheapest) return current;
+            return current.basePrice < cheapest.basePrice ? current : cheapest;
+        },
+        null,
+    );
+};
+
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const router = useRouter();
-    const course =
-        (selectedCategory
-            ? school.courses.find((c) => c.category === selectedCategory)
-            : school.courses[0]) ?? null;
+    const course = selectedCategory
+        ? (school.courses.find((c) => c.category === selectedCategory) ?? null)
+        : getCheapestCourse(school.courses);
 
     const imageSrc =
         school.imageUrl ||

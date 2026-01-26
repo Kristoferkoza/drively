@@ -79,7 +79,7 @@ export const SelectCard = ({
                                 {titleSuffix}
                             </div>
 
-                            <p className="text-muted-foreground truncate text-sm">
+                            <p className="text-muted-foreground text-sm">
                                 {description}
                             </p>
                         </div>

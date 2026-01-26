@@ -95,7 +95,6 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
                 <SingleSelect
                     label="Kategoria"
                     showLabel={false}
-                    showClearOption={false}
                     options={categoryOptions}
                     value={categoryName}
                     onValueChange={setCategoryName}

@@ -28,7 +28,7 @@ export const SingleSelect = <T extends readonly string[]>({
     onValueChange,
     allowedValues,
     disabled,
-    clearOptionText = '-',
+    clearOptionText = 'Wyczyść filtr',
     showClearOption = true,
     containerClassName,
     triggerClassName,
