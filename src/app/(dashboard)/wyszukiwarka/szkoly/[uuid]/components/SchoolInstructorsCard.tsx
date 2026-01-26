@@ -1,6 +1,6 @@
 import { Star, Users } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserAvatar } from '@/components/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
@@ -25,18 +25,11 @@ export const SchoolInstructorsCard = ({
                         key={instructor.uuid}
                         className="bg-muted/50 flex items-center gap-3 rounded-xl p-3"
                     >
-                        <Avatar className="size-12 shrink-0">
-                            <AvatarImage
-                                src={instructor.avatarUrl}
-                                alt={instructor.name}
-                            />
-                            <AvatarFallback>
-                                {instructor.name
-                                    .split(' ')
-                                    .map((n) => n[0])
-                                    .join('')}
-                            </AvatarFallback>
-                        </Avatar>
+                        <UserAvatar
+                            avatarUrl={instructor.avatarUrl}
+                            name={instructor.name}
+                            className="size-12"
+                        />
 
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">

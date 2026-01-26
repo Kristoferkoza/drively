@@ -2,50 +2,38 @@ import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import { Star } from 'lucide-react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
 import type { Review } from '@/lib/review/schemas';
 
-interface ReviewCardProps {
-    review: Review;
-}
-
-export const ReviewCard = ({ review }: ReviewCardProps) => {
+export const ReviewCard = ({ review }: { review: Review }) => {
     return (
         <div className="bg-card border-border space-y-3 rounded-xl border p-4">
             <div className="flex items-start gap-3">
-                <Avatar className="size-10 shrink-0">
-                    <AvatarImage
-                        src={review.authorAvatarUrl}
-                        alt={review.authorName}
-                    />
-                    <AvatarFallback>
-                        {review.authorName
-                            .split(' ')
-                            .map((n) => n[0])
-                            .join('')}
-                    </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1">
+                <UserAvatar
+                    avatarUrl={review.authorAvatarUrl}
+                    name={review.authorName}
+                />
+                <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-foreground font-medium">
+                        <span className="text-foreground font-bold">
                             {review.authorName}
                         </span>
                         <Badge variant="secondary" className="text-xs">
                             Kat. {review.category}
                         </Badge>
                     </div>
-                    <div className="mt-0.5 flex items-center gap-2">
+                    <div className="flex items-center gap-2">
                         <div className="flex">
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <Star
                                     key={i}
                                     className={cn(
-                                        'h-3.5 w-3.5',
+                                        'size-4 shrink-0',
                                         i < review.rating
-                                            ? 'fill-warning text-warning'
+                                            ? 'fill-yellow-500 text-yellow-500'
                                             : 'text-muted',
                                     )}
                                 />

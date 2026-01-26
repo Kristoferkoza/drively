@@ -1,5 +1,6 @@
 import { Clock, Globe, Mail, Phone } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
@@ -9,6 +10,12 @@ export const SchoolContactCard = ({
 }: {
     school: DrivingSchoolDetails;
 }) => {
+    const websiteHref = school.website
+        ? school.website.startsWith('http')
+            ? school.website
+            : `https://${school.website}`
+        : null;
+
     return (
         <Card>
             <CardHeader className="pb-2">
@@ -16,62 +23,51 @@ export const SchoolContactCard = ({
             </CardHeader>
 
             <CardContent className="space-y-3">
-                <Row icon={<Phone className="size-4 shrink-0" aria-hidden="true" />}>
+                <IconText icon={Phone} align="center" iconClassName="size-4">
                     <a
                         href={`tel:${school.phone}`}
                         className="text-primary text-sm"
                     >
                         {school.phone}
                     </a>
-                </Row>
+                </IconText>
 
-                <Row icon={<Mail className="size-4 shrink-0" aria-hidden="true" />}>
+                <IconText icon={Mail} align="center" iconClassName="size-4">
                     <a
                         href={`mailto:${school.email}`}
                         className="text-primary text-sm"
                     >
                         {school.email}
                     </a>
-                </Row>
+                </IconText>
 
-                {school.website && (
-                    <Row
-                        icon={<Globe className="size-4 shrink-0" aria-hidden="true" />}
+                {websiteHref && school.website && (
+                    <IconText
+                        icon={Globe}
+                        align="center"
+                        iconClassName="size-4"
                     >
                         <a
-                            href={
-                                school.website.startsWith('http')
-                                    ? school.website
-                                    : `https://${school.website}`
-                            }
+                            href={websiteHref}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-primary text-sm"
                         >
                             {school.website}
                         </a>
-                    </Row>
+                    </IconText>
                 )}
 
-                <Row icon={<Clock className="size-4 shrink-0" aria-hidden="true" />}>
+                <IconText
+                    icon={Clock}
+                    align="center"
+                    iconClassName="text-muted-foreground size-4"
+                >
                     <span className="text-muted-foreground text-sm">
                         {school.openingHours}
                     </span>
-                </Row>
+                </IconText>
             </CardContent>
         </Card>
     );
 };
-
-const Row = ({
-    icon,
-    children,
-}: {
-    icon: React.ReactNode;
-    children: React.ReactNode;
-}) => (
-    <div className="flex items-center gap-3">
-        <span className="text-muted-foreground">{icon}</span>
-        {children}
-    </div>
-);
