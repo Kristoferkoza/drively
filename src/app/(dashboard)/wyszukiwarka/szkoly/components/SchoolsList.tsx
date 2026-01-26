@@ -4,6 +4,8 @@ import { useTransition } from 'react';
 
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
+import { EmptyState } from '@/components/EmptyState';
+
 import { CATEGORY_VALUES } from '@/lib/category';
 import type { DrivingSchool } from '@/lib/school/schemas';
 
@@ -18,7 +20,7 @@ interface SchoolListProps {
 export const SchoolsList = ({ schools }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
-    const [categoryName] = useQueryState(
+    const [categoryName, setCategoryName] = useQueryState(
         'category',
         parseAsStringLiteral(CATEGORY_VALUES).withOptions({
             shallow: false,
@@ -39,9 +41,12 @@ export const SchoolsList = ({ schools }: SchoolListProps) => {
 
             {/* CARDS */}
             {filteredSchools.length === 0 ? (
-                <div className="text-muted-foreground text-sm">
-                    Brak szkół dla wybranej kategorii.
-                </div>
+                <EmptyState
+                    title="Nie znaleźliśmy pasujących szkół"
+                    description={`Brak szkół oferujących kategorię ${categoryName}.`}
+                    buttonText="Wyczyść kategorię"
+                    onButtonClick={() => setCategoryName(null)}
+                />
             ) : (
                 <div className="space-y-4">
                     {filteredSchools.map((school) => (
