@@ -1,24 +1,38 @@
+import Link from 'next/link';
+
 import { SearchX } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
+type BaseProps = {
+    title: string;
+    description?: string;
+    buttonText: string;
+    className?: string;
+};
+
+type ClickActionProps = {
+    onButtonClick: () => void;
+    buttonHref?: never;
+};
+
+type LinkActionProps = {
+    buttonHref: string;
+    onButtonClick?: never;
+};
+
+type EmptyStateProps = BaseProps & (ClickActionProps | LinkActionProps);
+
 export const EmptyState = ({
     title,
     description,
     buttonText,
-    onButtonClick,
     className,
-}: {
-    title: string;
-    description?: string;
-    buttonText?: string;
-    onButtonClick?: () => void;
-    className?: string;
-}) => {
-    const showButton = !!buttonText && !!onButtonClick;
-
+    buttonHref,
+    onButtonClick,
+}: EmptyStateProps) => {
     return (
         <div
             className={cn(
@@ -31,7 +45,7 @@ export const EmptyState = ({
             </div>
 
             <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-bold">{title}</h2>
+                <h2 className="text-2xl font-bold">{title}</h2>
 
                 {description && (
                     <p className="text-muted-foreground max-w-prose text-sm text-balance">
@@ -40,9 +54,17 @@ export const EmptyState = ({
                 )}
             </div>
 
-            {showButton && (
-                <Button className="mt-2" onClick={onButtonClick}>
+            {onButtonClick ? (
+                <Button
+                    className="mt-2"
+                    variant="secondary"
+                    onClick={onButtonClick}
+                >
                     {buttonText}
+                </Button>
+            ) : (
+                <Button className="mt-2" variant="secondary" asChild>
+                    <Link href={buttonHref}>{buttonText}</Link>
                 </Button>
             )}
         </div>
