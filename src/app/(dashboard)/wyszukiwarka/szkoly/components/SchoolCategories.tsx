@@ -2,7 +2,6 @@ import { Badge } from '@/components/ui/badge';
 import {
     Tooltip,
     TooltipContent,
-    TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
@@ -55,30 +54,15 @@ export const SchoolCategories = ({
             ))}
 
             {hidden.length > 0 && (
-                <TooltipProvider delayDuration={150}>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Badge>+{hidden.length}</Badge>
-                        </TooltipTrigger>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Badge>+{hidden.length}</Badge>
+                    </TooltipTrigger>
 
-                        <TooltipContent className="max-w-xs">
-                            <div className="flex flex-wrap gap-2">
-                                {hidden.map((c) => (
-                                    <Badge
-                                        key={c}
-                                        variant={
-                                            c === selectedCategory
-                                                ? 'secondary'
-                                                : 'default'
-                                        }
-                                    >
-                                        {c}
-                                    </Badge>
-                                ))}
-                            </div>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                    <TooltipContent className="max-w-xs">
+                        {hidden.join(', ')}
+                    </TooltipContent>
+                </Tooltip>
             )}
         </div>
     );

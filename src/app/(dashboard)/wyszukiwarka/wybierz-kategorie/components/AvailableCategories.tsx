@@ -3,6 +3,7 @@
 import { SelectCard } from '@/components/SelectCard';
 import { Badge } from '@/components/ui/badge';
 
+import type { Category } from '@/lib/category';
 import {
     LICENSE_CATEGORY_ICONS,
     licenseCategories,
@@ -10,8 +11,8 @@ import {
 import { safeGet } from '@/utils/safeGet';
 
 interface AvailableCategoriesProps {
-    selectedCategory: string | null;
-    handleSelect: (name: string) => void;
+    selectedCategory: Category | null;
+    handleSelect: (name: Category) => void;
 }
 
 export const AvailableCategories = ({

@@ -8,13 +8,14 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { AvailableCategories } from './AvailableCategories';
+import type { Category } from '@/lib/category';
 
 export const CategorySelect = () => {
-    const [selectedCategory, setSelectedCategory] = useState<string | null>(
+    const [selectedCategory, setSelectedCategory] = useState<Category | null>(
         null,
     );
 
-    const handleSelect = useCallback((name: string) => {
+    const handleSelect = useCallback((name: Category) => {
         setSelectedCategory(name);
     }, []);
 
@@ -34,7 +35,10 @@ export const CategorySelect = () => {
             <div className="from-background via-background fixed right-0 bottom-20 left-0 bg-linear-to-t to-transparent p-4 md:static md:bg-none md:p-0">
                 <Button asChild className="w-full" disabled={!selectedCategory}>
                     <Link
-                        href={`/wyszukiwarka/szkoly?category=${selectedCategory}`}
+                        href={{
+                            pathname: '/wyszukiwarka/szkoly',
+                            query: { category: selectedCategory ?? undefined },
+                        }}
                     >
                         Szukaj szkół jazdy
                         <ArrowRight className="size-4" aria-hidden="true" />
