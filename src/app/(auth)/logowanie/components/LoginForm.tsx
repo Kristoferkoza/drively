@@ -85,13 +85,19 @@ export const LoginForm = () => {
                                     {...field}
                                 />
                             </FormControl>
-                            <Link
-                                href="/zapomnialem-hasla"
-                                className="text-primary ml-auto hover:text-primary/80 text-sm transition-colors"
-                            >
-                                Zapomniałeś hasła?
-                            </Link>
-                            <FormMessage />
+
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                    <FormMessage className="m-0" />
+                                </div>
+
+                                <Link
+                                    href="/zapomnialem-hasla"
+                                    className="text-primary hover:text-primary/80 text-sm whitespace-nowrap transition-colors"
+                                >
+                                    Zapomniałeś hasła?
+                                </Link>
+                            </div>
                         </FormItem>
                     )}
                 />
