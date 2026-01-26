@@ -13,7 +13,7 @@ import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
     school: DrivingSchool;
-    selectedCategory: Category;
+    selectedCategory: Category | null;
 }
 
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
@@ -26,9 +26,11 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
         school.imageUrl ||
         'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
-    const href = `/wyszukiwarka/szkoly/${school.uuid}?${new URLSearchParams({
-        category: selectedCategory,
-    }).toString()}`;
+    const href =
+        `/wyszukiwarka/szkoly/${school.uuid}` +
+        (selectedCategory
+            ? `?${new URLSearchParams({ category: selectedCategory })}`
+            : '');
 
     return (
         <Card

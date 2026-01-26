@@ -2,7 +2,9 @@
 
 import { useTransition } from 'react';
 
-import type { Category } from '@/lib/category';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
+
+import { CATEGORY_VALUES } from '@/lib/category';
 import type { DrivingSchool } from '@/lib/school/schemas';
 
 import { SchoolCard } from './SchoolCard';
@@ -11,11 +13,19 @@ import { SchoolListFilters } from './SchoolsListFilters';
 interface SchoolListProps {
     schools: DrivingSchool[];
     totalCount: number;
-    selectedCategory: Category;
 }
 
-export const SchoolsList = ({ schools, selectedCategory }: SchoolListProps) => {
+export const SchoolsList = ({ schools }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
+
+    const [categoryName] = useQueryState(
+        'category',
+        parseAsStringLiteral(CATEGORY_VALUES).withOptions({
+            shallow: false,
+            startTransition,
+        }),
+    );
+
     return (
         <>
             {/* FILTERS */}
@@ -27,7 +37,7 @@ export const SchoolsList = ({ schools, selectedCategory }: SchoolListProps) => {
                     <SchoolCard
                         key={school.uuid}
                         school={school}
-                        selectedCategory={selectedCategory}
+                        selectedCategory={categoryName}
                     />
                 ))}
             </div>

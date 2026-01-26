@@ -7,7 +7,7 @@ export const SchoolCategories = ({
     selectedCategory,
 }: {
     categories: string[];
-    selectedCategory: Category;
+    selectedCategory: Category | null;
 }) => (
     <div className="flex flex-wrap gap-2">
         {categories.slice(0, 4).map((c) => (

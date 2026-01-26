@@ -25,7 +25,6 @@ export default async function SchoolsPage(
             <SchoolsList
                 schools={exampleSchools.items}
                 totalCount={exampleSchools.totalCount}
-                selectedCategory="B"
             />
         </div>
     );

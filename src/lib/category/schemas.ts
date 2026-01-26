@@ -4,7 +4,7 @@ import { createRawSchema } from '../schemas/transforms';
 
 const licenseCategoryIconKeySchema = z.enum(['bike', 'car', 'truck', 'bus']);
 
-export const categorySchema = z.enum([
+export const CATEGORY_VALUES = [
     'AM',
     'A1',
     'A2',
@@ -21,7 +21,9 @@ export const categorySchema = z.enum([
     'C1+E',
     'D+E',
     'D1+E',
-]);
+] as const;
+
+export const categorySchema = z.enum(CATEGORY_VALUES);
 
 const licenseCategorySchema = z.object({
     uuid: z.uuid(),

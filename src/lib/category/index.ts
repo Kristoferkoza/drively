@@ -4,4 +4,4 @@ export type {
     LicenseCategory,
     LicenseCategoryIconKey,
 } from './schemas';
-export { categorySchema } from './schemas';
+export { categorySchema, CATEGORY_VALUES } from './schemas';
