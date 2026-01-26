@@ -9,22 +9,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { Category } from '@/lib/category';
 import type { DrivingSchool } from '@/lib/school/schemas';
 
+import { getCheapestCourse } from '../lib/utils';
 import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
     school: DrivingSchool;
     selectedCategory: Category | null;
 }
-
-const getCheapestCourse = (courses: DrivingSchool['courses']) => {
-    return courses.reduce<(typeof courses)[number] | null>(
-        (cheapest, current) => {
-            if (!cheapest) return current;
-            return current.basePrice < cheapest.basePrice ? current : cheapest;
-        },
-        null,
-    );
-};
 
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const router = useRouter();
