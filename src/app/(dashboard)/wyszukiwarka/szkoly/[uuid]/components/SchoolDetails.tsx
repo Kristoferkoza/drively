@@ -21,10 +21,16 @@ export const SchoolDetails = ({
     const course = pickCourse(school.courses, selectedCategory);
 
     return (
-        <div className="pb-24">
-            <SchoolImage schoolName={school.name} imageUrl={school.imageUrl} />
+        <>
+            {/* NOTE: "Full-bleed" wrapper — offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
+            <div className="-mx-4 -my-6 md:-mx-10 md:-my-10 lg:-mx-16">
+                <SchoolImage
+                    schoolName={school.name}
+                    imageUrl={school.imageUrl}
+                />
+            </div>
 
-            <div className="relative z-10 mx-auto -mt-12 max-w-4xl space-y-6 p-4">
+            <div className="relative z-10 mx-auto -mt-16 max-w-4xl space-y-6 p-4">
                 <SchoolHeaderCard
                     school={school}
                     selectedCategory={selectedCategory}
@@ -48,6 +54,6 @@ export const SchoolDetails = ({
                 schoolUuid={school.uuid}
                 selectedCategory={selectedCategory}
             />
-        </div>
+        </>
     );
 };
