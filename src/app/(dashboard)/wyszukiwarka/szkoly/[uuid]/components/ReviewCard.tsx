@@ -40,7 +40,7 @@ export const ReviewCard = ({ review }: { review: Review }) => {
                             ))}
                         </div>
                         <span className="text-muted-foreground text-xs">
-                            {format(new Date(review.date), 'd MMM yyyy', {
+                            {format(review.date, 'd MMM yyyy', {
                                 locale: pl,
                             })}
                         </span>

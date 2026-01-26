@@ -23,7 +23,7 @@ export const SchoolContactCard = ({
             </CardHeader>
 
             <CardContent className="space-y-3">
-                <IconText icon={Phone} align="center" iconClassName="size-4">
+                <IconText icon={Phone} iconClassName="size-4">
                     <a
                         href={`tel:${school.phone}`}
                         className="text-primary text-sm"
@@ -32,7 +32,7 @@ export const SchoolContactCard = ({
                     </a>
                 </IconText>
 
-                <IconText icon={Mail} align="center" iconClassName="size-4">
+                <IconText icon={Mail} iconClassName="size-4">
                     <a
                         href={`mailto:${school.email}`}
                         className="text-primary text-sm"
@@ -42,11 +42,7 @@ export const SchoolContactCard = ({
                 </IconText>
 
                 {websiteHref && school.website && (
-                    <IconText
-                        icon={Globe}
-                        align="center"
-                        iconClassName="size-4"
-                    >
+                    <IconText icon={Globe} iconClassName="size-4">
                         <a
                             href={websiteHref}
                             target="_blank"
@@ -58,11 +54,7 @@ export const SchoolContactCard = ({
                     </IconText>
                 )}
 
-                <IconText
-                    icon={Clock}
-                    align="center"
-                    iconClassName="text-muted-foreground size-4"
-                >
+                <IconText icon={Clock} iconClassName="size-4">
                     <span className="text-muted-foreground text-sm">
                         {school.openingHours}
                     </span>
