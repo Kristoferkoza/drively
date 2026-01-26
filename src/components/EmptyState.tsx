@@ -44,7 +44,7 @@ export const EmptyState = ({
                 <SearchX className="size-8 shrink-0" aria-hidden="true" />
             </div>
 
-            <div className="space-y-2">
+            <div className="mb-2 space-y-2">
                 <h2 className="text-2xl font-bold">{title}</h2>
 
                 {description && (
@@ -55,15 +55,9 @@ export const EmptyState = ({
             </div>
 
             {onButtonClick ? (
-                <Button
-                    className="mt-2"
-                    variant="secondary"
-                    onClick={onButtonClick}
-                >
-                    {buttonText}
-                </Button>
+                <Button onClick={onButtonClick}>{buttonText}</Button>
             ) : (
-                <Button className="mt-2" variant="secondary" asChild>
+                <Button asChild>
                     <Link href={buttonHref}>{buttonText}</Link>
                 </Button>
             )}

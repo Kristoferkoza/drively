@@ -62,7 +62,7 @@ export const SelectCard = ({
                         : hoverBorderClass,
                 )}
             >
-                <CardContent className="p-5">
+                <CardContent>
                     <div className="flex items-start gap-4">
                         <BgIcon
                             icon={icon}

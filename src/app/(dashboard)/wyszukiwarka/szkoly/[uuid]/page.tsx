@@ -2,6 +2,8 @@ import { EmptyState } from '@/components/EmptyState';
 
 import { getSchoolDetails } from '@/lib/school/constants';
 
+import { SchoolDetails } from './components/SchoolDetails';
+
 export default async function SchoolDetailsPage({
     params,
 }: {
@@ -19,5 +21,5 @@ export default async function SchoolDetailsPage({
             />
         );
 
-    return <div className="space-y-6">Szczegóły szkoły</div>;
+    return <SchoolDetails school={schoolDetails} selectedCategory={null} />;
 }

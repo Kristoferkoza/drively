@@ -1,0 +1,50 @@
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { ArrowLeft } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+
+const FALLBACK_IMAGE =
+    'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
+
+export const SchoolImage = ({
+    schoolName,
+    imageUrl,
+}: {
+    schoolName: string;
+    imageUrl: string;
+}) => {
+    const imageSrc = imageUrl ?? FALLBACK_IMAGE;
+
+    return (
+        <div className="relative h-48 overflow-hidden md:h-64">
+            <Image
+                src={imageSrc}
+                alt={schoolName}
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 800px"
+                className="object-cover"
+            />
+
+            <div
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 to-transparent"
+                aria-hidden="true"
+            />
+
+            <Button
+                type="button"
+                variant="ghost"
+                size="circle"
+                className="bg-background/80 hover:bg-background absolute top-4 left-4 backdrop-blur-sm"
+                aria-label="Wróć"
+                asChild
+            >
+                <Link href="/wyszukiwarka/szkoly">
+                    <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+                </Link>
+            </Button>
+        </div>
+    );
+};
