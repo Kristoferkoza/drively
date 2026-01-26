@@ -34,7 +34,7 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
 
     const categoryOptions = licenseCategories.map((category) => ({
         label: `${category.name} - ${category.description}`,
-        value: category.uuid,
+        value: category.name,
     }));
 
     const sortByOptions: SelectOption[] = [
@@ -52,7 +52,7 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
         }),
     );
 
-    const [categoryUuid, setCategoryUuid] = useQueryState(
+    const [categoryName, setCategoryName] = useQueryState(
         'category',
         parseAsString
             .withDefault('')
@@ -97,8 +97,8 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
                     showLabel={false}
                     showClearOption={false}
                     options={categoryOptions}
-                    value={categoryUuid}
-                    onValueChange={setCategoryUuid}
+                    value={categoryName}
+                    onValueChange={setCategoryName}
                 />
 
                 <SingleSelect

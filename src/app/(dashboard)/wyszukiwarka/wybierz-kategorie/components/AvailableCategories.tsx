@@ -11,7 +11,7 @@ import { safeGet } from '@/utils/safeGet';
 
 interface AvailableCategoriesProps {
     selectedCategory: string | null;
-    handleSelect: (id: string) => void;
+    handleSelect: (name: string) => void;
 }
 
 export const AvailableCategories = ({
@@ -27,12 +27,12 @@ export const AvailableCategories = ({
                 return (
                     <SelectCard
                         key={uuid}
-                        selected={selectedCategory === uuid}
+                        selected={selectedCategory === name}
                         accent="primary"
                         title={name}
                         description={description}
                         icon={Icon}
-                        onSelect={() => handleSelect(uuid)}
+                        onSelect={() => handleSelect(name)}
                         titleSuffix={<Badge>od {minAge} lat</Badge>}
                     />
                 );

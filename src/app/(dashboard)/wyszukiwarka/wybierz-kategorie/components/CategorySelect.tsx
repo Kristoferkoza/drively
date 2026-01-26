@@ -14,8 +14,8 @@ export const CategorySelect = () => {
         null,
     );
 
-    const handleSelect = useCallback((id: string) => {
-        setSelectedCategory(id);
+    const handleSelect = useCallback((name: string) => {
+        setSelectedCategory(name);
     }, []);
 
     return (
