@@ -65,9 +65,9 @@ const buttonVariants = cva(baseButton, {
             ),
         },
         size: {
-            default: 'px-8 py-3 text-base has-[>svg]:pr-6',
-            sm: 'px-6 py-2 text-sm has-[>svg]:pr-4',
-            xs: 'px-4 py-2 text-sm has-[>svg]:pr-4',
+            default: 'px-8 py-3 text-base has-[>svg]:px-6',
+            sm: 'px-6 py-2 text-sm has-[>svg]:px-4',
+            xs: 'px-4 py-2 text-sm has-[>svg]:px-4',
             circle: 'size-11 rounded-full p-0',
         },
     },
