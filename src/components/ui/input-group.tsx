@@ -16,7 +16,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
             data-slot="input-group"
             role="group"
             className={cn(
-                'group/input-group border-input relative flex w-full items-center rounded-md border bg-background shadow-xs overflow-hidden transition-[color,box-shadow] outline-none',
+                'group/input-group border-input bg-background relative flex w-full items-center overflow-hidden rounded-md border shadow-xs transition-[color,box-shadow] outline-none',
                 'min-w-0 has-[>textarea]:h-auto',
 
                 // Variants based on alignment.
@@ -32,7 +32,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
                 'has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive',
 
                 // Disabled state (make the whole group feel disabled).
-                'has-[[data-slot=input-group-control]:disabled]:opacity-60 has-[[data-slot=input-group-control]:disabled]:cursor-not-allowed',
+                'has-[[data-slot=input-group-control]:disabled]:cursor-not-allowed has-[[data-slot=input-group-control]:disabled]:opacity-60',
 
                 className,
             )}
@@ -82,7 +82,9 @@ function InputGroupAddon({
                 );
 
                 if (!control) return;
-                const asInput = control as HTMLInputElement | HTMLTextAreaElement;
+                const asInput = control as
+                    | HTMLInputElement
+                    | HTMLTextAreaElement;
                 if ((asInput as HTMLInputElement).disabled) return;
 
                 control.focus();
@@ -92,19 +94,23 @@ function InputGroupAddon({
     );
 }
 
-const inputGroupButtonVariants = cva('text-sm shadow-none flex gap-2 items-center', {
-    variants: {
-        size: {
-            xs: "h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-3.5 has-[>svg]:px-2",
-            sm: 'h-8 px-2.5 gap-1.5 rounded-md has-[>svg]:px-2.5',
-            'icon-xs': 'size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0',
-            'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
+const inputGroupButtonVariants = cva(
+    'text-sm shadow-none flex gap-2 items-center',
+    {
+        variants: {
+            size: {
+                xs: "h-6 gap-1 px-2 rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-3.5 has-[>svg]:px-2",
+                sm: 'h-8 px-2.5 gap-1.5 rounded-md has-[>svg]:px-2.5',
+                'icon-xs':
+                    'size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0',
+                'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
+            },
+        },
+        defaultVariants: {
+            size: 'xs',
         },
     },
-    defaultVariants: {
-        size: 'xs',
-    },
-});
+);
 
 function InputGroupButton({
     className,
@@ -137,12 +143,15 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
     );
 }
 
-function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>) {
+function InputGroupInput({
+    className,
+    ...props
+}: React.ComponentProps<'input'>) {
     return (
         <Input
             data-slot="input-group-control"
             className={cn(
-                'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:border-transparent',
+                'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
             {...props}
@@ -158,7 +167,7 @@ function InputGroupTextarea({
         <Textarea
             data-slot="input-group-control"
             className={cn(
-                'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 focus-visible:border-transparent',
+                'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
             {...props}
