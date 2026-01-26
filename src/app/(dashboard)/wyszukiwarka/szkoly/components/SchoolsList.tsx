@@ -21,7 +21,7 @@ export const SchoolsList = ({ schools }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
     const [categoryName, setCategoryName] = useQueryState(
-        'category',
+        'kategoria',
         parseAsStringLiteral(CATEGORY_VALUES).withOptions({
             shallow: false,
             startTransition,

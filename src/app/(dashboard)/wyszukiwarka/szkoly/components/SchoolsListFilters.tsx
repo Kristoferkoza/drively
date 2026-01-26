@@ -44,7 +44,7 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
     ];
 
     const [nameQuery, setNameQuery] = useQueryState(
-        'q',
+        'nazwa',
         parseAsString.withDefault('').withOptions({
             shallow: false,
             limitUrlUpdates: debounce(200),
@@ -53,21 +53,21 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
     );
 
     const [categoryName, setCategoryName] = useQueryState(
-        'category',
+        'kategoria',
         parseAsString
             .withDefault('')
             .withOptions({ shallow: false, startTransition }),
     );
 
     const [sortBy, setSortBy] = useQueryState(
-        'sort',
+        'sortowanie',
         parseAsString
             .withDefault('rating')
             .withOptions({ shallow: false, startTransition }),
     );
 
     const [city, setCity] = useQueryState(
-        'city',
+        'miasto',
         parseAsString
             .withDefault('')
             .withOptions({ shallow: false, startTransition }),

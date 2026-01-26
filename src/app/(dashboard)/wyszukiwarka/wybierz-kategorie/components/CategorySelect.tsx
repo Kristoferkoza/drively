@@ -37,7 +37,7 @@ export const CategorySelect = () => {
                     <Link
                         href={{
                             pathname: '/wyszukiwarka/szkoly',
-                            query: { category: selectedCategory ?? undefined },
+                            query: { kategoria: selectedCategory ?? undefined },
                         }}
                     >
                         Szukaj szkół jazdy
