@@ -3,17 +3,13 @@ import { Car } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
+import type { Vehicle } from '@/lib/vehicle/schemas';
 
-export const SchoolVehiclesCard = ({
-    vehicles,
-}: {
-    vehicles: DrivingSchoolDetails['vehicles'];
-}) => {
+export const SchoolVehiclesCard = ({ vehicles }: { vehicles: Vehicle[] }) => {
     return (
         <Card>
-            <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
                     <Car className="size-4 shrink-0" aria-hidden="true" />
                     Flota pojazdów
                 </CardTitle>

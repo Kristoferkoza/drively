@@ -29,6 +29,6 @@ export const BottomNavItem = ({
             )}
             aria-hidden="true"
         />
-        <span className="text-xs font-bold">{label}</span>
+        <span className="text-xs font-bold text-center">{label}</span>
     </Link>
 );

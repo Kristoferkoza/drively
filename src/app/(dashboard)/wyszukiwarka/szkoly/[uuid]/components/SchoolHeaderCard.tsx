@@ -16,7 +16,7 @@ export const SchoolHeaderCard = ({
 }) => {
     return (
         <Card>
-            <CardContent className="p-4 space-y-4">
+            <CardContent className="space-y-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 space-y-1">
                         <h1 className="text-foreground text-xl font-bold">

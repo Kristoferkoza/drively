@@ -3,7 +3,7 @@ import { ChevronRight, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
+import type { Review } from '@/lib/review/schemas';
 
 import { ReviewCard } from './ReviewCard'; // zakładam, że już masz
 
@@ -13,16 +13,16 @@ export const SchoolReviewsCard = ({
     onShowAll,
 }: {
     reviewCount: number;
-    reviews: DrivingSchoolDetails['reviews'];
+    reviews: Review[];
     onShowAll?: () => void;
 }) => {
     const preview = reviews.slice(0, 3);
 
     return (
         <Card>
-            <CardHeader className="pb-2">
+            <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base">
+                    <CardTitle className="flex items-center gap-2">
                         <Star className="size-4 shrink-0" aria-hidden="true" />
                         Opinie kursantów
                     </CardTitle>

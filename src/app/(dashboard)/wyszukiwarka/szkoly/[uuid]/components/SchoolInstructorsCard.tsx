@@ -3,16 +3,16 @@ import { Star, Users } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
+import type { Instructor } from '@/lib/instructor/schemas';
 
 export const SchoolInstructorsCard = ({
     instructors,
 }: {
-    instructors: DrivingSchoolDetails['instructors'];
+    instructors: Instructor[];
 }) => {
     return (
         <Card>
-            <CardHeader className="pb-2">
+            <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Users className="size-4 shrink-0" aria-hidden="true" />
                     Instruktorzy

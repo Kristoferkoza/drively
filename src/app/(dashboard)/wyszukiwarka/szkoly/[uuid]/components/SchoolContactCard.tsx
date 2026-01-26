@@ -18,7 +18,7 @@ export const SchoolContactCard = ({
 
     return (
         <Card>
-            <CardHeader className="pb-2">
+            <CardHeader>
                 <CardTitle>Kontakt</CardTitle>
             </CardHeader>
 

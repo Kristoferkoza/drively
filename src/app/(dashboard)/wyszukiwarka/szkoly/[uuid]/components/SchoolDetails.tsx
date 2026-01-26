@@ -21,7 +21,7 @@ export const SchoolDetails = ({
     const course = pickCourse(school.courses, selectedCategory);
 
     return (
-        <>
+        <div className='mb-24 md:mb-0'>
             {/* NOTE: "Full-bleed" wrapper — offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
             <div className="-mx-4 -my-6 md:-mx-10 md:-my-10 lg:-mx-16">
                 <SchoolImage
@@ -54,6 +54,6 @@ export const SchoolDetails = ({
                 schoolUuid={school.uuid}
                 selectedCategory={selectedCategory}
             />
-        </>
+        </div>
     );
 };
