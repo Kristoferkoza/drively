@@ -18,9 +18,10 @@ interface SchoolCardProps {
 
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const router = useRouter();
-    const course = selectedCategory
-        ? school.courses.find((c) => c.category === selectedCategory)
-        : school.courses[0];
+    const course =
+        (selectedCategory
+            ? school.courses.find((c) => c.category === selectedCategory)
+            : school.courses[0]) ?? null;
 
     const imageSrc =
         school.imageUrl ||

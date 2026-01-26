@@ -26,21 +26,33 @@ export const SchoolsList = ({ schools }: SchoolListProps) => {
         }),
     );
 
+    const filteredSchools = categoryName
+        ? schools.filter((s) =>
+              s.courses.some((c) => c.category === categoryName),
+          )
+        : schools;
+
     return (
         <>
             {/* FILTERS */}
             <SchoolListFilters startTransition={startTransition} />
 
             {/* CARDS */}
-            <div className="space-y-4">
-                {schools.map((school) => (
-                    <SchoolCard
-                        key={school.uuid}
-                        school={school}
-                        selectedCategory={categoryName}
-                    />
-                ))}
-            </div>
+            {filteredSchools.length === 0 ? (
+                <div className="text-muted-foreground text-sm">
+                    Brak szkół dla wybranej kategorii.
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    {filteredSchools.map((school) => (
+                        <SchoolCard
+                            key={school.uuid}
+                            school={school}
+                            selectedCategory={categoryName}
+                        />
+                    ))}
+                </div>
+            )}
 
             {/* PAGINATION - TODO */}
             {pending}
