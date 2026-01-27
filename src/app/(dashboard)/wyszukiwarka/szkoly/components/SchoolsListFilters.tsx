@@ -91,9 +91,10 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
                 />
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-center">
                 <SingleSelect
                     label="Kategoria"
+                    placeholder='Wybierz kategorię'
                     showLabel={false}
                     options={categoryOptions}
                     value={categoryName}
