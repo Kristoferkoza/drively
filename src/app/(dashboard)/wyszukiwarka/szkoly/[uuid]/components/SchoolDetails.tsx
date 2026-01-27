@@ -11,17 +11,19 @@ import { SchoolInstructorsCard } from './SchoolInstructorsCard';
 import { SchoolReviewsCard } from './SchoolReviewsCard';
 import { SchoolVehiclesCard } from './SchoolVehiclesCard';
 
+interface SchoolDetailsProps {
+    school: DrivingSchoolDetails;
+    selectedCategory: Category | null;
+}
+
 export const SchoolDetails = ({
     school,
     selectedCategory,
-}: {
-    school: DrivingSchoolDetails;
-    selectedCategory: Category | null;
-}) => {
+}: SchoolDetailsProps) => {
     const course = pickCourse(school.courses, selectedCategory);
 
     return (
-        <div className='mb-24 md:mb-0'>
+        <div className="mb-24 md:mb-0">
             {/* NOTE: "Full-bleed" wrapper — offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
             <div className="-mx-4 -my-6 md:-mx-10 md:-my-10 lg:-mx-16">
                 <SchoolImage

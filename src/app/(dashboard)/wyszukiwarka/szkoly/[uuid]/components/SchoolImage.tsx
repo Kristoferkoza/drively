@@ -8,13 +8,12 @@ import { Button } from '@/components/ui/button';
 const FALLBACK_IMAGE =
     'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
-export const SchoolImage = ({
-    schoolName,
-    imageUrl,
-}: {
+interface SchoolImageProps {
     schoolName: string;
-    imageUrl: string;
-}) => {
+    imageUrl?: string;
+}
+
+export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
     const imageSrc = imageUrl ?? FALLBACK_IMAGE;
 
     return (

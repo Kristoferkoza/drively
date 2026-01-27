@@ -6,19 +6,16 @@ import { Button } from '@/components/ui/button';
 
 import type { Category } from '@/lib/category';
 
-export const EnrollCTA = ({
-    schoolUuid,
-    selectedCategory,
-}: {
+interface EnrollCTAProps {
     schoolUuid: string;
     selectedCategory: Category | null;
-}) => {
-    const params = new URLSearchParams();
-    if (selectedCategory) params.set('category', selectedCategory);
+}
 
-    const href =
-        `/app/courses/enroll/${schoolUuid}` +
-        (params.toString() ? `?${params.toString()}` : '');
+export const EnrollCTA = ({ schoolUuid, selectedCategory }: EnrollCTAProps) => {
+    const baseHref = `/app/courses/enroll/${schoolUuid}`;
+    const href = selectedCategory
+        ? `${baseHref}?category=${encodeURIComponent(selectedCategory)}`
+        : baseHref;
 
     return (
         <div className="from-background via-background fixed right-0 bottom-20 left-0 bg-linear-to-t to-transparent p-4 md:static md:mx-auto md:max-w-4xl md:bg-none md:p-4">

@@ -5,16 +5,21 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 
-export const SchoolContactCard = ({
-    school,
-}: {
+interface SchoolContactCardProps {
     school: DrivingSchoolDetails;
-}) => {
-    const websiteHref = school.website
-        ? school.website.startsWith('http')
-            ? school.website
-            : `https://${school.website}`
-        : null;
+}
+
+const normalizeWebsiteHref = (website?: string | null) => {
+    const value = website?.trim();
+    if (!value) return null;
+
+    if (value.startsWith('http://') || value.startsWith('https://'))
+        return value;
+    return `https://${value}`;
+};
+
+export const SchoolContactCard = ({ school }: SchoolContactCardProps) => {
+    const websiteHref = normalizeWebsiteHref(school.website);
 
     return (
         <Card>
@@ -41,7 +46,7 @@ export const SchoolContactCard = ({
                     </a>
                 </IconText>
 
-                {websiteHref && school.website && (
+                {websiteHref && (
                     <IconText icon={Globe} iconClassName="size-4">
                         <a
                             href={websiteHref}

@@ -5,18 +5,23 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { Review } from '@/lib/review/schemas';
 
-import { ReviewCard } from './ReviewCard'; // zakładam, że już masz
+import { ReviewCard } from './ReviewCard';
+
+interface SchoolReviewsCardProps {
+    reviewCount: number;
+    reviews: Review[];
+    onShowAll?: () => void;
+}
+
+const PREVIEW_COUNT = 3;
 
 export const SchoolReviewsCard = ({
     reviewCount,
     reviews,
     onShowAll,
-}: {
-    reviewCount: number;
-    reviews: Review[];
-    onShowAll?: () => void;
-}) => {
-    const preview = reviews.slice(0, 3);
+}: SchoolReviewsCardProps) => {
+    const preview = reviews.slice(0, PREVIEW_COUNT);
+    const canShowAll = reviews.length > PREVIEW_COUNT && Boolean(onShowAll);
 
     return (
         <Card>
@@ -33,11 +38,17 @@ export const SchoolReviewsCard = ({
             </CardHeader>
 
             <CardContent className="space-y-3">
-                {preview.map((review) => (
-                    <ReviewCard key={review.uuid} review={review} />
-                ))}
+                {preview.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">
+                        Brak opinii do wyświetlenia.
+                    </p>
+                ) : (
+                    preview.map((review) => (
+                        <ReviewCard key={review.uuid} review={review} />
+                    ))
+                )}
 
-                {reviews.length > 3 && (
+                {canShowAll && (
                     <Button
                         variant="ghost"
                         className="w-full"

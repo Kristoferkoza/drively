@@ -8,46 +8,57 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 import type { Review } from '@/lib/review/schemas';
 
-export const ReviewCard = ({ review }: { review: Review }) => {
-    return (
-        <div className="bg-card border-border space-y-3 rounded-xl border p-4">
-            <div className="flex items-start gap-3">
-                <UserAvatar
-                    avatarUrl={review.authorAvatarUrl}
-                    name={review.authorName}
-                />
-                <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="text-foreground font-bold">
-                            {review.authorName}
-                        </span>
-                        <Badge variant="secondary" className="text-xs">
-                            Kat. {review.category}
-                        </Badge>
+interface ReviewCardProps {
+    review: Review;
+}
+
+const STARS = [0, 1, 2, 3, 4] as const;
+
+export const ReviewCard = ({ review }: ReviewCardProps) => (
+    <div className="bg-card border-border space-y-3 rounded-xl border p-4">
+        <div className="flex items-start gap-3">
+            <UserAvatar
+                avatarUrl={review.authorAvatarUrl}
+                name={review.authorName}
+            />
+
+            <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-foreground font-bold">
+                        {review.authorName}
+                    </span>
+                    <Badge variant="secondary" className="text-xs">
+                        Kat. {review.category}
+                    </Badge>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <div
+                        className="flex"
+                        aria-label={`Ocena: ${review.rating} na 5`}
+                        role="img"
+                    >
+                        {STARS.map((i) => (
+                            <Star
+                                key={i}
+                                aria-hidden="true"
+                                className={cn(
+                                    'size-4 shrink-0',
+                                    i < review.rating
+                                        ? 'fill-yellow-500 text-yellow-500'
+                                        : 'text-muted',
+                                )}
+                            />
+                        ))}
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="flex">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                                <Star
-                                    key={i}
-                                    className={cn(
-                                        'size-4 shrink-0',
-                                        i < review.rating
-                                            ? 'fill-yellow-500 text-yellow-500'
-                                            : 'text-muted',
-                                    )}
-                                />
-                            ))}
-                        </div>
-                        <span className="text-muted-foreground text-xs">
-                            {format(review.date, 'd MMM yyyy', {
-                                locale: pl,
-                            })}
-                        </span>
-                    </div>
+
+                    <span className="text-muted-foreground text-xs">
+                        {format(review.date, 'd MMM yyyy', { locale: pl })}
+                    </span>
                 </div>
             </div>
-            <p className="text-muted-foreground text-sm">{review.comment}</p>
         </div>
-    );
-};
+
+        <p className="text-muted-foreground text-sm">{review.comment}</p>
+    </div>
+);
