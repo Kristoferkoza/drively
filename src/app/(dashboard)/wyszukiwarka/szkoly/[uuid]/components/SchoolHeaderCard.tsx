@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { Category } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
+import { formatReviewsCount } from '@/utils/reviewHelper';
 
 interface MetricProps {
     label: string;
@@ -64,7 +65,7 @@ export const SchoolHeaderCard = ({
                         </span>
                     </div>
                     <span className="text-muted-foreground text-xs">
-                        {school.reviewCount} opinii
+                       {formatReviewsCount(school.reviewCount)}
                     </span>
                 </div>
             </div>

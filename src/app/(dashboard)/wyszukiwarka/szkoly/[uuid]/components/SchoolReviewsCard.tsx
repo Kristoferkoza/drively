@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Review } from '@/lib/review/schemas';
 
 import { ReviewCard } from './ReviewCard';
+import { formatReviewsCount } from '@/utils/reviewHelper';
 
 interface SchoolReviewsCardProps {
     reviewCount: number;
@@ -32,7 +33,7 @@ export const SchoolReviewsCard = ({
                         Opinie kursantów
                     </CardTitle>
                     <span className="text-muted-foreground text-sm">
-                        {reviewCount} opinii
+                        {formatReviewsCount(reviewCount)}
                     </span>
                 </div>
             </CardHeader>
