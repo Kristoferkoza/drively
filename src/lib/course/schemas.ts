@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { categorySchema } from '../category';
+
 export const courseExtraSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -9,7 +11,7 @@ export const courseExtraSchema = z.object({
 
 export const courseSchema = z.object({
     uuid: z.uuid(),
-    category: z.string(),
+    category: categorySchema,
     basePrice: z.number(),
     theoryHours: z.number().int(),
     practiceHours: z.number().int(),

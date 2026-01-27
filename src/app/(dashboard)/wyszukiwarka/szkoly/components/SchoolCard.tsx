@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { Category } from '@/lib/category';
 import type { DrivingSchool } from '@/lib/school/schemas';
 
-import { getCheapestCourse } from '../lib/utils';
+import { pickCourse } from '../lib/utils';
 import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
@@ -19,9 +19,7 @@ interface SchoolCardProps {
 
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const router = useRouter();
-    const course = selectedCategory
-        ? (school.courses.find((c) => c.category === selectedCategory) ?? null)
-        : getCheapestCourse(school.courses);
+    const course = pickCourse(school.courses, selectedCategory)
 
     const imageSrc =
         school.imageUrl ||

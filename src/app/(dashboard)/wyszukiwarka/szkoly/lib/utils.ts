@@ -1,11 +1,20 @@
-import type { DrivingSchool } from "@/lib/school/schemas";
+import type { Category } from '@/lib/category';
+import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 
-export const getCheapestCourse = (courses: DrivingSchool['courses']) => {
-    return courses.reduce<(typeof courses)[number] | null>(
-        (cheapest, current) => {
-            if (!cheapest) return current;
-            return current.basePrice < cheapest.basePrice ? current : cheapest;
-        },
-        null,
+type Course = DrivingSchoolDetails['courses'][number];
+
+export const pickCourse = (
+    courses: Course[],
+    selectedCategory: Category | null,
+): Course | null => {
+    if (!courses?.length) return null;
+
+    if (selectedCategory) {
+        return courses.find((c) => c.category === selectedCategory) ?? null;
+    }
+
+    return courses.reduce<Course>(
+        (min, c) => (c.basePrice < min.basePrice ? c : min),
+        courses[0],
     );
 };
