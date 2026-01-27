@@ -1,15 +1,25 @@
+import type { SearchParams } from 'nuqs/server';
+
 import { EmptyState } from '@/components/EmptyState';
 
 import { getSchoolDetails } from '@/lib/school/constants';
 
 import { SchoolDetails } from './components/SchoolDetails';
+import { loadSchoolDetailsSearchParams } from './lib/search-params';
+
+interface SchoolDetailsPageProps {
+    params: Promise<{ uuid: string }>;
+    searchParams: Promise<SearchParams>;
+}
 
 export default async function SchoolDetailsPage({
     params,
-}: {
-    params: Promise<{ uuid: string }>;
-}) {
-    const { uuid } = await params;
+    searchParams,
+}: SchoolDetailsPageProps) {
+    const [{ uuid }, { kategoria: category }] = await Promise.all([
+        params,
+        loadSchoolDetailsSearchParams(searchParams),
+    ]);
 
     const schoolDetails = await getSchoolDetails(uuid);
     if (!schoolDetails)
@@ -21,5 +31,5 @@ export default async function SchoolDetailsPage({
             />
         );
 
-    return <SchoolDetails school={schoolDetails} selectedCategory={null} />;
+    return <SchoolDetails school={schoolDetails} selectedCategory={category} />;
 }

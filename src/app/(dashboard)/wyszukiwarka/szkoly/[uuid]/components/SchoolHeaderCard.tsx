@@ -77,7 +77,7 @@ export const SchoolHeaderCard = ({
                     return (
                         <Badge
                             key={cat}
-                            variant={isSelected ? 'default' : 'secondary'}
+                            variant={isSelected ? 'secondary' : 'default'}
                         >
                             Kat. {cat}
                         </Badge>

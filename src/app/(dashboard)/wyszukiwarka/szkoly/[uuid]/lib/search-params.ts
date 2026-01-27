@@ -1,0 +1,11 @@
+import { createLoader, parseAsStringLiteral } from 'nuqs/server';
+
+import { CATEGORY_VALUES } from '@/lib/category';
+
+export const schoolDetailsSearchParams = {
+    kategoria: parseAsStringLiteral(CATEGORY_VALUES),
+};
+
+export const loadSchoolDetailsSearchParams = createLoader(
+    schoolDetailsSearchParams,
+);

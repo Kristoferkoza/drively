@@ -30,7 +30,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const href =
         `/wyszukiwarka/szkoly/${school.uuid}` +
         (selectedCategory
-            ? `?${new URLSearchParams({ category: selectedCategory })}`
+            ? `?${new URLSearchParams({ kategoria: selectedCategory })}`
             : '');
 
     return (
