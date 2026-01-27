@@ -16,7 +16,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
             data-slot="input-group"
             role="group"
             className={cn(
-                'group/input-group border-input bg-background relative flex w-full items-center overflow-hidden rounded-md border shadow-xs transition-[color,box-shadow] outline-none',
+                'group/input-group border-input bg-white relative flex w-full items-center overflow-hidden rounded-md border shadow-xs transition-[color,box-shadow] outline-none',
                 'min-w-0 has-[>textarea]:h-auto',
 
                 // Variants based on alignment.
@@ -151,7 +151,7 @@ function InputGroupInput({
         <Input
             data-slot="input-group-control"
             className={cn(
-                'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:border-transparent focus-visible:ring-0',
+                'flex-1 rounded-none border-0 bg-white shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
             {...props}
@@ -167,7 +167,7 @@ function InputGroupTextarea({
         <Textarea
             data-slot="input-group-control"
             className={cn(
-                'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:border-transparent focus-visible:ring-0',
+                'flex-1 resize-none rounded-none border-0 bg-white py-3 shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
             {...props}
