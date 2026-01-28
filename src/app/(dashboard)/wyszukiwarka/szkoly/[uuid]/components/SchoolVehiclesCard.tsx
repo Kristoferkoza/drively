@@ -28,7 +28,7 @@ export const SchoolVehiclesCard = ({ vehicles }: SchoolVehiclesCardProps) => (
                     {vehicles.map((vehicle) => (
                         <Badge key={vehicle.uuid} className="py-1.5">
                             {vehicle.brand} {vehicle.model} ({vehicle.year}) •
-                            Kat. {vehicle.category}
+                            Kat. {vehicle.licenseCategory}
                         </Badge>
                     ))}
                 </div>

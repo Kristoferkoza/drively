@@ -29,7 +29,7 @@ export const CoursePricingPreview = ({ course }: { course: Course | null }) => {
                 <div className="text-muted-foreground flex gap-4 text-sm">
                     <span>{course.theoryHours}h teorii</span>
                     <span>{course.practiceHours}h praktyki</span>
-                    {course.installmentAvailable && (
+                    {course.installments.available && (
                         <span className="text-green-600">Raty dostępne</span>
                     )}
                 </div>
