@@ -1,6 +1,8 @@
 import z from 'zod';
 
 import { categorySchema } from '../category';
+import { languageSchema } from '../schemas/language';
+import { gearboxSchema } from '../schemas/gearbox';
 
 /** 1) Normalizacja oferty */
 const courseVariantSchema = z.enum([
@@ -19,10 +21,6 @@ const theoryModeSchema = z.enum([
 ]);
 
 const scheduleSchema = z.enum(['weekday', 'weekend', 'evening', 'flexible']);
-
-const gearboxSchema = z.enum(['manual', 'automatic']);
-
-const languageSchema = z.enum(['pl', 'en', 'uk', 'ru']).default('pl');
 
 /** 2) Co jest w cenie */
 const includedSchema = z.object({

@@ -1,5 +1,6 @@
 import z from 'zod';
 import { categorySchema } from '../category';
+import { gearboxSchema } from '../schemas/gearbox';
 
 const vehicleKindSchema = z.enum([
     'car',
@@ -9,8 +10,6 @@ const vehicleKindSchema = z.enum([
     'tractorTrailer',
     'other',
 ]);
-
-const transmissionSchema = z.enum(['manual', 'automatic']);
 
 const fuelTypeSchema = z.enum([
     'petrol',
@@ -52,7 +51,7 @@ export const vehicleSchema = z.object({
 
     category: categorySchema,
 
-    transmission: transmissionSchema.optional(),
+    gearbox: gearboxSchema.optional(),
     fuelType: fuelTypeSchema.optional(),
 
     // motocykl / szczegóły techniczne (opcjonalnie)
