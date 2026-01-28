@@ -11,7 +11,7 @@ export const reviewSchema = z.object({
     authorAvatarUrl: z.url().optional(),
 
     rating: z.number().min(1).max(5),
-    comment: z.string(),
+    comment: z.string().trim().min(1).max(1000).optional(),
     date: dateTimeSchema,
     category: categorySchema,
 });

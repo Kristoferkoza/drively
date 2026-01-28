@@ -1,4 +1,5 @@
 import z from 'zod';
+import { categorySchema } from '../category';
 
 const vehicleKindSchema = z.enum([
     'car',
@@ -49,15 +50,10 @@ export const vehicleSchema = z.object({
     model: z.string(),
     year: z.number().int().optional(), // rocznik bywa podawany, ale nie zawsze
 
-    // zamiast "category: string" warto docelowo: enum / referencja do LicenseCategory
-    licenseCategory: z.string(),
+    category: categorySchema,
 
     transmission: transmissionSchema.optional(),
     fuelType: fuelTypeSchema.optional(),
-
-    // “pod egzamin / WORD”
-    isExamEquivalent: z.boolean().default(false),
-    wordName: z.string().optional(), // np. "WORD Bemowo"
 
     // motocykl / szczegóły techniczne (opcjonalnie)
     engineDisplacementCc: z.number().int().positive().optional(),
