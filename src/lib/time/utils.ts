@@ -1,3 +1,8 @@
+import { safeGet } from '@/utils/safeGet';
+
+import { DAY_LABELS_PL, WEEKDAYS, type DayLabelVariant } from './constants';
+import type { DayAvailability, DayOfWeek, TimeRange } from './schemas';
+
 /**
  * Validate "HH:mm" without regex (security-friendly).
  */
@@ -60,4 +65,56 @@ export const hasOverlapsInSortedRanges = <T>(
         prevEnd = timeToMinutes(getTo(item));
     }
     return false;
+};
+
+/**
+ * Get a localized label for a day of week.
+ */
+export const getDayLabel = (
+    day: DayOfWeek,
+    variant: DayLabelVariant = 'full',
+) => {
+    const labels = safeGet(DAY_LABELS_PL, day);
+    if (!labels) return day;
+
+    return variant === 'short' ? labels.short : labels.full;
+};
+
+export type DayOption = { value: DayOfWeek; label: string };
+
+/**
+ * Build options for selects / filters.
+ */
+export const getDayOptions = (
+    variant: DayLabelVariant = 'full',
+): DayOption[] => {
+    const result: DayOption[] = [];
+    for (const day of WEEKDAYS) {
+        result.push({ value: day, label: getDayLabel(day, variant) });
+    }
+    return result;
+};
+
+/**
+ * Format time ranges for UI, e.g. "09:00–13:00, 15:00–18:00".
+ * Avoids array indexing to satisfy strict security scanners.
+ */
+export const formatTimeRanges = (ranges: readonly TimeRange[]) => {
+    const parts: string[] = [];
+    for (const r of ranges) {
+        parts.push(`${r.from} - ${r.to}`);
+    }
+    return parts.join(', ');
+};
+
+/**
+ * Format a day availability for UI. Returns a closed label if not enabled.
+ */
+export const formatDayAvailability = (
+    day: DayAvailability,
+    closedLabel = 'Zamknięte',
+) => {
+    if (!day.enabled) return closedLabel;
+    if (day.ranges.length === 0) return closedLabel; // defensive
+    return formatTimeRanges(day.ranges);
 };
