@@ -6,9 +6,11 @@ import { categorySchema } from '../category';
 
 export const reviewSchema = z.object({
     uuid: z.uuid(),
+
     authorName: z.string(),
-    authorAvatarUrl: z.string().optional(),
-    rating: z.number(),
+    authorAvatarUrl: z.url().optional(),
+
+    rating: z.number().min(1).max(5),
     comment: z.string(),
     date: dateTimeSchema,
     category: categorySchema,
