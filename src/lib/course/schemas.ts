@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { categorySchema } from '../category';
+import { licenseCategoryCodeSchema } from '../category';
 import { languageSchema } from '../schemas/language';
 import { gearboxSchema } from '../schemas/gearbox';
 
@@ -67,7 +67,7 @@ export const courseExtraSchema = z.object({
 
 export const courseSchema = z.object({
     uuid: z.uuid(),
-    category: categorySchema,
+    category: licenseCategoryCodeSchema,
 
     // UX/marketing
     name: z.string(), // np. "Kurs VIP 14 dni"

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { categorySchema } from '../category';
+import { licenseCategoryCodeSchema } from '../category';
 import { languageSchema } from '../schemas/language';
 import { weeklyAvailabilitySchema } from '../time';
 
@@ -30,7 +30,7 @@ export const instructorSchema = z.object({
     description: z.string().trim().min(1).max(4000).optional(),
 
     // What they teach
-    categories: z.array(categorySchema).min(1),
+    categories: z.array(licenseCategoryCodeSchema).min(1),
     qualifications: qualificationsSchema.default({
         isExaminer: false,
         isDrivingTechniqueInstructor: false,

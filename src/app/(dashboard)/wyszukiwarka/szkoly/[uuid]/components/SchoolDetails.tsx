@@ -1,4 +1,4 @@
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 
 import { CoursePricingPreview } from './CoursePricingPreview';
@@ -12,7 +12,7 @@ import { SchoolVehiclesCard } from './SchoolVehiclesCard';
 
 interface SchoolDetailsProps {
     school: DrivingSchoolDetails;
-    selectedCategory: Category | null;
+    selectedCategory: LicenseCategoryCode | null;
 }
 
 export const SchoolDetails = ({

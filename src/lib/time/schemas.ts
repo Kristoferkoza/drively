@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 import { safeGet } from '@/utils/safeGet';
 
-import { WEEK_DAYS } from './constants';
+import { WEEKDAYS } from './constants';
 import { hasOverlapsInSortedRanges, isTimeHHmm, timeToMinutes } from './utils';
 
 /**
  * Days of week (Zod enum).
  */
-export const dayOfWeekSchema = z.enum(WEEK_DAYS);
+export const dayOfWeekSchema = z.enum(WEEKDAYS);
 
 export type DayOfWeek = z.infer<typeof dayOfWeekSchema>;
 
@@ -92,13 +92,13 @@ export type DayAvailability = z.infer<typeof dayAvailabilitySchema>;
  */
 export const weeklyAvailabilitySchema = z
     .object({
-        mon: dayAvailabilitySchema,
-        tue: dayAvailabilitySchema,
-        wed: dayAvailabilitySchema,
-        thu: dayAvailabilitySchema,
-        fri: dayAvailabilitySchema,
-        sat: dayAvailabilitySchema,
-        sun: dayAvailabilitySchema,
+        MONDAY: dayAvailabilitySchema,
+        TUESDAY: dayAvailabilitySchema,
+        WEDNESDAY: dayAvailabilitySchema,
+        THURSDAY: dayAvailabilitySchema,
+        FRIDAY: dayAvailabilitySchema,
+        SATURDAY: dayAvailabilitySchema,
+        SUNDAY: dayAvailabilitySchema,
     })
     .strict();
 
@@ -108,13 +108,13 @@ export type WeeklyAvailability = z.infer<typeof weeklyAvailabilitySchema>;
  * Default "closed all week" value (useful for initial form state).
  */
 export const closedWeek: WeeklyAvailability = {
-    mon: { enabled: false, ranges: [] },
-    tue: { enabled: false, ranges: [] },
-    wed: { enabled: false, ranges: [] },
-    thu: { enabled: false, ranges: [] },
-    fri: { enabled: false, ranges: [] },
-    sat: { enabled: false, ranges: [] },
-    sun: { enabled: false, ranges: [] },
+    MONDAY: { enabled: false, ranges: [] },
+    TUESDAY: { enabled: false, ranges: [] },
+    WEDNESDAY: { enabled: false, ranges: [] },
+    THURSDAY: { enabled: false, ranges: [] },
+    FRIDAY: { enabled: false, ranges: [] },
+    SATURDAY: { enabled: false, ranges: [] },
+    SUNDAY: { enabled: false, ranges: [] },
 };
 
 /**
@@ -127,4 +127,4 @@ export const getDayAvailability = (week: WeeklyAvailability, day: DayOfWeek) =>
  * Example: iterate days safely (no direct dynamic indexing).
  */
 export const listEnabledDays = (week: WeeklyAvailability) =>
-    WEEK_DAYS.filter((d) => getDayAvailability(week, d)?.enabled ?? false);
+    WEEKDAYS.filter((day) => getDayAvailability(week, day)?.enabled ?? false);

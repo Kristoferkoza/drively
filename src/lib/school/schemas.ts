@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { categorySchema } from '../category';
+import { licenseCategoryCodeSchema } from '../category';
 import { courseSchema } from '../course/schemas';
 import { instructorSchema } from '../instructor/schemas';
 import { reviewSchema } from '../review/schemas';
@@ -11,7 +11,7 @@ const drivingSchoolSchema = z.object({
     name: z.string(),
     address: z.string(),
     city: z.string(),
-    categories: z.array(categorySchema),
+    categories: z.array(licenseCategoryCodeSchema),
     imageUrl: z.string(),
     rating: z.number(),
     passRate: z.number(),

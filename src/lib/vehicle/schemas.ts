@@ -1,5 +1,5 @@
 import z from 'zod';
-import { categorySchema } from '../category';
+import { licenseCategoryCodeSchema } from '../category';
 import { gearboxSchema } from '../schemas/gearbox';
 
 const vehicleKindSchema = z.enum([
@@ -47,9 +47,9 @@ export const vehicleSchema = z.object({
 
     brand: z.string(),
     model: z.string(),
-    year: z.number().int().optional(), // rocznik bywa podawany, ale nie zawsze
+    year: z.number().int().optional(),
 
-    category: categorySchema,
+    category: licenseCategoryCodeSchema,
 
     gearbox: gearboxSchema.optional(),
     fuelType: fuelTypeSchema.optional(),

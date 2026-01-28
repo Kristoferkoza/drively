@@ -3,7 +3,7 @@ import { MapPin, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 import { formatReviewsCount } from '@/utils/reviewHelper';
@@ -25,7 +25,7 @@ const Metric = ({ label, value, valueClassName }: MetricProps) => (
 
 interface SchoolHeaderCardProps {
     school: DrivingSchoolDetails;
-    selectedCategory: Category | null;
+    selectedCategory: LicenseCategoryCode | null;
 }
 
 export const SchoolHeaderCard = ({

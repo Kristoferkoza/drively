@@ -23,11 +23,11 @@ export const CATEGORY_VALUES = [
     'D1+E',
 ] as const;
 
-export const categorySchema = z.enum(CATEGORY_VALUES);
+export const licenseCategoryCodeSchema = z.enum(CATEGORY_VALUES);
 
 const licenseCategorySchema = z.object({
     uuid: z.uuid(),
-    name: categorySchema,
+    name: licenseCategoryCodeSchema,
     description: z.string(),
     iconKey: licenseCategoryIconKeySchema,
     minAge: z.number().int().positive(),
@@ -43,4 +43,4 @@ export type LicenseCategory = z.infer<typeof licenseCategorySchema>;
 export type LicenseCategoryIconKey = z.infer<
     typeof licenseCategoryIconKeySchema
 >;
-export type Category = z.infer<typeof categorySchema>;
+export type LicenseCategoryCode = z.infer<typeof licenseCategoryCodeSchema>;

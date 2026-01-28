@@ -5,7 +5,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 
 const MAX_VISIBLE = 4;
 
@@ -13,8 +13,8 @@ export const SchoolCategories = ({
     categories,
     selectedCategory,
 }: {
-    categories: Category[];
-    selectedCategory: Category | null;
+    categories: LicenseCategoryCode[];
+    selectedCategory: LicenseCategoryCode | null;
 }) => {
     const hasSelected =
         !!selectedCategory && categories.includes(selectedCategory);

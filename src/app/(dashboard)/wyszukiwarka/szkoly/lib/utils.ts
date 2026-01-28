@@ -1,11 +1,11 @@
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 
 type Course = DrivingSchoolDetails['courses'][number];
 
 export const pickCourse = (
     courses: Course[],
-    selectedCategory: Category | null,
+    selectedCategory: LicenseCategoryCode | null,
 ): Course | null => {
     if (!courses?.length) return null;
 

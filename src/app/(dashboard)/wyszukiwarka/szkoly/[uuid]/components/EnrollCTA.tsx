@@ -4,11 +4,11 @@ import { ChevronRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 
 interface EnrollCTAProps {
     schoolUuid: string;
-    selectedCategory: Category | null;
+    selectedCategory: LicenseCategoryCode | null;
 }
 
 export const EnrollCTA = ({ schoolUuid, selectedCategory }: EnrollCTAProps) => {

@@ -8,14 +8,14 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { AvailableCategories } from './AvailableCategories';
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 
 export const CategorySelect = () => {
-    const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    const [selectedCategory, setSelectedCategory] = useState<LicenseCategoryCode | null>(
         null,
     );
 
-    const handleSelect = useCallback((name: Category) => {
+    const handleSelect = useCallback((name: LicenseCategoryCode) => {
         setSelectedCategory(name);
     }, []);
 

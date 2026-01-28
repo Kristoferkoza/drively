@@ -6,7 +6,7 @@ import { CheckCircle, MapPin, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
-import type { Category } from '@/lib/category';
+import type { LicenseCategoryCode } from '@/lib/category';
 import type { DrivingSchool } from '@/lib/school/schemas';
 
 import { pickCourse } from '../lib/utils';
@@ -14,7 +14,7 @@ import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
     school: DrivingSchool;
-    selectedCategory: Category | null;
+    selectedCategory: LicenseCategoryCode | null;
 }
 
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
