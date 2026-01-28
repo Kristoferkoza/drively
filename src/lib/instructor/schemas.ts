@@ -15,8 +15,8 @@ const qualificationsSchema = z.object({
     teachesTheory: z.boolean().default(false),
 });
 
-const statsSchema = z.object({
-    ratingAvg: z.number().min(0).max(5).default(0),
+const reviewSummary = z.object({
+    ratingAvg: z.number().min(1).max(5).optional(),
     reviewCount: z.number().int().min(0).default(0),
 });
 
@@ -38,7 +38,7 @@ export const instructorSchema = z.object({
     }),
 
     // Experience
-    sinceYear: z.number().int().min(1950).max(2100).optional(),
+    experienceYears: z.number().int(),
 
     // Logistics / matching
     languages: z.array(languageSchema).default(['pl']),
@@ -50,7 +50,7 @@ export const instructorSchema = z.object({
     contact: contactSchema.optional(),
 
     // Aggregates
-    stats: statsSchema.default({ ratingAvg: 0, reviewCount: 0 }),
+    stats: reviewSummary.default({ ratingAvg: 0, reviewCount: 0 }),
 }).transform((instructor) => ({
     ...instructor,
     fullName: `${instructor.firstName} ${instructor.lastName}`
