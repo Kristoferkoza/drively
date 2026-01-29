@@ -1,7 +1,12 @@
 import { safeGet } from '@/utils/safeGet';
 
-import { DAY_LABELS_PL, WEEKDAYS, type DayLabelVariant } from './constants';
-import type { DayAvailability, DayOfWeek, TimeRange } from './schemas';
+import {
+    DAY_LABELS_PL,
+    WEEKDAYS,
+    type DayLabelVariant,
+    type DayOfWeek,
+} from './constants';
+import type { DayAvailability, TimeRange, WeeklyAvailability } from './schemas';
 
 /**
  * Validate "HH:mm" without regex (security-friendly).
@@ -118,3 +123,15 @@ export const formatDayAvailability = (
     if (day.ranges.length === 0) return closedLabel; // defensive
     return formatTimeRanges(day.ranges);
 };
+
+/**
+ * Safe helper to read a day's availability without direct obj[key] access.
+ */
+export const getDayAvailability = (week: WeeklyAvailability, day: DayOfWeek) =>
+    safeGet(week, day);
+
+/**
+ * Example: iterate days safely (no direct dynamic indexing).
+ */
+export const listEnabledDays = (week: WeeklyAvailability) =>
+    WEEKDAYS.filter((day) => getDayAvailability(week, day)?.enabled ?? false);

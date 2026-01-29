@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { safeGet } from '@/utils/safeGet';
-
 import { WEEKDAYS } from './constants';
 import { hasOverlapsInSortedRanges, isTimeHHmm, timeToMinutes } from './utils';
 
@@ -9,8 +7,6 @@ import { hasOverlapsInSortedRanges, isTimeHHmm, timeToMinutes } from './utils';
  * Days of week (Zod enum).
  */
 export const dayOfWeekSchema = z.enum(WEEKDAYS);
-
-export type DayOfWeek = z.infer<typeof dayOfWeekSchema>;
 
 /**
  * Validate "HH:mm" without regex (security-friendly).
@@ -116,15 +112,3 @@ export const closedWeek: WeeklyAvailability = {
     SATURDAY: { enabled: false, ranges: [] },
     SUNDAY: { enabled: false, ranges: [] },
 };
-
-/**
- * Safe helper to read a day's availability without direct obj[key] access.
- */
-export const getDayAvailability = (week: WeeklyAvailability, day: DayOfWeek) =>
-    safeGet(week, day);
-
-/**
- * Example: iterate days safely (no direct dynamic indexing).
- */
-export const listEnabledDays = (week: WeeklyAvailability) =>
-    WEEKDAYS.filter((day) => getDayAvailability(week, day)?.enabled ?? false);

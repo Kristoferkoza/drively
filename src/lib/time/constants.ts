@@ -1,5 +1,3 @@
-import type { DayOfWeek } from './schemas';
-
 /**
  * Days of week in stable order for UI / sorting.
  */
@@ -12,6 +10,8 @@ export const WEEKDAYS = [
     'SATURDAY',
     'SUNDAY',
 ] as const;
+
+export type DayOfWeek = (typeof WEEKDAYS)[number];
 
 export type DayLabelVariant = 'full' | 'short';
 
