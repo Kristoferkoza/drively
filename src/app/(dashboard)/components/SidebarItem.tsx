@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { Badge } from '@/components/ui/badge';
+
 import { cn } from '@/lib/cn';
 
 export const SidebarItem = ({
@@ -7,11 +9,13 @@ export const SidebarItem = ({
     label,
     href,
     isActive,
+    badge,
 }: {
     icon: React.ComponentType<{ className?: string }>;
     label: string;
     href: string;
     isActive: boolean;
+    badge?: number | null;
 }) => (
     <li>
         <Link
@@ -31,7 +35,17 @@ export const SidebarItem = ({
                 )}
                 aria-hidden="true"
             />
-            <span>{label}</span>
+
+            <span className="flex-1">{label}</span>
+
+            {badge ? (
+                <Badge
+                    variant="primary"
+                    className="rounded-full"
+                >
+                    {badge > 99 ? '99+' : badge}
+                </Badge>
+            ) : null}
         </Link>
     </li>
 );

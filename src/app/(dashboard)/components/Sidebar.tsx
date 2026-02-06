@@ -4,22 +4,24 @@ import { usePathname } from 'next/navigation';
 
 import { LogoLink } from '@/components/LogoLink';
 
-import { bottomNavItems, getSidebarNavItems } from '../lib/constants';
+import { getSidebarBottomItems, getSidebarNavItems } from '../lib/constants';
+import type { DashboardNavState } from '../lib/schemas';
 import { SidebarItem } from './SidebarItem';
 
-export const Sidebar = () => {
+export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
     const pathname = usePathname();
-    const navItems = getSidebarNavItems('student'); // Replace 'student' with the actual user type
+    const navItems = getSidebarNavItems(navState);
+    const bottomItems = getSidebarBottomItems(navState);
 
     return (
         <aside className="hidden min-h-screen w-64 flex-col gap-6 border-r border-gray-200 bg-white p-6 md:flex">
-            {/* Logo */}
             <LogoLink />
-            {/* Navigation */}
+
             <nav className="flex flex-1 flex-col justify-between">
                 <ul className="space-y-2">
-                    {navItems.map(({ href, label, icon: Icon }) => {
+                    {navItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
+                        const badgeValue = badge?.(navState) ?? null;
 
                         return (
                             <SidebarItem
@@ -28,14 +30,16 @@ export const Sidebar = () => {
                                 href={href}
                                 icon={Icon}
                                 isActive={isActive}
+                                badge={badgeValue}
                             />
                         );
                     })}
                 </ul>
 
                 <ul className="space-y-2">
-                    {bottomNavItems.map(({ href, label, icon: Icon }) => {
+                    {bottomItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
+                        const badgeValue = badge?.(navState) ?? null;
 
                         return (
                             <SidebarItem
@@ -44,6 +48,7 @@ export const Sidebar = () => {
                                 href={href}
                                 icon={Icon}
                                 isActive={isActive}
+                                badge={badgeValue}
                             />
                         );
                     })}

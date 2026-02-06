@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { Badge } from '@/components/ui/badge';
+
 import { cn } from '@/lib/cn';
 
 export const BottomNavItem = ({
@@ -7,11 +9,13 @@ export const BottomNavItem = ({
     href,
     icon: Icon,
     isActive,
+    badge,
 }: {
     label: string;
     href: string;
     icon: React.ComponentType<{ className?: string }>;
     isActive: boolean;
+    badge?: number | null;
 }) => (
     <Link
         key={label}
@@ -22,13 +26,25 @@ export const BottomNavItem = ({
         )}
         aria-current={isActive ? 'page' : undefined}
     >
-        <Icon
-            className={cn(
-                'size-5 shrink-0 transition-transform duration-200',
-                isActive && 'scale-110',
-            )}
-            aria-hidden="true"
-        />
-        <span className="text-xs font-bold text-center">{label}</span>
+        <div className="relative">
+            <Icon
+                className={cn(
+                    'size-5 shrink-0 transition-transform duration-200',
+                    isActive && 'scale-110',
+                )}
+                aria-hidden="true"
+            />
+            {badge ? (
+                <Badge
+                    variant="primary"
+                    showIcon={false}
+                    className="absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center text-[10px]"
+                >
+                    {badge > 99 ? '99+' : badge}
+                </Badge>
+            ) : null}
+        </div>
+
+        <span className="text-center text-xs font-bold">{label}</span>
     </Link>
 );
