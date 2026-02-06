@@ -14,32 +14,34 @@ interface NavItem {
     key: string;
     icon: React.ComponentType<{ className?: string }>;
     label: string;
-
-    // Can be static or computed from nav state (e.g. active school id)
     href: string | ((nav: DashboardNavState) => string);
-
-    // UI visibility rule (authorization is still enforced by backend)
     show: (nav: DashboardNavState) => boolean;
-
-    // Optional badge (e.g. unread notifications)
     badge?: (nav: DashboardNavState) => number | null;
-
-    // Mobile placement: we keep only a few items visible
     mobile: 'tab' | 'hidden';
     tabPriority?: number;
+}
+
+export interface NavSubItem {
+    key: string;
+    label: string;
+    href: string;
 }
 
 const resolveHref = (href: NavItem['href'], nav: DashboardNavState) =>
     typeof href === 'function' ? href(nav) : href;
 
-const hasSchools = (nav: DashboardNavState) => (nav.schools?.count ?? 0) > 0;
+const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 
-const getActiveSchoolId = (nav: DashboardNavState) =>
-    nav.schools.activeSchoolId ?? nav.uiPrefs.activeSchoolId ?? null;
+const getWorkTargetSchoolId = (nav: DashboardNavState) =>
+    nav.activeSchoolId ??
+    (nav.schools.length === 1 ? (nav.schools[0]?.id ?? null) : null);
 
-// You can tweak these routes to match your app
+/**
+ * Mobile-friendly: if exactly one school -> go straight to it.
+ * Otherwise -> go to the schools list (/szkoly).
+ */
 const workHref = (nav: DashboardNavState) => {
-    const id = getActiveSchoolId(nav);
+    const id = getWorkTargetSchoolId(nav);
     return id ? `/szkoly/${id}` : '/szkoly';
 };
 
@@ -67,7 +69,7 @@ const navItems: NavItem[] = [
         icon: BookOpen,
         label: 'Nauka teorii',
         href: '/teoria',
-        show: (nav) => !nav.uiPrefs.hideLearningSection,
+        show: (nav) => !nav.hideLearningSection,
         mobile: 'tab',
         tabPriority: 10,
     },
@@ -76,7 +78,7 @@ const navItems: NavItem[] = [
         icon: LibraryBig,
         label: 'Oferta edukacyjna',
         href: '/oferta-edukacyjna',
-        show: (nav) => nav.global.canBrowseEducationOffer,
+        show: (nav) => nav.canBrowseEducationOffer,
         mobile: 'tab',
         tabPriority: 20,
     },
@@ -85,8 +87,8 @@ const navItems: NavItem[] = [
         icon: Search,
         label: 'Wyszukiwarka',
         href: '/wyszukiwarka',
-        show: (nav) => !nav.uiPrefs.hideLearningSection,
-        mobile: 'hidden', // too much for mobile bottom bar
+        show: (nav) => !nav.hideLearningSection,
+        mobile: 'hidden',
     },
     {
         key: 'notifications',
@@ -112,13 +114,7 @@ const navItems: NavItem[] = [
     },
 ];
 
-const desktopKeys = [
-    'home',
-    'work',
-    'theory',
-    'educationOffer',
-    'search',
-] as const;
+const desktopKeys = ['home', 'theory', 'educationOffer', 'search'] as const;
 const mobileKeys = [
     'home',
     'work',
@@ -137,7 +133,13 @@ export const getSidebarNavItems = (nav: DashboardNavState) => {
         .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
 };
 
-// Keep max 5 tabs on mobile; prefer Work over Theory if user has schools.
+export const getSidebarBottomItems = (nav: DashboardNavState) => {
+    const bottom = ['notifications', 'profile'].map(byKey);
+    return bottom
+        .filter((item) => item.show(nav))
+        .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
+};
+
 export const getMobileNavItems = (nav: DashboardNavState) => {
     const visibleTabs = mobileKeys
         .map(byKey)
@@ -146,17 +148,21 @@ export const getMobileNavItems = (nav: DashboardNavState) => {
         .sort((a, b) => (a.tabPriority ?? 999) - (b.tabPriority ?? 999));
 
     const filtered = hasSchools(nav)
-        ? visibleTabs.filter((i) => i.key !== 'theory') // drop theory when Work exists
-        : visibleTabs.filter((i) => i.key !== 'work'); // drop work when no schools
+        ? visibleTabs.filter((i) => i.key !== 'theory')
+        : visibleTabs.filter((i) => i.key !== 'work');
 
     return filtered
         .slice(0, 5)
         .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
 };
 
-export const getSidebarBottomItems = (nav: DashboardNavState) => {
-    const bottom = ['notifications', 'profile'].map(byKey);
-    return bottom
-        .filter((item) => item.show(nav))
-        .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
+/**
+ * Desktop-only: school subitems under "Praca".
+ */
+export const getWorkSchoolSubItems = (nav: DashboardNavState): NavSubItem[] => {
+    return nav.schools.map((s) => ({
+        key: `school-${s.id}`,
+        label: s.name,
+        href: `/szkoly/${s.id}`,
+    }));
 };
