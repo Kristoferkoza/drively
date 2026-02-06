@@ -19,6 +19,8 @@ export default async function RootLayout({
     //     redirect('/logowanie');
     // }
 
+    // const navState = await getDashboardNavState();
+
     return (
         <NuqsAdapter>
             <div className="bg-background flex h-screen w-full">
