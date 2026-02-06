@@ -1,0 +1,19 @@
+import type { DashboardNavState } from './schemas';
+
+export const resolveHref = (
+    href: string | ((nav: DashboardNavState) => string),
+    nav: DashboardNavState,
+) => (typeof href === 'function' ? href(nav) : href);
+
+export const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
+
+export const workHref = (nav: DashboardNavState) => {
+    if (nav.schools.length === 1) return `/szkoly/${nav.schools[0]!.id}`;
+    return '/szkoly';
+};
+
+// Safer "active" check than startsWith for some routes
+export const isRouteActive = (pathname: string, href: string) => {
+    if (href === '/') return pathname === '/';
+    return pathname === href || pathname.startsWith(`${href}/`);
+};

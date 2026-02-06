@@ -15,6 +15,7 @@ export const dashboardNavStateSchema = z.object({
     hideLearningSection: z.boolean(),
     unreadNotificationsCount: z.number().int().min(0),
     schools: z.array(dashboardNavSchoolSchema),
+    hasEnrollments: z.boolean(),
 });
 
 export type DashboardNavState = z.infer<typeof dashboardNavStateSchema>;

@@ -2,6 +2,7 @@ import {
     Bell,
     BookOpen,
     Briefcase,
+    ClipboardList,
     Home,
     LibraryBig,
     Search,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 
 import type { DashboardNavState } from './schemas';
+import { hasSchools, resolveHref, workHref } from './utils';
 
 interface NavItem {
     key: string;
@@ -26,20 +28,6 @@ export interface NavSubItem {
     label: string;
     href: string;
 }
-
-const resolveHref = (href: NavItem['href'], nav: DashboardNavState) =>
-    typeof href === 'function' ? href(nav) : href;
-
-const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
-
-/**
- * Mobile-friendly: if exactly one school -> go straight to it.
- * Otherwise -> go to the schools list (/szkoly).
- */
-const workHref = (nav: DashboardNavState) => {
-    if (nav.schools.length === 1) return `/szkoly/${nav.schools[0]!.id}`;
-    return '/szkoly';
-};
 
 const navItems: NavItem[] = [
     {
@@ -60,6 +48,17 @@ const navItems: NavItem[] = [
         mobile: 'tab',
         tabPriority: 10,
     },
+
+    // Learner
+    {
+        key: 'myCourses',
+        icon: ClipboardList,
+        label: 'Moje kursy',
+        href: '/moje-kursy',
+        show: (nav) => nav.hasEnrollments && !nav.hideLearningSection,
+        mobile: 'tab',
+        tabPriority: 15,
+    },
     {
         key: 'theory',
         icon: BookOpen,
@@ -67,16 +66,16 @@ const navItems: NavItem[] = [
         href: '/teoria',
         show: (nav) => !nav.hideLearningSection,
         mobile: 'tab',
-        tabPriority: 10,
+        tabPriority: 20,
     },
     {
-        key: 'educationOffer',
+        key: 'education',
         icon: LibraryBig,
-        label: 'Oferta edukacyjna',
-        href: '/oferta-edukacyjna',
+        label: 'Materiały do nauki',
+        href: '/materialy',
         show: () => true,
         mobile: 'tab',
-        tabPriority: 20,
+        tabPriority: 30,
     },
     {
         key: 'search',
@@ -86,6 +85,8 @@ const navItems: NavItem[] = [
         show: (nav) => !nav.hideLearningSection,
         mobile: 'hidden',
     },
+
+    // Bottom
     {
         key: 'notifications',
         icon: Bell,
@@ -110,12 +111,19 @@ const navItems: NavItem[] = [
     },
 ];
 
-const desktopKeys = ['home', 'theory', 'educationOffer', 'search'] as const;
+const desktopKeys = [
+    'home',
+    'theory',
+    'myCourses',
+    'education',
+    'search',
+] as const;
 const mobileKeys = [
     'home',
     'work',
+    'myCourses',
     'theory',
-    'educationOffer',
+    'education',
     'notifications',
     'profile',
 ] as const;
@@ -136,25 +144,45 @@ export const getSidebarBottomItems = (nav: DashboardNavState) => {
         .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
 };
 
+/**
+ * Mobile:
+ * - always keep notifications + profile
+ * - choose up to 3 other tabs
+ * - keep Work OR Theory (not both)
+ */
 export const getMobileNavItems = (nav: DashboardNavState) => {
-    const visibleTabs = mobileKeys
+    const MAX_TABS = 5;
+
+    const fixedKeys = ['notifications', 'profile'] as const;
+    const fixed = fixedKeys
+        .map(byKey)
+        .filter((item) => item.mobile === 'tab')
+        .filter((item) => item.show(nav));
+
+    const candidateKeys = mobileKeys.filter(
+        (k) => !fixedKeys.includes(k as (typeof fixedKeys)[number]),
+    );
+
+    const candidates = candidateKeys
         .map(byKey)
         .filter((item) => item.mobile === 'tab')
         .filter((item) => item.show(nav))
         .sort((a, b) => (a.tabPriority ?? 999) - (b.tabPriority ?? 999));
 
-    const filtered = hasSchools(nav)
-        ? visibleTabs.filter((i) => i.key !== 'theory')
-        : visibleTabs.filter((i) => i.key !== 'work');
+    // Keep mobile simple: Work OR Theory
+    const simplified = hasSchools(nav)
+        ? candidates.filter((i) => i.key !== 'theory')
+        : candidates.filter((i) => i.key !== 'work');
 
-    return filtered
-        .slice(0, 5)
-        .map((item) => ({ ...item, href: resolveHref(item.href, nav) }));
+    const slots = Math.max(0, MAX_TABS - fixed.length);
+    const selected = simplified.slice(0, slots);
+
+    return [...selected, ...fixed].map((item) => ({
+        ...item,
+        href: resolveHref(item.href, nav),
+    }));
 };
 
-/**
- * Desktop-only: school subitems under "Praca".
- */
 export const getWorkSchoolSubItems = (nav: DashboardNavState): NavSubItem[] => {
     return nav.schools.map((s) => ({
         key: `school-${s.id}`,

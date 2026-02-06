@@ -3,6 +3,7 @@ import type { DashboardNavState } from './schemas';
 export const mockLearnerNavState: DashboardNavState = {
     hideLearningSection: false,
     unreadNotificationsCount: 3,
+    hasEnrollments: false,
 
     schools: [],
 };
@@ -10,6 +11,7 @@ export const mockLearnerNavState: DashboardNavState = {
 export const mockWorkerNavState: DashboardNavState = {
     hideLearningSection: true,
     unreadNotificationsCount: 0,
+    hasEnrollments: false,
 
     schools: [
         {
