@@ -32,17 +32,13 @@ const resolveHref = (href: NavItem['href'], nav: DashboardNavState) =>
 
 const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 
-const getWorkTargetSchoolId = (nav: DashboardNavState) =>
-    nav.activeSchoolId ??
-    (nav.schools.length === 1 ? (nav.schools[0]?.id ?? null) : null);
-
 /**
  * Mobile-friendly: if exactly one school -> go straight to it.
  * Otherwise -> go to the schools list (/szkoly).
  */
 const workHref = (nav: DashboardNavState) => {
-    const id = getWorkTargetSchoolId(nav);
-    return id ? `/szkoly/${id}` : '/szkoly';
+    if (nav.schools.length === 1) return `/szkoly/${nav.schools[0]!.id}`;
+    return '/szkoly';
 };
 
 const navItems: NavItem[] = [
@@ -78,7 +74,7 @@ const navItems: NavItem[] = [
         icon: LibraryBig,
         label: 'Oferta edukacyjna',
         href: '/oferta-edukacyjna',
-        show: (nav) => nav.canBrowseEducationOffer,
+        show: () => true,
         mobile: 'tab',
         tabPriority: 20,
     },
