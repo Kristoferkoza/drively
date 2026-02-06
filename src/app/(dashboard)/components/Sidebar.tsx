@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { Briefcase } from 'lucide-react';
+import { Briefcase, ChevronDown } from 'lucide-react';
 
 import { LogoLink } from '@/components/LogoLink';
-
-import { cn } from '@/lib/cn';
 
 import {
     getSidebarBottomItems,
@@ -15,33 +13,8 @@ import {
     getWorkSchoolSubItems,
 } from '../lib/constants';
 import type { DashboardNavState } from '../lib/schemas';
+import { SchoolSubItem } from './SchoolSubItem';
 import { SidebarItem } from './SidebarItem';
-
-const SchoolSubItem = ({
-    href,
-    label,
-    isActive,
-}: {
-    href: string;
-    label: string;
-    isActive: boolean;
-}) => (
-    <li>
-        <Link
-            href={href}
-            className={cn(
-                'flex items-center rounded-md px-4 py-2 text-sm font-semibold transition-all duration-200',
-                'ml-8', // indent under "Praca"
-                isActive
-                    ? 'bg-gray-100 text-blue-600'
-                    : 'text-gray-600 hover:bg-gray-100/50 hover:text-gray-950',
-            )}
-            aria-current={isActive ? 'page' : undefined}
-        >
-            <span className="truncate">{label}</span>
-        </Link>
-    </li>
-);
 
 export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
     const pathname = usePathname();
@@ -60,7 +33,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
             <LogoLink />
 
             <nav className="flex flex-1 flex-col justify-between">
-                <div className="space-y-4">
+                <div className="space-y-2">
                     {/* Main navigation */}
                     <ul className="space-y-2">
                         {navItems.map(({ href, label, icon: Icon, badge }) => {
@@ -82,14 +55,17 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
 
                     {/* Work section (schools list) */}
                     {showWorkSection ? (
-                        <details className="space-y-2" open={openWorkByDefault}>
+                        <details className="group space-y-2" open={openWorkByDefault}>
                             <summary className="flex cursor-pointer items-center gap-3 rounded-md px-4 py-3 font-bold text-gray-600 hover:bg-gray-100/50 hover:text-gray-950">
                                 <Briefcase
                                     className="size-5 shrink-0"
                                     aria-hidden="true"
                                 />
                                 <span className="flex-1">Praca</span>
-                                <span className="text-gray-400">▾</span>
+                                <ChevronDown
+                                    className="size-4 shrink-0 text-gray-400 transition-transform duration-200 group-open:rotate-180"
+                                    aria-hidden="true"
+                                />
                             </summary>
 
                             <ul className="space-y-1">
@@ -107,7 +83,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                                 <li>
                                     <Link
                                         href="/szkoly"
-                                        className="ml-8 flex items-center rounded-md px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100/50 hover:text-gray-950"
+                                        className="ml-8 flex items-center rounded-md px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100/50 hover:text-gray-950"
                                     >
                                         Wszystkie szkoły
                                     </Link>
