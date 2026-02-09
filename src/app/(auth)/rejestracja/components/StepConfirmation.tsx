@@ -28,43 +28,22 @@ export const StepConfirmation = () => {
         <div className="space-y-5">
             <StepHeader
                 title="Potwierdzenie"
-                description="Sprawdź dane i zaakceptuj regulamin"
+                description="Sprawdź dane i zaakceptuj wymagane zgody"
             />
 
-            {/* Summary */}
             <div className="bg-muted/30 space-y-3 rounded-2xl p-5">
-                <DataSummary
-                    label="Typ konta"
-                    value={
-                        v.role === 'student'
-                            ? 'Uczeń'
-                            : v.role === 'instructor'
-                              ? 'Instruktor'
-                              : '-'
-                    }
-                />
                 <DataSummary
                     label="Imię i nazwisko"
                     value={`${v.firstName} ${v.lastName}`}
                 />
-                <DataSummary label="Email" value={v.email} />
-                <DataSummary label="Telefon" value={v.phone} />
-
-                {v.role === 'instructor' && (
-                    <>
-                        <DataSummary
-                            label="Kategorie"
-                            value={v.categories.join(', ')}
-                        />
-                        <DataSummary
-                            label="Szkoły"
-                            value={`${v.schoolCodes.length}`}
-                        />
-                    </>
-                )}
+                <DataSummary
+                    label="Data urodzenia"
+                    value={v.birthDate || '-'}
+                />
+                <DataSummary label="Email" value={v.email || '-'} />
+                <DataSummary label="Telefon" value={v.phone || '-'} />
             </div>
 
-            {/* Checkboxes */}
             <div className="space-y-4">
                 <FormField
                     control={control}
@@ -117,14 +96,41 @@ export const StepConfirmation = () => {
                                 >
                                     Akceptuję{' '}
                                     <Link
-                                        href="/terms"
+                                        href="/regulamin"
                                         className="text-primary hover:underline"
                                     >
                                         regulamin
-                                    </Link>{' '}
-                                    oraz{' '}
+                                    </Link>
+                                </label>
+                            </div>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={control}
+                    name="acceptPrivacy"
+                    render={({ field }) => (
+                        <FormItem>
+                            <div className="flex items-start gap-3">
+                                <FormControl>
+                                    <Checkbox
+                                        id="acceptPrivacy"
+                                        checked={field.value}
+                                        onCheckedChange={(checked) =>
+                                            field.onChange(checked === true)
+                                        }
+                                        className="mt-0.5"
+                                    />
+                                </FormControl>
+                                <label
+                                    htmlFor="acceptPrivacy"
+                                    className="cursor-pointer text-sm leading-relaxed"
+                                >
+                                    Akceptuję{' '}
                                     <Link
-                                        href="/privacy"
+                                        href="/polityka-prywatnosci"
                                         className="text-primary hover:underline"
                                     >
                                         politykę prywatności

@@ -14,17 +14,12 @@ import { safeGet } from '@/utils/safeGet';
 import { register } from '../lib/actions';
 import { getWizardSteps } from '../lib/constants';
 import { registerSchema, type RegisterFormValues } from '../lib/schemas';
-// import { StepConfirmation } from './StepConfirmation';
+import { StepConfirmation } from './StepConfirmation';
 import { StepIndicator } from './StepIndicator';
 import { StepPersonal } from './StepPersonal';
-import { StepRole } from './StepRole';
 import { WizardNav } from './WizardNav';
-import { StepInstructorDetails } from './StepInstructorDetails';
-import { StepStudentInfo } from './StepStudentInfo';
-import { StepConfirmation } from './StepConfirmation';
 
 const defaultValues: RegisterFormValues = {
-    role: null,
     firstName: '',
     lastName: '',
     birthDate: '',
@@ -32,10 +27,9 @@ const defaultValues: RegisterFormValues = {
     phone: '',
     password: '',
     confirmPassword: '',
-    categories: [],
-    schoolCodes: [],
     confirmData: false,
     acceptTerms: false,
+    acceptPrivacy: false,
 };
 
 export const RegisterWizard = () => {
@@ -51,10 +45,9 @@ export const RegisterWizard = () => {
 
     useFormStateErrorToast(state);
 
-    const role = form.watch('role');
-    const steps = useMemo(() => getWizardSteps(role), [role]);
+    const steps = useMemo(() => getWizardSteps(), []);
     const step = safeGet(steps, stepIndex);
-    if (!step) throw Error('REGISTER ERROR'); // should never happen
+    if (!step) throw Error('REGISTER ERROR');
 
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
@@ -67,7 +60,6 @@ export const RegisterWizard = () => {
     const handleNext = async () => {
         const success = await form.trigger(step.fields, { shouldFocus: true });
         if (!success) return;
-
         setStepIndex((i) => Math.min(i + 1, steps.length - 1));
     };
 
@@ -87,14 +79,7 @@ export const RegisterWizard = () => {
 
                 <input type="hidden" name="payload" value={payload} />
 
-                {step.id === 'role' && <StepRole />}
                 {step.id === 'personal' && <StepPersonal />}
-                {step.id === 'details' &&
-                    (role === 'instructor' ? (
-                        <StepInstructorDetails />
-                    ) : (
-                        <StepStudentInfo />
-                    ))}
                 {step.id === 'confirm' && <StepConfirmation />}
 
                 <WizardNav
