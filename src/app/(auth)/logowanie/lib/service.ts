@@ -42,13 +42,9 @@ const handleCookies = async (response: Response) => {
     }
 };
 
-const handleRedirect = (response: Response) => {
-    const location = response.headers.get('location');
-    if (location) redirect(location);
-};
-
 export const loginService = async (email: string, password: string) => {
     let response: Response;
+
     try {
         response = await loginGateway(email, password);
     } catch (error) {
@@ -56,12 +52,12 @@ export const loginService = async (email: string, password: string) => {
         throw new LoginUnexpectedError(`${error}`);
     }
 
-    if (response.status === 303) {
+    if (response.status === 200) {
         await handleCookies(response);
-        handleRedirect(response);
+        redirect('/');
     }
 
-    if (response.status === 401) {
+    if (response.status === 400 || response.status === 401) {
         throw new LoginUnauthorizedError(`${response.status}`);
     }
 

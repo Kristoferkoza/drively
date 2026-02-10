@@ -1,7 +1,7 @@
 import { getInternalApiUrl } from '@/server';
 
 const API_URL = getInternalApiUrl();
-const LOGIN_URL = `${API_URL}/api/v1/auth/login`;
+const LOGIN_URL = `${API_URL}/api/auth/login/`;
 
 export const loginGateway = (
     email: string,

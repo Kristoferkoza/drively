@@ -14,16 +14,7 @@ export default async function AuthLayout({
     const profile = await getMyProfileBasic(false);
 
     if (profile?.profileStatus === 'active') {
-        if (profile.userType !== 'instructor') {
-            redirect('/strona-glowna');
-        }
-
-        // Instructor also needs to have school selected
-        if (profile.school) {
-            redirect('/strona-glowna');
-        } else {
-            redirect('/wybierz-szkole')
-        }
+        redirect('/strona-glowna');
     }
 
     return (
