@@ -1,0 +1,7 @@
+import type { LucideIcon } from "lucide-react";
+
+export interface TabOption {
+    value: string;
+    label: string;
+    icon: LucideIcon;
+}
