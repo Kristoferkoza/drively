@@ -90,8 +90,10 @@ interface TabNavListProps {
 const TabNavList = ({ disabled, children }: TabNavListProps) => (
     <NavigationMenuPrimitive.List
         className={cn(
-            'bg-muted/50 inline-flex h-auto w-full flex-wrap items-center justify-center gap-1 rounded-xl p-1 text-gray-950',
-            disabled && 'pointer-events-none select-none',
+            'bg-muted/40 w-full rounded-2xl border p-1',
+            'grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-x-2 gap-y-1',
+            'max-sm:grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] max-sm:gap-1',
+            disabled && 'pointer-events-none opacity-70 select-none',
         )}
     >
         {children}
@@ -113,17 +115,28 @@ const TabNavLink = ({
     startTransition,
     children,
 }: TabNavLinkProps) => (
-    <NavigationMenuPrimitive.Item>
-        <NavigationMenuPrimitive.Link
-            active={active}
-            className={cn(
-                'data-[state=active]:bg-card flex min-w-25 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm transition-all data-[state=active]:shadow-sm',
-            )}
-            asChild
-        >
-            <Link href={href} replace onClick={() => startTransition(() => {})}>
+    <NavigationMenuPrimitive.Item className="min-w-0">
+        <NavigationMenuPrimitive.Link asChild>
+            <Link
+                href={href}
+                replace
+                onClick={() => startTransition(() => {})}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                    'group flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5',
+                    'focus-ring text-sm transition-colors',
+                    active
+                        ? 'bg-background text-foreground font-bold shadow-sm ring-1 ring-black/5'
+                        : 'text-muted-foreground hover:bg-background/60 hover:text-foreground',
+                )}
+            >
                 <Icon
-                    className="size-4 shrink-0 text-gray-900"
+                    className={cn(
+                        'size-5 shrink-0 transition-colors sm:size-4',
+                        active
+                            ? 'text-foreground'
+                            : 'text-muted-foreground group-hover:text-foreground',
+                    )}
                     aria-hidden="true"
                 />
                 <span className="hidden sm:inline">{children}</span>
@@ -146,7 +159,7 @@ const TabNavContent = ({
 }: TabNavContentProps) => (
     <div
         className={cn(
-            'h-full rounded-lg rounded-tl-lg bg-white p-8',
+            'bg-background rounded-2xl border p-6 shadow-sm',
             className,
         )}
         aria-busy={pending || undefined}
