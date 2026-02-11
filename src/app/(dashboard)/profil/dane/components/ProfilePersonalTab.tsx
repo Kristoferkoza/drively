@@ -8,12 +8,11 @@ import type z from 'zod';
 
 import { UserAvatar } from '@/components/UserAvatar';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 import { updateAvatarMock, updateUserProfileMock } from '../lib/mock-api';
 import { userProfileSchema } from '../lib/schemas';
 import type { UserProfile } from '../lib/schemas';
+import { EditableTextField } from './EditableTextField';
 
 type UserProfileInput = z.input<typeof userProfileSchema>;
 
@@ -227,101 +226,58 @@ export function ProfilePersonalTab({
                     disabled={disabled}
                     className="grid gap-4 sm:grid-cols-2"
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor={`${id}-firstName`}>Imię</Label>
-                        {isEditing ? (
-                            <Input
-                                id={`${id}-firstName`}
-                                value={draft.firstName}
-                                onChange={(e) =>
-                                    setDraft((p) => ({
-                                        ...(p as UserProfileInput),
-                                        firstName: e.target.value,
-                                    }))
-                                }
-                                autoComplete="given-name"
-                            />
-                        ) : (
-                            <div className="bg-muted text-foreground rounded-lg px-3 py-2 text-sm">
-                                {profile.firstName || '—'}
-                            </div>
-                        )}
-                    </div>
+                    <EditableTextField
+                        id={`${id}-firstName`}
+                        label="Imię"
+                        isEditing={isEditing}
+                        value={draft.firstName}
+                        displayValue={profile.firstName}
+                        onValueChange={(next) =>
+                            setDraft((p) => ({ ...p, firstName: next }))
+                        }
+                        autoComplete="given-name"
+                    />
 
-                    <div className="space-y-2">
-                        <Label htmlFor={`${id}-lastName`}>Nazwisko</Label>
-                        {isEditing ? (
-                            <Input
-                                id={`${id}-lastName`}
-                                value={draft.lastName}
-                                onChange={(e) =>
-                                    setDraft((p) => ({
-                                        ...(p as UserProfileInput),
-                                        lastName: e.target.value,
-                                    }))
-                                }
-                                autoComplete="family-name"
-                            />
-                        ) : (
-                            <div className="bg-muted text-foreground rounded-lg px-3 py-2 text-sm">
-                                {profile.lastName || '—'}
-                            </div>
-                        )}
-                    </div>
+                    <EditableTextField
+                        id={`${id}-lastName`}
+                        label="Nazwisko"
+                        isEditing={isEditing}
+                        value={draft.lastName}
+                        displayValue={profile.lastName}
+                        onValueChange={(next) =>
+                            setDraft((p) => ({ ...p, lastName: next }))
+                        }
+                        autoComplete="family-name"
+                    />
 
-                    <div className="space-y-2">
-                        <Label htmlFor={`${id}-email`}>Adres e-mail</Label>
+                    <EditableTextField
+                        id={`${id}-email`}
+                        label="Adres e-mail"
+                        isEditing={isEditing}
+                        value={draft.email}
+                        displayValue={profile.email}
+                        onValueChange={(next) =>
+                            setDraft((p) => ({ ...p, email: next }))
+                        }
+                        autoComplete="email"
+                        inputMode="email"
+                        helpText="Zmiana wymaga weryfikacji"
+                        helpId={emailHelpId}
+                        displayClassName="text-muted-foreground"
+                    />
 
-                        {isEditing ? (
-                            <Input
-                                id={`${id}-email`}
-                                value={draft.email}
-                                onChange={(e) =>
-                                    setDraft((p) => ({
-                                        ...(p as UserProfileInput),
-                                        email: e.target.value,
-                                    }))
-                                }
-                                autoComplete="email"
-                                inputMode="email"
-                            />
-                        ) : (
-                            <div
-                                aria-describedby={emailHelpId}
-                                className="bg-muted text-muted-foreground rounded-lg px-3 py-2 text-sm"
-                            >
-                                {profile.email || '—'}
-                            </div>
-                        )}
-                        <p
-                            id={emailHelpId}
-                            className="text-muted-foreground text-xs"
-                        >
-                            Zmiana wymaga weryfikacji
-                        </p>
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor={`${id}-phone`}>Numer telefonu</Label>
-                        {isEditing ? (
-                            <Input
-                                id={`${id}-phone`}
-                                value={draft.phone}
-                                onChange={(e) =>
-                                    setDraft((p) => ({
-                                        ...(p as UserProfileInput),
-                                        phone: e.target.value,
-                                    }))
-                                }
-                                autoComplete="tel"
-                                inputMode="tel"
-                            />
-                        ) : (
-                            <div className="bg-muted text-foreground rounded-lg px-3 py-2 text-sm">
-                                {profile.phone || '—'}
-                            </div>
-                        )}
-                    </div>
+                    <EditableTextField
+                        id={`${id}-phone`}
+                        label="Numer telefonu"
+                        isEditing={isEditing}
+                        value={draft.phone}
+                        displayValue={profile.phone}
+                        onValueChange={(next) =>
+                            setDraft((p) => ({ ...p, phone: next }))
+                        }
+                        autoComplete="tel"
+                        inputMode="tel"
+                    />
                 </fieldset>
             </form>
         </section>
