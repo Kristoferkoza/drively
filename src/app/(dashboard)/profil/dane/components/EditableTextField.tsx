@@ -79,7 +79,7 @@ export const EditableTextField = ({
                 <div
                     aria-describedby={describedBy}
                     className={cn(
-                        'bg-muted text-foreground rounded-lg px-3 py-2 text-sm',
+                        'bg-muted text-foreground rounded-md px-4 py-3',
                         displayClassName,
                     )}
                 >
