@@ -3,6 +3,8 @@ import { Manrope, Roboto } from 'next/font/google';
 
 import './globals.css';
 
+import { Toaster } from '@/components/ui/sonner';
+
 const manrope = Manrope({
     variable: '--font-manrope',
     weight: ['400', '700'],
@@ -38,6 +40,7 @@ export default function RootLayout({
                 className={`${manrope.variable} ${roboto.variable} antialiased`}
             >
                 {children}
+                <Toaster />
             </body>
         </html>
     );
