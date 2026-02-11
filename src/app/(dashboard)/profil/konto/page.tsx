@@ -1,5 +1,5 @@
-import { WorkInProgress } from '@/components/WorkInProgress';
+import { ProfileAccountTab } from './components/ProfileAccountTab';
 
-export default function AccountPage() {
-    return <WorkInProgress />;
+export default function ProfileAccountPage() {
+    return <ProfileAccountTab />;
 }

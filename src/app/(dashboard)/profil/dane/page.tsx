@@ -1,5 +1,9 @@
-import { WorkInProgress } from '@/components/WorkInProgress';
+import { ProfilePersonalTab } from './components/ProfilePersonalTab';
+import { getUserProfileMock } from './lib/mock-api';
 
-export default function PersonalDataPage() {
-    return <WorkInProgress />;
+export default async function ProfilePersonalPage() {
+    const profile = await getUserProfileMock();
+    if (!profile) throw new Error('/profil/dane USER PROFILE');
+
+    return <ProfilePersonalTab initialProfile={profile} />;
 }
