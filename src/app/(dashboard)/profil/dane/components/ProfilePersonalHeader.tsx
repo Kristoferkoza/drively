@@ -23,7 +23,7 @@ export const ProfilePersonalHeader = ({
     onBeginEdit,
     onCancelEdit,
 }: ProfilePersonalHeaderProps) => (
-    <header className="flex items-start justify-between gap-4">
+    <header className="flex items-start justify-between gap-4 max-md:mb-2">
         <div>
             <h2 id={titleId} className="text-lg leading-tight font-bold">
                 Dane osobowe
@@ -40,20 +40,18 @@ export const ProfilePersonalHeader = ({
                 size="sm"
                 onClick={onBeginEdit}
                 disabled={disabled}
-                className="gap-2"
             >
                 <Pencil className="size-4 shrink-0" aria-hidden="true" />
                 Edytuj
             </Button>
         ) : (
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 md:flex-row">
                 <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={onCancelEdit}
                     disabled={disabled}
-                    className="gap-2"
                 >
                     <X className="size-4 shrink-0" aria-hidden="true" />
                     Anuluj
@@ -63,7 +61,6 @@ export const ProfilePersonalHeader = ({
                     form={formId}
                     size="sm"
                     disabled={disabled}
-                    className="gap-2"
                 >
                     <Check className="size-4 shrink-0" aria-hidden="true" />
                     Zapisz

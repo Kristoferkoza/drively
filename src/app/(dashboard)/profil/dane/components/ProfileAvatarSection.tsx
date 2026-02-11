@@ -47,7 +47,7 @@ export const ProfileAvatarSection = ({
             )}
         </div>
 
-        <div>
+        <div className="min-w-0 flex-1">
             <p className="text-foreground truncate font-bold">{fullName}</p>
             <p className="text-muted-foreground truncate text-sm">{email}</p>
         </div>
