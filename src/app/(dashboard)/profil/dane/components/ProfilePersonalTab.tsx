@@ -5,6 +5,8 @@ import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import type z from 'zod';
 
+import { Checkbox } from '@/components/ui/checkbox';
+
 import { updateAvatarMock, updateUserProfileMock } from '../lib/mock-api';
 import { userProfileSchema } from '../lib/schemas';
 import type { UserProfile } from '../lib/schemas';
@@ -52,6 +54,7 @@ export function ProfilePersonalTab({
     const [draft, setDraft] = useState<UserProfileInput>(
         toDraft(initialProfile),
     );
+    const [confirmAccuracy, setConfirmAccuracy] = useState(false);
 
     const titleId = `${id}-profile-personal-title`;
     const formId = `${id}-profile-form`;
@@ -60,21 +63,27 @@ export function ProfilePersonalTab({
 
     const beginEdit = () => {
         setDraft(toDraft(profile));
+        setConfirmAccuracy(false);
         setIsEditing(true);
     };
 
     const cancelEdit = () => {
         setDraft(toDraft(profile));
+        setConfirmAccuracy(false);
         setIsEditing(false);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        // uuid is immutable: force it from the current profile regardless of draft state.
+        if (!confirmAccuracy) {
+            toast.error('Musisz potwierdzić prawdziwość danych');
+            return;
+        }
+
+        // uuid is immutable...
         const payload: UserProfileInput = { ...draft, uuid: profile.uuid };
 
-        // Validate locally to give fast feedback (server will validate too).
         const parsed = userProfileSchema.safeParse(payload);
         if (!parsed.success) {
             toast.error('Popraw błędy w formularzu');
@@ -87,6 +96,7 @@ export function ProfilePersonalTab({
                     setProfile(saved);
                     setDraft(toDraft(saved));
                     setIsEditing(false);
+                    setConfirmAccuracy(false);
                     toast.success('Dane zostały zapisane');
                 })
                 .catch(() => toast.error('Nie udało się zapisać danych'));
@@ -197,6 +207,33 @@ export function ProfilePersonalTab({
                         inputMode="tel"
                     />
                 </fieldset>
+                {isEditing && (
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-3">
+                            <Checkbox
+                                id={`${id}-confirm-accuracy`}
+                                checked={confirmAccuracy}
+                                onCheckedChange={(v) =>
+                                    setConfirmAccuracy(v === true)
+                                }
+                                disabled={disabled}
+                            />
+                            <div>
+                                <label
+                                    htmlFor={`${id}-confirm-accuracy`}
+                                    className="text-sm font-bold"
+                                >
+                                    Potwierdzam, że podane informacje są
+                                    prawdziwe i aktualne.
+                                </label>
+                                <p className="text-muted-foreground text-xs">
+                                    Bez tego potwierdzenia nie można zapisać
+                                    zmian.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </form>
         </section>
     );
