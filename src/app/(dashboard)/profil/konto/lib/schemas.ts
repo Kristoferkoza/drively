@@ -15,6 +15,8 @@ export const userAccountSchema = z
         lastLoginAt: dateTimeSchema.nullable(),
         status: accountStatusSchema,
         verificationStatus: verificationStatusSchema,
+        twoFactorEnabled: z.boolean(),
+        lastPasswordChangeAt: dateTimeSchema.nullable(),
     })
     .transform((account) => ({
         ...account,

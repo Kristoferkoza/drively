@@ -5,6 +5,7 @@ import { useId, useMemo } from 'react';
 import {
     Calendar,
     Clock,
+    LockKeyhole,
     ShieldAlert,
     ShieldCheck,
     ShieldX,
@@ -82,8 +83,14 @@ export const ProfileAccountTab = ({
         return formatDateTime(initialAccount.lastLoginAt);
     }, [initialAccount.lastLoginAt]);
 
+    const lastPasswordChangeLabel = useMemo(() => {
+        if (!initialAccount.lastPasswordChangeAt) return null;
+        return formatDateTime(initialAccount.lastPasswordChangeAt);
+    }, [initialAccount.lastPasswordChangeAt]);
+
     const status = statusMeta[initialAccount.status];
     const verification = verificationMeta[initialAccount.verificationStatus];
+
     const VerificationIcon = verification.icon;
 
     return (
@@ -145,15 +152,30 @@ export const ProfileAccountTab = ({
                 </AccountInfoTile>
 
                 <AccountInfoTile
-                    icon={verification.icon}
-                    label="Weryfikacja e-mail"
-                    iconWrapperClassName={verification.iconWrapperClassName}
+                    icon={LockKeyhole}
+                    label="Bezpieczeństwo"
+                    iconWrapperClassName={
+                        initialAccount.twoFactorEnabled
+                            ? 'bg-green-600/10 text-green-600'
+                            : 'bg-yellow-500/15 text-yellow-500'
+                    }
                 >
-                    <span className="text-sm font-bold">
-                        {initialAccount.isVerified
-                            ? 'Zweryfikowane'
-                            : 'Niezwer. / w toku'}
-                    </span>
+                    <div className="space-y-1">
+                        <p className="text-sm">
+                            <span className="text-muted-foreground">2FA:</span>{' '}
+                            <span className="font-bold">
+                                {initialAccount.twoFactorEnabled
+                                    ? 'Włączone'
+                                    : 'Wyłączone'}
+                            </span>
+                        </p>
+
+                        {lastPasswordChangeLabel ? (
+                            <p className="text-muted-foreground text-xs">
+                                Ostatnia zmiana hasła: {lastPasswordChangeLabel}
+                            </p>
+                        ) : null}
+                    </div>
                 </AccountInfoTile>
             </div>
 
