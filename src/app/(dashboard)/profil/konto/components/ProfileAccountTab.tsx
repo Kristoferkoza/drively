@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 
 import {
     Calendar,
@@ -78,23 +78,18 @@ export const ProfileAccountTab = ({
     const titleId = `${id}-profile-account-title`;
     const verificationTitleId = `${id}-profile-verification-title`;
 
-    const createdAtLabel = useMemo(
-        () => formatDate(initialAccount.createdAt, { long: true }),
-        [initialAccount.createdAt],
-    );
-
-    const lastLoginLabel = useMemo(() => {
-        if (!initialAccount.lastLoginAt) return '—';
-        return formatDateTime(initialAccount.lastLoginAt);
-    }, [initialAccount.lastLoginAt]);
-
-    const lastPasswordChangeLabel = useMemo(() => {
-        if (!initialAccount.lastPasswordChangeAt) return null;
-        return formatDateTime(initialAccount.lastPasswordChangeAt);
-    }, [initialAccount.lastPasswordChangeAt]);
-
     const status = statusMeta[initialAccount.status];
     const verification = verificationMeta[initialAccount.verificationStatus];
+
+    const createdAtLabel = formatDate(initialAccount.createdAt, { long: true });
+
+    const lastLoginLabel = initialAccount.lastLoginAt
+        ? formatDateTime(initialAccount.lastLoginAt)
+        : '—';
+
+    const lastPasswordChangeLabel = initialAccount.lastPasswordChangeAt
+        ? formatDateTime(initialAccount.lastPasswordChangeAt)
+        : null;
 
     return (
         <section aria-labelledby={titleId} className="space-y-6">
