@@ -22,7 +22,6 @@ type EditableTextFieldProps = {
 
     /** Optional help/description text rendered under the field. */
     helpText?: string;
-    helpId?: string;
 
     /** Input attributes */
     autoComplete?: string;
@@ -45,7 +44,6 @@ export const EditableTextField = ({
     displayValue,
     emptyValueText = '—',
     helpText,
-    helpId,
     autoComplete,
     inputMode,
     type = 'text',
@@ -55,7 +53,7 @@ export const EditableTextField = ({
     displayClassName,
 }: EditableTextFieldProps) => {
     // If help text exists, connect it to input/display for better a11y.
-    const describedBy = helpText ? (helpId ?? `${id}-help`) : undefined;
+    const describedBy = helpText ? `${id}-help` : undefined;
 
     const shownValue = (displayValue ?? value) || '';
 

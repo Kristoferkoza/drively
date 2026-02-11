@@ -54,7 +54,6 @@ export function ProfilePersonalTab({
     );
 
     const titleId = `${id}-profile-personal-title`;
-    const emailHelpId = `${id}-email-help`;
     const formId = `${id}-profile-form`;
 
     const disabled = isPending;
@@ -182,7 +181,6 @@ export function ProfilePersonalTab({
                         autoComplete="email"
                         inputMode="email"
                         helpText="Zmiana wymaga weryfikacji"
-                        helpId={emailHelpId}
                         displayClassName="text-muted-foreground"
                     />
 
