@@ -28,7 +28,7 @@ export const SchoolInstructorsCard = ({
                 >
                     <UserAvatar
                         avatarUrl={instructor.avatarUrl}
-                        name={instructor.name}
+                        fullName={instructor.name}
                         className="size-12"
                     />
 

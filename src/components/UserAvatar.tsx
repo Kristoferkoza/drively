@@ -4,17 +4,17 @@ import { cn } from '@/lib/cn';
 
 export const UserAvatar = ({
     avatarUrl,
-    name,
+    fullName,
     className,
 }: {
     avatarUrl?: string;
-    name: string;
+    fullName: string;
     className?: string;
 }) => (
     <Avatar className={cn('size-10 shrink-0', className)}>
-        <AvatarImage src={avatarUrl} alt={name} />
+        <AvatarImage src={avatarUrl} alt={fullName} />
         <AvatarFallback>
-            {name
+            {fullName
                 .split(' ')
                 .map((n) => n[0])
                 .join('')}

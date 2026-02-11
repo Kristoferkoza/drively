@@ -1,5 +1,5 @@
-import { WEEKDAYS, type DayLabelVariant } from '@/lib/time/constants';
-import type { DayOfWeek, WeeklyAvailability } from '@/lib/time/schemas';
+import { WEEKDAYS, type DayLabelVariant, type DayOfWeek } from '@/lib/time/constants';
+import type { WeeklyAvailability } from '@/lib/time/schemas';
 import { formatDayAvailability, getDayLabel } from '@/lib/time/utils';
 import { safeGet } from '@/utils/safeGet';
 

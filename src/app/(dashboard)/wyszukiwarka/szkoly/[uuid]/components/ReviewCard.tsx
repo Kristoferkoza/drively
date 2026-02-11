@@ -19,7 +19,7 @@ export const ReviewCard = ({ review }: ReviewCardProps) => (
         <div className="flex items-start gap-3">
             <UserAvatar
                 avatarUrl={review.authorAvatarUrl}
-                name={review.authorName}
+                fullName={review.authorName}
             />
 
             <div className="min-w-0 flex-1 space-y-1">
