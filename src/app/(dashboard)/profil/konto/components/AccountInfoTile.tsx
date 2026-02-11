@@ -17,7 +17,7 @@ interface AccountInfoTileProps {
     iconWrapperClassName?: string;
     iconClassName?: string;
     wrapperClassName?: string;
-};
+}
 
 export const AccountInfoTile = ({
     icon,
@@ -40,8 +40,8 @@ export const AccountInfoTile = ({
             icon={icon}
             color={iconColor}
             size={iconSize}
-            className={cn('rounded-full', iconWrapperClassName)}
-            iconClassName={cn('shrink-0', iconClassName)}
+            className={iconWrapperClassName}
+            iconClassName={iconClassName}
         />
 
         <div className="min-w-0 flex-1">
