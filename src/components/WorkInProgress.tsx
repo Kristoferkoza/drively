@@ -25,7 +25,7 @@ export const WorkInProgress = ({
 
             {showHomeLink && (
                 <Button className="mt-4" asChild>
-                    <Link href="/">
+                    <Link href="/strona-glowna">
                         Strona główna
                         <Home className="size-5 shrink-0" aria-hidden="true" />
                     </Link>
