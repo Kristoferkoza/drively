@@ -2,24 +2,19 @@
 
 import { useId, useState, useTransition } from 'react';
 
-import { Camera, Check, Pencil, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type z from 'zod';
-
-import { UserAvatar } from '@/components/UserAvatar';
-import { Button } from '@/components/ui/button';
 
 import { updateAvatarMock, updateUserProfileMock } from '../lib/mock-api';
 import { userProfileSchema } from '../lib/schemas';
 import type { UserProfile } from '../lib/schemas';
 import { EditableTextField } from './EditableTextField';
+import { ProfileAvatarSection } from './ProfileAvatarSection';
+import { ProfilePersonalHeader } from './ProfilePersonalHeader';
 
 type UserProfileInput = z.input<typeof userProfileSchema>;
 
 type ProfilePersonalTabProps = {
-    /**
-     * Profile data should be fetched in the page (Server Component) and passed here.
-     */
     initialProfile: UserProfile;
 
     /**
@@ -60,6 +55,7 @@ export function ProfilePersonalTab({
 
     const titleId = `${id}-profile-personal-title`;
     const emailHelpId = `${id}-email-help`;
+    const formId = `${id}-profile-form`;
 
     const disabled = isPending;
 
@@ -122,99 +118,23 @@ export function ProfilePersonalTab({
 
     return (
         <section aria-labelledby={titleId} className="space-y-6">
-            <header className="flex items-start justify-between gap-4">
-                <div>
-                    <h2
-                        id={titleId}
-                        className="text-lg leading-tight font-semibold"
-                    >
-                        Dane osobowe
-                    </h2>
-                    <p className="text-muted-foreground text-sm">
-                        Twoje podstawowe informacje kontaktowe
-                    </p>
-                </div>
+            <ProfilePersonalHeader
+                titleId={titleId}
+                formId={formId}
+                isEditing={isEditing}
+                disabled={disabled}
+                onBeginEdit={beginEdit}
+                onCancelEdit={cancelEdit}
+            />
 
-                {!isEditing ? (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={beginEdit}
-                        disabled={disabled}
-                        className="gap-2"
-                    >
-                        <Pencil
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Edytuj
-                    </Button>
-                ) : (
-                    <div className="flex gap-2">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={cancelEdit}
-                            disabled={disabled}
-                            className="gap-2"
-                        >
-                            <X className="size-4 shrink-0" aria-hidden="true" />
-                            Anuluj
-                        </Button>
-                        <Button
-                            type="submit"
-                            form={`${id}-profile-form`}
-                            size="sm"
-                            disabled={disabled}
-                            className="gap-2"
-                        >
-                            <Check
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Zapisz
-                        </Button>
-                    </div>
-                )}
-            </header>
-
-            <div className="flex items-center gap-4">
-                <div className="relative">
-                    <UserAvatar
-                        avatarUrl={profile.avatarUrl}
-                        fullName={profile.fullName}
-                        className="border-border size-20 border-2"
-                        fallbackClassName="bg-primary/10 text-primary text-xl font-bold"
-                    />
-
-                    {isEditing && (
-                        <Button
-                            type="button"
-                            size="circle"
-                            onClick={handleAvatarClick}
-                            disabled={disabled}
-                            className="absolute right-0 bottom-0 size-8 shadow-md"
-                            aria-label="Zmień zdjęcie profilowe"
-                        >
-                            <Camera
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Button>
-                    )}
-                </div>
-
-                <div className="min-w-0">
-                    <p className="text-foreground truncate font-semibold">
-                        {profile.fullName}
-                    </p>
-                    <p className="text-muted-foreground truncate text-sm">
-                        {profile.email}
-                    </p>
-                </div>
-            </div>
+            <ProfileAvatarSection
+                fullName={profile.fullName}
+                email={profile.email}
+                avatarUrl={profile.avatarUrl}
+                isEditing={isEditing}
+                disabled={disabled}
+                onAvatarChange={handleAvatarClick}
+            />
 
             <form
                 id={`${id}-profile-form`}
