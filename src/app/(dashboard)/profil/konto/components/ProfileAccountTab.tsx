@@ -14,6 +14,8 @@ import {
     XCircle,
 } from 'lucide-react';
 
+import { BgIcon } from '@/components/BgIcon';
+
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/utils/date';
 
@@ -51,21 +53,21 @@ const verificationMeta = {
         description: 'Twój adres e-mail został potwierdzony.',
         icon: ShieldCheck,
         wrapperClassName: 'bg-green-600/5 border-green-600/20',
-        iconWrapperClassName: 'bg-green-600/10 text-green-600',
+        iconColor: 'green',
     },
     PENDING: {
         title: 'Weryfikacja w toku',
         description: 'Sprawdź skrzynkę e-mail i dokończ weryfikację.',
         icon: ShieldAlert,
         wrapperClassName: 'bg-yellow-500/10 border-yellow-500/25',
-        iconWrapperClassName: 'bg-yellow-500/15 text-yellow-500',
+        iconColor: 'yellow',
     },
     UNVERIFIED: {
         title: 'Konto niezweryfikowane',
         description: 'Twój adres e-mail nie został jeszcze potwierdzony.',
         icon: ShieldX,
         wrapperClassName: 'bg-destructive/5 border-destructive/20',
-        iconWrapperClassName: 'bg-destructive/10 text-destructive',
+        iconColor: 'red',
     },
 } as const;
 
@@ -93,8 +95,6 @@ export const ProfileAccountTab = ({
 
     const status = statusMeta[initialAccount.status];
     const verification = verificationMeta[initialAccount.verificationStatus];
-
-    const VerificationIcon = verification.icon;
 
     return (
         <section aria-labelledby={titleId} className="space-y-6">
@@ -201,18 +201,11 @@ export const ProfileAccountTab = ({
                         verification.wrapperClassName,
                     )}
                 >
-                    <div
-                        className={cn(
-                            'size-12 shrink-0 rounded-full',
-                            'flex items-center justify-center',
-                            verification.iconWrapperClassName,
-                        )}
-                    >
-                        <VerificationIcon
-                            className="size-6 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </div>
+                    <BgIcon
+                        icon={verification.icon}
+                        color={verification.iconColor}
+                        size="xl"
+                    />
 
                     <div className="min-w-0 flex-1">
                         <p className="font-bold">{verification.title}</p>
