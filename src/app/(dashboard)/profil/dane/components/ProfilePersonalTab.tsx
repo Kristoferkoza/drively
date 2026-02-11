@@ -7,7 +7,6 @@ import type z from 'zod';
 
 import { Checkbox } from '@/components/ui/checkbox';
 
-import { updateAvatarMock, updateUserProfileMock } from '../lib/mock-api';
 import { userProfileSchema } from '../lib/schemas';
 import type { UserProfile } from '../lib/schemas';
 import { EditableTextField } from './EditableTextField';
@@ -16,20 +15,11 @@ import { ProfilePersonalHeader } from './ProfilePersonalHeader';
 
 type UserProfileInput = z.input<typeof userProfileSchema>;
 
-type ProfilePersonalTabProps = {
+interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
-
-    /**
-     * Integration point for backend (PATCH/PUT or server action).
-     * Accepts schema input (no fullName, includes uuid).
-     */
-    onSave?: (next: UserProfileInput) => Promise<UserProfile>;
-
-    /**
-     * Integration point for avatar upload.
-     */
-    onAvatarChange?: () => Promise<string>;
-};
+    onSave: (next: UserProfileInput) => Promise<UserProfile>;
+    onAvatarChange: () => Promise<string>;
+}
 
 const toDraft = (p: UserProfile): UserProfileInput => ({
     uuid: p.uuid,
@@ -40,11 +30,11 @@ const toDraft = (p: UserProfile): UserProfileInput => ({
     avatarUrl: p.avatarUrl,
 });
 
-export function ProfilePersonalTab({
+export const ProfilePersonalTab = ({
     initialProfile,
-    onSave = updateUserProfileMock,
-    onAvatarChange = updateAvatarMock,
-}: ProfilePersonalTabProps) {
+    onSave,
+    onAvatarChange,
+}: ProfilePersonalTabProps) => {
     const id = useId();
 
     const [isEditing, setIsEditing] = useState(false);
@@ -237,4 +227,4 @@ export function ProfilePersonalTab({
             </form>
         </section>
     );
-}
+};

@@ -1,3 +1,5 @@
+import 'server-only';
+
 import type z from 'zod';
 
 import { exampleUserProfile } from './constants';
@@ -29,7 +31,6 @@ export async function updateUserProfileMock(
     await sleep(500);
 
     if (next.uuid !== mockProfile.uuid) {
-        // Simulates server-side protection against changing identity fields.
         throw new Error('UUID cannot be changed');
     }
 
