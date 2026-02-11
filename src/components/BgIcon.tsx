@@ -12,6 +12,9 @@ const bgVariants = cva(
                 gray: 'bg-gray-900/10',
                 blue: 'bg-blue-600/10',
                 purple: 'bg-purple-700/10',
+                green: 'bg-green-600/10',
+                yellow: 'bg-yellow-500/15',
+                red: 'bg-red-600/10',
             },
             size: {
                 default: 'p-2',
@@ -25,13 +28,16 @@ const bgVariants = cva(
     },
 );
 
-const bgIconVariants = cva('', {
+const bgIconVariants = cva('shrink-0', {
     variants: {
         color: {
             white: 'text-white',
             gray: 'text-gray-900',
             blue: 'text-blue-600',
             purple: 'text-purple-700',
+            green: 'text-green-600',
+            yellow: 'text-yellow-500',
+            red: 'text-red-600',
         },
         size: {
             default: 'size-5',
@@ -45,6 +51,9 @@ const bgIconVariants = cva('', {
 });
 
 type BgIconVariantProps = VariantProps<typeof bgVariants>;
+
+export type BgIconColor = NonNullable<BgIconVariantProps['color']>;
+export type BgIconSize = NonNullable<BgIconVariantProps['size']>;
 
 interface BgIconProps extends BgIconVariantProps {
     icon: LucideIcon;

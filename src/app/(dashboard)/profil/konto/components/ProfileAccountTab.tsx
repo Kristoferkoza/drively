@@ -4,11 +4,14 @@ import { useId, useMemo } from 'react';
 
 import {
     Calendar,
+    CheckCircle2,
     Clock,
     LockKeyhole,
+    PauseCircle,
     ShieldAlert,
     ShieldCheck,
     ShieldX,
+    XCircle,
 } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
@@ -25,20 +28,20 @@ const statusMeta = {
     ACTIVE: {
         label: 'Aktywne',
         dotClassName: 'bg-green-600',
-        icon: ShieldCheck,
-        iconWrapperClassName: 'bg-green-600/10 text-green-600',
+        icon: CheckCircle2,
+        iconColor: 'green',
     },
     SUSPENDED: {
         label: 'Zawieszone',
         dotClassName: 'bg-yellow-500',
-        icon: ShieldAlert,
-        iconWrapperClassName: 'bg-yellow-500/15 text-yellow-500',
+        icon: PauseCircle,
+        iconColor: 'yellow',
     },
     INACTIVE: {
         label: 'Nieaktywne',
         dotClassName: 'bg-destructive',
-        icon: ShieldX,
-        iconWrapperClassName: 'bg-destructive/10 text-destructive',
+        icon: XCircle,
+        iconColor: 'red',
     },
 } as const;
 
@@ -108,7 +111,7 @@ export const ProfileAccountTab = ({
                 <AccountInfoTile
                     icon={status.icon}
                     label="Status konta"
-                    iconWrapperClassName={status.iconWrapperClassName}
+                    iconColor={status.iconColor}
                 >
                     <div className="flex items-center gap-2">
                         <span
@@ -154,10 +157,8 @@ export const ProfileAccountTab = ({
                 <AccountInfoTile
                     icon={LockKeyhole}
                     label="Bezpieczeństwo"
-                    iconWrapperClassName={
-                        initialAccount.twoFactorEnabled
-                            ? 'bg-green-600/10 text-green-600'
-                            : 'bg-yellow-500/15 text-yellow-500'
+                    iconColor={
+                        initialAccount.twoFactorEnabled ? 'green' : 'yellow'
                     }
                 >
                     <div className="space-y-1">

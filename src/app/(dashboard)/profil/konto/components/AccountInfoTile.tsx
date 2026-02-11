@@ -2,12 +2,17 @@
 
 import type { LucideIcon } from 'lucide-react';
 
+import { BgIcon, type BgIconColor, type BgIconSize } from '@/components/BgIcon';
+
 import { cn } from '@/lib/cn';
 
-type AccountInfoTileProps = {
+interface AccountInfoTileProps {
     icon: LucideIcon;
     label: string;
     children: React.ReactNode;
+
+    iconColor?: BgIconColor;
+    iconSize?: BgIconSize;
 
     iconWrapperClassName?: string;
     iconClassName?: string;
@@ -15,9 +20,11 @@ type AccountInfoTileProps = {
 };
 
 export const AccountInfoTile = ({
-    icon: Icon,
+    icon,
     label,
     children,
+    iconColor = 'blue',
+    iconSize = 'xl',
     iconWrapperClassName,
     iconClassName,
     wrapperClassName,
@@ -29,19 +36,13 @@ export const AccountInfoTile = ({
             wrapperClassName,
         )}
     >
-        <div
-            className={cn(
-                'size-10 shrink-0 rounded-full',
-                'flex items-center justify-center',
-                'bg-primary/10 text-primary',
-                iconWrapperClassName,
-            )}
-        >
-            <Icon
-                className={cn('size-5 shrink-0', iconClassName)}
-                aria-hidden="true"
-            />
-        </div>
+        <BgIcon
+            icon={icon}
+            color={iconColor}
+            size={iconSize}
+            className={cn('rounded-full', iconWrapperClassName)}
+            iconClassName={cn('shrink-0', iconClassName)}
+        />
 
         <div className="min-w-0 flex-1">
             <p className="text-muted-foreground text-sm">{label}</p>
