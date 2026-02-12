@@ -28,7 +28,7 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
     return (
         <div className="space-y-2">
             <span className="text-muted-foreground text-xs font-bold">
-                Uprawnienia
+                Uprawnienia:
             </span>
 
             <div className="flex flex-wrap gap-2">
@@ -37,10 +37,7 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
                         key={p}
                         variant="default"
                         showIcon={false}
-                        className={cn(
-                            'bg-card text-foreground border-border border',
-                            'px-2 py-0.5 text-xs',
-                        )}
+                        className="bg-card border-border border"
                     >
                         {p}
                     </Badge>

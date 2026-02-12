@@ -2,20 +2,15 @@
 
 import { Building2, Calendar, MapPin, Users } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-
-import { cn } from '@/lib/cn';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
 import { formatDateTimeLabel } from '../../lib/utils';
 import { PermissionsList } from './PermissionsList';
 
-interface SchoolCardProps {
-    school: InstructorAffiliation;
-}
-
-export const SchoolCard = ({ school }: SchoolCardProps) => (
+export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => (
     <Card className="border-border border shadow-sm">
         <CardContent className="space-y-4 p-4">
             {/* Header */}
@@ -43,7 +38,7 @@ export const SchoolCard = ({ school }: SchoolCardProps) => (
             </div>
 
             {/* Stats row */}
-            <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-5 text-xs">
                 <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-muted-foreground">Kategorie:</span>
                     <div className="flex flex-wrap gap-1">
@@ -52,7 +47,7 @@ export const SchoolCard = ({ school }: SchoolCardProps) => (
                                 key={c}
                                 variant="primary"
                                 showIcon={false}
-                                className="px-1.5 py-0 text-xxs"
+                                className="text-xxs px-1.5 py-0"
                             >
                                 {c}
                             </Badge>
@@ -60,43 +55,30 @@ export const SchoolCard = ({ school }: SchoolCardProps) => (
                     </div>
                 </div>
 
-                {typeof school.activeStudents === 'number' ? (
-                    <>
-                        <span className="text-border hidden sm:inline">·</span>
-                        <span className="text-muted-foreground flex items-center gap-1">
-                            <Users
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <span className="text-foreground font-bold">
-                                {school.activeStudents}
-                            </span>{' '}
-                            kursantów
-                        </span>
-                    </>
-                ) : null}
+                {typeof school.activeStudents === 'number' && (
+                    <IconText
+                        icon={Users}
+                        className="gap-1 font-bold"
+                        iconClassName="size-4"
+                    >
+                        {school.activeStudents}
+                    </IconText>
+                )}
 
-                {school.nextLessonAt ? (
-                    <>
-                        <span className="text-border hidden sm:inline">·</span>
-                        <span
-                            className={cn(
-                                'text-primary flex items-center gap-1 font-bold',
-                            )}
-                        >
-                            <Calendar
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            {formatDateTimeLabel(school.nextLessonAt)}
-                        </span>
-                    </>
-                ) : null}
+                {school.nextLessonAt && (
+                    <IconText
+                        icon={Calendar}
+                        className="gap-1"
+                        iconClassName="size-4"
+                    >
+                        {formatDateTimeLabel(school.nextLessonAt)}
+                    </IconText>
+                )}
             </div>
 
-            {school.permissions.length > 0 ? (
+            {school.permissions.length > 0 && (
                 <PermissionsList permissions={school.permissions} />
-            ) : null}
+            )}
         </CardContent>
     </Card>
 );
