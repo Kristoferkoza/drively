@@ -9,7 +9,7 @@ export const mockLearnerNavState: DashboardNavState = {
 };
 
 export const mockWorkerNavState: DashboardNavState = {
-    hideLearningSection: true,
+    hideLearningSection: false,
     unreadNotificationsCount: 0,
     hasEnrollments: false,
 

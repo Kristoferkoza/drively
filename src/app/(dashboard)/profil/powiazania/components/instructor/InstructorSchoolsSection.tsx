@@ -17,7 +17,7 @@ export const InstructorSchoolsSection = ({
             <EmptyState
                 title="Brak współprac"
                 description="Nie masz aktywnych współprac ze szkołami."
-                buttonText="Odśwież"
+                buttonText="Odśwież" // TODO: Add redirect for entering school code
                 onButtonClick={() => window.location.reload()}
             />
         );

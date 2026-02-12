@@ -20,8 +20,8 @@ export const StudentCoursesSection = ({
             <EmptyState
                 title="Brak kursów"
                 description="Nie masz jeszcze przypisanych kursów."
-                buttonText="Odśwież"
-                onButtonClick={() => window.location.reload()}
+                buttonText="Szukaj kursu"
+                buttonHref='/wyszukiwarka/wybierz-kategorie'
             />
         );
     }
