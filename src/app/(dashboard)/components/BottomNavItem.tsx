@@ -38,7 +38,7 @@ export const BottomNavItem = ({
                 <Badge
                     variant="primary"
                     showIcon={false}
-                    className="absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center text-[10px]"
+                    className="absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center text-xxs"
                 >
                     {badge > 99 ? '99+' : badge}
                 </Badge>

@@ -59,7 +59,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
 
                             <Badge
                                 variant={status.badgeVariant}
-                                className="text-[10px]"
+                                className="text-xxs"
                                 showIcon={false}
                             >
                                 {status.label}

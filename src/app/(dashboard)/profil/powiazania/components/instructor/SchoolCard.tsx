@@ -52,7 +52,7 @@ export const SchoolCard = ({ school }: SchoolCardProps) => (
                                 key={c}
                                 variant="primary"
                                 showIcon={false}
-                                className="px-1.5 py-0 text-[10px]"
+                                className="px-1.5 py-0 text-xxs"
                             >
                                 {c}
                             </Badge>
