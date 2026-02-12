@@ -1,72 +1,63 @@
-import z from 'zod';
+import { z } from 'zod';
 
-import { licenseCategoryCodeSchema } from '@/lib/category';
-import { dateTimeSchema } from '@/lib/schemas/transforms';
+import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const courseStatusSchema = z.enum([
-    'ACTIVE',
-    'PAUSED',
-    'COMPLETED',
-    'CANCELLED',
-]);
+export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 
-export const schoolPermissionSchema = z.enum([
-    'TEACH', // prowadzenie zajęć
-    'SCHEDULE', // dostęp do grafiku (planowanie)
-    'MANAGE_STUDENTS', // zarządzanie kursantami
-    'VIEW_FINANCES', // wgląd w finanse/rozliczenia
-    'ADMIN', // administracja szkołą (ustawienia/konfiguracje)
-]);
-
-export const schoolSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string().min(1),
-    address: z.string().min(1),
-    city: z.string().min(1),
-    phone: z.string().optional(),
-});
-
-export const instructorSchema = z.object({
-    uuid: z.uuid(),
-    fullName: z.string().min(1),
-    phone: z.string().optional(),
+export const progressPartSchema = z.object({
+    done: z.number().nonnegative(),
+    required: z.number().nonnegative(),
 });
 
 export const studentCourseSchema = z.object({
-    uuid: z.uuid(),
-    category: licenseCategoryCodeSchema,
+    uuid: z.string(),
+    category: z.string().min(1),
+    courseLabel: z.string().min(1).optional(),
+
     status: courseStatusSchema,
 
-    startedAt: dateTimeSchema,
+    school: z.object({
+        name: z.string().min(1),
+        city: z.string().min(1),
+    }),
 
-    school: schoolSchema,
-    leadInstructor: instructorSchema.nullable(),
+    instructor: z.object({
+        name: z.string().min(1),
+        phone: z.string().min(1).optional(),
+    }),
 
-    theoryHoursCompleted: z.number().min(0),
-    firstAidHoursCompleted: z.number().min(0).optional(),
-    practiceHoursCompleted: z.number().min(0),
-
+    // start by date-only, lessons as date-time (can be null/undefined)
+    startedAt: dateSchema,
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
+
+    progress: z.object({
+        theory: progressPartSchema,
+        firstAid: progressPartSchema,
+        practice: progressPartSchema,
+    }),
 });
 
 export const instructorAffiliationSchema = z.object({
-    uuid: z.uuid(),
-    school: schoolSchema,
-    categories: z.array(licenseCategoryCodeSchema).min(1),
-    permissions: z.array(schoolPermissionSchema),
-    activeStudentsCount: z.number().min(0).optional(),
+    uuid: z.string(),
+    name: z.string().min(1),
+    city: z.string().min(1),
+
+    categories: z.array(z.string().min(1)).default([]),
+    activeStudents: z.number().nonnegative().optional(),
     nextLessonAt: dateTimeSchema.nullable().optional(),
+
+    permissions: z.array(z.string().min(1)).default([]),
 });
 
 export const userConnectionsSchema = z.object({
-    studentCourses: z.array(studentCourseSchema),
-    instructorAffiliations: z.array(instructorAffiliationSchema),
+    studentCourses: z.array(studentCourseSchema).default([]),
+    instructorAffiliations: z.array(instructorAffiliationSchema).default([]),
 });
 
-export type UserConnections = z.output<typeof userConnectionsSchema>;
-export type SchoolPermission = z.output<typeof schoolPermissionSchema>;
 export type StudentCourse = z.output<typeof studentCourseSchema>;
 export type InstructorAffiliation = z.output<
     typeof instructorAffiliationSchema
 >;
+export type UserConnections = z.output<typeof userConnectionsSchema>;
+export type CourseStatus = z.output<typeof courseStatusSchema>;

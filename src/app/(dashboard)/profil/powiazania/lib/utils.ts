@@ -1,43 +1,31 @@
-import type { LicenseCategoryCode } from '@/lib/category';
+import { formatDate, formatDateTime } from '@/utils/date';
 
-/**
- * Minimal training hour requirements (PL).
- * Based on the training regulation: §9 lists minima for theory/practice + first-aid hours. :contentReference[oaicite:3]{index=3}
- */
-export const getMinimumHours = (
-    category: LicenseCategoryCode,
-): { theoryMin: number; firstAidMin: number; practiceMin: number } => {
-    const fallback = { theoryMin: 0, firstAidMin: 0, practiceMin: 0 };
+import { COURSE_STATUS_ORDER } from './constants';
+import type { StudentCourse } from './schemas';
 
-    switch (category) {
-        case 'AM':
-            return { theoryMin: 5, firstAidMin: 1, practiceMin: 5 };
-        case 'A1':
-        case 'A2':
-        case 'A':
-        case 'B1':
-        case 'B':
-        case 'T':
-            return {
-                theoryMin: 26,
-                firstAidMin: 4,
-                practiceMin: category === 'B' ? 30 : 20,
-            };
-        case 'B+E':
-            return { theoryMin: 0, firstAidMin: 0, practiceMin: 15 };
-        case 'C1':
-        case 'C':
-        case 'D1':
-            return {
-                theoryMin: 20,
-                firstAidMin: 0,
-                practiceMin: category === 'C' || category === 'D1' ? 30 : 20,
-            };
-        case 'C+E':
-            return { theoryMin: 0, firstAidMin: 0, practiceMin: 25 };
-        case 'D':
-            return { theoryMin: 20, firstAidMin: 0, practiceMin: 60 };
-        default:
-            return fallback;
-    }
+export const sortStudentCourses = (courses: StudentCourse[]): StudentCourse[] =>
+    [...courses].sort((a, b) => {
+        const byStatus =
+            COURSE_STATUS_ORDER[a.status] - COURSE_STATUS_ORDER[b.status];
+        if (byStatus !== 0) return byStatus;
+
+        return b.startedAt.getTime() - a.startedAt.getTime();
+    });
+
+export const clampPercent = (value: number): number => {
+    if (Number.isNaN(value)) return 0;
+    if (value < 0) return 0;
+    if (value > 100) return 100;
+    return value;
 };
+
+export const progressPercent = (done: number, required: number): number => {
+    if (!required || required <= 0) return 0;
+    return clampPercent(Math.round((done / required) * 100));
+};
+
+export const formatDateLabel = (date?: Date | null): string =>
+    date ? formatDate(date) : '—';
+
+export const formatDateTimeLabel = (date?: Date | null): string =>
+    date ? formatDateTime(date) : '—';

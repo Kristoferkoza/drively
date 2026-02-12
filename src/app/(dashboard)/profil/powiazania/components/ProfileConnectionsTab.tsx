@@ -1,10 +1,14 @@
 'use client';
 
-import { useId, useMemo } from 'react';
+import { Car, GraduationCap } from 'lucide-react';
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+import { cn } from '@/lib/cn';
 
 import type { UserConnections } from '../lib/schemas';
-import { InstructorAffiliationsSection } from './InstructorAffiliationsSection';
-import { StudentCoursesSection } from './StudentCoursesSection';
+import { InstructorSchoolsSection } from './instructor/InstructorSchoolsSection';
+import { StudentCoursesSection } from './student/StudentCoursesSection';
 
 interface ProfileConnectionsTabProps {
     initialConnections: UserConnections;
@@ -13,35 +17,45 @@ interface ProfileConnectionsTabProps {
 export const ProfileConnectionsTab = ({
     initialConnections,
 }: ProfileConnectionsTabProps) => {
-    const id = useId();
-    const titleId = `${id}-profile-connections-title`;
-
-    const sortedStudentCourses = useMemo(() => {
-        return [...initialConnections.studentCourses].sort((a, b) => {
-            if (a.status !== b.status) {
-                if (a.status === 'ACTIVE') return -1;
-                if (b.status === 'ACTIVE') return 1;
-            }
-            return b.startedAt.getTime() - a.startedAt.getTime();
-        });
-    }, [initialConnections.studentCourses]);
-
     return (
-        <section aria-labelledby={titleId} className="space-y-6">
-            <header className="space-y-1">
-                <h2 id={titleId} className="text-lg leading-tight font-bold">
-                    Połączenia
-                </h2>
-                <p className="text-muted-foreground text-sm">
-                    Twoje kursy, szkoły i uprawnienia w ramach współpracy
-                </p>
-            </header>
+        <Tabs defaultValue="student" className="w-full">
+            <TabsList className="bg-muted/50 mb-5 grid h-10 w-full grid-cols-2 rounded-xl">
+                <TabsTrigger
+                    value="student"
+                    className={cn(
+                        'flex items-center gap-1.5 rounded-lg text-sm',
+                        'data-[state=active]:bg-card data-[state=active]:shadow-sm',
+                        'data-[state=active]:font-bold',
+                    )}
+                >
+                    <GraduationCap className="size-4" aria-hidden="true" />
+                    Kursant
+                </TabsTrigger>
 
-            <StudentCoursesSection courses={sortedStudentCourses} />
+                <TabsTrigger
+                    value="instructor"
+                    className={cn(
+                        'flex items-center gap-1.5 rounded-lg text-sm',
+                        'data-[state=active]:bg-card data-[state=active]:shadow-sm',
+                        'data-[state=active]:font-bold',
+                    )}
+                >
+                    <Car className="size-4" aria-hidden="true" />
+                    Instruktor
+                </TabsTrigger>
+            </TabsList>
 
-            <InstructorAffiliationsSection
-                affiliations={initialConnections.instructorAffiliations}
-            />
-        </section>
+            <TabsContent value="student" className="mt-0">
+                <StudentCoursesSection
+                    courses={initialConnections.studentCourses}
+                />
+            </TabsContent>
+
+            <TabsContent value="instructor" className="mt-0">
+                <InstructorSchoolsSection
+                    schools={initialConnections.instructorAffiliations}
+                />
+            </TabsContent>
+        </Tabs>
     );
 };
