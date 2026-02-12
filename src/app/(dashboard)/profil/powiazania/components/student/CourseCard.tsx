@@ -86,7 +86,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                         {course.instructor.name}
                     </IconText>
 
-                    {course.instructor.phone ? (
+                    {course.instructor.phone && (
                         <IconText
                             icon={Phone}
                             className="gap-1 whitespace-nowrap"
@@ -94,7 +94,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                         >
                             {course.instructor.phone}
                         </IconText>
-                    ) : null}
+                    )}
                 </div>
 
                 {/* Dates */}
