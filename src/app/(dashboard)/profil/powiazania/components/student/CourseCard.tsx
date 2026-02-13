@@ -2,7 +2,6 @@
 
 import {
     BookOpen,
-    Building2,
     Calendar,
     Car,
     Clock,
@@ -12,24 +11,38 @@ import {
 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safeGet';
 
 import { COURSE_STATUS_META } from '../../lib/constants';
 import type { StudentCourse } from '../../lib/schemas';
 import { formatDateLabel, formatDateTimeLabel } from '../../lib/utils';
 import { CourseStat } from './CourseStat';
 import { ProgressRow } from './ProgressRow';
+import { CourseCardHeader } from './CourseCardHeader';
 
 export const CourseCard = ({ course }: { course: StudentCourse }) => {
-    const status = COURSE_STATUS_META[course.status];
-    const isActive = status.isActiveStyle === true;
+    const {
+        category,
+        instructor,
+        lastLessonAt,
+        nextLessonAt,
+        progress,
+        school,
+        startedAt,
+        status,
+        courseLabel,
+    } = course;
 
-    const title = course.courseLabel
-        ? `Kat. ${course.category} — ${course.courseLabel}`
-        : `Kat. ${course.category}`;
+    const courseStatus = safeGet(COURSE_STATUS_META, status);
+    if (!courseStatus) throw new Error('/profil/powiazania COURSE STATUS'); // NOTE: Should never happen
+    const isActive = courseStatus.isActiveStyle === true;
+
+    const title = courseLabel
+        ? `Kat. ${category} — ${courseLabel}`
+        : `Kat. ${category}`;
 
     return (
         <Card
@@ -40,41 +53,14 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
         >
             <CardContent className="space-y-4 p-4">
                 {/* Header */}
-                <div className="flex items-start gap-3">
-                    <div
-                        className={cn(
-                            'flex size-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold',
-                            isActive
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-muted text-muted-foreground',
-                        )}
-                        aria-hidden="true"
-                    >
-                        {course.category}
-                    </div>
-
-                    <div>
-                        <div className="flex flex-wrap items-center gap-x-2">
-                            <h3 className="font-bold">{title}</h3>
-
-                            <Badge
-                                variant={status.badgeVariant}
-                                className="text-xxs"
-                                showIcon={false}
-                            >
-                                {status.label}
-                            </Badge>
-                        </div>
-
-                        <IconText
-                            icon={Building2}
-                            className="text-muted-foreground gap-1 text-xs"
-                            iconClassName="size-3"
-                        >
-                            {course.instructor.name}
-                        </IconText>
-                    </div>
-                </div>
+                <CourseCardHeader
+                    category={category}
+                    title={title}
+                    isActive={isActive}
+                    badgeVariant={courseStatus.badgeVariant}
+                    label={courseStatus.label}
+                    schoolName={school.name}
+                />
 
                 {/* Instructor */}
                 <div className="bg-muted/50 flex items-center gap-4 rounded-md px-3 py-2 text-sm">
@@ -83,16 +69,16 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                         className="gap-1 font-bold"
                         iconClassName="size-3"
                     >
-                        {course.instructor.name}
+                        {instructor.name}
                     </IconText>
 
-                    {course.instructor.phone && (
+                    {instructor.phone && (
                         <IconText
                             icon={Phone}
                             className="gap-1 whitespace-nowrap"
                             iconClassName="size-3"
                         >
-                            {course.instructor.phone}
+                            {instructor.phone}
                         </IconText>
                     )}
                 </div>
@@ -102,17 +88,17 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                     <CourseStat
                         icon={Calendar}
                         label="Start"
-                        value={formatDateLabel(course.startedAt)}
+                        value={formatDateLabel(startedAt)}
                     />
                     <CourseStat
                         icon={Clock}
                         label="Ostatnie"
-                        value={formatDateTimeLabel(course.lastLessonAt)}
+                        value={formatDateTimeLabel(lastLessonAt)}
                     />
                     <CourseStat
                         icon={Calendar}
                         label="Kolejne"
-                        value={formatDateTimeLabel(course.nextLessonAt)}
+                        value={formatDateTimeLabel(nextLessonAt)}
                     />
                 </div>
 
@@ -120,20 +106,20 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                 <div className="space-y-3 pt-1">
                     <ProgressRow
                         label="Teoria"
-                        done={course.progress.theory.done}
-                        required={course.progress.theory.required}
+                        done={progress.theory.done}
+                        required={progress.theory.required}
                         icon={BookOpen}
                     />
                     <ProgressRow
                         label="Pierwsza pomoc"
-                        done={course.progress.firstAid.done}
-                        required={course.progress.firstAid.required}
+                        done={progress.firstAid.done}
+                        required={progress.firstAid.required}
                         icon={Shield}
                     />
                     <ProgressRow
                         label="Praktyka"
-                        done={course.progress.practice.done}
-                        required={course.progress.practice.required}
+                        done={progress.practice.done}
+                        required={progress.practice.required}
                         icon={Car}
                     />
                 </div>

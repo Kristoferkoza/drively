@@ -6,13 +6,11 @@ import type { StudentCourse } from '../../lib/schemas';
 import { sortStudentCourses } from '../../lib/utils';
 import { CourseCard } from './CourseCard';
 
-interface StudentCoursesSectionProps {
-    courses: StudentCourse[];
-}
-
 export const StudentCoursesSection = ({
     courses,
-}: StudentCoursesSectionProps) => {
+}: {
+    courses: StudentCourse[];
+}) => {
     const sorted = sortStudentCourses(courses);
 
     if (sorted.length === 0) {
