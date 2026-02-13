@@ -1,5 +1,5 @@
-import { WorkInProgress } from '@/components/WorkInProgress';
+import { ProfileActionsTab } from './components/ProfileActionsTab';
 
-export default function ActionsPage() {
-    return <WorkInProgress />;
+export default function ProfileActionsPage() {
+    return <ProfileActionsTab />;
 }
