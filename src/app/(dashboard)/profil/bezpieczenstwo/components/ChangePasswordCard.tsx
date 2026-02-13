@@ -17,11 +17,9 @@ import {
 import { Label } from '@/components/ui/label';
 
 import { changePasswordMock } from '../lib/mock-api';
-import { changePasswordSchema, type ChangePasswordInput } from '../lib/schemas';
+import { changePasswordSchema, type ChangePassword } from '../lib/schemas';
 
-type FormState = ChangePasswordInput;
-
-const defaultFormValues: FormState = {
+const defaultFormValues: ChangePassword = {
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
@@ -30,7 +28,7 @@ const defaultFormValues: FormState = {
 export const ChangePasswordCard = () => {
     const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(false);
-    const [form, setForm] = useState<FormState>(defaultFormValues);
+    const [form, setForm] = useState<ChangePassword>(defaultFormValues);
 
     const submit = async () => {
         const parsed = changePasswordSchema.safeParse(form);

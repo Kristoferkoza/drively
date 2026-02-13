@@ -28,4 +28,4 @@ export const changePasswordSchema = z
 export type LoginSession = z.infer<typeof loginSessionSchema>;
 export type ProfileSecurityData = z.infer<typeof profileSecuritySchema>;
 
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type ChangePassword = z.infer<typeof changePasswordSchema>;

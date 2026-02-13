@@ -1,5 +1,5 @@
 import { exampleProfileSecurity } from './mock';
-import type { ChangePasswordInput, ProfileSecurityData } from './schemas';
+import type { ChangePassword, ProfileSecurityData } from './schemas';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -10,7 +10,7 @@ export const getProfileSecurityMock =
     };
 
 export const changePasswordMock = async (
-    _payload: ChangePasswordInput,
+    _payload: ChangePassword,
 ): Promise<{ ok: true }> => {
     await sleep(350);
     return { ok: true };
