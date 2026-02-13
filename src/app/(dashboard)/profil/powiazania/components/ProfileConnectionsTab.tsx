@@ -9,33 +9,36 @@ import { InstructorSchoolsSection } from './instructor/InstructorSchoolsSection'
 import { StudentCoursesSection } from './student/StudentCoursesSection';
 
 export const ProfileConnectionsTab = ({
-    initialConnections,
+    connections,
 }: {
-    initialConnections: UserConnections;
-}) => (
-    <Tabs defaultValue="student">
-        <TabsList>
-            <TabsTrigger value="student">
-                <GraduationCap className="size-4" aria-hidden="true" />
-                Kursant
-            </TabsTrigger>
+    connections: UserConnections;
+}) => {
+    const defaultTab =
+        connections.studentCourses.length === 0 ? 'instructor' : 'student';
 
-            <TabsTrigger value="instructor">
-                <Car className="size-4" aria-hidden="true" />
-                Instruktor
-            </TabsTrigger>
-        </TabsList>
+    return (
+        <Tabs defaultValue={defaultTab}>
+            <TabsList>
+                <TabsTrigger value="student">
+                    <GraduationCap className="size-4" aria-hidden="true" />
+                    Kursant
+                </TabsTrigger>
 
-        <TabsContent value="student">
-            <StudentCoursesSection
-                courses={initialConnections.studentCourses}
-            />
-        </TabsContent>
+                <TabsTrigger value="instructor">
+                    <Car className="size-4" aria-hidden="true" />
+                    Instruktor
+                </TabsTrigger>
+            </TabsList>
 
-        <TabsContent value="instructor">
-            <InstructorSchoolsSection
-                schools={initialConnections.instructorAffiliations}
-            />
-        </TabsContent>
-    </Tabs>
-);
+            <TabsContent value="student">
+                <StudentCoursesSection courses={connections.studentCourses} />
+            </TabsContent>
+
+            <TabsContent value="instructor">
+                <InstructorSchoolsSection
+                    schools={connections.instructorAffiliations}
+                />
+            </TabsContent>
+        </Tabs>
+    );
+};

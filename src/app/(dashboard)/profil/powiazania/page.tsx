@@ -3,5 +3,5 @@ import { getUserConnectionsMock } from './lib/mock-api';
 
 export default async function ProfileConnectionsPage() {
     const connections = await getUserConnectionsMock();
-    return <ProfileConnectionsTab initialConnections={connections} />;
+    return <ProfileConnectionsTab connections={connections} />;
 }

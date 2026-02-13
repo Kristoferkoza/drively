@@ -5,8 +5,8 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 
 export const progressPartSchema = z.object({
-    done: z.number().nonnegative(),
-    required: z.number().nonnegative(),
+    done: z.number(),
+    required: z.number(),
 });
 
 export const studentCourseSchema = z.object({
@@ -26,7 +26,6 @@ export const studentCourseSchema = z.object({
         phone: z.string().min(1).optional(),
     }),
 
-    // start by date-only, lessons as date-time (can be null/undefined)
     startedAt: dateSchema,
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
@@ -44,7 +43,7 @@ export const instructorAffiliationSchema = z.object({
     city: z.string().min(1),
 
     categories: z.array(z.string().min(1)).default([]),
-    activeStudents: z.number().nonnegative().optional(),
+    activeStudents: z.number().optional(),
     nextLessonAt: dateTimeSchema.nullable().optional(),
 
     permissions: z.array(z.string().min(1)).default([]),

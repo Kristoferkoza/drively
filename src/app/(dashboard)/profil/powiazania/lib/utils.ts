@@ -24,8 +24,8 @@ export const progressPercent = (done: number, required: number): number => {
     return clampPercent(Math.round((done / required) * 100));
 };
 
-export const formatDateLabel = (date?: Date | null): string =>
+export const formatDateLabel = (date: Date | null): string =>
     date ? formatDate(date) : '—';
 
-export const formatDateTimeLabel = (date?: Date | null): string =>
+export const formatDateTimeLabel = (date: Date | null): string =>
     date ? formatDateTime(date) : '—';

@@ -107,12 +107,12 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                     <CourseStat
                         icon={Clock}
                         label="Ostatnie"
-                        value={formatDateTimeLabel(course.lastLessonAt ?? null)}
+                        value={formatDateTimeLabel(course.lastLessonAt)}
                     />
                     <CourseStat
                         icon={Calendar}
                         label="Kolejne"
-                        value={formatDateTimeLabel(course.nextLessonAt ?? null)}
+                        value={formatDateTimeLabel(course.nextLessonAt)}
                     />
                 </div>
 
