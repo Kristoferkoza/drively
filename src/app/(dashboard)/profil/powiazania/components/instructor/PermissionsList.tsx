@@ -48,12 +48,15 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
                         type="button"
                         onClick={() => setExpanded(true)}
                         className={cn(
-                            'text-primary hover:text-primary/80',
+                            'text-primary hover:text-primary-hover',
                             'inline-flex items-center gap-0.5 text-xs font-bold transition-colors',
                         )}
                     >
                         +{hiddenCount} więcej
-                        <ChevronDown className="size-3" aria-hidden="true" />
+                        <ChevronDown
+                            className="size-3 shrink-0"
+                            aria-hidden="true"
+                        />
                     </button>
                 ) : null}
             </div>

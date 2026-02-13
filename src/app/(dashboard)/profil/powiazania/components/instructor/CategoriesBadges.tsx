@@ -10,7 +10,7 @@ export const CategoriesBadges = ({ categories }: { categories: string[] }) => (
                     key={`${c}-${idx}`}
                     variant="primary"
                     showIcon={false}
-                    className="px-1.5 py-0 text-[10px]"
+                    className="text-xxs px-1.5 py-0"
                 >
                     {c}
                 </Badge>
