@@ -190,7 +190,7 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
                 authorName: 'Ola',
                 authorAvatarUrl: null,
                 category: 'B',
-                rating: 5,
+                rating: 5.0,
                 date: new Date('2026-02-01'),
                 comment:
                     'Świetne podejście i cierpliwość. Dużo ćwiczeń w trudnych miejscach egzaminacyjnych.',
@@ -200,7 +200,7 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
                 authorName: 'Bartek',
                 authorAvatarUrl: null,
                 category: 'B+E',
-                rating: 4,
+                rating: 4.9,
                 date: new Date('2025-10-14'),
                 comment:
                     'Konkretnie i bez lania wody. Dobre przygotowanie do manewrów.',
@@ -283,7 +283,7 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
                 authorName: 'Natalia',
                 authorAvatarUrl: null,
                 category: 'B',
-                rating: 4,
+                rating: 4.2,
                 date: new Date('2025-09-03'),
                 comment:
                     'Dobre przygotowanie, spokojne podejście. Warto wziąć kilka dodatkowych jazd przed egzaminem.',
@@ -293,7 +293,7 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
                 authorName: 'Paweł',
                 authorAvatarUrl: null,
                 category: 'AM',
-                rating: 3,
+                rating: 3.4,
                 date: new Date('2025-08-19'),
                 comment:
                     'W porządku, chociaż terminy bywały ograniczone. Instruktor OK.',

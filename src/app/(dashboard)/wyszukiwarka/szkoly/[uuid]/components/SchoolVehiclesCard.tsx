@@ -22,7 +22,7 @@ export const SchoolVehiclesCard = ({ vehicles }: { vehicles: Vehicle[] }) => (
             ) : (
                 <div className="flex flex-wrap gap-2">
                     {vehicles.map((vehicle) => (
-                        <Badge key={vehicle.uuid} className="py-1.5">
+                        <Badge key={vehicle.uuid}>
                             {vehicle.brand} {vehicle.model} ({vehicle.year}) •
                             Kat. {vehicle.licenseCategory}
                         </Badge>
