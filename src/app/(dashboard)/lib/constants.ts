@@ -4,9 +4,9 @@ import {
     Briefcase,
     ClipboardList,
     Home,
-    LibraryBig,
     Search,
     User,
+    Users,
 } from 'lucide-react';
 
 import type { DashboardNavState } from './schemas';
@@ -69,10 +69,10 @@ const navItems: NavItem[] = [
         tabPriority: 20,
     },
     {
-        key: 'education',
-        icon: LibraryBig,
-        label: 'Materiały do nauki',
-        href: '/materialy',
+        key: 'community',
+        icon: Users,
+        label: 'Społeczność',
+        href: '/spolecznosc',
         show: () => true,
         mobile: 'tab',
         tabPriority: 30,
@@ -115,7 +115,7 @@ const desktopKeys = [
     'home',
     'theory',
     'myCourses',
-    'education',
+    'community',
     'search',
 ] as const;
 const mobileKeys = [
@@ -123,7 +123,7 @@ const mobileKeys = [
     'work',
     'myCourses',
     'theory',
-    'education',
+    'community',
     'notifications',
     'profile',
 ] as const;

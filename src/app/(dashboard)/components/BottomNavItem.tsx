@@ -18,13 +18,14 @@ export const BottomNavItem = ({
     badge?: number | null;
 }) => (
     <Link
-        key={label}
         href={href}
         className={cn(
-            'flex flex-col items-center gap-0.5 rounded-xl p-2 transition-all duration-200',
+            'flex min-w-0 flex-col items-center gap-0.5 rounded-xl p-2 transition-all duration-200',
             isActive ? 'text-blue-600' : 'text-gray-600 hover:text-gray-950',
         )}
         aria-current={isActive ? 'page' : undefined}
+        aria-label={label}
+        title={label}
     >
         <div className="relative">
             <Icon
@@ -38,13 +39,15 @@ export const BottomNavItem = ({
                 <Badge
                     variant="primary"
                     showIcon={false}
-                    className="absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center text-xxs"
+                    className="text-xxs absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center"
                 >
                     {badge > 99 ? '99+' : badge}
                 </Badge>
             ) : null}
         </div>
 
-        <span className="text-center text-xs font-bold">{label}</span>
+        <span className="max-w-20 min-w-0 truncate text-center text-xs font-bold">
+            {label}
+        </span>
     </Link>
 );
