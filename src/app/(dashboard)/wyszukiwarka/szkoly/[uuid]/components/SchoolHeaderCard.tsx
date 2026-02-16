@@ -36,8 +36,8 @@ export const SchoolHeaderCard = ({
     <Card>
         <CardContent className="space-y-4">
             <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 space-y-1">
-                    <h1 className="text-foreground text-xl font-bold">
+                <div>
+                    <h1 className="text-xl font-bold">
                         {school.name}
                     </h1>
 
@@ -46,7 +46,7 @@ export const SchoolHeaderCard = ({
                             className="size-4 shrink-0"
                             aria-hidden="true"
                         />
-                        <span className="truncate">
+                        <span>
                             {school.address}, {school.city}
                         </span>
                     </div>

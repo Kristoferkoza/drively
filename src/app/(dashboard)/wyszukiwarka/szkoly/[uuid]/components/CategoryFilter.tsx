@@ -31,7 +31,7 @@ export const CategoryFilter = ({
             <Button
                 type="button"
                 variant={selectedCategory === null ? 'default' : 'outline'}
-                size="sm"
+                size="xs"
                 aria-pressed={selectedCategory === null}
                 onClick={() => onChangeCategory(null)}
                 className={cn(selectedCategory === null && 'font-bold')}
@@ -47,7 +47,7 @@ export const CategoryFilter = ({
                         key={cat}
                         type="button"
                         variant={isActive ? 'default' : 'outline'}
-                        size="sm"
+                        size="xs"
                         aria-pressed={isActive}
                         onClick={() => onChangeCategory(cat)}
                         className={cn(isActive && 'font-bold')}
