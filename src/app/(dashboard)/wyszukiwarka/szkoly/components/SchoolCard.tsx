@@ -7,8 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import type { DrivingSchool } from '@/lib/school/schemas';
 
+import type { DrivingSchool } from '../lib/schemas';
 import { pickCourse } from '../lib/utils';
 import { SchoolCategories } from './SchoolCategories';
 
@@ -19,7 +19,7 @@ interface SchoolCardProps {
 
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const router = useRouter();
-    const course = pickCourse(school.courses, selectedCategory)
+    const course = pickCourse(school.courses, selectedCategory);
 
     const imageSrc =
         school.imageUrl ||

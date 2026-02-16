@@ -7,8 +7,8 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { EmptyState } from '@/components/EmptyState';
 
 import { CATEGORY_VALUES } from '@/lib/category';
-import type { DrivingSchool } from '@/lib/school/schemas';
 
+import type { DrivingSchool } from '../lib/schemas';
 import { SchoolCard } from './SchoolCard';
 import { SchoolListFilters } from './SchoolsListFilters';
 

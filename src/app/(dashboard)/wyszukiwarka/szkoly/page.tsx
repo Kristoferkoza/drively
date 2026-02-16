@@ -3,9 +3,8 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { exampleSchools } from '@/lib/school/constants';
-
 import { SchoolsList } from './components/SchoolsList';
+import { exampleSchools } from './lib/mock';
 
 export default async function SchoolsPage(
     {
