@@ -6,19 +6,16 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
-import type { Review } from '@/lib/review/schemas';
 
-interface ReviewCardProps {
-    review: Review;
-}
+import type { Review } from '../lib/schemas';
 
 const STARS = [0, 1, 2, 3, 4] as const;
 
-export const ReviewCard = ({ review }: ReviewCardProps) => (
+export const ReviewCard = ({ review }: { review: Review }) => (
     <div className="bg-card border-border space-y-3 rounded-xl border p-4">
         <div className="flex items-start gap-3">
             <UserAvatar
-                avatarUrl={review.authorAvatarUrl}
+                avatarUrl={review.authorAvatarUrl ?? undefined}
                 fullName={review.authorName}
             />
 

@@ -5,8 +5,9 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 import { formatReviewsCount } from '@/utils/reviewHelper';
+
+import type { DrivingSchoolDetails } from '../lib/schemas';
 
 interface MetricProps {
     label: string;
@@ -16,7 +17,7 @@ interface MetricProps {
 
 const Metric = ({ label, value, valueClassName }: MetricProps) => (
     <div className="flex-1 text-center">
-        <p className={cn('text-foreground text-2xl font-bold', valueClassName)}>
+        <p className={cn('text-2xl font-bold', valueClassName)}>
             {value}
         </p>
         <p className="text-muted-foreground text-xs">{label}</p>
@@ -65,7 +66,7 @@ export const SchoolHeaderCard = ({
                         </span>
                     </div>
                     <span className="text-muted-foreground text-xs">
-                       {formatReviewsCount(school.reviewCount)}
+                        {formatReviewsCount(school.reviewCount)}
                     </span>
                 </div>
             </div>

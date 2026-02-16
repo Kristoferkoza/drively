@@ -3,7 +3,7 @@ import { Clock, Globe, Mail, Phone } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
+import type { DrivingSchoolDetails } from '../lib/schemas';
 
 interface SchoolContactCardProps {
     school: DrivingSchoolDetails;

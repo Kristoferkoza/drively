@@ -3,15 +3,13 @@ import { Star, Users } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { Instructor } from '@/lib/instructor/schemas';
-
-interface SchoolInstructorsCardProps {
-    instructors: Instructor[];
-}
+import type { Instructor } from '../lib/schemas';
 
 export const SchoolInstructorsCard = ({
     instructors,
-}: SchoolInstructorsCardProps) => (
+}: {
+    instructors: Instructor[];
+}) => (
     <Card>
         <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -27,7 +25,7 @@ export const SchoolInstructorsCard = ({
                     className="bg-muted/50 flex items-center gap-3 rounded-xl p-3"
                 >
                     <UserAvatar
-                        avatarUrl={instructor.avatarUrl}
+                        avatarUrl={instructor.avatarUrl ?? undefined}
                         fullName={instructor.name}
                         className="size-12"
                     />

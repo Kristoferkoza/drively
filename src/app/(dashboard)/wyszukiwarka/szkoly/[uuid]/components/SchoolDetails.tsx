@@ -1,6 +1,6 @@
 import type { LicenseCategoryCode } from '@/lib/category';
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 
+import type { DrivingSchoolDetails } from '../lib/schemas';
 import { CoursePricingPreview } from './CoursePricingPreview';
 import { EnrollCTA } from './EnrollCTA';
 import { SchoolContactCard } from './SchoolContactCard';

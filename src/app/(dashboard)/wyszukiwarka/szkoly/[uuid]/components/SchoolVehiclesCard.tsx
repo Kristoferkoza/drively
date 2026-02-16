@@ -3,13 +3,9 @@ import { Car } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { Vehicle } from '@/lib/vehicle/schemas';
+import type { Vehicle } from '../lib/schemas';
 
-interface SchoolVehiclesCardProps {
-    vehicles: Vehicle[];
-}
-
-export const SchoolVehiclesCard = ({ vehicles }: SchoolVehiclesCardProps) => (
+export const SchoolVehiclesCard = ({ vehicles }: { vehicles: Vehicle[] }) => (
     <Card>
         <CardHeader>
             <CardTitle className="flex items-center gap-2">

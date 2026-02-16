@@ -1,7 +1,6 @@
 import type { LicenseCategoryCode } from '@/lib/category';
-import type { DrivingSchoolDetails } from '@/lib/school/schemas';
 
-type Course = DrivingSchoolDetails['courses'][number];
+import type { Course } from './schemas';
 
 export const pickCourse = (
     courses: Course[],

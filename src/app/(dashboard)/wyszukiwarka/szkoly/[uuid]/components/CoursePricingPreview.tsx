@@ -1,6 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 
-import type { Course } from '@/lib/course/schemas';
+import { formatPriceWithCurrency } from '@/utils/price';
+
+import type { Course } from '../lib/schemas';
 
 export const CoursePricingPreview = ({ course }: { course: Course | null }) => {
     if (!course) return null;
@@ -13,15 +15,13 @@ export const CoursePricingPreview = ({ course }: { course: Course | null }) => {
                         <p className="text-muted-foreground text-sm">
                             Kurs kategorii
                         </p>
-                        <p className="text-foreground text-xl font-bold">
-                            {course.category}
-                        </p>
+                        <p className="text-xl font-bold">{course.category}</p>
                     </div>
 
                     <div className="text-right">
                         <p className="text-muted-foreground text-sm">Cena od</p>
                         <p className="text-primary text-2xl font-bold">
-                            {course.basePrice.toLocaleString('pl-PL')} zł
+                            {formatPriceWithCurrency(course.basePrice)}
                         </p>
                     </div>
                 </div>
@@ -29,7 +29,7 @@ export const CoursePricingPreview = ({ course }: { course: Course | null }) => {
                 <div className="text-muted-foreground flex gap-4 text-sm">
                     <span>{course.theoryHours}h teorii</span>
                     <span>{course.practiceHours}h praktyki</span>
-                    {course.installments.available && (
+                    {course.installmentsAvailable && (
                         <span className="text-green-600">Raty dostępne</span>
                     )}
                 </div>

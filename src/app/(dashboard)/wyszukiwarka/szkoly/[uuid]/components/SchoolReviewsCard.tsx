@@ -3,10 +3,10 @@ import { ChevronRight, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { Review } from '@/lib/review/schemas';
-
-import { ReviewCard } from './ReviewCard';
 import { formatReviewsCount } from '@/utils/reviewHelper';
+
+import type { Review } from '../lib/schemas';
+import { ReviewCard } from './ReviewCard';
 
 interface SchoolReviewsCardProps {
     reviewCount: number;
