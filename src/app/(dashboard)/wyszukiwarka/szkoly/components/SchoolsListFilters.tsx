@@ -87,18 +87,20 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
                     placeholder="Szukaj szkoły jazdy..."
                     value={nameQuery}
                     onChange={(e) => setNameQuery(e.target.value)}
-                    className="w-full max-w-90 min-w-50"
+                    className="w-full max-w-90"
                 />
             </div>
 
-            <div className="flex gap-2 items-center">
+            <div className="flex min-w-0 items-center gap-2">
                 <SingleSelect
                     label="Kategoria"
-                    placeholder='Wybierz kategorię'
+                    placeholder="Wybierz kategorię"
                     showLabel={false}
                     options={categoryOptions}
                     value={categoryName}
                     onValueChange={setCategoryName}
+                    containerClassName="flex-1 min-w-0"
+                    triggerClassName="min-w-0 overflow-hidden"
                 />
 
                 <SingleSelect
@@ -108,7 +110,7 @@ export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
                     options={sortByOptions}
                     value={sortBy}
                     onValueChange={setSortBy}
-                    containerClassName="w-35"
+                    containerClassName="w-30"
                 />
 
                 <Sheet open={isOpen} onOpenChange={setIsOpen}>
