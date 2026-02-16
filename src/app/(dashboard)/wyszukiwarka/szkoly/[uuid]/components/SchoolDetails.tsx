@@ -1,8 +1,7 @@
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import type { DrivingSchoolDetails } from '../lib/schemas';
-import { CoursePricingPreview } from './CoursePricingPreview';
-import { EnrollCTA } from './EnrollCTA';
+import { CoursePricingSection } from './CoursePricingSection';
 import { SchoolContactCard } from './SchoolContactCard';
 import { SchoolHeaderCard } from './SchoolHeaderCard';
 import { SchoolImage } from './SchoolImage';
@@ -19,7 +18,7 @@ export const SchoolDetails = ({
     school,
     selectedCategory,
 }: SchoolDetailsProps) => (
-    <div className="mb-24 md:mb-0">
+    <>
         {/* NOTE: "Full-bleed" wrapper — offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
         <div className="-mx-4 -my-6 md:-mx-10 md:-my-10 lg:-mx-16">
             <SchoolImage schoolName={school.name} imageUrl={school.imageUrl} />
@@ -42,12 +41,10 @@ export const SchoolDetails = ({
                 reviews={school.reviews}
             />
 
-            <CoursePricingPreview course={school.courses[0]} />
+            <CoursePricingSection
+                courses={school.courses}
+                categories={school.categories}
+            />
         </div>
-
-        <EnrollCTA
-            schoolUuid={school.uuid}
-            selectedCategory={selectedCategory}
-        />
-    </div>
+    </>
 );

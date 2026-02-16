@@ -10,7 +10,7 @@ export const SearchInput = (props: React.ComponentProps<'input'>) => (
     <InputGroup>
         <InputGroupInput {...props} />
         <InputGroupAddon>
-            <SearchIcon />
+            <SearchIcon className="size-5 shrink-0" aria-hidden="true" />
         </InputGroupAddon>
     </InputGroup>
 );

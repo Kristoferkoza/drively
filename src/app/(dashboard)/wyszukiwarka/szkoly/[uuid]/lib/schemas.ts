@@ -1,8 +1,12 @@
+// src/lib/school/schemas.ts
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
+/**
+ * Course (used in School details + pricing preview)
+ */
 export const courseSchema = z.object({
     uuid: z.uuid(),
     category: licenseCategoryCodeSchema,
@@ -13,6 +17,9 @@ export const courseSchema = z.object({
     installmentsAvailable: z.boolean(),
 });
 
+/**
+ * Instructor (used in SchoolInstructorsCard)
+ */
 export const instructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -23,6 +30,9 @@ export const instructorSchema = z.object({
     categories: z.array(licenseCategoryCodeSchema),
 });
 
+/**
+ * Vehicle (used in SchoolVehiclesCard)
+ */
 export const vehicleSchema = z.object({
     uuid: z.uuid(),
     brand: z.string(),
@@ -31,6 +41,9 @@ export const vehicleSchema = z.object({
     licenseCategory: licenseCategoryCodeSchema,
 });
 
+/**
+ * Review (used in SchoolReviewsCard + ReviewCard)
+ */
 export const reviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),
@@ -43,6 +56,9 @@ export const reviewSchema = z.object({
     comment: z.string(),
 });
 
+/**
+ * School Details (used in SchoolDetails page)
+ */
 export const drivingSchoolDetailsSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
