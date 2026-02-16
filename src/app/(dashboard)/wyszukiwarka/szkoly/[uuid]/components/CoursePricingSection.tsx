@@ -1,19 +1,18 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { cn } from '@/lib/cn';
-import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { Course } from '../lib/schemas';
+import { CategoryFilter } from './CategoryFilter';
+import { CourseList } from './CourseList';
 
 interface CoursePricingSectionProps {
     courses: Course[];
@@ -24,11 +23,9 @@ export const CoursePricingSection = ({
     courses,
     categories,
 }: CoursePricingSectionProps) => {
+    const router = useRouter();
     const categoryGroupId = useId();
     const coursesGroupId = useId();
-
-    const handleSelect = (course: Course) =>
-        redirect(`/wyszukiwarka/szkoly/kurs/${course.uuid}`);
 
     const [selectedCategory, setSelectedCategory] =
         useState<LicenseCategoryCode | null>(
@@ -53,189 +50,51 @@ export const CoursePricingSection = ({
         ? `Kursy kategorii ${selectedCategory}`
         : 'Dostępne kursy';
 
+    const clearSelection = () => setSelectedCourseUuid(null);
+
+    const goToCourseDetails = () => {
+        if (!selectedCourse) return;
+        router.push(`/wyszukiwarka/szkoly/kurs/${selectedCourse.uuid}`);
+    };
+
     return (
         <Card className="border-primary">
             <CardHeader>
-                <CardTitle className="text-lg">Cennik kursów</CardTitle>
+                <CardTitle>Cennik kursów</CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-5">
-                {/* Category filter */}
                 {categories.length > 1 && (
-                    <fieldset className="space-y-2">
-                        <legend className="text-muted-foreground text-sm font-medium">
-                            Wybierz kategorię
-                        </legend>
-
-                        <div
-                            className="flex flex-wrap gap-2"
-                            role="group"
-                            aria-labelledby={categoryGroupId}
-                        >
-                            <span id={categoryGroupId} className="sr-only">
-                                Filtr kategorii
-                            </span>
-
-                            <Button
-                                type="button"
-                                variant={
-                                    selectedCategory === null
-                                        ? 'default'
-                                        : 'outline'
-                                }
-                                size="sm"
-                                aria-pressed={selectedCategory === null}
-                                onClick={() => {
-                                    setSelectedCategory(null);
-                                    setSelectedCourseUuid(null);
-                                }}
-                            >
-                                Wszystkie
-                            </Button>
-
-                            {categories.map((cat) => (
-                                <Button
-                                    key={cat}
-                                    type="button"
-                                    variant={
-                                        selectedCategory === cat
-                                            ? 'default'
-                                            : 'outline'
-                                    }
-                                    size="sm"
-                                    aria-pressed={selectedCategory === cat}
-                                    onClick={() => {
-                                        setSelectedCategory(cat);
-                                        setSelectedCourseUuid(null);
-                                    }}
-                                >
-                                    Kat. {cat}
-                                </Button>
-                            ))}
-                        </div>
-                    </fieldset>
+                    <CategoryFilter
+                        groupId={categoryGroupId}
+                        categories={categories}
+                        selectedCategory={selectedCategory}
+                        onChangeCategory={(cat) => {
+                            setSelectedCategory(cat);
+                            clearSelection();
+                        }}
+                    />
                 )}
 
-                {/* Courses list */}
-                <section className="space-y-3" aria-labelledby={coursesGroupId}>
-                    <p
-                        id={coursesGroupId}
-                        className="text-muted-foreground text-sm font-medium"
-                    >
-                        {headerLabel}
-                    </p>
+                <CourseList
+                    groupId={coursesGroupId}
+                    headerLabel={headerLabel}
+                    courses={filteredCourses}
+                    selectedCourseUuid={selectedCourseUuid}
+                    onSelectCourse={setSelectedCourseUuid}
+                />
 
-                    {filteredCourses.length === 0 ? (
-                        <p className="text-muted-foreground py-4 text-center text-sm">
-                            Brak kursów w wybranej kategorii
-                        </p>
-                    ) : (
-                        <div className="space-y-2">
-                            {filteredCourses.map((course) => {
-                                const isSelected =
-                                    selectedCourseUuid === course.uuid;
-
-                                const metaId = `course-meta-${course.uuid}`;
-
-                                return (
-                                    <button
-                                        key={course.uuid}
-                                        type="button"
-                                        aria-pressed={isSelected}
-                                        aria-describedby={metaId}
-                                        onClick={() =>
-                                            setSelectedCourseUuid(course.uuid)
-                                        }
-                                        className={cn(
-                                            'focus-ring w-full rounded-xl border-2 p-4 text-left transition',
-                                            isSelected
-                                                ? 'border-primary bg-primary/5 shadow-sm'
-                                                : 'border-border bg-card hover:border-primary hover:shadow-sm',
-                                        )}
-                                    >
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="min-w-0 flex-1 space-y-2">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="text-foreground font-semibold">
-                                                        Kurs kategorii{' '}
-                                                        {course.category}
-                                                    </span>
-
-                                                    <Badge
-                                                        variant={
-                                                            isSelected
-                                                                ? 'secondary'
-                                                                : 'default'
-                                                        }
-                                                        showIcon={false}
-                                                    >
-                                                        Kat. {course.category}
-                                                    </Badge>
-
-                                                    {course.installmentsAvailable && (
-                                                        <Badge variant="success">
-                                                            Raty dostępne
-                                                        </Badge>
-                                                    )}
-                                                </div>
-
-                                                <div
-                                                    id={metaId}
-                                                    className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs"
-                                                >
-                                                    <span>
-                                                        {course.theoryHours}h
-                                                        teorii
-                                                    </span>
-                                                    <span>
-                                                        {course.practiceHours}h
-                                                        praktyki
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="shrink-0 text-right">
-                                                <p className="text-primary text-lg font-bold">
-                                                    {formatPriceWithCurrency(
-                                                        course.basePrice,
-                                                    )}
-                                                </p>
-
-                                                <span
-                                                    className={cn(
-                                                        'text-primary mt-1 inline-flex items-center justify-end gap-1',
-                                                        !isSelected &&
-                                                            'sr-only',
-                                                    )}
-                                                >
-                                                    <Check
-                                                        className="size-4"
-                                                        aria-hidden="true"
-                                                    />
-                                                    <span className="text-xs font-medium">
-                                                        Wybrano
-                                                    </span>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
-                </section>
-
-                {/* Continue button */}
                 <Button
                     type="button"
                     className="w-full"
                     disabled={!selectedCourse}
-                    onClick={() =>
-                        selectedCourse && handleSelect(selectedCourse)
-                    }
+                    onClick={goToCourseDetails}
                 >
                     Przejdź do szczegółów kursu
-                    <ChevronRight className="size-4" aria-hidden="true" />
+                    <ChevronRight
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
                 </Button>
             </CardContent>
         </Card>
