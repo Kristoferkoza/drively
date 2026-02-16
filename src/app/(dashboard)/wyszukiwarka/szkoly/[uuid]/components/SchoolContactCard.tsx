@@ -3,22 +3,15 @@ import { Clock, Globe, Mail, Phone } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { normalizeWebsiteHref } from '@/utils/href';
+
 import type { DrivingSchoolDetails } from '../lib/schemas';
 
-interface SchoolContactCardProps {
+export const SchoolContactCard = ({
+    school,
+}: {
     school: DrivingSchoolDetails;
-}
-
-const normalizeWebsiteHref = (website?: string | null) => {
-    const value = website?.trim();
-    if (!value) return null;
-
-    if (value.startsWith('http://') || value.startsWith('https://'))
-        return value;
-    return `https://${value}`;
-};
-
-export const SchoolContactCard = ({ school }: SchoolContactCardProps) => {
+}) => {
     const websiteHref = normalizeWebsiteHref(school.website);
 
     return (
