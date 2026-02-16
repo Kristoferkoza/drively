@@ -16,7 +16,7 @@ export const LoginHistoryCard = ({
 }) => (
     <Card className="border-border shadow-sm">
         <CardHeader>
-            <CardTitle className="text-lg">Historia logowań</CardTitle>
+            <CardTitle>Historia logowań</CardTitle>
             <CardDescription>
                 Ostatnie urządzenia, z których logowałeś się do konta
             </CardDescription>

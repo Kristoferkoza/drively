@@ -21,7 +21,7 @@ export const PreferencesUiCard = ({
 }) => (
     <Card className="border-border shadow-sm">
         <CardHeader>
-            <CardTitle className="text-lg">Interfejs</CardTitle>
+            <CardTitle>Interfejs</CardTitle>
             <CardDescription>Dostosuj wygląd aplikacji</CardDescription>
         </CardHeader>
 

@@ -39,7 +39,7 @@ export const LogoutCard = () => {
     return (
         <Card className="border-border shadow-sm">
             <CardHeader>
-                <CardTitle className="text-lg">Wylogowanie</CardTitle>
+                <CardTitle>Wylogowanie</CardTitle>
                 <CardDescription>Wyloguj się z aktualnej sesji</CardDescription>
             </CardHeader>
 

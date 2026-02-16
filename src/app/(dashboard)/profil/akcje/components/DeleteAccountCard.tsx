@@ -68,7 +68,7 @@ export const DeleteAccountCard = () => {
     return (
         <Card className="border-destructive/30 shadow-sm">
             <CardHeader>
-                <CardTitle className="text-destructive flex items-center gap-2 text-lg">
+                <CardTitle className="text-destructive flex items-center gap-2">
                     <Trash2 className="size-5" aria-hidden="true" />
                     Usunięcie konta
                 </CardTitle>

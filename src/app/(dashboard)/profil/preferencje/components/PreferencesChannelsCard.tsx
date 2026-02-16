@@ -21,7 +21,7 @@ export const PreferencesChannelsCard = ({
 }) => (
     <Card className="border-border shadow-sm">
         <CardHeader>
-            <CardTitle className="text-lg">Kanały powiadomień</CardTitle>
+            <CardTitle>Kanały powiadomień</CardTitle>
             <CardDescription>
                 Wybierz jak chcesz otrzymywać powiadomienia
             </CardDescription>

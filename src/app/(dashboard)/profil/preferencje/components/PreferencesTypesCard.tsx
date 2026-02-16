@@ -21,7 +21,7 @@ export const PreferencesTypesCard = ({
 }) => (
     <Card className="border-border shadow-sm">
         <CardHeader>
-            <CardTitle className="text-lg">Rodzaje powiadomień</CardTitle>
+            <CardTitle>Rodzaje powiadomień</CardTitle>
             <CardDescription>
                 Wybierz o czym chcesz być informowany
             </CardDescription>
