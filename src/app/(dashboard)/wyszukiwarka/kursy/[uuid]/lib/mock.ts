@@ -7,6 +7,7 @@ export const exampleSchoolCourse: SchoolCourse = {
     theoryHours: 30,
     practiceHours: 30,
     price: 3200,
+    schoolUuid: 'b6b5f4e8-7c2a-4f8d-8b9f-3b9c2d1a5d11',
 
     courseExtras: [
         {
