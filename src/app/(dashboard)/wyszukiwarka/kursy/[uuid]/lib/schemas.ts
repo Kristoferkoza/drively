@@ -1,72 +1,37 @@
-import { z } from 'zod';
-
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { createRawSchema } from '@/lib/schemas/transforms';
+import z from 'zod';
 
-export const courseExtraSchema = z.object({
-    id: z.string().min(1),
-    name: z.string().min(1),
-    description: z.string().min(1).optional(),
-    price: z.int().min(0),
-});
-
-export type CourseExtra = z.infer<typeof courseExtraSchema>;
+const courseExtraSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string(),
+    description: z.string(),
+    price: z.int(),
+})
 
 export const instructorSchema = z.object({
-    id: z.string().min(1),
-    firstName: z.string().min(1),
-    lastName: z.string().min(1),
+    uuid: z.uuid(),
+    name: z.string(),
+    avatarUrl: z.string().nullable(),
 
-    // optional UI fields (nice-to-have, not required by your current view directly)
-    avatarUrl: z.url().optional(),
-    rating: z.number().min(0).max(5).optional(),
-
-    /**
-     * Categories the instructor can teach (used for filtering in the UI).
-     */
-    categories: z.array(licenseCategoryCodeSchema).min(1),
+    rating: z.number().min(0).max(5),
+    categories: z.array(licenseCategoryCodeSchema),
 });
 
-export type Instructor = z.infer<typeof instructorSchema>;
-
-export const courseSchema = z
-    .object({
-        uuid: z.uuid(),
-        category: licenseCategoryCodeSchema,
-
-        basePrice: z.int().min(0),
-        theoryHours: z.int().min(0),
-        practiceHours: z.int().min(0),
-
-        extras: z.array(courseExtraSchema),
-    })
-
-export type Course = z.infer<typeof courseSchema>;
-
-export const drivingSchoolSchema = z.object({
+const schoolCourseSchema = z.object({
     uuid: z.uuid(),
-    name: z.string().min(1),
-    imageUrl: z.url().optional(),
-    rating: z.int().min(0).max(5).optional(),
-    passRate: z.int().min(0).max(100).optional(),
-    address: z.string().min(1).optional(),
-    city: z.string().min(1).optional(),
-    categories: z.array(licenseCategoryCodeSchema).min(1).optional(),
+    name: z.string(),
+    category: licenseCategoryCodeSchema,
+    theoryHours: z.int(),
+    practiceHours: z.int(),
+    price: z.int(),
 
-    courses: z.array(courseSchema).min(1),
+    courseExtras: z.array(courseExtraSchema),
     instructors: z.array(instructorSchema),
 });
 
-export type DrivingSchool = z.infer<typeof drivingSchoolSchema>;
+export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema)
 
-/**
- * List response used by search screens / mocks.
- */
-export const drivingSchoolsSchema = z.object({
-    items: z.array(drivingSchoolSchema),
-    totalCount: z.int().min(0),
-});
-
-export type DrivingSchools = z.infer<typeof drivingSchoolsSchema>;
-
-export const rawDrivingSchoolsSchema = createRawSchema(drivingSchoolsSchema);
+export type SchoolCourse = z.infer<typeof schoolCourseSchema>
+export type Instructor = z.infer<typeof instructorSchema>
+export type CourseExtra = z.infer<typeof courseExtraSchema>
