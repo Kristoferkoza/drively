@@ -54,7 +54,7 @@ export const CoursePricingSection = ({
 
     const goToCourseDetails = () => {
         if (!selectedCourse) return;
-        router.push(`/wyszukiwarka/szkoly/kurs/${selectedCourse.uuid}`);
+        router.push(`/wyszukiwarka/kursy/${selectedCourse.uuid}`);
     };
 
     return (
