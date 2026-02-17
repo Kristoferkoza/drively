@@ -39,18 +39,7 @@ export const courseSchema = z
         practiceHours: z.int().min(0),
 
         extras: z.array(courseExtraSchema),
-
-        installmentAvailable: z.boolean(),
-        installmentMonths: z.int().min(1).optional(),
     })
-    .refine((c) => !c.installmentAvailable || !!c.installmentMonths, {
-        path: ['installmentMonths'],
-        error: 'installmentMonths is required when installmentAvailable is true',
-    })
-    .refine((c) => c.installmentAvailable || !c.installmentMonths, {
-        path: ['installmentMonths'],
-        error: 'installmentMonths must be empty when installmentAvailable is false',
-    });
 
 export type Course = z.infer<typeof courseSchema>;
 

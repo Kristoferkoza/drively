@@ -41,8 +41,6 @@ export const exampleSchools: DrivingSchools = {
                     basePrice: 3499,
                     theoryHours: 30,
                     practiceHours: 30,
-                    installmentAvailable: true,
-                    installmentMonths: 10,
                     extras: [
                         {
                             id: 'extra-b-1',
@@ -66,8 +64,6 @@ export const exampleSchools: DrivingSchools = {
                     basePrice: 2999,
                     theoryHours: 30,
                     practiceHours: 20,
-                    installmentAvailable: true,
-                    installmentMonths: 8,
                     extras: [
                         {
                             id: 'extra-a-1',
@@ -118,8 +114,6 @@ export const exampleSchools: DrivingSchools = {
                     basePrice: 3790,
                     theoryHours: 30,
                     practiceHours: 32,
-                    installmentAvailable: true,
-                    installmentMonths: 12,
                     extras: [
                         {
                             id: 'pro-b-1',
@@ -136,7 +130,6 @@ export const exampleSchools: DrivingSchools = {
                     basePrice: 1290,
                     theoryHours: 10,
                     practiceHours: 8,
-                    installmentAvailable: false,
                     extras: [
                         {
                             id: 'pro-be-1',
@@ -187,8 +180,6 @@ export const exampleSchools: DrivingSchools = {
                     basePrice: 3290,
                     theoryHours: 30,
                     practiceHours: 30,
-                    installmentAvailable: true,
-                    installmentMonths: 9,
                     extras: [
                         {
                             id: 'zf-b-1',
@@ -205,7 +196,6 @@ export const exampleSchools: DrivingSchools = {
                     basePrice: 1590,
                     theoryHours: 10,
                     practiceHours: 10,
-                    installmentAvailable: false,
                     extras: [
                         {
                             id: 'zf-am-1',
