@@ -19,19 +19,20 @@ export default async function RootLayout({
     //     redirect('/logowanie');
     // }
 
+    const navState = mockWorkerNavState;
     // const navState = await getDashboardNavState();
 
     return (
         <NuqsAdapter>
             <div className="bg-background flex h-screen w-full">
-                <Sidebar navState={mockWorkerNavState} />
+                <Sidebar navState={navState} />
                 <div className="flex flex-1 flex-col overflow-auto">
                     <main className="grow px-4 py-6 pb-20 md:px-10 md:py-10 md:pb-4 lg:px-16">
                         {children}
                     </main>
                     <Footer className="hidden md:flex" />
                 </div>
-                <BottomNav navState={mockWorkerNavState} />
+                <BottomNav navState={navState} />
             </div>
         </NuqsAdapter>
     );
