@@ -42,7 +42,7 @@ export const CourseExtraCard = ({
 
                 <div
                     className={cn(
-                        'grid size-6 place-items-center rounded-full transition-colors',
+                        'flex size-6 items-center justify-center rounded-full transition-colors',
                         isSelected
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-muted text-muted-foreground',

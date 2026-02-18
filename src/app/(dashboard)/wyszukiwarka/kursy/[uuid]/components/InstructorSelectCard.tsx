@@ -30,24 +30,32 @@ export const InstructorSelectCard = ({
             disabled={!hasCategory}
             aria-pressed={isSelected}
             className={cn(
-                'w-full rounded-2xl border p-4 text-left transition',
-                'focus-ring',
+                'focus-ring bg-card w-full rounded-2xl border p-4 text-left transition',
                 !hasCategory && 'cursor-not-allowed opacity-50',
                 isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50 hover:bg-muted/30',
             )}
         >
-            <div className="flex items-start gap-3">
-                <div className="relative">
+            <div className="flex items-center gap-3">
+                <div className="relative shrink-0">
                     <UserAvatar
                         avatarUrl={instructor.avatarUrl ?? undefined}
                         fullName={instructor.name}
-                        className="size-14"
+                        className={cn(
+                            'size-14 border',
+                            isSelected ? 'border-primary' : 'border-border',
+                        )}
+                        fallbackClassName={cn(
+                            'text-sm font-bold',
+                            isSelected
+                                ? 'bg-primary/10 text-primary'
+                                : 'bg-muted text-muted-foreground',
+                        )}
                     />
 
                     {isSelected && (
-                        <div className="bg-primary absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full">
+                        <div className="bg-primary absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full">
                             <Check
                                 className="text-primary-foreground size-3 shrink-0"
                                 aria-hidden="true"
@@ -57,7 +65,7 @@ export const InstructorSelectCard = ({
                 </div>
 
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
                         <strong>{instructor.name}</strong>
 
                         <div className="flex shrink-0 items-center gap-1">
@@ -77,8 +85,8 @@ export const InstructorSelectCard = ({
                                 key={cat}
                                 variant={
                                     cat === requiredCategory
-                                        ? 'default'
-                                        : 'secondary'
+                                        ? 'secondary'
+                                        : 'default'
                                 }
                                 className="text-xs"
                             >

@@ -17,33 +17,38 @@ export const LetSchoolChooseInstructorCard = ({
             onClick={onSelect}
             aria-pressed={isSelected}
             className={cn(
-                'focus-ring w-full rounded-2xl border p-4 text-left transition',
+                'focus-ring bg-card w-full rounded-2xl border p-4 text-left transition',
                 isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50 hover:bg-muted/30',
             )}
         >
-            <div className="flex items-start gap-3">
-                <div
-                    className={cn(
-                        'mt-0.5 grid size-10 place-items-center rounded-full',
-                        isSelected
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-muted-foreground',
-                    )}
-                    aria-hidden="true"
-                >
-                    {isSelected ? (
-                        <Check className="size-5 shrink-0" aria-hidden="true" />
-                    ) : (
+            <div className="flex items-center gap-3">
+                <div className="relative shrink-0">
+                    <div
+                        className={cn(
+                            'flex size-14 items-center justify-center rounded-full border',
+                            isSelected
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border bg-muted text-muted-foreground',
+                        )}
+                        aria-hidden="true"
+                    >
                         <span className="text-lg">?</span>
+                    </div>
+
+                    {isSelected && (
+                        <div className="bg-primary absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full">
+                            <Check
+                                className="text-primary-foreground size-3 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </div>
                     )}
                 </div>
 
-                <div className="space-y-1">
-                    <p className="text-foreground font-bold">
-                        Pozwól wybrać szkole
-                    </p>
+                <div className="space-y-2">
+                    <strong>Pozwól wybrać szkole</strong>
                     <p className="text-muted-foreground text-sm">
                         Szkoła przydzieli Ci odpowiedniego instruktora
                     </p>

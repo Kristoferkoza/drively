@@ -32,7 +32,7 @@ export const exampleSchoolCourse: SchoolCourse = {
             name: 'Jan Kowalski',
             avatarUrl: 'https://example.com/avatars/jan-kowalski.jpg',
             rating: 4.7,
-            categories: ['B', 'A'],
+            categories: ['B', 'A', 'B+E'],
         },
         {
             uuid: 'c1d2e3f4-4444-4d55-9e66-1f2e3d4c5b6a',
