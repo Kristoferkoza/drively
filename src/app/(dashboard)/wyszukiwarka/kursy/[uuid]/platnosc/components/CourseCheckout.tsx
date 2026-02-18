@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-
-import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 
@@ -10,7 +9,6 @@ import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
-import { SecurityNote } from './SecurityNote';
 import { TermsCard } from './TermsCard';
 
 interface CourseCheckoutProps {
@@ -29,6 +27,8 @@ export const CourseCheckout = ({
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [acceptedPolicy, setAcceptedPolicy] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
+
+    const router = useRouter();
 
     const extrasByUuid = useMemo(() => {
         return new Map(course.courseExtras.map((e) => [e.uuid, e]));
@@ -60,17 +60,23 @@ export const CourseCheckout = ({
 
         setIsProcessing(true);
 
-        // Mock payment processing
-        await new Promise((r) => setTimeout(r, 1200));
+        try {
+            // Mock payment processing
+            await new Promise((r) => setTimeout(r, 3200));
 
-        toast.success('Płatność zakończona sukcesem 🎉', {
-            description: `Zapisano na kurs ${category}.`,
-        });
+            // Mock result (np. 70% success)
+            const isSuccess = Math.random() < 0.7;
 
-        setIsProcessing(false);
+            if (!isSuccess) {
+                throw new Error('Mock payment failed');
+            }
 
-        // TODO: docelowy redirect po udanej płatności
-        // router.push(`/wyszukiwarka/kursy/${course.uuid}/sukces`);
+            router.push(`/wyszukiwarka/kursy/${course.uuid}/sukces`);
+        } catch {
+            router.push(`/wyszukiwarka/kursy/${course.uuid}/blad`);
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     return (
@@ -91,8 +97,6 @@ export const CourseCheckout = ({
                 acceptedPolicy={acceptedPolicy}
                 setAcceptedPolicy={setAcceptedPolicy}
             />
-
-            <SecurityNote />
 
             <PayCTA
                 totalPrice={totalPrice}
