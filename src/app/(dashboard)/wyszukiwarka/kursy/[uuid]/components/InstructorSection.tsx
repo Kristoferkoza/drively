@@ -23,59 +23,57 @@ export const InstructorSection = ({
     instructors: Instructor[];
     selectedInstructorUuid: string | null;
     onSelectInstructor: (uuid: string | null) => void;
-}) => {
-    return (
-        <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <CardTitle>Wybierz instruktora</CardTitle>
+}) => (
+    <Card>
+        <CardHeader>
+            <div className="flex items-center gap-2">
+                <CardTitle>Wybierz instruktora</CardTitle>
 
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <button
-                                type="button"
-                                className="focus-ring hover:bg-muted inline-flex size-8 items-center justify-center rounded-full"
-                                aria-label="Informacje o wyborze instruktora"
-                            >
-                                <Info
-                                    className="text-muted-foreground size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            </button>
-                        </TooltipTrigger>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <button
+                            type="button"
+                            className="focus-ring hover:bg-muted inline-flex size-8 items-center justify-center rounded-full"
+                            aria-label="Informacje o wyborze instruktora"
+                        >
+                            <Info
+                                className="text-muted-foreground size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </button>
+                    </TooltipTrigger>
 
-                        <TooltipContent>
-                            <p className="max-w-xs">
-                                Możesz wybrać instruktora lub pozostawić decyzję
-                                szkole.
-                            </p>
-                        </TooltipContent>
-                    </Tooltip>
-                </div>
-            </CardHeader>
+                    <TooltipContent>
+                        <p className="max-w-xs">
+                            Możesz wybrać instruktora lub pozostawić decyzję
+                            szkole.
+                        </p>
+                    </TooltipContent>
+                </Tooltip>
+            </div>
+        </CardHeader>
 
-            <CardContent className="space-y-3">
-                <LetSchoolChooseInstructorCard
-                    isSelected={selectedInstructorUuid === null}
-                    onSelect={() => onSelectInstructor(null)}
+        <CardContent className="space-y-3">
+            <LetSchoolChooseInstructorCard
+                isSelected={selectedInstructorUuid === null}
+                onSelect={() => onSelectInstructor(null)}
+            />
+
+            {instructors.map((inst) => (
+                <InstructorSelectCard
+                    key={inst.uuid}
+                    instructor={inst}
+                    isSelected={selectedInstructorUuid === inst.uuid}
+                    onSelect={() => onSelectInstructor(inst.uuid)}
+                    requiredCategory={category}
                 />
+            ))}
 
-                {instructors.map((inst) => (
-                    <InstructorSelectCard
-                        key={inst.uuid}
-                        instructor={inst}
-                        isSelected={selectedInstructorUuid === inst.uuid}
-                        onSelect={() => onSelectInstructor(inst.uuid)}
-                        requiredCategory={category}
-                    />
-                ))}
-
-                {instructors.length === 0 && (
-                    <p className="text-muted-foreground text-sm">
-                        Brak instruktorów dla kategorii {category}.
-                    </p>
-                )}
-            </CardContent>
-        </Card>
-    );
-};
+            {instructors.length === 0 && (
+                <p className="text-muted-foreground text-sm">
+                    Brak instruktorów dla kategorii {category}.
+                </p>
+            )}
+        </CardContent>
+    </Card>
+);
