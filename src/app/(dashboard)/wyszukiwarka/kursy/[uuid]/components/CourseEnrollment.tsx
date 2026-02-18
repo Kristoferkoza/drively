@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { ArrowLeft, CreditCard, Info } from 'lucide-react';
+import { parseAsString, useQueryStates } from 'nuqs';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
+import { parseCsvUnique } from '@/utils/csv';
 import { formatPrice } from '@/utils/price';
 
 import type { SchoolCourse } from '../lib/schemas';
@@ -24,12 +25,22 @@ import { InstructorSelectCard } from './InstructorSelectCard';
 import { LetSchoolChooseInstructorCard } from './LetSchoolChooseInstructorCard';
 
 export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
-    const router = useRouter();
+    const [{ instructor, extras }, setQuery] = useQueryStates(
+        {
+            instructor: parseAsString.withDefault(''),
+            extras: parseAsString.withDefault(''),
+        },
+        {
+            history: 'replace',
+            scroll: false,
+        },
+    );
 
-    const [selectedInstructorUuid, setSelectedInstructorUuid] = useState<
-        string | null
-    >(null);
-    const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+    const selectedInstructorUuid = instructor || null;
+
+    const selectedExtraUuids = useMemo(() => {
+        return parseCsvUnique(extras);
+    }, [extras]);
 
     const extrasByUuid = useMemo(() => {
         return new Map(course.courseExtras.map((e) => [e.uuid, e]));
@@ -42,34 +53,39 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     }, [course.instructors, course.category]);
 
     const totalPrice = useMemo(() => {
-        const extrasTotal = selectedExtras.reduce((sum, extraUuid) => {
+        const extrasTotal = selectedExtraUuids.reduce((sum, extraUuid) => {
             const extra = extrasByUuid.get(extraUuid);
             return sum + (extra?.price ?? 0);
         }, 0);
 
         return course.price + extrasTotal;
-    }, [course.price, selectedExtras, extrasByUuid]);
+    }, [course.price, selectedExtraUuids, extrasByUuid]);
 
     const toggleExtra = (extraUuid: string) => {
-        setSelectedExtras((prev) =>
-            prev.includes(extraUuid)
-                ? prev.filter((x) => x !== extraUuid)
-                : [...prev, extraUuid],
-        );
+        const next = selectedExtraUuids.includes(extraUuid)
+            ? selectedExtraUuids.filter((x) => x !== extraUuid)
+            : [...selectedExtraUuids, extraUuid];
+
+        setQuery({
+            extras: next.length ? next.join(',') : null,
+        });
     };
 
-    const handleContinue = () => {
+    const selectInstructor = (uuid: string | null) => {
+        setQuery({
+            instructor: uuid ?? null,
+        });
+    };
+
+    const checkoutHref = useMemo(() => {
         const params = new URLSearchParams();
         params.set('category', String(course.category));
-        if (selectedInstructorUuid)
-            params.set('instructor', selectedInstructorUuid);
-        if (selectedExtras.length)
-            params.set('extras', selectedExtras.join(','));
+        if (instructor) params.set('instructor', instructor);
+        if (extras) params.set('extras', extras);
 
-        router.push(
-            `/wyszukiwarka/kursy/${course.uuid}/platnosc?${params.toString()}`,
-        );
-    };
+        const qs = params.toString();
+        return `/wyszukiwarka/kursy/${course.uuid}/platnosc${qs ? `?${qs}` : ''}`;
+    }, [course.uuid, course.category, instructor, extras]);
 
     return (
         <div className="mx-auto w-full space-y-6 px-4">
@@ -90,8 +106,10 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                     </Link>
                 </Button>
 
-                <div>
-                    <h1 className="text-xl font-bold">Konfiguracja kursu</h1>
+                <div className="min-w-0">
+                    <h1 className="truncate text-xl font-bold">
+                        Konfiguracja kursu
+                    </h1>
                     <p className="text-muted-foreground text-sm">
                         {course.name}
                     </p>
@@ -128,20 +146,16 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                         <CardTitle>Dodatki (opcjonalne)</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {course.courseExtras.map((extra) => {
-                            const isSelected = selectedExtras.includes(
-                                extra.uuid,
-                            );
-
-                            return (
-                                <CourseExtraCard
-                                    key={extra.uuid}
-                                    extra={extra}
-                                    isSelected={isSelected}
-                                    onToggle={() => toggleExtra(extra.uuid)}
-                                />
-                            );
-                        })}
+                        {course.courseExtras.map((extra) => (
+                            <CourseExtraCard
+                                key={extra.uuid}
+                                extra={extra}
+                                isSelected={selectedExtraUuids.includes(
+                                    extra.uuid,
+                                )}
+                                onToggle={() => toggleExtra(extra.uuid)}
+                            />
+                        ))}
                     </CardContent>
                 </Card>
             )}
@@ -154,12 +168,16 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <div>
+                                <button
+                                    type="button"
+                                    className="focus-ring hover:bg-muted inline-flex size-8 items-center justify-center rounded-full"
+                                    aria-label="Informacje o wyborze instruktora"
+                                >
                                     <Info
                                         className="text-muted-foreground size-4 shrink-0"
                                         aria-hidden="true"
                                     />
-                                </div>
+                                </button>
                             </TooltipTrigger>
                             <TooltipContent>
                                 <p className="max-w-xs">
@@ -174,25 +192,18 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 <CardContent className="space-y-3">
                     <LetSchoolChooseInstructorCard
                         isSelected={selectedInstructorUuid === null}
-                        onSelect={() => setSelectedInstructorUuid(null)}
+                        onSelect={() => selectInstructor(null)}
                     />
 
-                    {availableInstructors.map((instructor) => {
-                        const isSelected =
-                            selectedInstructorUuid === instructor.uuid;
-
-                        return (
-                            <InstructorSelectCard
-                                key={instructor.uuid}
-                                instructor={instructor}
-                                isSelected={isSelected}
-                                onSelect={() =>
-                                    setSelectedInstructorUuid(instructor.uuid)
-                                }
-                                requiredCategory={course.category}
-                            />
-                        );
-                    })}
+                    {availableInstructors.map((inst) => (
+                        <InstructorSelectCard
+                            key={inst.uuid}
+                            instructor={inst}
+                            isSelected={selectedInstructorUuid === inst.uuid}
+                            onSelect={() => selectInstructor(inst.uuid)}
+                            requiredCategory={course.category}
+                        />
+                    ))}
 
                     {availableInstructors.length === 0 && (
                         <p className="text-muted-foreground text-sm">
@@ -216,7 +227,7 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                             <span>{formatPrice(course.price)} zł</span>
                         </div>
 
-                        {selectedExtras.map((extraUuid) => {
+                        {selectedExtraUuids.map((extraUuid) => {
                             const extra = extrasByUuid.get(extraUuid);
                             if (!extra) return null;
 
@@ -237,11 +248,9 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                     <Separator className="my-3" />
 
                     <div className="flex items-end justify-between gap-4">
-                        <div>
-                            <p className="text-muted-foreground text-sm">
-                                Do zapłaty
-                            </p>
-                        </div>
+                        <p className="text-muted-foreground text-sm">
+                            Do zapłaty
+                        </p>
                         <p className="text-primary text-2xl font-bold">
                             {formatPrice(totalPrice)} zł
                         </p>
@@ -251,12 +260,14 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 
             {/* CTA */}
             <div className="bg-background/80 sticky bottom-0 -mx-4 border-t px-4 py-4 backdrop-blur">
-                <Button className="w-full" onClick={handleContinue}>
-                    <CreditCard
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    Przejdź do płatności
+                <Button className="w-full" asChild>
+                    <Link href={checkoutHref}>
+                        <CreditCard
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        Przejdź do płatności
+                    </Link>
                 </Button>
             </div>
         </div>

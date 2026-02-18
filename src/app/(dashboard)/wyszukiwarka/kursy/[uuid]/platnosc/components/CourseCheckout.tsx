@@ -81,7 +81,12 @@ export const CourseCheckout = ({
 
     return (
         <div className="mx-auto w-full space-y-6 px-4">
-            <CheckoutHeader courseUuid={course.uuid} />
+            <CheckoutHeader
+                courseUuid={course.uuid}
+                category={category}
+                selectedInstructorUuid={selectedInstructorUuid}
+                selectedExtraUuids={selectedExtraUuids}
+            />
 
             <OrderSummaryCard
                 course={course}
