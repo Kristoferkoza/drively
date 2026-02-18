@@ -1,6 +1,5 @@
 import Link from 'next/link';
-
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, Home } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -13,12 +12,20 @@ export const SuccessActions = () => (
             </Link>
         </Button>
 
-        <Button variant="outline" className="w-full" asChild>
-            <Link href="/teoria">Zacznij naukę teorii</Link>
-        </Button>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Button variant="outline" className="w-full" asChild>
+                <Link href="/teoria">
+                    <BookOpen className="size-4 shrink-0" aria-hidden="true" />
+                    Zacznij naukę teorii
+                </Link>
+            </Button>
 
-        <Button variant="ghost" className="w-full" asChild>
-            <Link href="/strona-glowna">Wróć do ekranu głównego</Link>
-        </Button>
+            <Button variant="ghost" className="w-full" asChild>
+                <Link href="/strona-glowna">
+                    <Home className="size-4 shrink-0" aria-hidden="true" />
+                    Wróć do ekranu głównego
+                </Link>
+            </Button>
+        </div>
     </div>
 );
