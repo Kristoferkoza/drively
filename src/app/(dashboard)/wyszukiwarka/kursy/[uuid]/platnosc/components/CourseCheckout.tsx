@@ -71,9 +71,9 @@ export const CourseCheckout = ({
                 throw new Error('Mock payment failed');
             }
 
-            router.push(`/wyszukiwarka/kursy/${course.uuid}/sukces`);
+            router.push(`/wyszukiwarka/kursy/${course.uuid}/platnosc/sukces`);
         } catch {
-            router.push(`/wyszukiwarka/kursy/${course.uuid}/blad`);
+            router.push(`/wyszukiwarka/kursy/${course.uuid}/platnosc/blad`);
         } finally {
             setIsProcessing(false);
         }
