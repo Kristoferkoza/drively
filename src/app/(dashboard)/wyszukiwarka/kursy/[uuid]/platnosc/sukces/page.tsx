@@ -1,22 +1,20 @@
-import Link from 'next/link';
+import { BookOpen, Car, CheckCircle } from 'lucide-react';
 
-import { ArrowRight, BookOpen, Car, CheckCircle } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
+import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { StepRow } from './components/StepRow';
+import { SuccessActions } from './components/SuccessActions';
 
 export default function CoursePaymentSuccessPage() {
     return (
-        <div className="mx-auto flex w-full flex-col items-center justify-center px-4 py-6">
-            {/* Success badge */}
-            <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-green-600/10">
-                <CheckCircle
-                    className="size-10 shrink-0 text-green-600"
-                    aria-hidden="true"
-                />
-            </div>
+        <div className="mx-auto flex w-full flex-col items-center justify-center gap-6 px-4 py-6">
+            <BgIcon
+                icon={CheckCircle}
+                color="green"
+                iconClassName="size-10"
+                className="size-20 rounded-full"
+            />
 
             <div className="space-y-2">
                 <h1 className="text-center text-2xl font-bold">
@@ -29,8 +27,8 @@ export default function CoursePaymentSuccessPage() {
             </div>
 
             {/* Next steps */}
-            <Card className="mt-8 w-full">
-                <CardHeader className="pb-0">
+            <Card className="w-full">
+                <CardHeader>
                     <CardTitle>Co dalej?</CardTitle>
                 </CardHeader>
 
@@ -50,26 +48,7 @@ export default function CoursePaymentSuccessPage() {
                 </CardContent>
             </Card>
 
-            {/* Actions */}
-            <div className="mt-6 w-full space-y-3">
-                <Button className="w-full" asChild>
-                    <Link href="/drives">
-                        Przejdź do jazd
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </Link>
-                </Button>
-
-                <Button variant="outline" className="w-full" asChild>
-                    <Link href="/teoria">Zacznij naukę teorii</Link>
-                </Button>
-
-                <Button variant="ghost" className="w-full" asChild>
-                    <Link href="/strona-glowna">Wróć do ekranu głównego</Link>
-                </Button>
-            </div>
+            <SuccessActions />
         </div>
     );
 }
