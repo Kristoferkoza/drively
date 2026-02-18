@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { FileText } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,7 +27,7 @@ export const TermsCard = ({
         </CardHeader>
 
         <CardContent className="space-y-4">
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
                 <Checkbox
                     id="terms"
                     checked={acceptedTerms}
@@ -38,24 +40,24 @@ export const TermsCard = ({
                     className="text-muted-foreground cursor-pointer text-sm"
                 >
                     Akceptuję{' '}
-                    <a
+                    <Link
                         href="/regulamin"
-                        className="text-primary underline underline-offset-4"
+                        className="focus-ring text-primary rounded-md underline underline-offset-4"
                     >
                         regulamin serwisu
-                    </a>{' '}
+                    </Link>{' '}
                     oraz{' '}
-                    <a
+                    <Link
                         href="/warunki-kursu"
-                        className="text-primary underline underline-offset-4"
+                        className="focus-ring text-primary rounded-md underline underline-offset-4"
                     >
                         warunki uczestnictwa w kursie
-                    </a>
+                    </Link>
                     .
                 </label>
             </div>
 
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
                 <Checkbox
                     id="policy"
                     checked={acceptedPolicy}
