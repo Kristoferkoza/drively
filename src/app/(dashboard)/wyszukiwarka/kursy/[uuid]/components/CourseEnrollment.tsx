@@ -78,9 +78,9 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 <Button
                     variant="ghost"
                     size="circle"
-                    onClick={() => router.back()}
                     className="shrink-0"
                     aria-label="Wróć"
+                    asChild
                 >
                     <Link href={`/wyszukiwarka/szkoly/${course.schoolUuid}`}>
                         <ArrowLeft
