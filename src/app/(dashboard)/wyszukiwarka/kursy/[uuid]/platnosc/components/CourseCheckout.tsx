@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { toast } from 'sonner';
+
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
@@ -73,7 +75,10 @@ export const CourseCheckout = ({
 
             router.push(`/wyszukiwarka/kursy/${course.uuid}/platnosc/sukces`);
         } catch {
-            router.push(`/wyszukiwarka/kursy/${course.uuid}/platnosc/blad`);
+            toast.error('Płatność nie powiodła się', {
+                description:
+                    'Nie udało się dokończyć zapisu na kurs. Spróbuj ponownie za chwilę lub wybierz inną metodę płatności.',
+            });
         } finally {
             setIsProcessing(false);
         }
