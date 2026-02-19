@@ -17,7 +17,7 @@ import { CourseList } from './CourseList';
 interface CoursePricingSectionProps {
     courses: Course[];
     categories: LicenseCategoryCode[];
-    selectedCategory: LicenseCategoryCode | null; // 👈 z URL (domyślne ustawienie)
+    selectedCategory: LicenseCategoryCode | null;
 }
 
 export const CoursePricingSection = ({

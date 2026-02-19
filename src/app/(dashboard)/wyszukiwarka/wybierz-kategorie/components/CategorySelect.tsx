@@ -3,13 +3,10 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { ArrowRight } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import { AvailableCategories } from './AvailableCategories';
+import { CategorySelectCTA } from './CategorySelectCTA';
 
 export const CategorySelect = () => {
     const router = useRouter();
@@ -41,19 +38,10 @@ export const CategorySelect = () => {
                 />
             </div>
 
-            <div className="from-background via-background fixed right-0 bottom-18 left-0 bg-linear-to-t to-transparent p-4 md:static md:bg-none md:p-0">
-                <Button
-                    className="w-full"
-                    disabled={!selectedCategory}
-                    onClick={handleGo}
-                >
-                    Szukaj szkół jazdy
-                    <ArrowRight
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                </Button>
-            </div>
+            <CategorySelectCTA
+                disabled={!selectedCategory}
+                onClick={handleGo}
+            />
         </>
     );
 };
