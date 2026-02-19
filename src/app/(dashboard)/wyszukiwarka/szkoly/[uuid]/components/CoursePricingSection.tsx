@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { ChevronRight } from 'lucide-react';
@@ -17,24 +17,42 @@ import { CourseList } from './CourseList';
 interface CoursePricingSectionProps {
     courses: Course[];
     categories: LicenseCategoryCode[];
+    selectedCategory: LicenseCategoryCode | null; // 👈 z URL (domyślne ustawienie)
 }
 
 export const CoursePricingSection = ({
     courses,
     categories,
+    selectedCategory: selectedCategoryFromUrl,
 }: CoursePricingSectionProps) => {
     const router = useRouter();
     const categoryGroupId = useId();
     const coursesGroupId = useId();
 
+    const resolvedInitialCategory = useMemo<LicenseCategoryCode | null>(() => {
+        if (
+            selectedCategoryFromUrl &&
+            categories.includes(selectedCategoryFromUrl)
+        ) {
+            return selectedCategoryFromUrl;
+        }
+
+        if (categories.length === 1) return categories[0];
+
+        return null;
+    }, [categories, selectedCategoryFromUrl]);
+
     const [selectedCategory, setSelectedCategory] =
-        useState<LicenseCategoryCode | null>(
-            categories.length === 1 ? categories[0] : null,
-        );
+        useState<LicenseCategoryCode | null>(resolvedInitialCategory);
 
     const [selectedCourseUuid, setSelectedCourseUuid] = useState<string | null>(
         null,
     );
+
+    useEffect(() => {
+        setSelectedCategory(resolvedInitialCategory);
+        setSelectedCourseUuid(null);
+    }, [resolvedInitialCategory]);
 
     const filteredCourses = useMemo(() => {
         if (!selectedCategory) return courses;
@@ -49,8 +67,6 @@ export const CoursePricingSection = ({
     const headerLabel = selectedCategory
         ? `Kursy kategorii ${selectedCategory}`
         : 'Dostępne kursy';
-
-    const clearSelection = () => setSelectedCourseUuid(null);
 
     const goToCourseDetails = () => {
         if (!selectedCourse) return;
@@ -71,7 +87,7 @@ export const CoursePricingSection = ({
                         selectedCategory={selectedCategory}
                         onChangeCategory={(cat) => {
                             setSelectedCategory(cat);
-                            clearSelection();
+                            setSelectedCourseUuid(null);
                         }}
                     />
                 )}

@@ -44,6 +44,7 @@ export const SchoolDetails = ({
             <CoursePricingSection
                 courses={school.courses}
                 categories={school.categories}
+                selectedCategory={selectedCategory}
             />
         </div>
     </>
