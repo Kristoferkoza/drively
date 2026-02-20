@@ -20,7 +20,7 @@ export const WorkSchoolCard = ({
                 href={`/szkoly/${membership.uuid}`}
                 className={cn(
                     'group border-border bg-card block w-full rounded-2xl border p-5 text-left',
-                    'hover:border-primary/30 transition-all duration-200 hover:shadow-md',
+                    'hover:border-primary/60 transition-all duration-200 hover:shadow-md',
                     'focus-ring',
                 )}
                 aria-label={`Wybierz szkołę: ${membership.schoolName}`}
@@ -31,7 +31,7 @@ export const WorkSchoolCard = ({
                     <div className="space-y-2 w-full">
                         <div className="flex items-start justify-between gap-4">
                             <div>
-                                <h3 className="text-lg font-bold">
+                                <h3 className="text-lg group-hover:text-primary font-bold">
                                     {membership.schoolName}
                                 </h3>
                                 <p className="text-muted-foreground text-sm">
