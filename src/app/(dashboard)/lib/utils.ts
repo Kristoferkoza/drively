@@ -8,7 +8,7 @@ export const resolveHref = (
 export const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 
 export const workHref = (nav: DashboardNavState) => {
-    if (nav.schools.length === 1) return `/szkoly/${nav.schools[0]!.id}`;
+    if (nav.schools.length === 1) return `/szkoly/${nav.schools[0].id}`;
     return '/szkoly';
 };
 
