@@ -11,7 +11,7 @@ export default function SchoolsPickerPage() {
     const schoolMemberships = mockSchoolMemberships;
 
     if (schoolMemberships.length === 1) {
-        redirect(`szkoly/${schoolMemberships[0].uuid}`);
+        redirect(`/szkoly/${schoolMemberships[0].uuid}`);
     }
 
     if (schoolMemberships.length === 0) {

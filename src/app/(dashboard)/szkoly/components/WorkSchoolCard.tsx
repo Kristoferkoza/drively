@@ -17,7 +17,7 @@ export const WorkSchoolCard = ({
     return (
         <li>
             <Link
-                href={`szkoly/${membership.uuid}`}
+                href={`/szkoly/${membership.uuid}`}
                 className={cn(
                     'group border-border bg-card block w-full rounded-2xl border p-5 text-left',
                     'hover:border-primary/30 transition-all duration-200 hover:shadow-md',

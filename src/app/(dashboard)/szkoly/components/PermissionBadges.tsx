@@ -18,17 +18,16 @@ import type { WorkPermissions } from '../lib/schemas';
 
 type PermissionKey = keyof WorkPermissions;
 
-const permissionMeta: Record<
-    PermissionKey,
-    { icon: LucideIcon; label: string }
-> = {
-    canTeachLessons: { icon: GraduationCap, label: 'Prowadzenie zajęć' },
-    canViewStudents: { icon: Users, label: 'Kursanci' },
-    canViewStaff: { icon: UserCheck, label: 'Kadra' },
-    canApproveStaff: { icon: UserCheck, label: 'Akceptacja kadry' },
-    canViewFinances: { icon: Banknote, label: 'Finanse' },
-    canEditSchoolSettings: { icon: Settings2, label: 'Ustawienia szkoły' },
-};
+const PERMISSIONS = [
+    ['canTeachLessons', { icon: GraduationCap, label: 'Prowadzenie zajęć' }],
+    ['canViewStudents', { icon: Users, label: 'Kursanci' }],
+    ['canViewStaff', { icon: UserCheck, label: 'Kadra' }],
+    ['canApproveStaff', { icon: UserCheck, label: 'Akceptacja kadry' }],
+    ['canViewFinances', { icon: Banknote, label: 'Finanse' }],
+    ['canEditSchoolSettings', { icon: Settings2, label: 'Ustawienia szkoły' }],
+] as const satisfies ReadonlyArray<
+    readonly [PermissionKey, { icon: LucideIcon; label: string }]
+>;
 
 export const PermissionBadges = ({
     permissions,
@@ -37,18 +36,15 @@ export const PermissionBadges = ({
     permissions: WorkPermissions;
     className?: string;
 }) => {
-    const enabledKeys = (Object.keys(permissionMeta) as PermissionKey[]).filter(
-        (key) => safeGet(permissions, key) === true,
+    const enabled = PERMISSIONS.filter(
+        ([key]) => safeGet(permissions, key) === true,
     );
 
-    if (enabledKeys.length === 0) return null;
+    if (enabled.length === 0) return null;
 
     return (
         <div className={cn('flex flex-wrap gap-2', className)}>
-            {enabledKeys.map((key) => {
-                const meta = safeGet(permissionMeta, key);
-                if (!meta) return null;
-
+            {enabled.map(([key, meta]) => {
                 const Icon = meta.icon;
 
                 return (
