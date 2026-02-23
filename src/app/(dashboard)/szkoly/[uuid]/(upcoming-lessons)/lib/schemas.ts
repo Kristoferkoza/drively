@@ -9,6 +9,7 @@ const upcomingLessonSchema = z
         studentLastName: z.string(),
 
         datetime: dateTimeSchema,
+        duration: z.int(),
         category: licenseCategoryCodeSchema,
 
         schoolUuid: z.uuid(),

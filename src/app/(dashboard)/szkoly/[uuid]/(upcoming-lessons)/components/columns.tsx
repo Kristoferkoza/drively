@@ -10,6 +10,10 @@ export const upcomingLessonsPreviewColumns = [
     }),
     createDateColumn<UpcomingLesson>('datetime', 'Termin lekcji'),
     createColumn<UpcomingLesson, string>({
+        accessorFn: ({ duration }) => `${duration} min.`,
+        header: 'Długość',
+    }),
+    createColumn<UpcomingLesson, string>({
         accessorKey: 'category',
         header: 'Kategoria',
     }),
