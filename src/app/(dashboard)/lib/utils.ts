@@ -9,7 +9,7 @@ export const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 
 export const workHref = (nav: DashboardNavState) => {
     if (nav.schools.length === 1) return `/szkoly/${nav.schools[0].id}`;
-    return '/szkoly/wybierz';
+    return '/szkoly';
 };
 
 // Safer "active" check than startsWith for some routes

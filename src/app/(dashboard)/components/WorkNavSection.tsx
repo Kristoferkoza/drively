@@ -57,7 +57,7 @@ export const WorkNavSection = ({
 
                     <li>
                         <Link
-                            href="/szkoly/wybierz"
+                            href="/szkoly"
                             className="ml-8 flex items-center rounded-md px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100/50 hover:text-gray-950"
                         >
                             Wszystkie szkoły
