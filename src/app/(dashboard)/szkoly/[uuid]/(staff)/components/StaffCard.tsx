@@ -1,4 +1,7 @@
+import { pluralizePl } from '@/utils/pluralizePl';
+
 import { CardWrapper } from '../../components/CardWrapper';
+import { exampleStaffStats } from '../lib/mock';
 
 interface StatCellProps {
     value: number;
@@ -13,12 +16,35 @@ const StatCell = ({ value, label }: StatCellProps) => (
 );
 
 export const StaffCard = () => {
+    const { totalCount, presentCount, absentCount } = exampleStaffStats;
+
     return (
         <CardWrapper title="Pracownicy">
             <div className="grid grid-cols-3 gap-2 py-2">
-                <StatCell value={9} label="Wszystkich" />
-                <StatCell value={8} label="Obecni" />
-                <StatCell value={1} label="Nieobecni" />
+                <StatCell
+                    value={totalCount}
+                    label={pluralizePl(totalCount, {
+                        one: 'pracownik',
+                        few: 'pracownicy',
+                        many: 'pracowników',
+                    })}
+                />
+                <StatCell
+                    value={presentCount}
+                    label={pluralizePl(presentCount, {
+                        one: 'obecny',
+                        few: 'obecni',
+                        many: 'obecnych',
+                    })}
+                />
+                <StatCell
+                    value={absentCount}
+                    label={pluralizePl(absentCount, {
+                        one: 'nieobecny',
+                        few: 'nieobecni',
+                        many: 'nieobecnych',
+                    })}
+                />
             </div>
         </CardWrapper>
     );
