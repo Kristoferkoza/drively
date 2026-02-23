@@ -1,0 +1,134 @@
+// Base Properties
+// ===============
+
+export type ColumnWidth = 'auto' | 'fit' | 'full';
+export type StickyPosition = 'left' | 'right';
+
+/** Base properties shared by all column types */
+interface ColumnDefBase {
+    /** Column header text */
+    header?: string;
+    /** Class name for header cell */
+    headerClassName?: string;
+    /** Class name for data cells */
+    cellClassName?: string;
+    /**
+     * Specify column width
+     * `'auto'` - natural table column width
+     * `'fit'`  - minimum width to fit content
+     * `'full'` - takes all available width
+     *
+     * @default 'auto'
+     * */
+    width?: ColumnWidth;
+    /**
+     * Make column sticky during horizontal scroll
+     * `'left'`  - stick to left side
+     * `'right'` - stick to right side
+     * */
+    sticky?: StickyPosition;
+}
+
+// Column Definitions
+// ==================
+
+/** Column with property key for data access */
+interface ColumnDefAccessorKey<TData, TValue> extends ColumnDefBase {
+    /** Property key to access data from row */
+    accessorKey: keyof TData;
+    /** Excluded in this type */
+    accessorFn?: never;
+    /** Optional custom cell renderer */
+    cell?: (row: TData, value: TValue) => React.ReactNode;
+}
+
+/** Column with custom data access function */
+interface ColumnDefAccessorFn<TData, TValue> extends ColumnDefBase {
+    /** Excluded in this type */
+    accessorKey?: never;
+    /** Function to extract data from row */
+    accessorFn: (row: TData) => TValue;
+    /** Optional custom cell renderer */
+    cell?: (row: TData, value: TValue) => React.ReactNode;
+}
+
+/** Column with custom rendering */
+interface ColumnDefStatic<TData> extends ColumnDefBase {
+    /** Excluded in this type */
+    accessorKey?: never;
+    /** Excluded in this type */
+    accessorFn?: never;
+    /** Custom cell renderer */
+    cell: (row: TData, value: undefined) => React.ReactNode;
+}
+
+/** Union type for all column definitions */
+export type ColumnDef<TData, TValue = unknown> =
+    | ColumnDefAccessorKey<TData, TValue>
+    | ColumnDefAccessorFn<TData, TValue>
+    | ColumnDefStatic<TData>;
+
+// Type Guards
+// ===========
+
+export const isAccessorKeyColumn = <TData, TValue>(
+    column: ColumnDef<TData, TValue>,
+): column is ColumnDefAccessorKey<TData, TValue> =>
+    column.accessorKey !== undefined;
+
+export const isAccessorFnColumn = <TData, TValue>(
+    column: ColumnDef<TData, TValue>,
+): column is ColumnDefAccessorFn<TData, TValue> =>
+    column.accessorFn !== undefined;
+
+export const isStaticColumn = <TData, TValue>(
+    column: ColumnDef<TData, TValue>,
+): column is ColumnDefStatic<TData> =>
+    !isAccessorKeyColumn(column) && !isAccessorFnColumn(column);
+
+// Column Creation Helper
+// ======================
+
+/**
+ * Creates a column definition for StaticTable with proper type inference
+ *
+ * @example
+ * // Accessor key column
+ * createColumn<User, string>({
+ *     accessorKey: 'name',
+ *     header: 'Imię',
+ * });
+ *
+ * // Accessor function column
+ * createColumn<User, string>({
+ *     accessorFn: (user) => [user.firstName, user.lastName].join(" "),
+ *     header: 'Imię i nazwisko',
+ * });
+ *
+ * // Static column
+ * createColumn<User>({
+ *     cell: (user) => <Button>Edytuj {user.name}</Button>,
+ * });
+ */
+
+// Overload for accessor key columns
+export function createColumn<TData, TValue>(
+    col: ColumnDefAccessorKey<TData, TValue>,
+): ColumnDefAccessorKey<TData, TValue>;
+
+// Overload for accessor function columns
+export function createColumn<TData, TValue>(
+    col: ColumnDefAccessorFn<TData, TValue>,
+): ColumnDefAccessorFn<TData, TValue>;
+
+// Overload for static columns
+export function createColumn<TData>(
+    col: ColumnDefStatic<TData>,
+): ColumnDefStatic<TData>;
+
+// Implementation
+export function createColumn<TData, TValue = unknown>(
+    col: ColumnDef<TData, TValue>,
+): ColumnDef<TData, TValue> {
+    return col;
+}

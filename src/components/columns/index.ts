@@ -1,0 +1,1 @@
+export { createDetailsColumn } from './detailsButtonColumn';

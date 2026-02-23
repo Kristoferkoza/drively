@@ -1,4 +1,3 @@
-// src/lib/school/schemas.ts
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
