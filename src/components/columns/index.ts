@@ -1,1 +1,2 @@
-export { createDetailsColumn } from './detailsButtonColumn';
+export { createDetailsColumn } from './detailsColumn';
+export { createDateColumn } from './dateColumn';

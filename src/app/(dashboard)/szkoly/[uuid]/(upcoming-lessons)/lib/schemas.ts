@@ -1,3 +1,5 @@
+import { licenseCategoryCodeSchema } from '@/lib/category';
+import { dateTimeSchema } from '@/lib/schemas/transforms';
 import z from 'zod';
 
 const upcomingLessonSchema = z
@@ -5,6 +7,9 @@ const upcomingLessonSchema = z
         uuid: z.uuid(),
         studentFirstName: z.string(),
         studentLastName: z.string(),
+
+        datetime: dateTimeSchema,
+        category: licenseCategoryCodeSchema,
 
         schoolUuid: z.uuid(),
     })

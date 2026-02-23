@@ -1,0 +1,23 @@
+import type { ExtractKeys } from '@/types/helpers';
+
+import { DateTime, type DateTimeFormat } from '../DateTime';
+import { createColumn } from '../static-table';
+
+export const createDateColumn = <T,>(
+    accessor: ExtractKeys<T, Date | null> | ((row: T) => Date | null),
+    header: string,
+    format: Exclude<DateTimeFormat, 'custom'> = 'date',
+    className?: string,
+) => {
+    const cell = (_: T, date: Date | null) => {
+        return (
+            <div className={className}>
+                {date ? <DateTime date={date} format={format} /> : '-'}
+            </div>
+        );
+    };
+
+    return typeof accessor === 'function'
+        ? createColumn<T, Date | null>({ accessorFn: accessor, header, cell })
+        : createColumn<T, Date | null>({ accessorKey: accessor, header, cell });
+};
