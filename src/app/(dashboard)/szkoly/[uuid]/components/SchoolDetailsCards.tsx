@@ -1,3 +1,4 @@
+import { StaffCard } from '../(staff)/components/StaffCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 
 export const SchoolDetailsCards = () => {
@@ -16,9 +17,7 @@ export const SchoolDetailsCards = () => {
                 </div>
 
                 {/* Staff Card */}
-                <div className="bg-background min-h-35 rounded-xl border p-4">
-                    Staff Card
-                </div>
+                <StaffCard />
             </div>
 
             {/* Full-width row on xl (e.g. vehicles / alerts) */}

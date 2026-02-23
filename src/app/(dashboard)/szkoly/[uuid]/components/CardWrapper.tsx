@@ -23,6 +23,6 @@ export const CardWrapper = ({ title, children }: CardWrapperProps) => (
             </div>
         </CardHeader>
 
-        <CardContent>{children}</CardContent>
+        <CardContent className='pt-0'>{children}</CardContent>
     </Card>
 );
