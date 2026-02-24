@@ -2,6 +2,7 @@ import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabili
 import { SchoolAvailabilityCard } from '../(school-availability)/components/SchoolAvailabilityCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
+import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
 
 export const SchoolDetailsCards = () => {
     return (
@@ -14,10 +15,8 @@ export const SchoolDetailsCards = () => {
             {/* Right column */}
             <div className="md:col-span-1 xl:col-span-4">
                 <div className="grid gap-4 md:gap-5">
-                    {/* Students Card */}
-                    <div className="bg-background min-h-35 rounded-xl border p-4">
-                        Students Card
-                    </div>
+                    {/* Vehicle Card */}
+                    <VehiclesCard />
 
                     {/* Staff Card */}
                     <StaffCard />
@@ -31,12 +30,16 @@ export const SchoolDetailsCards = () => {
             <div className="md:col-span-1 xl:col-span-6">
                 <SchoolAvailabilityCard />
             </div>
+            {/* Students Card */}
+            <div className="bg-background min-h-35 rounded-xl border p-4">
+                Students Card
+            </div>
 
             {/* Full-width row */}
             <div className="md:col-span-2 xl:col-span-12">
-                {/* Vehicle Card */}
-                <div className="bg-background min-h-40 rounded-xl border p-4">
-                    Vehicle Card
+                {/* Finance Card */}
+                <div className="bg-background min-h-35 rounded-xl border p-4">
+                    Finance Card
                 </div>
             </div>
         </section>
