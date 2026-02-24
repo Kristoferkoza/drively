@@ -1,6 +1,6 @@
 import type { ExtractKeys } from '@/types/helpers';
 
-import { DateTime, type DateTimeFormat } from '../DateTime';
+import { DateTime, type DateTimeFormat } from '../time/DateTime';
 import { createColumn } from '../static-table';
 
 export const createDateColumn = <T,>(
