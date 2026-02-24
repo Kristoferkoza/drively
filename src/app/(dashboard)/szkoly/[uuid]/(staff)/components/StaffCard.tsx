@@ -4,11 +4,11 @@ import { CardWrapper } from '../../components/CardWrapper';
 import { StatCell } from '../../components/StatCell';
 import { exampleStaffStats } from '../lib/mock';
 
-export const StaffCard = () => {
+export const StaffCard = ({ schoolUuid }: { schoolUuid: string }) => {
     const { totalCount, presentCount, absentCount } = exampleStaffStats;
 
     return (
-        <CardWrapper title="Pracownicy" schoolUuid="10" href="pracownicy">
+        <CardWrapper title="Pracownicy" schoolUuid={schoolUuid} href="pracownicy">
             <div className="grid grid-cols-3 gap-2 py-2">
                 <StatCell
                     value={totalCount}

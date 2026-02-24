@@ -1,14 +1,14 @@
 import { pluralizePl } from '@/utils/pluralizePl';
 
 import { CardWrapper } from '../../components/CardWrapper';
-import { exampleVehiclesStats } from '../lib/mock';
 import { StatCell } from '../../components/StatCell';
+import { exampleVehiclesStats } from '../lib/mock';
 
-export const VehiclesCard = () => {
+export const VehiclesCard = ({ schoolUuid }: { schoolUuid: string }) => {
     const { allCount, availableCount, inServiceCount } = exampleVehiclesStats;
 
     return (
-        <CardWrapper title="Pojazdy" schoolUuid="10" href="pojazdy">
+        <CardWrapper title="Pojazdy" schoolUuid={schoolUuid} href="pojazdy">
             <div className="grid grid-cols-3 gap-2 py-2">
                 <StatCell
                     value={allCount}
