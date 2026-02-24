@@ -9,8 +9,6 @@ export const SchoolAvailabilityCard = () => {
             <WeeklyAvailabilityHours
                 availability={mockSchoolAvailability}
                 dayLabelVariant="short"
-                showClosedDays
-                className="space-y-1"
             />
         </CardWrapper>
     );

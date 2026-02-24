@@ -9,8 +9,7 @@ export const MyAvailabilityCard = () => {
             <WeeklyAvailabilityHours
                 availability={mockMyAvailability}
                 dayLabelVariant="short"
-                showClosedDays
-                className="space-y-1"
+                showClosedDays={false}
             />
         </CardWrapper>
     );
