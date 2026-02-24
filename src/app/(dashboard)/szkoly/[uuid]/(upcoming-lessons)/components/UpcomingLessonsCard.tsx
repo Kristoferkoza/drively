@@ -9,7 +9,7 @@ export const UpcomingLessonsCard = () => {
     const data = upcomingLessonsPreview.items;
 
     return (
-        <CardWrapper title="Nadchodzące lekcje">
+        <CardWrapper title="Nadchodzące lekcje" schoolUuid='10' href='nadchodzace-lekcje'>
             <StaticTable
                 data={data}
                 columns={upcomingLessonsPreviewColumns}

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ChevronRightIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -7,12 +9,16 @@ import { cn } from '@/lib/cn';
 
 interface CardWrapperProps {
     title: string;
+    href: string;
+    schoolUuid: string;
     children: React.ReactNode;
     contentClassName?: string;
 }
 
 export const CardWrapper = ({
     title,
+    href,
+    schoolUuid,
     children,
     contentClassName,
 }: CardWrapperProps) => (
@@ -20,12 +26,14 @@ export const CardWrapper = ({
         <CardHeader>
             <div className="flex items-center justify-between gap-2">
                 <CardTitle>{title}</CardTitle>
-                <Button size="sm" variant="link">
-                    Szczegóły{' '}
-                    <ChevronRightIcon
-                        className="size-4 shrink-0 text-inherit"
-                        aria-hidden="true"
-                    />
+                <Button size="sm" variant="link" asChild>
+                    <Link href={`/szkoly/${schoolUuid}/${href}`}>
+                        Szczegóły{' '}
+                        <ChevronRightIcon
+                            className="size-4 shrink-0 text-inherit"
+                            aria-hidden="true"
+                        />
+                    </Link>
                 </Button>
             </div>
         </CardHeader>

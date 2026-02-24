@@ -19,7 +19,7 @@ export const StaffCard = () => {
     const { totalCount, presentCount, absentCount } = exampleStaffStats;
 
     return (
-        <CardWrapper title="Pracownicy">
+        <CardWrapper title="Pracownicy" schoolUuid='10' href='pracownicy'>
             <div className="grid grid-cols-3 gap-2 py-2">
                 <StatCell
                     value={totalCount}
