@@ -3,12 +3,19 @@ import { ChevronRightIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { cn } from '@/lib/cn';
+
 interface CardWrapperProps {
     title: string;
     children: React.ReactNode;
+    contentClassName?: string;
 }
 
-export const CardWrapper = ({ title, children }: CardWrapperProps) => (
+export const CardWrapper = ({
+    title,
+    children,
+    contentClassName,
+}: CardWrapperProps) => (
     <Card>
         <CardHeader>
             <div className="flex items-center justify-between gap-2">
@@ -23,6 +30,8 @@ export const CardWrapper = ({ title, children }: CardWrapperProps) => (
             </div>
         </CardHeader>
 
-        <CardContent className='pt-0'>{children}</CardContent>
+        <CardContent className={cn('pt-0', contentClassName)}>
+            {children}
+        </CardContent>
     </Card>
 );

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/cn';
 import {
     WEEKDAYS,
     type DayLabelVariant,
@@ -7,7 +8,6 @@ import type { WeeklyAvailability } from '@/lib/time/schemas';
 import { safeGet } from '@/utils/safeGet';
 
 import { DayAvailabilityHours } from './DayAvailabilityHours';
-import { cn } from '@/lib/cn';
 
 interface WeeklyAvailabilityHoursProps {
     /** Weekly availability object keyed by day of week (e.g. MONDAY, TUESDAY...). */
@@ -85,7 +85,7 @@ export const WeeklyAvailabilityHours = ({
         : null;
 
     return (
-        <div className={cn('space-y-1', className)}>
+        <div className={cn('space-y-1 sm:space-y-2', className)}>
             {days.map((day) => {
                 const dayAvailability = safeGet(availability, day);
 

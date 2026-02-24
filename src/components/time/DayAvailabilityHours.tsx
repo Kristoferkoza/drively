@@ -50,15 +50,18 @@ export const DayAvailabilityHours = ({
     <div
         aria-current={isToday ? 'date' : undefined}
         className={cn(
-            'flex items-start justify-between gap-4 py-1',
-            isToday && 'font-bold',
+            // Mobile: stack; >=sm: label takes required width, hours wrap in remaining space
+            'grid grid-cols-1 gap-1 px-2 py-1 sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-start sm:gap-4 sm:px-3',
+            // Make highlight look good even when stacked
+            isToday && 'bg-muted/40 rounded-md font-bold',
             className,
         )}
     >
-        <div className="text-muted-foreground capitalize">
+        <div className="text-muted-foreground whitespace-nowrap capitalize">
             {getDayLabel(day, dayLabelVariant)}
         </div>
-        <div className="text-right">
+
+        <div className="min-w-0 text-left wrap-break-word sm:justify-self-end sm:text-right">
             {formatDayAvailability(dayAvailability, closedLabel)}
         </div>
     </div>

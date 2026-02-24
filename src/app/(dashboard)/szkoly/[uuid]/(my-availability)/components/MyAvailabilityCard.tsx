@@ -5,7 +5,7 @@ import { mockMyAvailability } from '../lib/mock';
 
 export const MyAvailabilityCard = () => {
     return (
-        <CardWrapper title="Mój grafik">
+        <CardWrapper title="Mój grafik" contentClassName='px-4 sm:px-3'>
             <WeeklyAvailabilityHours
                 availability={mockMyAvailability}
                 dayLabelVariant="short"
