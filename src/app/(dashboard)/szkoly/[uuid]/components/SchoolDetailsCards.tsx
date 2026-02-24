@@ -1,3 +1,5 @@
+import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
+import { SchoolAvailabilityCard } from '../(school-availability)/components/SchoolAvailabilityCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 
@@ -27,6 +29,8 @@ export const SchoolDetailsCards = () => {
                     Vehicle Card
                 </div>
             </div>
+            <MyAvailabilityCard />
+            <SchoolAvailabilityCard />
         </section>
     );
 };

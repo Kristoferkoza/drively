@@ -28,6 +28,9 @@ interface DayAvailabilityHoursProps {
 
     /** Optional additional classes applied to the row container. */
     className?: string;
+
+    /** Highlights the row if it represents the current day. */
+    isToday?: boolean;
 }
 
 /**
@@ -42,9 +45,15 @@ export const DayAvailabilityHours = ({
     dayLabelVariant = 'full',
     closedLabel = 'Zamknięte',
     className,
+    isToday = false,
 }: DayAvailabilityHoursProps) => (
     <div
-        className={cn('flex items-start justify-between gap-4 py-1', className)}
+        aria-current={isToday ? 'date' : undefined}
+        className={cn(
+            'flex items-start justify-between gap-4 py-1',
+            isToday && 'font-bold',
+            className,
+        )}
     >
         <div className="text-muted-foreground capitalize">
             {getDayLabel(day, dayLabelVariant)}
