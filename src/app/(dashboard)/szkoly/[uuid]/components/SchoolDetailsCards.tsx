@@ -1,14 +1,16 @@
+import { cn } from '@/lib/cn';
+
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
-import type { SchoolMembership } from '../../lib/schemas';
+import type { SchoolDetails } from '../lib/schemas';
 
 export const SchoolDetailsCards = ({
     schoolDetails,
 }: {
-    schoolDetails: SchoolMembership;
+    schoolDetails: SchoolDetails;
 }) => {
     const p = schoolDetails.permissions;
 
@@ -17,7 +19,6 @@ export const SchoolDetailsCards = ({
     const showStaff = p.canViewStaff || p.canApproveStaff;
 
     const showMyAvailability = p.canTeachLessons;
-    const showSchoolAvailability = p.canViewStaff || p.canEditSchoolSettings;
 
     const showStudents = p.canViewStudents;
     const showFinances = p.canViewFinances;
@@ -36,16 +37,15 @@ export const SchoolDetailsCards = ({
     const hasRightCol = showVehicles || showStaff;
     const upcomingColSpan = hasRightCol ? 'xl:col-span-8' : 'xl:col-span-12';
 
-    const availColSpan =
-        showMyAvailability && showSchoolAvailability
-            ? 'xl:col-span-6'
-            : 'xl:col-span-12';
+    const availColSpan = showMyAvailability
+        ? 'xl:col-span-6'
+        : 'xl:col-span-12';
 
     return (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-12 xl:gap-6">
             {/* Primary / wide card */}
             {showUpcomingLessons && (
-                <div className={`md:col-span-1 ${upcomingColSpan}`}>
+                <div className={cn('md:col-span-1', upcomingColSpan)}>
                     <UpcomingLessonsCard schoolUuid={schoolDetails.uuid} />
                 </div>
             )}
@@ -66,15 +66,13 @@ export const SchoolDetailsCards = ({
 
             {/* Availability row */}
             {showMyAvailability && (
-                <div className={`md:col-span-1 ${availColSpan}`}>
+                <div className={cn('md:col-span-1', availColSpan)}>
                     <MyAvailabilityCard schoolUuid={schoolDetails.uuid} />
                 </div>
             )}
-            {showSchoolAvailability && (
-                <div className={`md:col-span-1 ${availColSpan}`}>
-                    <SchoolInfoCard schoolUuid={schoolDetails.uuid} />
-                </div>
-            )}
+            <div className={cn('md:col-span-1', availColSpan)}>
+                <SchoolInfoCard schoolDetails={schoolDetails} />
+            </div>
 
             {/* 12) Announcements Card (placeholder) */}
             <div className="bg-background min-h-35 rounded-xl border p-4 md:col-span-1 xl:col-span-6">
