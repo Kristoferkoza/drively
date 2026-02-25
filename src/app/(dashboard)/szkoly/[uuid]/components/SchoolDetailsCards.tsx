@@ -1,5 +1,5 @@
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
-import { SchoolAvailabilityCard } from '../(school-availability)/components/SchoolAvailabilityCard';
+import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
@@ -22,17 +22,14 @@ export const SchoolDetailsCards = ({
     const showStudents = p.canViewStudents;
     const showFinances = p.canViewFinances;
 
-    // 1) Kursy i cennik – tylko edycja ustawień szkoły
     const showCoursesAndPricing = p.canEditSchoolSettings;
 
-    // 7) Opinie i zdawalność – dla pracowników “operacyjnych” i zarządzających
     const showReviewsAndPassRate =
         p.canTeachLessons ||
         p.canViewStudents ||
         p.canApproveStaff ||
         p.canEditSchoolSettings;
 
-    // 10) Raporty / dokumenty – raczej role biurowo-zarządcze
     const showReports =
         p.canApproveStaff || p.canEditSchoolSettings || p.canViewFinances;
 
@@ -75,20 +72,9 @@ export const SchoolDetailsCards = ({
             )}
             {showSchoolAvailability && (
                 <div className={`md:col-span-1 ${availColSpan}`}>
-                    <SchoolAvailabilityCard schoolUuid={schoolDetails.uuid} />
+                    <SchoolInfoCard schoolUuid={schoolDetails.uuid} />
                 </div>
             )}
-
-            {/* 11) School Info Card (placeholder) */}
-            <div className="bg-background min-h-35 rounded-xl border p-4 md:col-span-1 xl:col-span-6">
-                <div className="flex items-center justify-between">
-                    <h3 className="font-bold">Informacje o szkole</h3>
-                </div>
-                <p className="text-muted-foreground mt-1 text-sm">
-                    Placeholder: adresy, godziny, kontakt, punkty startu jazd,
-                    krótkie “o szkole”.
-                </p>
-            </div>
 
             {/* 12) Announcements Card (placeholder) */}
             <div className="bg-background min-h-35 rounded-xl border p-4 md:col-span-1 xl:col-span-6">
