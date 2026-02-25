@@ -13,14 +13,14 @@ export const SchoolInfoCard = ({
 }: {
     schoolDetails: SchoolDetails;
 }) => {
-    const { schoolName, street, postalCode, city, phone, email } =
+    const { uuid, schoolName, street, postalCode, city, phone, email } =
         schoolDetails;
 
     return (
         <CardWrapper
             title="Informacje o szkole"
-            contentClassName="px-4 sm:px-3"
-            schoolUuid={schoolDetails.uuid}
+            contentClassName="px-4 sm:px-3 pt-2"
+            schoolUuid={uuid}
             href="ustawienia"
         >
             <div className="space-y-4">

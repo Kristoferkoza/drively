@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 
 interface CardWrapperProps {
     title: string;
-    href: string;
+    href?: string;
     schoolUuid: string;
     children: React.ReactNode;
     contentClassName?: string;
@@ -24,17 +24,19 @@ export const CardWrapper = ({
 }: CardWrapperProps) => (
     <Card>
         <CardHeader>
-            <div className="flex items-center justify-between gap-2">
+            <div className={href && 'flex items-center justify-between gap-2'}>
                 <CardTitle>{title}</CardTitle>
-                <Button size="sm" variant="link" asChild>
-                    <Link href={`/szkoly/${schoolUuid}/${href}`}>
-                        Szczegóły{' '}
-                        <ChevronRightIcon
-                            className="size-4 shrink-0 text-inherit"
-                            aria-hidden="true"
-                        />
-                    </Link>
-                </Button>
+                {href && (
+                    <Button size="sm" variant="link" asChild>
+                        <Link href={`/szkoly/${schoolUuid}/${href}`}>
+                            Szczegóły{' '}
+                            <ChevronRightIcon
+                                className="size-4 shrink-0 text-inherit"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+                )}
             </div>
         </CardHeader>
 
