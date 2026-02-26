@@ -469,7 +469,12 @@ export const rawNotificationsMock: RawNotification[] = [
     },
 ];
 
-// Finalnie to jest “to, co podajesz do widoku”: typowane Notification[]
-export const notificationsMock: Notification[] = rawNotificationsMock.map((n) =>
-    notificationSchema.parse(n),
-);
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export const getNotificationsMock = async (
+  opts?: { delayMs?: number },
+): Promise<Notification[]> => {
+  if (opts?.delayMs) await delay(opts.delayMs);
+
+  return rawNotificationsMock.map((n) => notificationSchema.parse(n));
+};
