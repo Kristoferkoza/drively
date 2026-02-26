@@ -4,6 +4,7 @@ import type {
     NotificationSection,
     NotificationSectionId,
 } from '../lib/schemas';
+import { NotificationItem } from './NotificationItem';
 
 const getSectionTitle = (id: NotificationSectionId): string => {
     switch (id) {
@@ -18,7 +19,6 @@ const getSectionTitle = (id: NotificationSectionId): string => {
         case 'older':
             return 'Starsze';
         default: {
-            // Exhaustiveness check (na wypadek rozbudowy enumów)
             const _exhaustive: never = id;
             return _exhaustive;
         }
@@ -52,23 +52,11 @@ export const NotificationsList = ({
                     </h3>
 
                     <ul className="space-y-2">
-                        {section.items.map((n) => (
-                            <li key={n.uuid}>
-                                {/* TODO: podmień na swój komponent */}
-                                <div className="rounded-md border p-3">
-                                    <div className="flex items-center justify-between gap-3">
-                                        <p className="font-medium">{n.title}</p>
-                                        {!n.read && (
-                                            <span className="text-muted-foreground text-xs">
-                                                • new
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-muted-foreground text-sm">
-                                        {n.message}
-                                    </p>
-                                </div>
-                            </li>
+                        {section.items.map((notification) => (
+                            <NotificationItem
+                                key={notification.uuid}
+                                notification={notification}
+                            />
                         ))}
                     </ul>
                 </section>
