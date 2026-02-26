@@ -7,8 +7,6 @@ import type {
 
 const getSectionTitle = (id: NotificationSectionId): string => {
     switch (id) {
-        case 'future':
-            return 'Nadchodzące';
         case 'today':
             return 'Dzisiaj';
         case 'yesterday':

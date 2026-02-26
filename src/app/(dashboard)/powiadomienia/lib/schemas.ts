@@ -77,7 +77,6 @@ export type NotificationPriority = z.infer<typeof notificationPrioritySchema>;
 export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
 
 export const notificationSectionIdSchema = z.enum([
-    'future',
     'today',
     'yesterday',
     'last_7_days',

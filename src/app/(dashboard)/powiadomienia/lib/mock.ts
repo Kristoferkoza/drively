@@ -5,9 +5,6 @@ import type {
     NotificationSectionId,
 } from './schemas';
 
-// Jeśli API będzie zwracało JSON, to createdAt przyjdzie jako string (ISO).
-// dateSchema powinno to ogarnąć (np. transform/coerce), więc parsujemy przez notificationSchema.
-
 export const rawNotificationsMock: Notification[] = [
     {
         uuid: 'b1bbb19f-cfd2-4f6e-8dca-32c15cf66506',
@@ -202,7 +199,7 @@ export const rawNotificationsMock: Notification[] = [
         type: 'system',
         title: 'Maintenance window',
         message:
-            'System maintenance planned for 2026-02-28 01:00–03:00. Some features may be unavailable.',
+            'System maintenance planned for 2026-02-28 01:00-03:00. Some features may be unavailable.',
         status: 'warning',
         priority: 'low',
         read: true,
@@ -517,12 +514,10 @@ const groupNotificationsBackend = (
     const todayStart = startOfDayWithOffset(now, tzOffsetMinutes);
     const yesterdayStart = addDays(todayStart, -1);
 
-    // "Last 7/30 days" as day-based buckets (from midnight), not rolling 7*24h.
     const last7Start = addDays(todayStart, -7);
     const last30Start = addDays(todayStart, -30);
 
     const sections: Record<NotificationSectionId, NotificationSection> = {
-        future: { id: 'future', items: [] },
         today: { id: 'today', items: [] },
         yesterday: { id: 'yesterday', items: [] },
         last_7_days: { id: 'last_7_days', items: [] },
@@ -535,7 +530,6 @@ const groupNotificationsBackend = (
         const dayStart = startOfDayWithOffset(t, tzOffsetMinutes);
 
         if (t.getTime() > now.getTime()) {
-            sections.future.items.push(n);
             continue;
         }
 
@@ -562,9 +556,7 @@ const groupNotificationsBackend = (
         sections.older.items.push(n);
     }
 
-    // Jawna kolejność (bez dynamicznego sections[id]) — mniej fałszywych alarmów w skanerach.
     const ordered: NotificationSection[] = [
-        sections.future,
         sections.today,
         sections.yesterday,
         sections.last_7_days,
