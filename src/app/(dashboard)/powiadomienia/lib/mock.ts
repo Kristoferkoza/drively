@@ -1,17 +1,14 @@
-import {
-    myNotificationsSchema,
-    notificationSchema,
-    type MyNotifications,
-    type Notification,
-    type NotificationSection,
-    type NotificationSectionId,
+import type {
+    MyNotifications,
+    Notification,
+    NotificationSection,
+    NotificationSectionId,
 } from './schemas';
 
 // Jeśli API będzie zwracało JSON, to createdAt przyjdzie jako string (ISO).
 // dateSchema powinno to ogarnąć (np. transform/coerce), więc parsujemy przez notificationSchema.
-type RawNotification = Omit<Notification, 'createdAt'> & { createdAt: string };
 
-export const rawNotificationsMock: RawNotification[] = [
+export const rawNotificationsMock: Notification[] = [
     {
         uuid: 'b1bbb19f-cfd2-4f6e-8dca-32c15cf66506',
         type: 'lesson_reminder',
@@ -21,7 +18,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'medium',
         read: false,
-        createdAt: '2026-02-26T07:10:00.000Z',
+        createdAt: new Date('2026-02-26T07:10:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/lessons/next',
         actionLabel: 'View lesson',
@@ -34,7 +31,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'success',
         priority: 'low',
         read: false,
-        createdAt: '2026-02-26T07:30:00.000Z',
+        createdAt: new Date('2026-02-26T07:30:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/lessons',
         actionLabel: 'Open schedule',
@@ -48,7 +45,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-25T18:05:00.000Z',
+        createdAt: new Date('2026-02-25T18:05:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/lessons/requests',
         actionLabel: 'Review change',
@@ -62,7 +59,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'error',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-24T09:20:00.000Z',
+        createdAt: new Date('2026-02-24T09:20:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/lessons/book',
         actionLabel: 'Book new lesson',
@@ -76,7 +73,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'medium',
         read: true,
-        createdAt: '2026-02-23T12:10:00.000Z',
+        createdAt: new Date('2026-02-23T12:10:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/instructor/availability',
         actionLabel: 'Manage availability',
@@ -90,7 +87,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'success',
         priority: 'medium',
         read: false,
-        createdAt: '2026-02-22T09:00:00.000Z',
+        createdAt: new Date('2026-02-22T09:00:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/instructor/students/jan-nowak',
         actionLabel: 'Open student',
@@ -104,7 +101,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-19T10:00:00.000Z',
+        createdAt: new Date('2026-02-19T10:00:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/profile/documents',
         actionLabel: 'Upload document',
@@ -118,7 +115,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'medium',
         read: false,
-        createdAt: '2026-02-18T08:00:00.000Z',
+        createdAt: new Date('2026-02-18T08:00:00.000Z'),
         actionUrl: '/app/theory',
         actionLabel: 'Continue theory',
     },
@@ -131,7 +128,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-17T15:30:00.000Z',
+        createdAt: new Date('2026-02-17T15:30:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/exams',
         actionLabel: 'View details',
@@ -144,7 +141,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'success',
         priority: 'high',
         read: true,
-        createdAt: '2026-02-16T11:05:00.000Z',
+        createdAt: new Date('2026-02-16T11:05:00.000Z'),
         actionUrl: '/app/exams/results/theory',
         actionLabel: 'See result',
     },
@@ -156,7 +153,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-15T09:15:00.000Z',
+        createdAt: new Date('2026-02-15T09:15:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/payments/invoices/FV-2026-0215',
         actionLabel: 'Pay now',
@@ -170,7 +167,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'error',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-14T07:50:00.000Z',
+        createdAt: new Date('2026-02-14T07:50:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/payments',
         actionLabel: 'Resolve payment',
@@ -183,7 +180,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'success',
         priority: 'medium',
         read: true,
-        createdAt: '2026-02-13T13:40:00.000Z',
+        createdAt: new Date('2026-02-13T13:40:00.000Z'),
         actionUrl: '/app/documents/certificates',
         actionLabel: 'Download',
     },
@@ -195,7 +192,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'low',
         read: true,
-        createdAt: '2026-02-11T09:00:00.000Z',
+        createdAt: new Date('2026-02-11T09:00:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
         actionUrl: '/app/lessons/book',
         actionLabel: 'Book a slot',
@@ -209,7 +206,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'low',
         read: true,
-        createdAt: '2026-02-10T07:00:00.000Z',
+        createdAt: new Date('2026-02-10T07:00:00.000Z'),
     },
 
     // ---- More variety across schools / contexts ----
@@ -223,7 +220,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-26T13:55:00.000Z',
+        createdAt: new Date('2026-02-26T13:55:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/lessons/12345',
         actionLabel: 'Open lesson',
@@ -236,7 +233,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'success',
         priority: 'medium',
         read: false,
-        createdAt: '2026-02-26T10:05:00.000Z',
+        createdAt: new Date('2026-02-26T10:05:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/lessons',
         actionLabel: 'See schedule',
@@ -249,7 +246,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-25T20:10:00.000Z',
+        createdAt: new Date('2026-02-25T20:10:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/lessons/requests',
         actionLabel: 'Respond',
@@ -263,7 +260,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'medium',
         read: false,
-        createdAt: '2026-02-25T06:30:00.000Z',
+        createdAt: new Date('2026-02-25T06:30:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/instructor/availability',
         actionLabel: 'Add slots',
@@ -277,7 +274,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'medium',
         read: true,
-        createdAt: '2026-02-24T14:00:00.000Z',
+        createdAt: new Date('2026-02-24T14:00:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/instructor/students/katarzyna-p',
         actionLabel: 'Review',
@@ -291,7 +288,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-22T07:20:00.000Z',
+        createdAt: new Date('2026-02-22T07:20:00.000Z'),
         actionUrl: '/app/profile',
         actionLabel: 'Complete profile',
     },
@@ -304,7 +301,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: true,
-        createdAt: '2026-02-21T11:00:00.000Z',
+        createdAt: new Date('2026-02-21T11:00:00.000Z'),
         actionUrl: '/app/lessons/requests',
         actionLabel: 'Confirm now',
     },
@@ -316,7 +313,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-20T10:10:00.000Z',
+        createdAt: new Date('2026-02-20T10:10:00.000Z'),
         actionUrl: '/app/exams/theory',
         actionLabel: 'Open exam',
     },
@@ -328,7 +325,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'error',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-19T16:05:00.000Z',
+        createdAt: new Date('2026-02-19T16:05:00.000Z'),
         actionUrl: '/app/exams/results/practical',
         actionLabel: 'See feedback',
     },
@@ -340,7 +337,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'medium',
         read: true,
-        createdAt: '2026-02-18T09:45:00.000Z',
+        createdAt: new Date('2026-02-18T09:45:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/payments/invoices/FV-2026-0301',
         actionLabel: 'Open invoice',
@@ -354,7 +351,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-17T08:30:00.000Z',
+        createdAt: new Date('2026-02-17T08:30:00.000Z'),
         schoolName: 'OSK Motostart',
         actionUrl: '/app/payments',
         actionLabel: 'Pay',
@@ -367,7 +364,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'success',
         priority: 'low',
         read: true,
-        createdAt: '2026-02-16T12:00:00.000Z',
+        createdAt: new Date('2026-02-16T12:00:00.000Z'),
         actionUrl: '/app/documents/agreements',
         actionLabel: 'Open document',
     },
@@ -380,7 +377,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'low',
         read: false,
-        createdAt: '2026-02-14T10:00:00.000Z',
+        createdAt: new Date('2026-02-14T10:00:00.000Z'),
         schoolName: 'OSK Motostart',
     },
     {
@@ -392,7 +389,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'low',
         read: true,
-        createdAt: '2026-02-13T06:00:00.000Z',
+        createdAt: new Date('2026-02-13T06:00:00.000Z'),
     },
 
     // ---- A few more for UI edge-cases (no actionUrl, long messages, etc.) ----
@@ -406,7 +403,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'medium',
         read: true,
-        createdAt: '2026-02-12T09:35:00.000Z',
+        createdAt: new Date('2026-02-12T09:35:00.000Z'),
         schoolName: 'Auto Szkoła Sprint',
     },
     {
@@ -418,7 +415,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'low',
         read: false,
-        createdAt: '2026-02-11T08:10:00.000Z',
+        createdAt: new Date('2026-02-11T08:10:00.000Z'),
         actionUrl: '/app/lessons/today',
         actionLabel: 'Today',
     },
@@ -431,7 +428,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'warning',
         priority: 'high',
         read: false,
-        createdAt: '2026-02-10T12:30:00.000Z',
+        createdAt: new Date('2026-02-10T12:30:00.000Z'),
         actionUrl: '/app/profile/documents',
         actionLabel: 'Update documents',
     },
@@ -444,7 +441,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'low',
         read: true,
-        createdAt: '2026-02-07T08:00:00.000Z',
+        createdAt: new Date('2026-02-07T08:00:00.000Z'),
         actionUrl: '/app/payments/invoices',
         actionLabel: 'Invoices',
     },
@@ -457,7 +454,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'info',
         priority: 'low',
         read: false,
-        createdAt: '2026-02-06T09:00:00.000Z',
+        createdAt: new Date('2026-02-06T09:00:00.000Z'),
         schoolName: 'OSK Motostart',
     },
     {
@@ -469,7 +466,7 @@ export const rawNotificationsMock: RawNotification[] = [
         status: 'error',
         priority: 'medium',
         read: false,
-        createdAt: '2026-02-05T14:22:00.000Z',
+        createdAt: new Date('2026-02-05T14:22:00.000Z'),
     },
 ];
 
@@ -483,7 +480,7 @@ export const getNotificationsMock = async (opts?: {
 }): Promise<Notification[]> => {
     if (opts?.delayMs) await delay(opts.delayMs);
 
-    return rawNotificationsMock.map((n) => notificationSchema.parse(n));
+    return rawNotificationsMock;
 };
 
 /**
@@ -592,18 +589,16 @@ export const getMyNotificationsMock = async (opts?: {
     const now = new Date();
     const tzOffsetMinutes = 60;
 
-    const notifications = rawNotificationsMock.map((n) =>
-        notificationSchema.parse(n),
-    );
+    const notifications = rawNotificationsMock;
 
-    const response: MyNotifications = myNotificationsSchema.parse({
+    const response: MyNotifications = {
         unreadCount: countUnread(notifications),
         sections: groupNotificationsBackend(
             notifications,
             now,
             tzOffsetMinutes,
         ),
-    });
+    };
 
     return response;
 };

@@ -91,7 +91,7 @@ export const notificationSectionSchema = z.object({
 });
 
 export const myNotificationsSchema = z.object({
-    unreadCount: z.int(),
+    unreadCount: z.number().int(),
     sections: z.array(notificationSectionSchema),
 });
 

@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/EmptyState';
+
 import type {
     NotificationSection,
     NotificationSectionId,
@@ -32,7 +34,16 @@ export const NotificationsList = ({
 }) => {
     const nonEmptySections = sections.filter((s) => s.items.length > 0);
 
-    if (nonEmptySections.length === 0) return null; // NOTE: Add "no notifications view"
+    if (nonEmptySections.length === 0) {
+        return (
+            <EmptyState
+                title="Brak powiadomień"
+                description="Gdy pojawią się nowe wydarzenia (np. zmiana terminu jazdy, płatność lub egzamin), zobaczysz je tutaj."
+                buttonText="Wróć do dashboardu"
+                buttonHref="/dashboard"
+            />
+        );
+    }
 
     return (
         <div className="space-y-6">
