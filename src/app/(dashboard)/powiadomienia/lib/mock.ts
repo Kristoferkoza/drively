@@ -1,6 +1,10 @@
 import {
+    myNotificationsSchema,
     notificationSchema,
+    type MyNotifications,
     type Notification,
+    type NotificationSection,
+    type NotificationSectionId,
 } from './schemas';
 
 // Jeśli API będzie zwracało JSON, to createdAt przyjdzie jako string (ISO).
@@ -469,12 +473,137 @@ export const rawNotificationsMock: RawNotification[] = [
     },
 ];
 
-const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+// MOCK API
 
-export const getNotificationsMock = async (
-  opts?: { delayMs?: number },
-): Promise<Notification[]> => {
-  if (opts?.delayMs) await delay(opts.delayMs);
+const delay = (ms: number) =>
+    new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-  return rawNotificationsMock.map((n) => notificationSchema.parse(n));
+export const getNotificationsMock = async (opts?: {
+    delayMs?: number;
+}): Promise<Notification[]> => {
+    if (opts?.delayMs) await delay(opts.delayMs);
+
+    return rawNotificationsMock.map((n) => notificationSchema.parse(n));
+};
+
+/**
+ * Computes "start of day" for a fixed timezone offset (in minutes), independent of runtime timezone.
+ * Example: CET (Europe/Warsaw in winter) => +60
+ */
+const startOfDayWithOffset = (date: Date, offsetMinutes: number) => {
+    const offsetMs = offsetMinutes * 60_000;
+    const shifted = new Date(date.getTime() + offsetMs);
+
+    const y = shifted.getUTCFullYear();
+    const m = shifted.getUTCMonth();
+    const d = shifted.getUTCDate();
+
+    // Midnight in the offset timezone -> convert back to UTC by subtracting offset
+    return new Date(Date.UTC(y, m, d) - offsetMs);
+};
+
+const addDays = (date: Date, days: number) => {
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+};
+
+const groupNotificationsBackend = (
+    notifications: Notification[],
+    now: Date,
+    tzOffsetMinutes: number,
+): NotificationSection[] => {
+    const sorted = [...notifications].sort(
+        (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    );
+
+    const todayStart = startOfDayWithOffset(now, tzOffsetMinutes);
+    const yesterdayStart = addDays(todayStart, -1);
+
+    // "Last 7/30 days" as day-based buckets (from midnight), not rolling 7*24h.
+    const last7Start = addDays(todayStart, -7);
+    const last30Start = addDays(todayStart, -30);
+
+    const sections: Record<NotificationSectionId, NotificationSection> = {
+        future: { id: 'future', items: [] },
+        today: { id: 'today', items: [] },
+        yesterday: { id: 'yesterday', items: [] },
+        last_7_days: { id: 'last_7_days', items: [] },
+        last_30_days: { id: 'last_30_days', items: [] },
+        older: { id: 'older', items: [] },
+    };
+
+    for (const n of sorted) {
+        const t = n.createdAt;
+        const dayStart = startOfDayWithOffset(t, tzOffsetMinutes);
+
+        if (t.getTime() > now.getTime()) {
+            sections.future.items.push(n);
+            continue;
+        }
+
+        if (dayStart.getTime() === todayStart.getTime()) {
+            sections.today.items.push(n);
+            continue;
+        }
+
+        if (dayStart.getTime() === yesterdayStart.getTime()) {
+            sections.yesterday.items.push(n);
+            continue;
+        }
+
+        if (t.getTime() >= last7Start.getTime()) {
+            sections.last_7_days.items.push(n);
+            continue;
+        }
+
+        if (t.getTime() >= last30Start.getTime()) {
+            sections.last_30_days.items.push(n);
+            continue;
+        }
+
+        sections.older.items.push(n);
+    }
+
+    // Jawna kolejność (bez dynamicznego sections[id]) — mniej fałszywych alarmów w skanerach.
+    const ordered: NotificationSection[] = [
+        sections.future,
+        sections.today,
+        sections.yesterday,
+        sections.last_7_days,
+        sections.last_30_days,
+        sections.older,
+    ];
+
+    return ordered.filter((s) => s.items.length > 0);
+};
+
+const countUnread = (notifications: Notification[]) =>
+    notifications.reduce((acc, n) => acc + (n.read ? 0 : 1), 0);
+
+/**
+ * Mock backend response: grouped sections + unreadCount.
+ */
+export const getMyNotificationsMock = async (opts?: {
+    delayMs?: number;
+}): Promise<MyNotifications> => {
+    if (opts?.delayMs) await delay(opts.delayMs);
+
+    const now = new Date();
+    const tzOffsetMinutes = 60;
+
+    const notifications = rawNotificationsMock.map((n) =>
+        notificationSchema.parse(n),
+    );
+
+    const response: MyNotifications = myNotificationsSchema.parse({
+        unreadCount: countUnread(notifications),
+        sections: groupNotificationsBackend(
+            notifications,
+            now,
+            tzOffsetMinutes,
+        ),
+    });
+
+    return response;
 };

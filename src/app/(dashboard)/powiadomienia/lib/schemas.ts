@@ -10,7 +10,7 @@ import { dateSchema } from '@/lib/schemas/transforms';
  * - Course progress (milestones / requirements): reaching milestones, missing requirements, deadlines.
  * - Exams (internal / state): exam scheduling, results, preparation reminders.
  * - Payments & documents: invoices, overdue payments, required documents, expiring eligibility.
- * - Communication: new messages, instructor notes / feedback, announcements.
+ * - Communication: announcements.
  * - Account & system: security, policy changes, maintenance, general system info.
  *
  * Types:
@@ -66,7 +66,7 @@ export const notificationSchema = z.object({
     priority: notificationPrioritySchema,
     read: z.boolean(),
     createdAt: dateSchema,
-    schoolName: z.string().optional(), // NOTE: If notification is connected to specific school
+    schoolName: z.string().optional(),
     actionUrl: z.string().optional(),
     actionLabel: z.string().optional(),
 });
@@ -75,3 +75,26 @@ export type Notification = z.infer<typeof notificationSchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 export type NotificationPriority = z.infer<typeof notificationPrioritySchema>;
 export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
+
+export const notificationSectionIdSchema = z.enum([
+    'future',
+    'today',
+    'yesterday',
+    'last_7_days',
+    'last_30_days',
+    'older',
+]);
+
+export const notificationSectionSchema = z.object({
+    id: notificationSectionIdSchema,
+    items: z.array(notificationSchema),
+});
+
+export const myNotificationsSchema = z.object({
+    unreadCount: z.int(),
+    sections: z.array(notificationSectionSchema),
+});
+
+export type MyNotifications = z.infer<typeof myNotificationsSchema>;
+export type NotificationSection = z.infer<typeof notificationSectionSchema>;
+export type NotificationSectionId = z.infer<typeof notificationSectionIdSchema>;

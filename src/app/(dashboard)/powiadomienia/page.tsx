@@ -4,12 +4,12 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import { getNotificationsMock } from './lib/mock';
-import { getUnreadNotificationsCount } from './lib/utils';
+import { NotificationsList } from './components/NotificationsList';
+import { getMyNotificationsMock } from './lib/mock';
 
 export default async function NotificationsPage() {
-    const notifications = await getNotificationsMock({ delayMs: 600 });
-    const unreadCount = getUnreadNotificationsCount(notifications);
+    const notifications = await getMyNotificationsMock({ delayMs: 600 });
+    const unreadCount = notifications.unreadCount;
 
     const description = formatCountPl(unreadCount, {
         one: 'nieprzeczytane',
@@ -25,7 +25,7 @@ export default async function NotificationsPage() {
                 description={description}
             />
 
-            {/* Notifications List Component */}
+            <NotificationsList sections={notifications.sections} />
         </div>
     );
 }
