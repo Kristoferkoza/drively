@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 
+import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
@@ -15,35 +16,28 @@ import { getNotificationIcon } from '../lib/utils';
 
 interface NotificationItemProps {
     notification: Notification;
-    onMarkAsRead?: (uuid: string) => void | Promise<void>;
+    onMarkAsRead: (uuid: string) => void;
 }
 
 const statusBorderStyles: Record<NotificationStatus, string> = {
-    success: 'border-success/20',
-    warning: 'border-yellow-500/20',
-    error: 'border-destructive/20',
-    info: 'border-primary/20',
+    success: 'border-green-600/60',
+    warning: 'border-yellow-500/60',
+    error: 'border-red-600/60',
+    info: 'border-blue-600/60',
 };
 
 const unreadLeftBorderStyles: Record<NotificationStatus, string> = {
-    success: 'border-l-success',
+    success: 'border-l-green-600',
     warning: 'border-l-yellow-500',
-    error: 'border-l-destructive',
-    info: 'border-l-primary',
+    error: 'border-l-red-600',
+    info: 'border-l-blue-600',
 };
 
-const iconBgStyles: Record<NotificationStatus, string> = {
-    success: 'bg-success/10',
-    warning: 'bg-yellow-500/10',
-    error: 'bg-destructive/10',
-    info: 'bg-primary/10',
-};
-
-const iconColorStyles: Record<NotificationStatus, string> = {
-    success: 'text-success',
-    warning: 'text-yellow-500',
-    error: 'text-destructive',
-    info: 'text-primary',
+const statusToBgIconColor: Record<NotificationStatus, BgIconColor> = {
+    success: 'green',
+    warning: 'yellow',
+    error: 'red',
+    info: 'blue',
 };
 
 export function NotificationItem({
@@ -61,7 +55,7 @@ export function NotificationItem({
 
     const markAsRead = () => {
         if (!notification.read) {
-            void onMarkAsRead?.(notification.uuid);
+            onMarkAsRead(notification.uuid);
         }
     };
 
@@ -86,36 +80,32 @@ export function NotificationItem({
             onClick={markAsRead}
             onKeyDown={handleKeyDown}
             className={cn(
-                'relative rounded-xl border p-4 transition-all duration-200',
+                'bg-card relative cursor-pointer rounded-xl border p-4 pr-6 transition-all duration-200',
                 'hover:border-primary/30 hover:shadow-md',
                 notification.read
-                    ? 'bg-card border-border'
-                    : 'bg-card border-l-4',
-                !notification.read &&
-                    unreadLeftBorderStyles[notification.status],
-                statusBorderStyles[notification.status],
+                    ? 'border-border'
+                    : cn(
+                          'border-l-4',
+                          unreadLeftBorderStyles[notification.status],
+                          statusBorderStyles[notification.status],
+                      ),
             )}
         >
-            <div className="flex gap-3">
-                {/* Icon */}
-                <div
-                    className={cn(
-                        'flex size-10 shrink-0 items-center justify-center rounded-full',
-                        iconBgStyles[notification.status],
-                    )}
-                >
-                    <Icon
-                        className={cn(
-                            'size-5',
-                            iconColorStyles[notification.status],
-                        )}
-                        aria-hidden="true"
-                    />
-                </div>
+            <div className="flex items-start gap-3">
+                <BgIcon
+                    icon={Icon}
+                    color={statusToBgIconColor[notification.status]}
+                />
 
                 {/* Content */}
                 <div className="w-full">
-                    <h4 className="font-bold">{notification.title}</h4>
+                    <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-bold">{notification.title}</h4>
+                        {/* Unread dot */}
+                        {!notification.read && (
+                            <div className="bg-primary size-2 rounded-full" />
+                        )}
+                    </div>
 
                     <p className="text-muted-foreground line-clamp-2 text-sm">
                         {notification.message}
@@ -129,9 +119,9 @@ export function NotificationItem({
                         {notification.actionUrl && (
                             <Button
                                 type="button"
-                                variant="ghost"
+                                variant="link"
                                 size="xs"
-                                className="text-primary hover:text-primary text-xs"
+                                className="p-2 text-xs has-[>svg]:px-2"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleOpen();
@@ -147,11 +137,6 @@ export function NotificationItem({
                     </div>
                 </div>
             </div>
-
-            {/* Unread dot */}
-            {!notification.read && (
-                <div className="bg-primary absolute top-4 right-12 size-2 rounded-full" />
-            )}
         </div>
     );
 }

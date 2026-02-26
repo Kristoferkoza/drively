@@ -17,7 +17,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 
-import type { NotificationType } from './schemas';
+import type { NotificationSectionId, NotificationType } from './schemas';
 
 export const getNotificationIcon = (type: NotificationType): LucideIcon => {
     switch (type) {
@@ -68,5 +68,24 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         default:
             throw new Error(`Unhandled notification type: ${String(type)}`);
+    }
+};
+
+export const getSectionTitle = (id: NotificationSectionId): string => {
+    switch (id) {
+        case 'today':
+            return 'Dzisiaj';
+        case 'yesterday':
+            return 'Wczoraj';
+        case 'last_7_days':
+            return 'Ostatnie 7 dni';
+        case 'last_30_days':
+            return 'Ostatnie 30 dni';
+        case 'older':
+            return 'Starsze';
+        default: {
+            const _exhaustive: never = id;
+            return _exhaustive;
+        }
     }
 };
