@@ -1,3 +1,5 @@
+import type React from 'react';
+
 import type { LucideIcon } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
@@ -13,6 +15,7 @@ interface SelectCardProps {
     icon: LucideIcon;
     onSelect: () => void;
 
+    disabled?: boolean;
     titleSuffix?: React.ReactNode;
 }
 
@@ -23,6 +26,7 @@ export const SelectCard = ({
     description,
     icon,
     onSelect,
+    disabled = false,
     titleSuffix,
 }: SelectCardProps) => {
     const ringClass =
@@ -45,21 +49,29 @@ export const SelectCard = ({
             ? 'bg-primary/10 text-primary'
             : 'bg-secondary/10 text-secondary';
 
-    const iconWrapperClass = selected ? iconSelectedClass : iconDefaultClass;
+    const iconWrapperClass = disabled
+        ? 'bg-muted text-muted-foreground'
+        : selected
+          ? iconSelectedClass
+          : iconDefaultClass;
 
     return (
         <button
             type="button"
-            onClick={onSelect}
+            disabled={disabled}
+            onClick={disabled ? undefined : onSelect}
             aria-pressed={selected}
-            className="w-full text-left"
+            aria-disabled={disabled}
+            className={cn('w-full text-left', disabled && 'cursor-not-allowed')}
         >
             <Card
                 className={cn(
-                    'transition-all hover:shadow-md',
-                    selected
-                        ? `${ringClass} shadow-md ring-2`
-                        : hoverBorderClass,
+                    'transition-all',
+                    disabled ? 'opacity-60' : 'hover:shadow-md',
+                    !disabled &&
+                        (selected
+                            ? `${ringClass} shadow-md ring-2`
+                            : hoverBorderClass),
                 )}
             >
                 <CardContent className="pt-6">
@@ -71,11 +83,9 @@ export const SelectCard = ({
                             iconClassName="text-current"
                         />
 
-                        <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex-1 space-y-1">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-foreground text-lg font-bold">
-                                    {title}
-                                </h3>
+                                <h3 className="text-lg font-bold">{title}</h3>
                                 {titleSuffix}
                             </div>
 

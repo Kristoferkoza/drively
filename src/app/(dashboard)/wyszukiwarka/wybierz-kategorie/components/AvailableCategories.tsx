@@ -10,20 +10,26 @@ import {
 } from '@/lib/category/constants';
 import { safeGet } from '@/utils/safeGet';
 
+import { isEligibleForCategory } from '../lib/utils';
+
 interface AvailableCategoriesProps {
     selectedCategory: LicenseCategoryCode | null;
+    dateOfBirth: Date;
     handleSelect: (name: LicenseCategoryCode) => void;
 }
 
 export const AvailableCategories = ({
     handleSelect,
     selectedCategory,
+    dateOfBirth,
 }: AvailableCategoriesProps) => (
-    <div className="space-y-2">
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
         {licenseCategories.map(
             ({ uuid, name, description, iconKey, minAge }) => {
-                const Icon = safeGet(LICENSE_CATEGORY_ICONS, iconKey);
-                if (!Icon) return null;
+                const icon = safeGet(LICENSE_CATEGORY_ICONS, iconKey);
+                if (!icon) return null;
+
+                const disabled = !isEligibleForCategory(dateOfBirth, minAge);
 
                 return (
                     <SelectCard
@@ -32,8 +38,11 @@ export const AvailableCategories = ({
                         accent="primary"
                         title={name}
                         description={description}
-                        icon={Icon}
-                        onSelect={() => handleSelect(name)}
+                        icon={icon}
+                        disabled={disabled}
+                        onSelect={() => {
+                            if (!disabled) handleSelect(name);
+                        }}
                         titleSuffix={<Badge>od {minAge} lat</Badge>}
                     />
                 );

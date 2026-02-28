@@ -40,10 +40,10 @@ const statusToBgIconColor: Record<NotificationStatus, BgIconColor> = {
     info: 'blue',
 };
 
-export function NotificationItem({
+export const NotificationItem = ({
     notification,
     onMarkAsRead,
-}: NotificationItemProps) {
+}: NotificationItemProps) => {
     const router = useRouter();
 
     const Icon: LucideIcon = getNotificationIcon(notification.type);
@@ -139,4 +139,4 @@ export function NotificationItem({
             </div>
         </div>
     );
-}
+};

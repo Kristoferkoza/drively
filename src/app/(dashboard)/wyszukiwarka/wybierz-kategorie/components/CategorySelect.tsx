@@ -10,7 +10,7 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { AvailableCategories } from './AvailableCategories';
 import { CategorySelectCTA } from './CategorySelectCTA';
 
-export const CategorySelect = () => {
+export const CategorySelect = ({ dateOfBirth }: { dateOfBirth: Date }) => {
     const router = useRouter();
 
     const [selectedCategory, setSelectedCategory] =
@@ -35,6 +35,7 @@ export const CategorySelect = () => {
                 <AvailableCategories
                     selectedCategory={selectedCategory}
                     handleSelect={handleSelect}
+                    dateOfBirth={dateOfBirth}
                 />
             </div>
 
