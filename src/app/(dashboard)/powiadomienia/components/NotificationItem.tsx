@@ -20,10 +20,10 @@ interface NotificationItemProps {
 }
 
 const statusBorderStyles: Record<NotificationStatus, string> = {
-    success: 'border-green-600/60',
-    warning: 'border-yellow-500/60',
-    error: 'border-red-600/60',
-    info: 'border-blue-600/60',
+    success: 'border-green-600/50 hover:border-green-600/80',
+    warning: 'border-yellow-500/40 hover:border-yellow-600',
+    error: 'border-red-600/50 hover:border-red-600/80',
+    info: 'border-blue-600/50 hover:border-blue-600/80',
 };
 
 const unreadLeftBorderStyles: Record<NotificationStatus, string> = {
@@ -81,7 +81,7 @@ export function NotificationItem({
             onKeyDown={handleKeyDown}
             className={cn(
                 'bg-card relative cursor-pointer rounded-xl border p-4 pr-6 transition-all duration-200',
-                'hover:border-primary/30 hover:shadow-md',
+                'hover:shadow-md',
                 notification.read
                     ? 'border-border'
                     : cn(

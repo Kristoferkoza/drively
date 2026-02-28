@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { SectionHeader } from '@/components/SectionHeader';
 
 import type { NotificationSection } from '../lib/schemas';
 import { getSectionTitle } from '../lib/utils';
@@ -51,9 +52,10 @@ export const NotificationsList = ({
         <div className="space-y-6">
             {nonEmptySections.map((section) => (
                 <section key={section.id} className="space-y-2">
-                    <h3 className="text-muted-foreground text-sm font-bold tracking-wide uppercase">
-                        {getSectionTitle(section.id)}
-                    </h3>
+                    <SectionHeader
+                        label={getSectionTitle(section.id)}
+                        headingTag="h3"
+                    />
 
                     <ul className="space-y-2">
                         {section.items.map((notification) => (

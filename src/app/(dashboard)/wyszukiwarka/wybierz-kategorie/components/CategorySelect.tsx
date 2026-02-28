@@ -3,6 +3,8 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { SectionHeader } from '@/components/SectionHeader';
+
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import { AvailableCategories } from './AvailableCategories';
@@ -28,9 +30,7 @@ export const CategorySelect = () => {
     return (
         <>
             <div className="space-y-3">
-                <h2 className="text-muted-foreground text-lg font-bold uppercase">
-                    Dostępne kategorie
-                </h2>
+                <SectionHeader label="Dostępne kategorie" />
 
                 <AvailableCategories
                     selectedCategory={selectedCategory}

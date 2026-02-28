@@ -1,5 +1,7 @@
 import { Building2, Calendar, ChevronRight, TrendingUp } from 'lucide-react';
 
+import { SectionHeader } from '@/components/SectionHeader';
+
 import { cn } from '@/lib/cn';
 
 interface QuickAction {
@@ -32,10 +34,8 @@ const actions: QuickAction[] = [
 
 export const QuickActions = () => {
     return (
-        <div>
-            <h2 className="mb-3 text-sm font-bold tracking-wide text-gray-600 uppercase">
-                Szybkie akcje
-            </h2>
+        <div className="space-y-3">
+            <SectionHeader label="Szybkie akcje" />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {actions.map(({ icon: Icon, label, description }) => (
