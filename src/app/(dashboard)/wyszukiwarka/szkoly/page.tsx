@@ -13,6 +13,7 @@ export default async function SchoolsPage(
         searchParams: Promise<SearchParams>;
     },
 ) {
+    const dateOfBirth = new Date('2005-01-01'); // TODO: get real user age
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -24,6 +25,7 @@ export default async function SchoolsPage(
             <SchoolsList
                 schools={exampleSchools.items}
                 totalCount={exampleSchools.totalCount}
+                dateOfBirth={dateOfBirth}
             />
         </div>
     );

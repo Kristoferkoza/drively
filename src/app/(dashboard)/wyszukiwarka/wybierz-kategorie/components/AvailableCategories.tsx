@@ -3,11 +3,11 @@
 import { SelectCard } from '@/components/SelectCard';
 import { Badge } from '@/components/ui/badge';
 
-import type { LicenseCategoryCode } from '@/lib/category';
 import {
     LICENSE_CATEGORY_ICONS,
     licenseCategories,
-} from '@/lib/category/constants';
+    type LicenseCategoryCode,
+} from '@/lib/category';
 import { safeGet } from '@/utils/safeGet';
 
 import { isEligibleForCategory } from '../lib/utils';
