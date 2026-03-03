@@ -1,10 +1,10 @@
-import { Clock, MapPin, Phone } from 'lucide-react';
+import { Building2, Clock, MapPin, Phone } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Separator } from '@/components/ui/separator';
 
-import { CardWrapper } from '../../components/CardWrapper';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { SchoolDetails } from '../../lib/schemas';
 import { mockSchoolAvailability } from '../lib/mock';
 
@@ -17,17 +17,20 @@ export const SchoolInfoCard = ({
         schoolDetails;
 
     return (
-        <CardWrapper
+        <DashboardCardWrapper
             title="Informacje o szkole"
-            contentClassName="px-4 sm:px-3 pt-2"
             schoolUuid={uuid}
             href="ustawienia"
+            icon={Building2}
+            iconColor="gray"
+            contentClassName="px-4 sm:px-3 pt-2"
         >
             <div className="space-y-4">
                 <div className="space-y-2 px-2 sm:px-3">
                     <IconText icon={MapPin} iconClassName="size-4">
                         Adres biura
                     </IconText>
+
                     <div className="text-sm">
                         <b>{schoolName}</b>
                         <p>{street}</p>
@@ -64,12 +67,13 @@ export const SchoolInfoCard = ({
                     >
                         Godziny otwarcia
                     </IconText>
+
                     <WeeklyAvailabilityHours
                         availability={mockSchoolAvailability}
                         dayLabelVariant="short"
                     />
                 </div>
             </div>
-        </CardWrapper>
+        </DashboardCardWrapper>
     );
 };

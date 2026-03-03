@@ -1,14 +1,22 @@
+import { Users } from 'lucide-react';
+
 import { pluralizePl } from '@/utils/pluralizePl';
 
-import { CardWrapper } from '../../components/CardWrapper';
 import { StatCell } from '../../components/StatCell';
 import { exampleStaffStats } from '../lib/mock';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 export const StaffCard = ({ schoolUuid }: { schoolUuid: string }) => {
     const { totalCount, presentCount, absentCount } = exampleStaffStats;
 
     return (
-        <CardWrapper title="Pracownicy" schoolUuid={schoolUuid} href="pracownicy">
+        <DashboardCardWrapper
+            title="Pracownicy"
+            schoolUuid={schoolUuid}
+            href="pracownicy"
+            icon={Users}
+            iconColor="purple"
+        >
             <div className="grid grid-cols-3 gap-2 py-2">
                 <StatCell
                     value={totalCount}
@@ -35,6 +43,6 @@ export const StaffCard = ({ schoolUuid }: { schoolUuid: string }) => {
                     })}
                 />
             </div>
-        </CardWrapper>
+        </DashboardCardWrapper>
     );
 };

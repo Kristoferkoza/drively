@@ -1,6 +1,8 @@
+import { Car } from 'lucide-react';
+
 import { pluralizePl } from '@/utils/pluralizePl';
 
-import { CardWrapper } from '../../components/CardWrapper';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import { StatCell } from '../../components/StatCell';
 import { exampleVehiclesStats } from '../lib/mock';
 
@@ -8,7 +10,13 @@ export const VehiclesCard = ({ schoolUuid }: { schoolUuid: string }) => {
     const { allCount, availableCount, inServiceCount } = exampleVehiclesStats;
 
     return (
-        <CardWrapper title="Pojazdy" schoolUuid={schoolUuid} href="pojazdy">
+        <DashboardCardWrapper
+            title="Pojazdy"
+            schoolUuid={schoolUuid}
+            href="pojazdy"
+            icon={Car}
+            iconColor="green"
+        >
             <div className="grid grid-cols-3 gap-2 py-2">
                 <StatCell
                     value={allCount}
@@ -35,6 +43,6 @@ export const VehiclesCard = ({ schoolUuid }: { schoolUuid: string }) => {
                     })}
                 />
             </div>
-        </CardWrapper>
+        </DashboardCardWrapper>
     );
 };
