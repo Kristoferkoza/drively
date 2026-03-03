@@ -1,3 +1,5 @@
+import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
+import { mockAnnouncementsPreview } from '../(announcement)/lib/mock';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
@@ -49,15 +51,7 @@ export const SchoolDetailsCards = ({
             <SchoolInfoCard schoolDetails={schoolDetails} />
 
             {/* Announcements Card (placeholder) */}
-            <div className="bg-background min-h-35 rounded-xl border p-4">
-                <div className="flex items-center justify-between">
-                    <h3 className="font-bold">Ogłoszenia</h3>
-                </div>
-                <p className="text-muted-foreground mt-1 text-sm">
-                    Placeholder: lista ogłoszeń dla pracowników (np. szkolenia,
-                    zmiany organizacyjne), statusy przeczytania.
-                </p>
-            </div>
+            <AnnouncementsCard schoolUuid={schoolDetails.uuid} data={mockAnnouncementsPreview} />
 
             {showStudents && (
                 <div className="bg-background min-h-35 rounded-xl border p-4">
