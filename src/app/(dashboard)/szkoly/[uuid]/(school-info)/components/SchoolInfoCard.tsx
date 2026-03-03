@@ -15,6 +15,7 @@ export const SchoolInfoCard = ({
 }) => {
     const { uuid, schoolName, street, postalCode, city, phone, email } =
         schoolDetails;
+    const schoolAvailability = mockSchoolAvailability;
 
     return (
         <DashboardCardWrapper
@@ -26,34 +27,45 @@ export const SchoolInfoCard = ({
             contentClassName="px-4 sm:px-3 pt-2"
         >
             <div className="space-y-4">
-                <div className="space-y-2 px-2 sm:px-3">
-                    <IconText icon={MapPin} iconClassName="size-4">
-                        Adres biura
-                    </IconText>
+                <div className="flex flex-col sm:flex-row">
+                    <div className="space-y-2 px-2 sm:flex-1 sm:px-3">
+                        <IconText icon={MapPin} iconClassName="size-4">
+                            Adres biura
+                        </IconText>
 
-                    <div className="text-sm">
-                        <b>{schoolName}</b>
-                        <p>{street}</p>
-                        <p>
-                            {postalCode} {city}
-                        </p>
+                        <div className="text-sm">
+                            <strong>{schoolName}</strong>
+                            <p>{street}</p>
+                            <p>
+                                {postalCode} {city}
+                            </p>
+                        </div>
                     </div>
-                </div>
 
-                <Separator />
+                    <div className="px-2 py-3 sm:hidden sm:px-3">
+                        <Separator />
+                    </div>
 
-                <div className="space-y-2 px-2 sm:px-3">
-                    <IconText icon={Phone} iconClassName="size-4">
-                        Kontakt
-                    </IconText>
+                    <div className="hidden px-2 sm:flex sm:px-3">
+                        <Separator
+                            orientation="vertical"
+                            className="self-stretch"
+                        />
+                    </div>
 
-                    <div className="text-sm">
-                        <p>
-                            Numer telefonu: <b>{phone}</b>
-                        </p>
-                        <p>
-                            Adres email: <b>{email}</b>
-                        </p>
+                    <div className="space-y-2 px-2 sm:flex-1 sm:px-3">
+                        <IconText icon={Phone} iconClassName="size-4">
+                            Kontakt
+                        </IconText>
+
+                        <div className="space-y-1 text-sm">
+                            <p>
+                                Numer telefonu: <strong>{phone}</strong>
+                            </p>
+                            <p>
+                                Adres email: <strong>{email}</strong>
+                            </p>
+                        </div>
                     </div>
                 </div>
 
@@ -69,7 +81,7 @@ export const SchoolInfoCard = ({
                     </IconText>
 
                     <WeeklyAvailabilityHours
-                        availability={mockSchoolAvailability}
+                        availability={schoolAvailability}
                         dayLabelVariant="short"
                     />
                 </div>

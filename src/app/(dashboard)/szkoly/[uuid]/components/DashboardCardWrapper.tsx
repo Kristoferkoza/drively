@@ -53,7 +53,7 @@ const CardInner = ({
                     <BgIcon icon={icon} color={iconColor} />
 
                     <div className="min-w-0">
-                        <CardTitle className="truncate text-base">{title}</CardTitle>
+                        <CardTitle className="truncate">{title}</CardTitle>
                         {description && (
                             <div className="text-muted-foreground mt-1 text-sm">
                                 {description}
@@ -67,7 +67,7 @@ const CardInner = ({
                         ? headerRight
                         : clickable && (
                               <span className="text-muted-foreground group-hover:text-primary group-hover:translate-x-1 duration-200 inline-flex items-center gap-1 text-sm transition-all">
-                                  <span className='hidden xl:flex'>{actionLabel ?? 'Szczegóły'}</span>
+                                  <span className='hidden md:flex'>{actionLabel ?? 'Szczegóły'}</span>
                                   <ChevronRightIcon
                                       className="size-4"
                                       aria-hidden="true"
