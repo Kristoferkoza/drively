@@ -4,9 +4,9 @@ import { dateSchema } from '@/lib/schemas/transforms';
 
 export const announcementSchema = z.object({
     uuid: z.uuid(),
-    title: z.string().min(1).max(160),
-    date: dateSchema, // Date
-    pinned: z.boolean().default(false),
+    title: z.string(),
+    date: dateSchema,
+    pinned: z.boolean(),
     preview: z.string(),
 });
 
@@ -14,7 +14,7 @@ export type Announcement = z.infer<typeof announcementSchema>;
 
 export const announcementsPreviewSchema = z
     .object({
-        items: z.array(announcementSchema).default([]),
+        items: z.array(announcementSchema),
     })
     .transform(({ items }) => ({
         items,

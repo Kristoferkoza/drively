@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
 const dashboardNavSchoolSchema = z.object({
-    id: z.number().int(),
-    name: z.string().min(1),
+    uuid: z.uuid,
+    name: z.string(),
 });
 
 export type DashboardNavSchool = z.infer<typeof dashboardNavSchoolSchema>;

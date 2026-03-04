@@ -185,8 +185,8 @@ export const getMobileNavItems = (nav: DashboardNavState) => {
 
 export const getWorkSchoolSubItems = (nav: DashboardNavState): NavSubItem[] => {
     return nav.schools.map((s) => ({
-        key: `school-${s.id}`,
+        key: `school-${s.uuid}`,
         label: s.name,
-        href: `/szkoly/${s.id}`,
+        href: `/szkoly/${s.uuid}`,
     }));
 };
