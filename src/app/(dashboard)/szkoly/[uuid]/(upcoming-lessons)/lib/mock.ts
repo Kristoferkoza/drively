@@ -1,37 +1,65 @@
-import type { UpcomingLessonsPreview } from './schemas';
+import type { WorkLesson } from './schemas';
+import { workLessonsSchema } from './schemas';
 
-export const exampleUpcomingLessonsPreview: UpcomingLessonsPreview = {
-    totalCount: 3,
-    items: [
-        {
-            uuid: '6f3b0f6a-2a4c-4f0f-9f6f-7f7c3c2d1f10',
-            studentFirstName: 'Jan',
-            studentLastName: 'Kowalski',
-            studentFullName: 'Jan Kowalski',
-            datetime: new Date('2026-03-02T10:00:00Z'),
-            category: 'B',
-            schoolUuid: '2d1a7c8e-9f64-4bde-8c3a-3e2a1c9b7d11',
-            duration: 90
-        },
-        {
-            uuid: '0a9b8c7d-6e5f-4d3c-2b1a-0f9e8d7c6b55',
-            studentFirstName: 'Piotr',
-            studentLastName: 'Zieliński',
-            studentFullName: 'Piotr Zieliński',
-            datetime: new Date('2026-03-03T08:15:00Z'),
-            category: 'A',
-            schoolUuid: '2d1a7c8e-9f64-4bde-8c3a-3e2a1c9b7d11',
-            duration: 60
-        },
-        {
-            uuid: 'c1f2a3b4-5d6e-4f70-8123-9abcdeff0011',
-            studentFirstName: 'Anna',
-            studentLastName: 'Nowak',
-            studentFullName: 'Anna Nowak',
-            datetime: new Date('2026-03-03T14:30:00Z'),
-            category: 'C1+E',
-            schoolUuid: '2d1a7c8e-9f64-4bde-8c3a-3e2a1c9b7d11',
-            duration: 90
-        },
-    ],
-};
+export const mockWorkLessons: WorkLesson[] = workLessonsSchema.parse([
+    {
+        uuid: '11111111-1111-4111-8111-111111111111',
+        status: 'cancelled',
+        startTime: '08:00',
+        endTime: '09:30',
+        studentName: 'Alicja Nowak',
+        instructorName: 'Jan Kowalski',
+        vehicleName: 'Toyota Yaris Cross',
+        category: 'B',
+    },
+    {
+        uuid: '22222222-2222-4222-8222-222222222222',
+        status: 'completed',
+        startTime: '10:00',
+        endTime: '11:00',
+        studentName: 'Michał Zieliński',
+        instructorName: 'Anna Wiśniewska',
+        vehicleName: 'Hyundai i20',
+        category: 'B+E',
+    },
+    {
+        uuid: '33333333-3333-4333-8333-333333333333',
+        status: 'scheduled',
+        startTime: '12:15',
+        endTime: '13:45',
+        studentName: 'Karolina Krawczyk',
+        instructorName: 'Jan Kowalski',
+        vehicleName: 'Kia Rio',
+        category: 'B',
+    },
+    {
+        uuid: '44444444-4444-4444-8444-444444444444',
+        status: 'scheduled',
+        startTime: '15:00',
+        endTime: '16:30',
+        studentName: 'Piotr Lewandowski',
+        instructorName: 'Tomasz Kamiński',
+        vehicleName: 'Skoda Fabia',
+        category: 'D',
+    },
+    {
+        uuid: '55555555-5555-4555-8555-555555555555',
+        status: 'completed',
+        startTime: '17:00',
+        endTime: '18:00',
+        studentName: 'Natalia Wójcik',
+        instructorName: 'Anna Wiśniewska',
+        vehicleName: 'Toyota Corolla',
+        category: 'B',
+    },
+    {
+        uuid: '66666666-6666-4666-8666-666666666666',
+        status: 'cancelled',
+        startTime: '18:30',
+        endTime: '19:30',
+        studentName: 'Kacper Dąbrowski',
+        instructorName: 'Tomasz Kamiński',
+        vehicleName: 'Volkswagen Polo',
+        category: 'AM',
+    },
+]);

@@ -4,6 +4,7 @@ import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabili
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
+import { mockWorkLessons } from '../(upcoming-lessons)/lib/mock';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
 import type { SchoolDetails } from '../lib/schemas';
 
@@ -37,7 +38,7 @@ export const SchoolDetailsCards = ({
     return (
         <section className="flex flex-col gap-4 md:gap-5">
             {showUpcomingLessons && (
-                <UpcomingLessonsCard schoolUuid={schoolDetails.uuid} />
+                <UpcomingLessonsCard schoolUuid={schoolDetails.uuid} lessons={mockWorkLessons} />
             )}
 
             {showVehicles && <VehiclesCard schoolUuid={schoolDetails.uuid} />}

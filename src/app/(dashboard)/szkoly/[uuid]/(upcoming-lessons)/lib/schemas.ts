@@ -1,30 +1,30 @@
+import { z } from 'zod';
+
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { dateTimeSchema } from '@/lib/schemas/transforms';
-import z from 'zod';
+import { timeSchema } from '@/lib/schemas/transforms';
 
-const upcomingLessonSchema = z
-    .object({
-        uuid: z.uuid(),
-        studentFirstName: z.string(),
-        studentLastName: z.string(),
+export const workLessonStatusSchema = z.enum([
+    'scheduled',
+    'completed',
+    'cancelled',
+]);
 
-        datetime: dateTimeSchema,
-        duration: z.int(),
-        category: licenseCategoryCodeSchema,
+export type WorkLessonStatus = z.infer<typeof workLessonStatusSchema>;
 
-        schoolUuid: z.uuid(),
-    })
-    .transform((lesson) => ({
-        ...lesson,
-        studentFullName: `${lesson.studentFirstName} ${lesson.studentLastName}`,
-    }));
+export const workLessonSchema = z.object({
+    uuid: z.uuid(),
+    status: workLessonStatusSchema,
 
-export const upcomingLessonsPreviewSchema = z.object({
-    totalCount: z.int(),
-    items: z.array(upcomingLessonSchema),
+    startTime: timeSchema,
+    endTime: timeSchema,
+
+    studentName: z.string().min(1),
+    instructorName: z.string().min(1),
+    vehicleName: z.string().min(1),
+
+    category: licenseCategoryCodeSchema,
 });
 
-export type UpcomingLesson = z.infer<typeof upcomingLessonSchema>;
-export type UpcomingLessonsPreview = z.infer<
-    typeof upcomingLessonsPreviewSchema
->;
+export type WorkLesson = z.infer<typeof workLessonSchema>;
+
+export const workLessonsSchema = z.array(workLessonSchema);
