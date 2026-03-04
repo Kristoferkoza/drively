@@ -3,6 +3,7 @@ import { Car } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 import type { WorkLesson } from '../lib/schemas';
+import { LessonStatusBadge } from './LessonStatusBadge';
 
 const toHm = (t: string) => (t.length >= 5 ? t.slice(0, 5) : t);
 
@@ -36,9 +37,10 @@ export const UpcomingLessonItem = ({ lesson }: { lesson: WorkLesson }) => (
                 </div>
             </div>
 
-            <Badge variant="primary">
-                Kat. {lesson.category}
-            </Badge>
+            <div className="flex items-center gap-2">
+                <LessonStatusBadge status={lesson.status} />
+                <Badge variant="primary">Kat. {lesson.category}</Badge>
+            </div>
         </div>
     </div>
 );
