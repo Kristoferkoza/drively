@@ -1,5 +1,6 @@
 import { Car } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 
 import type { WorkLesson } from '../lib/schemas';
@@ -26,15 +27,13 @@ export const UpcomingLessonItem = ({ lesson }: { lesson: WorkLesson }) => (
                     {lesson.studentName}
                 </p>
 
-                <div className="flex items-center gap-2">
-                    <Car
-                        className="text-muted-foreground size-3"
-                        aria-hidden="true"
-                    />
-                    <span className="text-muted-foreground truncate text-xs">
-                        {lesson.vehicleName}
-                    </span>
-                </div>
+                <IconText
+                    icon={Car}
+                    iconClassName="size-3"
+                    className="truncate text-xs"
+                >
+                    {lesson.vehicleName}
+                </IconText>
             </div>
 
             <div className="flex items-center gap-2">
