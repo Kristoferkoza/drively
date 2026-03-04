@@ -3,6 +3,8 @@ import { mockAnnouncementsPreview } from '../(announcement)/lib/mock';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
+import { StudentsCard } from '../(students)/components/StudentsCard';
+import { exampleStudentsCardStats } from '../(students)/lib/mock';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { mockWorkLessons } from '../(upcoming-lessons)/lib/mock';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
@@ -38,10 +40,18 @@ export const SchoolDetailsCards = ({
     return (
         <section className="flex flex-col gap-4 md:gap-5">
             {showUpcomingLessons && (
-                <UpcomingLessonsCard schoolUuid={schoolDetails.uuid} lessons={mockWorkLessons} />
+                <UpcomingLessonsCard
+                    schoolUuid={schoolDetails.uuid}
+                    lessons={mockWorkLessons}
+                />
             )}
 
-            {showVehicles && <VehiclesCard schoolUuid={schoolDetails.uuid} />}
+            {showStudents && (
+                <StudentsCard
+                    schoolUuid={schoolDetails.uuid}
+                    stats={exampleStudentsCardStats}
+                />
+            )}
 
             {showStaff && <StaffCard schoolUuid={schoolDetails.uuid} />}
 
@@ -51,18 +61,12 @@ export const SchoolDetailsCards = ({
 
             <SchoolInfoCard schoolDetails={schoolDetails} />
 
-            {/* Announcements Card (placeholder) */}
-            <AnnouncementsCard schoolUuid={schoolDetails.uuid} data={mockAnnouncementsPreview} />
+            <AnnouncementsCard
+                schoolUuid={schoolDetails.uuid}
+                data={mockAnnouncementsPreview}
+            />
 
-            {showStudents && (
-                <div className="bg-background min-h-35 rounded-xl border p-4">
-                    <h3 className="font-bold">Uczniowie</h3>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                        Placeholder: lista uczniów + PKK + postępy (zgodnie z
-                        planem).
-                    </p>
-                </div>
-            )}
+            {showVehicles && <VehiclesCard schoolUuid={schoolDetails.uuid} />}
 
             {showReviewsAndPassRate && (
                 <div className="bg-background min-h-35 rounded-xl border p-4">
