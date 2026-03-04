@@ -51,9 +51,9 @@ export const DayAvailabilityHours = ({
         aria-current={isToday ? 'date' : undefined}
         className={cn(
             // Mobile: stack; >=sm: label takes required width, hours wrap in remaining space
-            'grid grid-cols-1 gap-1 px-2 py-1 sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-start sm:gap-4 sm:px-3',
+            'grid grid-cols-1 gap-1 px-2 py-1 sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-start sm:gap-4 sm:px-3 hover:bg-muted/30 rounded-md',
             // Make highlight look good even when stacked
-            isToday && 'bg-muted/40 rounded-md font-bold',
+            isToday && 'bg-muted/50 hover:bg-muted/80 font-bold',
             className,
         )}
     >

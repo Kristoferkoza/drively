@@ -15,7 +15,7 @@ export const AnnouncementItem = ({ item }: { item: Announcement }) => (
 
             <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                    <p className="text-foreground truncate font-bold">
+                    <p className="truncate font-bold">
                         {item.title}
                     </p>
                     <span className="text-muted-foreground shrink-0 text-sm">
