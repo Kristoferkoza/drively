@@ -15,9 +15,10 @@ import { SchoolListFilters } from './SchoolsListFilters';
 interface SchoolListProps {
     schools: DrivingSchool[];
     totalCount: number;
+    dateOfBirth: Date
 }
 
-export const SchoolsList = ({ schools }: SchoolListProps) => {
+export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
     const [categoryName, setCategoryName] = useQueryState(
@@ -37,7 +38,7 @@ export const SchoolsList = ({ schools }: SchoolListProps) => {
     return (
         <>
             {/* FILTERS */}
-            <SchoolListFilters startTransition={startTransition} />
+            <SchoolListFilters startTransition={startTransition} dateOfBirth={dateOfBirth} />
 
             {/* CARDS */}
             {filteredSchools.length === 0 ? (

@@ -17,24 +17,31 @@ import {
 
 import { licenseCategories } from '@/lib/category';
 
-export interface SchoolFiltersState {
-    search: string;
-    category: string;
-    location: string;
-    radius: number;
-    sortBy: 'rating' | 'price' | 'distance';
-}
+import { isEligibleForCategory } from '../../wybierz-kategorie/lib/utils';
+
+// interface SchoolFiltersState {
+//     search: string;
+//     category: string;
+//     location: string;
+//     radius: number;
+//     sortBy: 'rating' | 'price' | 'distance';
+// }
 
 interface SchoolFiltersProps {
     startTransition: TransitionStartFunction;
+    dateOfBirth: Date;
 }
 
-export const SchoolListFilters = ({ startTransition }: SchoolFiltersProps) => {
+export const SchoolListFilters = ({
+    startTransition,
+    dateOfBirth,
+}: SchoolFiltersProps) => {
     const [isOpen, setIsOpen] = useState(false);
 
     const categoryOptions = licenseCategories.map((category) => ({
         label: `${category.name} - ${category.description}`,
         value: category.name,
+        disabled: !isEligibleForCategory(dateOfBirth, category.minAge),
     }));
 
     const sortByOptions: SelectOption[] = [
