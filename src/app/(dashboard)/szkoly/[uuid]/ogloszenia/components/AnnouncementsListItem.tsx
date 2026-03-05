@@ -15,7 +15,7 @@ export const AnnouncementsListItem = ({
         <button
             type="button"
             onClick={onClick}
-            className="bg-muted/50 hover:bg-muted/80 rounded-md p-4 text-left transition-colors"
+            className="hover:bg-muted/50 border-border hover:border-primary rounded-md border bg-white p-4 text-left transition-colors"
         >
             <div className="flex items-start gap-2">
                 {item.pinned && (
@@ -25,17 +25,10 @@ export const AnnouncementsListItem = ({
                     />
                 )}
 
-                <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                        <strong className="truncate">{item.title}</strong>
-                        <span className="text-muted-foreground shrink-0 text-sm">
-                            {formatDate(item.date)}
-                        </span>
-                    </div>
+                <div className="space-y-2">
+                    <h3 className="font-bold text-gray-950">{item.title}</h3>
 
-                    <p className="text-muted-foreground line-clamp-2 text-xs">
-                        {item.content}
-                    </p>
+                    <p className="line-clamp-2 text-xs">{item.content}</p>
 
                     <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                         <span className="inline-flex items-center gap-1">
