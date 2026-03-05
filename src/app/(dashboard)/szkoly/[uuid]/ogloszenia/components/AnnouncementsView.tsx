@@ -117,7 +117,8 @@ export const AnnouncementsView = ({
                 {canManageAnnouncements && (
                     <Button size="sm" onClick={openCreate}>
                         <Plus className="size-4 shrink-0" aria-hidden="true" />
-                        Nowe
+                        <span className='hidden sm:flex'>Dodaj ogłoszenie</span>
+                        <span className='sm:hidden'>Nowe</span>
                     </Button>
                 )}
             </DashboardHeader>
