@@ -110,9 +110,9 @@ export const AnnouncementsView = ({
             <DashboardHeader
                 icon={Megaphone}
                 title="Ogłoszenia"
-                color="red"
+                iconColor="red"
                 backLinkHref={`/szkoly/${schoolUuid}`}
-                backLinkText="Wróć do dashboardu"
+                backLinkText="Wróć do strony głównej"
             >
                 {canManageAnnouncements && (
                     <Button size="sm" onClick={openCreate}>

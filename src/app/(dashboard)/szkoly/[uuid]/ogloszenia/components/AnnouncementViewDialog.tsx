@@ -42,18 +42,22 @@ export const AnnouncementViewDialog = ({
                                 aria-hidden="true"
                             />
                         )}
-                        <DialogTitle className="text-lg">
-                            {item?.title}
-                        </DialogTitle>
+                        <DialogTitle>{item?.title}</DialogTitle>
                     </div>
 
-                    <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs">
+                    <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
                         <span className="inline-flex items-center gap-1">
-                            <Calendar className="size-3" aria-hidden="true" />
+                            <Calendar
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                             {item && formatDate(item.date)}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                            <User className="size-3" aria-hidden="true" />
+                            <User
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                             {item?.authorName}
                         </span>
                         {item?.editedAt && (
@@ -79,12 +83,18 @@ export const AnnouncementViewDialog = ({
                             >
                                 {item.pinned ? (
                                     <>
-                                        <PinOff className="size-4" />
+                                        <PinOff
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
                                         Odepnij
                                     </>
                                 ) : (
                                     <>
-                                        <Pin className="size-4" />
+                                        <Pin
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
                                         Przypnij
                                     </>
                                 )}
@@ -95,7 +105,10 @@ export const AnnouncementViewDialog = ({
                                 size="sm"
                                 onClick={onEdit}
                             >
-                                <Pencil className="size-4" />
+                                <Pencil
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                                 Edytuj
                             </Button>
                         </div>
@@ -105,7 +118,10 @@ export const AnnouncementViewDialog = ({
                             size="sm"
                             onClick={onDelete}
                         >
-                            <Trash2 className="size-4" />
+                            <Trash2
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                             Usuń
                         </Button>
                     </DialogFooter>
