@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+
 import { Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -5,15 +9,18 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
 
+import { AnnouncementCreateDialogForm } from './AnnouncementCreateDialogForm';
+
 export const AnnouncementCreateDialog = () => {
+    const [open, setOpen] = useState(false);
+    
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm">
                     <Plus className="size-4 shrink-0" aria-hidden="true" />
@@ -28,7 +35,7 @@ export const AnnouncementCreateDialog = () => {
                     </DialogDescription>
                 </DialogHeader>
 
-                <DialogFooter></DialogFooter>
+                <AnnouncementCreateDialogForm setOpen={setOpen} />
             </DialogContent>
         </Dialog>
     );
