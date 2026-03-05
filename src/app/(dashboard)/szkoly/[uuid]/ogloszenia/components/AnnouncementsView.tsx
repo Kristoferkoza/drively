@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from 'react';
 
-import { Megaphone } from 'lucide-react';
+import { Megaphone, Plus } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementDeleteDialog } from './AnnouncementDeleteDialog';
 import { AnnouncementEditDialog } from './AnnouncementEditDialog';
 import { AnnouncementViewDialog } from './AnnouncementViewDialog';
 import { AnnouncementsList } from './AnnouncementsList';
-import { AnnouncementsToolbar } from './AnnouncementsToolbar';
 
 export const AnnouncementsView = ({
     schoolUuid,
@@ -40,11 +40,6 @@ export const AnnouncementsView = ({
     const editItem = useMemo(
         () => announcements.find((a) => a.uuid === editUuid) ?? null,
         [announcements, editUuid],
-    );
-
-    const pinnedCount = useMemo(
-        () => announcements.filter((a) => a.pinned).length,
-        [announcements],
     );
 
     const openCreate = () => {
@@ -112,15 +107,20 @@ export const AnnouncementsView = ({
 
     return (
         <div className="space-y-6">
-            <DashboardHeader icon={Megaphone} title="Ogłoszenia" color="red" />
-
-            <AnnouncementsToolbar
-                schoolUuid={schoolUuid}
-                totalCount={announcements.length}
-                pinnedCount={pinnedCount}
-                canManageAnnouncements={canManageAnnouncements}
-                onCreate={openCreate}
-            />
+            <DashboardHeader
+                icon={Megaphone}
+                title="Ogłoszenia"
+                color="red"
+                backLinkHref={`/szkoly/${schoolUuid}`}
+                backLinkText="Wróć do dashboardu"
+            >
+                {canManageAnnouncements && (
+                    <Button size="sm" onClick={openCreate}>
+                        <Plus className="size-4 shrink-0" aria-hidden="true" />
+                        Nowe
+                    </Button>
+                )}
+            </DashboardHeader>
 
             <AnnouncementsList
                 items={announcements}

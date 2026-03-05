@@ -4,17 +4,24 @@ import { ArrowLeft, type LucideIcon } from 'lucide-react';
 
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 
-interface DashboardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
-    icon: LucideIcon;
-    title: string;
-    description?: string;
+type BackLinkProps =
+    | {
+          backLinkHref: string;
+          backLinkText: string;
+      }
+    | {
+          backLinkHref?: never;
+          backLinkText?: never;
+      };
 
-    backLinkText?: string;
-    backLinkHref?: string;
-
-    iconColor?: BgIconColor;
-    children?: React.ReactNode;
-}
+type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
+    BackLinkProps & {
+        icon: LucideIcon;
+        title: string;
+        description?: string;
+        iconColor?: BgIconColor;
+        children?: React.ReactNode;
+    };
 
 export const DashboardHeader = ({
     icon,
@@ -27,7 +34,7 @@ export const DashboardHeader = ({
     ...props
 }: DashboardHeaderProps) => (
     <div className="space-y-2">
-        {backLinkText && backLinkHref && (
+        {backLinkHref && backLinkText && (
             <Link
                 href={backLinkHref}
                 className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors"
@@ -36,7 +43,8 @@ export const DashboardHeader = ({
                 {backLinkText}
             </Link>
         )}
-        <div className="flex justify-between gap-4">
+
+        <div className="flex justify-between items-center gap-4">
             <div className="flex items-center gap-4" {...props}>
                 <BgIcon icon={icon} color={iconColor} size="xl" />
                 <div>
@@ -48,6 +56,7 @@ export const DashboardHeader = ({
                     )}
                 </div>
             </div>
+
             {children}
         </div>
     </div>
