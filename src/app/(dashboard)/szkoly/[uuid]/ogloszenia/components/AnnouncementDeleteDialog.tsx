@@ -12,11 +12,9 @@ import {
 export const AnnouncementDeleteDialog = ({
     open,
     onOpenChange,
-    onConfirm,
 }: {
     open: boolean;
     onOpenChange(open: boolean): void;
-    onConfirm(): void;
 }) => {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -30,7 +28,7 @@ export const AnnouncementDeleteDialog = ({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction onClick={onConfirm}>
+                    <AlertDialogAction>
                         Usuń
                     </AlertDialogAction>
                 </AlertDialogFooter>

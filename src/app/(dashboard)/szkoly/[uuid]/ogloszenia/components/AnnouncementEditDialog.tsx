@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,30 +16,16 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
-import type { Announcement } from '../lib/schemas';
-
 export const AnnouncementEditDialog = ({
     open,
     onOpenChange,
-    item,
-    onSave,
 }: {
     open: boolean;
     onOpenChange(open: boolean): void;
-    item: Announcement | null;
-    onSave(payload: { title: string; content: string; pinned: boolean }): void;
 }) => {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [pinned, setPinned] = useState(false);
-
-    useEffect(() => {
-        if (!open) return;
-
-        setTitle(item?.title ?? '');
-        setContent(item?.content ?? '');
-        setPinned(item?.pinned ?? false);
-    }, [open, item]);
 
     const canSave = title.trim().length > 0 && content.trim().length > 0;
 
@@ -47,13 +33,9 @@ export const AnnouncementEditDialog = ({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>
-                        {item ? 'Edytuj ogłoszenie' : 'Nowe ogłoszenie'}
-                    </DialogTitle>
+                    <DialogTitle>Edytuj ogłoszenie</DialogTitle>
                     <DialogDescription>
-                        {item
-                            ? 'Zmień treść ogłoszenia i zapisz.'
-                            : 'Utwórz nowe ogłoszenie dla pracowników.'}
+                        Zmień treść ogłoszenia i zapisz.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -98,12 +80,7 @@ export const AnnouncementEditDialog = ({
                     >
                         Anuluj
                     </Button>
-                    <Button
-                        onClick={() => onSave({ title, content, pinned })}
-                        disabled={!canSave}
-                    >
-                        {item ? 'Zapisz zmiany' : 'Opublikuj'}
-                    </Button>
+                    <Button disabled={!canSave}>Zapisz zmiany</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

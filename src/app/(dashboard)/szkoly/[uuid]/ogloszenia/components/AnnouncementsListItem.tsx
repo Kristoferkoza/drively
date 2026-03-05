@@ -4,17 +4,10 @@ import { formatDate } from '@/utils/date';
 
 import type { Announcement } from '../lib/schemas';
 
-export const AnnouncementsListItem = ({
-    item,
-    onClick,
-}: {
-    item: Announcement;
-    onClick(): void;
-}) => {
+export const AnnouncementsListItem = ({ item }: { item: Announcement }) => {
     return (
         <button
             type="button"
-            onClick={onClick}
             className="hover:bg-muted/50 border-border hover:border-primary rounded-md border bg-white p-4 text-left transition-colors"
         >
             <div className="flex items-start gap-2">

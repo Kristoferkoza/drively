@@ -14,7 +14,7 @@ export default async function AnnouncementsPage({
     return (
         <AnnouncementsView
             schoolUuid={uuid}
-            initialAnnouncements={mockAnnouncements}
+            announcements={mockAnnouncements}
             canManageAnnouncements={canManageAnnouncements}
         />
     );
