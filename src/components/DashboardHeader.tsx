@@ -1,31 +1,54 @@
-import type { LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+
+import { ArrowLeft, type LucideIcon } from 'lucide-react';
 
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
-
-import { cn } from '@/lib/cn';
 
 interface DashboardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
     icon: LucideIcon;
     title: string;
     description?: string;
+
+    backLinkText?: string;
+    backLinkHref?: string;
+
     iconColor?: BgIconColor;
+    children?: React.ReactNode;
 }
 
 export const DashboardHeader = ({
     icon,
     title,
     description,
+    backLinkText,
+    backLinkHref,
     iconColor = 'blue',
-    className,
+    children,
     ...props
 }: DashboardHeaderProps) => (
-    <div className={cn('flex items-center gap-4', className)} {...props}>
-        <BgIcon icon={icon} color={iconColor} size="xl" />
-        <div>
-            <h1 className="text-foreground text-xl font-bold">{title}</h1>
-            {description && (
-                <p className="text-muted-foreground">{description}</p>
-            )}
+    <div className="space-y-2">
+        {backLinkText && backLinkHref && (
+            <Link
+                href={backLinkHref}
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors"
+            >
+                <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+                {backLinkText}
+            </Link>
+        )}
+        <div className="flex justify-between gap-4">
+            <div className="flex items-center gap-4" {...props}>
+                <BgIcon icon={icon} color={iconColor} size="xl" />
+                <div>
+                    <h1 className="text-foreground text-xl font-bold">
+                        {title}
+                    </h1>
+                    {description && (
+                        <p className="text-muted-foreground">{description}</p>
+                    )}
+                </div>
+            </div>
+            {children}
         </div>
     </div>
 );
