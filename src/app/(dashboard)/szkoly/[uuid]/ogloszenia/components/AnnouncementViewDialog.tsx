@@ -32,86 +32,87 @@ export const AnnouncementViewDialog = ({
     onTogglePin(): void;
     onEdit(): void;
     onDelete(): void;
-}) => {
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-xl">
-                <DialogHeader>
-                    <div className="flex items-center gap-2">
-                        {item?.pinned && (
-                            <Pin
-                                className="text-destructive size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        )}
-                        <DialogTitle>{item?.title}</DialogTitle>
-                    </div>
-
-                    <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
-                        <span className="inline-flex items-center gap-1">
-                            <Calendar className="size-4 shrink-0" />
-                            {item && formatDate(item.date)}
-                        </span>
-
-                        <span className="inline-flex items-center gap-1">
-                            <User className="size-4 shrink-0" />
-                            {item?.authorName}
-                        </span>
-
-                        {item?.editedAt && (
-                            <span className="italic">
-                                edytowano {formatDate(item.editedAt)}
-                            </span>
-                        )}
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="py-2 text-sm whitespace-pre-line">
-                    {item?.content}
+}) => (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-xl">
+            <DialogHeader>
+                <div className="flex items-center gap-2">
+                    {item?.pinned && (
+                        <Pin
+                            className="text-destructive size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                    )}
+                    <DialogTitle>{item?.title}</DialogTitle>
                 </div>
 
-                {canManageAnnouncements && item && (
-                    <DialogFooter className="flex-row gap-2 sm:justify-between">
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={onTogglePin}
-                            >
-                                {item.pinned ? (
-                                    <>
-                                        <PinOff className="size-4 shrink-0" />
-                                        Odepnij
-                                    </>
-                                ) : (
-                                    <>
-                                        <Pin className="size-4 shrink-0" />
-                                        Przypnij
-                                    </>
-                                )}
-                            </Button>
+                <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
+                    <span className="inline-flex items-center gap-1">
+                        <Calendar className="size-4 shrink-0" />
+                        {item && formatDate(item.date)}
+                    </span>
 
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={onEdit}
-                            >
-                                <Pencil className="size-4 shrink-0" />
-                                Edytuj
-                            </Button>
-                        </div>
+                    <span className="inline-flex items-center gap-1">
+                        <User className="size-4 shrink-0" />
+                        {item?.authorName}
+                    </span>
+
+                    {item?.editedAt && (
+                        <span className="italic">
+                            edytowano {formatDate(item.editedAt)}
+                        </span>
+                    )}
+                </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-2 text-sm whitespace-pre-line">
+                {item?.content}
+            </div>
+
+            {canManageAnnouncements && item && (
+                <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            size="sm"
+                            onClick={onTogglePin}
+                        >
+                            {item.pinned ? (
+                                <>
+                                    <PinOff className="size-4 shrink-0" />
+                                    Odepnij
+                                </>
+                            ) : (
+                                <>
+                                    <Pin className="size-4 shrink-0" />
+                                    Przypnij
+                                </>
+                            )}
+                        </Button>
 
                         <Button
-                            variant="destructive"
+                            variant="outline"
                             size="sm"
-                            onClick={onDelete}
+                            onClick={onEdit}
+                            className="w-full sm:w-auto"
                         >
-                            <Trash2 className="size-4 shrink-0" />
-                            Usuń
+                            <Pencil className="size-4 shrink-0" />
+                            Edytuj
                         </Button>
-                    </DialogFooter>
-                )}
-            </DialogContent>
-        </Dialog>
-    );
-};
+                    </div>
+
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={onDelete}
+                        className="w-full sm:w-auto"
+                    >
+                        <Trash2 className="size-4 shrink-0" />
+                        Usuń
+                    </Button>
+                </DialogFooter>
+            )}
+        </DialogContent>
+    </Dialog>
+);

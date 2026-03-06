@@ -14,23 +14,21 @@ export const AnnouncementsView = ({
     schoolUuid: string;
     announcements: Announcement[];
     canManageAnnouncements: boolean;
-}) => {
-    return (
-        <div className="space-y-6">
-            <DashboardHeader
-                icon={Megaphone}
-                title="Ogłoszenia"
-                iconColor="red"
-                backLinkHref={`/szkoly/${schoolUuid}`}
-                backLinkText="Wróć do strony głównej"
-            >
-                {canManageAnnouncements && <AnnouncementCreateDialog />}
-            </DashboardHeader>
+}) => (
+    <div className="space-y-6">
+        <DashboardHeader
+            icon={Megaphone}
+            title="Ogłoszenia"
+            iconColor="red"
+            backLinkHref={`/szkoly/${schoolUuid}`}
+            backLinkText="Wróć do strony głównej"
+        >
+            {canManageAnnouncements && <AnnouncementCreateDialog />}
+        </DashboardHeader>
 
-            <AnnouncementsDialogsController
-                announcements={announcements}
-                canManageAnnouncements={canManageAnnouncements}
-            />
-        </div>
-    );
-};
+        <AnnouncementsDialogsController
+            announcements={announcements}
+            canManageAnnouncements={canManageAnnouncements}
+        />
+    </div>
+);

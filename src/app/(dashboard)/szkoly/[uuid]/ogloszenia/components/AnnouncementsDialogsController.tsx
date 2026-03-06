@@ -93,7 +93,7 @@ export const AnnouncementsDialogsController = ({
                 : 'Ogłoszenie zostało odpięte.',
         );
 
-        router.refresh()
+        router.refresh();
     };
 
     const handleEditSuccess = (updatedAnnouncement: Announcement) => {
@@ -136,35 +136,41 @@ export const AnnouncementsDialogsController = ({
                 onSelect={openViewDialog}
             />
 
-            {selectedAnnouncement && <AnnouncementViewDialog
-                item={selectedAnnouncement}
-                open={activeDialog === 'view'}
-                onOpenChange={(open) => {
-                    if (!open) closeAllDialogs();
-                }}
-                canManageAnnouncements={canManageAnnouncements}
-                onTogglePin={handleTogglePin}
-                onEdit={openEditDialog}
-                onDelete={openDeleteDialog}
-            />}
+            {selectedAnnouncement && (
+                <AnnouncementViewDialog
+                    item={selectedAnnouncement}
+                    open={activeDialog === 'view'}
+                    onOpenChange={(open) => {
+                        if (!open) closeAllDialogs();
+                    }}
+                    canManageAnnouncements={canManageAnnouncements}
+                    onTogglePin={handleTogglePin}
+                    onEdit={openEditDialog}
+                    onDelete={openDeleteDialog}
+                />
+            )}
 
-            {selectedAnnouncement && <AnnouncementEditDialog
-                item={selectedAnnouncement}
-                open={activeDialog === 'edit'}
-                onOpenChange={(open) => {
-                    setActiveDialog(open ? 'edit' : 'view');
-                }}
-                onSuccess={handleEditSuccess}
-            />}
+            {selectedAnnouncement && (
+                <AnnouncementEditDialog
+                    item={selectedAnnouncement}
+                    open={activeDialog === 'edit'}
+                    onOpenChange={(open) => {
+                        setActiveDialog(open ? 'edit' : 'view');
+                    }}
+                    onSuccess={handleEditSuccess}
+                />
+            )}
 
-            {selectedAnnouncement && <AnnouncementDeleteDialog
-                item={selectedAnnouncement}
-                open={activeDialog === 'delete'}
-                onOpenChange={(open) => {
-                    setActiveDialog(open ? 'delete' : 'view');
-                }}
-                onConfirm={handleDeleteSuccess}
-            />}
+            {selectedAnnouncement && (
+                <AnnouncementDeleteDialog
+                    item={selectedAnnouncement}
+                    open={activeDialog === 'delete'}
+                    onOpenChange={(open) => {
+                        setActiveDialog(open ? 'delete' : 'view');
+                    }}
+                    onConfirm={handleDeleteSuccess}
+                />
+            )}
         </>
     );
 };

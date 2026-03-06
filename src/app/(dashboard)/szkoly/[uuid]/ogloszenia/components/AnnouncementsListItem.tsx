@@ -12,8 +12,7 @@ export const AnnouncementsListItem = ({
 }: {
     item: Announcement;
     onClick(): void;
-}) => {
-    return (
+}) =>  (
         <button
             type="button"
             onClick={onClick}
@@ -59,4 +58,3 @@ export const AnnouncementsListItem = ({
             </div>
         </button>
     );
-};
