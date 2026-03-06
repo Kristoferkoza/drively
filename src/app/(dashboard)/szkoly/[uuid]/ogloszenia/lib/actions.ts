@@ -51,7 +51,7 @@ export const createAnnouncement = async (
             title,
             content,
             pinned,
-            deadline,
+            new Date(deadline),
         );
     } catch (error) {
         console.error('[createAnnouncement] Network error:', error);

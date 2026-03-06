@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -9,21 +9,21 @@ import { Button } from '@/components/ui/button';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import {
     Form,
-    // FormControl,
-    // FormDescription,
-    // FormField,
-    // FormItem,
-    // FormLabel,
-    // FormMessage,
+    FormControl,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
 } from '@/components/ui/form';
-// import { Input } from '@/components/ui/input';
+import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-// import { Textarea } from '@/components/ui/textarea';
+import { Textarea } from '@/components/ui/textarea';
 
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
-import { createAnnouncementSchema } from '../lib/schemas';
 import { createAnnouncement } from '../lib/actions';
+import { createAnnouncementSchema } from '../lib/schemas';
 
 interface AnnouncementCreateDialogFormProps {
     setOpen(open: boolean): void;
@@ -33,6 +33,9 @@ export const AnnouncementCreateDialogForm = ({
     setOpen,
 }: AnnouncementCreateDialogFormProps) => {
     const router = useRouter();
+
+    const submissionIdRef = useRef(0);
+    const handledSubmissionIdRef = useRef(0);
 
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
@@ -47,32 +50,50 @@ export const AnnouncementCreateDialogForm = ({
         });
 
     useEffect(() => {
+        if (submissionIdRef.current === 0) return;
+        if (pending) return;
+        if (handledSubmissionIdRef.current === submissionIdRef.current) return;
+
+        handledSubmissionIdRef.current = submissionIdRef.current;
+
         if (!state.success) {
-            toast.success('Wystąpił niespodziewany błąd.', {
+            toast.error(state.message ?? 'Wystąpił niespodziewany błąd.', {
                 description:
-                    'Spróbuj ponownie za chwilę. Jeśli błąd nie zniknie - zgłoś nam ten błąd.',
+                    state.description ??
+                    'Spróbuj ponownie za chwilę. Jeśli błąd nie zniknie, zgłoś nam ten błąd.',
             });
+            return;
         }
 
-        if (state.message) {
-            toast.success(state.message, {
-                description: state.description,
-            });
-        }
+        toast.success(state.message ?? 'Ogłoszenie zostało dodane.', {
+            description: state.description,
+        });
 
+        form.reset();
         setOpen(false);
         router.refresh();
-    }, [state.success, state.message, state.description, router, setOpen]);
+    }, [
+        pending,
+        state.success,
+        state.message,
+        state.description,
+        form,
+        router,
+        setOpen,
+    ]);
 
     return (
         <Form {...form}>
             <form
-                onSubmit={handleSubmit}
                 ref={formRef}
+                onSubmit={(event) => {
+                    submissionIdRef.current += 1;
+                    handleSubmit(event);
+                }}
                 className="space-y-6"
-                aria-label="Formularz opisu zajęć"
+                aria-label="Formularz tworzenia ogłoszenia"
             >
-                {/* <FormField
+                <FormField
                     control={form.control}
                     name="title"
                     render={({ field }) => (
@@ -85,15 +106,15 @@ export const AnnouncementCreateDialogForm = ({
                                 />
                             </FormControl>
                             <FormDescription>
-                                {field.value?.trim().length ?? 0} / min. 10 -
-                                max. 150 znaków
+                                {field.value.trim().length} / min. 10 - max. 150
+                                znaków
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
-                /> */}
+                />
 
-                {/* <FormField
+                <FormField
                     control={form.control}
                     name="content"
                     render={({ field }) => (
@@ -107,13 +128,57 @@ export const AnnouncementCreateDialogForm = ({
                                 />
                             </FormControl>
                             <FormDescription>
-                                {field.value?.trim().length ?? 0} / min. 10 -
-                                max. 1000 znaków
+                                {field.value.trim().length} / min. 10 - max.
+                                1000 znaków
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
-                /> */}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="deadline"
+                    render={({ field }) => (
+                        <FormItem className="gap-2">
+                            <FormLabel>Termin publikacji</FormLabel>
+                            <FormControl>
+                                <Input type="date" {...field} />
+                            </FormControl>
+                            <FormDescription>
+                                Pole opcjonalne, jeśli schema na to pozwala.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="pinned"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-1">
+                                <FormLabel>Przypnij ogłoszenie</FormLabel>
+                                <FormDescription>
+                                    Przypięte ogłoszenie będzie widoczne wyżej
+                                    na liście.
+                                </FormDescription>
+                            </div>
+
+                            <FormControl>
+                                <input
+                                    type="checkbox"
+                                    checked={field.value}
+                                    onChange={(event) =>
+                                        field.onChange(event.target.checked)
+                                    }
+                                    className="h-4 w-4"
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
 
                 <DialogFooter>
                     <DialogClose asChild>
@@ -121,8 +186,9 @@ export const AnnouncementCreateDialogForm = ({
                             Anuluj
                         </Button>
                     </DialogClose>
+
                     <Button size="sm" type="submit" disabled={pending}>
-                        Oznacz do poprawy
+                        Dodaj ogłoszenie
                         {pending && <Spinner className="size-4" />}
                     </Button>
                 </DialogFooter>
