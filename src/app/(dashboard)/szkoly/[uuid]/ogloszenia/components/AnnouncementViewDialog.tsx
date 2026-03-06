@@ -33,7 +33,7 @@ export const AnnouncementViewDialog = ({
     onDelete(): void;
 }) => (
     <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent>
             <DialogHeader>
                 <div className="flex items-center gap-2">
                     {item.pinned && (
@@ -47,12 +47,15 @@ export const AnnouncementViewDialog = ({
 
                 <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
                     <span className="inline-flex items-center gap-1">
-                        <Calendar className="size-4 shrink-0" />
+                        <Calendar
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
                         {item && formatDate(item.date)}
                     </span>
 
                     <span className="inline-flex items-center gap-1">
-                        <User className="size-4 shrink-0" />
+                        <User className="size-4 shrink-0" aria-hidden="true" />
                         {item.authorName}
                     </span>
 
