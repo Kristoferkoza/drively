@@ -1,3 +1,5 @@
+'use client';
+
 import { Calendar, Pencil, Pin, PinOff, Trash2, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -23,7 +25,7 @@ export const AnnouncementViewDialog = ({
     onEdit,
     onDelete,
 }: {
-    item: Announcement | null;
+    item: Announcement;
     open: boolean;
     onOpenChange(open: boolean): void;
     canManageAnnouncements: boolean;
@@ -47,19 +49,15 @@ export const AnnouncementViewDialog = ({
 
                     <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
                         <span className="inline-flex items-center gap-1">
-                            <Calendar
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
+                            <Calendar className="size-4 shrink-0" />
                             {item && formatDate(item.date)}
                         </span>
+
                         <span className="inline-flex items-center gap-1">
-                            <User
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
+                            <User className="size-4 shrink-0" />
                             {item?.authorName}
                         </span>
+
                         {item?.editedAt && (
                             <span className="italic">
                                 edytowano {formatDate(item.editedAt)}
@@ -79,22 +77,15 @@ export const AnnouncementViewDialog = ({
                                 variant="outline"
                                 size="sm"
                                 onClick={onTogglePin}
-                                className="gap-2"
                             >
                                 {item.pinned ? (
                                     <>
-                                        <PinOff
-                                            className="size-4 shrink-0"
-                                            aria-hidden="true"
-                                        />
+                                        <PinOff className="size-4 shrink-0" />
                                         Odepnij
                                     </>
                                 ) : (
                                     <>
-                                        <Pin
-                                            className="size-4 shrink-0"
-                                            aria-hidden="true"
-                                        />
+                                        <Pin className="size-4 shrink-0" />
                                         Przypnij
                                     </>
                                 )}
@@ -105,10 +96,7 @@ export const AnnouncementViewDialog = ({
                                 size="sm"
                                 onClick={onEdit}
                             >
-                                <Pencil
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
+                                <Pencil className="size-4 shrink-0" />
                                 Edytuj
                             </Button>
                         </div>
@@ -118,10 +106,7 @@ export const AnnouncementViewDialog = ({
                             size="sm"
                             onClick={onDelete}
                         >
-                            <Trash2
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
+                            <Trash2 className="size-4 shrink-0" />
                             Usuń
                         </Button>
                     </DialogFooter>

@@ -1,10 +1,14 @@
+'use client';
+
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementsListItem } from './AnnouncementsListItem';
 
 export const AnnouncementsList = ({
     announcements,
+    onSelect,
 }: {
     announcements: Announcement[];
+    onSelect(announcement: Announcement): void;
 }) => {
     if (announcements.length === 0) {
         return (
@@ -20,6 +24,7 @@ export const AnnouncementsList = ({
                 <AnnouncementsListItem
                     key={announcement.uuid}
                     item={announcement}
+                    onClick={() => onSelect(announcement)}
                 />
             ))}
         </div>

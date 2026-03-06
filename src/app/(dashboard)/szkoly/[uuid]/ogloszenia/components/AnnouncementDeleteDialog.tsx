@@ -1,3 +1,5 @@
+'use client';
+
 import {
     AlertDialog,
     AlertDialogAction,
@@ -9,12 +11,18 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
+import type { Announcement } from '../lib/schemas';
+
 export const AnnouncementDeleteDialog = ({
+    item,
     open,
     onOpenChange,
+    onConfirm,
 }: {
+    item: Announcement;
     open: boolean;
     onOpenChange(open: boolean): void;
+    onConfirm(): void;
 }) => {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -22,13 +30,14 @@ export const AnnouncementDeleteDialog = ({
                 <AlertDialogHeader>
                     <AlertDialogTitle>Usuń ogłoszenie</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Czy na pewno chcesz usunąć to ogłoszenie? Tej operacji
-                        nie można cofnąć.
+                        Czy na pewno chcesz usunąć ogłoszenie
+                        {` „${item.title}”`}? Tej operacji nie można cofnąć.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
+
                 <AlertDialogFooter>
                     <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                    <AlertDialogAction>
+                    <AlertDialogAction onClick={onConfirm}>
                         Usuń
                     </AlertDialogAction>
                 </AlertDialogFooter>

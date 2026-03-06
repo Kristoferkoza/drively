@@ -1,13 +1,22 @@
+'use client';
+
 import { Calendar, Pin, User } from 'lucide-react';
 
 import { formatDate } from '@/utils/date';
 
 import type { Announcement } from '../lib/schemas';
 
-export const AnnouncementsListItem = ({ item }: { item: Announcement }) => {
+export const AnnouncementsListItem = ({
+    item,
+    onClick,
+}: {
+    item: Announcement;
+    onClick(): void;
+}) => {
     return (
         <button
             type="button"
+            onClick={onClick}
             className="hover:bg-muted/50 border-border hover:border-primary rounded-md border bg-white p-4 text-left transition-colors"
         >
             <div className="flex items-start gap-2">
@@ -31,6 +40,7 @@ export const AnnouncementsListItem = ({ item }: { item: Announcement }) => {
                             />
                             {formatDate(item.date)}
                         </span>
+
                         <span className="inline-flex items-center gap-1">
                             <User
                                 className="size-3 shrink-0"
@@ -38,6 +48,7 @@ export const AnnouncementsListItem = ({ item }: { item: Announcement }) => {
                             />
                             {item.authorName}
                         </span>
+
                         {item.editedAt && (
                             <span className="italic">
                                 edytowano {formatDate(item.editedAt)}

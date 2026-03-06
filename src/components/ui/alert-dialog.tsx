@@ -115,7 +115,7 @@ function AlertDialogTitle({
         <AlertDialogPrimitive.Title
             data-slot="alert-dialog-title"
             className={cn(
-                'text-lg font-bold text-destructive flex items-center gap-2 sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+                'text-xl font-bold text-destructive flex items-center gap-2 sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
                 className,
             )}
             {...props}
@@ -130,7 +130,7 @@ function AlertDialogDescription({
     return (
         <AlertDialogPrimitive.Description
             data-slot="alert-dialog-description"
-            className={cn('text-muted-foreground text-sm', className)}
+            className={className}
             {...props}
         />
     );
@@ -154,7 +154,7 @@ function AlertDialogMedia({
 
 function AlertDialogAction({
     className,
-    variant = 'default',
+    variant = 'destructive',
     size = 'default',
     ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> &

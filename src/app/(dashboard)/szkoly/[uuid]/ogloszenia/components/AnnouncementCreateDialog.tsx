@@ -29,7 +29,7 @@ export const AnnouncementCreateDialog = () => {
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Dodaj Ogłoszenie</DialogTitle>
+                    <DialogTitle>Dodaj ogłoszenie</DialogTitle>
                     <DialogDescription>
                         Przekaż informację dla swoich współpracowników
                     </DialogDescription>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,18 +16,48 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
+import type { Announcement } from '../lib/schemas';
+
 export const AnnouncementEditDialog = ({
+    item,
     open,
     onOpenChange,
+    onSuccess,
 }: {
+    item: Announcement;
     open: boolean;
     onOpenChange(open: boolean): void;
+    onSuccess(updatedAnnouncement: Announcement): void;
 }) => {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [pinned, setPinned] = useState(false);
 
-    const canSave = title.trim().length > 0 && content.trim().length > 0;
+    useEffect(() => {
+        if (!item || !open) return;
+
+        setTitle(item.title);
+        setContent(item.content);
+        setPinned(item.pinned);
+    }, [item, open]);
+
+    const canSave =
+        title.trim().length >= 10 &&
+        title.trim().length <= 150 &&
+        content.trim().length >= 10 &&
+        content.trim().length <= 1000;
+
+    const handleSave = () => {
+        if (!item || !canSave) return;
+
+        onSuccess({
+            ...item,
+            title: title.trim(),
+            content: content.trim(),
+            pinned,
+            editedAt: new Date(),
+        });
+    };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -46,7 +76,7 @@ export const AnnouncementEditDialog = ({
                             id="ann-title"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Tytuł ogłoszenia…"
+                            placeholder="Tytuł ogłoszenia..."
                         />
                     </div>
 
@@ -56,7 +86,7 @@ export const AnnouncementEditDialog = ({
                             id="ann-content"
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
-                            placeholder="Treść ogłoszenia…"
+                            placeholder="Treść ogłoszenia..."
                             rows={6}
                         />
                     </div>
@@ -80,7 +110,9 @@ export const AnnouncementEditDialog = ({
                     >
                         Anuluj
                     </Button>
-                    <Button disabled={!canSave}>Zapisz zmiany</Button>
+                    <Button disabled={!canSave} onClick={handleSave}>
+                        Zapisz zmiany
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

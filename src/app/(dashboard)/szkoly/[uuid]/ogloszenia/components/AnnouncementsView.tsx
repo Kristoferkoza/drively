@@ -4,7 +4,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementCreateDialog } from './AnnouncementCreateDialog';
-import { AnnouncementsList } from './AnnouncementsList';
+import { AnnouncementsDialogsController } from './AnnouncementsDialogsController';
 
 export const AnnouncementsView = ({
     schoolUuid,
@@ -27,7 +27,10 @@ export const AnnouncementsView = ({
                 {canManageAnnouncements && <AnnouncementCreateDialog />}
             </DashboardHeader>
 
-            <AnnouncementsList announcements={announcements} />
+            <AnnouncementsDialogsController
+                announcements={announcements}
+                canManageAnnouncements={canManageAnnouncements}
+            />
         </div>
     );
 };
