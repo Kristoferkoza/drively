@@ -1,13 +1,11 @@
 'use client';
 
-import { Calendar, Pencil, Pin, PinOff, Trash2, User } from 'lucide-react';
+import { Calendar, Pin, User } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
@@ -15,6 +13,7 @@ import {
 import { formatDate } from '@/utils/date';
 
 import type { Announcement } from '../lib/schemas';
+import { AnnouncementViewDialogActions } from './AnnouncementViewDialogActions';
 
 export const AnnouncementViewDialog = ({
     item,
@@ -37,13 +36,13 @@ export const AnnouncementViewDialog = ({
         <DialogContent className="sm:max-w-xl">
             <DialogHeader>
                 <div className="flex items-center gap-2">
-                    {item?.pinned && (
+                    {item.pinned && (
                         <Pin
                             className="text-destructive size-4 shrink-0"
                             aria-hidden="true"
                         />
                     )}
-                    <DialogTitle>{item?.title}</DialogTitle>
+                    <DialogTitle>{item.title}</DialogTitle>
                 </div>
 
                 <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
@@ -54,10 +53,10 @@ export const AnnouncementViewDialog = ({
 
                     <span className="inline-flex items-center gap-1">
                         <User className="size-4 shrink-0" />
-                        {item?.authorName}
+                        {item.authorName}
                     </span>
 
-                    {item?.editedAt && (
+                    {item.editedAt && (
                         <span className="italic">
                             edytowano {formatDate(item.editedAt)}
                         </span>
@@ -69,49 +68,13 @@ export const AnnouncementViewDialog = ({
                 {item?.content}
             </div>
 
-            {canManageAnnouncements && item && (
-                <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
-                    <div className="flex gap-2">
-                        <Button
-                            variant="outline"
-                            className="w-full sm:w-auto"
-                            size="sm"
-                            onClick={onTogglePin}
-                        >
-                            {item.pinned ? (
-                                <>
-                                    <PinOff className="size-4 shrink-0" />
-                                    Odepnij
-                                </>
-                            ) : (
-                                <>
-                                    <Pin className="size-4 shrink-0" />
-                                    Przypnij
-                                </>
-                            )}
-                        </Button>
-
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={onEdit}
-                            className="w-full sm:w-auto"
-                        >
-                            <Pencil className="size-4 shrink-0" />
-                            Edytuj
-                        </Button>
-                    </div>
-
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={onDelete}
-                        className="w-full sm:w-auto"
-                    >
-                        <Trash2 className="size-4 shrink-0" />
-                        Usuń
-                    </Button>
-                </DialogFooter>
+            {canManageAnnouncements && (
+                <AnnouncementViewDialogActions
+                    pinned={item.pinned}
+                    onTogglePin={onTogglePin}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                />
             )}
         </DialogContent>
     </Dialog>
