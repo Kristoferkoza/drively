@@ -51,7 +51,7 @@ export const AnnouncementViewDialog = ({
                             className="size-4 shrink-0"
                             aria-hidden="true"
                         />
-                        {item && formatDate(item.date)}
+                        {formatDate(item.date)}
                     </span>
 
                     <span className="inline-flex items-center gap-1">

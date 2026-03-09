@@ -4,7 +4,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { ProfileTabs } from './ProfileTabs';
 
-export default async function CourseMeetingLayout({
+export default async function ProfileLayout({
     children,
 }: {
     children: React.ReactNode;
