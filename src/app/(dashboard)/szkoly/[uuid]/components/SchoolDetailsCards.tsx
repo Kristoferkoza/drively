@@ -1,6 +1,10 @@
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
 import { mockAnnouncementsPreview } from '../(announcement)/lib/mock';
+import { FinancesCard } from '../(finances)/components/FinancesCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
+import { PricingCard } from '../(pricing)/components/PricingCard';
+import { ReportsCard } from '../(reports)/components/ReportsCard';
+import { ReviewsCard } from '../(reviews)/components/ReviewsCard';
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
@@ -69,43 +73,16 @@ export const SchoolDetailsCards = ({
             {showVehicles && <VehiclesCard schoolUuid={schoolDetails.uuid} />}
 
             {showReviewsAndPassRate && (
-                <div className="bg-background min-h-35 rounded-xl border p-4">
-                    <h3 className="font-bold">Opinie i zdawalność</h3>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                        Placeholder: ocena, liczba opinii, podstawowe statystyki
-                        zdawalności, trendy.
-                    </p>
-                </div>
+                <ReviewsCard schoolUuid={schoolDetails.uuid} />
             )}
 
             {showCoursesAndPricing && (
-                <div className="bg-background min-h-35 rounded-xl border p-4">
-                    <h3 className="font-bold">Kursy i cennik</h3>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                        Placeholder: pakiety/kategorie, ceny, dopłaty, promocje,
-                        edycja oferty.
-                    </p>
-                </div>
+                <PricingCard schoolUuid={schoolDetails.uuid} />
             )}
 
-            {showReports && (
-                <div className="bg-background min-h-35 rounded-xl border p-4">
-                    <h3 className="font-bold">Raporty i dokumenty</h3>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                        Placeholder: generator raportów (kursanci, jazdy,
-                        rozliczenia), eksporty PDF/CSV, szablony dokumentów.
-                    </p>
-                </div>
-            )}
+            {showReports && <ReportsCard schoolUuid={schoolDetails.uuid} />}
 
-            {showFinances && (
-                <div className="bg-background min-h-35 rounded-xl border p-4">
-                    <h3 className="font-bold">Finanse</h3>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                        Placeholder: rozliczenia, faktury, raporty finansowe.
-                    </p>
-                </div>
-            )}
+            {showFinances && <FinancesCard schoolUuid={schoolDetails.uuid} />}
         </section>
     );
 };

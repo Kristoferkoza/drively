@@ -1,5 +1,6 @@
-import { DashboardHeader } from '@/components/DashboardHeader';
 import { Car } from 'lucide-react';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
 
 export const VehiclesView = ({
     schoolUuid,
