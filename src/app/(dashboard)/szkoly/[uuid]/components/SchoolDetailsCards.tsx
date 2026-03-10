@@ -43,17 +43,15 @@ export const SchoolDetailsCards = ({
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">
+            <AnnouncementsCard
+                schoolUuid={schoolDetails.uuid}
+                data={mockAnnouncementsPreview}
+            />
+
             {showUpcomingLessons && (
                 <UpcomingLessonsCard
                     schoolUuid={schoolDetails.uuid}
                     lessons={mockWorkLessons}
-                />
-            )}
-
-            {showStudents && (
-                <StudentsCard
-                    schoolUuid={schoolDetails.uuid}
-                    stats={exampleStudentsCardStats}
                 />
             )}
 
@@ -65,10 +63,12 @@ export const SchoolDetailsCards = ({
 
             <SchoolInfoCard schoolDetails={schoolDetails} />
 
-            <AnnouncementsCard
-                schoolUuid={schoolDetails.uuid}
-                data={mockAnnouncementsPreview}
-            />
+            {showStudents && (
+                <StudentsCard
+                    schoolUuid={schoolDetails.uuid}
+                    stats={exampleStudentsCardStats}
+                />
+            )}
 
             {showVehicles && <VehiclesCard schoolUuid={schoolDetails.uuid} />}
 
