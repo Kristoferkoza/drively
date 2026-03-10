@@ -16,9 +16,9 @@ export function UpcomingLessonsCard({
 
     return (
         <DashboardCardWrapper
-            title="Nadchodzące lekcje"
+            title="Twoje lekcje"
             schoolUuid={schoolUuid}
-            href="nadchodzace-lekcje"
+            href="lekcje"
             icon={CalendarDays}
             contentClassName="px-4 pt-2"
         >
