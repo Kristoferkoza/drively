@@ -6,9 +6,12 @@ import { SchoolSettingsTabs } from './SchoolSettingsTabs';
 
 export default async function SchoolSettingsLayout({
     children,
+    params,
 }: {
     children: React.ReactNode;
+    params: Promise<{ uuid: string }>;
 }) {
+    const { uuid } = await params;
     return (
         <div className='space-y-6'>
             <DashboardHeader
@@ -16,6 +19,8 @@ export default async function SchoolSettingsLayout({
                 description="Zarządzaj swoimi danymi i ustawieniami konta"
                 icon={UserIcon}
                 iconColor='gray'
+                backLinkHref={`/szkoly/${uuid}`}
+                backLinkText="Wróć do strony głównej"
             />
 
             <SchoolSettingsTabs>{children}</SchoolSettingsTabs>

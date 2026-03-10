@@ -1,4 +1,5 @@
-import { StudentsView } from './components/StudentsView';
+import { DashboardHeader } from '@/components/DashboardHeader';
+import { Users } from 'lucide-react';
 
 export default async function StudentsPage({
     params,
@@ -8,9 +9,22 @@ export default async function StudentsPage({
     const { uuid } = await params;
 
     // TODO: podmień na realne uprawnienia
-    const canManageStudents = true;
+    // const canManageStudents = true;
 
     return (
-        <StudentsView schoolUuid={uuid} canManageStudents={canManageStudents} />
+        <div className="space-y-6">
+            <DashboardHeader
+                title="Kursanci"
+                icon={Users}
+                iconColor="purple"
+                backLinkHref={`/szkoly/${uuid}`}
+                backLinkText="Wróć do strony głównej"
+            />
+
+            {/* <StudentsDialogsController
+            announcements={announcements}
+            canManageStudents={canManageStudents}
+        /> */}
+        </div>
     );
 }

@@ -1,4 +1,9 @@
-import { AnnouncementsView } from './components/AnnouncementsView';
+import { Megaphone } from 'lucide-react';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
+
+import { AnnouncementCreateDialog } from './components/AnnouncementCreateDialog';
+import { AnnouncementsDialogsController } from './components/AnnouncementsDialogsController';
 import { mockAnnouncements } from './lib/mock';
 
 export default async function AnnouncementsPage({
@@ -10,12 +15,24 @@ export default async function AnnouncementsPage({
 
     // TODO: podmień na realne uprawnienia
     const canManageAnnouncements = true;
+    const announcements = mockAnnouncements;
 
     return (
-        <AnnouncementsView
-            schoolUuid={uuid}
-            announcements={mockAnnouncements}
-            canManageAnnouncements={canManageAnnouncements}
-        />
+        <div className="space-y-6">
+            <DashboardHeader
+                icon={Megaphone}
+                title="Ogłoszenia"
+                iconColor="red"
+                backLinkHref={`/szkoly/${uuid}`}
+                backLinkText="Wróć do strony głównej"
+            >
+                {canManageAnnouncements && <AnnouncementCreateDialog />}
+            </DashboardHeader>
+
+            <AnnouncementsDialogsController
+                announcements={announcements}
+                canManageAnnouncements={canManageAnnouncements}
+            />
+        </div>
     );
 }

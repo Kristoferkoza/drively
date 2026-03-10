@@ -1,4 +1,6 @@
-import { StaffView } from './components/StaffView';
+import { Users } from 'lucide-react';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
 
 export default async function StaffPage({
     params,
@@ -8,9 +10,17 @@ export default async function StaffPage({
     const { uuid } = await params;
 
     // TODO: podmień na realne uprawnienia
-    const canManageStaff = true;
+    // const canManageStaff = true;
 
     return (
-        <StaffView schoolUuid={uuid} canManageStaff={canManageStaff} />
+        <div className="space-y-6">
+            <DashboardHeader
+                title="Pracownicy"
+                icon={Users}
+                iconColor="purple"
+                backLinkHref={`/szkoly/${uuid}`}
+                backLinkText="Wróć do strony głównej"
+            />
+        </div>
     );
 }

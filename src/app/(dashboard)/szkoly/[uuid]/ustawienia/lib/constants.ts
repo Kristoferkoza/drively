@@ -1,4 +1,4 @@
-import { Building2, Calendar, FileText, Settings, Wallet } from 'lucide-react';
+import { Building2, Calendar, FileText, Settings } from 'lucide-react';
 
 import type { TabOption } from '@/components/tab-nav';
 
@@ -18,10 +18,6 @@ import type { TabOption } from '@/components/tab-nav';
  *   Contains the school's organizational setup, such as course categories,
  *   training structure, instructors, vehicles, locations, and operational rules.
  *
- * - `cennik`:
- *   Contains pricing-related information, such as course prices,
- *   additional fees, pricing variants, and billing rules.
- *
  * - `preferencje`:
  *   Contains configurable school-level preferences, such as default behaviors,
  *   visibility settings, and other internal configuration options.
@@ -30,6 +26,5 @@ export const tabOptions: TabOption[] = [
     { value: 'dane', label: 'Dane', icon: FileText },
     { value: 'dostepnosc', label: 'Godziny pracy', icon: Calendar },
     { value: 'organizacja', label: 'Organizacja', icon: Building2 },
-    { value: 'cennik', label: 'Cennik', icon: Wallet },
     { value: 'preferencje', label: 'Preferencje', icon: Settings },
 ];

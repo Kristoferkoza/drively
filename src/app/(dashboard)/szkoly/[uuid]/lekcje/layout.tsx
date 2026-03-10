@@ -4,7 +4,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { LessonsTabs } from './LessonsTabs';
 
-export default async function SchoolSettingsLayout({
+export default async function LessonsLayout({
     children,
     params,
 }: {
