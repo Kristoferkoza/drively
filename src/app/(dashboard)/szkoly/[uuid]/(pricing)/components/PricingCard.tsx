@@ -13,7 +13,6 @@ export const PricingCard = ({
             schoolUuid={schoolUuid}
             href="cennik"
             icon={BookOpen}
-            iconColor="blue"
         >
             <div className="py-2">
                 <p className="text-muted-foreground text-sm">
