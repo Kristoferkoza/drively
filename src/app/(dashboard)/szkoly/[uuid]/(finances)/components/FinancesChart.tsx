@@ -1,6 +1,6 @@
 'use client';
 
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 import {
     ChartContainer,
@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/chart';
 
 import { formatPriceWithCurrency } from '@/utils/price';
+
 import type { MonthlyIncome } from '../lib/schemas';
 
 const chartConfig = {
@@ -19,55 +20,51 @@ const chartConfig = {
     },
 } satisfies ChartConfig;
 
-export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
-    return (
-        <ChartContainer config={chartConfig} className="h-80 w-full">
-            <LineChart
-                accessibilityLayer
-                data={income}
-                margin={{ top: 8, right: 12, left: 12, bottom: 8 }}
-            >
-                <CartesianGrid vertical={false} />
+export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => (
+    <ChartContainer config={chartConfig} className="mt-2 h-60 w-full">
+        <BarChart
+            accessibilityLayer
+            data={income}
+            margin={{ top: 8, right: 12, left: 12, bottom: 8 }}
+        >
+            <CartesianGrid vertical={false} />
 
-                <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                />
+            <XAxis
+                dataKey="month"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+            />
 
-                <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tickFormatter={(value) =>
-                        formatPriceWithCurrency(Number(value))
-                    }
-                />
+            <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(value) =>
+                    formatPriceWithCurrency(Number(value))
+                }
+            />
 
-                <ChartTooltip
-                    cursor={false}
-                    content={
-                        <ChartTooltipContent
-                            indicator="dot"
-                            formatter={(value) => (
-                                <span className="font-bold tabular-nums">
-                                    {formatPriceWithCurrency(Number(value))}
-                                </span>
-                            )}
-                        />
-                    }
-                />
+            <ChartTooltip
+                cursor={false}
+                content={
+                    <ChartTooltipContent
+                        indicator="dot"
+                        formatter={(value) => (
+                            <span className="font-bold tabular-nums">
+                                {formatPriceWithCurrency(Number(value))}
+                            </span>
+                        )}
+                    />
+                }
+            />
 
-                <Line
-                    type="monotone"
-                    dataKey="revenue"
-                    stroke="var(--color-revenue)"
-                    strokeWidth={2}
-                    dot={{ fill: 'var(--color-revenue)' }}
-                    activeDot={{ r: 6 }}
-                />
-            </LineChart>
-        </ChartContainer>
-    );
-};
+            <Bar
+                dataKey="revenue"
+                fill="var(--color-revenue)"
+                radius={[8, 8, 0, 0]}
+                barSize={22}
+            />
+        </BarChart>
+    </ChartContainer>
+);
