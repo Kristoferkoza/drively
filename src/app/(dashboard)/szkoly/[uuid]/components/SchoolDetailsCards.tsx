@@ -1,6 +1,7 @@
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
 import { mockAnnouncementsPreview } from '../(announcement)/lib/mock';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
+import { exampleMonthlyIncomeData } from '../(finances)/lib/mock';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { PricingCard } from '../(pricing)/components/PricingCard';
 import { ReportsCard } from '../(reports)/components/ReportsCard';
@@ -82,7 +83,12 @@ export const SchoolDetailsCards = ({
 
             {showReports && <ReportsCard schoolUuid={schoolDetails.uuid} />}
 
-            {showFinances && <FinancesCard schoolUuid={schoolDetails.uuid} />}
+            {showFinances && (
+                <FinancesCard
+                    schoolUuid={schoolDetails.uuid}
+                    income={exampleMonthlyIncomeData}
+                />
+            )}
         </section>
     );
 };

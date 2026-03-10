@@ -1,8 +1,16 @@
 import { Wallet } from 'lucide-react';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
+import type { MonthlyIncome } from '../lib/schemas';
+import { FinancesChart } from './FinancesChart';
 
-export const FinancesCard = ({ schoolUuid }: { schoolUuid: string }) => {
+export const FinancesCard = ({
+    schoolUuid,
+    income,
+}: {
+    schoolUuid: string;
+    income: MonthlyIncome[];
+}) => {
     return (
         <DashboardCardWrapper
             title="Finanse"
@@ -11,11 +19,7 @@ export const FinancesCard = ({ schoolUuid }: { schoolUuid: string }) => {
             icon={Wallet}
             iconColor="green"
         >
-            <div className="py-2">
-                <p className="text-muted-foreground text-sm">
-                    Zawartość tej sekcji zostanie uzupełniona wkrótce.
-                </p>
-            </div>
+            <FinancesChart data={income} />
         </DashboardCardWrapper>
     );
 };
