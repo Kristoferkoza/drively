@@ -15,7 +15,7 @@ import type { MonthlyIncome } from '../lib/schemas';
 const chartConfig = {
     revenue: {
         label: 'Przychód',
-        color: 'hsl(var(--chart-1))',
+        color: 'var(--chart-2)',
     },
 } satisfies ChartConfig;
 
@@ -51,7 +51,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
                         <ChartTooltipContent
                             indicator="dot"
                             formatter={(value) => (
-                                <span className="font-mono font-bold tabular-nums">
+                                <span className="font-bold tabular-nums">
                                     {formatPriceWithCurrency(Number(value))}
                                 </span>
                             )}
