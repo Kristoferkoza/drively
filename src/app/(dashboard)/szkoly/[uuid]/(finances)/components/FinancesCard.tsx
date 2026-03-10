@@ -19,7 +19,7 @@ export const FinancesCard = ({
             icon={Wallet}
             iconColor="green"
         >
-            <FinancesChart data={income} />
+            <FinancesChart income={income} />
         </DashboardCardWrapper>
     );
 };

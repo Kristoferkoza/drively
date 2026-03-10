@@ -9,10 +9,8 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 
-type PricingPoint = {
-    month: string;
-    revenue: number;
-};
+import { formatPriceWithCurrency } from '@/utils/price';
+import type { MonthlyIncome } from '../lib/schemas';
 
 const chartConfig = {
     revenue: {
@@ -21,12 +19,12 @@ const chartConfig = {
     },
 } satisfies ChartConfig;
 
-export const FinancesChart = ({ data }: { data: PricingPoint[] }) => {
+export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
     return (
         <ChartContainer config={chartConfig} className="h-80 w-full">
             <LineChart
                 accessibilityLayer
-                data={data}
+                data={income}
                 margin={{ top: 8, right: 12, left: 12, bottom: 8 }}
             >
                 <CartesianGrid vertical={false} />
@@ -43,7 +41,7 @@ export const FinancesChart = ({ data }: { data: PricingPoint[] }) => {
                     axisLine={false}
                     tickMargin={8}
                     tickFormatter={(value) =>
-                        `${Number(value).toLocaleString()} zł`
+                        formatPriceWithCurrency(Number(value))
                     }
                 />
 
@@ -54,7 +52,7 @@ export const FinancesChart = ({ data }: { data: PricingPoint[] }) => {
                             indicator="dot"
                             formatter={(value) => (
                                 <span className="font-mono font-bold tabular-nums">
-                                    {Number(value).toLocaleString()} zł
+                                    {formatPriceWithCurrency(Number(value))}
                                 </span>
                             )}
                         />
@@ -66,14 +64,10 @@ export const FinancesChart = ({ data }: { data: PricingPoint[] }) => {
                     dataKey="revenue"
                     stroke="var(--color-revenue)"
                     strokeWidth={2}
-                    dot={{
-                        fill: 'var(--color-revenue)',
-                    }}
-                    activeDot={{
-                        r: 6,
-                    }}
+                    dot={{ fill: 'var(--color-revenue)' }}
+                    activeDot={{ r: 6 }}
                 />
             </LineChart>
         </ChartContainer>
     );
-}
+};
