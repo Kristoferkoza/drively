@@ -9,7 +9,7 @@ export const ReportsCard = ({ schoolUuid }: { schoolUuid: string }) => {
             schoolUuid={schoolUuid}
             href="raporty"
             icon={FileText}
-            iconColor="purple"
+            iconColor="green"
         >
             <div className="py-2">
                 <p className="text-muted-foreground text-sm">

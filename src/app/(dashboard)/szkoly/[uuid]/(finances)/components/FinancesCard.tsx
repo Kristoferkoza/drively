@@ -17,7 +17,7 @@ export const FinancesCard = ({
             schoolUuid={schoolUuid}
             href="finanse"
             icon={Wallet}
-            iconColor="green"
+            iconColor="purple"
         >
             <FinancesChart income={income} />
         </DashboardCardWrapper>
