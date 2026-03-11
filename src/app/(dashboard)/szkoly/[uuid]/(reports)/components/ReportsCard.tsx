@@ -7,7 +7,7 @@ export const ReportsCard = ({ schoolUuid }: { schoolUuid: string }) => {
         <DashboardCardWrapper
             title="Raporty i dokumenty"
             schoolUuid={schoolUuid}
-            href="raporty"
+            href="dokumenty"
             icon={FileText}
             iconColor="green"
         >

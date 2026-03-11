@@ -1,5 +1,7 @@
-import { DashboardHeader } from '@/components/DashboardHeader';
 import { Car } from 'lucide-react';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
+import { WorkInProgress } from '@/components/WorkInProgress';
 
 export default async function VehiclesPage({
     params,
@@ -13,18 +15,15 @@ export default async function VehiclesPage({
 
     return (
         <div className="space-y-6">
-        <DashboardHeader
-            title="Pojazdy"
-            icon={Car}
-            iconColor="green"
-            backLinkHref={`/szkoly/${uuid}`}
-            backLinkText="Wróć do strony głównej"
-        />
+            <DashboardHeader
+                title="Pojazdy"
+                icon={Car}
+                iconColor="green"
+                backLinkHref={`/szkoly/${uuid}`}
+                backLinkText="Wróć do strony głównej"
+            />
 
-        {/* <VehiclesDialogsController
-            announcements={announcements}
-            canManageAnnouncements={canManageAnnouncements}
-        /> */}
-    </div>
+            <WorkInProgress />
+        </div>
     );
 }
