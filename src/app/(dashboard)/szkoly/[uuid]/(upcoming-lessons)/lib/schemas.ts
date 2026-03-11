@@ -19,7 +19,6 @@ export const workLessonSchema = z.object({
     endTime: timeSchema,
 
     studentName: z.string().min(1),
-    instructorName: z.string().min(1),
     vehicleName: z.string().min(1),
 
     category: licenseCategoryCodeSchema,
