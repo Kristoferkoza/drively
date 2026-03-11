@@ -48,6 +48,11 @@ const monthYearFormatter = new Intl.DateTimeFormat(LOCALE, {
     year: 'numeric',
 });
 
+const weekdayFormatter = new Intl.DateTimeFormat(LOCALE, {
+    timeZone: TIMEZONE,
+    weekday: 'long',
+});
+
 export interface FormatDateOptions {
     long?: boolean;
 }
@@ -66,6 +71,15 @@ const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
  */
 export const formatDate = (date: Date, options?: FormatDateOptions): string =>
     options?.long ? dateFormatterLong.format(date) : dateFormatter.format(date);
+
+/**
+ * Format a Date into a weekday name using the Polish locale.
+ *
+ * @param date - Date object
+ * @returns the formatted weekday string, (e.g., "Poniedziałek")
+ */
+export const formatDay = (date: Date): string =>
+    cap(weekdayFormatter.format(date));
 
 /**
  * Format a Date into a YYYY-MM-DD ISO format using the Polish locale.
