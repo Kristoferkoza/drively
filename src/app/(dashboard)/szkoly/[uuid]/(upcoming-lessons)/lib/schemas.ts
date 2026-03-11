@@ -2,14 +2,7 @@ import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { timeSchema } from '@/lib/schemas/transforms';
-
-export const workLessonStatusSchema = z.enum([
-    'scheduled',
-    'completed',
-    'cancelled',
-]);
-
-export type WorkLessonStatus = z.infer<typeof workLessonStatusSchema>;
+import { workLessonStatusSchema } from '@/lib/lesson/schemas';
 
 export const workLessonSchema = z.object({
     uuid: z.uuid(),

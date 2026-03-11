@@ -1,3 +1,9 @@
+'use client';
+
+import { useTransition } from 'react';
+
+import { cn } from '@/lib/cn';
+
 import type { LessonDayGroup } from '../lib/utils';
 import { UpcomingLessonsDaySection } from './UpcomingLessonsDaySection';
 import { UpcomingLessonsFilters } from './UpcomingLessonsFilters';
@@ -7,12 +13,19 @@ interface UpcomingLessonsProps {
 }
 
 export const UpcomingLessons = ({ groupedLessons }: UpcomingLessonsProps) => {
+    const [pending, startTransition] = useTransition();
+
     return (
         <div className="space-y-4">
-            <UpcomingLessonsFilters />
+            <UpcomingLessonsFilters startTransition={startTransition} />
 
             {!groupedLessons.length ? (
-                <div className="text-muted-foreground text-sm">
+                <div
+                    className={cn(
+                        'text-muted-foreground text-sm',
+                        pending && 'pointer-events-none opacity-50 select-none',
+                    )}
+                >
                     Brak nadchodzących lekcji.
                 </div>
             ) : (
@@ -21,6 +34,7 @@ export const UpcomingLessons = ({ groupedLessons }: UpcomingLessonsProps) => {
                         key={group.key}
                         date={group.date}
                         lessons={group.lessons}
+                        disabled={pending}
                     />
                 ))
             )}

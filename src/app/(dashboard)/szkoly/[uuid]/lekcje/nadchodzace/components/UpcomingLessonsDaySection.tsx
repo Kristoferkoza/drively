@@ -1,5 +1,6 @@
 import { SectionHeader } from '@/components/SectionHeader';
 
+import { cn } from '@/lib/cn';
 import { formatDate, formatDay } from '@/utils/date';
 
 import type { Lesson } from '../lib/schemas';
@@ -8,13 +9,20 @@ import { UpcomingLessonItem } from './UpcomingLessonItem';
 interface UpcomingLessonsDaySectionProps {
     date: Date;
     lessons: Lesson[];
+    disabled: boolean;
 }
 
 export const UpcomingLessonsDaySection = ({
     date,
     lessons,
+    disabled,
 }: UpcomingLessonsDaySectionProps) => (
-    <section className="space-y-2">
+    <section
+        className={cn(
+            'space-y-2',
+            disabled && 'pointer-events-none opacity-50 select-none',
+        )}
+    >
         <SectionHeader label={`${formatDay(date)} ${formatDate(date)}`} />
 
         <div className="space-y-2">

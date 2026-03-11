@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { workLessonStatusSchema } from '@/lib/lesson/schemas';
 import { dateSchema, timeSchema } from '@/lib/schemas/transforms';
-
-import { workLessonStatusSchema } from '../../../(upcoming-lessons)/lib/schemas';
 
 export const lessonSchema = z.object({
     uuid: z.uuid(),
