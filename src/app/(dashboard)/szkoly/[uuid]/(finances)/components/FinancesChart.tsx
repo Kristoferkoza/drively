@@ -5,7 +5,6 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
     ChartContainer,
     ChartTooltip,
-    ChartTooltipContent,
     type ChartConfig,
 } from '@/components/ui/chart';
 
@@ -41,22 +40,31 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => (
                 axisLine={false}
                 tickMargin={8}
                 tickFormatter={(value) =>
-                    formatPriceWithCurrency(Number(value))
+                    `${(Number(value) / 1000).toFixed(0)} tys. zł`
                 }
             />
 
             <ChartTooltip
                 cursor={false}
-                content={
-                    <ChartTooltipContent
-                        indicator="dot"
-                        formatter={(value) => (
-                            <span className="font-bold tabular-nums">
-                                {formatPriceWithCurrency(Number(value))}
-                            </span>
-                        )}
-                    />
-                }
+                content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+
+                    const data = payload[0]?.payload as
+                        | MonthlyIncome
+                        | undefined;
+                    if (!data) return null;
+
+                    return (
+                        <div className="bg-background rounded-lg border px-3 py-2 shadow-sm">
+                            <p className="text-muted-foreground text-sm">
+                                {data.fullMonth}
+                            </p>
+                            <p className="font-bold tabular-nums">
+                                {formatPriceWithCurrency(data.revenue)}
+                            </p>
+                        </div>
+                    );
+                }}
             />
 
             <Bar
@@ -64,6 +72,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => (
                 fill="var(--color-revenue)"
                 radius={[8, 8, 0, 0]}
                 barSize={22}
+                activeBar={{ opacity: 0.8 }}
             />
         </BarChart>
     </ChartContainer>
