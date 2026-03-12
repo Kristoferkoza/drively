@@ -8,5 +8,21 @@ export const staffColumns = [
         accessorKey: 'fullName',
         header: 'Imię i nazwisko',
     }),
+    createColumn<StaffMember, string>({
+        accessorKey: 'fullName',
+        header: 'Imię i nazwisko',
+    }),
+    createColumn<StaffMember, string>({
+        accessorKey: 'fullName',
+        header: 'Imię i nazwisko',
+    }),
+    createColumn<StaffMember, string>({
+        accessorKey: 'fullName',
+        header: 'Imię i nazwisko',
+    }),
+    createColumn<StaffMember, string>({
+        accessorKey: 'fullName',
+        header: 'Imię i nazwisko',
+    }),
     createDetailsColumn<StaffMember>((row) => `szkoly/${row.schoolUuid}/pracownicy/${row.uuid}`)
 ];

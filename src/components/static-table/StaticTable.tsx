@@ -68,14 +68,18 @@ const getWidthClassName = (width: ColumnWidth = 'auto'): string | undefined => {
     if (width === 'full') return 'w-full';
 };
 
-const getStickyClassName = (sticky?: StickyPosition): string | undefined => {
+const getStickyClassName = (
+    variant: 'head' | 'cell',
+    sticky?: StickyPosition,
+): string | undefined => {
     if (!sticky) return undefined;
 
     return cn(
-        'sticky z-10 from-white/0 via-white/100 via-[20px] to-white',
+        'sticky',
+        variant === 'head' ? 'z-20' : 'z-10',
         sticky === 'left'
-            ? 'left-0 bg-gradient-to-l pr-6'
-            : 'right-0 bg-gradient-to-r pl-6',
+            ? 'left-0 shadow-[6px_0_8px_-6px_rgb(15_23_42_/_0.18)]'
+            : 'right-0 shadow-[-6px_0_8px_-6px_rgb(15_23_42_/_0.18)]',
     );
 };
 
@@ -111,7 +115,7 @@ const StaticTableBody = <TData,>({
                     const cellClassName = cn(
                         classNames?.cell,
                         getWidthClassName(col.width),
-                        getStickyClassName(col.sticky),
+                        getStickyClassName('cell', col.sticky),
                         col.cellClassName,
                     );
 
@@ -168,7 +172,7 @@ export const StaticTable = <TData,>({
                         key={idx}
                         className={cn(
                             classNames?.header,
-                            getStickyClassName(col.sticky),
+                            getStickyClassName('head', col.sticky),
                             col.headerClassName,
                         )}
                     >

@@ -91,6 +91,12 @@
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
 
+    /* ========= Table ========= */
+    --color-table-header: var(--table-header);
+    --color-table-row-alt: var(--table-row-alt);
+    --color-table-row-hover: var(--table-row-hover);
+    --color-table-row-selected: var(--table-row-selected);
+
     /* ========= Radius ========= */
     --radius-sm: calc(var(--radius) - 12px); /* 4px */
     --radius-md: calc(var(--radius) - 8px); /* 8px */
@@ -120,7 +126,7 @@
         transparent 8px
     );
 
-    /* Spinners (optional) */
+    /* Spinners */
     --background-image-spinner-white: conic-gradient(
         from 90deg,
         rgba(255, 255, 255, 0.6815) 0deg,
@@ -211,6 +217,12 @@
 
     --red-600: oklch(0.5771 0.2152 27.33); /* #DC2626 */
     --red-100: oklch(0.9383 0.0551 20.63); /* #FEE2E2 */
+
+    /* Table */
+    --table-header: var(--gray-100);
+    --table-row-alt: oklch(0.9725 0.0038 233.64);
+    --table-row-hover: oklch(0.955 0.015 245);
+    --table-row-selected: oklch(0.93 0.022 245);
 
     /* ========= Optional: button state tokens (explicit hexes) ========= */
     --primary-hover: oklch(0.5034 0.156 254.47); /* #0D63BA */

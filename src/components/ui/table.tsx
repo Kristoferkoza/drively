@@ -27,7 +27,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
         <thead
             data-slot="table-header"
             className={cn(
-                '[&_tr]:border-border bg-gray-100 [&_tr]:border-b',
+                '[&_tr]:border-border bg-table-header [&_tr]:border-b',
                 className,
             )}
             {...props}
@@ -40,7 +40,7 @@ function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
         <tbody
             data-slot="table-body"
             className={cn(
-                '[&_tr:hover]:bg-blue-100/40 [&_tr:last-child]:border-0 [&_tr:nth-child(even)]:bg-gray-100/25 [&_tr:nth-child(even):hover]:bg-blue-100/40 [&_tr[data-state=selected]]:bg-blue-100/70',
+                '[&_tr:nth-child(even)>td]:bg-table-row-alt [&_tr:hover>td]:bg-table-row-hover [&_tr[data-state=selected]>td]:bg-table-row-selected [&_tr:last-child]:border-0',
                 className,
             )}
             {...props}
@@ -79,7 +79,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
         <th
             data-slot="table-head"
             className={cn(
-                'text-foreground h-12 px-4 text-left align-middle font-bold whitespace-nowrap first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
+                'text-foreground bg-table-header h-12 px-4 text-left align-middle font-bold whitespace-nowrap first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
                 className,
             )}
             {...props}
@@ -92,7 +92,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
         <td
             data-slot="table-cell"
             className={cn(
-                'bg-inherit px-4 py-2.5 align-middle first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
+                'bg-card px-4 py-2.5 align-middle first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
                 className,
             )}
             {...props}
