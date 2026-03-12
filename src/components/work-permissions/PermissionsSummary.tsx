@@ -66,16 +66,16 @@ export const PermissionsSummary = ({
 
                 <Tooltip>
                     <TooltipTrigger
-                        className="inline-flex"
+                        className="inline-block align-middle"
                         aria-label="Pokaż wszystkie uprawnienia pracownika"
                     >
                         <InfoIcon
-                            className="size-4 shrink-0 text-gray-400"
+                            className="size-4 shrink-0"
                             aria-hidden="true"
                         />
                     </TooltipTrigger>
                     <TooltipContent className="max-w-none">
-                        <ul className="ml-2 list-disc">
+                        <ul className="ml-4 list-disc">
                             {enabledPermissions.map((permission, idx) => (
                                 <li key={idx}>{permission}</li>
                             ))}
