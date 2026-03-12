@@ -1,8 +1,4 @@
-import { redirect } from 'next/navigation';
-
 import { Footer } from '@/components/Footer';
-
-import { getMyProfileBasic } from '@/lib/profile/basic';
 
 import { AuthVisualGradient } from './components/AuthVisualGradient';
 
@@ -11,12 +7,6 @@ export default async function AuthLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const profile = await getMyProfileBasic(false);
-
-    if (profile?.profileStatus === 'active') {
-        redirect('/strona-glowna');
-    }
-
     return (
         <div className="flex h-dvh w-full flex-col overflow-hidden">
             <main className="min-h-0 flex-1 overflow-y-auto">

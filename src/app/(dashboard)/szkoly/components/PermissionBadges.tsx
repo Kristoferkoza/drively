@@ -13,8 +13,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
-
-import type { WorkPermissions } from '../lib/schemas';
+import type { WorkPermissions } from '@/lib/work-permissions/schemas';
 
 type PermissionKey = keyof WorkPermissions;
 
@@ -22,7 +21,7 @@ const PERMISSIONS = [
     ['canTeachLessons', { icon: GraduationCap, label: 'Prowadzenie zajęć' }],
     ['canViewStudents', { icon: Users, label: 'Kursanci' }],
     ['canViewStaff', { icon: UserCheck, label: 'Kadra' }],
-    ['canApproveStaff', { icon: UserCheck, label: 'Akceptacja kadry' }],
+    ['canManageStaff', { icon: UserCheck, label: 'Edycja kadry' }],
     ['canViewFinances', { icon: Banknote, label: 'Finanse' }],
     ['canEditSchoolSettings', { icon: Settings2, label: 'Ustawienia szkoły' }],
 ] as const satisfies ReadonlyArray<

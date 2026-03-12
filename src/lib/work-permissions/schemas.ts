@@ -1,12 +1,15 @@
 import z from 'zod';
 
 export const workPermissionsSchema = z.object({
-    canTeachLessons: z.boolean(), // Can conduct/lead lessons
-    canViewStudents: z.boolean(), // Can view all students
-    canViewStaff: z.boolean(), // Can view all staff members
-    canApproveStaff: z.boolean(), // Can approve/onboard new staff
-    canViewFinances: z.boolean(), // Can view payments & expenses
-    canEditSchoolSettings: z.boolean(), // Can edit school settings incl. pricing & vehicles
+    canTeachLessons: z.boolean(),
+    canViewStudents: z.boolean(),
+
+    canViewStaff: z.boolean(),
+    canManageStaff: z.boolean(),
+
+    canViewFinances: z.boolean(),
+
+    canEditSchoolSettings: z.boolean(),
 });
 
 export type WorkPermissions = z.infer<typeof workPermissionsSchema>;

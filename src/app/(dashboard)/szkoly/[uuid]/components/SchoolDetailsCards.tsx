@@ -24,7 +24,7 @@ export const SchoolDetailsCards = ({
 
     const showUpcomingLessons = p.canTeachLessons || p.canViewStudents;
     const showVehicles = p.canTeachLessons || p.canEditSchoolSettings;
-    const showStaff = p.canViewStaff || p.canApproveStaff;
+    const showStaff = p.canViewStaff || p.canManageStaff;
 
     const showMyAvailability = p.canTeachLessons;
 
@@ -36,11 +36,11 @@ export const SchoolDetailsCards = ({
     const showReviewsAndPassRate =
         p.canTeachLessons ||
         p.canViewStudents ||
-        p.canApproveStaff ||
+        p.canManageStaff ||
         p.canEditSchoolSettings;
 
     const showReports =
-        p.canApproveStaff || p.canEditSchoolSettings || p.canViewFinances;
+        p.canManageStaff || p.canEditSchoolSettings || p.canViewFinances;
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">

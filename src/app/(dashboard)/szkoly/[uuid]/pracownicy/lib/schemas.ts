@@ -1,9 +1,12 @@
+import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
 import z from 'zod';
 
 const staffMemberSchema = z.object({
     uuid: z.uuid(),
     firstName: z.string(),
     lastName: z.string(),
+
+    permissions: workPermissionsSchema,
 
     schoolUuid: z.uuid()
 }).transform((member) => ({
