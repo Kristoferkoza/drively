@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { Building2, ChevronRight } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { PermissionBadges } from '@/components/work-permissions/PermissionBadges';
 
 import { cn } from '@/lib/cn';
 
 import type { SchoolMembership } from '../lib/schemas';
-import { PermissionBadges } from './PermissionBadges';
 
 export const WorkSchoolCard = ({
     membership,
