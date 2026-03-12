@@ -2,6 +2,9 @@ import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { StaffList } from './components/StaffList';
+import { exampleStaff } from './lib/mock';
+
 export default async function StaffPage({
     params,
 }: {
@@ -10,7 +13,12 @@ export default async function StaffPage({
     const { uuid } = await params;
 
     // TODO: podmień na realne uprawnienia
-    // const canManageStaff = true;
+    const canViewStaff = true;
+    const canManageStaff = true;
+
+    if (!canViewStaff) return null;
+
+    const staff = exampleStaff
 
     return (
         <div className="space-y-6">
@@ -21,6 +29,10 @@ export default async function StaffPage({
                 backLinkHref={`/szkoly/${uuid}`}
                 backLinkText="Wróć do strony głównej"
             />
+
+            {canManageStaff && <div>OCZEKUJĄCY NA ZATWIERDZENIE</div>}
+
+            <StaffList staff={staff.items} totalCount={staff.totalCount} />
         </div>
     );
 }
