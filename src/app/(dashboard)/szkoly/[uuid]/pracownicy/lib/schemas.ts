@@ -4,6 +4,8 @@ const staffMemberSchema = z.object({
     uuid: z.uuid(),
     firstName: z.string(),
     lastName: z.string(),
+
+    schoolUuid: z.uuid()
 }).transform((member) => ({
     ...member,
     fullName: `${member.firstName} ${member.lastName}`

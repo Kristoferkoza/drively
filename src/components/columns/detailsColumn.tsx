@@ -43,4 +43,5 @@ export const createDetailsColumn = <T,>(
             );
         },
         width: 'fit',
+        sticky: 'right'
     });
