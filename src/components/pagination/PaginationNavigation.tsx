@@ -48,7 +48,7 @@ export const PaginationNavigation = ({
             </Toolbar.Button>
 
             {/* Separator */}
-            <Toolbar.Separator className="w-2" />
+            <Toolbar.Separator className="w-1" />
 
             {/* Next/Last Group */}
             <Toolbar.Button asChild>

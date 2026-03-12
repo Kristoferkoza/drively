@@ -18,7 +18,7 @@ export const PaginationButton = ({
     ...props
 }: PaginationButtonProps) => (
     <Button
-        className="size-4"
+        className="size-5"
         size="circle"
         variant="ghost"
         onClick={onClick}
@@ -28,8 +28,8 @@ export const PaginationButton = ({
     >
         <Icon
             className={cn(
-                'size-4 shrink-0',
-                disabled ? 'text-gray-150' : 'text-gray-400',
+                'size-5 shrink-0',
+                disabled ? 'text-gray-200' : 'text-gray-800',
             )}
             aria-hidden="true"
         />

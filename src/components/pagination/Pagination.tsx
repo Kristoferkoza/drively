@@ -56,7 +56,7 @@ export const Pagination = ({
     return (
         <div
             className={cn(
-                'ml-auto flex w-fit items-center gap-6 pt-3 transition-opacity',
+                'ml-auto flex w-fit items-center gap-4 pt-3 transition-opacity',
                 pending && 'pointer-events-none opacity-50 select-none',
             )}
         >
