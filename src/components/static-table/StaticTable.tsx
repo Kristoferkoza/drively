@@ -78,8 +78,16 @@ const getStickyClassName = (
         'sticky',
         variant === 'head' ? 'z-20' : 'z-10',
         sticky === 'left'
-            ? 'left-0 shadow-[6px_0_8px_-6px_rgb(15_23_42_/_0.18)]'
-            : 'right-0 shadow-[-6px_0_8px_-6px_rgb(15_23_42_/_0.18)]',
+            ? [
+                  'left-0 shadow-[4px_0_6px_-4px_rgb(15_23_42_/_0.12)]',
+                  'after:pointer-events-none after:absolute after:top-0 after:right-[-16px] after:h-full after:w-4 after:bg-inherit after:content-[""]',
+                  'after:[mask-image:linear-gradient(to_right,black,transparent)]',
+              ]
+            : [
+                  'right-0 shadow-[-4px_0_6px_-4px_rgb(15_23_42_/_0.12)]',
+                  'after:pointer-events-none after:absolute after:top-0 after:left-[-16px] after:h-full after:w-4 after:bg-inherit after:content-[""]',
+                  'after:[mask-image:linear-gradient(to_left,black,transparent)]',
+              ],
     );
 };
 
