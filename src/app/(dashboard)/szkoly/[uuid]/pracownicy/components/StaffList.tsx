@@ -6,6 +6,7 @@ import { Pagination } from '@/components/pagination';
 import { StaticTable } from '@/components/static-table';
 
 import type { StaffMember } from '../lib/schemas';
+import { StaffListFilters } from './StaffListFilters';
 import { staffColumns } from './columns';
 
 interface StaffListProps {
@@ -17,10 +18,7 @@ export const StaffList = ({ staff, totalCount }: StaffListProps) => {
     const [pending, startTransition] = useTransition();
     return (
         <div className="space-y-4">
-            {/* FILTERS */}
-            {/* <StudentPastMeetingsFilters
-                startTransition={startTransition}
-            /> */}
+            <StaffListFilters startTransition={startTransition} />
 
             <StaticTable
                 data={staff}

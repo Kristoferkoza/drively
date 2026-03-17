@@ -19,7 +19,7 @@ export default async function StaffPage({
 
     if (!canViewStaff) return null;
 
-    const numberOfPendingStaff = 0;
+    const numberOfPendingStaff = 2;
     const staff = exampleStaff;
 
     return (
