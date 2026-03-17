@@ -1,14 +1,16 @@
+import Link from 'next/link';
+
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { LucideIcon } from 'lucide-react';
-import { AlertCircle, Info } from 'lucide-react';
+import { AlertCircle, ChevronRight, Info } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
-const noticeBoxVariants = cva('flex items-start gap-3 rounded-lg border p-4', {
+const noticeBoxVariants = cva('rounded-lg border p-4', {
     variants: {
         variant: {
-            info: 'border-blue-600/40 bg-blue-100',
+            info: 'border-blue-600/40 bg-blue-100/50',
             warning: 'border-yellow-500/50 bg-yellow-300/10',
             alert: 'border-red-600/40 bg-red-100',
         },
@@ -22,7 +24,7 @@ const noticeBoxIconVariants = cva('size-6 shrink-0', {
     variants: {
         variant: {
             info: 'text-blue-600',
-            warning: 'text-yellow-500',
+            warning: 'text-yellow-700',
             alert: 'text-red-600',
         },
     },
@@ -31,14 +33,49 @@ const noticeBoxIconVariants = cva('size-6 shrink-0', {
     },
 });
 
+const noticeBoxTitleVariants = cva('font-bold', {
+    variants: {
+        variant: {
+            info: 'text-blue-600',
+            warning: 'text-yellow-700',
+            alert: 'text-red-600',
+        },
+    },
+    defaultVariants: {
+        variant: 'info',
+    },
+});
+
+const noticeBoxActionVariants = cva(
+    'inline-flex items-center text-sm font-bold underline underline-offset-4 transition-opacity hover:opacity-80',
+    {
+        variants: {
+            variant: {
+                info: 'text-blue-600',
+                warning: 'text-yellow-700',
+                alert: 'text-red-600',
+            },
+        },
+        defaultVariants: {
+            variant: 'info',
+        },
+    },
+);
+
 type NoticeBoxVariantProps = VariantProps<typeof noticeBoxVariants>;
 type NoticeVariant = NonNullable<NoticeBoxVariantProps['variant']>;
 
-interface NoticeBoxProps extends React.HTMLAttributes<HTMLDivElement> {
+interface NoticeBoxProps extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    'title'
+> {
     variant?: NoticeVariant;
-    title: string;
-    description?: string;
+    title: React.ReactNode;
+    description?: React.ReactNode;
     Icon?: LucideIcon;
+    children?: React.ReactNode;
+    actionText?: string;
+    actionHref?: string;
 }
 
 const DEFAULT_ICONS: Record<NoticeVariant, LucideIcon> = {
@@ -52,6 +89,9 @@ export const NoticeBox = ({
     title,
     description,
     Icon,
+    children,
+    actionText,
+    actionHref,
     className,
     ...props
 }: NoticeBoxProps) => {
@@ -63,18 +103,46 @@ export const NoticeBox = ({
             className={cn(noticeBoxVariants({ variant }), className)}
             {...props}
         >
-            <IconComp
-                className={noticeBoxIconVariants({ variant })}
-                aria-hidden="true"
-            />
+            <div className="flex items-start gap-3">
+                <IconComp
+                    className={noticeBoxIconVariants({ variant })}
+                    aria-hidden="true"
+                />
 
-            <div className="space-y-1">
-                <p className="font-bold text-gray-950">{title}</p>
-                {description ? (
-                    <p className="text-muted-foreground text-sm">
-                        {description}
-                    </p>
-                ) : null}
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0 space-y-1">
+                            <h3 className={noticeBoxTitleVariants({ variant })}>
+                                {title}
+                            </h3>
+
+                            {description && (
+                                <p className="text-muted-foreground text-sm">
+                                    {description}
+                                </p>
+                            )}
+                        </div>
+
+                        {actionHref && actionText && (
+                            <div className="shrink-0 sm:pl-4">
+                                <Link
+                                    href={actionHref}
+                                    className={noticeBoxActionVariants({
+                                        variant,
+                                    })}
+                                >
+                                    {actionText}
+                                    <ChevronRight
+                                        className="size-5 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            </div>
+                        )}
+                    </div>
+
+                    {children && <div className="mt-3">{children}</div>}
+                </div>
             </div>
         </div>
     );

@@ -32,6 +32,7 @@
     --color-yellow-100: var(--yellow-100);
     --color-yellow-300: var(--yellow-300);
     --color-yellow-500: var(--yellow-500);
+    --color-yellow-700: var(--yellow-700);
 
     --color-red-100: var(--red-100);
     --color-red-600: var(--red-600);
@@ -211,6 +212,7 @@
     --green-600: oklch(0.5273 0.1371 150.07); /* #15803D */
     --green-300: oklch(0.8003 0.1821 151.71); /* #4ADE80 */
 
+    --yellow-700: oklch(0.7106 0.13991 68.202); /* #E39228 */
     --yellow-500: oklch(0.7686 0.1647 70.08); /* #F59E0B */
     --yellow-300: oklch(0.8369 0.1644 84.43); /* #FBBF24 */
     --yellow-100: oklch(0.9619 0.058 95.62); /* #FEF3C7 */
