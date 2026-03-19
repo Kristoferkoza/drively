@@ -7,15 +7,11 @@ const instructorMembershipPermissions: WorkPermissions = {
     canTeachLessons: true,
     canViewLessons: true,
     canManageLessons: false,
-    canManageOwnAvailability: true,
-    canManageAllAvailability: false,
+    canManageAvailability: false,
 
     // Students
     canViewStudents: true,
     canManageStudents: false,
-    canViewStudentDocuments: true,
-    canManageStudentDocuments: false,
-    canManageStudentEnrollments: false,
 
     // Staff
     canViewStaff: false,
@@ -27,7 +23,6 @@ const instructorMembershipPermissions: WorkPermissions = {
     canManageVehicles: false,
 
     // Announcements & internal communication
-    canViewAnnouncements: true,
     canManageAnnouncements: false,
 
     // Pricing & course offer
@@ -46,7 +41,6 @@ const instructorMembershipPermissions: WorkPermissions = {
     // Finances
     canViewFinances: false,
     canManageFinances: false,
-    canViewOwnSettlements: true,
 
     // School configuration
     canViewSchoolSettings: true,
@@ -58,15 +52,11 @@ const managerMembershipPermissions: WorkPermissions = {
     canTeachLessons: true,
     canViewLessons: true,
     canManageLessons: true,
-    canManageOwnAvailability: true,
-    canManageAllAvailability: true,
+    canManageAvailability: true,
 
     // Students
     canViewStudents: true,
     canManageStudents: true,
-    canViewStudentDocuments: true,
-    canManageStudentDocuments: true,
-    canManageStudentEnrollments: true,
 
     // Staff
     canViewStaff: true,
@@ -78,7 +68,6 @@ const managerMembershipPermissions: WorkPermissions = {
     canManageVehicles: true,
 
     // Announcements & internal communication
-    canViewAnnouncements: true,
     canManageAnnouncements: true,
 
     // Pricing & course offer
@@ -97,7 +86,6 @@ const managerMembershipPermissions: WorkPermissions = {
     // Finances
     canViewFinances: true,
     canManageFinances: true,
-    canViewOwnSettlements: true,
 
     // School configuration
     canViewSchoolSettings: true,

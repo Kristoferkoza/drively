@@ -7,15 +7,11 @@ const fullAccessPermissions: WorkPermissions = {
     canTeachLessons: true,
     canViewLessons: true,
     canManageLessons: true,
-    canManageOwnAvailability: true,
-    canManageAllAvailability: true,
+    canManageAvailability: true,
 
     // Students
     canViewStudents: true,
     canManageStudents: true,
-    canViewStudentDocuments: true,
-    canManageStudentDocuments: true,
-    canManageStudentEnrollments: true,
 
     // Staff
     canViewStaff: true,
@@ -27,7 +23,6 @@ const fullAccessPermissions: WorkPermissions = {
     canManageVehicles: true,
 
     // Announcements & internal communication
-    canViewAnnouncements: true,
     canManageAnnouncements: true,
 
     // Pricing & course offer
@@ -46,7 +41,6 @@ const fullAccessPermissions: WorkPermissions = {
     // Finances
     canViewFinances: true,
     canManageFinances: true,
-    canViewOwnSettlements: true,
 
     // School configuration
     canViewSchoolSettings: true,
@@ -58,15 +52,11 @@ const instructorPermissions: WorkPermissions = {
     canTeachLessons: true,
     canViewLessons: true,
     canManageLessons: false,
-    canManageOwnAvailability: true,
-    canManageAllAvailability: false,
+    canManageAvailability: false,
 
     // Students
     canViewStudents: true,
     canManageStudents: false,
-    canViewStudentDocuments: true,
-    canManageStudentDocuments: false,
-    canManageStudentEnrollments: false,
 
     // Staff
     canViewStaff: true,
@@ -78,7 +68,6 @@ const instructorPermissions: WorkPermissions = {
     canManageVehicles: false,
 
     // Announcements & internal communication
-    canViewAnnouncements: true,
     canManageAnnouncements: false,
 
     // Pricing & course offer
@@ -97,7 +86,6 @@ const instructorPermissions: WorkPermissions = {
     // Finances
     canViewFinances: false,
     canManageFinances: false,
-    canViewOwnSettlements: true,
 
     // School configuration
     canViewSchoolSettings: true,
@@ -109,15 +97,11 @@ const officeStaffPermissions: WorkPermissions = {
     canTeachLessons: false,
     canViewLessons: true,
     canManageLessons: true,
-    canManageOwnAvailability: false,
-    canManageAllAvailability: false,
+    canManageAvailability: false,
 
     // Students
     canViewStudents: true,
     canManageStudents: true,
-    canViewStudentDocuments: true,
-    canManageStudentDocuments: true,
-    canManageStudentEnrollments: true,
 
     // Staff
     canViewStaff: false,
@@ -129,7 +113,6 @@ const officeStaffPermissions: WorkPermissions = {
     canManageVehicles: false,
 
     // Announcements & internal communication
-    canViewAnnouncements: true,
     canManageAnnouncements: false,
 
     // Pricing & course offer
@@ -148,7 +131,6 @@ const officeStaffPermissions: WorkPermissions = {
     // Finances
     canViewFinances: false,
     canManageFinances: false,
-    canViewOwnSettlements: false,
 
     // School configuration
     canViewSchoolSettings: false,

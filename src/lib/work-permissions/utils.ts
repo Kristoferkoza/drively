@@ -144,7 +144,7 @@ export const PERMISSION_META = {
 
 export const getPermissionLabel = (permission: PermissionKey): string => {
     const permissionInfo = safeGet(PERMISSION_META, permission);
-    if (!permissionInfo) throw new Error('PERMISSION INFO NOT FOUND');
+    if (!permissionInfo) throw new Error('PERMISSION INFO NOT FOUND'); // should never happen
     return permissionInfo.label;
 };
 
