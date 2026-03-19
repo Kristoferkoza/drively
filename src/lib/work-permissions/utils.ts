@@ -1,66 +1,193 @@
 import {
     Banknote,
+    Bell,
+    CalendarClock,
+    Car,
+    FileBarChart2,
+    FileText,
     GraduationCap,
+    HandCoins,
+    IdCard,
+    MessageSquareText,
     Settings2,
+    ShieldCheck,
+    Tags,
     UserCheck,
     Users,
+    Wallet,
+    Wrench,
     type LucideIcon,
 } from 'lucide-react';
+
+import { safeGet } from '@/utils/safeGet';
 
 import type { WorkPermissions } from './schemas';
 
 export type PermissionKey = keyof WorkPermissions;
 
+interface PermissionMeta {
+    label: string;
+    icon: LucideIcon;
+};
+
+export const PERMISSION_META = {
+    // Lessons & instructor workflow
+    canTeachLessons: {
+        label: 'Prowadzenie zajęć',
+        icon: GraduationCap,
+    },
+    canViewLessons: {
+        label: 'Podgląd zajęć',
+        icon: CalendarClock,
+    },
+    canManageLessons: {
+        label: 'Zarządzanie zajęciami',
+        icon: CalendarClock,
+    },
+    canManageOwnAvailability: {
+        label: 'Własna dostępność',
+        icon: CalendarClock,
+    },
+    canManageAllAvailability: {
+        label: 'Dostępność kadry',
+        icon: CalendarClock,
+    },
+
+    // Students
+    canViewStudents: {
+        label: 'Kursanci',
+        icon: Users,
+    },
+    canManageStudents: {
+        label: 'Edycja kursantów',
+        icon: Users,
+    },
+    canViewStudentDocuments: {
+        label: 'Podgląd dokumentów kursantów',
+        icon: FileText,
+    },
+    canManageStudentDocuments: {
+        label: 'Zarządzanie dokumentami kursantów',
+        icon: FileText,
+    },
+    canManageStudentEnrollments: {
+        label: 'Zapisy kursantów',
+        icon: IdCard,
+    },
+
+    // Staff
+    canViewStaff: {
+        label: 'Kadra',
+        icon: UserCheck,
+    },
+    canManageStaff: {
+        label: 'Edycja kadry',
+        icon: UserCheck,
+    },
+    canManageStaffPermissions: {
+        label: 'Uprawnienia kadry',
+        icon: ShieldCheck,
+    },
+
+    // Vehicles
+    canViewVehicles: {
+        label: 'Pojazdy',
+        icon: Car,
+    },
+    canManageVehicles: {
+        label: 'Zarządzanie pojazdami',
+        icon: Car,
+    },
+
+    // Announcements & internal communication
+    canViewAnnouncements: {
+        label: 'Ogłoszenia',
+        icon: Bell,
+    },
+    canManageAnnouncements: {
+        label: 'Zarządzanie ogłoszeniami',
+        icon: Bell,
+    },
+
+    // Pricing & course offer
+    canViewPricing: {
+        label: 'Cennik',
+        icon: Tags,
+    },
+    canManagePricing: {
+        label: 'Edycja cennika',
+        icon: Tags,
+    },
+    canManageCourseCatalog: {
+        label: 'Katalog kursów',
+        icon: GraduationCap,
+    },
+
+    // Reviews & quality metrics
+    canViewReviews: {
+        label: 'Opinie i oceny',
+        icon: MessageSquareText,
+    },
+    canManageReviews: {
+        label: 'Zarządzanie opiniami',
+        icon: MessageSquareText,
+    },
+
+    // Reports & analytics
+    canViewReports: {
+        label: 'Raporty',
+        icon: FileBarChart2,
+    },
+    canExportReports: {
+        label: 'Eksport raportów',
+        icon: FileBarChart2,
+    },
+
+    // Finances
+    canViewFinances: {
+        label: 'Finanse',
+        icon: Banknote,
+    },
+    canManageFinances: {
+        label: 'Zarządzanie finansami',
+        icon: HandCoins,
+    },
+    canViewOwnSettlements: {
+        label: 'Własne rozliczenia',
+        icon: Wallet,
+    },
+
+    // School configuration
+    canViewSchoolSettings: {
+        label: 'Podgląd ustawień szkoły',
+        icon: Settings2,
+    },
+    canEditSchoolSettings: {
+        label: 'Ustawienia szkoły',
+        icon: Wrench,
+    },
+} satisfies Record<PermissionKey, PermissionMeta>;
+
 export const getPermissionLabel = (permission: PermissionKey): string => {
-    switch (permission) {
-        case 'canTeachLessons':
-            return 'Prowadzenie zajęć';
-        case 'canViewStudents':
-            return 'Kursanci';
-        case 'canViewStaff':
-            return 'Kadra';
-        case 'canManageStaff':
-            return 'Edycja kadry';
-        case 'canViewFinances':
-            return 'Finanse';
-        case 'canEditSchoolSettings':
-            return 'Ustawienia szkoły';
-    }
+    const permissionInfo = safeGet(PERMISSION_META, permission);
+    if (!permissionInfo) throw new Error('PERMISSION INFO NOT FOUND');
+    return permissionInfo.label;
 };
 
 export const getPermissionIcon = (permission: PermissionKey): LucideIcon => {
-    switch (permission) {
-        case 'canTeachLessons':
-            return GraduationCap;
-        case 'canViewStudents':
-            return Users;
-        case 'canViewStaff':
-            return UserCheck;
-        case 'canManageStaff':
-            return UserCheck;
-        case 'canViewFinances':
-            return Banknote;
-        case 'canEditSchoolSettings':
-            return Settings2;
-    }
+    const permissionInfo = safeGet(PERMISSION_META, permission);
+    if (!permissionInfo) throw new Error('PERMISSION INFO NOT FOUND'); // should never happen
+    return permissionInfo.icon;
 };
 
 export const hasPermission = (
     permissions: WorkPermissions,
     permission: PermissionKey,
 ): boolean => {
-    switch (permission) {
-        case 'canTeachLessons':
-            return permissions.canTeachLessons;
-        case 'canViewStudents':
-            return permissions.canViewStudents;
-        case 'canViewStaff':
-            return permissions.canViewStaff;
-        case 'canManageStaff':
-            return permissions.canManageStaff;
-        case 'canViewFinances':
-            return permissions.canViewFinances;
-        case 'canEditSchoolSettings':
-            return permissions.canEditSchoolSettings;
+    const permissionValue = safeGet(permissions, permission);
+    if (typeof permissionValue !== 'boolean') {
+        throw new Error('PERMISSION VALUE NOT FOUND'); // should never happen
     }
+
+    return permissionValue;
 };

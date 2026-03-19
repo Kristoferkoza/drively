@@ -1,4 +1,108 @@
+import type { WorkPermissions } from '@/lib/work-permissions/schemas';
+
 import type { SchoolDetails } from './schemas';
+
+const instructorSchoolPermissions: WorkPermissions = {
+    // Lessons & instructor workflow
+    canTeachLessons: true,
+    canViewLessons: true,
+    canManageLessons: false,
+    canManageOwnAvailability: true,
+    canManageAllAvailability: false,
+
+    // Students
+    canViewStudents: true,
+    canManageStudents: false,
+    canViewStudentDocuments: true,
+    canManageStudentDocuments: false,
+    canManageStudentEnrollments: false,
+
+    // Staff
+    canViewStaff: false,
+    canManageStaff: false,
+    canManageStaffPermissions: false,
+
+    // Vehicles
+    canViewVehicles: true,
+    canManageVehicles: false,
+
+    // Announcements & internal communication
+    canViewAnnouncements: true,
+    canManageAnnouncements: false,
+
+    // Pricing & course offer
+    canViewPricing: true,
+    canManagePricing: false,
+    canManageCourseCatalog: false,
+
+    // Reviews & quality metrics
+    canViewReviews: true,
+    canManageReviews: false,
+
+    // Reports & analytics
+    canViewReports: false,
+    canExportReports: false,
+
+    // Finances
+    canViewFinances: false,
+    canManageFinances: false,
+    canViewOwnSettlements: true,
+
+    // School configuration
+    canViewSchoolSettings: true,
+    canEditSchoolSettings: false,
+};
+
+const managerSchoolPermissions: WorkPermissions = {
+    // Lessons & instructor workflow
+    canTeachLessons: true,
+    canViewLessons: true,
+    canManageLessons: true,
+    canManageOwnAvailability: true,
+    canManageAllAvailability: true,
+
+    // Students
+    canViewStudents: true,
+    canManageStudents: true,
+    canViewStudentDocuments: true,
+    canManageStudentDocuments: true,
+    canManageStudentEnrollments: true,
+
+    // Staff
+    canViewStaff: true,
+    canManageStaff: true,
+    canManageStaffPermissions: true,
+
+    // Vehicles
+    canViewVehicles: true,
+    canManageVehicles: true,
+
+    // Announcements & internal communication
+    canViewAnnouncements: true,
+    canManageAnnouncements: true,
+
+    // Pricing & course offer
+    canViewPricing: true,
+    canManagePricing: true,
+    canManageCourseCatalog: true,
+
+    // Reviews & quality metrics
+    canViewReviews: true,
+    canManageReviews: true,
+
+    // Reports & analytics
+    canViewReports: true,
+    canExportReports: true,
+
+    // Finances
+    canViewFinances: true,
+    canManageFinances: true,
+    canViewOwnSettlements: true,
+
+    // School configuration
+    canViewSchoolSettings: true,
+    canEditSchoolSettings: true,
+};
 
 export const schoolMembership1: SchoolDetails = {
     uuid: '2a8b4a2a-1c5a-4b1b-9f61-1c9b0f7d2f10',
@@ -8,14 +112,7 @@ export const schoolMembership1: SchoolDetails = {
     postalCode: '31-128',
     phone: '+48 12 345 67 89',
     email: 'kontakt@osk-autostart.pl',
-    permissions: {
-        canTeachLessons: true,
-        canViewStudents: true,
-        canViewStaff: false,
-        canManageStaff: false,
-        canViewFinances: false,
-        canEditSchoolSettings: false,
-    },
+    permissions: { ...instructorSchoolPermissions },
 };
 
 export const schoolMembership2: SchoolDetails = {
@@ -26,14 +123,7 @@ export const schoolMembership2: SchoolDetails = {
     postalCode: '00-683',
     phone: '+48 22 456 78 90',
     email: 'biuro@osk-vmax.pl',
-    permissions: {
-        canTeachLessons: true,
-        canViewStudents: true,
-        canViewStaff: true,
-        canManageStaff: true,
-        canViewFinances: true,
-        canEditSchoolSettings: true,
-    },
+    permissions: { ...managerSchoolPermissions },
 };
 
 export const schoolDetailsMock: SchoolDetails[] = [
