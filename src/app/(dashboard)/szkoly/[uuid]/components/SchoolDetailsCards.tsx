@@ -22,32 +22,44 @@ export const SchoolDetailsCards = ({
 }) => {
     const p = schoolDetails.permissions;
 
-    const showUpcomingLessons = p.canTeachLessons || p.canViewStudents;
-    const showVehicles = p.canTeachLessons || p.canEditSchoolSettings;
-    const showStaff = p.canViewStaff || p.canManageStaff;
+    const showAnnouncements =
+        p.canViewAnnouncements || p.canManageAnnouncements;
 
-    const showMyAvailability = p.canTeachLessons;
+    const showUpcomingLessons =
+        p.canTeachLessons || p.canViewLessons || p.canManageLessons;
 
-    const showStudents = p.canViewStudents;
-    const showFinances = p.canViewFinances;
+    const showVehicles = p.canViewVehicles || p.canManageVehicles;
 
-    const showCoursesAndPricing = p.canEditSchoolSettings;
+    const showStaff =
+        p.canViewStaff || p.canManageStaff || p.canManageStaffPermissions;
 
-    const showReviewsAndPassRate =
-        p.canTeachLessons ||
+    const showMyAvailability =
+        p.canManageOwnAvailability || p.canManageAllAvailability;
+
+    const showStudents =
         p.canViewStudents ||
-        p.canManageStaff ||
-        p.canEditSchoolSettings;
+        p.canManageStudents ||
+        p.canManageStudentEnrollments ||
+        p.canViewStudentDocuments ||
+        p.canManageStudentDocuments;
 
-    const showReports =
-        p.canManageStaff || p.canEditSchoolSettings || p.canViewFinances;
+    const showFinances = p.canViewFinances || p.canManageFinances;
+
+    const showCoursesAndPricing =
+        p.canViewPricing || p.canManagePricing || p.canManageCourseCatalog;
+
+    const showReviewsAndPassRate = p.canViewReviews || p.canManageReviews;
+
+    const showReports = p.canViewReports || p.canExportReports;
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">
-            <AnnouncementsCard
-                schoolUuid={schoolDetails.uuid}
-                data={mockAnnouncementsPreview}
-            />
+            {showAnnouncements && (
+                <AnnouncementsCard
+                    schoolUuid={schoolDetails.uuid}
+                    data={mockAnnouncementsPreview}
+                />
+            )}
 
             {showUpcomingLessons && (
                 <UpcomingLessonsCard
