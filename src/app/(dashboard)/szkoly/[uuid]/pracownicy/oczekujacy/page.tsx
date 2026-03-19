@@ -1,8 +1,10 @@
 import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
 
-import { SchoolCodeDisplay } from './components/SchoolCodeDisplay';
+import { PendingStaffList } from './components/PendingStaffList';
+import { examplePendingStaff } from './lib/mock';
 
 export default async function PendingStaffPage({
     params,
@@ -11,10 +13,8 @@ export default async function PendingStaffPage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canManageStaff = true;
-
-    const schoolCode = 'DC 94 F8 AS P3';
+    const schoolCode = 'DC94F8ASP3';
+    const pendingStaff = examplePendingStaff;
 
     return (
         <div className="space-y-6">
@@ -27,14 +27,9 @@ export default async function PendingStaffPage({
                 backLinkText="Wróć do listy pracowników"
             />
 
-            <SchoolCodeDisplay code={schoolCode} />
+            <SchoolCodeDisplay schoolCode={schoolCode} />
 
-            {/* <StaticTable
-                data={staff}
-                columns={pendingStaffColumns}
-                getRowKey={(row) => row.uuid}
-                disabled={pending}
-            /> */}
+            <PendingStaffList pendingStaff={pendingStaff} />
         </div>
     );
 }

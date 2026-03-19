@@ -6,7 +6,7 @@ interface SectionHeaderProps {
 }
 
 export const SectionHeader = ({ label, headingTag: Heading = 'h2' }: SectionHeaderProps) => (
-    <Heading className="text-muted-foreground text-sm font-bold tracking-wide uppercase">
+    <Heading className="text-muted-foreground font-bold tracking-wide uppercase">
         {label}
     </Heading>
 );

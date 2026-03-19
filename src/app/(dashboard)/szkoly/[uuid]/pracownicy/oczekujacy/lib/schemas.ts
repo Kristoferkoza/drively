@@ -8,6 +8,9 @@ const pendingStaffMemberSchema = z
         firstName: z.string(),
         lastName: z.string(),
 
+        email: z.string(),
+        phoneNumber: z.string(),
+
         requestDate: dateSchema,
     })
     .transform((member) => ({
