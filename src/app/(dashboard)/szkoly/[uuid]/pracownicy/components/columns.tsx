@@ -14,6 +14,6 @@ export const staffColumns = [
         cell: (row) => <PermissionsSummary permissions={row.permissions} />,
     }),
     createDetailsColumn<StaffMember>(
-        (row) => `szkoly/${row.schoolUuid}/pracownicy/${row.uuid}`,
+        (row) => `/szkoly/${row.schoolUuid}/pracownicy/${row.uuid}`,
     ),
 ];

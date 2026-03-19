@@ -3,7 +3,7 @@ import { Users } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { WorkInProgress } from '@/components/WorkInProgress';
 
-export default async function VehiclesPage({
+export default async function PendingStaffPage({
     params,
 }: {
     params: Promise<{ uuid: string }>;
