@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Building2, ChevronRight } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
-import { PermissionBadges } from '@/components/work-permissions/PermissionBadges';
+import { SchoolMembershipAccess } from '@/components/work-permissions/SchoolMembershipAccess';
 
 import { cn } from '@/lib/cn';
 
@@ -44,7 +44,9 @@ export const WorkSchoolCard = ({
                         />
                     </div>
 
-                    <PermissionBadges permissions={membership.permissions} />
+                    <SchoolMembershipAccess
+                        permissions={membership.permissions}
+                    />
                 </div>
             </div>
         </Link>

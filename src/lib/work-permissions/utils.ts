@@ -21,6 +21,7 @@ import {
 
 import { safeGet } from '@/utils/safeGet';
 
+import { PERMISSION_AREAS } from './constants';
 import type { WorkPermissions } from './schemas';
 
 export type PermissionKey = keyof WorkPermissions;
@@ -28,7 +29,7 @@ export type PermissionKey = keyof WorkPermissions;
 interface PermissionMeta {
     label: string;
     icon: LucideIcon;
-};
+}
 
 export const PERMISSION_META = {
     // Lessons & instructor workflow
@@ -190,4 +191,42 @@ export const hasPermission = (
     }
 
     return permissionValue;
+};
+
+export const getEnabledPermissionAreas = (permissions: WorkPermissions) => {
+    return PERMISSION_AREAS.filter((area) => area.enabled(permissions));
+};
+
+export const getMembershipAccessLabel = (
+    permissions: WorkPermissions,
+): string => {
+    const isFullAccess =
+        permissions.canManageStaff &&
+        permissions.canManageStaffPermissions &&
+        permissions.canManageFinances &&
+        permissions.canEditSchoolSettings &&
+        permissions.canManageLessons;
+
+    if (isFullAccess) return 'Pełny dostęp';
+
+    const isManager =
+        permissions.canManageStaff ||
+        permissions.canManageFinances ||
+        permissions.canEditSchoolSettings;
+
+    if (isManager) return 'Manager';
+
+    const isOffice =
+        permissions.canManageStudents ||
+        permissions.canManageLessons ||
+        permissions.canManageStudentEnrollments;
+
+    if (isOffice) return 'Biuro';
+
+    const isInstructor =
+        permissions.canTeachLessons || permissions.canManageOwnAvailability;
+
+    if (isInstructor) return 'Instruktor';
+
+    return 'Dostęp niestandardowy';
 };
