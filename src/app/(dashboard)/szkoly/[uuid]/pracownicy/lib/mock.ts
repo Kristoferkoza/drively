@@ -1,4 +1,4 @@
-import type { WorkPermissions } from '@/lib/work-permissions/schemas';
+import type { WorkPermissions } from '@/lib/work-permissions';
 
 import type { Staff } from './schemas';
 

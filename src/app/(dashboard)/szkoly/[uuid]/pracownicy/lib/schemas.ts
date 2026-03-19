@@ -1,4 +1,4 @@
-import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
+import { workPermissionsSchema } from '@/lib/work-permissions';
 import z from 'zod';
 
 const staffMemberSchema = z.object({
