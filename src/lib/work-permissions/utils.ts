@@ -4,17 +4,14 @@ import {
     CalendarClock,
     Car,
     FileBarChart2,
-    FileText,
     GraduationCap,
     HandCoins,
-    IdCard,
     MessageSquareText,
     Settings2,
     ShieldCheck,
     Tags,
     UserCheck,
     Users,
-    Wallet,
     Wrench,
     type LucideIcon,
 } from 'lucide-react';
@@ -45,11 +42,7 @@ export const PERMISSION_META = {
         label: 'Zarządzanie zajęciami',
         icon: CalendarClock,
     },
-    canManageOwnAvailability: {
-        label: 'Własna dostępność',
-        icon: CalendarClock,
-    },
-    canManageAllAvailability: {
+    canManageAvailability: {
         label: 'Dostępność kadry',
         icon: CalendarClock,
     },
@@ -62,18 +55,6 @@ export const PERMISSION_META = {
     canManageStudents: {
         label: 'Edycja kursantów',
         icon: Users,
-    },
-    canViewStudentDocuments: {
-        label: 'Podgląd dokumentów kursantów',
-        icon: FileText,
-    },
-    canManageStudentDocuments: {
-        label: 'Zarządzanie dokumentami kursantów',
-        icon: FileText,
-    },
-    canManageStudentEnrollments: {
-        label: 'Zapisy kursantów',
-        icon: IdCard,
     },
 
     // Staff
@@ -101,10 +82,6 @@ export const PERMISSION_META = {
     },
 
     // Announcements & internal communication
-    canViewAnnouncements: {
-        label: 'Ogłoszenia',
-        icon: Bell,
-    },
     canManageAnnouncements: {
         label: 'Zarządzanie ogłoszeniami',
         icon: Bell,
@@ -152,10 +129,6 @@ export const PERMISSION_META = {
     canManageFinances: {
         label: 'Zarządzanie finansami',
         icon: HandCoins,
-    },
-    canViewOwnSettlements: {
-        label: 'Własne rozliczenia',
-        icon: Wallet,
     },
 
     // School configuration
@@ -217,14 +190,11 @@ export const getMembershipAccessLabel = (
     if (isManager) return 'Manager';
 
     const isOffice =
-        permissions.canManageStudents ||
-        permissions.canManageLessons ||
-        permissions.canManageStudentEnrollments;
+        permissions.canManageStudents || permissions.canManageLessons;
 
     if (isOffice) return 'Biuro';
 
-    const isInstructor =
-        permissions.canTeachLessons || permissions.canManageOwnAvailability;
+    const isInstructor = permissions.canTeachLessons;
 
     if (isInstructor) return 'Instruktor';
 

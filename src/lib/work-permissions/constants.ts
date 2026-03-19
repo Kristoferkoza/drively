@@ -30,18 +30,12 @@ export const PERMISSION_AREAS: PermissionArea[] = [
             p.canTeachLessons ||
             p.canViewLessons ||
             p.canManageLessons ||
-            p.canManageOwnAvailability ||
-            p.canManageAllAvailability,
+            p.canManageAvailability,
     },
     {
         key: 'students',
         label: 'Kursanci',
-        enabled: (p) =>
-            p.canViewStudents ||
-            p.canManageStudents ||
-            p.canViewStudentDocuments ||
-            p.canManageStudentDocuments ||
-            p.canManageStudentEnrollments,
+        enabled: (p) => p.canViewStudents || p.canManageStudents,
     },
     {
         key: 'staff',
@@ -57,7 +51,7 @@ export const PERMISSION_AREAS: PermissionArea[] = [
     {
         key: 'announcements',
         label: 'Ogłoszenia',
-        enabled: (p) => p.canViewAnnouncements || p.canManageAnnouncements,
+        enabled: (p) => p.canManageAnnouncements,
     },
     {
         key: 'pricing',
@@ -78,8 +72,7 @@ export const PERMISSION_AREAS: PermissionArea[] = [
     {
         key: 'finances',
         label: 'Finanse',
-        enabled: (p) =>
-            p.canViewFinances || p.canManageFinances || p.canViewOwnSettlements,
+        enabled: (p) => p.canViewFinances || p.canManageFinances,
     },
     {
         key: 'settings',

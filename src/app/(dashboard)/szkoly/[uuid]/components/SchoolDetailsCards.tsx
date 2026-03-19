@@ -22,9 +22,6 @@ export const SchoolDetailsCards = ({
 }) => {
     const p = schoolDetails.permissions;
 
-    const showAnnouncements =
-        p.canViewAnnouncements || p.canManageAnnouncements;
-
     const showUpcomingLessons =
         p.canTeachLessons || p.canViewLessons || p.canManageLessons;
 
@@ -33,15 +30,7 @@ export const SchoolDetailsCards = ({
     const showStaff =
         p.canViewStaff || p.canManageStaff || p.canManageStaffPermissions;
 
-    const showMyAvailability =
-        p.canManageOwnAvailability || p.canManageAllAvailability;
-
-    const showStudents =
-        p.canViewStudents ||
-        p.canManageStudents ||
-        p.canManageStudentEnrollments ||
-        p.canViewStudentDocuments ||
-        p.canManageStudentDocuments;
+    const showStudents = p.canViewStudents || p.canManageStudents;
 
     const showFinances = p.canViewFinances || p.canManageFinances;
 
@@ -54,12 +43,10 @@ export const SchoolDetailsCards = ({
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">
-            {showAnnouncements && (
-                <AnnouncementsCard
-                    schoolUuid={schoolDetails.uuid}
-                    data={mockAnnouncementsPreview}
-                />
-            )}
+            <AnnouncementsCard
+                schoolUuid={schoolDetails.uuid}
+                data={mockAnnouncementsPreview}
+            />
 
             {showUpcomingLessons && (
                 <UpcomingLessonsCard
@@ -70,9 +57,7 @@ export const SchoolDetailsCards = ({
 
             {showStaff && <StaffCard schoolUuid={schoolDetails.uuid} />}
 
-            {showMyAvailability && (
-                <MyAvailabilityCard schoolUuid={schoolDetails.uuid} />
-            )}
+            <MyAvailabilityCard schoolUuid={schoolDetails.uuid} />
 
             <SchoolInfoCard schoolDetails={schoolDetails} />
 
