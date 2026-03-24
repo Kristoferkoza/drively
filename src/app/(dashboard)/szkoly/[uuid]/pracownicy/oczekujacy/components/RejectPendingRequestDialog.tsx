@@ -42,7 +42,7 @@ export const RejectPendingRequestDialog = ({
                 </Button>
             </AlertDialogTrigger>
 
-            <AlertDialogContent>
+            <AlertDialogContent variant="destructive">
                 <AlertDialogHeader>
                     <AlertDialogTitle>Odrzucić zgłoszenie?</AlertDialogTitle>
 

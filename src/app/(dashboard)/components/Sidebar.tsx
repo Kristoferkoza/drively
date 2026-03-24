@@ -23,7 +23,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
 
             <nav className="custom-scrollbar flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-6 pb-6">
                 <ul className="space-y-2">
-                    {navItems.map(({ href, label, icon: Icon, badge }) => {
+                    {navItems.map(({ href, label, icon, badge }) => {
                         const isActive = pathname.startsWith(href);
                         const badgeValue = badge?.(navState) ?? null;
 
@@ -32,7 +32,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                                 key={href}
                                 label={label}
                                 href={href}
-                                icon={Icon}
+                                icon={icon}
                                 isActive={isActive}
                                 badge={badgeValue}
                             />
@@ -43,7 +43,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                 </ul>
 
                 <ul className="mt-4 space-y-2 border-t pt-4">
-                    {bottomItems.map(({ href, label, icon: Icon, badge }) => {
+                    {bottomItems.map(({ href, label, icon, badge }) => {
                         const isActive = pathname.startsWith(href);
                         const badgeValue = badge?.(navState) ?? null;
 
@@ -52,7 +52,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                                 key={href}
                                 label={label}
                                 href={href}
-                                icon={Icon}
+                                icon={icon}
                                 isActive={isActive}
                                 badge={badgeValue}
                             />
