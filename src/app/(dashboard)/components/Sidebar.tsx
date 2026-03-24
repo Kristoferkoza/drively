@@ -16,11 +16,12 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
     const bottomItems = getSidebarBottomItems(navState);
 
     return (
-        <aside className="hidden min-h-screen w-64 flex-col gap-6 border-r border-gray-200 bg-white p-6 md:flex">
-            <LogoLink />
+        <aside className="hidden h-screen w-64 flex-col border-r border-gray-200 bg-white md:flex">
+            <div className="shrink-0 p-6">
+                <LogoLink />
+            </div>
 
-            <nav className="flex flex-1 flex-col justify-between">
-                {/* Main navigation */}
+            <nav className="scrollbar-thin flex flex-1 flex-col justify-between overflow-y-auto px-6 pb-6">
                 <ul className="space-y-2">
                     {navItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
@@ -38,12 +39,10 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                         );
                     })}
 
-                    {/* Work section (schools list) */}
                     <WorkNavSection navState={navState} pathname={pathname} />
                 </ul>
 
-                {/* Bottom items */}
-                <ul className="space-y-2">
+                <ul className="pt-4 mt-4 border-t space-y-2">
                     {bottomItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
                         const badgeValue = badge?.(navState) ?? null;
