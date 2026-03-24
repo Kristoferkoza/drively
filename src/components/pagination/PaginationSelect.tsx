@@ -25,10 +25,13 @@ export const PaginationSelect = ({
         <div className="flex items-center gap-2">
             <label htmlFor={id}>Elementów na stronie:</label>
 
-            <Select value={pageSize.toString()} onValueChange={onValueChange}>
+            <Select
+                size="sm"
+                value={pageSize.toString()}
+                onValueChange={onValueChange}
+            >
                 <SelectTrigger
                     id={id}
-                    size="sm"
                     aria-description="Wybierz liczbę elementów wyświetlanych w tabelce"
                 >
                     <SelectValue>{pageSize}</SelectValue>
