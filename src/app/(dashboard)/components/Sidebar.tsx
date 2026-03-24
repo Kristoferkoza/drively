@@ -21,7 +21,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                 <LogoLink />
             </div>
 
-            <nav className="scrollbar-thin flex flex-1 flex-col justify-between overflow-y-auto px-6 pb-6">
+            <nav className="custom-scrollbar flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-6 pb-6">
                 <ul className="space-y-2">
                     {navItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
@@ -42,7 +42,7 @@ export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
                     <WorkNavSection navState={navState} pathname={pathname} />
                 </ul>
 
-                <ul className="pt-4 mt-4 border-t space-y-2">
+                <ul className="mt-4 space-y-2 border-t pt-4">
                     {bottomItems.map(({ href, label, icon: Icon, badge }) => {
                         const isActive = pathname.startsWith(href);
                         const badgeValue = badge?.(navState) ?? null;
