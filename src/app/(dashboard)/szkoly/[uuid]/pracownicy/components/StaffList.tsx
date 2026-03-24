@@ -16,6 +16,7 @@ interface StaffListProps {
 
 export const StaffList = ({ staff, totalCount }: StaffListProps) => {
     const [pending, startTransition] = useTransition();
+    
     return (
         <div className="space-y-4">
             <StaffListFilters startTransition={startTransition} />

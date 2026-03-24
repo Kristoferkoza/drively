@@ -13,7 +13,7 @@ export default async function PendingStaffPage({
 }) {
     const { uuid } = await params;
 
-    const schoolCode = 'DC94F8ASP3';
+    const schoolCode = 'DC94K8ASP3';
     const pendingStaff = examplePendingStaff;
 
     return (
