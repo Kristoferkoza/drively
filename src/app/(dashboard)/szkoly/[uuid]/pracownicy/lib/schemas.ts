@@ -1,3 +1,4 @@
+import { dateSchema } from '@/lib/schemas/transforms';
 import { workPermissionsSchema } from '@/lib/work-permissions';
 import z from 'zod';
 
@@ -7,6 +8,7 @@ const staffMemberSchema = z.object({
     lastName: z.string(),
 
     permissions: workPermissionsSchema,
+    joinDate: dateSchema,
 
     schoolUuid: z.uuid()
 }).transform((member) => ({

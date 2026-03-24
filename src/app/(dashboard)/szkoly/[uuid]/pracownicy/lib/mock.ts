@@ -146,6 +146,7 @@ export const exampleStaff: Staff = {
             fullName: 'Jan Kowalski',
             permissions: fullAccessPermissions,
             schoolUuid: '7fd7b28b-9c8b-4b1f-9c0a-5f2c7f5e9b31',
+            joinDate: new Date('2026-03-22'),
         },
         {
             uuid: '550e8400-e29b-41d4-a716-446655440001',
@@ -154,6 +155,7 @@ export const exampleStaff: Staff = {
             fullName: 'Anna Nowak',
             permissions: instructorPermissions,
             schoolUuid: '7fd7b28b-9c8b-4b1f-9c0a-5f2c7f5e9b31',
+            joinDate: new Date(),
         },
         {
             uuid: '550e8400-e29b-41d4-a716-446655440002',
@@ -162,6 +164,7 @@ export const exampleStaff: Staff = {
             fullName: 'Piotr Wiśniewski',
             permissions: officeStaffPermissions,
             schoolUuid: '7fd7b28b-9c8b-4b1f-9c0a-5f2c7f5e9b31',
+            joinDate: new Date('2026-03-17'),
         },
     ],
     totalCount: 3,

@@ -1,4 +1,4 @@
-import { createDetailsColumn } from '@/components/columns';
+import { createDateColumn, createDetailsColumn } from '@/components/columns';
 import { createColumn } from '@/components/static-table';
 import { PermissionsSummary } from '@/components/work-permissions/PermissionsSummary';
 
@@ -13,6 +13,7 @@ export const staffColumns = [
         header: 'Uprawnienia',
         cell: (row) => <PermissionsSummary permissions={row.permissions} />,
     }),
+    createDateColumn<StaffMember>('joinDate', 'Data dołączenia'),
     createDetailsColumn<StaffMember>(
         (row) => `/szkoly/${row.schoolUuid}/pracownicy/${row.uuid}`,
     ),
