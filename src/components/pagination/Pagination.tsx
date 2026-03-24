@@ -3,18 +3,10 @@
 import { useId } from 'react';
 import type { TransitionStartFunction } from 'react';
 
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-
 import { cn } from '@/lib/cn';
-import { PAGE_SIZE_OPTIONS } from '@/lib/pagination';
 
 import { PaginationNavigation } from './PaginationNavigation';
+import { PaginationSelect } from './PaginationSelect';
 import { usePagination } from './usePagination';
 
 interface PaginationProps {
@@ -60,36 +52,16 @@ export const Pagination = ({
                 pending && 'pointer-events-none opacity-50 select-none',
             )}
         >
-            {/* Page Size Select */}
-            <div className="flex items-center gap-2">
-                <label htmlFor={selectTriggerId}>Elementów na stronie:</label>
-                <Select
-                    value={pageSize?.toString()}
-                    onValueChange={changePageSize}
-                >
-                    <SelectTrigger
-                        id={selectTriggerId}
-                        size="sm"
-                        aria-description="Wybierz liczbę elementów wyświetlanych w tabelce"
-                    >
-                        <SelectValue>{pageSize}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                        {PAGE_SIZE_OPTIONS.map((value) => (
-                            <SelectItem key={value} value={value.toString()}>
-                                {value}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
+            <PaginationSelect
+                id={selectTriggerId}
+                pageSize={pageSize}
+                onValueChange={changePageSize}
+            />
 
-            {/* State Info */}
             <span>
                 {fromIndex}-{toIndex} z {totalItems}
             </span>
 
-            {/* Navigation */}
             <PaginationNavigation
                 currentPage={currentPage}
                 totalPages={totalPages}
@@ -99,14 +71,13 @@ export const Pagination = ({
                 toNextPage={toNextPage}
             />
 
-            {/* ARIA Live Region */}
             <div
                 className="sr-only"
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
             >
-                Strona {currentPage + 1} z ${totalPages}, wyświetlane elementy{' '}
+                Strona {currentPage + 1} z {totalPages}, wyświetlane elementy{' '}
                 {fromIndex}-{toIndex} z {totalItems}
             </div>
         </div>
