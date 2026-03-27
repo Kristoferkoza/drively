@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import {
     Form,
@@ -159,7 +160,9 @@ export const AnnouncementCreateDialogForm = ({
                     render={({ field }) => (
                         <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                             <div className="space-y-1">
-                                <FormLabel>Przypnij ogłoszenie</FormLabel>
+                                <FormLabel htmlFor="pinned">
+                                    Przypnij ogłoszenie
+                                </FormLabel>
                                 <FormDescription>
                                     Przypięte ogłoszenie będzie widoczne wyżej
                                     na liście.
@@ -167,13 +170,10 @@ export const AnnouncementCreateDialogForm = ({
                             </div>
 
                             <FormControl>
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+                                    id="pinned"
                                     checked={field.value}
-                                    onChange={(event) =>
-                                        field.onChange(event.target.checked)
-                                    }
-                                    className="h-4 w-4"
+                                    onCheckedChange={field.onChange}
                                 />
                             </FormControl>
                         </FormItem>
