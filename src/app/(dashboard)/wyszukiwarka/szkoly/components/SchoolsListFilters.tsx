@@ -1,19 +1,11 @@
 import { useState, type TransitionStartFunction } from 'react';
 
-import { SlidersHorizontal } from 'lucide-react';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
+import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect, type SelectOption } from '@/components/select';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
 
 import { licenseCategories } from '@/lib/category';
 
@@ -83,6 +75,10 @@ export const SchoolListFilters = ({
     // Filters in sheet
     const activeFiltersCount = [city].filter(Boolean).length;
 
+    const clearSheetFilters = () => {
+        void setCity('');
+    };
+
     return (
         <div className="space-y-3">
             <div className="space-y-2">
@@ -120,39 +116,25 @@ export const SchoolListFilters = ({
                     containerClassName="w-30"
                 />
 
-                <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                    <SheetTrigger asChild>
-                        <Button
-                            variant="outline"
-                            size="circle"
-                            className="relative shrink-0"
-                        >
-                            <SlidersHorizontal className="size-4 shrink-0" />
-                            {activeFiltersCount > 0 && (
-                                <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-xs">
-                                    {activeFiltersCount}
-                                </span>
-                            )}
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent>
-                        <SheetHeader>
-                            <SheetTitle>Filtry</SheetTitle>
-                        </SheetHeader>
-                        <div className="space-y-2">
-                            <Label htmlFor="city" className="sr-only">
-                                Miasto
-                            </Label>
-                            <SearchInput
-                                id="city"
-                                placeholder="Wpisz miasto"
-                                value={city}
-                                onChange={(e) => setCity(e.target.value)}
-                                className="w-full max-w-90 min-w-50"
-                            />
-                        </div>
-                    </SheetContent>
-                </Sheet>
+                <FiltersSheet
+                    open={isOpen}
+                    onOpenChange={setIsOpen}
+                    activeFiltersCount={activeFiltersCount}
+                    onClear={clearSheetFilters}
+                >
+                    <div className="space-y-2">
+                        <Label htmlFor="city" className="sr-only">
+                            Miasto
+                        </Label>
+                        <SearchInput
+                            id="city"
+                            placeholder="Wpisz miasto"
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                            className="w-full max-w-90 min-w-50"
+                        />
+                    </div>
+                </FiltersSheet>
             </div>
         </div>
     );

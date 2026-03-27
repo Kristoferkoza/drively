@@ -2,20 +2,12 @@
 
 import { useState, type TransitionStartFunction } from 'react';
 
-import { SlidersHorizontal } from 'lucide-react';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
+import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect } from '@/components/select';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
 
 import {
     accessOptions,
@@ -114,58 +106,30 @@ export const StaffListFilters = ({
                     containerClassName="w-42"
                 />
 
-                <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                    <SheetTrigger asChild>
-                        <Button
-                            variant="outline"
-                            size="circle"
-                            className="relative shrink-0"
-                        >
-                            <SlidersHorizontal className="size-4 shrink-0" />
-                            {activeFiltersCount > 0 && (
-                                <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-xs">
-                                    {activeFiltersCount}
-                                </span>
-                            )}
-                        </Button>
-                    </SheetTrigger>
+                <FiltersSheet
+                    open={isOpen}
+                    onOpenChange={setIsOpen}
+                    activeFiltersCount={activeFiltersCount}
+                    onClear={clearSheetFilters}
+                >
+                    <SingleSelect
+                        label="Status"
+                        placeholder="Wybierz status"
+                        options={statusOptions}
+                        value={status}
+                        onValueChange={setStatus}
+                        containerClassName="w-full"
+                    />
 
-                    <SheetContent>
-                        <SheetHeader>
-                            <SheetTitle>Filtry</SheetTitle>
-                        </SheetHeader>
-
-                        <div className="mt-4 space-y-4">
-                            <SingleSelect
-                                label="Status"
-                                placeholder="Wybierz status"
-                                options={statusOptions}
-                                value={status}
-                                onValueChange={setStatus}
-                                containerClassName="w-full"
-                            />
-
-                            <SingleSelect
-                                label="Dostęp"
-                                placeholder="Wybierz poziom dostępu"
-                                options={accessOptions}
-                                value={access}
-                                onValueChange={setAccess}
-                                containerClassName="w-full"
-                            />
-
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="w-full"
-                                onClick={clearSheetFilters}
-                                disabled={activeFiltersCount === 0}
-                            >
-                                Wyczyść dodatkowe filtry
-                            </Button>
-                        </div>
-                    </SheetContent>
-                </Sheet>
+                    <SingleSelect
+                        label="Dostęp"
+                        placeholder="Wybierz poziom dostępu"
+                        options={accessOptions}
+                        value={access}
+                        onValueChange={setAccess}
+                        containerClassName="w-full"
+                    />
+                </FiltersSheet>
             </div>
         </div>
     );
