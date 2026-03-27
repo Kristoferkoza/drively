@@ -156,7 +156,7 @@ export const exampleStaff: Staff = {
             fullName: 'Anna Nowak',
             permissions: instructorPermissions,
             schoolUuid: '7fd7b28b-9c8b-4b1f-9c0a-5f2c7f5e9b31',
-            joinDate: new Date(),
+            joinDate: new Date('2025-11-14'),
             isPresent: true
         },
         {
@@ -166,7 +166,7 @@ export const exampleStaff: Staff = {
             fullName: 'Piotr Wiśniewski',
             permissions: officeStaffPermissions,
             schoolUuid: '7fd7b28b-9c8b-4b1f-9c0a-5f2c7f5e9b31',
-            joinDate: new Date('2026-03-17'),
+            joinDate: new Date('2026-01-17'),
             isPresent: false
         },
     ],

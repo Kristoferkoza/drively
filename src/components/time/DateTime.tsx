@@ -2,16 +2,23 @@ import {
     formatDate,
     formatDateTime,
     formatIsoDate,
+    formatMonthYear,
     formatTime,
 } from '@/utils/date';
 import { safeGet } from '@/utils/safeGet';
 
-export type DateTimeFormat = 'date' | 'time' | 'datetime' | 'custom';
+export type DateTimeFormat =
+    | 'date'
+    | 'time'
+    | 'datetime'
+    | 'monthYear'
+    | 'custom';
 
 const formatters = {
     date: formatDate,
     time: formatTime,
     datetime: formatDateTime,
+    monthYear: formatMonthYear,
     custom: null,
 } as const satisfies Record<DateTimeFormat, ((date: Date) => string) | null>;
 
@@ -19,6 +26,7 @@ const labelFormatters = {
     date: formatDate,
     datetime: formatDateTime,
     time: null,
+    monthYear: formatMonthYear,
     custom: null,
 } as const satisfies Record<DateTimeFormat, ((date: Date) => string) | null>;
 
@@ -71,10 +79,10 @@ export const DateTime = ({
         );
     };
 
-    const dateOnly = format === 'date';
+    const isDateOnly = format === 'date' || format === 'monthYear';
     const attrs = {
-        dateTime: dateOnly ? formatIsoDate(date) : date.toISOString(),
-        'aria-label': safeGet(labelFormatters, format)?.(date, { long: true }),
+        dateTime: isDateOnly ? formatIsoDate(date) : date.toISOString(),
+        'aria-label': safeGet(labelFormatters, format)?.(date),
     };
 
     return (

@@ -18,7 +18,7 @@ export const staffColumns = [
         header: 'Uprawnienia',
         cell: (row) => <PermissionsSummary permissions={row.permissions} />,
     }),
-    createDateColumn<StaffMember>('joinDate', 'Data dołączenia'),
+    createDateColumn<StaffMember>('joinDate', 'Dołączył', 'monthYear'),
     createDetailsColumn<StaffMember>(
         (row) => `/szkoly/${row.schoolUuid}/pracownicy/${row.uuid}`,
     ),
