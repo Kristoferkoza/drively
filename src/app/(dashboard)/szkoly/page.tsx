@@ -6,6 +6,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { WorkSchoolCard } from './components/WorkSchoolCard';
 import { mockSchoolMemberships } from './lib/mock';
+import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 export default function SchoolsPickerPage() {
     const schoolMemberships = mockSchoolMemberships;
@@ -34,6 +35,8 @@ export default function SchoolsPickerPage() {
                     />
                 ))}
             </ul>
+
+            <SchoolCodeInput />
         </div>
     );
 }
