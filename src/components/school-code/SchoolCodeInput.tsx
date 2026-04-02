@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { requestJoinSchoolAction, schoolCodeSchema } from '@/lib/school-code';
 
+import { BgIcon } from '../BgIcon';
+
 const normalizeSchoolCode = (value: string) =>
     value
         .replace(/[^a-zA-Z0-9]/g, '')
@@ -53,14 +55,10 @@ export const SchoolCodeInput = () => {
             className="bg-card border-border space-y-3 rounded-2xl border p-5"
         >
             <div className="flex items-center gap-2">
-                <div className="bg-primary/10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
-                    <KeyRound className="text-primary size-4 shrink-0" />
-                </div>
+                <BgIcon icon={KeyRound} />
 
                 <div>
-                    <h2 className="text-foreground font-bold">
-                        Dołącz do szkoły
-                    </h2>
+                    <h2 className="font-bold">Dołącz do szkoły</h2>
                     <p className="text-muted-foreground text-xs">
                         Wpisz 10-znakowy kod otrzymany od szkoły
                     </p>
@@ -93,13 +91,8 @@ export const SchoolCodeInput = () => {
                     />
                 </div>
 
-                <Button
-                    type="submit"
-                    disabled={!isValid || pending}
-                    size="default"
-                    className="shrink-0 gap-1.5"
-                >
-                    <Send className="h-4 w-4" />
+                <Button type="submit" disabled={!isValid || pending}>
+                    <Send className="size-4 shrink-0" />
                     {pending ? 'Wysyłanie...' : 'Wyślij'}
                 </Button>
             </div>
