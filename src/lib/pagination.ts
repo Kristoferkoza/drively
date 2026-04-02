@@ -1,4 +1,4 @@
-import type { ParserMap } from 'nuqs';
+import type { ParserMap, inferParserType } from 'nuqs';
 import type { SearchParams } from 'nuqs/server';
 import { createLoader, parseAsIndex, parseAsInteger } from 'nuqs/server';
 
@@ -10,19 +10,12 @@ export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];
 export const isValidPageSize = (size: number): size is PageSize =>
     (PAGE_SIZE_OPTIONS as readonly number[]).includes(size);
 
-/** Parsed pagination params with UI and API formats */
-interface PaginationParams {
+interface PaginationFields {
     page: number;
     pageSize: number;
     limit: number;
     offset: number;
-    [key: string]: string | number;
 }
-
-/** Function type for pagination param loader */
-type PaginationLoader = (
-    searchParams: Promise<SearchParams>,
-) => Promise<PaginationParams>;
 
 /**
  * Creates a pagination param loader with support for optional additional parsers.
@@ -33,7 +26,7 @@ type PaginationLoader = (
  */
 export const createPaginationLoader = <Parsers extends ParserMap>(
     parsers?: Parsers,
-): PaginationLoader => {
+) => {
     const loader = createLoader({
         page: parseAsIndex.withDefault(0),
         pageSize: parseAsInteger.withDefault(DEFAULT_PAGE_SIZE),
@@ -42,13 +35,17 @@ export const createPaginationLoader = <Parsers extends ParserMap>(
 
     return async (
         searchParams: Promise<SearchParams>,
-    ): Promise<PaginationParams> => {
+    ): Promise<PaginationFields & inferParserType<Parsers>> => {
         const parsed = await loader(searchParams);
+        const { page, pageSize } = parsed as PaginationFields;
+
         return {
             ...parsed,
-            limit: parsed.pageSize,
-            offset: parsed.pageSize * parsed.page,
-        };
+            page,
+            pageSize,
+            limit: pageSize,
+            offset: pageSize * page,
+        } as PaginationFields & inferParserType<Parsers>;
     };
 };
 

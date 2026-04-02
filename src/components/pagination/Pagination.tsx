@@ -58,7 +58,7 @@ export const Pagination = ({
                 onValueChange={changePageSize}
             />
 
-            <span>
+            <span className='whitespace-nowrap'>
                 {fromIndex}-{toIndex} z {totalItems}
             </span>
 
