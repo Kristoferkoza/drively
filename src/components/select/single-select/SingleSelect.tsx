@@ -28,7 +28,7 @@ export const SingleSelect = <T extends readonly string[]>({
     onValueChange,
     allowedValues,
     disabled,
-    clearOptionText = 'Wyczyść filtr',
+    clearOptionText = '-',
     showClearOption = true,
     containerClassName,
     triggerClassName,
@@ -85,7 +85,7 @@ export const SingleSelect = <T extends readonly string[]>({
                     aria-describedby={props['aria-describedby']}
                 >
                     <SelectValue placeholder={placeholder}>
-                        {selectedLabel}
+                        <span className="truncate">{selectedLabel}</span>
                     </SelectValue>
                 </SelectTrigger>
 

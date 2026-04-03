@@ -2,8 +2,12 @@ import type { Root as SelectRoot } from '@radix-ui/react-select';
 
 import type { SelectOptionInput } from '../types';
 
-export interface SingleSelectBaseProps
-    extends Omit<React.ComponentProps<typeof SelectRoot>, 'onValueChange'> {
+type SelectProps = Omit<
+    React.ComponentProps<typeof SelectRoot>,
+    'value' | 'defaultValue' | 'onValueChange'
+>;
+
+export interface SingleSelectBaseProps extends SelectProps {
     id?: string;
     label: string;
     /** Visually show the label (defaults to true) */
@@ -25,11 +29,13 @@ export interface SingleSelectBaseProps
 }
 
 interface StringValuesProps {
+    value?: string;
     onValueChange?: (value: string) => void;
     allowedValues?: never;
 }
 
 interface RestrictedValuesProps<T extends readonly string[]> {
+    value?: T[number] | '';
     onValueChange?: (value: T[number]) => void;
     allowedValues: T;
 }
