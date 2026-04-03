@@ -13,33 +13,14 @@ import {
 
 import { cn } from '@/lib/cn';
 
-import type { SelectOption, SelectOptionInput } from '../types';
+import type { SelectOption } from '../types';
 import { normalizeOptions } from '../utils';
 import { CheckIndicator } from './CheckIndicator';
+import type { MultiSelectProps } from './types';
 import { useLocalValue } from './useLocalValue';
 import { useRovingFocus } from './useRovingFocus';
 
-type TriggerProps = Omit<
-    React.ComponentPropsWithRef<'button'>,
-    'value' | 'onChange'
->;
-
-interface MultiSelectProps extends TriggerProps {
-    label: string;
-    /** Visually show the label (defaults to true) */
-    showLabel?: boolean;
-    placeholder?: string;
-    options: readonly SelectOptionInput[];
-    value?: string[];
-    /** Called once when the popover closes with a changed selection, not on each toggle */
-    onValueChange?: (value: string[]) => void;
-    /** Maximum number of items to display in the trigger (defaults to 1) */
-    maxItemsDisplayed?: number;
-    containerClassName?: string;
-    triggerClassName?: string;
-}
-
-export const MultiSelect = ({
+export const MultiSelect = <T extends readonly string[]>({
     id,
     label,
     showLabel = true,
@@ -47,19 +28,20 @@ export const MultiSelect = ({
     options: optionsInput,
     value: initialValue = [],
     onValueChange,
+    allowedValues: _,
     disabled,
     maxItemsDisplayed = 1,
     containerClassName,
     triggerClassName,
     ...props
-}: MultiSelectProps) => {
+}: MultiSelectProps<T>) => {
     const uniqueId = useId();
     const triggerId = id ?? uniqueId;
     const contentId = `${uniqueId}-content`;
 
     const { open, value, setLocalValue, handleOpenChange } = useLocalValue(
-        initialValue,
-        onValueChange,
+        initialValue as string[],
+        onValueChange as ((value: string[]) => void) | undefined,
     );
 
     const options = useMemo(
@@ -95,6 +77,7 @@ export const MultiSelect = ({
         const selected = options.filter((o) => value.includes(o.value));
         if (selected.length === 0) return { head: placeholder, suffix: null };
 
+        // When visible items overflow, display only 1 label + suffix
         const hasOverflow = selected.length > maxItemsDisplayed;
         const visibleCount = hasOverflow ? 1 : maxItemsDisplayed;
 
@@ -166,6 +149,7 @@ export const MultiSelect = ({
                     {options.map((option, index) => {
                         const checked = value.includes(option.value);
                         const optionId = `${uniqueId}-${option.value}`;
+
                         return (
                             <button
                                 key={optionId}
