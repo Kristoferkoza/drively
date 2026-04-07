@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
-import { BgIcon } from '@/components/BgIcon';
+import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 
 import { cn } from '@/lib/cn';
 
@@ -11,7 +11,7 @@ interface IconTextProps extends React.HTMLAttributes<HTMLDivElement> {
     iconClassName?: string;
     align?: 'center' | 'start';
     showBackground?: boolean;
-    bgColor?: 'white' | 'blue' | 'purple';
+    bgColor?: BgIconColor;
     children: React.ReactNode;
 }
 
