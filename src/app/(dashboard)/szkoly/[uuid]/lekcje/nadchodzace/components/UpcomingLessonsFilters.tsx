@@ -55,7 +55,7 @@ export const UpcomingLessonsFilters = ({
 
     return (
         <div className="space-y-3">
-            <div className="space-y-2">
+            <div className="space-y-2 w-full">
                 <Label htmlFor="lesson-search" className="sr-only">
                     Szukaj kursanta
                 </Label>
@@ -64,7 +64,8 @@ export const UpcomingLessonsFilters = ({
                     placeholder="Szukaj kursanta..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full max-w-90"
+                    onClear={() => setSearchQuery(null)}
+                    className="w-full"
                 />
             </div>
 

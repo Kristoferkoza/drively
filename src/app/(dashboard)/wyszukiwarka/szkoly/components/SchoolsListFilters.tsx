@@ -90,7 +90,8 @@ export const SchoolListFilters = ({
                     placeholder="Szukaj szkoły jazdy..."
                     value={nameQuery}
                     onChange={(e) => setNameQuery(e.target.value)}
-                    className="w-full max-w-90"
+                    onClear={() => setNameQuery(null)}
+                    className="w-full"
                 />
             </div>
 
@@ -131,6 +132,7 @@ export const SchoolListFilters = ({
                             placeholder="Wpisz miasto"
                             value={city}
                             onChange={(e) => setCity(e.target.value)}
+                            onClear={() => setCity(null)}
                             className="w-full max-w-90 min-w-50"
                         />
                     </div>

@@ -80,7 +80,8 @@ export const StaffListFilters = ({
                     placeholder="Szukaj pracownika..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full max-w-90"
+                    onClear={() => setSearch(null)}
+                    className="w-full"
                 />
             </div>
 
