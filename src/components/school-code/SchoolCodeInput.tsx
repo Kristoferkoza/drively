@@ -62,23 +62,18 @@ export const SchoolCodeInput = () => {
                 aria-label="Formularz dołączenia do szkoły"
             >
                 <div className="flex gap-3">
-                    <BgIcon
-                        icon={KeyRound}
-                        color="purple"
-                    />
+                    <BgIcon icon={KeyRound} color="purple" />
 
                     <div>
-                        <h2 className="font-bold">
-                            Dołącz do szkoły
-                        </h2>
+                        <h2 className="font-bold">Dołącz do szkoły</h2>
                         <p className="text-muted-foreground text-xs">
                             Wpisz 10-znakowy kod otrzymany od szkoły
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <div className="flex-1">
+                <div className="flex flex-wrap items-end gap-2">
+                    <div className="flex-[999_1_14rem]">
                         <FormField
                             control={form.control}
                             name="code"
@@ -110,7 +105,7 @@ export const SchoolCodeInput = () => {
                     <Button
                         type="submit"
                         disabled={pending || !form.formState.isValid}
-                        className='mt-auto'
+                        className="flex-[1_0_auto]"
                     >
                         <Send className="size-4 shrink-0" />
                         {pending ? 'Wysyłanie...' : 'Wyślij'}

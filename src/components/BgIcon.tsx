@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const bgVariants = cva(
-    'shrink-0 inline-flex items-center justify-center rounded-xl transition-colors',
+    'shrink-0 inline-flex items-center justify-center rounded-full transition-colors',
     {
         variants: {
             color: {
