@@ -54,22 +54,22 @@ export const TabNav = ({
         activeTabValue === (defaultValue ?? options[0].value);
 
     return (
-        <NavigationMenuPrimitive.Root
-            className={cn('flex flex-col gap-6', className)}
-        >
-            <TabNavList disabled={pending}>
-                {optionsMapped.map((option) => (
-                    <TabNavLink
-                        key={option.value}
-                        href={option.href}
-                        active={option.active}
-                        icon={option.icon}
-                        startTransition={startTransition}
-                    >
-                        {option.label}
-                    </TabNavLink>
-                ))}
-            </TabNavList>
+        <div className={cn('flex flex-col gap-6', className)}>
+            <NavigationMenuPrimitive.Root>
+                <TabNavList disabled={pending}>
+                    {optionsMapped.map((option) => (
+                        <TabNavLink
+                            key={option.value}
+                            href={option.href}
+                            active={option.active}
+                            icon={option.icon}
+                            startTransition={startTransition}
+                        >
+                            {option.label}
+                        </TabNavLink>
+                    ))}
+                </TabNavList>
+            </NavigationMenuPrimitive.Root>
 
             <TabNavContent
                 pending={pending}
@@ -78,7 +78,7 @@ export const TabNav = ({
             >
                 {children}
             </TabNavContent>
-        </NavigationMenuPrimitive.Root>
+        </div>
     );
 };
 
