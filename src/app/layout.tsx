@@ -18,14 +18,20 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL('https://drively.pl'),
+    applicationName: 'Drively',
     title: {
-        template: '%s | Drively',
+        template: '%s · Drively',
         default: 'Drively',
     },
     description:
-        'Zdobądź prawo jazdy z Drively - Twoja droga do bezpiecznej i pewnej jazdy zaczyna się tutaj!',
+        'Drively to platforma do zarządzania szkołą jazdy, kursami, uczniami i organizacją szkolenia.',
     appleWebApp: {
         title: 'Drively',
+    },
+    icons: {
+        icon: '/favicon.ico',
+        apple: '/apple-touch-icon.png',
     },
 };
 

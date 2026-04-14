@@ -1,12 +1,22 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
 import { Briefcase } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 import { WorkSchoolCard } from './components/WorkSchoolCard';
 import { mockSchoolMemberships } from './lib/mock';
-import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
+
+export const metadata: Metadata = {
+    title: 'Wybór szkoły',
+    description: 'Wybierz szkołę, aby przejść do odpowiedniego panelu pracy.',
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
 
 export default function SchoolsPickerPage() {
     const schoolMemberships = mockSchoolMemberships;
@@ -32,6 +42,7 @@ export default function SchoolsPickerPage() {
                     <WorkSchoolCard
                         key={membership.uuid}
                         membership={membership}
+                        
                     />
                 ))}
             </ul>

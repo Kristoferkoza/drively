@@ -1,13 +1,18 @@
-// import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
 
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
-
-// import { getMyProfileBasic } from '@/lib/profile/basic';
 
 import { Footer } from '../../components/Footer';
 import { BottomNav } from './components/BottomNav';
 import { Sidebar } from './components/Sidebar';
 import { mockWorkerNavState } from './lib/mockData';
+
+export const metadata: Metadata = {
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
 
 export default async function RootLayout({
     children,
