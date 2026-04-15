@@ -87,13 +87,13 @@ export const EmptyState = ({
         {onButtonClick ? (
             <Button onClick={onButtonClick}>
                 <span>{buttonText}</span>
-                {Icon && <Icon className="size-4" aria-hidden="true" />}
+                {Icon && <Icon className="size-5" aria-hidden="true" />}
             </Button>
         ) : (
             <Button asChild>
                 <Link href={buttonHref}>
                     <span>{buttonText}</span>
-                    {Icon && <Icon className="size-4" aria-hidden="true" />}
+                    {Icon && <Icon className="size-5" aria-hidden="true" />}
                 </Link>
             </Button>
         )}

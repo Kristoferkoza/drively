@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import type { StudentCourse } from '../../lib/schemas';
 import { sortStudentCourses } from '../../lib/utils';
 import { CourseCard } from './CourseCard';
+import { SearchIcon } from 'lucide-react';
 
 export const StudentCoursesSection = ({
     courses,
@@ -19,6 +20,7 @@ export const StudentCoursesSection = ({
                 title="Brak kursów"
                 description="Nie masz jeszcze przypisanych kursów."
                 buttonText="Szukaj kursu"
+                buttonIcon={SearchIcon}
                 buttonHref='/wyszukiwarka/wybierz-kategorie'
             />
         );

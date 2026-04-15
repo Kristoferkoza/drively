@@ -5,6 +5,7 @@ import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
 import { SchoolCard } from './SchoolCard';
+import { PlusIcon } from 'lucide-react';
 
 interface InstructorSchoolsSectionProps {
     schools: InstructorAffiliation[];
@@ -19,6 +20,7 @@ export const InstructorSchoolsSection = ({
                 title="Brak współprac"
                 description="Nie masz aktywnych współprac ze szkołami."
                 buttonText="Dodaj szkołę"
+                buttonIcon={PlusIcon}
                 buttonHref='/szkoly'
             />
         );
