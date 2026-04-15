@@ -5,6 +5,7 @@ import { useTransition } from 'react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Pagination } from '@/components/pagination';
 
 import { CATEGORY_VALUES } from '@/lib/category';
 
@@ -15,7 +16,7 @@ import { SchoolListFilters } from './SchoolsListFilters';
 interface SchoolListProps {
     schools: DrivingSchool[];
     totalCount: number;
-    dateOfBirth: Date
+    dateOfBirth: Date;
 }
 
 export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
@@ -38,7 +39,10 @@ export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
     return (
         <>
             {/* FILTERS */}
-            <SchoolListFilters startTransition={startTransition} dateOfBirth={dateOfBirth} />
+            <SchoolListFilters
+                startTransition={startTransition}
+                dateOfBirth={dateOfBirth}
+            />
 
             {/* CARDS */}
             {filteredSchools.length === 0 ? (
@@ -60,8 +64,11 @@ export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
                 </div>
             )}
 
-            {/* PAGINATION - TODO */}
-            {pending}
+            <Pagination
+                totalItems={filteredSchools.length}
+                pending={pending}
+                startTransition={startTransition}
+            />
         </>
     );
 };

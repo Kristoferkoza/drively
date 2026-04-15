@@ -1,6 +1,7 @@
 'use client';
 
 import { EmptyState } from '@/components/EmptyState';
+import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
 import { SchoolCard } from './SchoolCard';
@@ -17,8 +18,8 @@ export const InstructorSchoolsSection = ({
             <EmptyState
                 title="Brak współprac"
                 description="Nie masz aktywnych współprac ze szkołami."
-                buttonText="Odśwież" // TODO: Add redirect for entering school code
-                onButtonClick={() => window.location.reload()}
+                buttonText="Dodaj szkołę"
+                buttonHref='/szkoly'
             />
         );
     }
@@ -28,6 +29,8 @@ export const InstructorSchoolsSection = ({
             {schools.map((school) => (
                 <SchoolCard key={school.uuid} school={school} />
             ))}
+
+            <SchoolCodeInput />
         </div>
     );
 };

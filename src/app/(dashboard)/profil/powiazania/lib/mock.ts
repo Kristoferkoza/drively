@@ -4,7 +4,7 @@ export const exampleUserConnections: UserConnections = {
     studentCourses: [
         {
             uuid: '1',
-            category: 'B',
+            category: 'A',
             courseLabel: 'Standardowy',
             status: 'ACTIVE',
             school: {
@@ -23,7 +23,7 @@ export const exampleUserConnections: UserConnections = {
         },
         {
             uuid: '2',
-            category: 'A',
+            category: 'B',
             courseLabel: 'Przyspieszony',
             status: 'INACTIVE',
             school: { name: 'Moto Szkoła Kraków', city: 'Kraków' },
@@ -37,48 +37,32 @@ export const exampleUserConnections: UserConnections = {
                 practice: { done: 30, required: 30 },
             },
         },
-        {
-            uuid: '3',
-            category: 'C',
-            courseLabel: 'Standardowy',
-            status: 'SUSPENDED',
-            school: { name: 'Szkoła Jazdy Turbo', city: 'Gdańsk' },
-            instructor: { name: 'Marek Zieliński', phone: '+48 600 111 222' },
-            startedAt: new Date('2025-01-10T00:00:00.000Z'),
-            lastLessonAt: new Date('2025-01-28T08:00:00.000Z'),
-            nextLessonAt: null,
-            progress: {
-                theory: { done: 10, required: 20 },
-                firstAid: { done: 0, required: 6 },
-                practice: { done: 2, required: 20 },
-            },
-        },
     ],
 
     instructorAffiliations: [
-        {
-            uuid: 's1',
-            name: 'Auto-Szkoła Premium Driving Academy',
-            city: 'Warszawa',
-            categories: ['B', 'C', 'C+E'],
-            activeStudents: 14,
-            nextLessonAt: new Date('2025-02-13T08:00:00.000Z'),
-            permissions: [
-                'Prowadzenie zajęć',
-                'Dostęp do grafiku',
-                'Wgląd w finanse',
-                'Zarządzanie kursantami',
-                'Edycja profilu szkoły',
-            ],
-        },
-        {
-            uuid: 's2',
-            name: 'Moto Szkoła Kraków',
-            city: 'Kraków',
-            categories: ['A', 'A2'],
-            activeStudents: 6,
-            nextLessonAt: null,
-            permissions: ['Prowadzenie zajęć', 'Dostęp do grafiku'],
-        },
+        // {
+        //     uuid: 's1',
+        //     name: 'Auto-Szkoła Premium Driving Academy',
+        //     city: 'Warszawa',
+        //     categories: ['B', 'C', 'C+E'],
+        //     activeStudents: 14,
+        //     nextLessonAt: new Date('2025-02-13T08:00:00.000Z'),
+        //     permissions: [
+        //         'Prowadzenie zajęć',
+        //         'Dostęp do grafiku',
+        //         'Wgląd w finanse',
+        //         'Zarządzanie kursantami',
+        //         'Edycja profilu szkoły',
+        //     ],
+        // },
+        // {
+        //     uuid: 's2',
+        //     name: 'Moto Szkoła Kraków',
+        //     city: 'Kraków',
+        //     categories: ['A', 'A2'],
+        //     activeStudents: 6,
+        //     nextLessonAt: null,
+        //     permissions: ['Prowadzenie zajęć', 'Dostęp do grafiku'],
+        // },
     ],
 };

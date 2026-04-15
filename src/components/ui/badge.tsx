@@ -13,9 +13,9 @@ const badgeVariants = cva(
         variants: {
             variant: {
                 default: 'bg-gray-100 text-gray-900 hover:bg-gray-100/90',
-                primary: 'bg-primary text-white font-bold hover:bg-primary/90',
+                primary: 'bg-primary !text-white font-bold hover:bg-primary/90',
                 secondary:
-                    'bg-secondary text-white font-bold hover:bg-secondary/90',
+                    'bg-secondary !text-white font-bold hover:bg-secondary/90',
                 success: 'bg-green-600 !text-white hover:bg-green-600/90',
                 warning: 'bg-yellow-500 !text-white hover:bg-yellow-500/90',
                 destructive: 'bg-red-100 text-red-600 hover:bg-red-100/90',
