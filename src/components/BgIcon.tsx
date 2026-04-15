@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const bgVariants = cva(
-    'shrink-0 inline-flex items-center justify-center rounded-full transition-colors',
+    'shrink-0 inline-flex items-center justify-center rounded-md transition-colors',
     {
         variants: {
             color: {
@@ -67,13 +67,11 @@ export const BgIcon = ({
     icon: Icon,
     className,
     iconClassName,
-}: BgIconProps) => {
-    return (
-        <div className={cn(bgVariants({ color, size }), className)}>
-            <Icon
-                className={cn(bgIconVariants({ color, size }), iconClassName)}
-                aria-hidden="true"
-            />
-        </div>
-    );
-};
+}: BgIconProps) => (
+    <div className={cn(bgVariants({ color, size }), className)}>
+        <Icon
+            className={cn(bgIconVariants({ color, size }), iconClassName)}
+            aria-hidden="true"
+        />
+    </div>
+);
