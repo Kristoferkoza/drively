@@ -1,23 +1,61 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
+import type { BgIconColor } from '@/components/BgIcon';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safeGet';
 
 interface SelectCardProps {
     selected: boolean;
-    accent: 'primary' | 'secondary';
+    accent: BgIconColor;
     title: string;
     description: string;
     icon: LucideIcon;
     onSelect: () => void;
-
     disabled?: boolean;
-    titleSuffix?: React.ReactNode;
+    titleSuffix?: ReactNode;
 }
+
+const accentStyles: Record<
+    BgIconColor,
+    {
+        ring: string;
+        hover: string;
+    }
+> = {
+    white: {
+        ring: 'border-white ring-white/20',
+        hover: 'hover:border-white/50',
+    },
+    gray: {
+        ring: 'border-gray-900 ring-gray-900/20',
+        hover: 'hover:border-gray-900/30',
+    },
+    blue: {
+        ring: 'border-blue-600 ring-blue-600/20',
+        hover: 'hover:border-blue-600/50',
+    },
+    purple: {
+        ring: 'border-purple-700 ring-purple-700/20',
+        hover: 'hover:border-purple-700/50',
+    },
+    green: {
+        ring: 'border-green-600 ring-green-600/20',
+        hover: 'hover:border-green-600/50',
+    },
+    yellow: {
+        ring: 'border-yellow-500 ring-yellow-500/20',
+        hover: 'hover:border-yellow-500/50',
+    },
+    red: {
+        ring: 'border-red-600 ring-red-600/20',
+        hover: 'hover:border-red-600/50',
+    },
+};
 
 export const SelectCard = ({
     selected,
@@ -29,31 +67,8 @@ export const SelectCard = ({
     disabled = false,
     titleSuffix,
 }: SelectCardProps) => {
-    const ringClass =
-        accent === 'primary'
-            ? 'border-primary ring-primary/20'
-            : 'border-secondary ring-secondary/20';
-
-    const hoverBorderClass =
-        accent === 'primary'
-            ? 'hover:border-primary/50'
-            : 'hover:border-secondary/50';
-
-    const iconSelectedClass =
-        accent === 'primary'
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-secondary text-secondary-foreground';
-
-    const iconDefaultClass =
-        accent === 'primary'
-            ? 'bg-primary/10 text-primary'
-            : 'bg-secondary/10 text-secondary';
-
-    const iconWrapperClass = disabled
-        ? 'bg-muted text-muted-foreground'
-        : selected
-          ? iconSelectedClass
-          : iconDefaultClass;
+    const styles = safeGet(accentStyles, accent);
+    if (!styles) return null; // should never happen
 
     return (
         <button
@@ -61,25 +76,27 @@ export const SelectCard = ({
             disabled={disabled}
             onClick={disabled ? undefined : onSelect}
             aria-pressed={selected}
-            aria-disabled={disabled}
-            className={cn('w-full text-left', disabled && 'cursor-not-allowed')}
+            className={cn(
+                'focus-visible:ring-ring w-full rounded-xl text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                disabled && 'cursor-not-allowed',
+            )}
         >
             <Card
                 className={cn(
                     'transition-all',
-                    disabled ? 'opacity-60' : 'hover:shadow-md',
-                    !disabled &&
-                        (selected
-                            ? `${ringClass} shadow-md ring-2`
-                            : hoverBorderClass),
+                    disabled
+                        ? 'opacity-60'
+                        : selected
+                          ? `${styles.ring} shadow-md ring-2`
+                          : `${styles.hover} hover:shadow-md`,
                 )}
             >
                 <CardContent className="pt-6">
                     <div className="flex items-start gap-4">
                         <BgIcon
                             icon={icon}
+                            color={disabled ? 'gray' : accent}
                             size="xl"
-                            className={iconWrapperClass}
                             iconClassName="text-current"
                         />
 
