@@ -25,35 +25,51 @@ const accentStyles: Record<
     {
         ring: string;
         hover: string;
+        iconDefault: string;
+        iconSelected: string;
     }
 > = {
     white: {
         ring: 'border-white ring-white/20',
         hover: 'hover:border-white/50',
+        iconDefault: 'bg-white/10 text-white',
+        iconSelected: 'bg-white text-black',
     },
     gray: {
         ring: 'border-gray-900 ring-gray-900/20',
         hover: 'hover:border-gray-900/30',
+        iconDefault: 'bg-gray-900/10 text-gray-900',
+        iconSelected: 'bg-gray-900 text-white',
     },
     blue: {
         ring: 'border-blue-600 ring-blue-600/20',
         hover: 'hover:border-blue-600/50',
+        iconDefault: 'bg-blue-600/10 text-blue-600',
+        iconSelected: 'bg-blue-600 text-white',
     },
     purple: {
         ring: 'border-purple-700 ring-purple-700/20',
         hover: 'hover:border-purple-700/50',
+        iconDefault: 'bg-purple-700/10 text-purple-700',
+        iconSelected: 'bg-purple-700 text-white',
     },
     green: {
         ring: 'border-green-600 ring-green-600/20',
         hover: 'hover:border-green-600/50',
+        iconDefault: 'bg-green-600/10 text-green-600',
+        iconSelected: 'bg-green-600 text-white',
     },
     yellow: {
         ring: 'border-yellow-500 ring-yellow-500/20',
         hover: 'hover:border-yellow-500/50',
+        iconDefault: 'bg-yellow-500/10 text-yellow-600',
+        iconSelected: 'bg-yellow-500 text-yellow-950',
     },
     red: {
         ring: 'border-red-600 ring-red-600/20',
         hover: 'hover:border-red-600/50',
+        iconDefault: 'bg-red-600/10 text-red-600',
+        iconSelected: 'bg-red-600 text-white',
     },
 };
 
@@ -68,7 +84,13 @@ export const SelectCard = ({
     titleSuffix,
 }: SelectCardProps) => {
     const styles = safeGet(accentStyles, accent);
-    if (!styles) return null; // should never happen
+    if (!styles) return null;
+
+    const iconClassName = disabled
+        ? 'bg-muted text-muted-foreground'
+        : selected
+          ? styles.iconSelected
+          : styles.iconDefault;
 
     return (
         <button
@@ -76,8 +98,9 @@ export const SelectCard = ({
             disabled={disabled}
             onClick={disabled ? undefined : onSelect}
             aria-pressed={selected}
+            aria-disabled={disabled}
             className={cn(
-                'focus-visible:ring-ring w-full rounded-xl text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                'w-full rounded-xl text-left focus-ring',
                 disabled && 'cursor-not-allowed',
             )}
         >
@@ -95,8 +118,8 @@ export const SelectCard = ({
                     <div className="flex items-start gap-4">
                         <BgIcon
                             icon={icon}
-                            color={disabled ? 'gray' : accent}
                             size="xl"
+                            className={iconClassName}
                             iconClassName="text-current"
                         />
 

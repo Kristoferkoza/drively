@@ -35,7 +35,7 @@ export const AvailableCategories = ({
                     <SelectCard
                         key={uuid}
                         selected={selectedCategory === name}
-                        accent="primary"
+                        accent="blue"
                         title={name}
                         description={description}
                         icon={icon}
