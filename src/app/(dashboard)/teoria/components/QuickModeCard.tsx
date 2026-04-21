@@ -1,0 +1,66 @@
+import type { LucideIcon } from 'lucide-react';
+
+import { cn } from '@/lib/cn';
+
+import type { AccentVariants } from '../lib/types';
+import { getAccentClasses } from '../lib/utils';
+
+export interface QuickModeCardProps {
+    title: string;
+    description: string;
+    icon: LucideIcon;
+    accent: AccentVariants;
+    onClick: () => void;
+    disabled?: boolean;
+    badgeCount?: number;
+}
+
+export type QuickModeCardConfig = {
+    key: string;
+} & QuickModeCardProps;
+
+export const QuickModeCard = ({
+    title,
+    description,
+    icon: Icon,
+    accent,
+    onClick,
+    disabled = false,
+    badgeCount,
+}: QuickModeCardProps) => {
+    const { hoverBorderClassName, iconWrapperClassName, iconClassName } =
+        getAccentClasses(accent);
+
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={disabled}
+            className={cn(
+                'group border-border bg-card flex items-center gap-3 rounded-2xl border p-4 transition-all',
+                'hover:bg-accent/30 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
+                hoverBorderClassName,
+            )}
+        >
+            <div
+                className={cn(
+                    'relative flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors',
+                    iconWrapperClassName,
+                )}
+            >
+                <Icon className={cn('size-5', iconClassName)} />
+
+                {badgeCount && badgeCount > 0 && (
+                    <span className="bg-destructive text-destructive-foreground absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full text-[10px] font-bold">
+                        {badgeCount}
+                    </span>
+                )}
+            </div>
+
+            <div className="text-left">
+                <span className="text-foreground font-bold">{title}</span>
+                <p className="text-muted-foreground text-xs">{description}</p>
+            </div>
+        </button>
+    );
+};

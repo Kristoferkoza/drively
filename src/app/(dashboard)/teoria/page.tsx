@@ -1,7 +1,12 @@
+import type { Metadata } from 'next';
+
+import { BookOpen } from 'lucide-react';
+
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SectionHeader } from '@/components/SectionHeader';
-import { BookOpen } from 'lucide-react';
-import type { Metadata } from 'next';
+
+import { ProgressCard } from './components/ProgressCard';
+import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
 
 export const metadata: Metadata = {
     title: 'Teoria',
@@ -17,9 +22,17 @@ export default function TheoryPage() {
                 description="Ćwicz pytania teoretyczne"
             />
 
+            <ProgressCard
+                totalDone={1240}
+                totalQuestions={2500}
+                accuracy={78}
+                overallProgress={50}
+            />
+
+            <TheoryQuickModesSection mistakesCount={12} />
+
             <div className="space-y-3">
                 <SectionHeader label="Kategorie pytań" />
-
                 {/* <TheoryCategories /> */}
             </div>
         </div>
