@@ -1,4 +1,3 @@
-
 import { Target } from 'lucide-react';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,19 +7,25 @@ interface ProgressCardProps {
     totalDone: number;
     totalQuestions: number;
     accuracy: number;
-    overallProgress: number;
 }
 
 export const ProgressCard = ({
     totalDone,
     totalQuestions,
     accuracy,
-    overallProgress,
 }: ProgressCardProps) => {
     const safeTotalDone = Math.max(0, totalDone);
     const safeTotalQuestions = Math.max(0, totalQuestions);
     const safeAccuracy = Math.min(100, Math.max(0, accuracy));
-    const safeOverallProgress = Math.min(100, Math.max(0, overallProgress));
+
+    const overallProgress =
+        safeTotalQuestions > 0
+            ? Math.min(
+                  100,
+                  Math.round((safeTotalDone / safeTotalQuestions) * 100),
+              )
+            : 0;
+
     const remainingQuestions = Math.max(0, safeTotalQuestions - safeTotalDone);
 
     return (
@@ -58,13 +63,13 @@ export const ProgressCard = ({
                 </div>
 
                 <Progress
-                    value={safeOverallProgress}
+                    value={overallProgress}
                     className="h-2 bg-white/20 [&>div]:bg-white"
                 />
 
-                <div className="text-primary-foreground/80 flex gap-1 text-xs items-center justify-between">
+                <div className="text-primary-foreground/80 flex items-center justify-between gap-1 text-xs">
                     <span className="tabular-nums">
-                        {safeOverallProgress}% ukończone
+                        {overallProgress}% ukończone
                     </span>
 
                     <span className="tabular-nums">

@@ -22,12 +22,7 @@ export default function TheoryPage() {
                 description="Ćwicz pytania teoretyczne"
             />
 
-            <ProgressCard
-                totalDone={1240}
-                totalQuestions={2500}
-                accuracy={78}
-                overallProgress={50}
-            />
+            <ProgressCard totalDone={983} totalQuestions={2500} accuracy={78} />
 
             <TheoryQuickModesSection mistakesCount={12} />
 

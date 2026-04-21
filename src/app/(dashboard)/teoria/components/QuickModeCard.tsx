@@ -51,8 +51,8 @@ export const QuickModeCard = ({
                 <Icon className={cn('size-5', iconClassName)} />
 
                 {badgeCount && badgeCount > 0 && (
-                    <span className="bg-destructive text-destructive-foreground absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full text-[10px] font-bold">
-                        {badgeCount}
+                    <span className="bg-destructive text-destructive-foreground text-xxs absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full leading-0 font-bold">
+                        {badgeCount > 99 ? '99+' : badgeCount}
                     </span>
                 )}
             </div>
