@@ -87,7 +87,7 @@ export const theoryModules: TheoryModule[] = [
             'Stany zagrożenia życia',
             'Zranienia, oparzenia, krwotoki, złamania',
         ],
-        iconColor: 'green',
+        iconColor: 'red',
     },
 ];
 
