@@ -29,7 +29,7 @@ export const ProgressCard = ({
     const remainingQuestions = Math.max(0, safeTotalQuestions - safeTotalDone);
 
     return (
-        <Card className="from-primary to-primary/80 text-primary-foreground relative overflow-hidden border-0 bg-linear-to-br">
+        <Card className="from-primary to-primary/80 text-primary-foreground relative overflow-hidden border-0 rounded-lg bg-linear-to-br">
             <div className="absolute -top-8 -right-8 size-40 rounded-full bg-white/10 blur-2xl" />
             <div className="absolute -right-4 -bottom-12 size-32 rounded-full bg-white/5 blur-xl" />
 

@@ -11,6 +11,7 @@ export interface QuickModeCardProps {
     icon: LucideIcon;
     accent: AccentVariants;
     onClick: () => void;
+    className?: string;
     disabled?: boolean;
     badgeCount?: number;
 }
@@ -25,6 +26,7 @@ export const QuickModeCard = ({
     icon: Icon,
     accent,
     onClick,
+    className,
     disabled = false,
     badgeCount,
 }: QuickModeCardProps) => {
@@ -37,9 +39,10 @@ export const QuickModeCard = ({
             onClick={onClick}
             disabled={disabled}
             className={cn(
-                'group border-border bg-card flex items-center gap-3 rounded-2xl border p-4 transition-all',
+                'group border-border bg-card flex items-center gap-3 rounded-lg border p-4 transition-all',
                 'hover:bg-accent/30 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
                 hoverBorderClassName,
+                className,
             )}
         >
             <div

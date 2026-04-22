@@ -1,6 +1,7 @@
 'use client';
 
-import { getQuickModesConfig } from '../lib/config';
+import { AlertCircle, ClipboardList, Zap } from 'lucide-react';
+
 import { QuickModeCard } from './QuickModeCard';
 
 interface TheoryQuickModesSectionProps {
@@ -22,27 +23,41 @@ export const TheoryQuickModesSection = ({
         console.log('Start mistakes practice');
     };
 
-    const quickModes = getQuickModesConfig({
-        mistakesCount,
-        onStartMockExam: handleStartMockExam,
-        onStartQuickReview: handleStartQuickReview,
-        onStartMistakesPractice: handleStartMistakesPractice,
-    });
-
     return (
-        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {quickModes.map((mode) => (
+        <section className="flex flex-wrap gap-3">
+            <QuickModeCard
+                title="Egzamin próbny"
+                description="32 pytania · 25 min · warunki WORD"
+                icon={ClipboardList}
+                accent="primary"
+                onClick={handleStartMockExam}
+                className="w-full flex-1"
+            />
+            <div className="flex w-full flex-wrap gap-3">
                 <QuickModeCard
-                    key={mode.key}
-                    title={mode.title}
-                    description={mode.description}
-                    icon={mode.icon}
-                    accent={mode.accent}
-                    onClick={mode.onClick}
-                    disabled={mode.disabled}
-                    badgeCount={mode.badgeCount}
+                    title="Szybka powtórka"
+                    description="5 losowych pytań · ok. 2 minuty"
+                    icon={Zap}
+                    accent="secondary"
+                    onClick={handleStartQuickReview}
+                    className="w-full min-w-50 flex-1"
                 />
-            ))}
-        </div>
+
+                <QuickModeCard
+                    title="Twoje błędy"
+                    description={
+                        mistakesCount > 0
+                            ? `Powtórz ${mistakesCount} pytań, w których się myliłeś`
+                            : 'Brak błędów do powtórzenia'
+                    }
+                    icon={AlertCircle}
+                    accent="destructive"
+                    onClick={handleStartMistakesPractice}
+                    className="w-full min-w-50 flex-1"
+                    disabled={mistakesCount === 0}
+                    badgeCount={mistakesCount}
+                />
+            </div>
+        </section>
     );
 };
