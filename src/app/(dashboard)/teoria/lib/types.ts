@@ -1,5 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 
+import type { BgIconColor } from '@/components/BgIcon';
+
+// QUICK MODES
+
 export type AccentVariants = 'primary' | 'secondary' | 'destructive';
 
 export interface QuickModeCardProps {
@@ -15,3 +19,29 @@ export interface QuickModeCardProps {
 export interface QuickModeCardConfig extends QuickModeCardProps {
     key: string;
 }
+
+// THEORY MODULES
+
+export type TheoryModuleId =
+    | 'road-rules'
+    | 'driving-technique'
+    | 'vehicle-maintenance'
+    | 'accident-and-first-aid';
+
+export interface TheoryModule {
+    id: TheoryModuleId;
+    category: 'B';
+    order: number;
+    name: string;
+    description: string;
+    icon: LucideIcon;
+    iconColor: BgIconColor;
+
+    completedQuestions: number;
+    totalQuestions: number;
+    
+    tags: string[];
+    topics: string[];
+}
+
+export type TheoryProgress = Record<TheoryModuleId, number>;

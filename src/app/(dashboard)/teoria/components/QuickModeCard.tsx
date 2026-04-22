@@ -40,7 +40,7 @@ export const QuickModeCard = ({
             disabled={disabled}
             className={cn(
                 'group border-border bg-card flex items-center gap-3 rounded-lg border p-4 transition-all',
-                'hover:bg-accent/30 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
+                'hover:bg-accent/20 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
                 hoverBorderClassName,
                 className,
             )}

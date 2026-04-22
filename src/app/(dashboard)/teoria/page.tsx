@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import { BookOpen } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { SectionHeader } from '@/components/SectionHeader';
 
 import { ProgressCard } from './components/ProgressCard';
+import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
 import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
 
 export const metadata: Metadata = {
@@ -26,10 +26,7 @@ export default function TheoryPage() {
 
             <TheoryQuickModesSection mistakesCount={12} />
 
-            <div className="space-y-3">
-                <SectionHeader label="Kategorie pytań" />
-                {/* <TheoryCategories /> */}
-            </div>
+            <TheoryCategoriesSection />
         </div>
     );
 }
