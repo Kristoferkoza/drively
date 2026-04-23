@@ -21,16 +21,10 @@ export default function MyCoursesPage() {
             />
 
             <NextLessonBanner
-                lesson={{
-                    topic: 'Parkowanie równoległe i manewry na placu',
-                    startTime: '16:30',
-                    endTime: '18:00',
-                }}
-                instructor={{
-                    firstName: 'Marek',
-                    lastName: 'Kowalski',
-                }}
-                capitalizedDate="Poniedziałek, 29 kwietnia"
+                topic="Jazda po mieście i parkowanie"
+                startDatetime={new Date('2026-04-25T14:00:00')}
+                endDatetime={new Date('2026-04-25T15:30:00')}
+                instructorFullName="Jan Kowalski"
             />
         </div>
     );

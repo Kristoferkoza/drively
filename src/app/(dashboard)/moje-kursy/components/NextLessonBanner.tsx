@@ -1,25 +1,22 @@
-import { Calendar, Car, Clock, MapPin } from 'lucide-react';
+import { Calendar, Car, Clock, User } from 'lucide-react';
 
 import { BannerWrapper } from '@/components/BannerWrapper';
 import { IconText } from '@/components/IconText';
 
+import { formatDate, formatTime } from '@/utils/date';
+
 interface NextLessonBannerProps {
-    lesson: {
-        topic: string;
-        startTime: string;
-        endTime: string;
-    };
-    instructor: {
-        firstName: string;
-        lastName: string;
-    };
-    capitalizedDate: string;
+    topic: string;
+    startDatetime: Date;
+    endDatetime: Date;
+    instructorFullName: string;
 }
 
 export const NextLessonBanner = ({
-    lesson,
-    instructor,
-    capitalizedDate,
+    topic,
+    startDatetime,
+    endDatetime,
+    instructorFullName,
 }: NextLessonBannerProps) => (
     <BannerWrapper>
         <div className="space-y-4">
@@ -34,15 +31,15 @@ export const NextLessonBanner = ({
                 </span>
             </IconText>
 
-            <h3 className="text-lg leading-tight font-bold">{lesson.topic}</h3>
+            <h3 className="text-lg font-bold">{topic}</h3>
 
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
                 <IconText
                     icon={Calendar}
                     iconClassName="text-primary-foreground/90 size-4"
                     className="text-primary-foreground/90 text-sm"
                 >
-                    <span>{capitalizedDate}</span>
+                    <span>{formatDate(startDatetime)}</span>
                 </IconText>
 
                 <IconText
@@ -51,19 +48,16 @@ export const NextLessonBanner = ({
                     className="text-primary-foreground/90 text-sm"
                 >
                     <span>
-                        {lesson.startTime} - {lesson.endTime}
+                        {formatTime(startDatetime)} - {formatTime(endDatetime)}
                     </span>
                 </IconText>
 
                 <IconText
-                    icon={MapPin}
+                    icon={User}
                     iconClassName="text-primary-foreground/90 size-4"
                     className="text-primary-foreground/90 text-sm"
-                    align="start"
                 >
-                    <span>
-                        Instruktor: {instructor.firstName} {instructor.lastName}
-                    </span>
+                    <span>Instruktor: {instructorFullName}</span>
                 </IconText>
             </div>
         </div>
