@@ -1,5 +1,7 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+
 import { AlertCircle, ClipboardList, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -12,6 +14,8 @@ interface TheoryQuickModesSectionProps {
 export const TheoryQuickModesSection = ({
     mistakesCount,
 }: TheoryQuickModesSectionProps) => {
+    const router = useRouter();
+
     const showComingSoonToast = () => {
         toast.info('Ta funkcjonalność zostanie dodana wkrótce.');
     };
@@ -23,7 +27,7 @@ export const TheoryQuickModesSection = ({
                 description="32 pytania · 25 min · warunki WORD"
                 icon={ClipboardList}
                 accent="primary"
-                onClick={showComingSoonToast}
+                onClick={() => router.push('/teoria/egzamin-probny')}
                 className="w-full flex-1"
             />
 
