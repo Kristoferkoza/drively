@@ -10,14 +10,12 @@ export const ExamLoadingState = () => (
     >
         <BgIcon
             icon={Loader2}
-            color="blue"
             size="xl"
             iconClassName="animate-spin"
         />
 
         <div>
-            <p className="font-bold">Przygotowuję egzamin</p>
-
+            <strong>Przygotowuję egzamin</strong>
             <p className="text-sm text-gray-600">
                 Ładowanie pytań i konfiguracja sesji...
             </p>

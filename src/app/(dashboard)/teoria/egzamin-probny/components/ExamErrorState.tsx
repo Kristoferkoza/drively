@@ -17,10 +17,7 @@ export const ExamErrorState = ({ error, onRetry }: ExamErrorStateProps) => (
             <BgIcon icon={AlertTriangle} color="red" size="xl" />
 
             <div>
-                <p className="font-bold text-gray-900">
-                    Nie udało się przygotować egzaminu
-                </p>
-
+                <strong>Nie udało się przygotować egzaminu</strong>
                 <p className="text-sm text-gray-600">{error}</p>
             </div>
         </div>
