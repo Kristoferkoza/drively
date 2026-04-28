@@ -17,7 +17,7 @@ const badgeVariants = cva(
                 secondary:
                     'bg-secondary !text-white font-bold hover:bg-secondary/90',
                 success: 'bg-green-600 !text-white hover:bg-green-600/90',
-                warning: 'bg-yellow-500 !text-white hover:bg-yellow-500/90',
+                warning: 'bg-yellow-700 !text-white hover:bg-yellow-700/90',
                 destructive: 'bg-red-100 text-red-600 hover:bg-red-100/90',
                 pending: 'bg-blue-100 text-blue-600 hover:bg-blue-100/90',
             },
