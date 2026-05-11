@@ -2,10 +2,22 @@ export type MockExamScope = 'basic' | 'specialist';
 export type MockExamStatus = 'in-progress' | 'finished' | 'expired';
 export type MockExamQuestionPhase = 'read' | 'answer' | 'expired';
 export type MockExamAnswerKey = 'TAK' | 'NIE' | 'A' | 'B' | 'C';
+export type MockExamMediaType = 'image' | 'video';
 
 export interface MockExamQuestionOption {
     key: MockExamAnswerKey;
     label: string;
+}
+
+export interface MockExamMedia {
+    type: MockExamMediaType;
+    src?: string;
+    mimeType?: string;
+    captionsSrc?: string;
+    captionsLabel?: string;
+    title: string;
+    description: string;
+    alt: string;
 }
 
 export interface MockExamQuestion {
@@ -15,6 +27,7 @@ export interface MockExamQuestion {
     text: string;
     options: MockExamQuestionOption[];
     correctAnswer: MockExamAnswerKey;
+    media?: MockExamMedia;
 }
 
 export interface MockExamQuestionState extends MockExamQuestion {

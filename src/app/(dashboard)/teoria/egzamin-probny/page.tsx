@@ -18,6 +18,8 @@ export default function MockExamPage() {
                 icon={ClipboardList}
                 title="Egzamin próbny"
                 description="32 pytania · 25 minut · warunki zbliżone do egzaminu"
+                backLinkHref="/teoria"
+                backLinkText="Wróć do teorii"
             />
 
             <ExamClient />

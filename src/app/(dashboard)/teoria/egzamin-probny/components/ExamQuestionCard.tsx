@@ -1,14 +1,16 @@
-import React from 'react';
-
 import { AlertTriangle, Clock3 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
 import type {
     MockExamAnswerKey,
     MockExamQuestionPhase,
     MockExamQuestionState,
 } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+
+import { ExamAnswerOption } from './ExamAnswerOption';
+import { ExamQuestionMedia } from './ExamQuestionMedia';
 
 interface ExamQuestionCardProps {
     question: MockExamQuestionState;
@@ -22,6 +24,11 @@ interface ExamQuestionCardProps {
     onSubmit: () => void;
 }
 
+const getTimingLabel = (question: MockExamQuestionState) =>
+    question.scope === 'basic'
+        ? '20 s na zapoznanie + 15 s na odpowiedź'
+        : '50 s na przeczytanie i odpowiedź';
+
 export const ExamQuestionCard = ({
     question,
     phase,
@@ -32,81 +39,77 @@ export const ExamQuestionCard = ({
     onSelectAnswer,
     onClearAnswer,
     onSubmit,
-}: ExamQuestionCardProps) => {
-    return (
-        <div className="bg-card border-border space-y-6 rounded-xl border p-6">
-            {phase === 'read' && (
-                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                    Najpierw zapoznaj się z treścią pytania. Odpowiedzi
-                    odblokują się po zakończeniu fazy czytania.
+}: ExamQuestionCardProps) => (
+    <Card className="overflow-hidden rounded-lg shadow-sm">
+        <CardContent className="grid gap-5 p-4 sm:p-5 xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] xl:gap-6">
+            <ExamQuestionMedia
+                media={question.media}
+                className="xl:sticky xl:top-4"
+            />
+
+            <div className="space-y-5">
+                {phase === 'read' && (
+                    <div className="flex items-start gap-2 rounded-lg border border-yellow-300 bg-yellow-100 px-4 py-3 text-sm text-gray-900">
+                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-yellow-700" />
+                        <p>
+                            Najpierw zapoznaj się z treścią pytania. Odpowiedzi
+                            odblokują się po zakończeniu fazy czytania.
+                        </p>
+                    </div>
+                )}
+
+                <div className="space-y-2">
+                    <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                        <Clock3 className="size-4" aria-hidden="true" />
+                        <span>{getTimingLabel(question)}</span>
+                    </div>
+
+                    <h2 className="text-xl leading-tight font-bold">
+                        {question.text}
+                    </h2>
                 </div>
-            )}
 
-            <div className="space-y-2">
-                <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                    <Clock3 className="size-4" />
-                    <span>
-                        {question.scope === 'basic'
-                            ? '20 s na zapoznanie + 15 s na odpowiedź'
-                            : '50 s na przeczytanie i odpowiedź'}
-                    </span>
-                </div>
+                <fieldset className="space-y-3" disabled={!canAnswer}>
+                    <legend className="sr-only">Dostępne odpowiedzi</legend>
 
-                <h2 className="text-xl leading-tight font-bold">
-                    {question.text}
-                </h2>
-            </div>
-
-            <div className="space-y-3">
-                {question.options.map((option) => {
-                    const isSelected = selectedAnswer === option.key;
-
-                    return (
-                        <button
+                    {question.options.map((option) => (
+                        <ExamAnswerOption
                             key={option.key}
-                            type="button"
+                            answerKey={option.key}
+                            label={option.label}
+                            isSelected={selectedAnswer === option.key}
                             disabled={!canAnswer}
-                            onClick={() => onSelectAnswer(option.key)}
-                            className={[
-                                'w-full rounded-xl border p-4 text-left transition-all',
-                                'disabled:cursor-not-allowed disabled:opacity-60',
-                                isSelected
-                                    ? 'border-primary bg-primary/5 ring-primary/20 ring-2'
-                                    : 'border-border hover:border-primary/40',
-                            ].join(' ')}
-                        >
-                            <span className="block font-semibold">
-                                {option.key}
-                            </span>
-                            <span className="text-muted-foreground mt-1 block text-sm">
-                                {option.label}
-                            </span>
-                        </button>
-                    );
-                })}
+                            onSelect={onSelectAnswer}
+                        />
+                    ))}
+                </fieldset>
+
+                {error && (
+                    <p
+                        className="text-destructive text-sm font-bold"
+                        role="alert"
+                    >
+                        {error}
+                    </p>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-3 border-t pt-5">
+                    <Button
+                        variant="outline"
+                        onClick={onClearAnswer}
+                        disabled={!canAnswer || submitting || !selectedAnswer}
+                    >
+                        Wyczyść wybór
+                    </Button>
+
+                    <Button
+                        onClick={onSubmit}
+                        disabled={submitting || phase === 'read'}
+                    >
+                        {submitting ? 'Zapisywanie...' : 'Dalej'}
+                    </Button>
+                </div>
             </div>
-
-            {error && (
-                <p className="text-destructive text-sm font-medium">{error}</p>
-            )}
-
-            <div className="flex flex-wrap justify-end gap-3">
-                <Button
-                    variant="outline"
-                    onClick={onClearAnswer}
-                    disabled={!canAnswer || submitting}
-                >
-                    Wyczyść wybór
-                </Button>
-
-                <Button
-                    onClick={onSubmit}
-                    disabled={submitting || phase === 'read'}
-                >
-                    {submitting ? 'Zapisywanie...' : 'Dalej'}
-                </Button>
-            </div>
-        </div>
-    );
-};
+        </CardContent>
+    </Card>
+);

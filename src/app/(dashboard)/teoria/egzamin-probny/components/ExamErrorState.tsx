@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
 interface ExamErrorStateProps {
     error: string;
@@ -9,21 +10,20 @@ interface ExamErrorStateProps {
 }
 
 export const ExamErrorState = ({ error, onRetry }: ExamErrorStateProps) => (
-    <div
-        className="bg-card border-border flex flex-col gap-4 rounded-md border p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
-        role="alert"
-    >
-        <div className="flex items-start gap-3">
-            <BgIcon icon={AlertTriangle} color="red" size="xl" />
+    <Card className="rounded-lg shadow-sm" role="alert">
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex items-start gap-3">
+                <BgIcon icon={AlertTriangle} color="red" size="xl" />
 
-            <div>
-                <strong>Nie udało się przygotować egzaminu</strong>
-                <p className="text-sm text-gray-600">{error}</p>
+                <div>
+                    <strong>Nie udało się przygotować egzaminu</strong>
+                    <p className="text-muted-foreground text-sm">{error}</p>
+                </div>
             </div>
-        </div>
 
-        <Button onClick={onRetry} size="sm" className="sm:shrink-0">
-            Spróbuj ponownie
-        </Button>
-    </div>
+            <Button onClick={onRetry} size="sm" className="sm:shrink-0">
+                Spróbuj ponownie
+            </Button>
+        </CardContent>
+    </Card>
 );

@@ -5,10 +5,12 @@ import { randomUUID } from 'crypto';
 import type {
     MockExamAnswerKey,
     MockExamAnswerRecord,
+    MockExamMedia,
     MockExamQuestion,
     MockExamQuestionOption,
     MockExamQuestionState,
     MockExamResult,
+    MockExamScope,
     MockExamSessionPayload,
     MockExamStatus,
 } from './mock-exam.types';
@@ -35,6 +37,65 @@ const YES_NO_OPTIONS: MockExamQuestionOption[] = [
     { key: 'TAK', label: 'Tak' },
     { key: 'NIE', label: 'Nie' },
 ];
+
+const intersectionVideoMedia: MockExamMedia = {
+    type: 'video',
+    mimeType: 'video/mp4',
+    title: 'Sytuacja na skrzyżowaniu',
+    description:
+        'Placeholder pod nagranie pokazujące zachowanie kierujących przed skrzyżowaniem.',
+    alt: 'Nagranie przedstawiające sytuację drogową na skrzyżowaniu.',
+};
+
+const driverPerspectiveImageMedia: MockExamMedia = {
+    type: 'image',
+    title: 'Widok z perspektywy kierowcy',
+    description:
+        'Placeholder pod zdjęcie, które można później zastąpić właściwym materiałem egzaminacyjnym.',
+    alt: 'Zdjęcie przedstawiające widok z perspektywy kierowcy.',
+};
+
+const cityManeuverVideoMedia: MockExamMedia = {
+    type: 'video',
+    mimeType: 'video/mp4',
+    title: 'Manewr w ruchu miejskim',
+    description:
+        'Placeholder pod krótkie nagranie z manewrem wymagającym oceny sytuacji.',
+    alt: 'Nagranie przedstawiające manewr w ruchu miejskim.',
+};
+
+const roadConditionsImageMedia: MockExamMedia = {
+    type: 'image',
+    title: 'Warunki na drodze',
+    description:
+        'Placeholder pod zdjęcie pokazujące oznakowanie, pogodę lub geometrię drogi.',
+    alt: 'Zdjęcie przedstawiające warunki na drodze.',
+};
+
+function getMockMediaDescriptor(mediaIndex: number): MockExamMedia {
+    switch (mediaIndex) {
+        case 0:
+            return intersectionVideoMedia;
+        case 1:
+            return driverPerspectiveImageMedia;
+        case 2:
+            return cityManeuverVideoMedia;
+        default:
+            return roadConditionsImageMedia;
+    }
+}
+
+function getMockMedia(
+    index: number,
+    scope: MockExamScope,
+): MockExamMedia {
+    const offset = scope === 'basic' ? 0 : 1;
+    const mediaIndex = (index + offset) % 4;
+
+    return {
+        ...getMockMediaDescriptor(mediaIndex),
+    };
+}
 
 const globalForMockExam = globalThis as unknown as {
     __mockExamSessions?: Map<string, StoredSession>;
@@ -194,6 +255,7 @@ function createBasicQuestion(
         text: template.text,
         options: YES_NO_OPTIONS,
         correctAnswer: template.correctAnswer,
+        media: getMockMedia(index, 'basic'),
     };
 }
 
@@ -214,6 +276,7 @@ function createSpecialistQuestion(
             { key: 'C', label: template.options[2] },
         ],
         correctAnswer: template.correctAnswer,
+        media: getMockMedia(index, 'specialist'),
     };
 }
 
