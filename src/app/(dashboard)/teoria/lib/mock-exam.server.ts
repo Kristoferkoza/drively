@@ -255,7 +255,7 @@ function createBasicQuestion(
         text: template.text,
         options: YES_NO_OPTIONS,
         correctAnswer: template.correctAnswer,
-        media: getMockMedia(index, 'basic'),
+        media: index % 3 !== 1 ? getMockMedia(index, 'basic') : undefined,
     };
 }
 
@@ -276,7 +276,7 @@ function createSpecialistQuestion(
             { key: 'C', label: template.options[2] },
         ],
         correctAnswer: template.correctAnswer,
-        media: getMockMedia(index, 'specialist'),
+        media: index % 4 !== 0 ? getMockMedia(index, 'specialist') : undefined,
     };
 }
 

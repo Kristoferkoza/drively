@@ -67,9 +67,9 @@ export const ExamAnswerOption = ({
                     aria-hidden="true"
                 >
                     {answerKey === 'TAK' ? (
-                        <Check className="size-4" />
+                        <Check className="size-4 shrink-0" />
                     ) : answerKey === 'NIE' ? (
-                        <X className="size-4" />
+                        <X className="size-4 shrink-0" />
                     ) : (
                         answerKey
                     )}
