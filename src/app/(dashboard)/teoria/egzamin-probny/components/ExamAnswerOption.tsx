@@ -67,18 +67,16 @@ export const ExamAnswerOption = ({
                     aria-hidden="true"
                 >
                     {answerKey === 'TAK' ? (
-                        <Check className="size-4 shrink-0" />
+                        <Check className="size-5 shrink-0" />
                     ) : answerKey === 'NIE' ? (
-                        <X className="size-4 shrink-0" />
+                        <X className="size-5 shrink-0" />
                     ) : (
                         answerKey
                     )}
                 </span>
 
                 {binaryAnswer ? (
-                    <span id={titleId} className="font-bold">
-                        {label}
-                    </span>
+                    <b id={titleId}>{label}</b>
                 ) : (
                     <span id={descriptionId}>{label}</span>
                 )}

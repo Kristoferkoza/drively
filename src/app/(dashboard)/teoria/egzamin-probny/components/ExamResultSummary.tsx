@@ -1,14 +1,10 @@
-import {
-    ArrowLeft,
-    CheckCircle2,
-    RotateCcw,
-    XCircle,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 
 import type { MockExamSessionPayload } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
 import { cn } from '@/lib/cn';
@@ -71,23 +67,22 @@ export const ExamResultSummary = ({
 
                         <div className="min-w-0 space-y-2">
                             <Badge
-                                variant={
-                                    passed ? 'success' : 'destructive'
-                                }
+                                variant={passed ? 'success' : 'destructive'}
+                                showIcon={false}
                             >
                                 {passed
                                     ? 'Egzamin zaliczony'
                                     : 'Egzamin niezaliczony'}
                             </Badge>
 
-                            <div className="space-y-1">
+                            <div className="space-y-2">
                                 <h2
                                     id="mock-exam-result-title"
-                                    className="text-2xl leading-tight font-bold sm:text-3xl"
+                                    className="text-2xl leading-tight font-bold"
                                 >
                                     {score} / {maxScore} pkt
                                 </h2>
-                                <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
+                                <p className="text-muted-foreground text-sm sm:text-base">
                                     {getScoreDeltaLabel(score, passScore)} ·{' '}
                                     {correctAnswers} / {totalAnswers} poprawnych
                                     odpowiedzi
@@ -96,7 +91,7 @@ export const ExamResultSummary = ({
                         </div>
                     </div>
 
-                    <div className="grid gap-2 sm:flex sm:flex-wrap lg:justify-end">
+                    <div className="flex flex-col gap-2 sm:flex-wrap lg:flex-row lg:justify-end">
                         <Button
                             type="button"
                             onClick={onRestart}
@@ -125,24 +120,21 @@ export const ExamResultSummary = ({
                 </div>
 
                 <div className="space-y-2">
-                    <div
-                        className="bg-muted h-2 overflow-hidden rounded-full"
-                        role="progressbar"
+                    <Progress
+                        value={scorePercentage}
                         aria-label="Procent uzyskanych punktów"
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={scorePercentage}
-                    >
-                        <div
-                            className={cn(
-                                'h-full rounded-full transition-[width] duration-300',
-                                passed ? 'bg-green-600' : 'bg-red-500',
-                            )}
-                            style={{ width: `${scorePercentage}%` }}
-                        />
-                    </div>
+                        className={cn(
+                            'bg-muted h-2',
+                            passed
+                                ? '[&>div]:bg-green-600'
+                                : '[&>div]:bg-red-500',
+                        )}
+                    />
 
-                    <div className="text-muted-foreground flex flex-wrap justify-between gap-2 text-xs">
+                    <div className="text-muted-foreground flex flex-wrap justify-between gap-2 text-sm">
                         <span>{scorePercentage}% maksymalnego wyniku</span>
                         <span>Próg zaliczenia: {passScore} pkt</span>
                     </div>
