@@ -1,0 +1,60 @@
+import type { LucideIcon } from 'lucide-react';
+import {
+    AlertTriangle,
+    CheckCircle2,
+    CircleHelp,
+    XCircle,
+} from 'lucide-react';
+
+import type { BgIconColor } from '@/components/BgIcon';
+import type { BadgeVariant } from '@/components/ui/badge';
+
+import type { QuestionReviewStatus } from './result-review';
+
+interface ReviewStatusMeta {
+    label: string;
+    icon: LucideIcon;
+    iconColor: BgIconColor;
+    badgeVariant: BadgeVariant;
+    buttonClassName: string;
+}
+
+export const getReviewStatusMeta = (
+    status: QuestionReviewStatus,
+): ReviewStatusMeta => {
+    switch (status) {
+        case 'correct':
+            return {
+                label: 'Poprawnie',
+                icon: CheckCircle2,
+                iconColor: 'green',
+                badgeVariant: 'success',
+                buttonClassName: 'border-green-200 bg-green-50 text-green-800',
+            };
+        case 'timed-out':
+            return {
+                label: 'Czas minął',
+                icon: AlertTriangle,
+                iconColor: 'yellow',
+                badgeVariant: 'warning',
+                buttonClassName:
+                    'border-yellow-300 bg-yellow-50 text-yellow-800',
+            };
+        case 'unanswered':
+            return {
+                label: 'Brak odpowiedzi',
+                icon: CircleHelp,
+                iconColor: 'gray',
+                badgeVariant: 'default',
+                buttonClassName: 'border-border bg-muted/30 text-foreground',
+            };
+        case 'incorrect':
+            return {
+                label: 'Błąd',
+                icon: XCircle,
+                iconColor: 'red',
+                badgeVariant: 'destructive',
+                buttonClassName: 'border-red-200 bg-red-50 text-red-800',
+            };
+    }
+};
