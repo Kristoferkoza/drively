@@ -64,11 +64,11 @@ export const ExamQuestionCard = ({
                     />
                 )}
 
-                <div className="space-y-5">
+                <div className="space-y-5 my-auto">
                     {phase === 'read' && (
                         <div className="flex items-start gap-2 rounded-lg border border-yellow-300 bg-yellow-100 px-4 py-3 text-sm text-gray-900">
                             <AlertTriangle
-                                className="mt-0.5 size-4 shrink-0 text-yellow-700"
+                                className="size-4 shrink-0 text-yellow-700"
                                 aria-hidden="true"
                             />
                             <p>

@@ -63,5 +63,6 @@ export interface MockExamSessionPayload {
     globalDeadlineAtMs: number;
     currentQuestion: MockExamQuestionState | null;
     answers: MockExamAnswerRecord[];
+    reviewQuestions?: MockExamQuestion[];
     result: MockExamResult | null;
 }

@@ -355,7 +355,7 @@ function buildResult(session: StoredSession): MockExamResult {
         passScore: PASS_SCORE,
         passed: score >= PASS_SCORE,
         correctAnswers,
-        totalAnswers: session.answers.length,
+        totalAnswers: session.questions.length,
     };
 }
 
@@ -377,6 +377,8 @@ function serializeSession(session: StoredSession): MockExamSessionPayload {
                   )
                 : null,
         answers: session.answers,
+        reviewQuestions:
+            session.status === 'in-progress' ? undefined : session.questions,
         result: session.status === 'in-progress' ? null : buildResult(session),
     };
 }
