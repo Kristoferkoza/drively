@@ -9,4 +9,4 @@ export const formatClock = (seconds: number) => {
 };
 
 export const getAnswerGridClassName = (answersCount: number) =>
-    answersCount <= 2 ? 'sm:grid-cols-2' : 'xl:grid-cols-3';
+    answersCount <= 2 && 'sm:grid-cols-2';

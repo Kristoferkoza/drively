@@ -36,7 +36,7 @@ export const ExamReviewAnswerOption = ({
     return (
         <li
             className={cn(
-                'flex flex-col gap-3 rounded-lg border p-3 text-sm sm:flex-row sm:items-center',
+                'flex gap-3 rounded-lg border p-3 text-sm flex-row items-center',
                 isCorrect &&
                     'border-green-600/20 bg-green-600/10',
                 isWrongSelection &&

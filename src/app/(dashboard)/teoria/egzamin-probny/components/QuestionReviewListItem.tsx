@@ -22,21 +22,21 @@ export const QuestionReviewListItem = ({
             type="button"
             onClick={onSelect}
             className={cn(
-                'focus-ring hover:border-primary flex min-w-36 items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors lg:mx-1 lg:min-w-0',
+                'focus-ring hover:border-primary flex min-w-36 items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors lg:mx-1',
                 statusMeta.buttonClassName,
                 isSelected && 'ring-primary/40 ring-2',
             )}
             aria-current={isSelected ? 'step' : undefined}
         >
-            <StatusIcon className="size-4 shrink-0" aria-hidden="true" />
+            <StatusIcon className="size-5 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-                <p className="font-bold">
+                <p className="truncate font-bold">
                     Pytanie {item.questionNumber}
                 </p>
-                <span className="truncate text-muted-foreground text-xs">
+                <p className="truncate text-muted-foreground text-xs">
                     {statusMeta.label} · {item.awardedPoints} /{' '}
                     {item.question.points} pkt
-                </span>
+                </p>
             </div>
         </button>
     );

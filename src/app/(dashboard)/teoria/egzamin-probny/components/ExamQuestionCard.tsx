@@ -1,5 +1,7 @@
 import { AlertTriangle, Clock3 } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+import { NoticeBox } from '@/components/NoticeBox';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -13,7 +15,6 @@ import { cn } from '@/lib/cn';
 import { getAnswerGridClassName } from '../lib/utils';
 import { ExamAnswerOption } from './ExamAnswerOption';
 import { ExamQuestionMedia } from './ExamQuestionMedia';
-import { IconText } from '@/components/IconText';
 
 interface ExamQuestionCardProps {
     question: MockExamQuestionState;
@@ -63,23 +64,18 @@ export const ExamQuestionCard = ({
                 {question.media && (
                     <ExamQuestionMedia
                         media={question.media}
-                        className="xl:sticky xl:top-4"
+                        className="lg:self-center"
                     />
                 )}
 
-                <div className="my-auto space-y-5">
+                <div className="space-y-5">
                     {phase === 'read' && (
-                        <div className="flex items-start gap-2 rounded-lg border border-yellow-300 bg-yellow-100 px-4 py-3 text-sm text-gray-900">
-                            <AlertTriangle
-                                className="size-4 shrink-0 text-yellow-700"
-                                aria-hidden="true"
-                            />
-                            <p>
-                                Najpierw zapoznaj się z treścią pytania.
-                                Odpowiedzi odblokują się po zakończeniu fazy
-                                czytania.
-                            </p>
-                        </div>
+                        <NoticeBox
+                            variant="warning"
+                            title="Zapoznaj się z pytaniem"
+                            description="Odpowiedzi odblokują się po zakończeniu fazy czytania."
+                            Icon={AlertTriangle}
+                        />
                     )}
 
                     <div className="space-y-2">
@@ -126,7 +122,7 @@ export const ExamQuestionCard = ({
                         </p>
                     )}
 
-                    <div className="grid gap-3 pt-5 sm:flex sm:justify-end">
+                    <div className="grid gap-3 pt-2 sm:flex sm:justify-end">
                         <Button
                             variant="outline"
                             onClick={onClearAnswer}
@@ -140,7 +136,7 @@ export const ExamQuestionCard = ({
 
                         <Button
                             onClick={onSubmit}
-                            disabled={!canAnswer}
+                            disabled={!canAnswer || submitting || !selectedAnswer}
                             className="w-full sm:w-auto"
                         >
                             {submitButtonLabel}

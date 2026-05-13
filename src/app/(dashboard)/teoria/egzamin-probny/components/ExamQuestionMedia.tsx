@@ -4,12 +4,11 @@ import { Camera, Film, ImageIcon, PlayCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 
-import { cn } from '@/lib/cn';
-
 import type {
     MockExamMedia,
     MockExamMediaType,
 } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import { cn } from '@/lib/cn';
 
 interface ExamQuestionMediaProps {
     media?: MockExamMedia;
@@ -45,11 +44,17 @@ export const ExamQuestionMedia = ({
     const Icon = getMediaIcon(type);
     const captionsSrc = media?.captionsSrc ?? EMPTY_CAPTIONS_SRC;
     const captionsLabel = media?.captionsLabel ?? 'Polskie napisy';
+    const hasMediaSource = Boolean(media?.src);
+
+    const frameClassName =
+        type === 'video'
+            ? 'aspect-video'
+            : 'aspect-[4/3] sm:aspect-video lg:aspect-[4/3] xl:aspect-video';
 
     return (
         <figure
             className={cn(
-                'border-border bg-muted/60 relative overflow-hidden rounded-lg border shadow-sm',
+                'border-border bg-muted/60 relative self-start overflow-hidden rounded-lg border shadow-sm',
                 className,
             )}
             aria-label={media?.title ?? 'Materiał do pytania'}
@@ -63,18 +68,24 @@ export const ExamQuestionMedia = ({
                 </Badge>
             </div>
 
-            <div className="relative aspect-video w-full">
+            <div
+                className={cn(
+                    'bg-muted relative w-full overflow-hidden',
+                    frameClassName,
+                )}
+            >
                 {media?.type === 'image' && media.src ? (
                     <Image
                         src={media.src}
                         alt={media.alt}
                         fill
-                        sizes="(min-width: 1280px) 52vw, 100vw"
-                        className="object-cover"
+                        sizes="(min-width: 1280px) 520px, (min-width: 1024px) 44vw, 100vw"
+                        className="object-contain"
+                        priority
                     />
                 ) : media?.type === 'video' && media.src ? (
                     <video
-                        className="size-full object-cover"
+                        className="size-full object-contain"
                         controls
                         playsInline
                         preload="metadata"
@@ -120,6 +131,13 @@ export const ExamQuestionMedia = ({
                     </div>
                 )}
             </div>
+
+            {hasMediaSource && (
+                <figcaption className="sr-only">
+                    {media?.title ?? 'Materiał do pytania'}
+                    {media?.description ? `: ${media.description}` : null}
+                </figcaption>
+            )}
         </figure>
     );
 };

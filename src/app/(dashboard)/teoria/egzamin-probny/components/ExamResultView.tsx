@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 
-import { Card, CardContent } from '@/components/ui/card';
+import { NoticeBox } from '@/components/NoticeBox';
 
 import type { MockExamSessionPayload } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
 
@@ -26,19 +26,12 @@ export const ExamResultView = ({
         />
 
         {session.status === 'expired' && (
-            <Card className="border-yellow-300 bg-yellow-50 shadow-sm">
-                <CardContent className="flex items-start gap-3 p-4 text-sm text-gray-900">
-                    <AlertTriangle
-                        className="mt-0.5 size-4 shrink-0 text-yellow-700"
-                        aria-hidden="true"
-                    />
-                    <p>
-                        Czas egzaminu upłynął przed zakończeniem wszystkich
-                        pytań. Wynik policzono na podstawie zapisanych
-                        odpowiedzi.
-                    </p>
-                </CardContent>
-            </Card>
+            <NoticeBox
+                variant="warning"
+                title="Czas egzaminu upłynął"
+                description="Wynik policzono na podstawie zapisanych odpowiedzi. Pytania bez zapisanej odpowiedzi są traktowane jako nieodpowiedziane."
+                Icon={AlertTriangle}
+            />
         )}
 
         <ExamQuestionReview session={session} />
