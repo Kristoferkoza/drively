@@ -22,9 +22,9 @@ export const QuestionReviewListItem = ({
             type="button"
             onClick={onSelect}
             className={cn(
-                'focus-ring flex min-w-36 items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors hover:border-primary lg:min-w-0',
+                'focus-ring flex min-w-36 items-center gap-3 rounded-lg border p-3 text-left text-sm transition-colors hover:border-primary lg:min-w-0 lg:mx-1',
                 statusMeta.buttonClassName,
-                isSelected && 'ring-primary/20 ring-2',
+                isSelected && 'ring-primary/40 ring-2',
             )}
             aria-current={isSelected ? 'true' : undefined}
         >
