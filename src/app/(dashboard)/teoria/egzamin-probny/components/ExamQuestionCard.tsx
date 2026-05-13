@@ -8,11 +8,12 @@ import type {
     MockExamQuestionPhase,
     MockExamQuestionState,
 } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
-
 import { cn } from '@/lib/cn';
 
+import { getAnswerGridClassName } from '../lib/utils';
 import { ExamAnswerOption } from './ExamAnswerOption';
 import { ExamQuestionMedia } from './ExamQuestionMedia';
+import { IconText } from '@/components/IconText';
 
 interface ExamQuestionCardProps {
     question: MockExamQuestionState;
@@ -30,9 +31,6 @@ const getTimingLabel = (question: MockExamQuestionState) =>
     question.scope === 'basic'
         ? '20 s na zapoznanie + 15 s na odpowiedź'
         : '50 s na przeczytanie i odpowiedź';
-
-const getAnswerGridClassName = (answersCount: number) =>
-    answersCount <= 2 ? 'sm:grid-cols-2' : 'lg:grid-cols-3';
 
 export const ExamQuestionCard = ({
     question,
@@ -64,7 +62,7 @@ export const ExamQuestionCard = ({
                     />
                 )}
 
-                <div className="space-y-5 my-auto">
+                <div className="my-auto space-y-5">
                     {phase === 'read' && (
                         <div className="flex items-start gap-2 rounded-lg border border-yellow-300 bg-yellow-100 px-4 py-3 text-sm text-gray-900">
                             <AlertTriangle
@@ -80,13 +78,13 @@ export const ExamQuestionCard = ({
                     )}
 
                     <div className="space-y-2">
-                        <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                            <Clock3
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
+                        <IconText
+                            icon={Clock3}
+                            iconClassName="size-4 text-muted-foreground"
+                            className="text-muted-foreground text-sm"
+                        >
                             <span>{getTimingLabel(question)}</span>
-                        </div>
+                        </IconText>
 
                         <h2 className="text-xl leading-tight font-bold">
                             {question.text}
@@ -123,7 +121,7 @@ export const ExamQuestionCard = ({
                         </p>
                     )}
 
-                    <div className="flex flex-wrap justify-end gap-3 border-t pt-5">
+                    <div className="flex flex-wrap justify-end gap-3 pt-5">
                         <Button
                             variant="outline"
                             onClick={onClearAnswer}

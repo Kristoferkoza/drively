@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react';
 
+import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 
 import type {
@@ -24,37 +25,47 @@ export const ExamReviewAnswerOption = ({
     const isSelected = option.key === selectedAnswer;
     const isCorrect = option.key === correctAnswer;
     const isWrongSelection = isSelected && !isCorrect;
+
     const StatusIcon = isCorrect ? Check : X;
     const showStatusIcon = isCorrect || isWrongSelection;
+    const statusIconColor = isCorrect ? 'green' : 'red';
+
     const title = getAnswerTitle(option.key);
     const showDescription = option.label !== title;
 
     return (
         <li
             className={cn(
-                'flex flex-col gap-3 rounded-lg border p-3 text-sm sm:flex-row sm:items-start',
-                isCorrect && 'border-green-200 bg-green-50 text-green-950',
-                isWrongSelection && 'border-red-200 bg-red-50 text-red-950',
+                'flex flex-col gap-3 rounded-lg border p-3 text-sm sm:flex-row sm:items-center',
+                isCorrect &&
+                    'border-green-600/20 bg-green-600/10',
+                isWrongSelection &&
+                    'border-red-600/20 bg-red-600/10',
                 !isCorrect &&
                     !isWrongSelection &&
                     'bg-muted/30 text-muted-foreground',
             )}
         >
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-                <span
-                    className={cn(
-                        'bg-background flex size-9 shrink-0 items-center justify-center rounded-md border text-sm font-bold',
-                        isCorrect && 'border-green-300 text-green-700',
-                        isWrongSelection && 'border-red-300 text-red-700',
-                    )}
-                    aria-hidden="true"
-                >
-                    {showStatusIcon ? (
-                        <StatusIcon className="size-4 shrink-0" />
-                    ) : (
-                        option.key
-                    )}
-                </span>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+                {showStatusIcon ? (
+                    <BgIcon
+                        icon={StatusIcon}
+                        color={statusIconColor}
+                        className={cn(
+                            'size-9 border p-0',
+                            isCorrect && 'border-green-600/20',
+                            isWrongSelection && 'border-red-600/20',
+                        )}
+                        iconClassName="size-5"
+                    />
+                ) : (
+                    <span
+                        className="bg-background flex size-9 shrink-0 items-center justify-center rounded-md border text-sm font-bold"
+                        aria-hidden="true"
+                    >
+                        {option.key}
+                    </span>
+                )}
 
                 <div className="min-w-0 space-y-1">
                     <p className="font-bold">{title}</p>

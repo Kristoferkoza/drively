@@ -26,7 +26,7 @@ export const TimerCard = ({
             variant === 'active' && 'border-primary bg-primary/10 text-primary',
             variant === 'warning' &&
                 'border-yellow-300 bg-yellow-100 text-gray-900',
-            variant === 'danger' && 'border-red-100 bg-red-100 text-red-600',
+            variant === 'danger' && 'border-red-600 bg-red-100 text-red-600',
         )}
     >
         <IconText
