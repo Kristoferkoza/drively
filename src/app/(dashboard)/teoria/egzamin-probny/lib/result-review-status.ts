@@ -1,10 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import {
-    AlertTriangle,
-    CheckCircle2,
-    CircleHelp,
-    XCircle,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 
 import type { BgIconColor } from '@/components/BgIcon';
 import type { BadgeVariant } from '@/components/ui/badge';
@@ -29,8 +24,10 @@ export const getReviewStatusMeta = (
                 icon: CheckCircle2,
                 iconColor: 'green',
                 badgeVariant: 'success',
-                buttonClassName: 'border-green-200 bg-green-50 text-green-800',
+                buttonClassName:
+                    'border-green-600/60 bg-green-600/10 text-green-600',
             };
+
         case 'timed-out':
             return {
                 label: 'Czas minął',
@@ -38,8 +35,9 @@ export const getReviewStatusMeta = (
                 iconColor: 'yellow',
                 badgeVariant: 'warning',
                 buttonClassName:
-                    'border-yellow-300 bg-yellow-50 text-yellow-800',
+                    'border-yellow-300 bg-yellow-100/80 text-yellow-700',
             };
+
         case 'unanswered':
             return {
                 label: 'Brak odpowiedzi',
@@ -48,13 +46,14 @@ export const getReviewStatusMeta = (
                 badgeVariant: 'default',
                 buttonClassName: 'border-border bg-muted/30 text-foreground',
             };
+
         case 'incorrect':
             return {
                 label: 'Błąd',
                 icon: XCircle,
                 iconColor: 'red',
                 badgeVariant: 'destructive',
-                buttonClassName: 'border-red-200 bg-red-50 text-red-800',
+                buttonClassName: 'border-red-600/60 bg-red-100/50 text-red-600',
             };
     }
 };
