@@ -26,7 +26,7 @@ export const QuestionReviewListItem = ({
                 statusMeta.buttonClassName,
                 isSelected && 'ring-primary/40 ring-2',
             )}
-            aria-current={isSelected ? 'true' : undefined}
+            aria-current={isSelected ? 'step' : undefined}
         >
             <StatusIcon className="size-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0">

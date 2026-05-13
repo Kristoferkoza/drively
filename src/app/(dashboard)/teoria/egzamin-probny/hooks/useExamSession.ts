@@ -33,6 +33,15 @@ export const useExamSession = () => {
         ? Math.max(0, currentQuestion.deadlineAtMs - nowMs)
         : 0;
 
+    const readRemainingMs = currentQuestion
+        ? Math.max(
+              0,
+              currentQuestion.startedAtMs +
+                  currentQuestion.readSeconds * 1000 -
+                  nowMs,
+          )
+        : 0;
+
     const globalRemainingMs = session
         ? Math.max(0, session.globalDeadlineAtMs - nowMs)
         : 0;
@@ -138,6 +147,7 @@ export const useExamSession = () => {
 
         submitLockRef.current = true;
         setSubmitting(true);
+        setError(null);
 
         try {
             const response = await fetch(
@@ -148,6 +158,7 @@ export const useExamSession = () => {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
+                        questionId: currentQuestionId,
                         selectedAnswer,
                     }),
                 },
@@ -162,6 +173,7 @@ export const useExamSession = () => {
 
             setSession(nextSession);
             setSelectedAnswer(null);
+            setError(null);
 
             if (nextSession.status !== 'in-progress') {
                 window.localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
@@ -210,10 +222,13 @@ export const useExamSession = () => {
     ]);
 
     const questionNumber = session ? session.currentIndex + 1 : 0;
+    const phaseRemainingMs =
+        phase === 'read' ? readRemainingMs : questionRemainingMs;
     const questionRemainingSeconds = Math.ceil(questionRemainingMs / 1000);
+    const phaseRemainingSeconds = Math.ceil(phaseRemainingMs / 1000);
     const globalRemainingSeconds = Math.ceil(globalRemainingMs / 1000);
     const progress = session
-        ? (questionNumber / session.totalQuestions) * 100
+        ? (session.currentIndex / session.totalQuestions) * 100
         : 0;
 
     return {
@@ -227,6 +242,7 @@ export const useExamSession = () => {
         canAnswer,
         questionNumber,
         questionRemainingSeconds,
+        phaseRemainingSeconds,
         globalRemainingSeconds,
         progress,
         setSelectedAnswer,

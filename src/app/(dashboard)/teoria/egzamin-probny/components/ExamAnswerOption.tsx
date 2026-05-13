@@ -43,8 +43,7 @@ export const ExamAnswerOption = ({
                 disabled={disabled}
                 onChange={() => onSelect(answerKey)}
                 className="focus-ring absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-lg bg-transparent disabled:cursor-not-allowed"
-                aria-labelledby={titleId}
-                aria-describedby={binaryAnswer ? undefined : descriptionId}
+                aria-labelledby={binaryAnswer ? titleId : descriptionId}
             />
 
             <span

@@ -383,6 +383,12 @@ function serializeSession(session: StoredSession): MockExamSessionPayload {
     };
 }
 
+type SubmitMockExamAnswerResult =
+    | { status: 'ok'; session: MockExamSessionPayload }
+    | { status: 'not-found' }
+    | { status: 'stale-question' }
+    | { status: 'invalid-answer' };
+
 export function createMockExamSession(): MockExamSessionPayload {
     const questions = [
         ...pickQuestions('basic', 3, 10),
@@ -431,23 +437,41 @@ export function getMockExamSession(
 
 export function submitMockExamAnswer(params: {
     sessionId: string;
+    questionId?: string;
     selectedAnswer: MockExamAnswerKey | null;
-}) {
+}): SubmitMockExamAnswerResult {
     const session = sessionStore.get(params.sessionId);
 
     if (!session) {
-        return null;
+        return { status: 'not-found' };
     }
 
     if (session.status !== 'in-progress') {
-        return serializeSession(session);
+        return { status: 'ok', session: serializeSession(session) };
     }
 
     const currentQuestion = session.questions[session.currentIndex];
 
     if (!currentQuestion) {
         session.status = 'finished';
-        return serializeSession(session);
+
+        return { status: 'ok', session: serializeSession(session) };
+    }
+
+    if (params.questionId && params.questionId !== currentQuestion.id) {
+        return { status: 'stale-question' };
+    }
+
+    const selectedAnswer = params.selectedAnswer;
+    const allowedAnswerKeys = currentQuestion.options.map(
+        (option) => option.key,
+    );
+
+    if (
+        selectedAnswer !== null &&
+        !allowedAnswerKeys.includes(selectedAnswer)
+    ) {
+        return { status: 'invalid-answer' };
     }
 
     const now = Date.now();
@@ -455,16 +479,10 @@ export function submitMockExamAnswer(params: {
         currentQuestion,
         session.currentQuestionStartedAtMs,
     );
-
-    const normalizedSelectedAnswer = (
-        ['TAK', 'NIE', 'A', 'B', 'C'] as MockExamAnswerKey[]
-    ).includes(params.selectedAnswer as MockExamAnswerKey)
-        ? params.selectedAnswer
-        : null;
-
-    const timedOut = now > questionState.deadlineAtMs;
+    const timedOut = now >= questionState.deadlineAtMs;
+    const normalizedSelectedAnswer = timedOut ? null : selectedAnswer;
     const isCorrect =
-        normalizedSelectedAnswer === currentQuestion.correctAnswer;
+        !timedOut && normalizedSelectedAnswer === currentQuestion.correctAnswer;
     const awardedPoints = isCorrect ? currentQuestion.points : 0;
 
     session.answers.push({
@@ -483,15 +501,17 @@ export function submitMockExamAnswer(params: {
 
     if (globalExpired) {
         session.status = 'expired';
-        return serializeSession(session);
+
+        return { status: 'ok', session: serializeSession(session) };
     }
 
     if (noMoreQuestions) {
         session.status = 'finished';
-        return serializeSession(session);
+
+        return { status: 'ok', session: serializeSession(session) };
     }
 
     session.currentQuestionStartedAtMs = now;
 
-    return serializeSession(session);
+    return { status: 'ok', session: serializeSession(session) };
 }

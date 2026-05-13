@@ -27,7 +27,7 @@ interface ExamSessionHeaderProps {
     points: number;
     phase: MockExamQuestionPhase;
     globalRemainingSeconds: number;
-    questionRemainingSeconds: number;
+    phaseRemainingSeconds: number;
     progress: number;
 }
 
@@ -79,7 +79,7 @@ export const ExamSessionHeader = ({
     points,
     phase,
     globalRemainingSeconds,
-    questionRemainingSeconds,
+    phaseRemainingSeconds,
     progress,
 }: ExamSessionHeaderProps) => {
     const currentPhase = safeGet(phaseConfig, phase) ?? expiredPhaseConfig;
@@ -88,8 +88,7 @@ export const ExamSessionHeader = ({
     const roundedProgress = Math.round(safeProgress);
 
     const isGlobalTimeLow = globalRemainingSeconds <= 60;
-    const isQuestionTimeLow =
-        phase === 'expired' || questionRemainingSeconds <= 5;
+    const isQuestionTimeLow = phase === 'expired' || phaseRemainingSeconds <= 5;
 
     const questionTimerVariant = isQuestionTimeLow
         ? 'danger'
@@ -141,7 +140,7 @@ export const ExamSessionHeader = ({
                         <TimerCard
                             icon={Clock3}
                             label={currentPhase.timerLabel}
-                            value={formatClock(questionRemainingSeconds)}
+                            value={formatClock(phaseRemainingSeconds)}
                             description={currentPhase.timerDescription}
                             variant={questionTimerVariant}
                         />

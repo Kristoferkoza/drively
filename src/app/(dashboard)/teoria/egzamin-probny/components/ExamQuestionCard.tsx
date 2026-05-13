@@ -44,6 +44,11 @@ export const ExamQuestionCard = ({
     onSubmit,
 }: ExamQuestionCardProps) => {
     const hasMedia = Boolean(question.media);
+    const submitButtonLabel = submitting
+        ? 'Zapisywanie...'
+        : phase === 'expired'
+          ? 'Czas minął'
+          : 'Dalej';
 
     return (
         <Card className="overflow-hidden rounded-lg shadow-sm">
@@ -121,22 +126,24 @@ export const ExamQuestionCard = ({
                         </p>
                     )}
 
-                    <div className="flex flex-wrap justify-end gap-3 pt-5">
+                    <div className="grid gap-3 pt-5 sm:flex sm:justify-end">
                         <Button
                             variant="outline"
                             onClick={onClearAnswer}
                             disabled={
                                 !canAnswer || submitting || !selectedAnswer
                             }
+                            className="w-full sm:w-auto"
                         >
                             Wyczyść wybór
                         </Button>
 
                         <Button
                             onClick={onSubmit}
-                            disabled={submitting || phase === 'read'}
+                            disabled={!canAnswer}
+                            className="w-full sm:w-auto"
                         >
-                            {submitting ? 'Zapisywanie...' : 'Dalej'}
+                            {submitButtonLabel}
                         </Button>
                     </div>
                 </div>

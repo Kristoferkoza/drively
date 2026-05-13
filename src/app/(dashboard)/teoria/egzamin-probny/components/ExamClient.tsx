@@ -22,7 +22,7 @@ export const ExamClient = () => {
         phase,
         canAnswer,
         questionNumber,
-        questionRemainingSeconds,
+        phaseRemainingSeconds,
         globalRemainingSeconds,
         progress,
         setSelectedAnswer,
@@ -62,7 +62,7 @@ export const ExamClient = () => {
                 points={currentQuestion.points}
                 phase={phase}
                 globalRemainingSeconds={globalRemainingSeconds}
-                questionRemainingSeconds={questionRemainingSeconds}
+                phaseRemainingSeconds={phaseRemainingSeconds}
                 progress={progress}
             />
 
