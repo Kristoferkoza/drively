@@ -36,23 +36,21 @@ export const ExamReviewAnswerOption = ({
     return (
         <li
             className={cn(
-                'flex gap-3 rounded-lg border p-3 text-sm flex-row items-center',
-                isCorrect &&
-                    'border-green-600/20 bg-green-600/10',
-                isWrongSelection &&
-                    'border-red-600/20 bg-red-600/10',
+                'flex flex-col gap-3 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between',
+                isCorrect && 'border-green-600/20 bg-green-600/10',
+                isWrongSelection && 'border-red-600/20 bg-red-600/10',
                 !isCorrect &&
                     !isWrongSelection &&
                     'bg-muted/30 text-muted-foreground',
             )}
         >
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
                 {showStatusIcon ? (
                     <BgIcon
                         icon={StatusIcon}
                         color={statusIconColor}
                         className={cn(
-                            'size-9 border p-0',
+                            'size-9 shrink-0 border p-0',
                             isCorrect && 'border-green-600/20',
                             isWrongSelection && 'border-red-600/20',
                         )}
@@ -67,13 +65,13 @@ export const ExamReviewAnswerOption = ({
                     </span>
                 )}
 
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 space-y-1 wrap-break-word">
                     <p className="font-bold">{title}</p>
                     {showDescription && <p>{option.label}</p>}
                 </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+            <div className="flex shrink-0 flex-wrap gap-2 pl-12 sm:pl-0 sm:justify-end">
                 {isCorrect && <Badge variant="success">Poprawna</Badge>}
                 {isWrongSelection && (
                     <Badge variant="destructive">Wybrana</Badge>
