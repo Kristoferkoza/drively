@@ -1,16 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
     MockExamAnswerKey,
-    MockExamQuestionPhase,
     MockExamSessionPayload,
 } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
 
+import {
+    createMockExamSession,
+    getMockExamSession,
+    submitMockExamAnswer,
+} from '../api/mockExamClient';
+import {
+    clearActiveMockExamSessionId,
+    getActiveMockExamSessionId,
+    setActiveMockExamSessionId,
+} from '../lib/active-session-storage';
+import { useExamClock } from './useExamClock';
 import { useNow } from './useNow';
-
-const ACTIVE_SESSION_STORAGE_KEY = 'active-mock-exam-session-id';
 
 interface SubmitAnswerOptions {
     forceEmptyAnswer?: boolean;
@@ -29,47 +37,31 @@ export const useExamSession = () => {
     const bootRef = useRef(false);
     const submitLockRef = useRef(false);
 
-    const currentQuestion = session?.currentQuestion ?? null;
-    const currentQuestionId = currentQuestion?.id ?? null;
-    const sessionId = session?.sessionId ?? null;
-
-    const questionRemainingMs = currentQuestion
-        ? Math.max(0, currentQuestion.deadlineAtMs - nowMs)
-        : 0;
-
-    const readRemainingMs = currentQuestion
-        ? Math.max(
-              0,
-              currentQuestion.startedAtMs +
-                  currentQuestion.readSeconds * 1000 -
-                  nowMs,
-          )
-        : 0;
-
-    const globalRemainingMs = session
-        ? Math.max(0, session.globalDeadlineAtMs - nowMs)
-        : 0;
-
-    const phase = useMemo<MockExamQuestionPhase>(() => {
-        if (!currentQuestion) {
-            return 'expired';
-        }
-
-        if (questionRemainingMs <= 0) {
-            return 'expired';
-        }
-
-        if (
-            currentQuestion.readSeconds > 0 &&
-            questionRemainingMs > currentQuestion.answerSeconds * 1000
-        ) {
-            return 'read';
-        }
-
-        return 'answer';
-    }, [currentQuestion, questionRemainingMs]);
+    const {
+        currentQuestion,
+        currentQuestionId,
+        sessionId,
+        questionRemainingMs,
+        globalRemainingMs,
+        phase,
+        questionNumber,
+        phaseRemainingSeconds,
+        globalRemainingSeconds,
+        progress,
+    } = useExamClock({ session, nowMs });
 
     const canAnswer = phase === 'answer' && !submitting;
+
+    const applySession = useCallback((nextSession: MockExamSessionPayload) => {
+        setSession(nextSession);
+
+        if (nextSession.status === 'in-progress') {
+            setActiveMockExamSessionId(nextSession.sessionId);
+            return;
+        }
+
+        clearActiveMockExamSessionId();
+    }, []);
 
     const startNewSession = useCallback(async () => {
         setLoading(true);
@@ -77,22 +69,8 @@ export const useExamSession = () => {
         setSelectedAnswer(null);
 
         try {
-            const response = await fetch('/api/theory/mock-exam/session', {
-                method: 'POST',
-            });
-
-            if (!response.ok) {
-                throw new Error('Nie udało się utworzyć sesji.');
-            }
-
-            const nextSession =
-                (await response.json()) as MockExamSessionPayload;
-
-            setSession(nextSession);
-            window.localStorage.setItem(
-                ACTIVE_SESSION_STORAGE_KEY,
-                nextSession.sessionId,
-            );
+            const nextSession = await createMockExamSession();
+            applySession(nextSession);
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : 'Wystąpił nieznany błąd.',
@@ -100,36 +78,25 @@ export const useExamSession = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [applySession]);
 
     const restoreOrCreateSession = useCallback(async () => {
         setLoading(true);
         setError(null);
 
         try {
-            const storedSessionId = window.localStorage.getItem(
-                ACTIVE_SESSION_STORAGE_KEY,
-            );
+            const storedSessionId = getActiveMockExamSessionId();
 
             if (storedSessionId) {
-                const restoreResponse = await fetch(
-                    `/api/theory/mock-exam/session/${storedSessionId}`,
-                );
-
-                if (restoreResponse.ok) {
+                try {
                     const restoredSession =
-                        (await restoreResponse.json()) as MockExamSessionPayload;
+                        await getMockExamSession(storedSessionId);
 
-                    setSession(restoredSession);
-
-                    if (restoredSession.status !== 'in-progress') {
-                        window.localStorage.removeItem(
-                            ACTIVE_SESSION_STORAGE_KEY,
-                        );
-                    }
-
+                    applySession(restoredSession);
                     setLoading(false);
                     return;
+                } catch {
+                    clearActiveMockExamSessionId();
                 }
             }
 
@@ -142,7 +109,7 @@ export const useExamSession = () => {
             );
             setLoading(false);
         }
-    }, [startNewSession]);
+    }, [applySession, startNewSession]);
 
     const submitAnswer = useCallback(async (options?: SubmitAnswerOptions) => {
         if (!sessionId || !currentQuestionId || submitLockRef.current) {
@@ -158,34 +125,15 @@ export const useExamSession = () => {
                 ? null
                 : selectedAnswer;
 
-            const response = await fetch(
-                `/api/theory/mock-exam/session/${sessionId}/answer`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        questionId: currentQuestionId,
-                        selectedAnswer: answerToSubmit,
-                    }),
-                },
-            );
+            const nextSession = await submitMockExamAnswer({
+                sessionId,
+                questionId: currentQuestionId,
+                selectedAnswer: answerToSubmit,
+            });
 
-            if (!response.ok) {
-                throw new Error('Nie udało się zapisać odpowiedzi.');
-            }
-
-            const nextSession =
-                (await response.json()) as MockExamSessionPayload;
-
-            setSession(nextSession);
+            applySession(nextSession);
             setSelectedAnswer(null);
             setError(null);
-
-            if (nextSession.status !== 'in-progress') {
-                window.localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
-            }
         } catch (err) {
             setError(
                 err instanceof Error
@@ -196,7 +144,7 @@ export const useExamSession = () => {
             setSubmitting(false);
             submitLockRef.current = false;
         }
-    }, [currentQuestionId, selectedAnswer, sessionId]);
+    }, [applySession, currentQuestionId, selectedAnswer, sessionId]);
 
     useEffect(() => {
         if (bootRef.current) {
@@ -229,16 +177,6 @@ export const useExamSession = () => {
         submitAnswer,
     ]);
 
-    const questionNumber = session ? session.currentIndex + 1 : 0;
-    const phaseRemainingMs =
-        phase === 'read' ? readRemainingMs : questionRemainingMs;
-    const questionRemainingSeconds = Math.ceil(questionRemainingMs / 1000);
-    const phaseRemainingSeconds = Math.ceil(phaseRemainingMs / 1000);
-    const globalRemainingSeconds = Math.ceil(globalRemainingMs / 1000);
-    const progress = session
-        ? (session.currentIndex / session.totalQuestions) * 100
-        : 0;
-
     return {
         session,
         currentQuestion,
@@ -249,7 +187,6 @@ export const useExamSession = () => {
         phase,
         canAnswer,
         questionNumber,
-        questionRemainingSeconds,
         phaseRemainingSeconds,
         globalRemainingSeconds,
         progress,
