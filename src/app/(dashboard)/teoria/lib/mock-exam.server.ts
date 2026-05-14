@@ -339,6 +339,82 @@ function toQuestionState(
     };
 }
 
+function getGlobalDeadlineAtMs(session: StoredSession) {
+    return session.startedAtMs + EXAM_TOTAL_SECONDS * 1000;
+}
+
+function getQuestionDeadlineAtMs(
+    question: MockExamQuestion,
+    startedAtMs: number,
+) {
+    return startedAtMs + getQuestionTiming(question).totalSeconds * 1000;
+}
+
+function appendTimedOutAnswer(
+    session: StoredSession,
+    question: MockExamQuestion,
+) {
+    session.answers.push({
+        questionId: question.id,
+        selectedAnswer: null,
+        isCorrect: false,
+        awardedPoints: 0,
+        timedOut: true,
+    });
+}
+
+function finishSessionIfOutOfQuestions(session: StoredSession) {
+    if (session.currentIndex >= session.questions.length) {
+        session.status = 'finished';
+    }
+}
+
+function syncSessionWithNow(session: StoredSession, nowMs = Date.now()) {
+    if (session.status !== 'in-progress') {
+        return;
+    }
+
+    const globalDeadlineAtMs = getGlobalDeadlineAtMs(session);
+
+    while (session.status === 'in-progress') {
+        const currentQuestion = session.questions[session.currentIndex];
+
+        if (!currentQuestion) {
+            session.status = 'finished';
+            return;
+        }
+
+        const questionDeadlineAtMs = getQuestionDeadlineAtMs(
+            currentQuestion,
+            session.currentQuestionStartedAtMs,
+        );
+        const effectiveDeadlineAtMs = Math.min(
+            questionDeadlineAtMs,
+            globalDeadlineAtMs,
+        );
+
+        if (nowMs < effectiveDeadlineAtMs) {
+            return;
+        }
+
+        appendTimedOutAnswer(session, currentQuestion);
+        session.currentIndex += 1;
+
+        finishSessionIfOutOfQuestions(session);
+
+        if (session.status !== 'in-progress') {
+            return;
+        }
+
+        if (effectiveDeadlineAtMs >= globalDeadlineAtMs) {
+            session.status = 'expired';
+            return;
+        }
+
+        session.currentQuestionStartedAtMs = effectiveDeadlineAtMs;
+    }
+}
+
 function buildResult(session: StoredSession): MockExamResult {
     const score = session.answers.reduce(
         (sum, answer) => sum + answer.awardedPoints,
@@ -368,7 +444,7 @@ function serializeSession(session: StoredSession): MockExamSessionPayload {
         currentIndex: session.currentIndex,
         totalQuestions: session.questions.length,
         startedAtMs: session.startedAtMs,
-        globalDeadlineAtMs: session.startedAtMs + EXAM_TOTAL_SECONDS * 1000,
+        globalDeadlineAtMs: getGlobalDeadlineAtMs(session),
         currentQuestion:
             session.status === 'in-progress' && currentQuestion
                 ? toQuestionState(
@@ -425,12 +501,7 @@ export function getMockExamSession(
         return null;
     }
 
-    if (
-        session.status === 'in-progress' &&
-        Date.now() >= session.startedAtMs + EXAM_TOTAL_SECONDS * 1000
-    ) {
-        session.status = 'expired';
-    }
+    syncSessionWithNow(session);
 
     return serializeSession(session);
 }
@@ -479,7 +550,11 @@ export function submitMockExamAnswer(params: {
         currentQuestion,
         session.currentQuestionStartedAtMs,
     );
-    const timedOut = now >= questionState.deadlineAtMs;
+    const effectiveDeadlineAtMs = Math.min(
+        questionState.deadlineAtMs,
+        getGlobalDeadlineAtMs(session),
+    );
+    const timedOut = now >= effectiveDeadlineAtMs;
     const normalizedSelectedAnswer = timedOut ? null : selectedAnswer;
     const isCorrect =
         !timedOut && normalizedSelectedAnswer === currentQuestion.correctAnswer;
@@ -495,23 +570,14 @@ export function submitMockExamAnswer(params: {
 
     session.currentIndex += 1;
 
-    const globalExpired =
-        now >= session.startedAtMs + EXAM_TOTAL_SECONDS * 1000;
-    const noMoreQuestions = session.currentIndex >= session.questions.length;
+    finishSessionIfOutOfQuestions(session);
 
-    if (globalExpired) {
-        session.status = 'expired';
-
+    if (session.status !== 'in-progress') {
         return { status: 'ok', session: serializeSession(session) };
     }
 
-    if (noMoreQuestions) {
-        session.status = 'finished';
-
-        return { status: 'ok', session: serializeSession(session) };
-    }
-
-    session.currentQuestionStartedAtMs = now;
+    session.currentQuestionStartedAtMs = timedOut ? effectiveDeadlineAtMs : now;
+    syncSessionWithNow(session, now);
 
     return { status: 'ok', session: serializeSession(session) };
 }
