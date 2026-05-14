@@ -21,29 +21,28 @@ export interface QuestionReviewItem {
 }
 
 /**
- * Returns the review status shown in the result screen. Timed-out questions can
- * still contain a selected answer because the client submits the current choice
- * automatically when the question timer expires. In that case, the review
- * should communicate whether the selected answer was correct, not only that the
- * timeout happened.
+ * Returns the review status shown in the result screen. A timed-out question is
+ * always treated as unanswered, even if the user had an option highlighted in
+ * the client when the timer expired. The answer is only final after it is
+ * submitted before the question deadline.
  */
 const getQuestionStatus = (
     answer: MockExamAnswerRecord | null,
 ): QuestionReviewStatus => {
     if (!answer) return 'unanswered';
 
+    if (answer.timedOut) return 'timed-out';
+
     if (answer.selectedAnswer) {
         return answer.isCorrect ? 'correct' : 'incorrect';
     }
-
-    if (answer.timedOut) return 'timed-out';
 
     return 'unanswered';
 };
 
 export const getReadableAnswer = (answer: MockExamAnswerKey | null) => {
     if (!answer) return 'Brak odpowiedzi';
-    
+
     if (answer === 'TAK') return 'Tak';
 
     if (answer === 'NIE') return 'Nie';

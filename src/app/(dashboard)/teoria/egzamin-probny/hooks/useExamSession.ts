@@ -12,6 +12,10 @@ import { useNow } from './useNow';
 
 const ACTIVE_SESSION_STORAGE_KEY = 'active-mock-exam-session-id';
 
+interface SubmitAnswerOptions {
+    forceEmptyAnswer?: boolean;
+}
+
 export const useExamSession = () => {
     const nowMs = useNow(100);
 
@@ -140,7 +144,7 @@ export const useExamSession = () => {
         }
     }, [startNewSession]);
 
-    const submitAnswer = useCallback(async () => {
+    const submitAnswer = useCallback(async (options?: SubmitAnswerOptions) => {
         if (!sessionId || !currentQuestionId || submitLockRef.current) {
             return;
         }
@@ -150,6 +154,10 @@ export const useExamSession = () => {
         setError(null);
 
         try {
+            const answerToSubmit = options?.forceEmptyAnswer
+                ? null
+                : selectedAnswer;
+
             const response = await fetch(
                 `/api/theory/mock-exam/session/${sessionId}/answer`,
                 {
@@ -159,7 +167,7 @@ export const useExamSession = () => {
                     },
                     body: JSON.stringify({
                         questionId: currentQuestionId,
-                        selectedAnswer,
+                        selectedAnswer: answerToSubmit,
                     }),
                 },
             );
@@ -212,7 +220,7 @@ export const useExamSession = () => {
             return;
         }
 
-        void submitAnswer();
+        void submitAnswer({ forceEmptyAnswer: true });
     }, [
         currentQuestion,
         globalRemainingMs,
