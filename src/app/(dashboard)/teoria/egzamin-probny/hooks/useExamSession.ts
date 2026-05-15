@@ -25,7 +25,7 @@ interface SubmitAnswerOptions {
 }
 
 export const useExamSession = () => {
-    const nowMs = useNow(100);
+    const nowMs = useNow(500);
 
     const [session, setSession] = useState<MockExamSessionPayload | null>(null);
     const [selectedAnswer, setSelectedAnswer] =

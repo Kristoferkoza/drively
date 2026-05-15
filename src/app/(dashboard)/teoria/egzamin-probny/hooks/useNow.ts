@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export function useNow(intervalMs = 100) {
+export function useNow(intervalMs = 500) {
     const [now, setNow] = useState(() => Date.now());
 
     useEffect(() => {
