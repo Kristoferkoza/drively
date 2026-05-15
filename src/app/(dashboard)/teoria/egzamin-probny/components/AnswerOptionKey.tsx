@@ -1,10 +1,10 @@
 import { Check, X } from 'lucide-react';
 
-import type { MockExamAnswerKey } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
 interface AnswerOptionKeyProps {
-    answerKey: MockExamAnswerKey;
+    answerKey: ExamAnswerKey;
     selected?: boolean;
     className?: string;
 }

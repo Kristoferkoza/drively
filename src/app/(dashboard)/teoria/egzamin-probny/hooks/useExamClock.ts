@@ -3,25 +3,25 @@ import {
     getPhaseRemainingMs,
     getQuestionPhase,
     getQuestionRemainingMs,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.clock';
+} from '@/app/(dashboard)/teoria/lib/exam-session.clock';
 import type {
-    MockExamQuestionPhase,
-    MockExamQuestionState,
-    MockExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamQuestionPhase,
+    ExamQuestionState,
+    ExamSessionPayload,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
 interface UseExamClockParams {
-    session: MockExamSessionPayload | null;
+    session: ExamSessionPayload | null;
     nowMs: number;
 }
 
 interface ExamClockState {
-    currentQuestion: MockExamQuestionState | null;
+    currentQuestion: ExamQuestionState | null;
     currentQuestionId: string | null;
     sessionId: string | null;
     questionRemainingMs: number;
     globalRemainingMs: number;
-    phase: MockExamQuestionPhase;
+    phase: ExamQuestionPhase;
     questionNumber: number;
     phaseRemainingSeconds: number;
     globalRemainingSeconds: number;

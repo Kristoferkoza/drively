@@ -1,12 +1,12 @@
 import type {
-    MockExamAnswerKey,
-    MockExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamAnswerKey,
+    ExamSessionPayload,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
-interface SubmitMockExamAnswerParams {
+interface SubmitExamAnswerParams {
     sessionId: string;
     questionId: string;
-    selectedAnswer: MockExamAnswerKey | null;
+    selectedAnswer: ExamAnswerKey | null;
 }
 
 const getApiErrorMessage = async (response: Response, fallback: string) => {
@@ -24,7 +24,7 @@ const getApiErrorMessage = async (response: Response, fallback: string) => {
     return fallback;
 };
 
-const readMockExamSessionResponse = async (
+const readExamSessionResponse = async (
     response: Response,
     fallbackErrorMessage: string,
 ) => {
@@ -32,36 +32,36 @@ const readMockExamSessionResponse = async (
         throw new Error(await getApiErrorMessage(response, fallbackErrorMessage));
     }
 
-    return (await response.json()) as MockExamSessionPayload;
+    return (await response.json()) as ExamSessionPayload;
 };
 
-export const createMockExamSession = async () => {
-    const response = await fetch('/api/theory/mock-exam/session', {
+export const createExamSession = async () => {
+    const response = await fetch('/api/theory/exam-session', {
         method: 'POST',
     });
 
-    return readMockExamSessionResponse(
+    return readExamSessionResponse(
         response,
         'Nie udało się utworzyć sesji.',
     );
 };
 
-export const getMockExamSession = async (sessionId: string) => {
-    const response = await fetch(`/api/theory/mock-exam/session/${sessionId}`);
+export const getExamSession = async (sessionId: string) => {
+    const response = await fetch(`/api/theory/exam-session/${sessionId}`);
 
-    return readMockExamSessionResponse(
+    return readExamSessionResponse(
         response,
         'Nie udało się przywrócić sesji.',
     );
 };
 
-export const submitMockExamAnswer = async ({
+export const submitExamAnswer = async ({
     sessionId,
     questionId,
     selectedAnswer,
-}: SubmitMockExamAnswerParams) => {
+}: SubmitExamAnswerParams) => {
     const response = await fetch(
-        `/api/theory/mock-exam/session/${sessionId}/answer`,
+        `/api/theory/exam-session/${sessionId}/answer`,
         {
             method: 'POST',
             headers: {
@@ -74,7 +74,7 @@ export const submitMockExamAnswer = async ({
         },
     );
 
-    return readMockExamSessionResponse(
+    return readExamSessionResponse(
         response,
         'Nie udało się zapisać odpowiedzi.',
     );

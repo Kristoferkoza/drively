@@ -12,9 +12,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 import type {
-    MockExamQuestionPhase,
-    MockExamScope,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamQuestionPhase,
+    ExamScope,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { safeGet } from '@/utils/safeGet';
 
 import { formatClock } from '../lib/utils';
@@ -23,9 +23,9 @@ import { TimerCard } from './TimerCard';
 interface ExamSessionHeaderProps {
     questionNumber: number;
     totalQuestions: number;
-    scope: MockExamScope;
+    scope: ExamScope;
     points: number;
-    phase: MockExamQuestionPhase;
+    phase: ExamQuestionPhase;
     globalRemainingSeconds: number;
     phaseRemainingSeconds: number;
     progress: number;
@@ -67,9 +67,9 @@ const phaseConfig = {
         badgeVariant: 'pending',
     },
     expired: expiredPhaseConfig,
-} satisfies Record<MockExamQuestionPhase, PhaseConfig>;
+} satisfies Record<ExamQuestionPhase, PhaseConfig>;
 
-const getScopeLabel = (scope: MockExamScope) =>
+const getScopeLabel = (scope: ExamScope) =>
     scope === 'basic' ? 'Wiedza podstawowa' : 'Wiedza specjalistyczna';
 
 export const ExamSessionHeader = ({

@@ -6,10 +6,10 @@ import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type {
-    MockExamAnswerKey,
-    MockExamQuestionPhase,
-    MockExamQuestionState,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamAnswerKey,
+    ExamQuestionPhase,
+    ExamQuestionState,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
 import { getAnswerGridClassName } from '../lib/utils';
@@ -18,18 +18,18 @@ import { ExamQuestionActions } from './ExamQuestionActions';
 import { ExamQuestionMedia } from './ExamQuestionMedia';
 
 interface ExamQuestionCardProps {
-    question: MockExamQuestionState;
-    phase: MockExamQuestionPhase;
-    selectedAnswer: MockExamAnswerKey | null;
+    question: ExamQuestionState;
+    phase: ExamQuestionPhase;
+    selectedAnswer: ExamAnswerKey | null;
     canAnswer: boolean;
     submitting: boolean;
     error: string | null;
-    onSelectAnswer: (answer: MockExamAnswerKey) => void;
+    onSelectAnswer: (answer: ExamAnswerKey) => void;
     onClearAnswer: () => void;
     onSubmit: () => void;
 }
 
-const getTimingLabel = (question: MockExamQuestionState) =>
+const getTimingLabel = (question: ExamQuestionState) =>
     question.scope === 'basic'
         ? '20 s na zapoznanie + 15 s na odpowiedź'
         : '50 s na przeczytanie i odpowiedź';

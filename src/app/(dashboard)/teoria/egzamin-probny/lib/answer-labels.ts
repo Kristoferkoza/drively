@@ -1,9 +1,9 @@
-import type { MockExamAnswerKey } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
-export const isBinaryAnswer = (answerKey: MockExamAnswerKey) =>
+export const isBinaryAnswer = (answerKey: ExamAnswerKey) =>
     answerKey === 'TAK' || answerKey === 'NIE';
 
-export const getReadableAnswer = (answer: MockExamAnswerKey | null) => {
+export const getReadableAnswer = (answer: ExamAnswerKey | null) => {
     if (!answer) return 'Brak odpowiedzi';
 
     if (answer === 'TAK') return 'Tak';
@@ -13,7 +13,7 @@ export const getReadableAnswer = (answer: MockExamAnswerKey | null) => {
     return answer;
 };
 
-export const getAnswerTitle = (answer: MockExamAnswerKey) => {
+export const getAnswerTitle = (answer: ExamAnswerKey) => {
     if (isBinaryAnswer(answer)) {
         return getReadableAnswer(answer);
     }

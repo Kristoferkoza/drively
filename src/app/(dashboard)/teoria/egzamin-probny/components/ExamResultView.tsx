@@ -2,13 +2,13 @@ import { AlertTriangle } from 'lucide-react';
 
 import { NoticeBox } from '@/components/NoticeBox';
 
-import type { MockExamSessionPayload } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
 import { ExamQuestionReview } from './ExamQuestionReview';
 import { ExamResultSummary } from './ExamResultSummary';
 
 interface ExamResultViewProps {
-    session: MockExamSessionPayload;
+    session: ExamSessionPayload;
     onRestart: () => void;
     onBack: () => void;
 }
@@ -18,7 +18,7 @@ export const ExamResultView = ({
     onRestart,
     onBack,
 }: ExamResultViewProps) => (
-    <section className="space-y-4" aria-labelledby="mock-exam-result-title">
+    <section className="space-y-4" aria-labelledby="exam-session-result-title">
         <ExamResultSummary
             session={session}
             onRestart={onRestart}

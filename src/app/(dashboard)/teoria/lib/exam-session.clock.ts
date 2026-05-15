@@ -3,16 +3,16 @@ import {
     BASIC_READ_SECONDS,
     EXAM_TOTAL_SECONDS,
     SPECIALIST_TOTAL_SECONDS,
-} from './mock-exam.constants';
+} from './exam-session.constants';
 import type {
-    MockExamQuestion,
-    MockExamQuestionPhase,
-    MockExamQuestionState,
-} from './mock-exam.types';
+    ExamQuestion,
+    ExamQuestionPhase,
+    ExamQuestionState,
+} from './exam-session.types';
 
 const SECOND_IN_MS = 1000;
 
-export interface MockExamQuestionTiming {
+export interface ExamQuestionTiming {
     readSeconds: number;
     answerSeconds: number;
     totalSeconds: number;
@@ -27,8 +27,8 @@ interface GlobalDeadlineSource {
 }
 
 export function getQuestionTiming(
-    question: Pick<MockExamQuestion, 'scope'>,
-): MockExamQuestionTiming {
+    question: Pick<ExamQuestion, 'scope'>,
+): ExamQuestionTiming {
     if (question.scope === 'basic') {
         return {
             readSeconds: BASIC_READ_SECONDS,
@@ -45,14 +45,14 @@ export function getQuestionTiming(
 }
 
 export function getQuestionDeadlineAtMs(
-    question: Pick<MockExamQuestion, 'scope'>,
+    question: Pick<ExamQuestion, 'scope'>,
     startedAtMs: number,
 ): number {
     return startedAtMs + getQuestionTiming(question).totalSeconds * SECOND_IN_MS;
 }
 
 export function getReadDeadlineAtMs(
-    question: Pick<MockExamQuestionState, 'startedAtMs' | 'readSeconds'>,
+    question: Pick<ExamQuestionState, 'startedAtMs' | 'readSeconds'>,
 ): number {
     return question.startedAtMs + question.readSeconds * SECOND_IN_MS;
 }
@@ -69,23 +69,23 @@ export function getGlobalRemainingMs(
 }
 
 export function getQuestionRemainingMs(
-    question: Pick<MockExamQuestionState, 'deadlineAtMs'> | null,
+    question: Pick<ExamQuestionState, 'deadlineAtMs'> | null,
     nowMs: number,
 ): number {
     return question ? Math.max(0, question.deadlineAtMs - nowMs) : 0;
 }
 
 export function getReadRemainingMs(
-    question: Pick<MockExamQuestionState, 'startedAtMs' | 'readSeconds'> | null,
+    question: Pick<ExamQuestionState, 'startedAtMs' | 'readSeconds'> | null,
     nowMs: number,
 ): number {
     return question ? Math.max(0, getReadDeadlineAtMs(question) - nowMs) : 0;
 }
 
 export function getQuestionPhase(
-    question: MockExamQuestionState | null,
+    question: ExamQuestionState | null,
     nowMs: number,
-): MockExamQuestionPhase {
+): ExamQuestionPhase {
     if (!question) {
         return 'expired';
     }
@@ -102,8 +102,8 @@ export function getQuestionPhase(
 }
 
 export function getPhaseRemainingMs(
-    question: MockExamQuestionState | null,
-    phase: MockExamQuestionPhase,
+    question: ExamQuestionState | null,
+    phase: ExamQuestionPhase,
     nowMs: number,
 ): number {
     if (phase === 'read') {
@@ -114,7 +114,7 @@ export function getPhaseRemainingMs(
 }
 
 export function getEffectiveQuestionDeadlineAtMs(params: {
-    question: Pick<MockExamQuestion, 'scope'>;
+    question: Pick<ExamQuestion, 'scope'>;
     questionStartedAtMs: number;
     globalDeadlineAtMs: number;
 }): number {
@@ -125,9 +125,9 @@ export function getEffectiveQuestionDeadlineAtMs(params: {
 }
 
 export function toQuestionState(
-    question: MockExamQuestion,
+    question: ExamQuestion,
     startedAtMs: number,
-): MockExamQuestionState {
+): ExamQuestionState {
     const timing = getQuestionTiming(question);
 
     return {

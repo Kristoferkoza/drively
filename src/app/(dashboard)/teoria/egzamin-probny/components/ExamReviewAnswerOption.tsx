@@ -4,18 +4,18 @@ import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 
 import type {
-    MockExamAnswerKey,
-    MockExamQuestionOption,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamAnswerKey,
+    ExamQuestionOption,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
 import { getAnswerTitle } from '../lib/answer-labels';
 import { AnswerOptionKey } from './AnswerOptionKey';
 
 interface ExamReviewAnswerOptionProps {
-    option: MockExamQuestionOption;
-    selectedAnswer: MockExamAnswerKey | null;
-    correctAnswer: MockExamAnswerKey;
+    option: ExamQuestionOption;
+    selectedAnswer: ExamAnswerKey | null;
+    correctAnswer: ExamAnswerKey;
 }
 
 export const ExamReviewAnswerOption = ({

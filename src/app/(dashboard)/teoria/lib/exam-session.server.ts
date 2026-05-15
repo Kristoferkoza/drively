@@ -2,22 +2,22 @@ import 'server-only';
 
 import { randomUUID } from 'crypto';
 
-import { pickMockExamQuestions } from './mock-exam.question-bank';
-import { serializeSession } from './mock-exam.serializer';
-import { sessionStore, type StoredSession } from './mock-exam.session-store';
+import { pickExamQuestions } from './exam-session.question-bank';
+import { serializeSession } from './exam-session.serializer';
+import { sessionStore, type StoredSession } from './exam-session.store';
 import {
     getEffectiveQuestionDeadlineAtMs,
     getGlobalDeadlineAtMs,
-} from './mock-exam.clock';
+} from './exam-session.clock';
 import type {
-    MockExamAnswerKey,
-    MockExamQuestion,
-    MockExamSessionPayload,
-} from './mock-exam.types';
+    ExamAnswerKey,
+    ExamQuestion,
+    ExamSessionPayload,
+} from './exam-session.types';
 
 function appendTimedOutAnswer(
     session: StoredSession,
-    question: MockExamQuestion,
+    question: ExamQuestion,
 ) {
     session.answers.push({
         questionId: question.id,
@@ -77,13 +77,13 @@ function syncSessionWithNow(session: StoredSession, nowMs = Date.now()) {
     }
 }
 
-type SubmitMockExamAnswerResult =
-    | { status: 'ok'; session: MockExamSessionPayload }
+type SubmitExamAnswerResult =
+    | { status: 'ok'; session: ExamSessionPayload }
     | { status: 'not-found' }
     | { status: 'stale-question' }
     | { status: 'invalid-answer' };
 
-export function createMockExamSession(): MockExamSessionPayload {
+export function createExamSession(): ExamSessionPayload {
     const now = Date.now();
 
     const session: StoredSession = {
@@ -92,7 +92,7 @@ export function createMockExamSession(): MockExamSessionPayload {
         startedAtMs: now,
         currentIndex: 0,
         currentQuestionStartedAtMs: now,
-        questions: pickMockExamQuestions(),
+        questions: pickExamQuestions(),
         answers: [],
     };
 
@@ -101,9 +101,9 @@ export function createMockExamSession(): MockExamSessionPayload {
     return serializeSession(session);
 }
 
-export function getMockExamSession(
+export function getExamSession(
     sessionId: string,
-): MockExamSessionPayload | null {
+): ExamSessionPayload | null {
     const session = sessionStore.get(sessionId);
 
     if (!session) {
@@ -115,11 +115,11 @@ export function getMockExamSession(
     return serializeSession(session);
 }
 
-export function submitMockExamAnswer(params: {
+export function submitExamAnswer(params: {
     sessionId: string;
     questionId?: string;
-    selectedAnswer: MockExamAnswerKey | null;
-}): SubmitMockExamAnswerResult {
+    selectedAnswer: ExamAnswerKey | null;
+}): SubmitExamAnswerResult {
     const session = sessionStore.get(params.sessionId);
 
     if (!session) {

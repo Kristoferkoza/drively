@@ -1,9 +1,9 @@
 import type {
-    MockExamAnswerKey,
-    MockExamAnswerRecord,
-    MockExamQuestion,
-    MockExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamAnswerKey,
+    ExamAnswerRecord,
+    ExamQuestion,
+    ExamSessionPayload,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
 export type QuestionReviewStatus =
     | 'correct'
@@ -12,10 +12,10 @@ export type QuestionReviewStatus =
     | 'timed-out';
 
 export interface QuestionReviewItem {
-    question: MockExamQuestion;
+    question: ExamQuestion;
     questionNumber: number;
-    answer: MockExamAnswerRecord | null;
-    selectedAnswer: MockExamAnswerKey | null;
+    answer: ExamAnswerRecord | null;
+    selectedAnswer: ExamAnswerKey | null;
     awardedPoints: number;
     status: QuestionReviewStatus;
 }
@@ -27,7 +27,7 @@ export interface QuestionReviewItem {
  * submitted before the question deadline.
  */
 const getQuestionStatus = (
-    answer: MockExamAnswerRecord | null,
+    answer: ExamAnswerRecord | null,
 ): QuestionReviewStatus => {
     if (!answer) return 'unanswered';
 
@@ -41,7 +41,7 @@ const getQuestionStatus = (
 };
 
 export const buildQuestionReviewItems = (
-    session: MockExamSessionPayload,
+    session: ExamSessionPayload,
 ): QuestionReviewItem[] => {
     const questions = session.reviewQuestions ?? [];
     const answersByQuestionId = new Map(

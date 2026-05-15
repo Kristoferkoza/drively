@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
-    MockExamAnswerKey,
-    MockExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamAnswerKey,
+    ExamSessionPayload,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
 import {
-    createMockExamSession,
-    getMockExamSession,
-    submitMockExamAnswer,
-} from '../api/mockExamClient';
+    createExamSession,
+    getExamSession,
+    submitExamAnswer,
+} from '../api/examSessionClient';
 import {
-    clearActiveMockExamSessionId,
-    getActiveMockExamSessionId,
-    setActiveMockExamSessionId,
+    clearActiveExamSessionId,
+    getActiveExamSessionId,
+    setActiveExamSessionId,
 } from '../lib/active-session-storage';
 import { useExamClock } from './useExamClock';
 import { useNow } from './useNow';
@@ -27,9 +27,9 @@ interface SubmitAnswerOptions {
 export const useExamSession = () => {
     const nowMs = useNow(500);
 
-    const [session, setSession] = useState<MockExamSessionPayload | null>(null);
+    const [session, setSession] = useState<ExamSessionPayload | null>(null);
     const [selectedAnswer, setSelectedAnswer] =
-        useState<MockExamAnswerKey | null>(null);
+        useState<ExamAnswerKey | null>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -52,15 +52,15 @@ export const useExamSession = () => {
 
     const canAnswer = phase === 'answer' && !submitting;
 
-    const applySession = useCallback((nextSession: MockExamSessionPayload) => {
+    const applySession = useCallback((nextSession: ExamSessionPayload) => {
         setSession(nextSession);
 
         if (nextSession.status === 'in-progress') {
-            setActiveMockExamSessionId(nextSession.sessionId);
+            setActiveExamSessionId(nextSession.sessionId);
             return;
         }
 
-        clearActiveMockExamSessionId();
+        clearActiveExamSessionId();
     }, []);
 
     const startNewSession = useCallback(async () => {
@@ -69,7 +69,7 @@ export const useExamSession = () => {
         setSelectedAnswer(null);
 
         try {
-            const nextSession = await createMockExamSession();
+            const nextSession = await createExamSession();
             applySession(nextSession);
         } catch (err) {
             setError(
@@ -85,18 +85,18 @@ export const useExamSession = () => {
         setError(null);
 
         try {
-            const storedSessionId = getActiveMockExamSessionId();
+            const storedSessionId = getActiveExamSessionId();
 
             if (storedSessionId) {
                 try {
                     const restoredSession =
-                        await getMockExamSession(storedSessionId);
+                        await getExamSession(storedSessionId);
 
                     applySession(restoredSession);
                     setLoading(false);
                     return;
                 } catch {
-                    clearActiveMockExamSessionId();
+                    clearActiveExamSessionId();
                 }
             }
 
@@ -125,7 +125,7 @@ export const useExamSession = () => {
                 ? null
                 : selectedAnswer;
 
-            const nextSession = await submitMockExamAnswer({
+            const nextSession = await submitExamAnswer({
                 sessionId,
                 questionId: currentQuestionId,
                 selectedAnswer: answerToSubmit,

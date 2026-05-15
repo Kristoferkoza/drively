@@ -7,7 +7,7 @@ import { ListChecks } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
-import type { MockExamSessionPayload } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
 import { QuestionReviewEmptyState } from './QuestionReviewEmptyState';
 import { QuestionReviewList } from './QuestionReviewList';
@@ -15,7 +15,7 @@ import { SelectedQuestionReview } from './SelectedQuestionReview';
 import { buildQuestionReviewItems } from '../lib/result-review';
 
 interface ExamQuestionReviewProps {
-    session: MockExamSessionPayload;
+    session: ExamSessionPayload;
 }
 
 export const ExamQuestionReview = ({ session }: ExamQuestionReviewProps) => {

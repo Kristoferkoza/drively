@@ -1,4 +1,4 @@
-const ACTIVE_SESSION_STORAGE_KEY = 'active-mock-exam-session-id';
+const ACTIVE_SESSION_STORAGE_KEY = 'active-exam-session-id';
 
 const getLocalStorage = () => {
     if (typeof window === 'undefined') {
@@ -8,7 +8,7 @@ const getLocalStorage = () => {
     return window.localStorage;
 };
 
-export const getActiveMockExamSessionId = () => {
+export const getActiveExamSessionId = () => {
     try {
         return getLocalStorage()?.getItem(ACTIVE_SESSION_STORAGE_KEY) ?? null;
     } catch {
@@ -16,7 +16,7 @@ export const getActiveMockExamSessionId = () => {
     }
 };
 
-export const setActiveMockExamSessionId = (sessionId: string) => {
+export const setActiveExamSessionId = (sessionId: string) => {
     try {
         getLocalStorage()?.setItem(ACTIVE_SESSION_STORAGE_KEY, sessionId);
     } catch {
@@ -24,7 +24,7 @@ export const setActiveMockExamSessionId = (sessionId: string) => {
     }
 };
 
-export const clearActiveMockExamSessionId = () => {
+export const clearActiveExamSessionId = () => {
     try {
         getLocalStorage()?.removeItem(ACTIVE_SESSION_STORAGE_KEY);
     } catch {

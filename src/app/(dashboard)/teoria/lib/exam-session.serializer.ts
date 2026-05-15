@@ -1,12 +1,12 @@
-import { MAX_SCORE, PASS_SCORE } from './mock-exam.constants';
-import type { StoredSession } from './mock-exam.session-store';
+import { MAX_SCORE, PASS_SCORE } from './exam-session.constants';
+import type { StoredSession } from './exam-session.store';
 import type {
-    MockExamResult,
-    MockExamSessionPayload,
-} from './mock-exam.types';
-import { getGlobalDeadlineAtMs, toQuestionState } from './mock-exam.clock';
+    ExamResult,
+    ExamSessionPayload,
+} from './exam-session.types';
+import { getGlobalDeadlineAtMs, toQuestionState } from './exam-session.clock';
 
-function buildResult(session: StoredSession): MockExamResult {
+function buildResult(session: StoredSession): ExamResult {
     const score = session.answers.reduce(
         (sum, answer) => sum + answer.awardedPoints,
         0,
@@ -28,7 +28,7 @@ function buildResult(session: StoredSession): MockExamResult {
 
 export function serializeSession(
     session: StoredSession,
-): MockExamSessionPayload {
+): ExamSessionPayload {
     const currentQuestion = session.questions[session.currentIndex] ?? null;
 
     return {

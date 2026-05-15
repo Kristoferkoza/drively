@@ -1,17 +1,17 @@
 import { useId } from 'react';
 
-import type { MockExamAnswerKey } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
 import { isBinaryAnswer } from '../lib/answer-labels';
 import { AnswerOptionKey } from './AnswerOptionKey';
 
 interface ExamAnswerOptionProps {
-    answerKey: MockExamAnswerKey;
+    answerKey: ExamAnswerKey;
     label: string;
     isSelected: boolean;
     disabled: boolean;
-    onSelect: (answer: MockExamAnswerKey) => void;
+    onSelect: (answer: ExamAnswerKey) => void;
 }
 
 export const ExamAnswerOption = ({
@@ -35,7 +35,7 @@ export const ExamAnswerOption = ({
         >
             <input
                 type="radio"
-                name="mock-exam-answer"
+                name="exam-session-answer"
                 value={answerKey}
                 checked={isSelected}
                 disabled={disabled}

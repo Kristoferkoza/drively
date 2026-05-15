@@ -5,22 +5,22 @@ import { Camera, Film, ImageIcon, PlayCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 import type {
-    MockExamMedia,
-    MockExamMediaType,
-} from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+    ExamMedia,
+    ExamMediaType,
+} from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
 interface ExamQuestionMediaProps {
-    media?: MockExamMedia;
+    media?: ExamMedia;
     className?: string;
 }
 
 const EMPTY_CAPTIONS_SRC = 'data:text/vtt;charset=utf-8,WEBVTT%0A';
 
-const getMediaType = (media?: MockExamMedia): MockExamMediaType =>
+const getMediaType = (media?: ExamMedia): ExamMediaType =>
     media?.type === 'video' ? 'video' : 'image';
 
-const getMediaTypeLabel = (type: MockExamMediaType) => {
+const getMediaTypeLabel = (type: ExamMediaType) => {
     if (type === 'video') {
         return 'Wideo';
     }
@@ -28,7 +28,7 @@ const getMediaTypeLabel = (type: MockExamMediaType) => {
     return 'Zdjęcie';
 };
 
-const getMediaIcon = (type: MockExamMediaType) => {
+const getMediaIcon = (type: ExamMediaType) => {
     if (type === 'video') {
         return Film;
     }

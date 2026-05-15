@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
-import type { MockExamSessionPayload } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
 interface ExamResultSummaryProps {
-    session: MockExamSessionPayload;
+    session: ExamSessionPayload;
     onRestart: () => void;
     onBack: () => void;
 }
@@ -77,7 +77,7 @@ export const ExamResultSummary = ({
 
                             <div className="space-y-2">
                                 <h2
-                                    id="mock-exam-result-title"
+                                    id="exam-session-result-title"
                                     className="text-2xl leading-tight font-bold"
                                 >
                                     {score} / {maxScore} pkt

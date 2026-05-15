@@ -1,20 +1,20 @@
 import type {
-    MockExamAnswerKey,
-    MockExamMedia,
-    MockExamQuestion,
-    MockExamQuestionOption,
-    MockExamScope,
-} from './mock-exam.types';
+    ExamAnswerKey,
+    ExamMedia,
+    ExamQuestion,
+    ExamQuestionOption,
+    ExamScope,
+} from './exam-session.types';
 
-type MockExamQuestionPoints = 1 | 2 | 3;
-type BinaryAnswerKey = Extract<MockExamAnswerKey, 'TAK' | 'NIE'>;
-type SpecialistAnswerKey = Extract<MockExamAnswerKey, 'A' | 'B' | 'C'>;
+type ExamQuestionPoints = 1 | 2 | 3;
+type BinaryAnswerKey = Extract<ExamAnswerKey, 'TAK' | 'NIE'>;
+type SpecialistAnswerKey = Extract<ExamAnswerKey, 'A' | 'B' | 'C'>;
 
 interface BasicQuestionSource {
     id: string;
     text: string;
     correctAnswer: BinaryAnswerKey;
-    media?: MockExamMedia;
+    media?: ExamMedia;
 }
 
 interface SpecialistQuestionSource {
@@ -22,10 +22,10 @@ interface SpecialistQuestionSource {
     text: string;
     options: readonly [string, string, string];
     correctAnswer: SpecialistAnswerKey;
-    media?: MockExamMedia;
+    media?: ExamMedia;
 }
 
-const YES_NO_OPTIONS: MockExamQuestionOption[] = [
+const YES_NO_OPTIONS: ExamQuestionOption[] = [
     { key: 'TAK', label: 'Tak' },
     { key: 'NIE', label: 'Nie' },
 ];
@@ -112,9 +112,9 @@ const MEDIA = {
         description: 'Schemat opony z zaznaczonym bieżnikiem i ciśnieniem.',
         alt: 'Schemat opony z oznaczeniem bieżnika i ciśnienia powietrza.',
     },
-} satisfies Record<string, MockExamMedia>;
+} satisfies Record<string, ExamMedia>;
 
-const MOCK_EXAM_BLUEPRINT = [
+const EXAM_SESSION_BLUEPRINT = [
     { scope: 'basic', points: 3, count: 10 },
     { scope: 'basic', points: 2, count: 6 },
     { scope: 'basic', points: 1, count: 4 },
@@ -122,19 +122,19 @@ const MOCK_EXAM_BLUEPRINT = [
     { scope: 'specialist', points: 2, count: 4 },
     { scope: 'specialist', points: 1, count: 2 },
 ] as const satisfies ReadonlyArray<{
-    scope: MockExamScope;
-    points: MockExamQuestionPoints;
+    scope: ExamScope;
+    points: ExamQuestionPoints;
     count: number;
 }>;
 
-function cloneMedia(media?: MockExamMedia) {
+function cloneMedia(media?: ExamMedia) {
     return media ? { ...media } : undefined;
 }
 
 function createBasicQuestions(
-    points: MockExamQuestionPoints,
+    points: ExamQuestionPoints,
     questions: readonly BasicQuestionSource[],
-): MockExamQuestion[] {
+): ExamQuestion[] {
     return questions.map((question) => ({
         id: `basic-${points}-${question.id}`,
         scope: 'basic',
@@ -147,9 +147,9 @@ function createBasicQuestions(
 }
 
 function createSpecialistQuestions(
-    points: MockExamQuestionPoints,
+    points: ExamQuestionPoints,
     questions: readonly SpecialistQuestionSource[],
-): MockExamQuestion[] {
+): ExamQuestion[] {
     return questions.map((question) => ({
         id: `specialist-${points}-${question.id}`,
         scope: 'specialist',
@@ -744,7 +744,7 @@ const SPECIALIST_QUESTIONS_1_POINT: SpecialistQuestionSource[] = [
     },
 ];
 
-const QUESTION_BANK: MockExamQuestion[] = [
+const QUESTION_BANK: ExamQuestion[] = [
     ...createBasicQuestions(3, BASIC_QUESTIONS_3_POINTS),
     ...createBasicQuestions(2, BASIC_QUESTIONS_2_POINTS),
     ...createBasicQuestions(1, BASIC_QUESTIONS_1_POINT),
@@ -766,8 +766,8 @@ function shuffle<T>(items: readonly T[]): T[] {
 }
 
 function pickQuestions(
-    scope: MockExamScope,
-    points: MockExamQuestionPoints,
+    scope: ExamScope,
+    points: ExamQuestionPoints,
     count: number,
 ) {
     const matchingQuestions = QUESTION_BANK.filter(
@@ -776,15 +776,15 @@ function pickQuestions(
 
     if (matchingQuestions.length < count) {
         throw new Error(
-            `Not enough mock exam questions for ${scope} questions worth ${points} points.`,
+            `Not enough exam session questions for ${scope} questions worth ${points} points.`,
         );
     }
 
     return shuffle(matchingQuestions).slice(0, count);
 }
 
-export function pickMockExamQuestions() {
-    const selectedQuestions = MOCK_EXAM_BLUEPRINT.flatMap((entry) =>
+export function pickExamQuestions() {
+    const selectedQuestions = EXAM_SESSION_BLUEPRINT.flatMap((entry) =>
         pickQuestions(entry.scope, entry.points, entry.count),
     );
 

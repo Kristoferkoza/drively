@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     description: 'Rozwiąż pełny egzamin próbny w warunkach zbliżonych do WORD',
 };
 
-export default function MockExamPage() {
+export default function ExamSessionPage() {
     return (
         <div className="space-y-6">
             <DashboardHeader
