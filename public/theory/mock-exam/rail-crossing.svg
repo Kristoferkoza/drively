@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Przejazd kolejowy z czerwonym sygnałem</title>
+  <desc id="desc">Schemat przejazdu kolejowego z zaporą i czerwonym światłem.</desc>
+  <rect width="960" height="540" fill="#dfe8f3"/>
+  <rect y="270" width="960" height="150" fill="#4b5563"/>
+  <path d="M0 345H960" stroke="#fff" stroke-width="8" stroke-dasharray="36 28"/>
+  <path d="M165 0L505 540" stroke="#374151" stroke-width="34"/>
+  <path d="M245 0L585 540" stroke="#374151" stroke-width="34"/>
+  <path d="M168 38L246 0M214 108L292 70M260 178L338 140M306 248L384 210M352 318L430 280M398 388L476 350M444 458L522 420M490 528L568 490" stroke="#8b5e34" stroke-width="16" stroke-linecap="round"/>
+  <rect x="330" y="196" width="410" height="22" rx="8" fill="#ef4444" transform="rotate(-10 330 196)"/>
+  <rect x="330" y="196" width="410" height="22" rx="8" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="36 24" transform="rotate(-10 330 196)"/>
+  <rect x="720" y="110" width="26" height="180" fill="#26313a"/>
+  <rect x="678" y="70" width="110" height="80" rx="16" fill="#26313a"/>
+  <circle cx="710" cy="110" r="19" fill="#dc2626"/>
+  <circle cx="756" cy="110" r="19" fill="#dc2626" opacity="0.45"/>
+  <text x="48" y="500" fill="#26313a" font-family="Arial, sans-serif" font-size="30" font-weight="700">Czerwony sygnał = zatrzymanie</text>
+</svg>

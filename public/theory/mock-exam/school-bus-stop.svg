@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Przystanek przy szkole</title>
+  <desc id="desc">Schemat autobusu stojącego przy przystanku obok przejścia dla pieszych.</desc>
+  <rect width="960" height="540" fill="#e0f2fe"/>
+  <rect y="300" width="960" height="130" fill="#475569"/>
+  <path d="M0 365H960" stroke="#fff" stroke-width="7" stroke-dasharray="34 28"/>
+  <rect x="245" y="242" width="240" height="82" rx="18" fill="#f59e0b"/>
+  <rect x="270" y="256" width="48" height="28" rx="4" fill="#dbeafe"/>
+  <rect x="333" y="256" width="48" height="28" rx="4" fill="#dbeafe"/>
+  <rect x="396" y="256" width="48" height="28" rx="4" fill="#dbeafe"/>
+  <circle cx="296" cy="330" r="18" fill="#111827"/>
+  <circle cx="432" cy="330" r="18" fill="#111827"/>
+  <rect x="570" y="210" width="90" height="115" rx="8" fill="#0ea5e9"/>
+  <rect x="590" y="230" width="50" height="55" rx="6" fill="#fff"/>
+  <text x="592" y="265" fill="#0f172a" font-family="Arial, sans-serif" font-size="22" font-weight="700">BUS</text>
+  <rect x="610" y="326" width="10" height="70" fill="#0f172a"/>
+  <g fill="#fff">
+    <rect x="690" y="300" width="26" height="130"/>
+    <rect x="742" y="300" width="26" height="130"/>
+    <rect x="794" y="300" width="26" height="130"/>
+  </g>
+  <text x="48" y="500" fill="#0f172a" font-family="Arial, sans-serif" font-size="30" font-weight="700">Przystanek i przejście: spodziewaj się pieszych</text>
+</svg>
