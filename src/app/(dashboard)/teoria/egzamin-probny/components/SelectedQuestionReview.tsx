@@ -3,8 +3,8 @@ import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
 
+import { getReadableAnswer } from '../lib/answer-labels';
 import type { QuestionReviewItem } from '../lib/result-review';
-import { getReadableAnswer } from '../lib/result-review';
 import { getReviewStatusMeta } from '../lib/result-review-status';
 import { getAnswerGridClassName } from '../lib/utils';
 import { ExamQuestionMedia } from './ExamQuestionMedia';

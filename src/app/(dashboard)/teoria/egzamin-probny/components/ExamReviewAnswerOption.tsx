@@ -9,7 +9,8 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
 import { cn } from '@/lib/cn';
 
-import { getAnswerTitle } from '../lib/result-review';
+import { getAnswerTitle } from '../lib/answer-labels';
+import { AnswerOptionKey } from './AnswerOptionKey';
 
 interface ExamReviewAnswerOptionProps {
     option: MockExamQuestionOption;
@@ -57,12 +58,10 @@ export const ExamReviewAnswerOption = ({
                         iconClassName="size-5"
                     />
                 ) : (
-                    <span
-                        className="bg-background flex size-9 shrink-0 items-center justify-center rounded-md border text-sm font-bold"
-                        aria-hidden="true"
-                    >
-                        {option.key}
-                    </span>
+                    <AnswerOptionKey
+                        answerKey={option.key}
+                        className="bg-background text-foreground"
+                    />
                 )}
 
                 <div className="min-w-0 space-y-1 wrap-break-word">
@@ -71,7 +70,7 @@ export const ExamReviewAnswerOption = ({
                 </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap gap-2 pl-12 sm:pl-0 sm:justify-end">
+            <div className="flex shrink-0 flex-wrap gap-2 pl-12 sm:justify-end sm:pl-0">
                 {isCorrect && <Badge variant="success">Poprawna</Badge>}
                 {isWrongSelection && (
                     <Badge variant="destructive">Wybrana</Badge>

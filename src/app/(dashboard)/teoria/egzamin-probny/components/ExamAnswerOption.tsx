@@ -1,9 +1,10 @@
 import { useId } from 'react';
 
-import { Check, X } from 'lucide-react';
-
 import type { MockExamAnswerKey } from '@/app/(dashboard)/teoria/lib/mock-exam.types';
 import { cn } from '@/lib/cn';
+
+import { isBinaryAnswer } from '../lib/answer-labels';
+import { AnswerOptionKey } from './AnswerOptionKey';
 
 interface ExamAnswerOptionProps {
     answerKey: MockExamAnswerKey;
@@ -12,9 +13,6 @@ interface ExamAnswerOptionProps {
     disabled: boolean;
     onSelect: (answer: MockExamAnswerKey) => void;
 }
-
-const isBinaryAnswer = (answerKey: MockExamAnswerKey) =>
-    answerKey === 'TAK' || answerKey === 'NIE';
 
 export const ExamAnswerOption = ({
     answerKey,
@@ -57,22 +55,7 @@ export const ExamAnswerOption = ({
                         'border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2',
                 )}
             >
-                <span
-                    className={cn(
-                        'border-border bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-md border text-sm font-bold transition-colors',
-                        isSelected &&
-                            'border-primary bg-primary text-primary-foreground',
-                    )}
-                    aria-hidden="true"
-                >
-                    {answerKey === 'TAK' ? (
-                        <Check className="size-5 shrink-0" />
-                    ) : answerKey === 'NIE' ? (
-                        <X className="size-5 shrink-0" />
-                    ) : (
-                        answerKey
-                    )}
-                </span>
+                <AnswerOptionKey answerKey={answerKey} selected={isSelected} />
 
                 {binaryAnswer ? (
                     <b id={titleId}>{label}</b>

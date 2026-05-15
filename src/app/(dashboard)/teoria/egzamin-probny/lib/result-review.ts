@@ -40,24 +40,6 @@ const getQuestionStatus = (
     return 'unanswered';
 };
 
-export const getReadableAnswer = (answer: MockExamAnswerKey | null) => {
-    if (!answer) return 'Brak odpowiedzi';
-
-    if (answer === 'TAK') return 'Tak';
-
-    if (answer === 'NIE') return 'Nie';
-
-    return answer;
-};
-
-export const getAnswerTitle = (answer: MockExamAnswerKey) => {
-    if (answer === 'TAK' || answer === 'NIE') {
-        return getReadableAnswer(answer);
-    }
-
-    return `Wariant ${answer}`;
-};
-
 export const buildQuestionReviewItems = (
     session: MockExamSessionPayload,
 ): QuestionReviewItem[] => {
