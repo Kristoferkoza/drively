@@ -1,5 +1,9 @@
-import { useMemo } from 'react';
-
+import {
+    getGlobalRemainingMs,
+    getPhaseRemainingMs,
+    getQuestionPhase,
+    getQuestionRemainingMs,
+} from '@/app/(dashboard)/teoria/lib/mock-exam.clock';
 import type {
     MockExamQuestionPhase,
     MockExamQuestionState,
@@ -29,44 +33,16 @@ export const useExamClock = ({ session, nowMs }: UseExamClockParams) => {
     const currentQuestionId = currentQuestion?.id ?? null;
     const sessionId = session?.sessionId ?? null;
 
-    const questionRemainingMs = currentQuestion
-        ? Math.max(0, currentQuestion.deadlineAtMs - nowMs)
-        : 0;
-
-    const readRemainingMs = currentQuestion
-        ? Math.max(
-              0,
-              currentQuestion.startedAtMs +
-                  currentQuestion.readSeconds * 1000 -
-                  nowMs,
-          )
-        : 0;
-
+    const questionRemainingMs = getQuestionRemainingMs(currentQuestion, nowMs);
     const globalRemainingMs = session
-        ? Math.max(0, session.globalDeadlineAtMs - nowMs)
+        ? getGlobalRemainingMs(session, nowMs)
         : 0;
-
-    const phase = useMemo<MockExamQuestionPhase>(() => {
-        if (!currentQuestion) {
-            return 'expired';
-        }
-
-        if (questionRemainingMs <= 0) {
-            return 'expired';
-        }
-
-        if (
-            currentQuestion.readSeconds > 0 &&
-            questionRemainingMs > currentQuestion.answerSeconds * 1000
-        ) {
-            return 'read';
-        }
-
-        return 'answer';
-    }, [currentQuestion, questionRemainingMs]);
-
-    const phaseRemainingMs =
-        phase === 'read' ? readRemainingMs : questionRemainingMs;
+    const phase = getQuestionPhase(currentQuestion, nowMs);
+    const phaseRemainingMs = getPhaseRemainingMs(
+        currentQuestion,
+        phase,
+        nowMs,
+    );
 
     return {
         currentQuestion,

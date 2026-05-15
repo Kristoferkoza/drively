@@ -6,10 +6,9 @@ import { pickMockExamQuestions } from './mock-exam.question-bank';
 import { serializeSession } from './mock-exam.serializer';
 import { sessionStore, type StoredSession } from './mock-exam.session-store';
 import {
+    getEffectiveQuestionDeadlineAtMs,
     getGlobalDeadlineAtMs,
-    getQuestionDeadlineAtMs,
-    toQuestionState,
-} from './mock-exam.timing';
+} from './mock-exam.clock';
 import type {
     MockExamAnswerKey,
     MockExamQuestion,
@@ -50,14 +49,11 @@ function syncSessionWithNow(session: StoredSession, nowMs = Date.now()) {
             return;
         }
 
-        const questionDeadlineAtMs = getQuestionDeadlineAtMs(
-            currentQuestion,
-            session.currentQuestionStartedAtMs,
-        );
-        const effectiveDeadlineAtMs = Math.min(
-            questionDeadlineAtMs,
+        const effectiveDeadlineAtMs = getEffectiveQuestionDeadlineAtMs({
+            question: currentQuestion,
+            questionStartedAtMs: session.currentQuestionStartedAtMs,
             globalDeadlineAtMs,
-        );
+        });
 
         if (nowMs < effectiveDeadlineAtMs) {
             return;
@@ -159,14 +155,11 @@ export function submitMockExamAnswer(params: {
     }
 
     const now = Date.now();
-    const questionState = toQuestionState(
-        currentQuestion,
-        session.currentQuestionStartedAtMs,
-    );
-    const effectiveDeadlineAtMs = Math.min(
-        questionState.deadlineAtMs,
-        getGlobalDeadlineAtMs(session),
-    );
+    const effectiveDeadlineAtMs = getEffectiveQuestionDeadlineAtMs({
+        question: currentQuestion,
+        questionStartedAtMs: session.currentQuestionStartedAtMs,
+        globalDeadlineAtMs: getGlobalDeadlineAtMs(session),
+    });
     const timedOut = now >= effectiveDeadlineAtMs;
     const normalizedSelectedAnswer = timedOut ? null : selectedAnswer;
     const isCorrect =

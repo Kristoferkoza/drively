@@ -4,7 +4,7 @@ import type {
     MockExamResult,
     MockExamSessionPayload,
 } from './mock-exam.types';
-import { getGlobalDeadlineAtMs, toQuestionState } from './mock-exam.timing';
+import { getGlobalDeadlineAtMs, toQuestionState } from './mock-exam.clock';
 
 function buildResult(session: StoredSession): MockExamResult {
     const score = session.answers.reduce(
