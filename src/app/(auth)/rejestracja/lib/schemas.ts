@@ -44,7 +44,4 @@ export const registerSchema = z
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 
-export type RegisterApiPayload = Pick<
-    RegisterFormValues,
-    'firstName' | 'lastName' | 'email' | 'password'
->;
+export type RegisterApiPayload = Omit<RegisterFormValues, 'confirmPassword'>;
