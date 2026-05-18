@@ -8,6 +8,7 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(read_only=True)
     firstName = serializers.CharField(
         source="first_name", required=False, allow_blank=True
     )
@@ -16,6 +17,9 @@ class UserSerializer(serializers.ModelSerializer):
     )
     birthDate = serializers.DateField(
         source="birth_date", required=False, allow_null=True
+    )
+    avatarUrl = serializers.URLField(
+        source="avatar_url", required=False, allow_blank=True
     )
     dataConfirmedAt = serializers.DateTimeField(
         source="data_confirmed_at", read_only=True
@@ -31,11 +35,13 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id",
+            "uuid",
             "email",
             "firstName",
             "lastName",
             "birthDate",
             "phone",
+            "avatarUrl",
             "dataConfirmedAt",
             "termsAcceptedAt",
             "privacyAcceptedAt",
@@ -43,11 +49,20 @@ class UserSerializer(serializers.ModelSerializer):
         )
         read_only_fields = (
             "id",
+            "uuid",
+            "email",
             "dataConfirmedAt",
             "termsAcceptedAt",
             "privacyAcceptedAt",
             "date_joined",
         )
+
+    def validate_birthDate(self, value):
+        if value and value > timezone.localdate():
+            raise serializers.ValidationError(
+                "Data urodzenia nie może być z przyszłości."
+            )
+        return value
 
 
 class RegisterSerializer(serializers.ModelSerializer):

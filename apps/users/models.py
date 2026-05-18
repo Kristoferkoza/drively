@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
@@ -37,6 +39,7 @@ class User(AbstractUser):
     """Application user authenticated with e-mail and password."""
 
     username = None
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     email = models.EmailField(_("email address"), unique=True)
     birth_date = models.DateField(null=True, blank=True)
     phone = models.CharField(
@@ -52,6 +55,7 @@ class User(AbstractUser):
     data_confirmed_at = models.DateTimeField(null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
+    avatar_url = models.URLField(blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []

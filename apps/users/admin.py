@@ -10,6 +10,7 @@ class UserAdmin(DjangoUserAdmin):
     ordering = ("email",)
     list_display = (
         "email",
+        "uuid",
         "first_name",
         "last_name",
         "phone",
@@ -20,6 +21,7 @@ class UserAdmin(DjangoUserAdmin):
     )
     search_fields = ("email", "first_name", "last_name", "phone")
     readonly_fields = (
+        "uuid",
         "data_confirmed_at",
         "terms_accepted_at",
         "privacy_accepted_at",
@@ -30,7 +32,16 @@ class UserAdmin(DjangoUserAdmin):
         (None, {"fields": ("email", "password")}),
         (
             _("Personal info"),
-            {"fields": ("first_name", "last_name", "birth_date", "phone")},
+            {
+                "fields": (
+                    "uuid",
+                    "first_name",
+                    "last_name",
+                    "birth_date",
+                    "phone",
+                    "avatar_url",
+                )
+            },
         ),
         (
             _("Consents"),
@@ -67,6 +78,7 @@ class UserAdmin(DjangoUserAdmin):
                     "last_name",
                     "birth_date",
                     "phone",
+                    "avatar_url",
                     "password1",
                     "password2",
                 ),
