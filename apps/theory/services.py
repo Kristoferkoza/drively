@@ -1,0 +1,430 @@
+import random
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
+
+from django.db import transaction
+from django.db.models import Prefetch
+from django.utils import timezone
+
+from .constants import (
+    BASIC_ANSWER_SECONDS,
+    BASIC_READ_SECONDS,
+    EXAM_SESSION_BLUEPRINT,
+    EXAM_TOTAL_SECONDS,
+    MAX_SCORE,
+    PASS_SCORE,
+    SPECIALIST_TOTAL_SECONDS,
+    TOTAL_QUESTIONS,
+)
+from .models import (
+    AnswerKey,
+    ExamAnswer,
+    ExamSession,
+    ExamSessionQuestion,
+    ExamSessionStatus,
+    Question,
+    QuestionOption,
+    QuestionScope,
+)
+
+
+class ExamSessionError(Exception):
+    """Base exception for exam session domain errors."""
+
+
+class NotEnoughQuestionsError(ExamSessionError):
+    """Raised when the question bank cannot satisfy the exam blueprint."""
+
+
+class StaleQuestionError(ExamSessionError):
+    """Raised when the submitted question id does not match the current question."""
+
+
+class InvalidAnswerError(ExamSessionError):
+    """Raised when the submitted answer is not allowed for the current question."""
+
+
+@dataclass(frozen=True)
+class QuestionTiming:
+    read_seconds: int
+    answer_seconds: int
+
+    @property
+    def total_seconds(self) -> int:
+        return self.read_seconds + self.answer_seconds
+
+
+def get_question_timing(scope: str) -> QuestionTiming:
+    if scope == QuestionScope.BASIC:
+        return QuestionTiming(read_seconds=BASIC_READ_SECONDS, answer_seconds=BASIC_ANSWER_SECONDS)
+    return QuestionTiming(read_seconds=0, answer_seconds=SPECIALIST_TOTAL_SECONDS)
+
+
+def get_global_deadline_at(session: ExamSession):
+    return session.started_at + timedelta(seconds=session.total_seconds)
+
+
+def get_question_deadline_at(session_question: ExamSessionQuestion, started_at):
+    return started_at + timedelta(seconds=session_question.total_seconds)
+
+
+def get_effective_question_deadline_at(session: ExamSession, session_question: ExamSessionQuestion):
+    return min(
+        get_question_deadline_at(session_question, session.current_question_started_at),
+        get_global_deadline_at(session),
+    )
+
+
+def get_active_questions_for_blueprint() -> list[Question]:
+    selected: list[Question] = []
+    option_prefetch = Prefetch("options", queryset=QuestionOption.objects.order_by("order", "key"))
+
+    for entry in EXAM_SESSION_BLUEPRINT:
+        qs = list(
+            Question.objects.filter(
+                is_active=True,
+                scope=entry["scope"],
+                points=entry["points"],
+            ).prefetch_related(option_prefetch)
+        )
+        if len(qs) < entry["count"]:
+            raise NotEnoughQuestionsError(
+                f"Not enough {entry['scope']} questions worth {entry['points']} points. "
+                f"Required {entry['count']}, found {len(qs)}."
+            )
+        selected.extend(random.sample(qs, entry["count"]))
+
+    basic_questions = [q for q in selected if q.scope == QuestionScope.BASIC]
+    specialist_questions = [q for q in selected if q.scope == QuestionScope.SPECIALIST]
+    random.shuffle(basic_questions)
+    random.shuffle(specialist_questions)
+    return [*basic_questions, *specialist_questions]
+
+
+def build_media_snapshot(question: Question) -> dict[str, Any] | None:
+    if not question.media_url:
+        return None
+
+    return {
+        "type": question.media_type,
+        "url": question.media_url,
+        "mimeType": question.media_mime_type,
+        "title": question.media_title,
+        "alt": question.media_alt,
+    }
+
+
+def build_options_snapshot(question: Question) -> list[dict[str, str]]:
+    return [{"key": option.key, "label": option.label} for option in question.options.all()]
+
+
+def create_exam_session(user) -> ExamSession:
+    now = timezone.now()
+    questions = get_active_questions_for_blueprint()
+
+    with transaction.atomic():
+        session = ExamSession.objects.create(
+            user=user,
+            started_at=now,
+            current_question_started_at=now,
+            total_questions=TOTAL_QUESTIONS,
+            total_seconds=EXAM_TOTAL_SECONDS,
+            pass_score=PASS_SCORE,
+            max_score=MAX_SCORE,
+        )
+
+        session_questions = []
+        for index, question in enumerate(questions):
+            timing = get_question_timing(question.scope)
+            session_questions.append(
+                ExamSessionQuestion(
+                    session=session,
+                    question=question,
+                    order=index,
+                    read_seconds=timing.read_seconds,
+                    answer_seconds=timing.answer_seconds,
+                    snapshot_external_id=question.external_id,
+                    snapshot_scope=question.scope,
+                    snapshot_points=question.points,
+                    snapshot_text=question.text,
+                    snapshot_options=build_options_snapshot(question),
+                    snapshot_correct_answer=question.correct_answer,
+                    snapshot_explanation=question.explanation,
+                    snapshot_media=build_media_snapshot(question),
+                )
+            )
+
+        ExamSessionQuestion.objects.bulk_create(session_questions)
+
+    return get_session_for_user(user=user, session_id=session.id, for_update=False)
+
+
+def get_session_for_user(*, user, session_id, for_update: bool = False) -> ExamSession:
+    qs = ExamSession.objects.filter(user=user).prefetch_related(
+        "answers",
+        Prefetch(
+            "session_questions",
+            queryset=ExamSessionQuestion.objects.order_by("order").select_related("question"),
+        ),
+    )
+    if for_update:
+        qs = qs.select_for_update()
+    return qs.get(id=session_id)
+
+
+def get_current_session_question(session: ExamSession) -> ExamSessionQuestion | None:
+    questions = list(session.session_questions.all())
+    if session.current_index >= len(questions):
+        return None
+    return questions[session.current_index]
+
+
+def create_timeout_answer(session: ExamSession, session_question: ExamSessionQuestion, now):
+    ExamAnswer.objects.get_or_create(
+        session=session,
+        session_question=session_question,
+        defaults={
+            "selected_answer": None,
+            "is_correct": False,
+            "awarded_points": 0,
+            "timed_out": True,
+            "answered_at": now,
+        },
+    )
+
+
+def mark_session_finished(session: ExamSession, *, status: str, now):
+    session.status = status
+    session.finished_at = session.finished_at or now
+    session.save(update_fields=("status", "finished_at", "updated_at"))
+
+
+def sync_session_with_now(session: ExamSession, now=None) -> ExamSession:
+    now = now or timezone.now()
+    if session.status != ExamSessionStatus.IN_PROGRESS:
+        return session
+
+    global_deadline_at = get_global_deadline_at(session)
+
+    while session.status == ExamSessionStatus.IN_PROGRESS:
+        current_question = get_current_session_question(session)
+        if current_question is None:
+            mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
+            break
+
+        effective_deadline_at = get_effective_question_deadline_at(session, current_question)
+        if now < effective_deadline_at:
+            break
+
+        create_timeout_answer(session, current_question, now=effective_deadline_at)
+        session.current_index += 1
+
+        if session.current_index >= session.total_questions:
+            mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
+            break
+
+        if effective_deadline_at >= global_deadline_at:
+            mark_session_finished(session, status=ExamSessionStatus.EXPIRED, now=now)
+            break
+
+        session.current_question_started_at = effective_deadline_at
+        session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
+
+    return session
+
+
+def submit_exam_answer(*, user, session_id, question_id: str, selected_answer: str | None) -> ExamSession:
+    now = timezone.now()
+
+    with transaction.atomic():
+        session = get_session_for_user(user=user, session_id=session_id, for_update=True)
+
+        if session.status != ExamSessionStatus.IN_PROGRESS:
+            return session
+
+        current_question = get_current_session_question(session)
+        if current_question is None:
+            mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
+            return session
+
+        if str(current_question.id) != str(question_id):
+            sync_session_with_now(session, now=now)
+            raise StaleQuestionError("Submitted answer does not match the current question.")
+
+        effective_deadline_at = get_effective_question_deadline_at(session, current_question)
+        if now >= effective_deadline_at:
+            create_timeout_answer(session, current_question, now=effective_deadline_at)
+            session.current_index += 1
+            if session.current_index >= session.total_questions:
+                mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
+            else:
+                session.current_question_started_at = effective_deadline_at
+                session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
+                sync_session_with_now(session, now=now)
+            return session
+
+        allowed_keys = {option["key"] for option in current_question.snapshot_options}
+        if selected_answer is not None and selected_answer not in allowed_keys:
+            raise InvalidAnswerError("Selected answer is not valid for this question.")
+
+        is_correct = selected_answer == current_question.snapshot_correct_answer
+        ExamAnswer.objects.create(
+            session=session,
+            session_question=current_question,
+            selected_answer=selected_answer,
+            is_correct=is_correct,
+            awarded_points=current_question.snapshot_points if is_correct else 0,
+            timed_out=False,
+            answered_at=now,
+        )
+
+        session.current_index += 1
+        if session.current_index >= session.total_questions:
+            mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
+        else:
+            session.current_question_started_at = now
+            session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
+
+        return session
+
+
+def finish_exam_session(*, user, session_id) -> ExamSession:
+    now = timezone.now()
+    with transaction.atomic():
+        session = get_session_for_user(user=user, session_id=session_id, for_update=True)
+        if session.status != ExamSessionStatus.IN_PROGRESS:
+            return session
+
+        existing_answer_question_ids = set(session.answers.values_list("session_question_id", flat=True))
+        missing_answers = []
+        for session_question in session.session_questions.all():
+            if session_question.id not in existing_answer_question_ids:
+                missing_answers.append(
+                    ExamAnswer(
+                        session=session,
+                        session_question=session_question,
+                        selected_answer=None,
+                        is_correct=False,
+                        awarded_points=0,
+                        timed_out=False,
+                        answered_at=now,
+                    )
+                )
+        ExamAnswer.objects.bulk_create(missing_answers)
+        session.current_index = session.total_questions
+        session.status = ExamSessionStatus.FINISHED
+        session.finished_at = now
+        session.save(update_fields=("current_index", "status", "finished_at", "updated_at"))
+        return session
+
+
+def calculate_result(session: ExamSession) -> dict[str, Any]:
+    answers = list(session.answers.all())
+    score = sum(answer.awarded_points for answer in answers)
+    correct_answers = sum(1 for answer in answers if answer.is_correct)
+    return {
+        "score": score,
+        "maxScore": session.max_score,
+        "passScore": session.pass_score,
+        "passed": score >= session.pass_score,
+        "correctAnswers": correct_answers,
+        "totalAnswers": session.total_questions,
+    }
+
+
+def serialize_answer(answer: ExamAnswer, *, include_correctness: bool) -> dict[str, Any]:
+    data = {
+        "questionId": str(answer.session_question_id),
+        "selectedAnswer": answer.selected_answer,
+        "timedOut": answer.timed_out,
+    }
+    if include_correctness:
+        data.update(
+            {
+                "isCorrect": answer.is_correct,
+                "awardedPoints": answer.awarded_points,
+            }
+        )
+    return data
+
+
+def serialize_question(
+    session_question: ExamSessionQuestion,
+    *,
+    started_at=None,
+    global_deadline_at=None,
+    include_correct_answer: bool = False,
+) -> dict[str, Any]:
+    data = {
+        "id": str(session_question.id),
+        "sourceQuestionId": session_question.snapshot_external_id,
+        "scope": session_question.snapshot_scope,
+        "points": session_question.snapshot_points,
+        "text": session_question.snapshot_text,
+        "options": session_question.snapshot_options,
+        "media": session_question.snapshot_media,
+    }
+
+    if started_at is not None:
+        question_deadline_at = get_question_deadline_at(session_question, started_at)
+        if global_deadline_at is not None:
+            question_deadline_at = min(question_deadline_at, global_deadline_at)
+        data.update(
+            {
+                "startedAt": started_at.isoformat(),
+                "readSeconds": session_question.read_seconds,
+                "answerSeconds": session_question.answer_seconds,
+                "deadlineAt": question_deadline_at.isoformat(),
+            }
+        )
+
+    if include_correct_answer:
+        data.update(
+            {
+                "correctAnswer": session_question.snapshot_correct_answer,
+                "explanation": session_question.snapshot_explanation,
+            }
+        )
+    return data
+
+
+def serialize_session_payload(session: ExamSession) -> dict[str, Any]:
+    now = timezone.now()
+    sync_session_with_now(session, now=now)
+
+    is_finished = session.status != ExamSessionStatus.IN_PROGRESS
+    questions = list(session.session_questions.all())
+    current_question = None
+    global_deadline_at = get_global_deadline_at(session)
+
+    if not is_finished:
+        current = get_current_session_question(session)
+        if current is not None:
+            current_question = serialize_question(
+                current,
+                started_at=session.current_question_started_at,
+                global_deadline_at=global_deadline_at,
+                include_correct_answer=False,
+            )
+
+    return {
+        "sessionId": str(session.id),
+        "status": session.status,
+        "currentIndex": session.current_index,
+        "totalQuestions": session.total_questions,
+        "startedAt": session.started_at.isoformat(),
+        "serverNow": now.isoformat(),
+        "globalDeadlineAt": global_deadline_at.isoformat(),
+        "currentQuestion": current_question,
+        "answers": [
+            serialize_answer(answer, include_correctness=is_finished)
+            for answer in session.answers.all()
+        ],
+        "reviewQuestions": [
+            serialize_question(question, include_correct_answer=True) for question in questions
+        ]
+        if is_finished
+        else None,
+        "result": calculate_result(session) if is_finished else None,
+    }

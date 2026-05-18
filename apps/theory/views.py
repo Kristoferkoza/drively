@@ -1,0 +1,90 @@
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from rest_framework import generics, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import ExamSession, Question
+from .serializers import QuestionListSerializer, SubmitAnswerSerializer
+from .services import (
+    InvalidAnswerError,
+    StaleQuestionError,
+    create_exam_session,
+    finish_exam_session,
+    get_session_for_user,
+    serialize_session_payload,
+    submit_exam_answer,
+)
+
+
+class QuestionListView(generics.ListAPIView):
+    serializer_class = QuestionListSerializer
+
+    def get_queryset(self):
+        return Question.objects.filter(is_active=True).prefetch_related("options")
+
+
+class ExamSessionCreateView(APIView):
+    def post(self, request):
+        session = create_exam_session(request.user)
+        return Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
+
+
+class ExamSessionDetailView(APIView):
+    def get(self, request, session_id):
+        session = get_object_or_404(
+            ExamSession.objects.filter(user=request.user).prefetch_related("session_questions", "answers"),
+            id=session_id,
+        )
+        return Response(serialize_session_payload(session))
+
+
+class ExamSessionAnswerView(APIView):
+    def post(self, request, session_id):
+        serializer = SubmitAnswerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            session = submit_exam_answer(
+                user=request.user,
+                session_id=session_id,
+                question_id=str(serializer.validated_data["questionId"]),
+                selected_answer=serializer.validated_data.get("selectedAnswer"),
+            )
+        except ExamSession.DoesNotExist as exc:
+            raise Http404 from exc
+        except StaleQuestionError:
+            return Response(
+                {"code": "stale-question", "detail": "To pytanie nie jest już aktualne."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        except InvalidAnswerError:
+            return Response(
+                {"code": "invalid-answer", "detail": "Wybrana odpowiedź nie pasuje do pytania."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        session = get_session_for_user(user=request.user, session_id=session.id)
+        return Response(serialize_session_payload(session))
+
+
+class ExamSessionFinishView(APIView):
+    def post(self, request, session_id):
+        try:
+            session = finish_exam_session(user=request.user, session_id=session_id)
+        except ExamSession.DoesNotExist as exc:
+            raise Http404 from exc
+
+        session = get_session_for_user(user=request.user, session_id=session.id)
+        return Response(serialize_session_payload(session))
+
+
+class ExamAttemptListView(APIView):
+    def get(self, request):
+        sessions = (
+            ExamSession.objects.filter(user=request.user)
+            .exclude(status="in-progress")
+            .prefetch_related("session_questions", "answers")
+            .order_by("-started_at")
+        )
+        return Response([serialize_session_payload(session) for session in sessions])
