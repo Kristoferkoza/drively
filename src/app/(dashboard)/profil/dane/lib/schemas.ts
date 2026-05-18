@@ -22,6 +22,12 @@ export const userProfileSchema = z
             .email('Nieprawidłowy adres e-mail')
             .max(255, 'E-mail jest zbyt długi'),
 
+        birthDate: z
+            .string()
+            .trim()
+            .min(1, 'Data urodzenia jest wymagana')
+            .regex(/^\d{4}-\d{2}-\d{2}$/, 'Nieprawidłowa data urodzenia'),
+
         phone: z
             .string()
             .trim()

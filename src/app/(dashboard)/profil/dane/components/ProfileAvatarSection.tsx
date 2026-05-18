@@ -13,7 +13,7 @@ type ProfileAvatarSectionProps = {
     isEditing: boolean;
     disabled?: boolean;
 
-    onAvatarChange: () => void;
+    onAvatarChange?: () => void;
 };
 
 export const ProfileAvatarSection = ({
@@ -33,7 +33,7 @@ export const ProfileAvatarSection = ({
                 fallbackClassName="bg-primary/10 text-primary text-xl font-bold"
             />
 
-            {isEditing && (
+            {isEditing && onAvatarChange && (
                 <Button
                     type="button"
                     size="circle"

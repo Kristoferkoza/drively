@@ -6,11 +6,13 @@ import { api } from '../api';
 
 export const currentUserSchema = z.object({
     id: z.number(),
+    uuid: z.uuid(),
     email: z.string().email(),
     firstName: z.string(),
     lastName: z.string(),
     birthDate: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
+    avatarUrl: z.string().nullable().optional(),
     dataConfirmedAt: z.string().nullable().optional(),
     termsAcceptedAt: z.string().nullable().optional(),
     privacyAcceptedAt: z.string().nullable().optional(),

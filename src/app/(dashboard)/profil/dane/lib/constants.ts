@@ -7,6 +7,7 @@ export const exampleUserProfile: UserProfile = userProfileSchema.parse({
     firstName: 'Jan',
     lastName: 'Kowalski',
     email: 'jan.kowalski@example.com',
+    birthDate: '1998-04-12',
     phone: '+48 600 123 456',
     avatarUrl: 'https://example.com/avatars/jan-kowalski.png',
 });

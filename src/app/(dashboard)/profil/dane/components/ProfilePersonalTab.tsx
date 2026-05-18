@@ -18,7 +18,7 @@ type UserProfileInput = z.input<typeof userProfileSchema>;
 interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
     onSave: (next: UserProfileInput) => Promise<UserProfile>;
-    onAvatarChange: () => Promise<string>;
+    onAvatarChange?: () => Promise<string>;
 }
 
 const toDraft = (p: UserProfile): UserProfileInput => ({
@@ -26,6 +26,7 @@ const toDraft = (p: UserProfile): UserProfileInput => ({
     firstName: p.firstName,
     lastName: p.lastName,
     email: p.email,
+    birthDate: p.birthDate,
     phone: p.phone,
     avatarUrl: p.avatarUrl,
 });
@@ -94,6 +95,8 @@ export const ProfilePersonalTab = ({
     };
 
     const handleAvatarClick = () => {
+        if (!onAvatarChange) return;
+
         startTransition(() => {
             onAvatarChange()
                 .then((newUrl) => {
@@ -107,7 +110,7 @@ export const ProfilePersonalTab = ({
                     // Update profile while preserving computed fullName.
                     setProfile((p) => ({ ...p, avatarUrl: newUrl }));
 
-                    toast.success('Zaktualizowano zdjęcie profilowe (mock)');
+                    toast.success('Zaktualizowano zdjęcie profilowe');
                 })
                 .catch(() =>
                     toast.error('Nie udało się zaktualizować zdjęcia'),
@@ -132,7 +135,7 @@ export const ProfilePersonalTab = ({
                 avatarUrl={profile.avatarUrl}
                 isEditing={isEditing}
                 disabled={disabled}
-                onAvatarChange={handleAvatarClick}
+                onAvatarChange={onAvatarChange ? handleAvatarClick : undefined}
             />
 
             <form
@@ -172,7 +175,7 @@ export const ProfilePersonalTab = ({
                     <EditableTextField
                         id={`${id}-email`}
                         label="Adres e-mail"
-                        isEditing={isEditing}
+                        isEditing={false}
                         value={draft.email}
                         displayValue={profile.email}
                         onValueChange={(next) =>
@@ -180,8 +183,21 @@ export const ProfilePersonalTab = ({
                         }
                         autoComplete="email"
                         inputMode="email"
-                        helpText="Zmiana wymaga weryfikacji"
+                        helpText="Zmiana adresu e-mail będzie dostępna po dodaniu weryfikacji"
                         displayClassName="text-muted-foreground"
+                    />
+
+                    <EditableTextField
+                        id={`${id}-birthDate`}
+                        label="Data urodzenia"
+                        isEditing={isEditing}
+                        value={draft.birthDate}
+                        displayValue={profile.birthDate}
+                        onValueChange={(next) =>
+                            setDraft((p) => ({ ...p, birthDate: next }))
+                        }
+                        autoComplete="bday"
+                        type="date"
                     />
 
                     <EditableTextField
