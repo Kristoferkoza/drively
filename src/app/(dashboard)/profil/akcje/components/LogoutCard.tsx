@@ -15,7 +15,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { logoutMock } from '../lib/mock-api';
+import { logout } from '@/app/(auth)/wyloguj/actions';
 
 export const LogoutCard = () => {
     const router = useRouter();
@@ -25,11 +25,10 @@ export const LogoutCard = () => {
         try {
             setPending(true);
 
-            // TODO: podmień na real logout (np. GET /wyloguj albo endpoint revoke)
-            await logoutMock();
+            await logout();
 
             toast.success('Wylogowano pomyślnie');
-            router.push('/');
+            router.replace('/logowanie');
             router.refresh();
         } finally {
             setPending(false);
@@ -51,7 +50,7 @@ export const LogoutCard = () => {
                     disabled={pending}
                 >
                     <LogOut className="size-4" aria-hidden="true" />
-                    Wyloguj się
+                    {pending ? 'Wylogowywanie...' : 'Wyloguj się'}
                 </Button>
             </CardContent>
         </Card>
