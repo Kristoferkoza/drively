@@ -1,0 +1,46 @@
+# Normalize line endings to make patches stable across Windows, macOS and Linux.
+* text=auto
+
+# Source code and project configuration should use LF in the repository.
+*.css text eol=lf
+*.cjs text eol=lf
+*.cts text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.jsx text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.mts text eol=lf
+*.scss text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Shell scripts should keep LF line endings.
+*.sh text eol=lf
+
+# PowerShell scripts are usually edited on Windows.
+*.ps1 text eol=crlf
+
+# Treat SVG as text so it can be diffed cleanly.
+*.svg text eol=lf
+
+# Binary assets must never be line-ending-normalized.
+*.avif binary
+*.eot binary
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.mp3 binary
+*.mp4 binary
+*.otf binary
+*.pdf binary
+*.png binary
+*.ttf binary
+*.webm binary
+*.webp binary
+*.woff binary
