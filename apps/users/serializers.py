@@ -162,5 +162,26 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
+class PasswordChangeSerializer(serializers.Serializer):
+    currentPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+    newPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_currentPassword(self, value: str) -> str:
+        user = self.context["request"].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Obecne hasło jest nieprawidłowe.")
+        return value
+
+    def validate(self, attrs):
+        if attrs["newPassword"] != attrs["confirmPassword"]:
+            raise serializers.ValidationError(
+                {"confirmPassword": "Nowe hasła nie są identyczne."}
+            )
+
+        validate_password(attrs["newPassword"], self.context["request"].user)
+        return attrs
+
+
 class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()

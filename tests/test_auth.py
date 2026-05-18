@@ -111,3 +111,77 @@ def test_authenticated_user_can_update_profile_details():
     assert str(user.birth_date) == "1999-05-10"
     assert user.phone == "+48 700 800 900"
     assert user.avatar_url == "https://example.com/avatar.png"
+
+
+def test_authenticated_user_can_change_password():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "currentPassword": "StrongPass123!",
+            "newPassword": "NewStrongPass123!",
+            "confirmPassword": "NewStrongPass123!",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 204
+
+    user.refresh_from_db()
+    assert user.check_password("NewStrongPass123!")
+
+
+def test_change_password_rejects_invalid_current_password():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "currentPassword": "WrongPass123!",
+            "newPassword": "NewStrongPass123!",
+            "confirmPassword": "NewStrongPass123!",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "currentPassword" in response.data
+
+    user.refresh_from_db()
+    assert user.check_password("StrongPass123!")
+
+
+def test_change_password_requires_matching_confirmation():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "currentPassword": "StrongPass123!",
+            "newPassword": "NewStrongPass123!",
+            "confirmPassword": "DifferentStrongPass123!",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "confirmPassword" in response.data
+
+    user.refresh_from_db()
+    assert user.check_password("StrongPass123!")
