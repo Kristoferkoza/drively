@@ -1,8 +1,6 @@
-// src/app/(auth)/rejestracja/lib/service.ts
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { parse as parseCookies } from 'set-cookie-parser';
+import { readAuthTokens, requestAuthTokens, setAuthCookies } from '@/server';
 
 import { registerGateway } from './gateway';
 import type { RegisterApiPayload } from './schemas';
@@ -23,40 +21,40 @@ export class RegisterUnexpectedError extends Error {
     }
 }
 
-const handleCookies = async (response: Response) => {
-    const setCookie = response.headers.getSetCookie();
-    if (!setCookie.length) return;
-
-    const cookiesParsed = parseCookies(setCookie);
-    const cookieStore = await cookies();
-
-    for (const cookie of cookiesParsed) {
-        const { name, value, ...options } = cookie;
-        cookieStore.set(name, value, {
-            ...options,
-            sameSite: options.sameSite?.toLowerCase() as
-                | 'strict'
-                | 'lax'
-                | 'none'
-                | undefined,
-        });
-    }
-};
-
-const handleRedirect = (response: Response) => {
-    const location = response.headers.get('location');
-    if (location) redirect(location);
-};
-
 const tryReadMessage = async (response: Response) => {
     try {
         const data = await response.json();
-        return (data?.message || data?.detail || data?.error || null) as
-            | string
-            | null;
+        const directMessage = data?.message || data?.detail || data?.error;
+        if (typeof directMessage === 'string') return directMessage;
+
+        if (data && typeof data === 'object') {
+            const firstError = Object.values(data).find((value) => {
+                return (
+                    typeof value === 'string' ||
+                    (Array.isArray(value) && typeof value[0] === 'string')
+                );
+            });
+
+            if (typeof firstError === 'string') return firstError;
+            if (Array.isArray(firstError)) return firstError[0];
+        }
+
+        return null;
     } catch {
         return null;
     }
+};
+
+const loginRegisteredUser = async (email: string, password: string) => {
+    const response = await requestAuthTokens(email, password);
+    if (!response.ok) {
+        throw new RegisterUnexpectedError(
+            `Nie udało się zalogować po rejestracji: ${response.status}`,
+        );
+    }
+
+    const tokens = await readAuthTokens(response);
+    await setAuthCookies(tokens);
 };
 
 export const registerService = async (payload: RegisterApiPayload) => {
@@ -69,9 +67,9 @@ export const registerService = async (payload: RegisterApiPayload) => {
         throw new RegisterUnexpectedError('Nie udało się połączyć z serwerem');
     }
 
-    if (response.status === 303) {
-        await handleCookies(response);
-        handleRedirect(response);
+    if (response.status === 201) {
+        await loginRegisteredUser(payload.email, payload.password);
+        redirect('/strona-glowna');
     }
 
     if (response.status === 409 || response.status === 400) {
@@ -80,8 +78,6 @@ export const registerService = async (payload: RegisterApiPayload) => {
             msg ?? 'Nieprawidłowe dane lub konto już istnieje',
         );
     }
-
-    if (response.ok) return;
 
     throw new RegisterUnexpectedError(`Błąd serwera: ${response.status}`);
 };

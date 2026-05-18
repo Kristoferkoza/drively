@@ -45,14 +45,8 @@ const fetchApi = async (
     path: string,
     { body, params, next }: FetchApiOptions = {},
 ): Promise<Response> => {
-    const headers = await getRequestHeaders({
-        csrf: method !== 'GET',
-        json: !!body,
-    });
-
-    if (!headers) {
-        return new Response('Unauthorized', { status: 401 });
-    }
+    const headers = await getRequestHeaders({ json: !!body });
+    if (!headers) return new Response('Unauthorized', { status: 401 });
 
     const url = buildUrl(path, params);
     return fetch(url, {

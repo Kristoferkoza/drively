@@ -19,8 +19,8 @@ export const registerSchema = z
             .min(1, 'Podaj numer telefonu')
             .regex(/^\+?[0-9\s-]{7,}$/, 'Podaj poprawny numer telefonu'),
 
-        password: z.string().min(8, 'Hasło musi mieć minimum 8 znaków'),
-        confirmPassword: z.string().min(8, 'Hasło musi mieć minimum 8 znaków'),
+        password: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
+        confirmPassword: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
 
         confirmData: z
             .boolean()
@@ -44,7 +44,7 @@ export const registerSchema = z
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 
-export type RegisterApiPayload = Omit<
+export type RegisterApiPayload = Pick<
     RegisterFormValues,
-    'confirmPassword' | 'confirmData'
+    'firstName' | 'lastName' | 'email' | 'password'
 >;

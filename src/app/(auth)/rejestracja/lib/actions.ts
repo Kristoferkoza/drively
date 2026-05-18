@@ -33,12 +33,8 @@ export const register = async (
     const apiPayload: RegisterApiPayload = {
         firstName: validated.data.firstName,
         lastName: validated.data.lastName,
-        birthDate: validated.data.birthDate,
         email: validated.data.email,
-        phone: validated.data.phone,
         password: validated.data.password,
-        acceptTerms: validated.data.acceptTerms,
-        acceptPrivacy: validated.data.acceptPrivacy,
     };
 
     try {

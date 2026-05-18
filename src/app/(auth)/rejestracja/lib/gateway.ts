@@ -2,16 +2,17 @@ import { getInternalApiUrl } from '@/server';
 
 import type { RegisterApiPayload } from './schemas';
 
-const API_URL = getInternalApiUrl();
-const REGISTER_URL = `${API_URL}/api/v1/auth/register`;
+const getRegisterUrl = (): string => {
+    return new URL('/api/v1/auth/register/', getInternalApiUrl()).toString();
+};
 
 export const registerGateway = (
     payload: RegisterApiPayload,
 ): Promise<Response> => {
-    return fetch(REGISTER_URL, {
+    return fetch(getRegisterUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-        redirect: 'manual',
+        cache: 'no-store',
     });
 };

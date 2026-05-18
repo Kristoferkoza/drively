@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { Footer } from '../../components/Footer';
 import { BottomNav } from './components/BottomNav';
 import { Sidebar } from './components/Sidebar';
+import { getCurrentUser } from '@/server';
+
 import { mockWorkerNavState } from './lib/mockData';
 
 export const metadata: Metadata = {
@@ -19,10 +22,10 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    // const profile = await getMyProfileBasic();
-    // if (!profile) {
-    //     redirect('/logowanie');
-    // }
+    const profile = await getCurrentUser();
+    if (!profile) {
+        redirect('/logowanie');
+    }
 
     const navState = mockWorkerNavState;
     // const navState = await getDashboardNavState();

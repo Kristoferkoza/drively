@@ -1,7 +1,6 @@
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { parse as parseCookies } from 'set-cookie-parser';
+import { readAuthTokens, setAuthCookies } from '@/server';
 
 import { loginGateway } from './gateway';
 
@@ -21,27 +20,6 @@ export class LoginUnexpectedError extends Error {
     }
 }
 
-const handleCookies = async (response: Response) => {
-    const setCookie = response.headers.getSetCookie();
-    if (!setCookie.length) return;
-
-    const cookiesParsed = parseCookies(setCookie);
-    const cookieStore = await cookies();
-
-    for (const cookie of cookiesParsed) {
-        const { name, value, ...options } = cookie;
-
-        cookieStore.set(name, value, {
-            ...options,
-            sameSite: options.sameSite?.toLowerCase() as
-                | 'strict'
-                | 'lax'
-                | 'none'
-                | undefined,
-        });
-    }
-};
-
 export const loginService = async (email: string, password: string) => {
     let response: Response;
 
@@ -53,8 +31,9 @@ export const loginService = async (email: string, password: string) => {
     }
 
     if (response.status === 200) {
-        await handleCookies(response);
-        redirect('/');
+        const tokens = await readAuthTokens(response);
+        await setAuthCookies(tokens);
+        redirect('/strona-glowna');
     }
 
     if (response.status === 400 || response.status === 401) {
