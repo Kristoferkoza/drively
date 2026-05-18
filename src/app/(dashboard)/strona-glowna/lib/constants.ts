@@ -10,6 +10,13 @@ const userData = {
     nextMilestone: '15 godzin jazdy',
 };
 
-export const getUserData = () => {
-    return userData;
+interface UserDataOverrides {
+    name?: string;
 }
+
+export const getUserData = ({ name }: UserDataOverrides = {}) => {
+    return {
+        ...userData,
+        name: name ?? userData.name,
+    };
+};

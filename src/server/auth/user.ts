@@ -9,6 +9,11 @@ export const currentUserSchema = z.object({
     email: z.string().email(),
     firstName: z.string(),
     lastName: z.string(),
+    birthDate: z.string().nullable().optional(),
+    phone: z.string().nullable().optional(),
+    dataConfirmedAt: z.string().nullable().optional(),
+    termsAcceptedAt: z.string().nullable().optional(),
+    privacyAcceptedAt: z.string().nullable().optional(),
     date_joined: z.string(),
 });
 

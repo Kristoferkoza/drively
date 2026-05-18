@@ -1,3 +1,5 @@
+import { getCurrentUser } from '@/server';
+
 import { DrivingProgressCard } from './components/DrivingProgressCard';
 import { MotivationBanner } from './components/MotivationBanner';
 import { QuickActions } from './components/QuickActions';
@@ -5,8 +7,20 @@ import { TheoryProgressCard } from './components/TheoryProgressCard';
 import { WelcomeHeader } from './components/WelcomeHeader';
 import { getUserData } from './lib/constants';
 
-export default function DashboardPage() {
-    const userData = getUserData();
+const getWelcomeName = (
+    user: Awaited<ReturnType<typeof getCurrentUser>>,
+): string => {
+    if (!user) return 'Kursancie';
+
+    const firstName = user.firstName.trim();
+    if (firstName) return firstName;
+
+    return user.email.split('@')[0] || 'Kursancie';
+};
+
+export default async function DashboardPage() {
+    const currentUser = await getCurrentUser();
+    const userData = getUserData({ name: getWelcomeName(currentUser) });
 
     return (
         <div className="space-y-6">
