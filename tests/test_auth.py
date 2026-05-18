@@ -5,7 +5,7 @@ from rest_framework.test import APIClient
 pytestmark = pytest.mark.django_db
 
 
-def test_user_can_register_with_email_and_password():
+def test_user_can_register_with_required_profile_data():
     client = APIClient()
 
     response = client.post(
@@ -15,11 +15,55 @@ def test_user_can_register_with_email_and_password():
             "password": "StrongPass123!",
             "firstName": "Anna",
             "lastName": "Nowak",
+            "birthDate": "2000-01-20",
+            "phone": "+48 600 700 800",
+            "confirmData": True,
+            "acceptTerms": True,
+            "acceptPrivacy": True,
         },
         format="json",
     )
 
     assert response.status_code == 201
     assert response.data["email"] == "new-driver@example.com"
+    assert response.data["firstName"] == "Anna"
+    assert response.data["lastName"] == "Nowak"
+    assert response.data["birthDate"] == "2000-01-20"
+    assert response.data["phone"] == "+48 600 700 800"
+    assert response.data["termsAcceptedAt"]
+    assert response.data["privacyAcceptedAt"]
+    assert response.data["dataConfirmedAt"]
     assert "password" not in response.data
-    assert get_user_model().objects.filter(email="new-driver@example.com").exists()
+
+    user = get_user_model().objects.get(email="new-driver@example.com")
+    assert user.phone == "+48 600 700 800"
+    assert str(user.birth_date) == "2000-01-20"
+    assert user.terms_accepted_at is not None
+    assert user.privacy_accepted_at is not None
+    assert user.data_confirmed_at is not None
+
+
+def test_registration_requires_terms_privacy_and_data_confirmation():
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/register/",
+        {
+            "email": "new-driver@example.com",
+            "password": "StrongPass123!",
+            "firstName": "Anna",
+            "lastName": "Nowak",
+            "birthDate": "2000-01-20",
+            "phone": "+48 600 700 800",
+            "confirmData": False,
+            "acceptTerms": False,
+            "acceptPrivacy": False,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "confirmData" in response.data
+    assert "acceptTerms" in response.data
+    assert "acceptPrivacy" in response.data
+    assert not get_user_model().objects.filter(email="new-driver@example.com").exists()

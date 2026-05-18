@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -7,37 +8,123 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    firstName = serializers.CharField(source="first_name", required=False, allow_blank=True)
-    lastName = serializers.CharField(source="last_name", required=False, allow_blank=True)
+    firstName = serializers.CharField(
+        source="first_name", required=False, allow_blank=True
+    )
+    lastName = serializers.CharField(
+        source="last_name", required=False, allow_blank=True
+    )
+    birthDate = serializers.DateField(
+        source="birth_date", required=False, allow_null=True
+    )
+    dataConfirmedAt = serializers.DateTimeField(
+        source="data_confirmed_at", read_only=True
+    )
+    termsAcceptedAt = serializers.DateTimeField(
+        source="terms_accepted_at", read_only=True
+    )
+    privacyAcceptedAt = serializers.DateTimeField(
+        source="privacy_accepted_at", read_only=True
+    )
 
     class Meta:
         model = User
-        fields = ("id", "email", "firstName", "lastName", "date_joined")
-        read_only_fields = ("id", "date_joined")
+        fields = (
+            "id",
+            "email",
+            "firstName",
+            "lastName",
+            "birthDate",
+            "phone",
+            "dataConfirmedAt",
+            "termsAcceptedAt",
+            "privacyAcceptedAt",
+            "date_joined",
+        )
+        read_only_fields = (
+            "id",
+            "dataConfirmedAt",
+            "termsAcceptedAt",
+            "privacyAcceptedAt",
+            "date_joined",
+        )
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    firstName = serializers.CharField(source="first_name", required=False, allow_blank=True)
-    lastName = serializers.CharField(source="last_name", required=False, allow_blank=True)
+    firstName = serializers.CharField(source="first_name")
+    lastName = serializers.CharField(source="last_name")
+    birthDate = serializers.DateField(source="birth_date")
+    phone = serializers.RegexField(
+        regex=r"^\+?[0-9\s-]{7,}$",
+        max_length=32,
+        error_messages={"invalid": "Podaj poprawny numer telefonu."},
+    )
     password = serializers.CharField(write_only=True, trim_whitespace=False)
+    confirmData = serializers.BooleanField(write_only=True)
+    acceptTerms = serializers.BooleanField(write_only=True)
+    acceptPrivacy = serializers.BooleanField(write_only=True)
 
     class Meta:
         model = User
-        fields = ("id", "email", "password", "firstName", "lastName")
+        fields = (
+            "id",
+            "email",
+            "password",
+            "firstName",
+            "lastName",
+            "birthDate",
+            "phone",
+            "confirmData",
+            "acceptTerms",
+            "acceptPrivacy",
+        )
         read_only_fields = ("id",)
 
     def validate_email(self, value: str) -> str:
         normalized = User.objects.normalize_email(value).lower()
         if User.objects.filter(email__iexact=normalized).exists():
-            raise serializers.ValidationError("Użytkownik z tym adresem e-mail już istnieje.")
+            raise serializers.ValidationError(
+                "Użytkownik z tym adresem e-mail już istnieje."
+            )
         return normalized
 
     def validate_password(self, value: str) -> str:
         validate_password(value)
         return value
 
+    def validate_birthDate(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError(
+                "Data urodzenia nie może być z przyszłości."
+            )
+        return value
+
+    def validate_confirmData(self, value: bool) -> bool:
+        if value is not True:
+            raise serializers.ValidationError("Musisz potwierdzić poprawność danych.")
+        return value
+
+    def validate_acceptTerms(self, value: bool) -> bool:
+        if value is not True:
+            raise serializers.ValidationError("Musisz zaakceptować regulamin.")
+        return value
+
+    def validate_acceptPrivacy(self, value: bool) -> bool:
+        if value is not True:
+            raise serializers.ValidationError("Musisz zaakceptować politykę prywatności.")
+        return value
+
     def create(self, validated_data):
         password = validated_data.pop("password")
+        validated_data.pop("confirmData")
+        validated_data.pop("acceptTerms")
+        validated_data.pop("acceptPrivacy")
+
+        now = timezone.now()
+        validated_data["data_confirmed_at"] = now
+        validated_data["terms_accepted_at"] = now
+        validated_data["privacy_accepted_at"] = now
+
         return User.objects.create_user(password=password, **validated_data)
 
 

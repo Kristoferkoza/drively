@@ -8,11 +8,40 @@ from .models import User
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "date_joined")
-    search_fields = ("email", "first_name", "last_name")
+    list_display = (
+        "email",
+        "first_name",
+        "last_name",
+        "phone",
+        "birth_date",
+        "is_staff",
+        "is_active",
+        "date_joined",
+    )
+    search_fields = ("email", "first_name", "last_name", "phone")
+    readonly_fields = (
+        "data_confirmed_at",
+        "terms_accepted_at",
+        "privacy_accepted_at",
+        "last_login",
+        "date_joined",
+    )
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        (_("Personal info"), {"fields": ("first_name", "last_name")}),
+        (
+            _("Personal info"),
+            {"fields": ("first_name", "last_name", "birth_date", "phone")},
+        ),
+        (
+            _("Consents"),
+            {
+                "fields": (
+                    "data_confirmed_at",
+                    "terms_accepted_at",
+                    "privacy_accepted_at",
+                )
+            },
+        ),
         (
             _("Permissions"),
             {
@@ -32,7 +61,15 @@ class UserAdmin(DjangoUserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "password1", "password2"),
+                "fields": (
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "birth_date",
+                    "phone",
+                    "password1",
+                    "password2",
+                ),
             },
         ),
     )
