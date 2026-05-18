@@ -16,7 +16,10 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 
-import { changePasswordMock } from '../lib/mock-api';
+import {
+    ChangePasswordError,
+    changePasswordAction,
+} from '../lib/actions';
 import { changePasswordSchema, type ChangePassword } from '../lib/schemas';
 
 const defaultFormValues: ChangePassword = {
@@ -40,10 +43,16 @@ export const ChangePasswordCard = () => {
 
         try {
             setPending(true);
-            await changePasswordMock(parsed.data);
+            await changePasswordAction(parsed.data);
             toast.success('Hasło zostało zmienione');
             setForm(defaultFormValues);
             setOpen(false);
+        } catch (error) {
+            if (error instanceof ChangePasswordError) {
+                toast.error(error.message);
+            } else {
+                toast.error('Nie udało się zmienić hasła');
+            }
         } finally {
             setPending(false);
         }
@@ -99,7 +108,7 @@ export const ChangePasswordCard = () => {
                                 autoComplete="new-password"
                             />
                             <p className="text-muted-foreground text-xs">
-                                Minimum 8 znaków
+                                Minimum 10 znaków
                             </p>
                         </div>
 

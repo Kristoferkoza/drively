@@ -17,7 +17,7 @@ export const profileSecuritySchema = z.object({
 export const changePasswordSchema = z
     .object({
         currentPassword: z.string().min(1, 'Wpisz obecne hasło'),
-        newPassword: z.string().min(8, 'Hasło musi mieć minimum 8 znaków'),
+        newPassword: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
         confirmPassword: z.string().min(1, 'Potwierdź hasło'),
     })
     .refine((v) => v.newPassword === v.confirmPassword, {
