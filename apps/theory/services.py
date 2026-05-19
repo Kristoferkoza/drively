@@ -4,7 +4,8 @@ from datetime import timedelta
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .constants import (
@@ -53,6 +54,37 @@ class QuestionTiming:
     @property
     def total_seconds(self) -> int:
         return self.read_seconds + self.answer_seconds
+
+
+def get_theory_summary(user) -> dict[str, Any]:
+    completed_sessions = ExamSession.objects.filter(user=user).exclude(
+        status=ExamSessionStatus.IN_PROGRESS
+    )
+
+    answer_queryset = ExamAnswer.objects.filter(session__user=user)
+    total_answers = answer_queryset.count()
+    correct_answers = answer_queryset.filter(is_correct=True).count()
+    accuracy = round((correct_answers / total_answers) * 100) if total_answers else 0
+
+    scored_sessions = completed_sessions.annotate(
+        score=Coalesce(Sum("answers__awarded_points"), 0),
+    )
+    scores = list(scored_sessions.values_list("score", flat=True))
+    last_session = scored_sessions.order_by("-started_at").first()
+
+    return {
+        "totalQuestions": Question.objects.filter(is_active=True).count(),
+        "answeredQuestions": answer_queryset.values(
+            "session_question__question_id"
+        ).distinct().count(),
+        "accuracy": accuracy,
+        "mistakesCount": answer_queryset.filter(is_correct=False).values(
+            "session_question__question_id"
+        ).distinct().count(),
+        "examAttemptsCount": completed_sessions.count(),
+        "bestExamScore": max(scores) if scores else None,
+        "lastExamScore": last_session.score if last_session else None,
+    }
 
 
 def get_question_timing(scope: str) -> QuestionTiming:

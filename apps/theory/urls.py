@@ -7,9 +7,11 @@ from .views import (
     ExamSessionDetailView,
     ExamSessionFinishView,
     QuestionListView,
+    TheorySummaryView,
 )
 
 urlpatterns = [
+    path("summary/", TheorySummaryView.as_view(), name="theory-summary"),
     path("questions/", QuestionListView.as_view(), name="theory-question-list"),
     path("exam-sessions/", ExamSessionCreateView.as_view(), name="theory-exam-session-create"),
     path("exam-sessions/<uuid:session_id>/", ExamSessionDetailView.as_view(), name="theory-exam-session-detail"),

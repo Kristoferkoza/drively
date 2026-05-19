@@ -14,7 +14,13 @@ from .services import (
     get_session_for_user,
     serialize_session_payload,
     submit_exam_answer,
+    get_theory_summary,
 )
+
+
+class TheorySummaryView(APIView):
+    def get(self, request):
+        return Response(get_theory_summary(request.user))
 
 
 class QuestionListView(generics.ListAPIView):

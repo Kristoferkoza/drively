@@ -9,6 +9,7 @@ from apps.theory.services import (
     create_exam_session,
     finish_exam_session,
     get_session_for_user,
+    get_theory_summary,
     serialize_session_payload,
     submit_exam_answer,
 )
@@ -93,3 +94,40 @@ def test_question_timeout_adds_timed_out_answer(user, seeded_questions):
     assert timed_out_answer.timed_out is True
     assert timed_out_answer.selected_answer is None
     assert timed_out_answer.awarded_points == 0
+
+
+def test_theory_summary_is_empty_before_practice(user, seeded_questions):
+    summary = get_theory_summary(user)
+
+    assert summary == {
+        "totalQuestions": len(seeded_questions),
+        "answeredQuestions": 0,
+        "accuracy": 0,
+        "mistakesCount": 0,
+        "examAttemptsCount": 0,
+        "bestExamScore": None,
+        "lastExamScore": None,
+    }
+
+
+def test_theory_summary_counts_finished_exam_attempt(user, seeded_questions):
+    session = create_exam_session(user)
+    first_question = session.session_questions.all()[0]
+
+    submit_exam_answer(
+        user=user,
+        session_id=session.id,
+        question_id=str(first_question.id),
+        selected_answer=first_question.snapshot_correct_answer,
+    )
+    finish_exam_session(user=user, session_id=session.id)
+
+    summary = get_theory_summary(user)
+
+    assert summary["totalQuestions"] == len(seeded_questions)
+    assert summary["answeredQuestions"] == TOTAL_QUESTIONS
+    assert summary["examAttemptsCount"] == 1
+    assert summary["bestExamScore"] == first_question.snapshot_points
+    assert summary["lastExamScore"] == first_question.snapshot_points
+    assert summary["mistakesCount"] == TOTAL_QUESTIONS - 1
+    assert summary["accuracy"] == round((1 / TOTAL_QUESTIONS) * 100)
