@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 
 import {
     ArrowRight,
@@ -20,14 +20,16 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { cn } from '@/lib/cn';
 
-import type { CategoryPracticeAnswerResult } from './actions';
-import { submitCategoryPracticeAnswerAction } from './actions';
+import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safeGet';
+
 import type {
     AnswerKey,
     TheoryCategoryQuestion,
 } from '../../lib/category-questions';
+import type { CategoryPracticeAnswerResult } from './actions';
+import { submitCategoryPracticeAnswerAction } from './actions';
 
 interface CategoryQuizClientProps {
     categoryId: string;
@@ -56,14 +58,16 @@ export const CategoryQuizClient = ({
 }: CategoryQuizClientProps) => {
     const [questions, setQuestions] = useState(initialQuestions);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [selectedAnswer, setSelectedAnswer] = useState<AnswerKey | null>(null);
+    const [selectedAnswer, setSelectedAnswer] = useState<AnswerKey | null>(
+        null,
+    );
     const [result, setResult] = useState<CategoryPracticeAnswerResult | null>(
         null,
     );
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
 
-    const currentQuestion = questions[currentIndex] ?? null;
+    const currentQuestion = safeGet(questions, currentIndex);
     const progressLabel = useMemo(() => {
         if (!currentQuestion) return 'Brak pytań';
         return `${currentIndex + 1} z ${questions.length}`;
@@ -114,9 +118,13 @@ export const CategoryQuizClient = ({
 
             if (previous.length <= 1) return previous;
 
-            const remaining = previous.filter((_, index) => index !== currentIndex);
+            const remaining = previous.filter(
+                (_, index) => index !== currentIndex,
+            );
             const nextQuestions = [...remaining, currentQuestion];
-            setCurrentIndex((index) => Math.min(index, nextQuestions.length - 1));
+            setCurrentIndex((index) =>
+                Math.min(index, nextQuestions.length - 1),
+            );
             return nextQuestions;
         });
 
@@ -137,11 +145,13 @@ export const CategoryQuizClient = ({
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>Świetnie, ta kategoria jest przerobiona.</CardTitle>
+                    <CardTitle>
+                        Świetnie, ta kategoria jest przerobiona.
+                    </CardTitle>
                     <CardDescription>
                         W tym trybie poprawna odpowiedź zapisuje postęp nauki.
-                        Błędna odpowiedź trafia do „Twoich błędów” i wraca na koniec
-                        kolejki w aktualnym quizie.
+                        Błędna odpowiedź trafia do „Twoich błędów” i wraca na
+                        koniec kolejki w aktualnym quizie.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3">
@@ -192,8 +202,8 @@ export const CategoryQuizClient = ({
                             {currentQuestion.text}
                         </CardTitle>
                         <CardDescription>
-                            Wybierz odpowiedź i sprawdź wynik. Backend zapisze Twoją
-                            odpowiedź jako postęp nauki.
+                            Wybierz odpowiedź i sprawdź wynik. Backend zapisze
+                            Twoją odpowiedź jako postęp nauki.
                         </CardDescription>
                     </div>
                 </CardHeader>
@@ -202,7 +212,8 @@ export const CategoryQuizClient = ({
                     <div className="grid gap-2">
                         {currentQuestion.options.map((option) => {
                             const isSelected = selectedAnswer === option.key;
-                            const isCorrect = result?.correctAnswer === option.key;
+                            const isCorrect =
+                                result?.correctAnswer === option.key;
                             const isWrongSelection =
                                 result && isSelected && !isCorrect;
 
@@ -213,9 +224,13 @@ export const CategoryQuizClient = ({
                                     className={cn(
                                         'rounded-lg border p-3 text-left text-sm transition-colors',
                                         !result && 'hover:bg-muted/70',
-                                        isSelected && !result && 'border-primary bg-primary/5',
-                                        isCorrect && 'border-green-600 bg-green-50',
-                                        isWrongSelection && 'border-red-600 bg-red-50',
+                                        isSelected &&
+                                            !result &&
+                                            'border-primary bg-primary/5',
+                                        isCorrect &&
+                                            'border-green-600 bg-green-50',
+                                        isWrongSelection &&
+                                            'border-red-600 bg-red-50',
                                     )}
                                     disabled={!!result || isPending}
                                     onClick={() => {
@@ -284,16 +299,22 @@ export const CategoryQuizClient = ({
                                                 : 'Jeszcze nie. To pytanie wróci na koniec kolejki i pojawi się w Twoich błędach.'}
                                         </p>
                                         <p>
-                                            Twoja odpowiedź: {result.selectedAnswer} — {selectedLabel}
+                                            Twoja odpowiedź:{' '}
+                                            {result.selectedAnswer} —{' '}
+                                            {selectedLabel}
                                         </p>
                                         <p>
-                                            Poprawna odpowiedź: {result.correctAnswer} — {correctLabel}
+                                            Poprawna odpowiedź:{' '}
+                                            {result.correctAnswer} —{' '}
+                                            {correctLabel}
                                         </p>
                                     </div>
 
                                     {explanation && (
                                         <div>
-                                            <p className="font-bold">Wyjaśnienie</p>
+                                            <p className="font-bold">
+                                                Wyjaśnienie
+                                            </p>
                                             <p>{explanation}</p>
                                         </div>
                                     )}
@@ -305,7 +326,9 @@ export const CategoryQuizClient = ({
                     <div className="flex flex-wrap gap-3">
                         {!result ? (
                             <Button onClick={handleSubmit} disabled={isPending}>
-                                {isPending ? 'Sprawdzanie...' : 'Sprawdź odpowiedź'}
+                                {isPending
+                                    ? 'Sprawdzanie...'
+                                    : 'Sprawdź odpowiedź'}
                             </Button>
                         ) : (
                             <Button onClick={handleNext}>
@@ -336,11 +359,14 @@ export const CategoryQuizClient = ({
                         <BookOpenCheck className="size-5" />
                     </div>
                     <div>
-                        <p className="font-bold">Jak działa nauka z kategorii?</p>
+                        <p className="font-bold">
+                            Jak działa nauka z kategorii?
+                        </p>
                         <p className="text-muted-foreground text-sm">
-                            Uczysz się tylko pytań z wybranej kategorii. Poprawna
-                            odpowiedź zapisuje postęp, a błędna odpowiedź zostaje
-                            zapisana jako aktywny błąd do powtórzenia.
+                            Uczysz się tylko pytań z wybranej kategorii.
+                            Poprawna odpowiedź zapisuje postęp, a błędna
+                            odpowiedź zostaje zapisana jako aktywny błąd do
+                            powtórzenia.
                         </p>
                     </div>
                 </CardContent>
