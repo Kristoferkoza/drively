@@ -8,6 +8,7 @@ from .views import (
     ExamSessionFinishView,
     QuestionListView,
     TheoryCategoryListView,
+    TheoryCategoryQuestionAnswerView,
     TheoryCategoryQuestionListView,
     TheoryMistakeAnswerView,
     TheoryMistakeListView,
@@ -21,6 +22,11 @@ urlpatterns = [
         "categories/<slug:category_id>/questions/",
         TheoryCategoryQuestionListView.as_view(),
         name="theory-category-question-list",
+    ),
+    path(
+        "categories/<slug:category_id>/questions/<slug:question_external_id>/answer/",
+        TheoryCategoryQuestionAnswerView.as_view(),
+        name="theory-category-question-answer",
     ),
     path("mistakes/", TheoryMistakeListView.as_view(), name="theory-mistake-list"),
     path(

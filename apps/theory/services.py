@@ -220,11 +220,21 @@ def get_theory_mistakes(user, *, limit: int = 50) -> list[dict[str, Any]]:
     ]
 
 
-def submit_theory_mistake_answer(*, user, question_external_id: str, selected_answer: str) -> dict[str, Any]:
-    question = Question.objects.prefetch_related("options").get(
-        external_id=question_external_id,
-        is_active=True,
-    )
+def submit_theory_practice_answer(
+    *,
+    user,
+    question_external_id: str,
+    selected_answer: str,
+    category_id: str | None = None,
+) -> dict[str, Any]:
+    filters = {
+        "external_id": question_external_id,
+        "is_active": True,
+    }
+    if category_id is not None:
+        filters["category"] = category_id
+
+    question = Question.objects.prefetch_related("options").get(**filters)
     allowed_keys = {option.key for option in question.options.all()}
     if selected_answer not in allowed_keys:
         raise InvalidAnswerError("Selected answer is not valid for this question.")
@@ -246,6 +256,29 @@ def submit_theory_mistake_answer(*, user, question_external_id: str, selected_an
         "answeredAt": answer.answered_at.isoformat(),
         "resolved": answer.is_correct,
     }
+
+
+def submit_theory_mistake_answer(*, user, question_external_id: str, selected_answer: str) -> dict[str, Any]:
+    return submit_theory_practice_answer(
+        user=user,
+        question_external_id=question_external_id,
+        selected_answer=selected_answer,
+    )
+
+
+def submit_theory_category_answer(
+    *,
+    user,
+    category_id: str,
+    question_external_id: str,
+    selected_answer: str,
+) -> dict[str, Any]:
+    return submit_theory_practice_answer(
+        user=user,
+        category_id=category_id,
+        question_external_id=question_external_id,
+        selected_answer=selected_answer,
+    )
 
 
 def get_question_timing(scope: str) -> QuestionTiming:
