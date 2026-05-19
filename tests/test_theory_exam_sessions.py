@@ -111,6 +111,12 @@ def test_theory_categories_endpoint_returns_backend_categories(user, seeded_ques
         "vehicle-maintenance",
         "accident-and-first-aid",
     ]
+    assert [category["slug"] for category in response.data] == [
+        "przepisy-ruchu-drogowego",
+        "technika-kierowania-pojazdem",
+        "budowa-pojazdu-i-obsluga-techniczna",
+        "wypadek-i-pierwsza-pomoc",
+    ]
     assert sum(category["totalQuestions"] for category in response.data) == len(seeded_questions)
     assert all(category["category"] == "B" for category in response.data)
 

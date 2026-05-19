@@ -20,6 +20,7 @@ TOTAL_QUESTIONS = sum(entry["count"] for entry in EXAM_SESSION_BLUEPRINT)
 THEORY_CATEGORY_CONFIG = (
     {
         "id": "road-rules",
+        "slug": "przepisy-ruchu-drogowego",
         "category": "B",
         "order": 1,
         "name": "Przepisy ruchu drogowego",
@@ -39,6 +40,7 @@ THEORY_CATEGORY_CONFIG = (
     },
     {
         "id": "driving-technique",
+        "slug": "technika-kierowania-pojazdem",
         "category": "B",
         "order": 2,
         "name": "Technika kierowania pojazdem",
@@ -58,6 +60,7 @@ THEORY_CATEGORY_CONFIG = (
     },
     {
         "id": "vehicle-maintenance",
+        "slug": "budowa-pojazdu-i-obsluga-techniczna",
         "category": "B",
         "order": 3,
         "name": "Budowa pojazdu i obsługa techniczna",
@@ -75,6 +78,7 @@ THEORY_CATEGORY_CONFIG = (
     },
     {
         "id": "accident-and-first-aid",
+        "slug": "wypadek-i-pierwsza-pomoc",
         "category": "B",
         "order": 4,
         "name": "Wypadek i pierwsza pomoc",
