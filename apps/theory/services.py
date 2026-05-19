@@ -351,6 +351,30 @@ def finish_exam_session(*, user, session_id) -> ExamSession:
         return session
 
 
+def serialize_exam_attempt_summary(session: ExamSession) -> dict[str, Any]:
+    result = calculate_result(session)
+    duration_seconds = None
+    if session.finished_at:
+        duration_seconds = max(
+            0,
+            round((session.finished_at - session.started_at).total_seconds()),
+        )
+
+    return {
+        "sessionId": str(session.id),
+        "status": session.status,
+        "startedAt": session.started_at.isoformat(),
+        "finishedAt": session.finished_at.isoformat() if session.finished_at else None,
+        "durationSeconds": duration_seconds,
+        "score": result["score"],
+        "maxScore": result["maxScore"],
+        "passScore": result["passScore"],
+        "passed": result["passed"],
+        "correctAnswers": result["correctAnswers"],
+        "totalAnswers": result["totalAnswers"],
+    }
+
+
 def calculate_result(session: ExamSession) -> dict[str, Any]:
     answers = list(session.answers.all())
     score = sum(answer.awarded_points for answer in answers)

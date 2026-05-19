@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.theory.constants import MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
 from apps.theory.models import ExamAnswer, ExamSessionStatus
@@ -131,3 +132,55 @@ def test_theory_summary_counts_finished_exam_attempt(user, seeded_questions):
     assert summary["lastExamScore"] == first_question.snapshot_points
     assert summary["mistakesCount"] == TOTAL_QUESTIONS - 1
     assert summary["accuracy"] == round((1 / TOTAL_QUESTIONS) * 100)
+
+
+def test_exam_attempt_list_returns_compact_history(user, seeded_questions):
+    session = create_exam_session(user)
+    first_question = session.session_questions.all()[0]
+
+    submit_exam_answer(
+        user=user,
+        session_id=session.id,
+        question_id=str(first_question.id),
+        selected_answer=first_question.snapshot_correct_answer,
+    )
+    finish_exam_session(user=user, session_id=session.id)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/exam-attempts/")
+
+    assert response.status_code == 200
+    assert len(response.data) == 1
+
+    attempt = response.data[0]
+    assert attempt["sessionId"] == str(session.id)
+    assert attempt["status"] == ExamSessionStatus.FINISHED
+    assert attempt["score"] == first_question.snapshot_points
+    assert attempt["maxScore"] == MAX_SCORE
+    assert attempt["passScore"] == PASS_SCORE
+    assert attempt["passed"] is False
+    assert attempt["correctAnswers"] == 1
+    assert attempt["totalAnswers"] == TOTAL_QUESTIONS
+    assert attempt["startedAt"]
+    assert attempt["finishedAt"]
+    assert isinstance(attempt["durationSeconds"], int)
+    assert "reviewQuestions" not in attempt
+    assert "answers" not in attempt
+
+
+def test_exam_attempt_list_hides_other_users_attempts(user, seeded_questions):
+    other_user = user.__class__.objects.create_user(
+        email="other@example.com",
+        password="StrongPass123!",
+    )
+    finish_exam_session(user=other_user, session_id=create_exam_session(other_user).id)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/exam-attempts/")
+
+    assert response.status_code == 200
+    assert response.data == []

@@ -15,6 +15,7 @@ from .services import (
     serialize_session_payload,
     submit_exam_answer,
     get_theory_summary,
+    serialize_exam_attempt_summary,
 )
 
 
@@ -93,4 +94,4 @@ class ExamAttemptListView(APIView):
             .prefetch_related("session_questions", "answers")
             .order_by("-started_at")
         )
-        return Response([serialize_session_payload(session) for session in sessions])
+        return Response([serialize_exam_attempt_summary(session) for session in sessions])
