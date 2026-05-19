@@ -6,7 +6,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { ProgressCard } from './components/ProgressCard';
 import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
+import { TheoryExamAttemptsSection } from './components/TheoryExamAttemptsSection';
 import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
+import { getExamAttempts } from './lib/exam-attempts';
 import { getTheorySummary } from './lib/theory-summary';
 
 export const metadata: Metadata = {
@@ -15,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TheoryPage() {
-    const summary = await getTheorySummary();
+    const [summary, examAttempts] = await Promise.all([
+        getTheorySummary(),
+        getExamAttempts(),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -32,6 +37,8 @@ export default async function TheoryPage() {
             />
 
             <TheoryQuickModesSection mistakesCount={summary.mistakesCount} />
+
+            <TheoryExamAttemptsSection attempts={examAttempts} />
 
             <TheoryCategoriesSection />
         </div>
