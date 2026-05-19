@@ -7,11 +7,19 @@ from .views import (
     ExamSessionDetailView,
     ExamSessionFinishView,
     QuestionListView,
+    TheoryMistakeAnswerView,
+    TheoryMistakeListView,
     TheorySummaryView,
 )
 
 urlpatterns = [
     path("summary/", TheorySummaryView.as_view(), name="theory-summary"),
+    path("mistakes/", TheoryMistakeListView.as_view(), name="theory-mistake-list"),
+    path(
+        "mistakes/<slug:question_external_id>/answer/",
+        TheoryMistakeAnswerView.as_view(),
+        name="theory-mistake-answer",
+    ),
     path("questions/", QuestionListView.as_view(), name="theory-question-list"),
     path("exam-sessions/", ExamSessionCreateView.as_view(), name="theory-exam-session-create"),
     path("exam-sessions/<uuid:session_id>/", ExamSessionDetailView.as_view(), name="theory-exam-session-detail"),

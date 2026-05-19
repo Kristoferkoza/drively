@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import ExamSession, Question
-from .serializers import QuestionListSerializer, SubmitAnswerSerializer
+from .serializers import QuestionListSerializer, SubmitAnswerSerializer, SubmitMistakeAnswerSerializer
 from .services import (
     InvalidAnswerError,
     StaleQuestionError,
@@ -16,12 +16,42 @@ from .services import (
     submit_exam_answer,
     get_theory_summary,
     serialize_exam_attempt_summary,
+    get_theory_mistakes,
+    submit_theory_mistake_answer,
 )
 
 
 class TheorySummaryView(APIView):
     def get(self, request):
         return Response(get_theory_summary(request.user))
+
+
+class TheoryMistakeListView(APIView):
+    def get(self, request):
+        return Response(get_theory_mistakes(request.user))
+
+
+
+class TheoryMistakeAnswerView(APIView):
+    def post(self, request, question_external_id):
+        serializer = SubmitMistakeAnswerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            result = submit_theory_mistake_answer(
+                user=request.user,
+                question_external_id=question_external_id,
+                selected_answer=serializer.validated_data["selectedAnswer"],
+            )
+        except Question.DoesNotExist as exc:
+            raise Http404 from exc
+        except InvalidAnswerError:
+            return Response(
+                {"code": "invalid-answer", "detail": "Wybrana odpowiedź nie pasuje do pytania."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(result, status=status.HTTP_201_CREATED)
 
 
 class QuestionListView(generics.ListAPIView):

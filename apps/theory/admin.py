@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import ExamAnswer, ExamSession, ExamSessionQuestion, Question, QuestionOption
+from .models import (
+    ExamAnswer,
+    ExamSession,
+    ExamSessionQuestion,
+    Question,
+    QuestionOption,
+    TheoryPracticeAnswer,
+)
 
 
 class QuestionOptionInline(admin.TabularInline):
@@ -67,3 +74,11 @@ class ExamAnswerAdmin(admin.ModelAdmin):
     list_display = ("session", "session_question", "selected_answer", "is_correct", "awarded_points", "timed_out")
     list_filter = ("is_correct", "timed_out")
     search_fields = ("session__id", "session_question__snapshot_external_id")
+
+
+@admin.register(TheoryPracticeAnswer)
+class TheoryPracticeAnswerAdmin(admin.ModelAdmin):
+    list_display = ("user", "question", "selected_answer", "is_correct", "answered_at")
+    list_filter = ("is_correct", "answered_at")
+    search_fields = ("user__email", "question__external_id", "question__text")
+    readonly_fields = ("answered_at",)

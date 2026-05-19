@@ -159,3 +159,29 @@ class ExamAnswer(models.Model):
 
     def __str__(self) -> str:
         return f"{self.session_id}: {self.session_question_id}"
+
+
+class TheoryPracticeAnswer(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="theory_practice_answers",
+        on_delete=models.CASCADE,
+    )
+    question = models.ForeignKey(
+        Question,
+        related_name="practice_answers",
+        on_delete=models.PROTECT,
+    )
+    selected_answer = models.CharField(max_length=3, choices=AnswerKey.choices)
+    is_correct = models.BooleanField(default=False)
+    answered_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ("-answered_at", "-id")
+        indexes = [
+            models.Index(fields=("user", "question", "-answered_at")),
+            models.Index(fields=("user", "is_correct")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id}: {self.question.external_id} - {self.selected_answer}"

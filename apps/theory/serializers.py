@@ -30,3 +30,7 @@ class SubmitAnswerSerializer(serializers.Serializer):
         allow_null=True,
         required=False,
     )
+
+
+class SubmitMistakeAnswerSerializer(serializers.Serializer):
+    selectedAnswer = serializers.ChoiceField(choices=AnswerKey.choices)
