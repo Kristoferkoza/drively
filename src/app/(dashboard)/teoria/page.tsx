@@ -8,6 +8,7 @@ import { ProgressCard } from './components/ProgressCard';
 import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
 import { TheoryExamAttemptsSection } from './components/TheoryExamAttemptsSection';
 import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
+import { getTheoryCategories } from './lib/categories';
 import { getExamAttempts } from './lib/exam-attempts';
 import { getTheorySummary } from './lib/theory-summary';
 
@@ -17,9 +18,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TheoryPage() {
-    const [summary, examAttempts] = await Promise.all([
+    const [summary, examAttempts, categories] = await Promise.all([
         getTheorySummary(),
         getExamAttempts(),
+        getTheoryCategories(),
     ]);
 
     return (
@@ -40,7 +42,7 @@ export default async function TheoryPage() {
 
             <TheoryExamAttemptsSection attempts={examAttempts} />
 
-            <TheoryCategoriesSection />
+            <TheoryCategoriesSection modules={categories} />
         </div>
     );
 }

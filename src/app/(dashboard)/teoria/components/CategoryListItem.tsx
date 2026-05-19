@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ChevronRight } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
@@ -9,13 +11,10 @@ import type { TheoryModule } from '../lib/types';
 
 interface CategoryListItemProps {
     module: TheoryModule;
-    onClick: () => void;
+    href: string;
 }
 
-export const CategoryListItem = ({
-    module,
-    onClick,
-}: CategoryListItemProps) => {
+export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
     const { name, description, totalQuestions, icon, iconColor } = module;
 
     const safeTotal = Math.max(0, totalQuestions);
@@ -33,10 +32,9 @@ export const CategoryListItem = ({
           : 'gray';
 
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            className="group border-border bg-card hover:border-primary hover:bg-accent/20 w-full rounded-lg border p-4 text-left transition-all focus-ring"
+        <Link
+            href={href}
+            className="group border-border bg-card hover:border-primary hover:bg-accent/20 block w-full rounded-lg border p-4 text-left transition-all focus-ring"
         >
             <div className="flex items-center gap-4">
                 <BgIcon
@@ -70,6 +68,6 @@ export const CategoryListItem = ({
 
                 <ChevronRight className="text-muted-foreground group-hover:text-primary size-5 shrink-0 transition-all group-hover:translate-x-0.5" />
             </div>
-        </button>
+        </Link>
     );
 };
