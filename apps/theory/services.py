@@ -223,28 +223,27 @@ def get_theory_mistakes(user, *, limit: int = 50) -> list[dict[str, Any]]:
 
 
 def get_quick_review_questions(user, *, limit: int = 5) -> list[dict[str, Any]]:
-    selected_questions: list[Question] = []
-    selected_ids: set[int] = set()
+    priority_questions: list[Question] = []
+    priority_ids: set[int] = set()
 
-    for event in get_latest_theory_mistake_events(user, limit=limit):
-        if not event.question.is_active or event.question.id in selected_ids:
+    for event in get_latest_theory_mistake_events(user, limit=None):
+        if not event.question.is_active or event.question.id in priority_ids:
             continue
-        selected_questions.append(event.question)
-        selected_ids.add(event.question.id)
-        if len(selected_questions) >= limit:
-            return [serialize_question_from_model(question) for question in selected_questions]
+        priority_questions.append(event.question)
+        priority_ids.add(event.question.id)
 
     answered_question_ids = get_answered_question_ids_for_user(user)
-    remaining = limit - len(selected_questions)
+    unanswered_questions = list(
+        Question.objects.filter(is_active=True)
+        .exclude(id__in=answered_question_ids | priority_ids)
+        .prefetch_related("options")
+    )
 
-    if remaining > 0:
-        unanswered_questions = Question.objects.filter(is_active=True).exclude(
-            id__in=answered_question_ids | selected_ids,
-        ).prefetch_related("options").order_by("?")[:remaining]
+    priority_questions.extend(unanswered_questions)
+    random.shuffle(priority_questions)
 
-        for question in unanswered_questions:
-            selected_questions.append(question)
-            selected_ids.add(question.id)
+    selected_questions = priority_questions[:limit]
+    selected_ids = {question.id for question in selected_questions}
 
     remaining = limit - len(selected_questions)
     if remaining > 0:
