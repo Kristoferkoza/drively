@@ -27,6 +27,7 @@ const categoryQuestionSchema = z.object({
 
 const categoryQuestionListSchema = z.array(categoryQuestionSchema);
 
+export type AnswerKey = z.infer<typeof answerKeySchema>;
 export type TheoryCategoryQuestion = z.infer<typeof categoryQuestionSchema>;
 
 export const getTheoryCategoryQuestions = async (

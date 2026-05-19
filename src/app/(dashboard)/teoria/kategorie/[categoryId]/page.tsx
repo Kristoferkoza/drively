@@ -10,21 +10,20 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { SectionHeader } from '@/components/SectionHeader';
 
 import { getTheoryCategories } from '../../lib/categories';
 import { getTheoryCategoryQuestions } from '../../lib/category-questions';
+import { CategoryQuizClient } from './CategoryQuizClient';
 
 interface TheoryCategoryPageProps {
     params: Promise<{ categoryId: string }>;
 }
 
 export const metadata: Metadata = {
-    title: 'Kategoria pytań',
-    description: 'Przeglądaj pytania teoretyczne z wybranej kategorii',
+    title: 'Nauka z kategorii',
+    description: 'Ćwicz pytania teoretyczne z wybranej kategorii w formie quizu',
 };
-
-const getScopeLabel = (scope: 'basic' | 'specialist') =>
-    scope === 'basic' ? 'Podstawowe' : 'Specjalistyczne';
 
 export default async function TheoryCategoryPage({
     params,
@@ -65,61 +64,17 @@ export default async function TheoryCategoryPage({
 
             <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="text-lg font-bold">Pytania</h2>
+                    <SectionHeader label="Quiz z kategorii" />
                     <p className="text-muted-foreground text-sm">
                         {questions.length} pytań
                     </p>
                 </div>
 
-                {questions.length > 0 ? (
-                    <div className="space-y-3">
-                        {questions.map((question) => (
-                            <Card key={question.sourceQuestionId}>
-                                <CardContent className="space-y-4 pt-6">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <Badge variant="pending">
-                                            {getScopeLabel(question.scope)}
-                                        </Badge>
-                                        <Badge variant="default">
-                                            {question.points} pkt
-                                        </Badge>
-                                        {question.topic && (
-                                            <Badge variant="default">
-                                                {question.topic}
-                                            </Badge>
-                                        )}
-                                    </div>
-
-                                    <p className="font-medium">
-                                        {question.text}
-                                    </p>
-
-                                    <div className="space-y-2">
-                                        {question.options.map((option) => (
-                                            <div
-                                                key={option.key}
-                                                className="border-border bg-muted/30 flex gap-3 rounded-lg border px-3 py-2 text-sm"
-                                            >
-                                                <span className="font-bold">
-                                                    {option.key}
-                                                </span>
-                                                <span>{option.label}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                ) : (
-                    <Card>
-                        <CardContent className="pt-6">
-                            <p className="text-muted-foreground text-sm">
-                                Ta kategoria nie ma jeszcze aktywnych pytań.
-                            </p>
-                        </CardContent>
-                    </Card>
-                )}
+                <CategoryQuizClient
+                    categoryId={category.id}
+                    categoryName={category.name}
+                    initialQuestions={questions}
+                />
             </div>
         </div>
     );
