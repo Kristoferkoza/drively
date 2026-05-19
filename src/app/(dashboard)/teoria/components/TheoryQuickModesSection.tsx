@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 
 import { AlertCircle, ClipboardList, Zap } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { QuickModeCard } from './QuickModeCard';
 
@@ -15,10 +14,6 @@ export const TheoryQuickModesSection = ({
     mistakesCount,
 }: TheoryQuickModesSectionProps) => {
     const router = useRouter();
-
-    const showComingSoonToast = () => {
-        toast.info('Ta funkcjonalność zostanie dodana wkrótce.');
-    };
 
     return (
         <section className="flex flex-wrap gap-3">
@@ -37,7 +32,7 @@ export const TheoryQuickModesSection = ({
                     description="5 losowych pytań · ok. 2 minuty"
                     icon={Zap}
                     accent="secondary"
-                    onClick={showComingSoonToast}
+                    onClick={() => router.push('/teoria/szybka-powtorka')}
                     className="w-full min-w-50 flex-1"
                 />
 
