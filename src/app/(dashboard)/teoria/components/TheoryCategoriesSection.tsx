@@ -1,5 +1,6 @@
 import { SectionHeader } from '@/components/SectionHeader';
 
+import { getTheoryCategoryHref } from '../lib/categories';
 import type { TheoryModule } from '../lib/types';
 import { CategoryListItem } from './CategoryListItem';
 
@@ -19,7 +20,7 @@ export const TheoryCategoriesSection = ({
                     <CategoryListItem
                         key={module.id}
                         module={module}
-                        href={`/teoria/kategorie/${module.id}`}
+                        href={getTheoryCategoryHref(module)}
                     />
                 ))}
             </div>

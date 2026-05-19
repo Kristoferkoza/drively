@@ -12,7 +12,10 @@ import {
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 
-import { getTheoryCategories } from '../../lib/categories';
+import {
+    findTheoryCategoryByRouteParam,
+    getTheoryCategories,
+} from '../../lib/categories';
 import { getTheoryCategoryQuestions } from '../../lib/category-questions';
 import { CategoryQuizClient } from './CategoryQuizClient';
 
@@ -28,10 +31,13 @@ export const metadata: Metadata = {
 export default async function TheoryCategoryPage({
     params,
 }: TheoryCategoryPageProps) {
-    const { categoryId } = await params;
+    const { categoryId: categoryRouteParam } = await params;
 
     const categories = await getTheoryCategories();
-    const category = categories.find((item) => item.id === categoryId);
+    const category = findTheoryCategoryByRouteParam(
+        categories,
+        categoryRouteParam,
+    );
     if (!category) notFound();
 
     const questions = await getTheoryCategoryQuestions(category.id);

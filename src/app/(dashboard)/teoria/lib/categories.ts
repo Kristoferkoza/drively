@@ -21,6 +21,7 @@ const bgIconColorSchema = z.enum(['blue', 'purple', 'yellow', 'red', 'green', 'g
 const theoryCategorySchema = z.object({
     id: theoryModuleIdSchema,
     category: z.literal('B'),
+    slug: z.string().min(1).optional(),
     order: z.number().int().positive(),
     name: z.string().min(1),
     description: z.string().min(1),
@@ -40,10 +41,34 @@ const CATEGORY_ICONS: Record<TheoryModuleId, LucideIcon> = {
     'accident-and-first-aid': HeartPulse,
 };
 
+const CATEGORY_SLUGS: Record<TheoryModuleId, string> = {
+    'road-rules': 'przepisy-ruchu-drogowego',
+    'driving-technique': 'technika-kierowania-pojazdem',
+    'vehicle-maintenance': 'budowa-pojazdu-i-obsluga-techniczna',
+    'accident-and-first-aid': 'wypadek-i-pierwsza-pomoc',
+};
+
+export const getTheoryCategoryHref = (category: TheoryModule): string =>
+    `/teoria/kategorie/${category.slug}`;
+
+export const findTheoryCategoryByRouteParam = (
+    categories: TheoryModule[],
+    routeParam: string,
+): TheoryModule | undefined => {
+    const normalizedRouteParam = decodeURIComponent(routeParam);
+
+    return categories.find(
+        (category) =>
+            category.id === normalizedRouteParam ||
+            category.slug === normalizedRouteParam,
+    );
+};
+
 const toTheoryModule = (
     category: z.infer<typeof theoryCategorySchema>,
 ): TheoryModule => ({
     ...category,
+    slug: category.slug ?? CATEGORY_SLUGS[category.id],
     icon: CATEGORY_ICONS[category.id],
     iconColor: category.iconColor as BgIconColor,
 });
