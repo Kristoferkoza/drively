@@ -50,7 +50,7 @@ export const TheoryQuickModesSection = ({
                     }
                     icon={AlertCircle}
                     accent="destructive"
-                    onClick={showComingSoonToast}
+                    onClick={() => router.push('/teoria/twoje-bledy')}
                     className="w-full min-w-50 flex-1"
                     disabled={mistakesCount === 0}
                     badgeCount={mistakesCount}
