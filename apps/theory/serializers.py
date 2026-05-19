@@ -14,6 +14,8 @@ class QuestionListSerializer(serializers.ModelSerializer):
             "sourceQuestionId",
             "scope",
             "points",
+            "category",
+            "topic",
             "text",
             "options",
             "is_active",

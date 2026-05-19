@@ -4,6 +4,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .constants import THEORY_CATEGORY_IDS
 from .models import ExamSession, Question
 from .serializers import QuestionListSerializer, SubmitAnswerSerializer, SubmitMistakeAnswerSerializer
 from .services import (
@@ -16,9 +17,31 @@ from .services import (
     submit_exam_answer,
     get_theory_summary,
     serialize_exam_attempt_summary,
+    get_theory_categories,
     get_theory_mistakes,
     submit_theory_mistake_answer,
 )
+
+
+
+class TheoryCategoryListView(APIView):
+    def get(self, request):
+        return Response(get_theory_categories(request.user))
+
+
+class TheoryCategoryQuestionListView(generics.ListAPIView):
+    serializer_class = QuestionListSerializer
+
+    def get_queryset(self):
+        category_id = self.kwargs["category_id"]
+        if category_id not in THEORY_CATEGORY_IDS:
+            raise Http404
+
+        return (
+            Question.objects.filter(category=category_id, is_active=True)
+            .prefetch_related("options")
+            .order_by("scope", "-points", "external_id")
+        )
 
 
 class TheorySummaryView(APIView):

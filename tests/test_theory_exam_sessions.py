@@ -10,6 +10,7 @@ from apps.theory.services import (
     create_exam_session,
     finish_exam_session,
     get_session_for_user,
+    get_theory_categories,
     get_theory_summary,
     serialize_session_payload,
     submit_exam_answer,
@@ -95,6 +96,59 @@ def test_question_timeout_adds_timed_out_answer(user, seeded_questions):
     assert timed_out_answer.timed_out is True
     assert timed_out_answer.selected_answer is None
     assert timed_out_answer.awarded_points == 0
+
+
+def test_theory_categories_endpoint_returns_backend_categories(user, seeded_questions):
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/categories/")
+
+    assert response.status_code == 200
+    assert [category["id"] for category in response.data] == [
+        "road-rules",
+        "driving-technique",
+        "vehicle-maintenance",
+        "accident-and-first-aid",
+    ]
+    assert sum(category["totalQuestions"] for category in response.data) == len(seeded_questions)
+    assert all(category["category"] == "B" for category in response.data)
+
+
+def test_theory_categories_count_completed_questions(user, seeded_questions):
+    question = seeded_questions.filter(category="road-rules").first()
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=question.correct_answer,
+        is_correct=True,
+    )
+
+    categories = get_theory_categories(user)
+    road_rules = next(category for category in categories if category["id"] == "road-rules")
+
+    assert road_rules["completedQuestions"] == 1
+
+
+def test_theory_category_questions_endpoint_filters_by_category(user, seeded_questions):
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/categories/road-rules/questions/")
+
+    assert response.status_code == 200
+    assert response.data
+    assert {question["category"] for question in response.data} == {"road-rules"}
+    assert "correctAnswer" not in response.data[0]
+
+
+def test_theory_category_questions_endpoint_returns_404_for_unknown_category(user):
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/categories/unknown/questions/")
+
+    assert response.status_code == 404
 
 
 def test_theory_summary_is_empty_before_practice(user, seeded_questions):

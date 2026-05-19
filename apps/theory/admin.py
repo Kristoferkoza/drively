@@ -17,9 +17,9 @@ class QuestionOptionInline(admin.TabularInline):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ("external_id", "scope", "points", "correct_answer", "is_active", "updated_at")
-    list_filter = ("scope", "points", "is_active")
-    search_fields = ("external_id", "text")
+    list_display = ("external_id", "category", "topic", "scope", "points", "correct_answer", "is_active", "updated_at")
+    list_filter = ("category", "scope", "points", "is_active")
+    search_fields = ("external_id", "text", "topic")
     inlines = (QuestionOptionInline,)
 
 

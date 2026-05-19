@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Prefetch, Sum
+from django.db.models import Count, Prefetch, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -17,6 +17,7 @@ from .constants import (
     PASS_SCORE,
     SPECIALIST_TOTAL_SECONDS,
     TOTAL_QUESTIONS,
+    THEORY_CATEGORY_CONFIG,
 )
 from .models import (
     AnswerKey,
@@ -65,6 +66,46 @@ class TheoryAnswerEvent:
     is_correct: bool
     timed_out: bool
     answered_at: Any
+
+
+def get_answered_question_ids_for_user(user) -> set[int]:
+    exam_question_ids = ExamAnswer.objects.filter(session__user=user).exclude(
+        session__status=ExamSessionStatus.IN_PROGRESS
+    ).values_list("session_question__question_id", flat=True)
+    practice_question_ids = TheoryPracticeAnswer.objects.filter(user=user).values_list(
+        "question_id",
+        flat=True,
+    )
+
+    return {int(question_id) for question_id in exam_question_ids if question_id is not None} | {
+        int(question_id) for question_id in practice_question_ids if question_id is not None
+    }
+
+
+def get_theory_categories(user) -> list[dict[str, Any]]:
+    answered_question_ids = get_answered_question_ids_for_user(user)
+
+    total_by_category = dict(
+        Question.objects.filter(is_active=True)
+        .values("category")
+        .annotate(total=Count("id"))
+        .values_list("category", "total")
+    )
+    completed_by_category = dict(
+        Question.objects.filter(is_active=True, id__in=answered_question_ids)
+        .values("category")
+        .annotate(total=Count("id"))
+        .values_list("category", "total")
+    )
+
+    return [
+        {
+            **category,
+            "completedQuestions": completed_by_category.get(category["id"], 0),
+            "totalQuestions": total_by_category.get(category["id"], 0),
+        }
+        for category in THEORY_CATEGORY_CONFIG
+    ]
 
 
 def get_theory_summary(user) -> dict[str, Any]:

@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.theory.models import AnswerKey, Question, QuestionOption, QuestionScope
+from apps.theory.models import AnswerKey, Question, QuestionCategory, QuestionOption, QuestionScope
 
 YES_NO_OPTIONS = [
     {"key": AnswerKey.YES, "label": "Tak", "order": 0},
@@ -15,6 +15,58 @@ def specialist_options(a: str, b: str, c: str):
         {"key": AnswerKey.B, "label": b, "order": 1},
         {"key": AnswerKey.C, "label": c, "order": 2},
     ]
+
+
+def infer_question_category(external_id: str) -> str:
+    vehicle_keywords = (
+        "tyre",
+        "engine-oil",
+        "oil-warning",
+        "clean-plates",
+        "wipers",
+        "clean-lights",
+        "fluid-check",
+    )
+    first_aid_keywords = (
+        "first-aid",
+        "emergency-vehicle",
+        "alcohol",
+        "seatbelts",
+        "child",
+        "school-bus",
+    )
+    technique_keywords = (
+        "mirror",
+        "following-distance",
+        "roundabout",
+        "braking-distance",
+        "aquaplaning",
+        "engine-braking",
+        "abs",
+        "blind-spot",
+        "fatigue",
+        "eco-driving",
+        "skid",
+        "trailer",
+        "night-driving",
+        "route-planning",
+        "calm-driving",
+        "fuel-economy",
+    )
+
+    if any(keyword in external_id for keyword in vehicle_keywords):
+        return QuestionCategory.VEHICLE_MAINTENANCE
+    if any(keyword in external_id for keyword in first_aid_keywords):
+        return QuestionCategory.ACCIDENT_AND_FIRST_AID
+    if any(keyword in external_id for keyword in technique_keywords):
+        return QuestionCategory.DRIVING_TECHNIQUE
+    return QuestionCategory.ROAD_RULES
+
+
+def enrich_question_categories() -> None:
+    for question in QUESTIONS:
+        question.setdefault("category", infer_question_category(question["external_id"]))
+        question.setdefault("topic", "")
 
 
 QUESTIONS = [
@@ -71,6 +123,9 @@ QUESTIONS = [
     {"external_id": "specialist-1-route-planning", "scope": QuestionScope.SPECIALIST, "points": 1, "text": "Co może pomóc w bezpiecznej dłuższej podróży?", "correct_answer": AnswerKey.B, "options": specialist_options("Brak przerw", "Zaplanowanie trasy i odpoczynku", "Ignorowanie prognozy pogody")},
     {"external_id": "specialist-1-fluid-check", "scope": QuestionScope.SPECIALIST, "points": 1, "text": "Co warto sprawdzić przed dłuższą podróżą?", "correct_answer": AnswerKey.C, "options": specialist_options("Tylko kolor lakieru", "Wyłącznie muzykę w radiu", "Poziomy podstawowych płynów eksploatacyjnych")},
 ]
+
+
+enrich_question_categories()
 
 
 class Command(BaseCommand):

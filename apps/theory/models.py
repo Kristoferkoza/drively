@@ -24,6 +24,13 @@ class MediaType(models.TextChoices):
     VIDEO = "video", "Wideo"
 
 
+class QuestionCategory(models.TextChoices):
+    ROAD_RULES = "road-rules", "Przepisy ruchu drogowego"
+    DRIVING_TECHNIQUE = "driving-technique", "Technika kierowania pojazdem"
+    VEHICLE_MAINTENANCE = "vehicle-maintenance", "Budowa pojazdu i obsługa techniczna"
+    ACCIDENT_AND_FIRST_AID = "accident-and-first-aid", "Wypadek i pierwsza pomoc"
+
+
 class ExamSessionStatus(models.TextChoices):
     IN_PROGRESS = "in-progress", "W trakcie"
     FINISHED = "finished", "Zakończona"
@@ -34,6 +41,12 @@ class Question(models.Model):
     external_id = models.SlugField(max_length=160, unique=True)
     scope = models.CharField(max_length=20, choices=QuestionScope.choices)
     points = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(3)])
+    category = models.CharField(
+        max_length=40,
+        choices=QuestionCategory.choices,
+        default=QuestionCategory.ROAD_RULES,
+    )
+    topic = models.CharField(max_length=255, blank=True)
     text = models.TextField()
     correct_answer = models.CharField(max_length=3, choices=AnswerKey.choices)
     explanation = models.TextField(blank=True)
@@ -52,6 +65,7 @@ class Question(models.Model):
         ordering = ("scope", "-points", "external_id")
         indexes = [
             models.Index(fields=("scope", "points", "is_active")),
+            models.Index(fields=("category", "is_active")),
         ]
 
     def __str__(self) -> str:
