@@ -1,0 +1,288 @@
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import Iterable
+
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+from apps.theory.constants import (
+    EXAM_SESSION_BLUEPRINT,
+    EXAM_TOTAL_SECONDS,
+    MAX_SCORE,
+    PASS_SCORE,
+    TOTAL_QUESTIONS,
+)
+from apps.theory.models import (
+    ExamAnswer,
+    ExamSession,
+    ExamSessionQuestion,
+    ExamSessionStatus,
+    Question,
+    TheoryPracticeAnswer,
+)
+from apps.theory.services import (
+    build_media_snapshot,
+    build_options_snapshot,
+    get_question_timing,
+)
+
+DEMO_PASSWORD = "StrongPass123!"
+DEMO_USER_EMAIL = "student@drively.local"
+FRESH_USER_EMAIL = "fresh@drively.local"
+PERFECT_USER_EMAIL = "perfect@drively.local"
+ADMIN_USER_EMAIL = "admin@drively.local"
+DEMO_EMAILS = (DEMO_USER_EMAIL, FRESH_USER_EMAIL, PERFECT_USER_EMAIL, ADMIN_USER_EMAIL)
+
+
+class Command(BaseCommand):
+    help = (
+        "Seed local demo users and theory exam progress. "
+        "Intended for development only."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--skip-questions",
+            action="store_true",
+            help="Do not run seed_theory_questions before creating demo data.",
+        )
+        parser.add_argument(
+            "--with-admin",
+            action="store_true",
+            help=(
+                "Create a local demo admin user: "
+                "admin@drively.local / StrongPass123!."
+            ),
+        )
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        if not options["skip_questions"]:
+            call_command("seed_theory_questions")
+
+        questions = pick_demo_questions()
+        if len(questions) != TOTAL_QUESTIONS:
+            raise CommandError(
+                f"Expected {TOTAL_QUESTIONS} demo questions, got {len(questions)}. "
+                "Run seed_theory_questions first and make sure the blueprint can "
+                "be satisfied."
+            )
+
+        User = get_user_model()
+        User.objects.filter(email__in=DEMO_EMAILS).delete()
+
+        now = timezone.now()
+        student = create_demo_user(
+            email=DEMO_USER_EMAIL,
+            first_name="Jan",
+            last_name="Testowy",
+            birth_date=date(1997, 5, 12),
+            phone="+48 500 100 200",
+        )
+        create_demo_user(
+            email=FRESH_USER_EMAIL,
+            first_name="Anna",
+            last_name="Nowa",
+            birth_date=date(2001, 9, 21),
+            phone="+48 500 300 400",
+        )
+        perfect = create_demo_user(
+            email=PERFECT_USER_EMAIL,
+            first_name="Piotr",
+            last_name="Bezbladny",
+            birth_date=date(1994, 2, 8),
+            phone="+48 500 500 600",
+        )
+
+        create_finished_attempt(
+            user=student,
+            questions=questions,
+            started_at=now - timedelta(days=14, minutes=35),
+            wrong_orders=set(range(0, TOTAL_QUESTIONS, 2)),
+        )
+        create_finished_attempt(
+            user=student,
+            questions=questions,
+            started_at=now - timedelta(days=7, minutes=24),
+            wrong_orders=set(range(1, TOTAL_QUESTIONS, 4)),
+        )
+        latest_mistake_orders = {16, 17, 18, 19, 30, 31}
+        create_finished_attempt(
+            user=student,
+            questions=questions,
+            started_at=now - timedelta(days=1, minutes=18),
+            wrong_orders=latest_mistake_orders,
+        )
+        create_resolved_mistake_answer(
+            user=student,
+            question=questions[16],
+            answered_at=now - timedelta(hours=2),
+        )
+
+        create_finished_attempt(
+            user=perfect,
+            questions=questions,
+            started_at=now - timedelta(days=2, minutes=22),
+            wrong_orders=set(),
+        )
+
+        if options["with_admin"]:
+            User.objects.create_superuser(
+                email=ADMIN_USER_EMAIL,
+                password=DEMO_PASSWORD,
+                first_name="Admin",
+                last_name="Drively",
+                birth_date=date(1990, 1, 1),
+                phone="+48 500 700 800",
+                data_confirmed_at=now,
+                terms_accepted_at=now,
+                privacy_accepted_at=now,
+            )
+
+        self.stdout.write(self.style.SUCCESS("Seeded local demo data."))
+        self.stdout.write("\nDemo users:")
+        self.stdout.write(
+            f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
+            "statystyki i aktywne błędy"
+        )
+        self.stdout.write(
+            f"- {FRESH_USER_EMAIL} / {DEMO_PASSWORD} - puste konto do testów "
+            "empty state"
+        )
+        self.stdout.write(
+            f"- {PERFECT_USER_EMAIL} / {DEMO_PASSWORD} - zdany egzamin bez "
+            "aktywnych błędów"
+        )
+        if options["with_admin"]:
+            self.stdout.write(
+                f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora "
+                "Django"
+            )
+        self.stdout.write(
+            "\nRun again any time to reset demo users and their progress."
+        )
+
+
+def create_demo_user(
+    *,
+    email: str,
+    first_name: str,
+    last_name: str,
+    birth_date: date,
+    phone: str,
+):
+    now = timezone.now()
+    return get_user_model().objects.create_user(
+        email=email,
+        password=DEMO_PASSWORD,
+        first_name=first_name,
+        last_name=last_name,
+        birth_date=birth_date,
+        phone=phone,
+        data_confirmed_at=now,
+        terms_accepted_at=now,
+        privacy_accepted_at=now,
+    )
+
+
+def pick_demo_questions() -> list[Question]:
+    selected: list[Question] = []
+    for entry in EXAM_SESSION_BLUEPRINT:
+        questions = list(
+            Question.objects.filter(
+                is_active=True,
+                scope=entry["scope"],
+                points=entry["points"],
+            )
+            .prefetch_related("options")
+            .order_by("external_id")[: entry["count"]]
+        )
+        if len(questions) < entry["count"]:
+            raise CommandError(
+                f"Not enough {entry['scope']} questions worth "
+                f"{entry['points']} points. "
+                f"Required {entry['count']}, found {len(questions)}."
+            )
+        selected.extend(questions)
+    return selected
+
+
+def create_finished_attempt(
+    *,
+    user,
+    questions: list[Question],
+    started_at,
+    wrong_orders: Iterable[int],
+) -> ExamSession:
+    wrong_order_set = set(wrong_orders)
+    finished_at = started_at + timedelta(minutes=18, seconds=30)
+    session = ExamSession.objects.create(
+        user=user,
+        status=ExamSessionStatus.FINISHED,
+        started_at=started_at,
+        current_index=TOTAL_QUESTIONS,
+        current_question_started_at=finished_at,
+        total_questions=TOTAL_QUESTIONS,
+        total_seconds=EXAM_TOTAL_SECONDS,
+        pass_score=PASS_SCORE,
+        max_score=MAX_SCORE,
+        finished_at=finished_at,
+    )
+
+    for order, question in enumerate(questions):
+        timing = get_question_timing(question.scope)
+        session_question = ExamSessionQuestion.objects.create(
+            session=session,
+            question=question,
+            order=order,
+            read_seconds=timing.read_seconds,
+            answer_seconds=timing.answer_seconds,
+            snapshot_external_id=question.external_id,
+            snapshot_scope=question.scope,
+            snapshot_points=question.points,
+            snapshot_text=question.text,
+            snapshot_options=build_options_snapshot(question),
+            snapshot_correct_answer=question.correct_answer,
+            snapshot_explanation=question.explanation,
+            snapshot_media=build_media_snapshot(question),
+        )
+        selected_answer = (
+            get_wrong_answer(question)
+            if order in wrong_order_set
+            else question.correct_answer
+        )
+        is_correct = selected_answer == question.correct_answer
+        ExamAnswer.objects.create(
+            session=session,
+            session_question=session_question,
+            selected_answer=selected_answer,
+            is_correct=is_correct,
+            awarded_points=question.points if is_correct else 0,
+            timed_out=False,
+            answered_at=started_at + timedelta(seconds=35 * (order + 1)),
+        )
+
+    return session
+
+
+def create_resolved_mistake_answer(*, user, question: Question, answered_at):
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=question.correct_answer,
+        is_correct=True,
+        answered_at=answered_at,
+    )
+
+
+def get_wrong_answer(question: Question) -> str:
+    for option in question.options.all():
+        if option.key != question.correct_answer:
+            return option.key
+    raise CommandError(
+        f"Question {question.external_id} does not have a wrong answer option."
+    )
