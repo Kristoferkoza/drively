@@ -12,6 +12,8 @@ from .views import (
     TheoryCategoryQuestionListView,
     TheoryMistakeAnswerView,
     TheoryMistakeListView,
+    TheoryQuickReviewAnswerView,
+    TheoryQuickReviewListView,
     TheorySummaryView,
 )
 
@@ -27,6 +29,12 @@ urlpatterns = [
         "categories/<slug:category_id>/questions/<slug:question_external_id>/answer/",
         TheoryCategoryQuestionAnswerView.as_view(),
         name="theory-category-question-answer",
+    ),
+    path("quick-review/", TheoryQuickReviewListView.as_view(), name="theory-quick-review-list"),
+    path(
+        "quick-review/<slug:question_external_id>/answer/",
+        TheoryQuickReviewAnswerView.as_view(),
+        name="theory-quick-review-answer",
     ),
     path("mistakes/", TheoryMistakeListView.as_view(), name="theory-mistake-list"),
     path(

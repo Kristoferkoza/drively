@@ -200,6 +200,8 @@ def serialize_question_from_model(question: Question, *, last_answered_at=None) 
         "sourceQuestionId": question.external_id,
         "scope": question.scope,
         "points": question.points,
+        "category": question.category,
+        "topic": question.topic,
         "text": question.text,
         "options": build_options_snapshot(question),
         "media": build_media_snapshot(question),
@@ -218,6 +220,49 @@ def get_theory_mistakes(user, *, limit: int = 50) -> list[dict[str, Any]]:
         serialize_theory_mistake(event)
         for event in get_latest_theory_mistake_events(user, limit=limit)
     ]
+
+
+def get_quick_review_questions(user, *, limit: int = 5) -> list[dict[str, Any]]:
+    selected_questions: list[Question] = []
+    selected_ids: set[int] = set()
+
+    for event in get_latest_theory_mistake_events(user, limit=limit):
+        if not event.question.is_active or event.question.id in selected_ids:
+            continue
+        selected_questions.append(event.question)
+        selected_ids.add(event.question.id)
+        if len(selected_questions) >= limit:
+            return [serialize_question_from_model(question) for question in selected_questions]
+
+    answered_question_ids = get_answered_question_ids_for_user(user)
+    remaining = limit - len(selected_questions)
+
+    if remaining > 0:
+        unanswered_questions = Question.objects.filter(is_active=True).exclude(
+            id__in=answered_question_ids | selected_ids,
+        ).prefetch_related("options").order_by("?")[:remaining]
+
+        for question in unanswered_questions:
+            selected_questions.append(question)
+            selected_ids.add(question.id)
+
+    remaining = limit - len(selected_questions)
+    if remaining > 0:
+        fallback_questions = Question.objects.filter(is_active=True).exclude(
+            id__in=selected_ids,
+        ).prefetch_related("options").order_by("?")[:remaining]
+
+        selected_questions.extend(fallback_questions)
+
+    return [serialize_question_from_model(question) for question in selected_questions]
+
+
+def submit_quick_review_answer(*, user, question_external_id: str, selected_answer: str) -> dict[str, Any]:
+    return submit_theory_practice_answer(
+        user=user,
+        question_external_id=question_external_id,
+        selected_answer=selected_answer,
+    )
 
 
 def submit_theory_practice_answer(

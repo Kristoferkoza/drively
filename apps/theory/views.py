@@ -19,6 +19,8 @@ from .services import (
     serialize_exam_attempt_summary,
     get_theory_categories,
     get_theory_mistakes,
+    get_quick_review_questions,
+    submit_quick_review_answer,
     submit_theory_category_answer,
     submit_theory_mistake_answer,
 )
@@ -57,6 +59,33 @@ class TheoryCategoryQuestionAnswerView(APIView):
             result = submit_theory_category_answer(
                 user=request.user,
                 category_id=category_id,
+                question_external_id=question_external_id,
+                selected_answer=serializer.validated_data["selectedAnswer"],
+            )
+        except Question.DoesNotExist as exc:
+            raise Http404 from exc
+        except InvalidAnswerError:
+            return Response(
+                {"code": "invalid-answer", "detail": "Wybrana odpowiedź nie pasuje do pytania."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(result, status=status.HTTP_201_CREATED)
+
+
+class TheoryQuickReviewListView(APIView):
+    def get(self, request):
+        return Response(get_quick_review_questions(request.user))
+
+
+class TheoryQuickReviewAnswerView(APIView):
+    def post(self, request, question_external_id):
+        serializer = SubmitMistakeAnswerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            result = submit_quick_review_answer(
+                user=request.user,
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
             )

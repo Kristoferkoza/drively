@@ -378,3 +378,66 @@ def test_category_quiz_answer_returns_404_for_question_from_other_category(user,
     )
 
     assert response.status_code == 404
+
+
+def test_quick_review_endpoint_returns_five_questions_without_answers(user, seeded_questions):
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/quick-review/")
+
+    assert response.status_code == 200
+    assert len(response.data) == 5
+    assert all("sourceQuestionId" in question for question in response.data)
+    assert all("correctAnswer" not in question for question in response.data)
+
+
+def test_quick_review_prioritizes_active_mistakes(user, seeded_questions):
+    question = seeded_questions.prefetch_related("options").first()
+    assert question is not None
+    wrong_answer = next(
+        option.key
+        for option in question.options.all()
+        if option.key != question.correct_answer
+    )
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=wrong_answer,
+        is_correct=False,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/quick-review/")
+
+    assert response.status_code == 200
+    assert response.data[0]["sourceQuestionId"] == question.external_id
+
+
+def test_quick_review_answer_is_saved_as_practice_answer(user, seeded_questions):
+    question = seeded_questions.prefetch_related("options").first()
+    assert question is not None
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        f"/api/v1/theory/quick-review/{question.external_id}/answer/",
+        {"selectedAnswer": question.correct_answer},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["sourceQuestionId"] == question.external_id
+    assert response.data["selectedAnswer"] == question.correct_answer
+    assert response.data["isCorrect"] is True
+    assert response.data["resolved"] is True
+    assert response.data["correctAnswer"] == question.correct_answer
+    assert TheoryPracticeAnswer.objects.filter(
+        user=user,
+        question=question,
+        selected_answer=question.correct_answer,
+        is_correct=True,
+    ).exists()
