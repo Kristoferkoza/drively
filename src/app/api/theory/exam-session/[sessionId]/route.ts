@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { api } from '@/server';
 
-import { getExamSession } from '@/app/(dashboard)/teoria/lib/exam-session.server';
+import { proxyExamSessionResponse } from '../_lib/django-exam-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,14 +9,12 @@ export async function GET(
     context: { params: Promise<{ sessionId: string }> },
 ) {
     const { sessionId } = await context.params;
-    const session = getExamSession(sessionId);
+    const response = await api.get(
+        `/api/v1/theory/exam-sessions/${sessionId}/`,
+    );
 
-    if (!session) {
-        return NextResponse.json(
-            { message: 'Nie znaleziono sesji egzaminu.' },
-            { status: 404 },
-        );
-    }
-
-    return NextResponse.json(session);
+    return proxyExamSessionResponse(
+        response,
+        'Nie znaleziono sesji egzaminu.',
+    );
 }

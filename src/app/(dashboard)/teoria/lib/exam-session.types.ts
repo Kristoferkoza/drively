@@ -20,17 +20,21 @@ export interface ExamMedia {
     alt: string;
 }
 
-export interface ExamQuestion {
+export interface ExamQuestionPublic {
     id: string;
     scope: ExamScope;
     points: 1 | 2 | 3;
     text: string;
     options: ExamQuestionOption[];
-    correctAnswer: ExamAnswerKey;
     media?: ExamMedia;
 }
 
-export interface ExamQuestionState extends ExamQuestion {
+export interface ExamQuestion extends ExamQuestionPublic {
+    correctAnswer: ExamAnswerKey;
+    explanation?: string;
+}
+
+export interface ExamQuestionState extends ExamQuestionPublic {
     startedAtMs: number;
     readSeconds: number;
     answerSeconds: number;
@@ -60,9 +64,10 @@ export interface ExamSessionPayload {
     currentIndex: number;
     totalQuestions: number;
     startedAtMs: number;
+    serverNowMs?: number;
     globalDeadlineAtMs: number;
     currentQuestion: ExamQuestionState | null;
     answers: ExamAnswerRecord[];
-    reviewQuestions?: ExamQuestion[];
+    reviewQuestions?: ExamQuestion[] | null;
     result: ExamResult | null;
 }

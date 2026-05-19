@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { submitExamAnswer } from '@/app/(dashboard)/teoria/lib/exam-session.server';
+import { api } from '@/server';
+
+import { proxyExamSessionResponse } from '../../_lib/django-exam-session';
 
 export const dynamic = 'force-dynamic';
 
 const answerRequestSchema = z.object({
-    questionId: z.string().min(1).optional(),
+    questionId: z.string().min(1),
     selectedAnswer: z.enum(['TAK', 'NIE', 'A', 'B', 'C']).nullable().optional(),
 });
 
@@ -25,32 +27,16 @@ export async function POST(
         );
     }
 
-    const result = submitExamAnswer({
-        sessionId,
-        questionId: parsedBody.data.questionId,
-        selectedAnswer: parsedBody.data.selectedAnswer ?? null,
-    });
+    const response = await api.post(
+        `/api/v1/theory/exam-sessions/${sessionId}/answers/`,
+        {
+            questionId: parsedBody.data.questionId,
+            selectedAnswer: parsedBody.data.selectedAnswer ?? null,
+        },
+    );
 
-    if (result.status === 'not-found') {
-        return NextResponse.json(
-            { message: 'Nie znaleziono sesji egzaminu.' },
-            { status: 404 },
-        );
-    }
-
-    if (result.status === 'stale-question') {
-        return NextResponse.json(
-            { message: 'Odpowiedź dotyczy nieaktualnego pytania.' },
-            { status: 409 },
-        );
-    }
-
-    if (result.status === 'invalid-answer') {
-        return NextResponse.json(
-            { message: 'Wybrana odpowiedź nie pasuje do aktualnego pytania.' },
-            { status: 400 },
-        );
-    }
-
-    return NextResponse.json(result.session);
+    return proxyExamSessionResponse(
+        response,
+        'Nie udało się zapisać odpowiedzi.',
+    );
 }
