@@ -20,6 +20,25 @@ export class LoginUnexpectedError extends Error {
     }
 }
 
+const readJson = async (response: Response): Promise<Record<string, unknown>> => {
+    try {
+        return (await response.json()) as Record<string, unknown>;
+    } catch {
+        return {};
+    }
+};
+
+const isEmailNotVerifiedResponse = (data: Record<string, unknown>): boolean => {
+    if (data.code === 'email_not_verified') return true;
+
+    const detail = data.detail;
+    if (typeof detail !== 'object' || detail === null || !('code' in detail)) {
+        return false;
+    }
+
+    return (detail as Record<string, unknown>).code === 'email_not_verified';
+};
+
 export const loginService = async (email: string, password: string) => {
     let response: Response;
 
@@ -36,7 +55,16 @@ export const loginService = async (email: string, password: string) => {
         redirect('/strona-glowna');
     }
 
-    if (response.status === 400 || response.status === 401) {
+    if (
+        response.status === 400 ||
+        response.status === 401 ||
+        response.status === 403
+    ) {
+        const data = await readJson(response);
+        if (isEmailNotVerifiedResponse(data)) {
+            redirect(`/sprawdz-email?email=${encodeURIComponent(email)}`);
+        }
+
         throw new LoginUnauthorizedError(`${response.status}`);
     }
 

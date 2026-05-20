@@ -27,6 +27,10 @@ export default async function RootLayout({
         redirect('/logowanie');
     }
 
+    if (!profile.emailVerifiedAt) {
+        redirect(`/sprawdz-email?email=${encodeURIComponent(profile.email)}`);
+    }
+
     const navState = mockWorkerNavState;
     // const navState = await getDashboardNavState();
 

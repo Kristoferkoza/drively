@@ -16,6 +16,7 @@ export const currentUserSchema = z.object({
     dataConfirmedAt: z.string().nullable().optional(),
     termsAcceptedAt: z.string().nullable().optional(),
     privacyAcceptedAt: z.string().nullable().optional(),
+    emailVerifiedAt: z.string().nullable().optional(),
     date_joined: z.string(),
 });
 

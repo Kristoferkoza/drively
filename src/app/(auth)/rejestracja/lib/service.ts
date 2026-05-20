@@ -1,7 +1,5 @@
 import { redirect } from 'next/navigation';
 
-import { readAuthTokens, requestAuthTokens, setAuthCookies } from '@/server';
-
 import { registerGateway } from './gateway';
 import type { RegisterApiPayload } from './schemas';
 
@@ -45,18 +43,6 @@ const tryReadMessage = async (response: Response) => {
     }
 };
 
-const loginRegisteredUser = async (email: string, password: string) => {
-    const response = await requestAuthTokens(email, password);
-    if (!response.ok) {
-        throw new RegisterUnexpectedError(
-            `Nie udało się zalogować po rejestracji: ${response.status}`,
-        );
-    }
-
-    const tokens = await readAuthTokens(response);
-    await setAuthCookies(tokens);
-};
-
 export const registerService = async (payload: RegisterApiPayload) => {
     let response: Response;
 
@@ -68,8 +54,7 @@ export const registerService = async (payload: RegisterApiPayload) => {
     }
 
     if (response.status === 201) {
-        await loginRegisteredUser(payload.email, payload.password);
-        redirect('/strona-glowna');
+        redirect(`/sprawdz-email?email=${encodeURIComponent(payload.email)}`);
     }
 
     if (response.status === 409 || response.status === 400) {
