@@ -30,19 +30,48 @@ const categoryQuestionListSchema = z.array(categoryQuestionSchema);
 export type AnswerKey = z.infer<typeof answerKeySchema>;
 export type TheoryCategoryQuestion = z.infer<typeof categoryQuestionSchema>;
 
+export interface TheoryCategoryQuestionsResult {
+    questions: TheoryCategoryQuestion[];
+    errorMessage?: string;
+}
+
 export const getTheoryCategoryQuestions = async (
     categoryId: string,
-): Promise<TheoryCategoryQuestion[]> => {
+): Promise<TheoryCategoryQuestionsResult> => {
     try {
         const response = await api.get(
             `/api/v1/theory/categories/${categoryId}/questions/`,
         );
-        if (!response.ok) return [];
+        if (!response.ok) {
+            return {
+                questions: [],
+                errorMessage:
+                    'Nie udało się pobrać pytań z tej kategorii. Odśwież stronę albo spróbuj ponownie za chwilę.',
+            };
+        }
 
         const raw = await response.json();
-        return categoryQuestionListSchema.parse(raw);
+        const parsed = categoryQuestionListSchema.safeParse(raw);
+
+        if (!parsed.success) {
+            console.error(
+                '[getTheoryCategoryQuestions] Invalid API response:',
+                parsed.error,
+            );
+            return {
+                questions: [],
+                errorMessage:
+                    'Backend zwrócił nieprawidłowy format pytań z kategorii.',
+            };
+        }
+
+        return { questions: parsed.data };
     } catch (error) {
         console.error('[getTheoryCategoryQuestions] API error:', error);
-        return [];
+        return {
+            questions: [],
+            errorMessage:
+                'Nie udało się połączyć z backendem podczas pobierania pytań z kategorii.',
+        };
     }
 };

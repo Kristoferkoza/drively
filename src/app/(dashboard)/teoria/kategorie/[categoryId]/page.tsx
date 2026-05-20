@@ -40,7 +40,8 @@ export default async function TheoryCategoryPage({
     );
     if (!category) notFound();
 
-    const questions = await getTheoryCategoryQuestions(category.id);
+    const questionsResult = await getTheoryCategoryQuestions(category.id);
+    const questions = questionsResult.questions;
 
     return (
         <div className="space-y-6">
@@ -72,7 +73,7 @@ export default async function TheoryCategoryPage({
                 <div className="flex items-baseline justify-between gap-3">
                     <SectionHeader label="Quiz z kategorii" />
                     <p className="text-muted-foreground text-sm">
-                        {questions.length} pytań
+                        {questions.length} pytań do zaliczenia
                     </p>
                 </div>
 
@@ -80,6 +81,7 @@ export default async function TheoryCategoryPage({
                     categoryId={category.id}
                     categoryName={category.name}
                     initialQuestions={questions}
+                    loadErrorMessage={questionsResult.errorMessage}
                 />
             </div>
         </div>

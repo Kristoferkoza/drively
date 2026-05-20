@@ -35,6 +35,7 @@ interface CategoryQuizClientProps {
     categoryId: string;
     categoryName: string;
     initialQuestions: TheoryCategoryQuestion[];
+    loadErrorMessage?: string;
 }
 
 const scopeLabels: Record<TheoryCategoryQuestion['scope'], string> = {
@@ -55,6 +56,7 @@ export const CategoryQuizClient = ({
     categoryId,
     categoryName,
     initialQuestions,
+    loadErrorMessage,
 }: CategoryQuizClientProps) => {
     const [questions, setQuestions] = useState(initialQuestions);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -142,16 +144,30 @@ export const CategoryQuizClient = ({
     };
 
     if (!currentQuestion) {
+        if (loadErrorMessage) {
+            return (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Nie udało się pobrać pytań.</CardTitle>
+                        <CardDescription>{loadErrorMessage}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-wrap gap-3">
+                        <Button asChild>
+                            <Link href="/teoria">Wróć do teorii</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            );
+        }
+
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>
-                        Świetnie, ta kategoria jest przerobiona.
-                    </CardTitle>
+                    <CardTitle>Świetnie, nie ma już pytań do zaliczenia.</CardTitle>
                     <CardDescription>
-                        W tym trybie poprawna odpowiedź zapisuje postęp nauki.
-                        Błędna odpowiedź trafia do „Twoich błędów” i wraca na
-                        koniec kolejki w aktualnym quizie.
+                        W tej kategorii nie ma aktualnie pytań, które wymagają
+                        powtórki. Jeśli odpowiesz błędnie w innym trybie nauki,
+                        pytanie może ponownie pojawić się w odpowiedniej kategorii.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3">
