@@ -1,7 +1,10 @@
 import { ProfilePreferencesTab } from './components/ProfilePreferencesTab';
-import { getNotificationPreferencesMock } from './lib/mock-api';
+import { getNotificationPreferencesAction } from './lib/actions';
+import { defaultNotificationPreferences } from './lib/constants';
 
 export default async function ProfilePreferencesPage() {
-    const data = await getNotificationPreferencesMock();
+    const data =
+        (await getNotificationPreferencesAction()) ?? defaultNotificationPreferences;
+
     return <ProfilePreferencesTab initialData={data} />;
 }

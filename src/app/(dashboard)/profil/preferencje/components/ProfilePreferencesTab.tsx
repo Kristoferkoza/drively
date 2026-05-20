@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { safeGet } from '@/utils/safeGet';
 
-import { updateNotificationPreferencesMock } from '../lib/mock-api';
+import { updateNotificationPreferencesAction } from '../lib/actions';
 import {
     notificationPreferencesSchema,
     type NotificationPreferences,
@@ -35,7 +35,8 @@ export const ProfilePreferencesTab = ({
         setPendingKey(String(key));
 
         try {
-            await updateNotificationPreferencesMock(next);
+            const saved = await updateNotificationPreferencesAction(next);
+            setPrefs(saved);
             toast.success('Preferencje zostały zapisane');
         } catch {
             setPrefs(prefs);
