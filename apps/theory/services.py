@@ -82,8 +82,36 @@ def get_answered_question_ids_for_user(user) -> set[int]:
     }
 
 
+def get_completed_question_ids_for_user(user) -> set[int]:
+    latest_correctness_by_question_id: dict[int, bool] = {}
+
+    for event in get_latest_theory_answer_events(user):
+        question_id = event.question.id
+        if question_id in latest_correctness_by_question_id:
+            continue
+
+        latest_correctness_by_question_id[int(question_id)] = event.is_correct
+
+    return {
+        question_id
+        for question_id, is_correct in latest_correctness_by_question_id.items()
+        if is_correct
+    }
+
+
+def get_category_practice_questions(user, category_id: str):
+    completed_question_ids = get_completed_question_ids_for_user(user)
+
+    return (
+        Question.objects.filter(category=category_id, is_active=True)
+        .exclude(id__in=completed_question_ids)
+        .prefetch_related("options")
+        .order_by("scope", "-points", "external_id")
+    )
+
+
 def get_theory_categories(user) -> list[dict[str, Any]]:
-    answered_question_ids = get_answered_question_ids_for_user(user)
+    completed_question_ids = get_completed_question_ids_for_user(user)
 
     total_by_category = dict(
         Question.objects.filter(is_active=True)
@@ -92,7 +120,7 @@ def get_theory_categories(user) -> list[dict[str, Any]]:
         .values_list("category", "total")
     )
     completed_by_category = dict(
-        Question.objects.filter(is_active=True, id__in=answered_question_ids)
+        Question.objects.filter(is_active=True, id__in=completed_question_ids)
         .values("category")
         .annotate(total=Count("id"))
         .values_list("category", "total")

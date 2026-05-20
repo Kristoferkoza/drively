@@ -17,6 +17,7 @@ from .services import (
     submit_exam_answer,
     get_theory_summary,
     serialize_exam_attempt_summary,
+    get_category_practice_questions,
     get_theory_categories,
     get_theory_mistakes,
     get_quick_review_questions,
@@ -40,10 +41,9 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
         if category_id not in THEORY_CATEGORY_IDS:
             raise Http404
 
-        return (
-            Question.objects.filter(category=category_id, is_active=True)
-            .prefetch_related("options")
-            .order_by("scope", "-points", "external_id")
+        return get_category_practice_questions(
+            self.request.user,
+            category_id,
         )
 
 

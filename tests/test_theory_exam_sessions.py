@@ -136,6 +136,33 @@ def test_theory_categories_count_completed_questions(user, seeded_questions):
     assert road_rules["completedQuestions"] == 1
 
 
+def test_theory_categories_do_not_count_latest_wrong_answer_as_completed(user, seeded_questions):
+    question = seeded_questions.filter(category="road-rules").prefetch_related("options").first()
+    assert question is not None
+    wrong_answer = next(
+        option.key
+        for option in question.options.all()
+        if option.key != question.correct_answer
+    )
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=question.correct_answer,
+        is_correct=True,
+    )
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=wrong_answer,
+        is_correct=False,
+    )
+
+    categories = get_theory_categories(user)
+    road_rules = next(category for category in categories if category["id"] == "road-rules")
+
+    assert road_rules["completedQuestions"] == 0
+
+
 def test_theory_category_questions_endpoint_filters_by_category(user, seeded_questions):
     client = APIClient()
     client.force_authenticate(user=user)
@@ -146,6 +173,26 @@ def test_theory_category_questions_endpoint_filters_by_category(user, seeded_que
     assert response.data
     assert {question["category"] for question in response.data} == {"road-rules"}
     assert "correctAnswer" not in response.data[0]
+
+
+def test_theory_category_questions_endpoint_returns_only_uncompleted_questions(user, seeded_questions):
+    question = seeded_questions.filter(category="road-rules").first()
+    assert question is not None
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=question.correct_answer,
+        is_correct=True,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/theory/categories/road-rules/questions/")
+
+    assert response.status_code == 200
+    source_question_ids = {item["sourceQuestionId"] for item in response.data}
+    assert question.external_id not in source_question_ids
 
 
 def test_theory_category_questions_endpoint_returns_404_for_unknown_category(user):
