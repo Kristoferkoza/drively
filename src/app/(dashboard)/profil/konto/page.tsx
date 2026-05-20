@@ -1,8 +1,8 @@
 import { ProfileAccountTab } from './components/ProfileAccountTab';
-import { getUserAccountMock } from './lib/mock-api';
+import { getUserAccountAction } from './lib/actions';
 
 export default async function ProfileAccountPage() {
-    const account = await getUserAccountMock();
+    const account = await getUserAccountAction();
     if (!account) throw new Error('/profil/konto USER ACCOUNT');
 
     return <ProfileAccountTab initialAccount={account} />;
