@@ -167,6 +167,16 @@ class AccountOverviewSerializer(serializers.Serializer):
         return False
 
 
+class AccountDeactivationSerializer(serializers.Serializer):
+    confirmation = serializers.CharField(trim_whitespace=True)
+    refresh = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_confirmation(self, value: str) -> str:
+        if value != "USUŃ KONTO":
+            raise serializers.ValidationError("Wpisz 'USUŃ KONTO' aby potwierdzić.")
+        return value
+
+
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     """JWT serializer that returns basic user data next to tokens."""
 

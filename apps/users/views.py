@@ -8,6 +8,7 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .serializers import (
+    AccountDeactivationSerializer,
     AccountOverviewSerializer,
     EmailTokenObtainPairSerializer,
     LogoutSerializer,
@@ -50,6 +51,26 @@ class AccountOverviewView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+    def delete(self, request):
+        serializer = AccountDeactivationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        refresh = serializer.validated_data.get("refresh")
+        if refresh:
+            try:
+                token = RefreshToken(refresh)
+                token.blacklist()
+            except TokenError:
+                return Response(
+                    {"detail": "Nieprawidłowy albo wygasły refresh token."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        request.user.is_active = False
+        request.user.save(update_fields=["is_active"])
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class PasswordChangeView(APIView):

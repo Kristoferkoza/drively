@@ -228,3 +228,44 @@ def test_password_change_updates_last_password_change_timestamp():
 
     user.refresh_from_db()
     assert user.last_password_change_at is not None
+
+
+
+def test_authenticated_user_can_deactivate_account():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO"},
+        format="json",
+    )
+
+    assert response.status_code == 204
+
+    user.refresh_from_db()
+    assert user.is_active is False
+
+
+def test_account_deactivation_requires_confirmation_phrase():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "usuń"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+
+    user.refresh_from_db()
+    assert user.is_active is True
