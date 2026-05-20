@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useState, useTransition } from 'react';
 
 import {
     Calendar,
@@ -15,11 +15,14 @@ import {
 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/utils/date';
 
 import type { UserAccount } from '../lib/schemas';
+import { requestEmailVerificationAction } from '../lib/email-verification-actions';
 import { AccountInfoTile } from './AccountInfoTile';
 
 interface ProfileAccountTabProps {
@@ -75,6 +78,10 @@ export const ProfileAccountTab = ({
     initialAccount,
 }: ProfileAccountTabProps) => {
     const id = useId();
+    const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
+    const [verificationError, setVerificationError] = useState<string | null>(null);
+    const [debugVerificationUrl, setDebugVerificationUrl] = useState<string | null>(null);
+    const [isVerificationPending, startVerificationTransition] = useTransition();
     const titleId = `${id}-profile-account-title`;
     const verificationTitleId = `${id}-profile-verification-title`;
 
@@ -82,6 +89,27 @@ export const ProfileAccountTab = ({
     const verification = verificationMeta[initialAccount.verificationStatus];
 
     const createdAtLabel = formatDate(initialAccount.createdAt, { long: true });
+
+    const handleRequestVerification = () => {
+        setVerificationMessage(null);
+        setVerificationError(null);
+        setDebugVerificationUrl(null);
+
+        startVerificationTransition(async () => {
+            const result = await requestEmailVerificationAction();
+            if (!result.success) {
+                setVerificationError(
+                    result.message ?? 'Nie udało się wysłać linku weryfikacyjnego.',
+                );
+                return;
+            }
+
+            setVerificationMessage(
+                result.message ?? 'Wysłaliśmy link potwierdzający adres e-mail.',
+            );
+            setDebugVerificationUrl(result.debugEmailVerificationUrl ?? null);
+        });
+    };
 
     const lastLoginLabel = initialAccount.lastLoginAt
         ? formatDateTime(initialAccount.lastLoginAt)
@@ -207,6 +235,54 @@ export const ProfileAccountTab = ({
                         <p className="text-muted-foreground text-sm">
                             {verification.description}
                         </p>
+
+                        {initialAccount.emailVerifiedAt ? (
+                            <p className="text-muted-foreground mt-2 text-xs">
+                                Potwierdzono:{' '}
+                                {formatDateTime(initialAccount.emailVerifiedAt)}
+                            </p>
+                        ) : null}
+
+                        {initialAccount.verificationStatus !== 'VERIFIED' ? (
+                            <div className="mt-4 space-y-3">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={handleRequestVerification}
+                                    disabled={isVerificationPending}
+                                >
+                                    {isVerificationPending ? (
+                                        <>
+                                            <Spinner />
+                                            Wysyłanie...
+                                        </>
+                                    ) : (
+                                        'Wyślij link weryfikacyjny'
+                                    )}
+                                </Button>
+
+                                {verificationMessage ? (
+                                    <p className="text-sm text-green-700">
+                                        {verificationMessage}
+                                    </p>
+                                ) : null}
+
+                                {verificationError ? (
+                                    <p className="text-destructive text-sm">
+                                        {verificationError}
+                                    </p>
+                                ) : null}
+
+                                {debugVerificationUrl ? (
+                                    <a
+                                        href={debugVerificationUrl}
+                                        className="text-primary block break-all text-xs underline underline-offset-4"
+                                    >
+                                        Link testowy: {debugVerificationUrl}
+                                    </a>
+                                ) : null}
+                            </div>
+                        ) : null}
                     </div>
                 </div>
             </div>
