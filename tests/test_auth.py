@@ -6,7 +6,8 @@ from rest_framework.test import APIClient
 pytestmark = pytest.mark.django_db
 
 
-def test_user_can_register_with_required_profile_data():
+def test_user_can_register_with_required_profile_data(settings, mailoutbox):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     client = APIClient()
 
     response = client.post(
@@ -36,6 +37,8 @@ def test_user_can_register_with_required_profile_data():
     assert response.data["privacyAcceptedAt"]
     assert response.data["dataConfirmedAt"]
     assert "password" not in response.data
+    assert response.data["emailVerifiedAt"] is None
+    assert len(mailoutbox) == 1
 
     user = get_user_model().objects.get(email="new-driver@example.com")
     assert user.phone == "+48 600 700 800"
@@ -339,8 +342,68 @@ def test_authenticated_user_can_update_notification_preferences():
     assert preferences.show_learning_section is False
 
 
+
+def test_unverified_user_cannot_obtain_jwt_token():
+    get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/token/",
+        {"email": "driver@example.com", "password": "StrongPass123!"},
+        format="json",
+    )
+
+    assert response.status_code == 401
+    assert response.data["code"] == "email_not_verified"
+
+
+def test_verified_user_can_obtain_jwt_token():
+    get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/token/",
+        {"email": "driver@example.com", "password": "StrongPass123!"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["access"]
+    assert response.data["refresh"]
+
+
+def test_public_email_verification_request_sends_generic_message(settings, mailoutbox):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.EMAIL_DEBUG_LINKS = True
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/email/verification/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["debugEmailVerificationUrl"].startswith(
+        "http://localhost:3000/potwierdz-email/"
+    )
+    assert len(mailoutbox) == 1
+
+
 def test_password_reset_request_returns_generic_message_for_existing_user(settings, mailoutbox):
-    settings.DEBUG = True
+    settings.EMAIL_DEBUG_LINKS = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     get_user_model().objects.create_user(
@@ -380,7 +443,7 @@ def test_password_reset_request_does_not_reveal_missing_email(settings, mailoutb
 
 
 def test_password_reset_confirm_changes_password(settings):
-    settings.DEBUG = True
+    settings.EMAIL_DEBUG_LINKS = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     user = get_user_model().objects.create_user(
@@ -438,7 +501,7 @@ def test_password_reset_confirm_rejects_invalid_token():
 
 
 def test_authenticated_user_can_request_email_verification_link(settings):
-    settings.DEBUG = True
+    settings.EMAIL_DEBUG_LINKS = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     user = get_user_model().objects.create_user(
         email="driver@example.com",
@@ -457,7 +520,7 @@ def test_authenticated_user_can_request_email_verification_link(settings):
 
 
 def test_user_can_confirm_email_with_token(settings):
-    settings.DEBUG = True
+    settings.EMAIL_DEBUG_LINKS = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     user = get_user_model().objects.create_user(
         email="driver@example.com",

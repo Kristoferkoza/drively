@@ -1,11 +1,16 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import (
+    TokenObtainPairSerializer,
+    TokenRefreshSerializer,
+)
+from rest_framework_simplejwt.settings import api_settings
 
 from .models import UserNotificationPreferences
 
@@ -209,6 +214,33 @@ class AccountDeactivationSerializer(serializers.Serializer):
         return value
 
 
+class EmailVerificationRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=False)
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            return attrs
+
+        if not attrs.get("email"):
+            raise serializers.ValidationError(
+                {"email": "Podaj adres e-mail, aby wysłać link weryfikacyjny."}
+            )
+
+        return attrs
+
+    def get_user(self):
+        email = self.validated_data.get("email")
+        if not email:
+            return None
+
+        return (
+            User.objects.filter(email__iexact=email.lower(), is_active=True)
+            .order_by("id")
+            .first()
+        )
+
+
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     """JWT serializer that returns basic user data next to tokens."""
 
@@ -224,8 +256,48 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
+
+        if not self.user.email_verified_at:
+            raise AuthenticationFailed(
+                {
+                    "detail": "Potwierdź adres e-mail przed zalogowaniem.",
+                    "code": "email_not_verified",
+                    "email": self.user.email,
+                },
+                code="email_not_verified",
+            )
+
         data["user"] = UserSerializer(self.user).data
         return data
+
+
+class EmailVerifiedTokenRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        refresh = self.token_class(attrs["refresh"])
+        user_id = refresh.get(api_settings.USER_ID_CLAIM)
+
+        try:
+            user = User.objects.get(
+                **{api_settings.USER_ID_FIELD: user_id},
+                is_active=True,
+            )
+        except User.DoesNotExist:
+            raise AuthenticationFailed(
+                "Nie znaleziono aktywnego konta dla tego tokenu.",
+                code="user_not_found",
+            )
+
+        if not user.email_verified_at:
+            raise AuthenticationFailed(
+                {
+                    "detail": "Potwierdź adres e-mail, aby odświeżyć sesję.",
+                    "code": "email_not_verified",
+                    "email": user.email,
+                },
+                code="email_not_verified",
+            )
+
+        return super().validate(attrs)
 
 
 class PasswordChangeSerializer(serializers.Serializer):
