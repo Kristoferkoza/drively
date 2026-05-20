@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -7,6 +8,7 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .serializers import (
+    AccountOverviewSerializer,
     EmailTokenObtainPairSerializer,
     LogoutSerializer,
     PasswordChangeSerializer,
@@ -42,6 +44,14 @@ class MeView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 
+class AccountOverviewView(generics.RetrieveAPIView):
+    serializer_class = AccountOverviewSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_object(self):
+        return self.request.user
+
+
 class PasswordChangeView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -53,7 +63,8 @@ class PasswordChangeView(APIView):
         serializer.is_valid(raise_exception=True)
 
         request.user.set_password(serializer.validated_data["newPassword"])
-        request.user.save(update_fields=["password"])
+        request.user.last_password_change_at = timezone.now()
+        request.user.save(update_fields=["password", "last_password_change_at"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 

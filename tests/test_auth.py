@@ -185,3 +185,46 @@ def test_change_password_requires_matching_confirmation():
 
     user.refresh_from_db()
     assert user.check_password("StrongPass123!")
+
+
+def test_authenticated_user_can_read_account_overview():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/auth/account/")
+
+    assert response.status_code == 200
+    assert response.data["createdAt"]
+    assert response.data["status"] == "ACTIVE"
+    assert response.data["verificationStatus"] == "UNVERIFIED"
+    assert response.data["twoFactorEnabled"] is False
+    assert response.data["lastLoginAt"] is None
+    assert response.data["lastPasswordChangeAt"] is None
+
+
+def test_password_change_updates_last_password_change_timestamp():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "currentPassword": "StrongPass123!",
+            "newPassword": "NewStrongPass123!",
+            "confirmPassword": "NewStrongPass123!",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 204
+
+    user.refresh_from_db()
+    assert user.last_password_change_at is not None

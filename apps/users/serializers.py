@@ -143,6 +143,30 @@ class RegisterSerializer(serializers.ModelSerializer):
         return User.objects.create_user(password=password, **validated_data)
 
 
+class AccountOverviewSerializer(serializers.Serializer):
+    createdAt = serializers.DateTimeField(source="date_joined")
+    lastLoginAt = serializers.DateTimeField(source="last_login", allow_null=True)
+    status = serializers.SerializerMethodField()
+    verificationStatus = serializers.SerializerMethodField()
+    twoFactorEnabled = serializers.SerializerMethodField()
+    lastPasswordChangeAt = serializers.DateTimeField(
+        source="last_password_change_at",
+        allow_null=True,
+    )
+
+    def get_status(self, user):
+        return "ACTIVE" if user.is_active else "INACTIVE"
+
+    def get_verificationStatus(self, user):
+        # E-mail verification is not implemented yet, so keep the account
+        # explicitly unverified instead of pretending it has been confirmed.
+        return "UNVERIFIED"
+
+    def get_twoFactorEnabled(self, user):
+        # Two-factor authentication is a separate future feature.
+        return False
+
+
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     """JWT serializer that returns basic user data next to tokens."""
 
