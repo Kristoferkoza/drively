@@ -9,6 +9,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.schools.constants import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.models import CourseEnrollment, DrivingSchool, SchoolStaffMembership
 from apps.theory.constants import (
     EXAM_SESSION_BLUEPRINT,
     EXAM_TOTAL_SECONDS,
@@ -83,7 +85,7 @@ class Command(BaseCommand):
             birth_date=date(1997, 5, 12),
             phone="+48 500 100 200",
         )
-        create_demo_user(
+        fresh = create_demo_user(
             email=FRESH_USER_EMAIL,
             first_name="Anna",
             last_name="Nowa",
@@ -97,6 +99,8 @@ class Command(BaseCommand):
             birth_date=date(1994, 2, 8),
             phone="+48 500 500 600",
         )
+
+        create_demo_school_data(student=student, fresh=fresh, now=now)
 
         create_finished_attempt(
             user=student,
@@ -141,6 +145,7 @@ class Command(BaseCommand):
                 data_confirmed_at=now,
                 terms_accepted_at=now,
                 privacy_accepted_at=now,
+                email_verified_at=now,
             )
 
         self.stdout.write(self.style.SUCCESS("Seeded local demo data."))
@@ -186,6 +191,118 @@ def create_demo_user(
         data_confirmed_at=now,
         terms_accepted_at=now,
         privacy_accepted_at=now,
+        email_verified_at=now,
+    )
+
+
+def create_demo_school_data(*, student, fresh, now):
+    auto_start, _ = DrivingSchool.objects.update_or_create(
+        name="OSK AutoStart",
+        city="Kraków",
+        defaults={
+            "street": "ul. Karmelicka 12",
+            "postal_code": "31-128",
+            "phone": "+48 12 345 67 89",
+            "email": "kontakt@osk-autostart.pl",
+            "is_active": True,
+        },
+    )
+    v_max, _ = DrivingSchool.objects.update_or_create(
+        name="Ośrodek Szkolenia Kierowców V-Max",
+        city="Warszawa",
+        defaults={
+            "street": "ul. Marszałkowska 87",
+            "postal_code": "00-683",
+            "phone": "+48 22 456 78 90",
+            "email": "biuro@osk-vmax.pl",
+            "is_active": True,
+        },
+    )
+
+    CourseEnrollment.objects.update_or_create(
+        user=student,
+        school=auto_start,
+        category="B",
+        defaults={
+            "course_label": "Standardowy",
+            "status": "ACTIVE",
+            "instructor_name": "Adam Nowak",
+            "instructor_phone": "+48 987 654 321",
+            "started_at": date(2025, 12, 1),
+            "last_lesson_at": now - timedelta(days=2, hours=3),
+            "next_lesson_at": now + timedelta(days=3, hours=2),
+            "theory_done": 24,
+            "theory_required": 30,
+            "first_aid_done": 6,
+            "first_aid_required": 6,
+            "practice_done": 12,
+            "practice_required": 30,
+        },
+    )
+    CourseEnrollment.objects.update_or_create(
+        user=student,
+        school=v_max,
+        category="A",
+        defaults={
+            "course_label": "Przyspieszony",
+            "status": "INACTIVE",
+            "instructor_name": "Katarzyna Wiśniewska",
+            "instructor_phone": "",
+            "started_at": date(2025, 6, 15),
+            "last_lesson_at": now - timedelta(days=70),
+            "next_lesson_at": None,
+            "theory_done": 30,
+            "theory_required": 30,
+            "first_aid_done": 6,
+            "first_aid_required": 6,
+            "practice_done": 30,
+            "practice_required": 30,
+        },
+    )
+    CourseEnrollment.objects.update_or_create(
+        user=fresh,
+        school=auto_start,
+        category="B",
+        defaults={
+            "course_label": "Standardowy",
+            "status": "ACTIVE",
+            "instructor_name": "",
+            "instructor_phone": "",
+            "started_at": date.today(),
+            "last_lesson_at": None,
+            "next_lesson_at": None,
+            "theory_done": 0,
+            "theory_required": 30,
+            "first_aid_done": 0,
+            "first_aid_required": 6,
+            "practice_done": 0,
+            "practice_required": 30,
+        },
+    )
+
+    SchoolStaffMembership.objects.update_or_create(
+        user=student,
+        school=auto_start,
+        defaults={
+            "position": "Instruktor",
+            "categories": ["B"],
+            "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+            "active_students_count": 14,
+            "next_lesson_at": now + timedelta(days=1, hours=4),
+            "is_active": True,
+        },
+    )
+    SchoolStaffMembership.objects.update_or_create(
+        user=student,
+        school=v_max,
+        defaults={
+            "position": "Manager",
+            "categories": ["A", "B", "C"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 37,
+            "next_lesson_at": now + timedelta(hours=6),
+            "is_active": True,
+        },
     )
 
 
