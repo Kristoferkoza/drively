@@ -9,7 +9,6 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import { safeGet } from '@/utils/safeGet';
 
 import { register } from '../lib/actions';
 import { getWizardSteps } from '../lib/constants';
@@ -46,7 +45,7 @@ export const RegisterWizard = () => {
     useFormStateErrorToast(state);
 
     const steps = useMemo(() => getWizardSteps(), []);
-    const step = safeGet(steps, stepIndex);
+    const step = steps.at(stepIndex) ?? null;
     if (!step) throw Error('REGISTER ERROR');
 
     const allValues = useWatch({ control: form.control });
