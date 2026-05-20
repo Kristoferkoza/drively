@@ -7,11 +7,14 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .models import UserNotificationPreferences
+
 from .serializers import (
     AccountDeactivationSerializer,
     AccountOverviewSerializer,
     EmailTokenObtainPairSerializer,
     LogoutSerializer,
+    NotificationPreferencesSerializer,
     PasswordChangeSerializer,
     RegisterSerializer,
     UserSerializer,
@@ -71,6 +74,17 @@ class AccountOverviewView(generics.RetrieveAPIView):
         request.user.save(update_fields=["is_active"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class NotificationPreferencesView(generics.RetrieveUpdateAPIView):
+    serializer_class = NotificationPreferencesSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_object(self):
+        preferences, _ = UserNotificationPreferences.objects.get_or_create(
+            user=self.request.user,
+        )
+        return preferences
 
 
 class PasswordChangeView(APIView):

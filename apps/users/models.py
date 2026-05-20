@@ -65,3 +65,30 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.email
+
+
+class UserNotificationPreferences(models.Model):
+    """Notification and UI preferences for a user profile."""
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notification_preferences",
+    )
+    email = models.BooleanField(default=True)
+    push = models.BooleanField(default=True)
+    sms = models.BooleanField(default=False)
+    lesson_reminders = models.BooleanField(default=True)
+    exam_reminders = models.BooleanField(default=True)
+    progress_updates = models.BooleanField(default=True)
+    marketing = models.BooleanField(default=False)
+    show_learning_section = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "user notification preferences"
+        verbose_name_plural = "user notification preferences"
+
+    def __str__(self) -> str:
+        return f"Preferences for {self.user.email}"

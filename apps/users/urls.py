@@ -6,6 +6,7 @@ from .views import (
     EmailTokenObtainPairView,
     LogoutView,
     MeView,
+    NotificationPreferencesView,
     PasswordChangeView,
     RegisterView,
 )
@@ -17,6 +18,11 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="auth-logout"),
     path("me/", MeView.as_view(), name="auth-me"),
     path("account/", AccountOverviewView.as_view(), name="auth-account"),
+    path(
+        "preferences/",
+        NotificationPreferencesView.as_view(),
+        name="auth-preferences",
+    ),
     path(
         "password/change/",
         PasswordChangeView.as_view(),

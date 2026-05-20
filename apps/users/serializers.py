@@ -4,7 +4,29 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from .models import UserNotificationPreferences
+
 User = get_user_model()
+
+
+class NotificationPreferencesSerializer(serializers.ModelSerializer):
+    lessonReminders = serializers.BooleanField(source="lesson_reminders")
+    examReminders = serializers.BooleanField(source="exam_reminders")
+    progressUpdates = serializers.BooleanField(source="progress_updates")
+    showLearningSection = serializers.BooleanField(source="show_learning_section")
+
+    class Meta:
+        model = UserNotificationPreferences
+        fields = (
+            "email",
+            "push",
+            "sms",
+            "lessonReminders",
+            "examReminders",
+            "progressUpdates",
+            "marketing",
+            "showLearningSection",
+        )
 
 
 class UserSerializer(serializers.ModelSerializer):
