@@ -7,7 +7,7 @@ import {
     type NotificationPreferences,
 } from './schemas';
 
-export class PreferencesUpdateError extends Error {
+class PreferencesUpdateError extends Error {
     constructor(message: string) {
         super(message);
         this.name = 'PreferencesUpdateError';

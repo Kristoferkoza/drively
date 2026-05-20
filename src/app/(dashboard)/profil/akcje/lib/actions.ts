@@ -4,7 +4,7 @@ import { api, clearAuthCookies, getRefreshToken } from '@/server';
 
 import { deleteAccountSchema, type DeleteAccountPayload } from './schemas';
 
-export class DeleteAccountError extends Error {
+class DeleteAccountError extends Error {
     constructor(message: string) {
         super(message);
         this.name = 'DeleteAccountError';

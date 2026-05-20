@@ -4,7 +4,7 @@ import { api } from '@/server';
 
 import { changePasswordSchema, type ChangePassword } from './schemas';
 
-export class ChangePasswordError extends Error {
+class ChangePasswordError extends Error {
     constructor(message: string) {
         super(message);
         this.name = 'ChangePasswordError';

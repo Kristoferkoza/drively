@@ -16,10 +16,7 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 
-import {
-    ChangePasswordError,
-    changePasswordAction,
-} from '../lib/actions';
+import { changePasswordAction } from '../lib/actions';
 import { changePasswordSchema, type ChangePassword } from '../lib/schemas';
 
 const defaultFormValues: ChangePassword = {
@@ -48,7 +45,7 @@ export const ChangePasswordCard = () => {
             setForm(defaultFormValues);
             setOpen(false);
         } catch (error) {
-            if (error instanceof ChangePasswordError) {
+            if (error instanceof Error) {
                 toast.error(error.message);
             } else {
                 toast.error('Nie udało się zmienić hasła');
@@ -130,7 +127,7 @@ export const ChangePasswordCard = () => {
                             />
                         </div>
 
-                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
+                        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                             <Button
                                 variant="ghost"
                                 onClick={() => {

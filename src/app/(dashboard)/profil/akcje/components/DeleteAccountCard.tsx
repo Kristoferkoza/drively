@@ -28,11 +28,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import { deleteAccountAction } from '../lib/actions';
 import { DELETE_ACCOUNT_CONFIRM_PHRASE } from '../lib/constants';
-import {
-    DeleteAccountError,
-    deleteAccountAction,
-} from '../lib/actions';
 import { deleteAccountSchema } from '../lib/schemas';
 
 export const DeleteAccountCard = () => {
@@ -64,7 +61,7 @@ export const DeleteAccountCard = () => {
             router.replace('/logowanie');
             router.refresh();
         } catch (error) {
-            if (error instanceof DeleteAccountError) {
+            if (error instanceof Error) {
                 toast.error(error.message);
             } else {
                 toast.error('Nie udało się dezaktywować konta');
@@ -115,8 +112,9 @@ export const DeleteAccountCard = () => {
                             </AlertDialogTitle>
                             <AlertDialogDescription>
                                 Konto zostanie dezaktywowane i nie będzie można
-                                używać go do logowania. Dane pozostają w systemie
-                                do czasu wdrożenia osobnego procesu trwałego usuwania.
+                                używać go do logowania. Dane pozostają w
+                                systemie do czasu wdrożenia osobnego procesu
+                                trwałego usuwania.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
 
@@ -152,7 +150,9 @@ export const DeleteAccountCard = () => {
                                 className="w-full sm:w-auto"
                                 disabled={pending}
                             >
-                                {pending ? 'Dezaktywowanie...' : 'Dezaktywuj konto'}
+                                {pending
+                                    ? 'Dezaktywowanie...'
+                                    : 'Dezaktywuj konto'}
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
