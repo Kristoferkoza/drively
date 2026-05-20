@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { ArrowLeft, CheckCircle2, Mail, Repeat2 } from 'lucide-react';
@@ -11,24 +11,30 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
+import { requestPasswordReset } from './lib/actions';
+
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const [isPending, startTransition] = useTransition();
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [debugResetUrl, setDebugResetUrl] = useState<string | null>(null);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
-        setIsLoading(true);
+        setDebugResetUrl(null);
 
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        startTransition(async () => {
+            const result = await requestPasswordReset(email);
+            if (!result.success) {
+                setError(result.message);
+                return;
+            }
 
-        // TODO: Implement actual password reset logic
-        console.log('Reset password for:', email);
-        setIsLoading(false);
-        setIsSubmitted(true);
+            setDebugResetUrl(result.debugResetUrl ?? null);
+            setIsSubmitted(true);
+        });
     };
     return (
         <div className="flex flex-1 flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
@@ -37,7 +43,7 @@ export default function ForgotPasswordPage() {
                     <LogoLink />
 
                     <Button variant="link" asChild>
-                        <Link href="logowanie">
+                        <Link href="/logowanie">
                             <ArrowLeft
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
@@ -77,16 +83,16 @@ export default function ForgotPasswordPage() {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
-                                    disabled={isLoading}
+                                    disabled={isPending}
                                 />
                             </div>
 
                             <Button
                                 type="submit"
                                 className="w-full"
-                                disabled={isLoading || !email}
+                                disabled={isPending || !email}
                             >
-                                {isLoading ? (
+                                {isPending ? (
                                     <>
                                         <Spinner />
                                         Wysyłanie...
@@ -125,11 +131,29 @@ export default function ForgotPasswordPage() {
                             Sprawdź swoją skrzynkę
                         </h2>
                         <p className="text-muted-foreground mb-6">
-                            Wysłaliśmy link do resetowania hasła na adres{' '}
+                            Jeśli konto istnieje, wysłaliśmy link do resetowania
+                            hasła na adres{' '}
                             <span className="text-foreground font-bold">
                                 {email}
                             </span>
+                            .
                         </p>
+
+                        {debugResetUrl && (
+                            <div className="border-primary/20 bg-primary/10 mb-6 rounded-xl border p-4 text-left text-sm">
+                                <p className="font-bold">Tryb developerski</p>
+                                <p className="text-muted-foreground mt-1">
+                                    Backend działa w trybie debug, więc możesz
+                                    użyć linku testowego bez konfiguracji poczty.
+                                </p>
+                                <Button asChild variant="link" className="mt-2 px-0">
+                                    <Link href={debugResetUrl}>
+                                        Otwórz link resetowania hasła
+                                    </Link>
+                                </Button>
+                            </div>
+                        )}
+
                         <div className="bg-secondary/50 mb-6 rounded-xl p-4 text-sm">
                             <p>
                                 Nie otrzymałeś wiadomości? Sprawdź folder spam
