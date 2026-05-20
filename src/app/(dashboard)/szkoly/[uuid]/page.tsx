@@ -3,7 +3,7 @@ import { Building2 } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { SchoolDetailsCards } from './components/SchoolDetailsCards';
-import { getSchoolByUuid } from './lib/mock';
+import { getWorkSchoolDetails } from './lib/api';
 import { notFound } from 'next/navigation';
 
 export default async function SchoolDetailsPage({
@@ -12,7 +12,7 @@ export default async function SchoolDetailsPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const schoolDetails = getSchoolByUuid(uuid);
+    const schoolDetails = await getWorkSchoolDetails(uuid);
     if (!schoolDetails) notFound();
 
     return (

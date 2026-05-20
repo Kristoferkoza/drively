@@ -8,7 +8,7 @@ import { BottomNav } from './components/BottomNav';
 import { Sidebar } from './components/Sidebar';
 import { getCurrentUser } from '@/server';
 
-import { mockWorkerNavState } from './lib/mockData';
+import { getDashboardNavState } from './lib/api';
 
 export const metadata: Metadata = {
     robots: {
@@ -31,8 +31,7 @@ export default async function RootLayout({
         redirect(`/sprawdz-email?email=${encodeURIComponent(profile.email)}`);
     }
 
-    const navState = mockWorkerNavState;
-    // const navState = await getDashboardNavState();
+    const navState = await getDashboardNavState();
 
     return (
         <NuqsAdapter>

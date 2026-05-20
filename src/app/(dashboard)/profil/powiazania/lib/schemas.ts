@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateSchema,
+    dateTimeSchema,
+} from '@/lib/schemas/transforms';
 
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 
@@ -12,7 +16,7 @@ export const progressPartSchema = z.object({
 export const studentCourseSchema = z.object({
     uuid: z.string(),
     category: z.string().min(1),
-    courseLabel: z.string().min(1).optional(),
+    courseLabel: z.string().optional(),
 
     status: courseStatusSchema,
 
@@ -23,7 +27,7 @@ export const studentCourseSchema = z.object({
 
     instructor: z.object({
         name: z.string().min(1),
-        phone: z.string().min(1).optional(),
+        phone: z.string().min(1).nullable().optional(),
     }),
 
     startedAt: dateSchema,
@@ -53,6 +57,8 @@ export const userConnectionsSchema = z.object({
     studentCourses: z.array(studentCourseSchema).default([]),
     instructorAffiliations: z.array(instructorAffiliationSchema).default([]),
 });
+
+export const rawUserConnectionsSchema = createRawSchema(userConnectionsSchema);
 
 export type StudentCourse = z.output<typeof studentCourseSchema>;
 export type InstructorAffiliation = z.output<

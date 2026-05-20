@@ -6,15 +6,15 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 import { WorkSchoolCard } from './components/WorkSchoolCard';
-import { mockSchoolMemberships } from './lib/mock';
+import { getSchoolMemberships } from './lib/api';
 
 export const metadata: Metadata = {
     title: 'Wybór szkoły',
     description: 'Wybierz szkołę, aby przejść do odpowiedniego panelu pracy.',
 };
 
-export default function SchoolsPickerPage() {
-    const schoolMemberships = mockSchoolMemberships;
+export default async function SchoolsPickerPage() {
+    const schoolMemberships = await getSchoolMemberships();
 
     return (
         <div className="space-y-6">
