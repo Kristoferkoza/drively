@@ -29,7 +29,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { DELETE_ACCOUNT_CONFIRM_PHRASE } from '../lib/constants';
-import { deleteAccountMock } from '../lib/mock-api';
+import {
+    DeleteAccountError,
+    deleteAccountAction,
+} from '../lib/actions';
 import { deleteAccountSchema } from '../lib/schemas';
 
 export const DeleteAccountCard = () => {
@@ -52,14 +55,20 @@ export const DeleteAccountCard = () => {
         try {
             setPending(true);
 
-            await deleteAccountMock(parsed.data);
+            await deleteAccountAction(parsed.data);
 
-            toast.success('Konto zostało usunięte');
+            toast.success('Konto zostało dezaktywowane');
             setOpen(false);
             reset();
 
-            router.push('/');
+            router.replace('/logowanie');
             router.refresh();
+        } catch (error) {
+            if (error instanceof DeleteAccountError) {
+                toast.error(error.message);
+            } else {
+                toast.error('Nie udało się dezaktywować konta');
+            }
         } finally {
             setPending(false);
         }
@@ -73,7 +82,7 @@ export const DeleteAccountCard = () => {
                     Usunięcie konta
                 </CardTitle>
                 <CardDescription>
-                    Trwale usuń swoje konto i wszystkie dane
+                    Dezaktywuj konto i zablokuj dostęp do aplikacji
                 </CardDescription>
             </CardHeader>
 
@@ -105,9 +114,9 @@ export const DeleteAccountCard = () => {
                                 Czy na pewno chcesz usunąć konto?
                             </AlertDialogTitle>
                             <AlertDialogDescription>
-                                Ta akcja jest nieodwracalna. Wszystkie Twoje
-                                dane, postępy i historia zostaną trwale
-                                usunięte. Nie będziesz mógł ich odzyskać.
+                                Konto zostanie dezaktywowane i nie będzie można
+                                używać go do logowania. Dane pozostają w systemie
+                                do czasu wdrożenia osobnego procesu trwałego usuwania.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
 
@@ -143,14 +152,14 @@ export const DeleteAccountCard = () => {
                                 className="w-full sm:w-auto"
                                 disabled={pending}
                             >
-                                Usuń konto na zawsze
+                                {pending ? 'Dezaktywowanie...' : 'Dezaktywuj konto'}
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
 
                 <p className="text-muted-foreground mt-2 text-xs">
-                    Tej operacji nie można cofnąć.
+                    Po dezaktywacji nastąpi automatyczne wylogowanie.
                 </p>
             </CardContent>
         </Card>
