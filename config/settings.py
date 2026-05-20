@@ -11,6 +11,8 @@ env = environ.Env(
     DJANGO_CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3000"]),
     ACCESS_TOKEN_LIFETIME_MINUTES=(int, 15),
     REFRESH_TOKEN_LIFETIME_DAYS=(int, 7),
+    FRONTEND_APP_URL=(str, "http://localhost:3000"),
+    DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
 )
 
 env_file = BASE_DIR / ".env"
@@ -99,6 +101,13 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+FRONTEND_APP_URL = env("FRONTEND_APP_URL")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default="django.core.mail.backends.console.EmailBackend",
+)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "users.User"

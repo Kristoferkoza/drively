@@ -336,3 +336,99 @@ def test_authenticated_user_can_update_notification_preferences():
     assert preferences.progress_updates is False
     assert preferences.marketing is True
     assert preferences.show_learning_section is False
+
+
+def test_password_reset_request_returns_generic_message_for_existing_user(settings, mailoutbox):
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/password/reset/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert "detail" in response.data
+    assert "debugResetUrl" in response.data
+    assert len(mailoutbox) == 1
+    assert "driver@example.com" in mailoutbox[0].to
+    assert response.data["debugResetUrl"] in mailoutbox[0].body
+
+
+def test_password_reset_request_does_not_reveal_missing_email(settings, mailoutbox):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/password/reset/request/",
+        {"email": "missing@example.com"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert "detail" in response.data
+    assert "debugResetUrl" not in response.data
+    assert len(mailoutbox) == 0
+
+
+def test_password_reset_confirm_changes_password(settings):
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+
+    reset_response = client.post(
+        "/api/v1/auth/password/reset/request/",
+        {"email": "driver@example.com"},
+        format="json",
+    )
+    reset_url = reset_response.data["debugResetUrl"]
+    uid, token = reset_url.rstrip("/").split("/")[-2:]
+
+    response = client.post(
+        "/api/v1/auth/password/reset/confirm/",
+        {
+            "uid": uid,
+            "token": token,
+            "newPassword": "NewStrongPass123!",
+            "confirmPassword": "NewStrongPass123!",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 204
+    user.refresh_from_db()
+    assert user.check_password("NewStrongPass123!")
+    assert user.last_password_change_at is not None
+
+
+def test_password_reset_confirm_rejects_invalid_token():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/password/reset/confirm/",
+        {
+            "uid": str(user.pk),
+            "token": "invalid-token",
+            "newPassword": "NewStrongPass123!",
+            "confirmPassword": "NewStrongPass123!",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    user.refresh_from_db()
+    assert user.check_password("StrongPass123!")

@@ -1,4 +1,9 @@
+from django.conf import settings
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -16,6 +21,8 @@ from .serializers import (
     LogoutSerializer,
     NotificationPreferencesSerializer,
     PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -85,6 +92,57 @@ class NotificationPreferencesView(generics.RetrieveUpdateAPIView):
             user=self.request.user,
         )
         return preferences
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        reset_url = None
+        user = serializer.get_user()
+        if user:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            reset_url = f"{settings.FRONTEND_APP_URL}/reset-hasla/{uid}/{token}"
+            send_mail(
+                subject="Reset hasła w Drively",
+                message=(
+                    "Otrzymaliśmy prośbę o reset hasła w Drively.\n\n"
+                    f"Aby ustawić nowe hasło, otwórz link: {reset_url}\n\n"
+                    "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[user.email],
+                fail_silently=False,
+            )
+
+        data = {
+            "detail": (
+                "Jeśli konto z podanym adresem e-mail istnieje, wysłaliśmy link "
+                "do zresetowania hasła."
+            )
+        }
+        if settings.DEBUG and reset_url:
+            data["debugResetUrl"] = reset_url
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class PasswordChangeView(APIView):
