@@ -22,7 +22,6 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
 
 import type {
     AnswerKey,
@@ -69,7 +68,7 @@ export const CategoryQuizClient = ({
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
 
-    const currentQuestion = safeGet(questions, currentIndex);
+    const currentQuestion = questions.at(currentIndex) ?? null;
     const progressLabel = useMemo(() => {
         if (!currentQuestion) return 'Brak pytań';
         return `${currentIndex + 1} z ${questions.length}`;
