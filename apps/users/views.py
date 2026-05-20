@@ -1,9 +1,5 @@
 from django.conf import settings
-from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import send_mail
 from django.utils import timezone
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -12,6 +8,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from .emails import send_email_verification_message, send_password_reset_message
 from .models import UserNotificationPreferences
 
 from .serializers import (
@@ -30,29 +27,6 @@ from .serializers import (
     UserSerializer,
 )
 
-
-def build_email_verification_url(user):
-    uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
-    return f"{settings.FRONTEND_APP_URL}/potwierdz-email/{uid}/{token}"
-
-
-def send_email_verification_message(user):
-    verification_url = build_email_verification_url(user)
-    send_mail(
-        subject="Potwierdź adres e-mail w Drively",
-        message=(
-            "Dziękujemy za rejestrację w Drively.\n\n"
-            f"Aby potwierdzić adres e-mail, otwórz link: {verification_url}\n\n"
-            "Dopóki nie potwierdzisz adresu e-mail, logowanie do aplikacji "
-            "będzie zablokowane.\n\n"
-            "Jeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
-    return verification_url
 
 
 class RegisterView(generics.CreateAPIView):
@@ -189,20 +163,7 @@ class PasswordResetRequestView(APIView):
         reset_url = None
         user = serializer.get_user()
         if user:
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = default_token_generator.make_token(user)
-            reset_url = f"{settings.FRONTEND_APP_URL}/reset-hasla/{uid}/{token}"
-            send_mail(
-                subject="Reset hasła w Drively",
-                message=(
-                    "Otrzymaliśmy prośbę o reset hasła w Drively.\n\n"
-                    f"Aby ustawić nowe hasło, otwórz link: {reset_url}\n\n"
-                    "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
-            )
+            reset_url = send_password_reset_message(user)
 
         data = {
             "detail": (
