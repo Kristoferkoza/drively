@@ -27,6 +27,7 @@ class UserAdmin(DjangoUserAdmin):
         "privacy_accepted_at",
         "last_login",
         "last_password_change_at",
+        "email_verified_at",
         "date_joined",
     )
     fieldsets = (
@@ -66,7 +67,10 @@ class UserAdmin(DjangoUserAdmin):
                 ),
             },
         ),
-        (_("Important dates"), {"fields": ("last_login", "last_password_change_at", "date_joined")}),
+        (
+            _("Important dates"),
+            {"fields": ("last_login", "last_password_change_at", "email_verified_at", "date_joined")},
+        ),
     )
     add_fieldsets = (
         (

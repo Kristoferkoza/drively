@@ -4,6 +4,8 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     AccountOverviewView,
     EmailTokenObtainPairView,
+    EmailVerificationConfirmView,
+    EmailVerificationRequestView,
     LogoutView,
     MeView,
     NotificationPreferencesView,
@@ -20,6 +22,16 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="auth-logout"),
     path("me/", MeView.as_view(), name="auth-me"),
     path("account/", AccountOverviewView.as_view(), name="auth-account"),
+    path(
+        "email/verification/request/",
+        EmailVerificationRequestView.as_view(),
+        name="auth-email-verification-request",
+    ),
+    path(
+        "email/verification/confirm/",
+        EmailVerificationConfirmView.as_view(),
+        name="auth-email-verification-confirm",
+    ),
     path(
         "preferences/",
         NotificationPreferencesView.as_view(),

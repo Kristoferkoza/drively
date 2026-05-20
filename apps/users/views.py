@@ -22,10 +22,33 @@ from .serializers import (
     NotificationPreferencesSerializer,
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
+    EmailVerificationConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
     UserSerializer,
 )
+
+
+def build_email_verification_url(user):
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    return f"{settings.FRONTEND_APP_URL}/potwierdz-email/{uid}/{token}"
+
+
+def send_email_verification_message(user):
+    verification_url = build_email_verification_url(user)
+    send_mail(
+        subject="Potwierdź adres e-mail w Drively",
+        message=(
+            "Dziękujemy za rejestrację w Drively.\n\n"
+            f"Aby potwierdzić adres e-mail, otwórz link: {verification_url}\n\n"
+            "Jeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość."
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        fail_silently=False,
+    )
+    return verification_url
 
 
 class RegisterView(generics.CreateAPIView):
@@ -38,7 +61,11 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+        verification_url = send_email_verification_message(user)
+        data = UserSerializer(user).data
+        if settings.DEBUG:
+            data["debugEmailVerificationUrl"] = verification_url
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class EmailTokenObtainPairView(TokenObtainPairView):
@@ -92,6 +119,37 @@ class NotificationPreferencesView(generics.RetrieveUpdateAPIView):
             user=self.request.user,
         )
         return preferences
+
+
+class EmailVerificationRequestView(APIView):
+    permission_classes = (IsAuthenticated,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth"
+
+    def post(self, request):
+        if request.user.email_verified_at:
+            return Response(
+                {"detail": "Adres e-mail jest już potwierdzony."},
+                status=status.HTTP_200_OK,
+            )
+
+        verification_url = send_email_verification_message(request.user)
+        data = {"detail": "Wysłaliśmy link potwierdzający adres e-mail."}
+        if settings.DEBUG:
+            data["debugEmailVerificationUrl"] = verification_url
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class EmailVerificationConfirmView(APIView):
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = EmailVerificationConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class PasswordResetRequestView(APIView):

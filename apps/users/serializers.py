@@ -55,6 +55,9 @@ class UserSerializer(serializers.ModelSerializer):
     privacyAcceptedAt = serializers.DateTimeField(
         source="privacy_accepted_at", read_only=True
     )
+    emailVerifiedAt = serializers.DateTimeField(
+        source="email_verified_at", read_only=True
+    )
 
     class Meta:
         model = User
@@ -70,6 +73,7 @@ class UserSerializer(serializers.ModelSerializer):
             "dataConfirmedAt",
             "termsAcceptedAt",
             "privacyAcceptedAt",
+            "emailVerifiedAt",
             "date_joined",
         )
         read_only_fields = (
@@ -79,6 +83,7 @@ class UserSerializer(serializers.ModelSerializer):
             "dataConfirmedAt",
             "termsAcceptedAt",
             "privacyAcceptedAt",
+            "emailVerifiedAt",
             "date_joined",
         )
 
@@ -173,6 +178,10 @@ class AccountOverviewSerializer(serializers.Serializer):
     lastLoginAt = serializers.DateTimeField(source="last_login", allow_null=True)
     status = serializers.SerializerMethodField()
     verificationStatus = serializers.SerializerMethodField()
+    emailVerifiedAt = serializers.DateTimeField(
+        source="email_verified_at",
+        allow_null=True,
+    )
     twoFactorEnabled = serializers.SerializerMethodField()
     lastPasswordChangeAt = serializers.DateTimeField(
         source="last_password_change_at",
@@ -183,9 +192,7 @@ class AccountOverviewSerializer(serializers.Serializer):
         return "ACTIVE" if user.is_active else "INACTIVE"
 
     def get_verificationStatus(self, user):
-        # E-mail verification is not implemented yet, so keep the account
-        # explicitly unverified instead of pretending it has been confirmed.
-        return "UNVERIFIED"
+        return "VERIFIED" if user.email_verified_at else "UNVERIFIED"
 
     def get_twoFactorEnabled(self, user):
         # Two-factor authentication is a separate future feature.
@@ -288,6 +295,35 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         user.set_password(self.validated_data["newPassword"])
         user.last_password_change_at = timezone.now()
         user.save(update_fields=["password", "last_password_change_at"])
+        return user
+
+
+class EmailVerificationConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(write_only=True)
+    token = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        try:
+            user_id = force_str(urlsafe_base64_decode(attrs["uid"]))
+            user = User.objects.get(pk=user_id, is_active=True)
+        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+            raise serializers.ValidationError(
+                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."}
+            )
+
+        if not default_token_generator.check_token(user, attrs["token"]):
+            raise serializers.ValidationError(
+                {"token": "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."}
+            )
+
+        attrs["user"] = user
+        return attrs
+
+    def save(self, **kwargs):
+        user = self.validated_data["user"]
+        if not user.email_verified_at:
+            user.email_verified_at = timezone.now()
+            user.save(update_fields=["email_verified_at"])
         return user
 
 

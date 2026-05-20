@@ -57,6 +57,7 @@ class User(AbstractUser):
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
     avatar_url = models.URLField(blank=True)
     last_password_change_at = models.DateTimeField(null=True, blank=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []

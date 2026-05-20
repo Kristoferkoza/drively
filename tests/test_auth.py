@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 pytestmark = pytest.mark.django_db
@@ -339,6 +340,7 @@ def test_authenticated_user_can_update_notification_preferences():
 
 
 def test_password_reset_request_returns_generic_message_for_existing_user(settings, mailoutbox):
+    settings.DEBUG = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     get_user_model().objects.create_user(
@@ -378,6 +380,7 @@ def test_password_reset_request_does_not_reveal_missing_email(settings, mailoutb
 
 
 def test_password_reset_confirm_changes_password(settings):
+    settings.DEBUG = True
     settings.FRONTEND_APP_URL = "http://localhost:3000"
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     user = get_user_model().objects.create_user(
@@ -432,3 +435,68 @@ def test_password_reset_confirm_rejects_invalid_token():
     assert response.status_code == 400
     user.refresh_from_db()
     assert user.check_password("StrongPass123!")
+
+
+def test_authenticated_user_can_request_email_verification_link(settings):
+    settings.DEBUG = True
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.post("/api/v1/auth/email/verification/request/", {}, format="json")
+
+    assert response.status_code == 200
+    assert response.data["detail"]
+    assert response.data["debugEmailVerificationUrl"].startswith(
+        "http://localhost:3000/potwierdz-email/"
+    )
+
+
+def test_user_can_confirm_email_with_token(settings):
+    settings.DEBUG = True
+    settings.FRONTEND_APP_URL = "http://localhost:3000"
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    request_response = client.post(
+        "/api/v1/auth/email/verification/request/", {}, format="json"
+    )
+    reset_path = request_response.data["debugEmailVerificationUrl"].split(
+        "/potwierdz-email/", 1
+    )[1]
+    uid, token = reset_path.split("/", 1)
+
+    client.force_authenticate(user=None)
+    confirm_response = client.post(
+        "/api/v1/auth/email/verification/confirm/",
+        {"uid": uid, "token": token},
+        format="json",
+    )
+
+    assert confirm_response.status_code == 204
+    user.refresh_from_db()
+    assert user.email_verified_at is not None
+
+
+def test_account_overview_reports_verified_email():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/auth/account/")
+
+    assert response.status_code == 200
+    assert response.data["verificationStatus"] == "VERIFIED"
+    assert response.data["emailVerifiedAt"] is not None
