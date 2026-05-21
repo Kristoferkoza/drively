@@ -8,6 +8,7 @@ from .models import (
     SchoolCourseOffer,
     SchoolInstructor,
     SchoolReview,
+    SchoolStaffJoinRequest,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -25,10 +26,11 @@ class DrivingSchoolAdmin(admin.ModelAdmin):
         "city",
         "phone",
         "email",
+        "join_code",
         "is_registry_verified",
         "is_active",
     )
-    search_fields = ("name", "city", "email", "phone", "registry_number")
+    search_fields = ("name", "city", "email", "phone", "join_code", "registry_number")
     list_filter = ("is_active", "is_registry_verified", "city")
     readonly_fields = ("uuid", "created_at", "updated_at")
 
@@ -77,6 +79,15 @@ class SchoolStaffMembershipAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "school__city")
     readonly_fields = ("created_at", "updated_at")
     autocomplete_fields = ("user", "school")
+
+
+@admin.register(SchoolStaffJoinRequest)
+class SchoolStaffJoinRequestAdmin(admin.ModelAdmin):
+    list_display = ("user", "school", "status", "requested_at", "responded_at")
+    search_fields = ("user__email", "user__first_name", "user__last_name", "school__name")
+    list_filter = ("status", "school__city")
+    readonly_fields = ("uuid", "requested_at", "responded_at")
+    autocomplete_fields = ("user", "school", "reviewed_by")
 
 
 @admin.register(CourseEnrollment)

@@ -3,6 +3,14 @@ import uuid
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
+
+
+SCHOOL_JOIN_CODE_LENGTH = 10
+
+
+def generate_school_join_code():
+    return uuid.uuid4().hex[:SCHOOL_JOIN_CODE_LENGTH].upper()
 
 
 class CourseEnrollmentStatus(models.TextChoices):
@@ -16,8 +24,19 @@ class CoursePaymentStatus(models.TextChoices):
     FAILED = "FAILED", "Odrzucona"
 
 
+class SchoolStaffJoinRequestStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekujące"
+    APPROVED = "APPROVED", "Zaakceptowane"
+    REJECTED = "REJECTED", "Odrzucone"
+
+
 class DrivingSchool(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    join_code = models.CharField(
+        max_length=SCHOOL_JOIN_CODE_LENGTH,
+        unique=True,
+        default=generate_school_join_code,
+    )
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, blank=True)
     description = models.TextField(blank=True)
@@ -46,6 +65,7 @@ class DrivingSchool(models.Model):
         ordering = ("name", "city")
         indexes = [
             models.Index(fields=("uuid",)),
+            models.Index(fields=("join_code",), name="schools_ds_join_code_idx"),
             models.Index(fields=("is_active", "city")),
             models.Index(fields=("is_active", "is_registry_verified")),
         ]
@@ -230,6 +250,69 @@ class SchoolStaffMembership(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} @ {self.school}"
+
+
+class SchoolStaffJoinRequest(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        DrivingSchool,
+        related_name="staff_join_requests",
+        on_delete=models.CASCADE,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="school_staff_join_requests",
+        on_delete=models.CASCADE,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=SchoolStaffJoinRequestStatus.choices,
+        default=SchoolStaffJoinRequestStatus.PENDING,
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="reviewed_school_staff_join_requests",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    requested_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-requested_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "school"),
+                condition=models.Q(status=SchoolStaffJoinRequestStatus.PENDING),
+                name="unique_pending_staff_join_req",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=("school", "status", "requested_at"),
+                name="school_join_school_status_idx",
+            ),
+            models.Index(
+                fields=("user", "status"),
+                name="school_join_user_status_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} -> {self.school} ({self.status})"
+
+    def approve(self, reviewer):
+        self.status = SchoolStaffJoinRequestStatus.APPROVED
+        self.reviewed_by = reviewer
+        self.responded_at = timezone.now()
+        self.save(update_fields=["status", "reviewed_by", "responded_at"])
+
+    def reject(self, reviewer):
+        self.status = SchoolStaffJoinRequestStatus.REJECTED
+        self.reviewed_by = reviewer
+        self.responded_at = timezone.now()
+        self.save(update_fields=["status", "reviewed_by", "responded_at"])
 
 
 class CourseEnrollment(models.Model):

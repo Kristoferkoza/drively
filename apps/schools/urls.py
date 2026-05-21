@@ -8,6 +8,10 @@ from .views import (
     PublicDrivingSchoolSearchView,
     SchoolMembershipDetailView,
     SchoolMembershipListView,
+    SchoolStaffJoinRequestApproveView,
+    SchoolStaffJoinRequestCreateView,
+    SchoolStaffJoinRequestListView,
+    SchoolStaffJoinRequestRejectView,
     UserConnectionsView,
 )
 
@@ -23,6 +27,26 @@ urlpatterns = [
         name="school-membership-detail",
     ),
     path("connections/", UserConnectionsView.as_view(), name="user-connections"),
+    path(
+        "join-requests/",
+        SchoolStaffJoinRequestCreateView.as_view(),
+        name="school-staff-join-request-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/join-requests/",
+        SchoolStaffJoinRequestListView.as_view(),
+        name="school-staff-join-request-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/join-requests/<uuid:request_uuid>/approve/",
+        SchoolStaffJoinRequestApproveView.as_view(),
+        name="school-staff-join-request-approve",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/join-requests/<uuid:request_uuid>/reject/",
+        SchoolStaffJoinRequestRejectView.as_view(),
+        name="school-staff-join-request-reject",
+    ),
     path("my-courses/", MyCourseEnrollmentListView.as_view(), name="my-course-list"),
     path(
         "search/", PublicDrivingSchoolSearchView.as_view(), name="public-school-search"
