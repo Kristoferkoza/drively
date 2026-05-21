@@ -158,18 +158,24 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert response.data["enrollment"]["courseOfferUuid"] == str(offer.uuid)
 
 
-def test_course_offer_enrollment_rejects_second_active_course(django_user_model):
+def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):
     user = django_user_model.objects.create_user(
         email="aktywny@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
+    category_am = LicenseCategory.objects.get(code="AM")
     school = DrivingSchool.objects.create(
-        name="OSK Jeden Kurs",
+        name="OSK Wiele Kursow",
         city="Warszawa",
     )
-    offer = SchoolCourseOffer.objects.create(
+    existing_offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_am,
+        base_price=1700,
+    )
+    new_offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category_b,
         base_price=3900,
@@ -177,16 +183,16 @@ def test_course_offer_enrollment_rejects_second_active_course(django_user_model)
     CourseEnrollment.objects.create(
         user=user,
         school=school,
-        course_offer=offer,
-        category="B",
-        course_label="Kurs kategorii B",
+        course_offer=existing_offer,
+        category="AM",
+        course_label="Kurs kategorii AM",
         started_at=timezone.localdate(),
     )
 
     client = APIClient()
     client.force_authenticate(user=user)
     response = client.post(
-        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        f"/api/v1/schools/course-offers/{new_offer.uuid}/enroll/",
         {
             "selectedExtraUuids": [],
             "acceptedTerms": True,
@@ -195,8 +201,9 @@ def test_course_offer_enrollment_rejects_second_active_course(django_user_model)
         format="json",
     )
 
-    assert response.status_code == 400
-    assert CourseEnrollment.objects.filter(user=user).count() == 1
+    assert response.status_code == 201
+    assert CourseEnrollment.objects.filter(user=user).count() == 2
+    assert CourseEnrollment.objects.filter(user=user, category="B").exists()
 
 
 def test_course_offer_enrollment_requires_eligible_user(django_user_model):

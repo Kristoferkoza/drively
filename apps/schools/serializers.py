@@ -164,7 +164,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
     default_error_messages = {
         "terms_required": "Zaakceptuj regulamin i politykę zwrotów, aby zapisać się na kurs.",
-        "active_course_exists": "Masz już aktywny kurs. W Drively możesz mieć jeden aktywny kurs na raz.",
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
@@ -177,18 +176,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
         if not attrs.get("acceptedTerms") or not attrs.get("acceptedPolicy"):
             raise serializers.ValidationError(self.error_messages["terms_required"])
-
-        active_statuses = [
-            CourseEnrollmentStatus.ACTIVE,
-            CourseEnrollmentStatus.SUSPENDED,
-        ]
-        if CourseEnrollment.objects.filter(
-            user=request.user,
-            status__in=active_statuses,
-        ).exists():
-            raise serializers.ValidationError(
-                self.error_messages["active_course_exists"]
-            )
 
         eligibility = build_eligibility(
             offer.category,
