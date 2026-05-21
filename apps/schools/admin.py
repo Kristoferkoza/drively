@@ -1,14 +1,72 @@
 from django.contrib import admin
 
-from .models import CourseEnrollment, DrivingSchool, SchoolStaffMembership
+from .models import (
+    CourseEnrollment,
+    DrivingSchool,
+    SchoolCourseExtra,
+    SchoolCourseOffer,
+    SchoolInstructor,
+    SchoolReview,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
+
+
+class SchoolCourseExtraInline(admin.TabularInline):
+    model = SchoolCourseExtra
+    extra = 0
 
 
 @admin.register(DrivingSchool)
 class DrivingSchoolAdmin(admin.ModelAdmin):
-    list_display = ("name", "city", "phone", "email", "is_active")
-    search_fields = ("name", "city", "email", "phone")
-    list_filter = ("is_active", "city")
+    list_display = (
+        "name",
+        "city",
+        "phone",
+        "email",
+        "is_registry_verified",
+        "is_active",
+    )
+    search_fields = ("name", "city", "email", "phone", "registry_number")
+    list_filter = ("is_active", "is_registry_verified", "city")
     readonly_fields = ("uuid", "created_at", "updated_at")
+
+
+@admin.register(SchoolCourseOffer)
+class SchoolCourseOfferAdmin(admin.ModelAdmin):
+    list_display = ("school", "category", "base_price", "is_active", "accepts_enrollments")
+    search_fields = ("school__name", "category__code", "name")
+    list_filter = ("is_active", "accepts_enrollments", "category")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = ("school", "category")
+    inlines = (SchoolCourseExtraInline,)
+
+
+@admin.register(SchoolInstructor)
+class SchoolInstructorAdmin(admin.ModelAdmin):
+    list_display = ("name", "school", "rating", "experience_years", "is_active")
+    search_fields = ("name", "school__name")
+    list_filter = ("is_active", "school__city")
+    readonly_fields = ("uuid",)
+    autocomplete_fields = ("school",)
+
+
+@admin.register(SchoolVehicle)
+class SchoolVehicleAdmin(admin.ModelAdmin):
+    list_display = ("brand", "model", "year", "license_category", "school", "is_active")
+    search_fields = ("brand", "model", "school__name")
+    list_filter = ("is_active", "license_category", "school__city")
+    readonly_fields = ("uuid",)
+    autocomplete_fields = ("school", "license_category")
+
+
+@admin.register(SchoolReview)
+class SchoolReviewAdmin(admin.ModelAdmin):
+    list_display = ("author_name", "school", "category", "rating", "date", "is_public")
+    search_fields = ("author_name", "school__name", "comment")
+    list_filter = ("is_public", "rating", "category")
+    readonly_fields = ("uuid",)
+    autocomplete_fields = ("school", "category")
 
 
 @admin.register(SchoolStaffMembership)

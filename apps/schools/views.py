@@ -1,15 +1,25 @@
+from django.db.models import Min, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.users.models import UserNotificationPreferences
 
-from .models import CourseEnrollment, CourseEnrollmentStatus, SchoolStaffMembership
+from .models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    DrivingSchool,
+    SchoolCourseOffer,
+    SchoolStaffMembership,
+)
 from .serializers import (
     CourseEnrollmentSerializer,
     DashboardNavStateSerializer,
-    InstructorAffiliationSerializer,
+    DrivingSchoolSearchResponseSerializer,
+    PublicCourseOfferDetailSerializer,
+    PublicDrivingSchoolDetailSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
     UserConnectionsSerializer,
@@ -35,6 +45,15 @@ def get_user_course_enrollments(user):
         .select_related("school")
         .order_by("status", "-started_at", "-created_at")
     )
+
+
+def active_course_offers():
+    return SchoolCourseOffer.objects.filter(
+        is_active=True,
+        accepts_enrollments=True,
+        category__is_active=True,
+        school__is_active=True,
+    ).select_related("category", "school")
 
 
 class DashboardNavStateView(APIView):
@@ -96,3 +115,90 @@ class MyCourseEnrollmentListView(generics.ListAPIView):
 
     def get_queryset(self):
         return get_user_course_enrollments(self.request.user)
+
+
+class PublicDrivingSchoolSearchView(APIView):
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        category = request.query_params.get("category") or request.query_params.get("kategoria")
+        query = request.query_params.get("query") or request.query_params.get("q") or request.query_params.get("nazwa")
+        city = request.query_params.get("city") or request.query_params.get("miasto")
+        sort = request.query_params.get("sort") or request.query_params.get("sortowanie") or "rating"
+
+        offers_queryset = active_course_offers()
+        if category:
+            offers_queryset = offers_queryset.filter(category__code=category)
+
+        schools = DrivingSchool.objects.filter(
+            is_active=True,
+            course_offers__in=offers_queryset,
+        ).distinct()
+
+        if query:
+            schools = schools.filter(
+                Q(name__icontains=query)
+                | Q(description__icontains=query)
+                | Q(city__icontains=query)
+                | Q(street__icontains=query)
+            )
+
+        if city:
+            schools = schools.filter(city__icontains=city)
+
+        schools = schools.prefetch_related(
+            Prefetch(
+                "course_offers",
+                queryset=offers_queryset.order_by("category__display_order", "base_price"),
+                to_attr="prefetched_active_offers",
+            )
+        )
+
+        if sort == "price":
+            schools = schools.annotate(min_price=Min("course_offers__base_price")).order_by("min_price", "name")
+        elif sort == "pass_rate":
+            schools = schools.order_by("-pass_rate", "name")
+        else:
+            schools = schools.order_by("-rating", "name")
+
+        items = list(schools)
+        serializer = DrivingSchoolSearchResponseSerializer(
+            {
+                "items": items,
+                "totalCount": len(items),
+            }
+        )
+        return Response(serializer.data)
+
+
+class PublicDrivingSchoolDetailView(generics.RetrieveAPIView):
+    permission_classes = (AllowAny,)
+    serializer_class = PublicDrivingSchoolDetailSerializer
+    lookup_field = "uuid"
+    lookup_url_kwarg = "school_uuid"
+
+    def get_queryset(self):
+        return DrivingSchool.objects.filter(is_active=True).prefetch_related(
+            "course_offers__category",
+            "instructors",
+            "vehicles__license_category",
+            "reviews__category",
+        )
+
+
+class PublicCourseOfferDetailView(generics.RetrieveAPIView):
+    permission_classes = (AllowAny,)
+    serializer_class = PublicCourseOfferDetailSerializer
+    lookup_field = "uuid"
+    lookup_url_kwarg = "course_uuid"
+
+    def get_queryset(self):
+        return active_course_offers().prefetch_related(
+            "extras",
+            "school__instructors",
+        )
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["request"] = self.request
+        return context

@@ -14,11 +14,24 @@ class CourseEnrollmentStatus(models.TextChoices):
 class DrivingSchool(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     name = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
     city = models.CharField(max_length=120)
     street = models.CharField(max_length=255, blank=True)
     postal_code = models.CharField(max_length=16, blank=True)
     phone = models.CharField(max_length=32, blank=True)
     email = models.EmailField(blank=True)
+    website = models.URLField(blank=True)
+    image_url = models.URLField(blank=True)
+    opening_hours = models.CharField(max_length=255, blank=True)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
+    review_count = models.PositiveIntegerField(default=0)
+    pass_rate = models.PositiveSmallIntegerField(default=0)
+
+    registry_number = models.CharField(max_length=120, blank=True)
+    registry_authority = models.CharField(max_length=255, blank=True)
+    registry_verified_at = models.DateTimeField(null=True, blank=True)
+    is_registry_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -29,10 +42,152 @@ class DrivingSchool(models.Model):
         indexes = [
             models.Index(fields=("uuid",)),
             models.Index(fields=("is_active", "city")),
+            models.Index(fields=("is_active", "is_registry_verified")),
         ]
 
     def __str__(self) -> str:
         return f"{self.name} ({self.city})"
+
+    @property
+    def address(self) -> str:
+        return ", ".join(part for part in [self.street, self.postal_code] if part)
+
+
+class SchoolCourseOffer(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        DrivingSchool,
+        related_name="course_offers",
+        on_delete=models.CASCADE,
+    )
+    category = models.ForeignKey(
+        "licensing.LicenseCategory",
+        related_name="school_course_offers",
+        on_delete=models.PROTECT,
+    )
+    name = models.CharField(max_length=255, blank=True)
+    base_price = models.PositiveIntegerField(default=0)
+    theory_hours = models.PositiveSmallIntegerField(default=30)
+    practice_hours = models.PositiveSmallIntegerField(default=30)
+    installments_available = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    accepts_enrollments = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("school__name", "category__display_order", "base_price")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("school", "category"),
+                name="unique_school_course_offer_category",
+            )
+        ]
+        indexes = [
+            models.Index(fields=("uuid",)),
+            models.Index(fields=("is_active", "accepts_enrollments")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.school.name} - kat. {self.category.code}"
+
+    @property
+    def display_name(self) -> str:
+        return self.name or f"Kurs kategorii {self.category.code}"
+
+
+class SchoolCourseExtra(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    course_offer = models.ForeignKey(
+        SchoolCourseOffer,
+        related_name="extras",
+        on_delete=models.CASCADE,
+    )
+    name = models.CharField(max_length=120)
+    description = models.CharField(max_length=255, blank=True)
+    price = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("name",)
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.course_offer})"
+
+
+class SchoolInstructor(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        DrivingSchool,
+        related_name="instructors",
+        on_delete=models.CASCADE,
+    )
+    name = models.CharField(max_length=255)
+    avatar_url = models.URLField(blank=True)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
+    experience_years = models.PositiveSmallIntegerField(default=0)
+    categories = models.JSONField(default=list, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("name",)
+
+    def __str__(self) -> str:
+        return f"{self.name} @ {self.school.name}"
+
+
+class SchoolVehicle(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        DrivingSchool,
+        related_name="vehicles",
+        on_delete=models.CASCADE,
+    )
+    brand = models.CharField(max_length=120)
+    model = models.CharField(max_length=120)
+    year = models.PositiveSmallIntegerField()
+    license_category = models.ForeignKey(
+        "licensing.LicenseCategory",
+        related_name="school_vehicles",
+        on_delete=models.PROTECT,
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("license_category__display_order", "brand", "model")
+
+    def __str__(self) -> str:
+        return f"{self.brand} {self.model} ({self.license_category.code})"
+
+
+class SchoolReview(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        DrivingSchool,
+        related_name="reviews",
+        on_delete=models.CASCADE,
+    )
+    author_name = models.CharField(max_length=255)
+    author_avatar_url = models.URLField(blank=True)
+    category = models.ForeignKey(
+        "licensing.LicenseCategory",
+        related_name="school_reviews",
+        on_delete=models.PROTECT,
+    )
+    rating = models.PositiveSmallIntegerField(
+        default=5,
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
+    date = models.DateField()
+    comment = models.TextField(blank=True)
+    is_public = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("-date", "-id")
+
+    def __str__(self) -> str:
+        return f"{self.author_name} - {self.school.name} ({self.rating})"
 
 
 class SchoolStaffMembership(models.Model):

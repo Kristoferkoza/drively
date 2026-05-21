@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.users",
     "apps.theory",
+    "apps.licensing",
     "apps.schools",
 ]
 

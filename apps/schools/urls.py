@@ -2,6 +2,9 @@ from django.urls import path
 
 from .views import (
     MyCourseEnrollmentListView,
+    PublicCourseOfferDetailView,
+    PublicDrivingSchoolDetailView,
+    PublicDrivingSchoolSearchView,
     SchoolMembershipDetailView,
     SchoolMembershipListView,
     UserConnectionsView,
@@ -16,4 +19,15 @@ urlpatterns = [
     ),
     path("connections/", UserConnectionsView.as_view(), name="user-connections"),
     path("my-courses/", MyCourseEnrollmentListView.as_view(), name="my-course-list"),
+    path("search/", PublicDrivingSchoolSearchView.as_view(), name="public-school-search"),
+    path(
+        "public/<uuid:school_uuid>/",
+        PublicDrivingSchoolDetailView.as_view(),
+        name="public-school-detail",
+    ),
+    path(
+        "course-offers/<uuid:course_uuid>/",
+        PublicCourseOfferDetailView.as_view(),
+        name="public-course-offer-detail",
+    ),
 ]
