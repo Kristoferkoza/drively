@@ -10,6 +10,7 @@ export const schoolDetails = z.object({
     postalCode: z.string(),
     phone: z.string(),
     email: z.email(),
+    joinCode: z.string(),
 
     permissions: workPermissionsSchema,
 });

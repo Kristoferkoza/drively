@@ -47,13 +47,15 @@ export const PendingRequestCard = ({
                 {request.email}
             </IconText>
 
-            <IconText
-                icon={Phone}
-                iconClassName="size-4"
-                className="text-muted-foreground text-sm"
-            >
-                {request.phoneNumber}
-            </IconText>
+            {request.phoneNumber && (
+                <IconText
+                    icon={Phone}
+                    iconClassName="size-4"
+                    className="text-muted-foreground text-sm"
+                >
+                    {request.phoneNumber}
+                </IconText>
+            )}
         </div>
 
         <div className="flex items-center gap-2 pt-1">

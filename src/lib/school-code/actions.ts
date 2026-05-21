@@ -1,8 +1,38 @@
 'use server';
 
+import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
 import { schoolCodeSchema } from './schemas';
+
+const JOIN_REQUEST_PATH = '/api/v1/schools/join-requests/';
+
+const extractApiErrorMessage = async (response: Response): Promise<string> => {
+    try {
+        const raw = (await response.json()) as unknown;
+
+        const findMessage = (value: unknown): string | null => {
+            if (typeof value === 'string') return value;
+            if (Array.isArray(value)) {
+                for (const item of value) {
+                    const message = findMessage(item);
+                    if (message) return message;
+                }
+            }
+            if (value && typeof value === 'object') {
+                for (const item of Object.values(value)) {
+                    const message = findMessage(item);
+                    if (message) return message;
+                }
+            }
+            return null;
+        };
+
+        return findMessage(raw) ?? 'Nie udało się wysłać prośby.';
+    } catch {
+        return 'Nie udało się wysłać prośby.';
+    }
+};
 
 export const requestJoinSchoolAction = async (
     _prevState: FormState,
@@ -16,23 +46,35 @@ export const requestJoinSchoolAction = async (
         return {
             success: false,
             message:
-                parsed.error.issues[0]?.message ?? 'Niepoprawny kod szkoły',
+                parsed.error.issues[0]?.message ?? 'Niepoprawny kod szkoły.',
         };
     }
 
-    const { code } = parsed.data;
-
     try {
-        console.log('Wysyłam prośbę o dołączenie do szkoły, kod:', code);
+        const response = await api.post(JOIN_REQUEST_PATH, {
+            code: parsed.data.code,
+        });
+
+        if (!response.ok) {
+            return {
+                success: false,
+                message: await extractApiErrorMessage(response),
+            };
+        }
 
         return {
             success: true,
-            message: 'Prośba została wysłana',
+            message:
+                response.status === 200
+                    ? 'Prośba została już wcześniej wysłana.'
+                    : 'Prośba została wysłana.',
+            description: 'Szkoła zobaczy ją na liście oczekujących pracowników.',
         };
-    } catch {
+    } catch (error) {
+        console.error('[requestJoinSchoolAction] API error:', error);
         return {
             success: false,
-            message: 'Nie udało się wysłać prośby',
+            message: 'Nie udało się wysłać prośby.',
         };
     }
 };

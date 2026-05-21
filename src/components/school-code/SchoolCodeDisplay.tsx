@@ -62,7 +62,7 @@ export const SchoolCodeDisplay = ({
                 <Button
                     variant="outline"
                     size="circle"
-                    className='shrink-0'
+                    className="shrink-0"
                     onClick={handleCopy}
                     aria-label={copyButtonLabel}
                     title={copyButtonLabel}

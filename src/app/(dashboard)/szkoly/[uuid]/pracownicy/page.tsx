@@ -1,9 +1,12 @@
+import { notFound } from 'next/navigation';
 import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { NoticeBox } from '@/components/NoticeBox';
 
+import { getWorkSchoolDetails } from '../lib/api';
 import { StaffList } from './components/StaffList';
+import { getPendingStaffRequests } from './oczekujacy/lib/api';
 import { exampleStaff } from './lib/mock';
 
 export default async function StaffPage({
@@ -12,14 +15,23 @@ export default async function StaffPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
+    const schoolDetails = await getWorkSchoolDetails(uuid);
+    if (!schoolDetails) notFound();
 
-    // TODO: podmień na realne uprawnienia
-    const canViewStaff = true;
-    const canManageStaff = true;
+    const canViewStaff =
+        schoolDetails.permissions.canViewStaff ||
+        schoolDetails.permissions.canManageStaff ||
+        schoolDetails.permissions.canManageStaffPermissions;
+    const canManageStaff =
+        schoolDetails.permissions.canManageStaff ||
+        schoolDetails.permissions.canManageStaffPermissions;
 
     if (!canViewStaff) return null;
 
-    const numberOfPendingStaff = 2;
+    const pendingStaff = canManageStaff
+        ? await getPendingStaffRequests(uuid)
+        : [];
+    const numberOfPendingStaff = pendingStaff.length;
     const staff = exampleStaff;
 
     return (
@@ -37,7 +49,9 @@ export default async function StaffPage({
                     <NoticeBox
                         variant="warning"
                         title={`${numberOfPendingStaff} pracowników oczekuje na zatwierdzenie`}
-                        description="Sprawdź listę oczekujących pracowników i zarządzaj ich dostępem do systemu."
+                        description={
+                            'Sprawdź listę oczekujących pracowników i zarządzaj ich dostępem do systemu.'
+                        }
                         actionText="Przejdź do zgłoszeń"
                         actionHref={`/szkoly/${uuid}/pracownicy/oczekujacy`}
                     />

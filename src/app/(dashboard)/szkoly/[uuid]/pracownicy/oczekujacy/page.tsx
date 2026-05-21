@@ -1,10 +1,12 @@
+import { notFound } from 'next/navigation';
 import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
 
+import { getWorkSchoolDetails } from '../../lib/api';
 import { PendingStaffList } from './components/PendingStaffList';
-import { examplePendingStaff } from './lib/mock';
+import { getPendingStaffRequests } from './lib/api';
 
 export default async function PendingStaffPage({
     params,
@@ -12,9 +14,15 @@ export default async function PendingStaffPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
+    const schoolDetails = await getWorkSchoolDetails(uuid);
+    if (!schoolDetails) notFound();
 
-    const schoolCode = 'DC94K8ASP3';
-    const pendingStaff = examplePendingStaff;
+    const canManageStaff =
+        schoolDetails.permissions.canManageStaff ||
+        schoolDetails.permissions.canManageStaffPermissions;
+    if (!canManageStaff) notFound();
+
+    const pendingStaff = await getPendingStaffRequests(uuid);
 
     return (
         <div className="space-y-6">
@@ -27,9 +35,9 @@ export default async function PendingStaffPage({
                 backLinkText="Wróć do listy pracowników"
             />
 
-            <SchoolCodeDisplay schoolCode={schoolCode} />
+            <SchoolCodeDisplay schoolCode={schoolDetails.joinCode} />
 
-            <PendingStaffList pendingStaff={pendingStaff} />
+            <PendingStaffList schoolUuid={uuid} pendingStaff={pendingStaff} />
         </div>
     );
 }
