@@ -1,8 +1,10 @@
+from datetime import datetime, time, timedelta
+
 from django.db import transaction
 from django.db.models import Min, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,6 +15,8 @@ from .constants import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from .models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    DrivingLesson,
+    DrivingLessonStatus,
     DrivingSchool,
     SchoolCourseOffer,
     SchoolStaffJoinRequest,
@@ -23,6 +27,7 @@ from .serializers import (
     CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
     DashboardNavStateSerializer,
+    DrivingLessonSerializer,
     DrivingSchoolSearchResponseSerializer,
     PublicCourseOfferDetailSerializer,
     PublicDrivingSchoolDetailSerializer,
@@ -86,6 +91,38 @@ def get_staff_join_request_management_membership(user, school_uuid):
     )
 
 
+def get_school_lesson_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        ("canTeachLessons", "canViewLessons", "canManageLessons"),
+        "Nie masz uprawnień do przeglądania lekcji tej szkoły.",
+    )
+
+
+def can_complete_driving_lesson(membership, lesson):
+    permissions = membership.permissions or {}
+    if permissions.get("canManageLessons"):
+        return True
+    return bool(
+        permissions.get("canTeachLessons")
+        and lesson.instructor_id
+        and lesson.instructor_id == membership.id
+    )
+
+
+def get_driving_lesson_queryset():
+    return DrivingLesson.objects.select_related(
+        "category",
+        "enrollment",
+        "enrollment__user",
+        "instructor",
+        "instructor__user",
+        "school",
+        "vehicle",
+    )
+
+
 def get_user_course_enrollments(user):
     return (
         CourseEnrollment.objects.filter(user=user)
@@ -101,6 +138,84 @@ def active_course_offers():
         category__is_active=True,
         school__is_active=True,
     ).select_related("category", "school")
+
+
+def get_local_day_bounds(day):
+    timezone_obj = timezone.get_current_timezone()
+    start = timezone.make_aware(datetime.combine(day, time.min), timezone_obj)
+    end = start + timedelta(days=1)
+    return start, end
+
+
+def get_lesson_status_filters(request):
+    raw_statuses = request.query_params.getlist("status")
+    status_aliases = {
+        "scheduled": DrivingLessonStatus.SCHEDULED,
+        "completed": DrivingLessonStatus.COMPLETED,
+        "cancelled": DrivingLessonStatus.CANCELLED,
+    }
+
+    statuses = []
+    for raw_status in raw_statuses:
+        normalized = raw_status.strip()
+        if not normalized:
+            continue
+        normalized_upper = normalized.upper()
+        statuses.append(status_aliases.get(normalized.lower(), normalized_upper))
+
+    valid_statuses = set(DrivingLessonStatus.values)
+    return [status for status in statuses if status in valid_statuses]
+
+
+def apply_school_lesson_filters(queryset, request):
+    statuses = get_lesson_status_filters(request)
+    if statuses:
+        queryset = queryset.filter(status__in=statuses)
+
+    search = (
+        request.query_params.get("search")
+        or request.query_params.get("szukaj")
+        or ""
+    ).strip()
+    if search:
+        queryset = queryset.filter(
+            Q(enrollment__user__first_name__icontains=search)
+            | Q(enrollment__user__last_name__icontains=search)
+            | Q(enrollment__user__email__icontains=search)
+        )
+
+    category = request.query_params.get("category") or request.query_params.get(
+        "kategoria"
+    )
+    if category:
+        queryset = queryset.filter(category__code=category)
+
+    term = request.query_params.get("term") or request.query_params.get("termin")
+    today = timezone.localdate()
+    if term == "today":
+        start, end = get_local_day_bounds(today)
+        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
+    elif term == "tomorrow":
+        start, end = get_local_day_bounds(today + timedelta(days=1))
+        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
+    elif term == "next_7_days":
+        start, _ = get_local_day_bounds(today)
+        _, end = get_local_day_bounds(today + timedelta(days=7))
+        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
+
+    scope = request.query_params.get("scope")
+    if scope == "upcoming":
+        queryset = queryset.filter(ends_at__gte=timezone.now())
+    elif scope == "past":
+        queryset = queryset.filter(
+            Q(ends_at__lt=timezone.now())
+            | Q(status__in=[
+                DrivingLessonStatus.COMPLETED,
+                DrivingLessonStatus.CANCELLED,
+            ])
+        )
+
+    return queryset
 
 
 STAFF_ROLE_FILTERS = {
@@ -397,10 +512,90 @@ class UserConnectionsView(APIView):
 
 
 class MyCourseEnrollmentListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
     serializer_class = CourseEnrollmentSerializer
 
     def get_queryset(self):
         return get_user_course_enrollments(self.request.user)
+
+
+class MyUpcomingDrivingLessonListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = DrivingLessonSerializer
+
+    def get_queryset(self):
+        limit = get_positive_int_query_param(self.request, "limit", 10)
+        return (
+            get_driving_lesson_queryset()
+            .filter(
+                enrollment__user=self.request.user,
+                status=DrivingLessonStatus.SCHEDULED,
+                ends_at__gte=timezone.now(),
+            )
+            .order_by("starts_at")[:limit]
+        )
+
+
+class SchoolDrivingLessonListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_lesson_membership(request.user, school_uuid)
+        queryset = (
+            get_driving_lesson_queryset()
+            .filter(school=membership.school)
+            .order_by("starts_at", "id")
+        )
+        queryset = apply_school_lesson_filters(queryset, request)
+
+        offset = get_positive_int_query_param(request, "offset", 0)
+        limit = get_positive_int_query_param(request, "limit", 50)
+        lessons = list(queryset[offset : offset + limit])
+
+        serializer = DrivingLessonSerializer(
+            lessons,
+            many=True,
+            context={
+                "can_complete_lesson": lambda lesson: can_complete_driving_lesson(
+                    membership,
+                    lesson,
+                ),
+            },
+        )
+        return Response(serializer.data)
+
+
+class SchoolDrivingLessonCompleteView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_membership(request.user, school_uuid)
+        lesson = get_object_or_404(
+            get_driving_lesson_queryset().select_for_update(),
+            school=membership.school,
+            uuid=lesson_uuid,
+        )
+
+        if not can_complete_driving_lesson(membership, lesson):
+            raise PermissionDenied(
+                "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej."
+            )
+
+        if lesson.status == DrivingLessonStatus.CANCELLED:
+            raise ValidationError("Odwołanej lekcji nie można oznaczyć jako zakończonej.")
+
+        lesson.complete()
+        serializer = DrivingLessonSerializer(
+            lesson,
+            context={
+                "can_complete_lesson": lambda item: can_complete_driving_lesson(
+                    membership,
+                    item,
+                ),
+            },
+        )
+        return Response(serializer.data)
 
 
 class PublicDrivingSchoolSearchView(APIView):

@@ -10,6 +10,7 @@ from .models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CoursePayment,
+    DrivingLesson,
     CoursePaymentStatus,
     DrivingSchool,
     SchoolCourseExtra,
@@ -201,6 +202,83 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
 
     def to_representation(self, instance):
         return SchoolStaffJoinRequestSerializer(instance).data
+
+
+def get_user_display_name(user):
+    full_name = f"{user.first_name} {user.last_name}".strip()
+    return full_name or user.email
+
+
+class DrivingLessonSerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
+    date = serializers.SerializerMethodField()
+    startTime = serializers.SerializerMethodField()
+    endTime = serializers.SerializerMethodField()
+    studentName = serializers.SerializerMethodField()
+    studentEmail = serializers.EmailField(source="enrollment.user.email")
+    instructorName = serializers.SerializerMethodField()
+    vehicleName = serializers.SerializerMethodField()
+    category = serializers.CharField(source="category.code")
+    schoolUuid = serializers.UUIDField(source="school.uuid")
+    schoolName = serializers.CharField(source="school.name")
+    courseEnrollmentUuid = serializers.UUIDField(source="enrollment.uuid")
+    canComplete = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DrivingLesson
+        fields = (
+            "uuid",
+            "status",
+            "date",
+            "startTime",
+            "endTime",
+            "studentName",
+            "studentEmail",
+            "instructorName",
+            "vehicleName",
+            "category",
+            "schoolUuid",
+            "schoolName",
+            "courseEnrollmentUuid",
+            "canComplete",
+        )
+
+    def _local_start(self, lesson):
+        return timezone.localtime(lesson.starts_at)
+
+    def _local_end(self, lesson):
+        return timezone.localtime(lesson.ends_at)
+
+    def get_status(self, lesson):
+        return lesson.status.lower()
+
+    def get_date(self, lesson):
+        return self._local_start(lesson).date().isoformat()
+
+    def get_startTime(self, lesson):
+        return self._local_start(lesson).strftime("%H:%M:%S")
+
+    def get_endTime(self, lesson):
+        return self._local_end(lesson).strftime("%H:%M:%S")
+
+    def get_studentName(self, lesson):
+        return get_user_display_name(lesson.enrollment.user)
+
+    def get_instructorName(self, lesson):
+        if lesson.instructor_id:
+            return get_user_display_name(lesson.instructor.user)
+        return lesson.enrollment.instructor_name or "Instruktor nieprzypisany"
+
+    def get_vehicleName(self, lesson):
+        if lesson.vehicle_id:
+            return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
+        return "Pojazd nieprzypisany"
+
+    def get_canComplete(self, lesson):
+        can_complete = self.context.get("can_complete_lesson")
+        if can_complete is None:
+            return False
+        return can_complete(lesson)
 
 
 class CourseEnrollmentSerializer(serializers.ModelSerializer):

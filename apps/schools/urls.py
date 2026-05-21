@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     CourseOfferEnrollmentCreateView,
     MyCourseEnrollmentListView,
+    MyUpcomingDrivingLessonListView,
     PublicCourseOfferDetailView,
     PublicDrivingSchoolDetailView,
     PublicDrivingSchoolSearchView,
@@ -12,6 +13,8 @@ from .views import (
     SchoolStaffJoinRequestCreateView,
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
+    SchoolDrivingLessonCompleteView,
+    SchoolDrivingLessonListView,
     SchoolStaffListView,
     UserConnectionsView,
 )
@@ -54,6 +57,21 @@ urlpatterns = [
         name="school-staff-join-request-reject",
     ),
     path("my-courses/", MyCourseEnrollmentListView.as_view(), name="my-course-list"),
+    path(
+        "my-lessons/upcoming/",
+        MyUpcomingDrivingLessonListView.as_view(),
+        name="my-upcoming-driving-lessons",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/",
+        SchoolDrivingLessonListView.as_view(),
+        name="school-driving-lesson-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/complete/",
+        SchoolDrivingLessonCompleteView.as_view(),
+        name="school-driving-lesson-complete",
+    ),
     path(
         "search/", PublicDrivingSchoolSearchView.as_view(), name="public-school-search"
     ),

@@ -10,7 +10,15 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.schools.constants import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
-from apps.schools.models import CourseEnrollment, DrivingSchool, SchoolStaffMembership
+from apps.licensing.models import LicenseCategory
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    DrivingSchool,
+    SchoolStaffMembership,
+    SchoolVehicle,
+)
 from apps.theory.constants import (
     EXAM_SESSION_BLUEPRINT,
     EXAM_TOTAL_SECONDS,
@@ -219,7 +227,7 @@ def create_demo_school_data(*, student, fresh, now):
         },
     )
 
-    CourseEnrollment.objects.update_or_create(
+    student_auto_enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=student,
         school=auto_start,
         category="B",
@@ -239,7 +247,7 @@ def create_demo_school_data(*, student, fresh, now):
             "practice_required": 30,
         },
     )
-    CourseEnrollment.objects.update_or_create(
+    student_vmax_enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=student,
         school=v_max,
         category="A",
@@ -259,7 +267,7 @@ def create_demo_school_data(*, student, fresh, now):
             "practice_required": 30,
         },
     )
-    CourseEnrollment.objects.update_or_create(
+    fresh_auto_enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=fresh,
         school=auto_start,
         category="B",
@@ -280,7 +288,7 @@ def create_demo_school_data(*, student, fresh, now):
         },
     )
 
-    SchoolStaffMembership.objects.update_or_create(
+    student_auto_membership, _ = SchoolStaffMembership.objects.update_or_create(
         user=student,
         school=auto_start,
         defaults={
@@ -292,7 +300,7 @@ def create_demo_school_data(*, student, fresh, now):
             "is_active": True,
         },
     )
-    SchoolStaffMembership.objects.update_or_create(
+    student_vmax_membership, _ = SchoolStaffMembership.objects.update_or_create(
         user=student,
         school=v_max,
         defaults={
@@ -304,6 +312,134 @@ def create_demo_school_data(*, student, fresh, now):
             "is_active": True,
         },
     )
+
+    create_demo_lessons(
+        student_auto_enrollment=student_auto_enrollment,
+        student_vmax_enrollment=student_vmax_enrollment,
+        fresh_auto_enrollment=fresh_auto_enrollment,
+        student_auto_membership=student_auto_membership,
+        student_vmax_membership=student_vmax_membership,
+        now=now,
+    )
+
+
+def create_demo_lessons(
+    *,
+    student_auto_enrollment,
+    student_vmax_enrollment,
+    fresh_auto_enrollment,
+    student_auto_membership,
+    student_vmax_membership,
+    now,
+):
+    category_b = LicenseCategory.objects.get(code="B")
+    category_a = LicenseCategory.objects.get(code="A")
+
+    auto_vehicle, _ = SchoolVehicle.objects.update_or_create(
+        school=student_auto_enrollment.school,
+        license_category=category_b,
+        brand="Toyota",
+        model="Yaris",
+        defaults={"year": 2025, "is_active": True},
+    )
+    vmax_vehicle, _ = SchoolVehicle.objects.update_or_create(
+        school=student_vmax_enrollment.school,
+        license_category=category_a,
+        brand="Yamaha",
+        model="MT-07",
+        defaults={"year": 2024, "is_active": True},
+    )
+
+    demo_lessons = [
+        {
+            "enrollment": student_auto_enrollment,
+            "instructor": student_auto_membership,
+            "vehicle": auto_vehicle,
+            "category": category_b,
+            "starts_at": now - timedelta(days=2, hours=3),
+            "status": DrivingLessonStatus.COMPLETED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": student_auto_enrollment,
+            "instructor": student_auto_membership,
+            "vehicle": auto_vehicle,
+            "category": category_b,
+            "starts_at": now + timedelta(days=3, hours=2),
+            "status": DrivingLessonStatus.SCHEDULED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": fresh_auto_enrollment,
+            "instructor": student_auto_membership,
+            "vehicle": auto_vehicle,
+            "category": category_b,
+            "starts_at": now + timedelta(days=1, hours=4),
+            "status": DrivingLessonStatus.SCHEDULED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": student_vmax_enrollment,
+            "instructor": student_vmax_membership,
+            "vehicle": vmax_vehicle,
+            "category": category_a,
+            "starts_at": now - timedelta(days=70),
+            "status": DrivingLessonStatus.COMPLETED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": student_vmax_enrollment,
+            "instructor": student_vmax_membership,
+            "vehicle": vmax_vehicle,
+            "category": category_a,
+            "starts_at": now - timedelta(days=65),
+            "status": DrivingLessonStatus.CANCELLED,
+            "practice_units": 2,
+        },
+    ]
+
+    for item in demo_lessons:
+        starts_at = item["starts_at"].replace(second=0, microsecond=0)
+        DrivingLesson.objects.update_or_create(
+            enrollment=item["enrollment"],
+            starts_at=starts_at,
+            defaults={
+                "school": item["enrollment"].school,
+                "instructor": item["instructor"],
+                "vehicle": item["vehicle"],
+                "category": item["category"],
+                "status": item["status"],
+                "ends_at": starts_at + timedelta(minutes=90),
+                "practice_units": item["practice_units"],
+                "completed_at": starts_at + timedelta(minutes=90)
+                if item["status"] == DrivingLessonStatus.COMPLETED
+                else None,
+            },
+        )
+
+    for enrollment in [
+        student_auto_enrollment,
+        student_vmax_enrollment,
+        fresh_auto_enrollment,
+    ]:
+        next_lesson = (
+            enrollment.driving_lessons.filter(
+                status=DrivingLessonStatus.SCHEDULED,
+                starts_at__gt=now,
+            )
+            .order_by("starts_at")
+            .first()
+        )
+        last_lesson = (
+            enrollment.driving_lessons.filter(status=DrivingLessonStatus.COMPLETED)
+            .order_by("-starts_at")
+            .first()
+        )
+        enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
+        enrollment.last_lesson_at = last_lesson.starts_at if last_lesson else None
+        enrollment.save(
+            update_fields=["next_lesson_at", "last_lesson_at", "updated_at"]
+        )
 
 
 def pick_demo_questions() -> list[Question]:

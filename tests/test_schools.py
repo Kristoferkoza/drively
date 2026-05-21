@@ -372,3 +372,134 @@ def test_pending_staff_request_can_be_rejected_by_manager():
         user=candidate,
         school=school,
     ).exists()
+
+
+def get_category(code="B"):
+    from apps.licensing.models import LicenseCategory
+
+    return LicenseCategory.objects.get(code=code)
+
+
+def create_lesson_fixture():
+    from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicle
+
+    student = create_user(
+        "lesson-student@example.com",
+        first_name="Lena",
+        last_name="Kursantka",
+    )
+    instructor_user = create_user(
+        "lesson-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    school = create_school("OSK Lekcje")
+    category = get_category("B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=5,
+        practice_required=30,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+        practice_units=2,
+    )
+    return student, instructor_user, school, enrollment, instructor, lesson
+
+
+def test_my_upcoming_lessons_returns_student_lessons():
+    student, _instructor_user, _school, _enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=student)
+
+    response = client.get("/api/v1/schools/my-lessons/upcoming/")
+
+    assert response.status_code == 200
+    assert len(response.data) == 1
+    assert response.data[0]["uuid"] == str(lesson.uuid)
+    assert response.data[0]["studentName"] == "Lena Kursantka"
+    assert response.data[0]["vehicleName"] == "Toyota Yaris"
+    assert response.data[0]["status"] == "scheduled"
+
+
+def test_school_lessons_require_lesson_view_permission():
+    user = create_user("lesson-no-permission@example.com")
+    school = create_school("OSK Bez Uprawnień")
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions={"canViewStaff": True},
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/")
+
+    assert response.status_code == 403
+
+
+def test_school_lessons_can_be_listed_by_instructor():
+    _student, instructor_user, school, _enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"status": "SCHEDULED", "kategoria": "B"},
+    )
+
+    assert response.status_code == 200
+    assert response.data[0]["uuid"] == str(lesson.uuid)
+    assert response.data[0]["canComplete"] is True
+
+
+def test_school_lesson_completion_updates_enrollment_progress():
+    _student, instructor_user, school, enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "completed"
+    lesson.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert lesson.status == "COMPLETED"
+    assert lesson.completed_at is not None
+    assert enrollment.practice_done == 7
+    assert enrollment.last_lesson_at == lesson.starts_at
+    assert enrollment.next_lesson_at is None
