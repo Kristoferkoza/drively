@@ -9,6 +9,7 @@ import { parseCsvUnique } from '@/utils/csv';
 import type { CourseExtra, Instructor, SchoolCourse } from '../lib/schemas';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
 import { CourseExtrasSection } from './CourseExtrasSection';
+import { CourseRequirementsCard } from './CourseRequirementsCard';
 import { EnrollmentCTA } from './EnrollmentCTA';
 import { EnrollmentSummaryCard } from './EnrollmentSummaryCard';
 import { InstructorSection } from './InstructorSection';
@@ -110,6 +111,8 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 practiceHours={course.practiceHours}
                 price={course.price}
             />
+
+            <CourseRequirementsCard requirements={course.requirements} />
 
             <CourseExtrasSection
                 extras={course.courseExtras}

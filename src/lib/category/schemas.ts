@@ -1,8 +1,14 @@
 import { z } from 'zod';
 
-import { createRawSchema } from '../schemas/transforms';
+import { createRawSchema, dateSchema } from '../schemas/transforms';
 
-const licenseCategoryIconKeySchema = z.enum(['bike', 'car', 'truck', 'bus']);
+const licenseCategoryIconKeySchema = z.enum([
+    'bike',
+    'car',
+    'truck',
+    'bus',
+    'tram',
+]);
 
 export const CATEGORY_VALUES = [
     'AM',
@@ -11,26 +17,57 @@ export const CATEGORY_VALUES = [
     'A',
     'B1',
     'B',
-    'C',
-    'C1',
-    'D',
-    'D1',
-    'T',
     'B+E',
-    'C+E',
+    'C1',
     'C1+E',
-    'D+E',
+    'C',
+    'C+E',
+    'D1',
     'D1+E',
+    'D',
+    'D+E',
+    'T',
+    'TRAM',
 ] as const;
 
 export const licenseCategoryCodeSchema = z.enum(CATEGORY_VALUES);
 
+export const licenseEligibilitySchema = z.object({
+    status: z.string(),
+    minAgeYears: z.number().int().positive(),
+    eligibleFrom: dateSchema.nullable(),
+    licenseAgeDate: dateSchema.nullable(),
+    canStartCourse: z.boolean(),
+    canObtainLicense: z.boolean(),
+    requiresGuardianConsent: z.boolean(),
+    requiresMedicalCertificate: z.boolean(),
+    requiresPsychologicalCertificate: z.boolean(),
+    requiresExistingLicenseCategory: licenseCategoryCodeSchema.nullable(),
+    requiredDocuments: z.array(z.string()),
+    legalNotes: z.array(z.string()),
+});
+
 const licenseCategorySchema = z.object({
     uuid: z.uuid(),
-    name: licenseCategoryCodeSchema,
+    code: licenseCategoryCodeSchema,
+    name: z.string(),
     description: z.string(),
     iconKey: licenseCategoryIconKeySchema,
-    minAge: z.number().int().positive(),
+    displayOrder: z.number().int().optional(),
+    minAgeYears: z.number().int().positive(),
+    minimumAgeNote: z.string().optional().default(''),
+    courseStartOffsetMonths: z.number().int().positive().optional().default(3),
+    allowsUnderageLicense: z.boolean().optional().default(false),
+    underageRestrictionNote: z.string().optional().default(''),
+    requiresGuardianConsentUnder18: z.boolean().optional().default(true),
+    requiresMedicalCertificate: z.boolean().optional().default(true),
+    requiresPsychologicalCertificate: z.boolean().optional().default(false),
+    requiresExistingLicenseCategory: z.string().optional().default(''),
+    existingLicenseMinYears: z.number().int().nullable().optional(),
+    isProfessional: z.boolean().optional().default(false),
+    professionalQualificationNote: z.string().optional().default(''),
+    legalNote: z.string().optional().default(''),
+    eligibility: licenseEligibilitySchema,
 });
 
 const licenseCategoriesSchema = z.array(licenseCategorySchema);
@@ -39,6 +76,11 @@ export const rawLicenseCategoriesSchema = createRawSchema(
     licenseCategoriesSchema,
 );
 
+export const rawLicenseEligibilitySchema = createRawSchema(
+    licenseEligibilitySchema,
+);
+
+export type LicenseEligibility = z.infer<typeof licenseEligibilitySchema>;
 export type LicenseCategory = z.infer<typeof licenseCategorySchema>;
 export type LicenseCategoryIconKey = z.infer<
     typeof licenseCategoryIconKeySchema

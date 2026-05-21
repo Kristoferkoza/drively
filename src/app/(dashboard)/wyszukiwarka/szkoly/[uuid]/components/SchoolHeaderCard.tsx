@@ -72,6 +72,10 @@ export const SchoolHeaderCard = ({
             </div>
 
             <div className="flex flex-wrap gap-2">
+                {school.isRegistryVerified && (
+                    <Badge variant="success">Zweryfikowany OSK</Badge>
+                )}
+
                 {school.categories.map((cat) => {
                     const isSelected = cat === selectedCategory;
 
@@ -99,9 +103,20 @@ export const SchoolHeaderCard = ({
                 <Metric label="Pojazdów" value={`${school.vehicles.length}`} />
             </div>
 
-            <p className="text-muted-foreground text-sm">
-                {school.description}
-            </p>
+            <div className="space-y-2">
+                <p className="text-muted-foreground text-sm">
+                    {school.description}
+                </p>
+
+                {school.registryNumber && (
+                    <p className="text-muted-foreground text-xs">
+                        Nr wpisu OSK: {school.registryNumber}
+                        {school.registryAuthority
+                            ? ` · ${school.registryAuthority}`
+                            : ''}
+                    </p>
+                )}
+            </div>
         </CardContent>
     </Card>
 );

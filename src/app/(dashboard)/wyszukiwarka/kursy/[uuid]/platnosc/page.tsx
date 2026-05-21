@@ -2,23 +2,25 @@ import { notFound } from 'next/navigation';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 
-import { exampleSchoolCourse } from '../lib/mock';
+import { getCourseOffer } from '../lib/api';
 import { CourseCheckout } from './components/CourseCheckout';
 import { loadCourseCheckoutSearchParams } from './lib/searchParams';
 import { pickAllowedCheckoutSelections } from './lib/utils';
 
 export default async function CourseCheckoutPage({
-    // params,
+    params,
     searchParams,
 }: {
-    params: { uuid: string };
-    searchParams: Record<string, string | string[] | undefined>;
+    params: Promise<{ uuid: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const course = exampleSchoolCourse;
-    if (!course) notFound();
+    const [{ uuid }, { category, instructor, extras }] = await Promise.all([
+        params,
+        searchParams.then(loadCourseCheckoutSearchParams),
+    ]);
 
-    const { category, instructor, extras } =
-        await loadCourseCheckoutSearchParams(searchParams);
+    const course = await getCourseOffer(uuid);
+    if (!course) notFound();
 
     const resolvedCategory =
         (category as LicenseCategoryCode) || course.category;

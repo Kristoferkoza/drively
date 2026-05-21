@@ -1,6 +1,9 @@
 import z from 'zod';
 
-import { licenseCategoryCodeSchema } from '@/lib/category';
+import {
+    licenseCategoryCodeSchema,
+    licenseEligibilitySchema,
+} from '@/lib/category';
 import { createRawSchema } from '@/lib/schemas/transforms';
 
 const courseExtraSchema = z.object({
@@ -14,7 +17,6 @@ export const instructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     avatarUrl: z.string().nullable(),
-
     rating: z.number().min(0).max(5),
     categories: z.array(licenseCategoryCodeSchema),
 });
@@ -26,10 +28,10 @@ const schoolCourseSchema = z.object({
     theoryHours: z.int(),
     practiceHours: z.int(),
     price: z.int(),
-
     schoolUuid: z.uuid(),
     courseExtras: z.array(courseExtraSchema),
     instructors: z.array(instructorSchema),
+    requirements: licenseEligibilitySchema,
 });
 
 export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema);

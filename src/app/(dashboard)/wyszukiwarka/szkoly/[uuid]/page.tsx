@@ -3,7 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import { EmptyState } from '@/components/EmptyState';
 
 import { SchoolDetails } from './components/SchoolDetails';
-import { getSchoolDetails } from './lib/mock';
+import { getSchoolDetails } from './lib/api';
 import { loadSchoolDetailsSearchParams } from './lib/search-params';
 
 interface SchoolDetailsPageProps {

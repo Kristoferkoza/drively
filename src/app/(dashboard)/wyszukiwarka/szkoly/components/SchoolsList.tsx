@@ -7,7 +7,10 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
-import { CATEGORY_VALUES } from '@/lib/category';
+import {
+    CATEGORY_VALUES,
+    type LicenseCategory,
+} from '@/lib/category';
 
 import type { DrivingSchool } from '../lib/schemas';
 import { SchoolCard } from './SchoolCard';
@@ -16,10 +19,14 @@ import { SchoolListFilters } from './SchoolsListFilters';
 interface SchoolListProps {
     schools: DrivingSchool[];
     totalCount: number;
-    dateOfBirth: Date;
+    categories: LicenseCategory[];
 }
 
-export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
+export const SchoolsList = ({
+    schools,
+    totalCount,
+    categories,
+}: SchoolListProps) => {
     const [pending, startTransition] = useTransition();
 
     const [categoryName, setCategoryName] = useQueryState(
@@ -30,31 +37,27 @@ export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
         }),
     );
 
-    const filteredSchools = categoryName
-        ? schools.filter((s) =>
-              s.courses.some((c) => c.category === categoryName),
-          )
-        : schools;
-
     return (
         <>
-            {/* FILTERS */}
             <SchoolListFilters
+                categories={categories}
                 startTransition={startTransition}
-                dateOfBirth={dateOfBirth}
             />
 
-            {/* CARDS */}
-            {filteredSchools.length === 0 ? (
+            {schools.length === 0 ? (
                 <EmptyState
                     title="Nie znaleźliśmy pasujących szkół"
-                    description={`Brak szkół oferujących kategorię ${categoryName}.`}
+                    description={
+                        categoryName
+                            ? `Brak aktywnych, zweryfikowanych ofert dla kategorii ${categoryName}.`
+                            : 'Zmień filtry albo spróbuj wpisać inne miasto.'
+                    }
                     buttonText="Wyczyść kategorię"
                     onButtonClick={() => setCategoryName(null)}
                 />
             ) : (
                 <div className="space-y-4">
-                    {filteredSchools.map((school) => (
+                    {schools.map((school) => (
                         <SchoolCard
                             key={school.uuid}
                             school={school}
@@ -65,7 +68,7 @@ export const SchoolsList = ({ schools, dateOfBirth }: SchoolListProps) => {
             )}
 
             <Pagination
-                totalItems={filteredSchools.length}
+                totalItems={totalCount}
                 pending={pending}
                 startTransition={startTransition}
             />

@@ -7,39 +7,29 @@ import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect, type SelectOption } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
-import { licenseCategories } from '@/lib/category';
-
-import { isEligibleForCategory } from '../../wybierz-kategorie/lib/utils';
-
-// interface SchoolFiltersState {
-//     search: string;
-//     category: string;
-//     location: string;
-//     radius: number;
-//     sortBy: 'rating' | 'price' | 'distance';
-// }
+import type { LicenseCategory } from '@/lib/category';
 
 interface SchoolFiltersProps {
+    categories: LicenseCategory[];
     startTransition: TransitionStartFunction;
-    dateOfBirth: Date;
 }
 
 export const SchoolListFilters = ({
+    categories,
     startTransition,
-    dateOfBirth,
 }: SchoolFiltersProps) => {
     const [isOpen, setIsOpen] = useState(false);
 
-    const categoryOptions = licenseCategories.map((category) => ({
+    const categoryOptions = categories.map((category) => ({
         label: `${category.name} - ${category.description}`,
-        value: category.name,
-        disabled: !isEligibleForCategory(dateOfBirth, category.minAge),
+        value: category.code,
+        disabled: !category.eligibility.canStartCourse,
     }));
 
     const sortByOptions: SelectOption[] = [
         { label: 'Oceny', value: 'rating' },
         { label: 'Cena', value: 'price' },
-        { label: 'Odległość', value: 'distance' },
+        { label: 'Zdawalność', value: 'pass_rate' },
     ];
 
     const [nameQuery, setNameQuery] = useQueryState(
@@ -72,7 +62,6 @@ export const SchoolListFilters = ({
             .withOptions({ shallow: false, startTransition }),
     );
 
-    // Filters in sheet
     const activeFiltersCount = [city].filter(Boolean).length;
 
     const clearSheetFilters = () => {

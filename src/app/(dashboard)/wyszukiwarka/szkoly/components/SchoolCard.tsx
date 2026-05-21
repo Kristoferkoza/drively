@@ -78,10 +78,15 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                     </div>
                 </div>
 
-                <SchoolCategories
-                    categories={school.categories}
-                    selectedCategory={selectedCategory}
-                />
+                <div className="space-y-2">
+                    <SchoolCategories
+                        categories={school.categories}
+                        selectedCategory={selectedCategory}
+                    />
+                    {school.isRegistryVerified && (
+                        <Badge variant="success">Zweryfikowany OSK</Badge>
+                    )}
+                </div>
 
                 <div className="border-border flex items-center justify-between border-t pt-3">
                     <div className="text-muted-foreground flex items-center gap-2 text-sm">

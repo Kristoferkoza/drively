@@ -5,48 +5,60 @@ import { Badge } from '@/components/ui/badge';
 
 import {
     LICENSE_CATEGORY_ICONS,
-    licenseCategories,
+    type LicenseCategory,
     type LicenseCategoryCode,
 } from '@/lib/category';
 import { safeGet } from '@/utils/safeGet';
 
-import { isEligibleForCategory } from '../lib/utils';
-
 interface AvailableCategoriesProps {
+    categories: LicenseCategory[];
     selectedCategory: LicenseCategoryCode | null;
-    dateOfBirth: Date;
     handleSelect: (name: LicenseCategoryCode) => void;
 }
 
+const statusLabel = (category: LicenseCategory) => {
+    if (category.eligibility.canObtainLicense) return 'możesz uzyskać';
+    if (category.eligibility.canStartCourse) return 'możesz zacząć kurs';
+    if (category.eligibility.eligibleFrom) {
+        return `od ${category.eligibility.eligibleFrom.toLocaleDateString('pl-PL')}`;
+    }
+    return 'uzupełnij datę urodzenia';
+};
+
 export const AvailableCategories = ({
+    categories,
     handleSelect,
     selectedCategory,
-    dateOfBirth,
 }: AvailableCategoriesProps) => (
     <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-        {licenseCategories.map(
-            ({ uuid, name, description, iconKey, minAge }) => {
-                const icon = safeGet(LICENSE_CATEGORY_ICONS, iconKey);
-                if (!icon) return null;
+        {categories.map((category) => {
+            const icon = safeGet(LICENSE_CATEGORY_ICONS, category.iconKey);
+            if (!icon) return null;
 
-                const disabled = !isEligibleForCategory(dateOfBirth, minAge);
+            const disabled = !category.eligibility.canStartCourse;
 
-                return (
-                    <SelectCard
-                        key={uuid}
-                        selected={selectedCategory === name}
-                        accent="blue"
-                        title={name}
-                        description={description}
-                        icon={icon}
-                        disabled={disabled}
-                        onSelect={() => {
-                            if (!disabled) handleSelect(name);
-                        }}
-                        titleSuffix={<Badge>od {minAge} lat</Badge>}
-                    />
-                );
-            },
-        )}
+            return (
+                <SelectCard
+                    key={category.uuid}
+                    selected={selectedCategory === category.code}
+                    accent="blue"
+                    title={category.name}
+                    description={category.description}
+                    icon={icon}
+                    disabled={disabled}
+                    onSelect={() => {
+                        if (!disabled) handleSelect(category.code);
+                    }}
+                    titleSuffix={
+                        <div className="flex flex-wrap gap-1">
+                            <Badge>od {category.eligibility.minAgeYears} lat</Badge>
+                            <Badge variant={disabled ? 'default' : 'success'}>
+                                {statusLabel(category)}
+                            </Badge>
+                        </div>
+                    }
+                />
+            );
+        })}
     </div>
 );

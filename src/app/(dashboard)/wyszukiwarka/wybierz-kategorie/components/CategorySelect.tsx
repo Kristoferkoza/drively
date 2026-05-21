@@ -5,12 +5,16 @@ import { useRouter } from 'next/navigation';
 
 import { SectionHeader } from '@/components/SectionHeader';
 
-import type { LicenseCategoryCode } from '@/lib/category';
+import type { LicenseCategory, LicenseCategoryCode } from '@/lib/category';
 
 import { AvailableCategories } from './AvailableCategories';
 import { CategorySelectCTA } from './CategorySelectCTA';
 
-export const CategorySelect = ({ dateOfBirth }: { dateOfBirth: Date }) => {
+export const CategorySelect = ({
+    categories,
+}: {
+    categories: LicenseCategory[];
+}) => {
     const router = useRouter();
 
     const [selectedCategory, setSelectedCategory] =
@@ -33,9 +37,9 @@ export const CategorySelect = ({ dateOfBirth }: { dateOfBirth: Date }) => {
                 <SectionHeader label="Dostępne kategorie" />
 
                 <AvailableCategories
+                    categories={categories}
                     selectedCategory={selectedCategory}
                     handleSelect={handleSelect}
-                    dateOfBirth={dateOfBirth}
                 />
             </div>
 

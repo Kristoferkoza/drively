@@ -1,15 +1,15 @@
 import { notFound } from 'next/navigation';
 
 import { CourseEnrollment } from './components/CourseEnrollment';
-import { exampleSchoolCourse } from './lib/mock';
+import { getCourseOffer } from './lib/api';
 
-export default function CourseEnrollmentPage({
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+export default async function CourseEnrollmentPage({
     params,
 }: {
-    params: { uuid: string };
+    params: Promise<{ uuid: string }>;
 }) {
-    const course = exampleSchoolCourse;
+    const { uuid } = await params;
+    const course = await getCourseOffer(uuid);
     if (!course) notFound();
 
     return <CourseEnrollment course={course} />;
