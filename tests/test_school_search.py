@@ -5,6 +5,8 @@ from rest_framework.test import APIClient
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
+    CoursePayment,
+    CoursePaymentStatus,
     DrivingSchool,
     SchoolCourseOffer,
     SchoolInstructor,
@@ -145,7 +147,14 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert enrollment.instructor_name == "Anna Instruktor"
     assert enrollment.selected_extra_uuids == [str(extra.uuid)]
     assert enrollment.total_price == 4080
+
+    payment = CoursePayment.objects.get(enrollment=enrollment)
+    assert payment.amount == 4080
+    assert payment.status == CoursePaymentStatus.SUCCEEDED
+    assert payment.provider_reference.startswith("MOCK-")
+
     assert response.data["totalPrice"] == 4080
+    assert response.data["payment"]["status"] == CoursePaymentStatus.SUCCEEDED
     assert response.data["enrollment"]["courseOfferUuid"] == str(offer.uuid)
 
 
@@ -221,3 +230,39 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
 
     assert response.status_code == 400
     assert CourseEnrollment.objects.filter(user=user).count() == 0
+
+def test_course_offer_enrollment_rejects_failed_mock_payment(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="platnosc@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Mock Payment",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "mockPaymentStatus": CoursePaymentStatus.FAILED,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 0
+    payment = CoursePayment.objects.get(user=user)
+    assert payment.status == CoursePaymentStatus.FAILED
+    assert payment.enrollment is None

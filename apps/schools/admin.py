@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     CourseEnrollment,
+    CoursePayment,
     DrivingSchool,
     SchoolCourseExtra,
     SchoolCourseOffer,
@@ -85,3 +86,19 @@ class CourseEnrollmentAdmin(admin.ModelAdmin):
     list_filter = ("status", "category", "school__city")
     readonly_fields = ("uuid", "created_at", "updated_at")
     autocomplete_fields = ("user", "school")
+
+
+@admin.register(CoursePayment)
+class CoursePaymentAdmin(admin.ModelAdmin):
+    list_display = (
+        "provider_reference",
+        "user",
+        "course_offer",
+        "amount",
+        "status",
+        "paid_at",
+    )
+    search_fields = ("provider_reference", "user__email", "course_offer__school__name")
+    list_filter = ("status", "provider")
+    readonly_fields = ("uuid", "provider_reference", "created_at")
+    autocomplete_fields = ("user", "course_offer", "enrollment")
