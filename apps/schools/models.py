@@ -229,6 +229,13 @@ class SchoolStaffMembership(models.Model):
 
 class CourseEnrollment(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    course_offer = models.ForeignKey(
+        SchoolCourseOffer,
+        related_name="course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="course_enrollments",
@@ -248,6 +255,8 @@ class CourseEnrollment(models.Model):
     )
     instructor_name = models.CharField(max_length=255, blank=True)
     instructor_phone = models.CharField(max_length=32, blank=True)
+    selected_extra_uuids = models.JSONField(default=list, blank=True)
+    total_price = models.PositiveIntegerField(default=0)
     started_at = models.DateField()
     last_lesson_at = models.DateTimeField(null=True, blank=True)
     next_lesson_at = models.DateTimeField(null=True, blank=True)

@@ -1,7 +1,7 @@
 from django.db.models import Min, Prefetch, Q
 from django.shortcuts import get_object_or_404
-from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -15,6 +15,7 @@ from .models import (
     SchoolStaffMembership,
 )
 from .serializers import (
+    CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
     DashboardNavStateSerializer,
     DrivingSchoolSearchResponseSerializer,
@@ -33,7 +34,9 @@ def get_user_learning_hidden(user) -> bool:
 
 def get_active_staff_memberships(user):
     return (
-        SchoolStaffMembership.objects.filter(user=user, is_active=True, school__is_active=True)
+        SchoolStaffMembership.objects.filter(
+            user=user, is_active=True, school__is_active=True
+        )
         .select_related("school")
         .order_by("school__name", "school__city")
     )
@@ -121,10 +124,20 @@ class PublicDrivingSchoolSearchView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):
-        category = request.query_params.get("category") or request.query_params.get("kategoria")
-        query = request.query_params.get("query") or request.query_params.get("q") or request.query_params.get("nazwa")
+        category = request.query_params.get("category") or request.query_params.get(
+            "kategoria"
+        )
+        query = (
+            request.query_params.get("query")
+            or request.query_params.get("q")
+            or request.query_params.get("nazwa")
+        )
         city = request.query_params.get("city") or request.query_params.get("miasto")
-        sort = request.query_params.get("sort") or request.query_params.get("sortowanie") or "rating"
+        sort = (
+            request.query_params.get("sort")
+            or request.query_params.get("sortowanie")
+            or "rating"
+        )
 
         offers_queryset = active_course_offers()
         if category:
@@ -149,13 +162,17 @@ class PublicDrivingSchoolSearchView(APIView):
         schools = schools.prefetch_related(
             Prefetch(
                 "course_offers",
-                queryset=offers_queryset.order_by("category__display_order", "base_price"),
+                queryset=offers_queryset.order_by(
+                    "category__display_order", "base_price"
+                ),
                 to_attr="prefetched_active_offers",
             )
         )
 
         if sort == "price":
-            schools = schools.annotate(min_price=Min("course_offers__base_price")).order_by("min_price", "name")
+            schools = schools.annotate(
+                min_price=Min("course_offers__base_price")
+            ).order_by("min_price", "name")
         elif sort == "pass_rate":
             schools = schools.order_by("-pass_rate", "name")
         else:
@@ -169,6 +186,26 @@ class PublicDrivingSchoolSearchView(APIView):
             }
         )
         return Response(serializer.data)
+
+
+class CourseOfferEnrollmentCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, course_uuid):
+        offer = get_object_or_404(active_course_offers(), uuid=course_uuid)
+        serializer = CourseEnrollmentCreateSerializer(
+            data=request.data,
+            context={
+                "request": request,
+                "offer": offer,
+            },
+        )
+        serializer.is_valid(raise_exception=True)
+        enrollment = serializer.save()
+        return Response(
+            serializer.to_representation(enrollment),
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class PublicDrivingSchoolDetailView(generics.RetrieveAPIView):

@@ -4,6 +4,7 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
+    CourseEnrollment,
     DrivingSchool,
     SchoolCourseOffer,
     SchoolInstructor,
@@ -86,3 +87,137 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     assert response.data["requirements"]["minAgeYears"] == 17
     assert response.data["requirements"]["requiresMedicalCertificate"] is True
     assert response.data["instructors"][0]["name"] == "Anna Instruktor"
+
+
+def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="kursant@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Checkout",
+        city="Warszawa",
+        email="checkout@example.com",
+        phone="+48 123 123 123",
+        is_registry_verified=True,
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    extra = offer.extras.create(
+        name="Dodatkowa jazda",
+        description="Jedna godzina praktyki",
+        price=180,
+    )
+    instructor = SchoolInstructor.objects.create(
+        school=school,
+        name="Anna Instruktor",
+        categories=["B"],
+        rating=4.9,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedInstructorUuid": str(instructor.uuid),
+            "selectedExtraUuids": [str(extra.uuid), str(extra.uuid)],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    assert enrollment.course_offer == offer
+    assert enrollment.school == school
+    assert enrollment.category == "B"
+    assert enrollment.instructor_name == "Anna Instruktor"
+    assert enrollment.selected_extra_uuids == [str(extra.uuid)]
+    assert enrollment.total_price == 4080
+    assert response.data["totalPrice"] == 4080
+    assert response.data["enrollment"]["courseOfferUuid"] == str(offer.uuid)
+
+
+def test_course_offer_enrollment_rejects_second_active_course(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="aktywny@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Jeden Kurs",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs kategorii B",
+        started_at=timezone.localdate(),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 1
+
+
+def test_course_offer_enrollment_requires_eligible_user(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="mlody@example.com",
+        password="testpass123",
+        birth_date=timezone.localdate(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Wiek",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 0

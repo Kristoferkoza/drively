@@ -6,6 +6,7 @@ from apps.licensing.services import build_eligibility
 from .constants import WORK_PERMISSION_LABELS
 from .models import (
     CourseEnrollment,
+    CourseEnrollmentStatus,
     DrivingSchool,
     SchoolCourseExtra,
     SchoolCourseOffer,
@@ -69,6 +70,9 @@ class SchoolMembershipDetailSerializer(serializers.ModelSerializer):
 
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
     courseLabel = serializers.CharField(source="course_label", allow_blank=True)
+    courseOfferUuid = serializers.UUIDField(source="course_offer.uuid", allow_null=True)
+    selectedExtraUuids = serializers.JSONField(source="selected_extra_uuids")
+    totalPrice = serializers.IntegerField(source="total_price")
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
     nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
@@ -82,12 +86,15 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "uuid",
             "category",
             "courseLabel",
+            "courseOfferUuid",
             "status",
             "school",
             "instructor",
             "startedAt",
             "lastLessonAt",
             "nextLessonAt",
+            "selectedExtraUuids",
+            "totalPrice",
             "progress",
         )
 
@@ -117,6 +124,126 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                 "done": enrollment.practice_done,
                 "required": enrollment.practice_required,
             },
+        }
+
+
+class CourseEnrollmentCreateSerializer(serializers.Serializer):
+    selectedInstructorUuid = serializers.UUIDField(required=False, allow_null=True)
+    selectedExtraUuids = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=False,
+        allow_empty=True,
+    )
+    acceptedTerms = serializers.BooleanField(write_only=True)
+    acceptedPolicy = serializers.BooleanField(write_only=True)
+
+    default_error_messages = {
+        "terms_required": "Zaakceptuj regulamin i politykę zwrotów, aby zapisać się na kurs.",
+        "active_course_exists": "Masz już aktywny kurs. W Drively możesz mieć jeden aktywny kurs na raz.",
+        "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
+        "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
+        "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
+    }
+
+    def validate(self, attrs):
+        request = self.context["request"]
+        offer = self.context["offer"]
+
+        if not attrs.get("acceptedTerms") or not attrs.get("acceptedPolicy"):
+            raise serializers.ValidationError(self.error_messages["terms_required"])
+
+        active_statuses = [
+            CourseEnrollmentStatus.ACTIVE,
+            CourseEnrollmentStatus.SUSPENDED,
+        ]
+        if CourseEnrollment.objects.filter(
+            user=request.user,
+            status__in=active_statuses,
+        ).exists():
+            raise serializers.ValidationError(
+                self.error_messages["active_course_exists"]
+            )
+
+        eligibility = build_eligibility(
+            offer.category,
+            request.user.birth_date,
+            today=timezone.localdate(),
+        )
+        if not eligibility["canStartCourse"]:
+            raise serializers.ValidationError(self.error_messages["not_eligible"])
+
+        selected_instructor_uuid = attrs.get("selectedInstructorUuid")
+        instructor = None
+        if selected_instructor_uuid:
+            instructor = offer.school.instructors.filter(
+                uuid=selected_instructor_uuid,
+                is_active=True,
+            ).first()
+            if not instructor or offer.category.code not in (
+                instructor.categories or []
+            ):
+                raise serializers.ValidationError(
+                    {
+                        "selectedInstructorUuid": self.error_messages[
+                            "invalid_instructor"
+                        ]
+                    }
+                )
+
+        selected_extra_uuids = attrs.get("selectedExtraUuids") or []
+        unique_extra_uuids = []
+        seen_extra_uuids = set()
+        for extra_uuid in selected_extra_uuids:
+            extra_uuid_text = str(extra_uuid)
+            if extra_uuid_text in seen_extra_uuids:
+                continue
+            seen_extra_uuids.add(extra_uuid_text)
+            unique_extra_uuids.append(extra_uuid_text)
+
+        extras = []
+        if unique_extra_uuids:
+            active_extras = offer.extras.filter(
+                is_active=True,
+                uuid__in=unique_extra_uuids,
+            )
+            extras_by_uuid = {str(extra.uuid): extra for extra in active_extras}
+            extras = [extras_by_uuid.get(uuid_text) for uuid_text in unique_extra_uuids]
+            if any(extra is None for extra in extras):
+                raise serializers.ValidationError(
+                    {"selectedExtraUuids": self.error_messages["invalid_extras"]}
+                )
+
+        attrs["instructor"] = instructor
+        attrs["extras"] = extras
+        attrs["selectedExtraUuids"] = unique_extra_uuids
+        return attrs
+
+    def create(self, validated_data):
+        request = self.context["request"]
+        offer = self.context["offer"]
+        instructor = validated_data.get("instructor")
+        extras = validated_data.get("extras", [])
+
+        extras_total = sum(extra.price for extra in extras)
+        return CourseEnrollment.objects.create(
+            user=request.user,
+            school=offer.school,
+            course_offer=offer,
+            category=offer.category.code,
+            course_label=offer.display_name,
+            status=CourseEnrollmentStatus.ACTIVE,
+            instructor_name=instructor.name if instructor else "",
+            selected_extra_uuids=validated_data.get("selectedExtraUuids", []),
+            total_price=offer.base_price + extras_total,
+            started_at=timezone.localdate(),
+            theory_required=offer.theory_hours,
+            practice_required=offer.practice_hours,
+        )
+
+    def to_representation(self, enrollment):
+        return {
+            "enrollment": CourseEnrollmentSerializer(enrollment).data,
+            "totalPrice": enrollment.total_price,
         }
 
 
@@ -213,7 +340,9 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
         return [offer.category.code for offer in self._active_offers(school)]
 
     def get_courses(self, school):
-        return PublicCourseOfferPreviewSerializer(self._active_offers(school), many=True).data
+        return PublicCourseOfferPreviewSerializer(
+            self._active_offers(school), many=True
+        ).data
 
 
 class DrivingSchoolSearchResponseSerializer(serializers.Serializer):
@@ -222,7 +351,9 @@ class DrivingSchoolSearchResponseSerializer(serializers.Serializer):
 
 
 class PublicInstructorSerializer(serializers.ModelSerializer):
-    avatarUrl = serializers.URLField(source="avatar_url", allow_blank=True, allow_null=True)
+    avatarUrl = serializers.URLField(
+        source="avatar_url", allow_blank=True, allow_null=True
+    )
     rating = serializers.FloatField()
     experience = serializers.IntegerField(source="experience_years")
 
@@ -246,12 +377,22 @@ class PublicVehicleSerializer(serializers.ModelSerializer):
 
 class PublicReviewSerializer(serializers.ModelSerializer):
     authorName = serializers.CharField(source="author_name")
-    authorAvatarUrl = serializers.URLField(source="author_avatar_url", allow_blank=True, allow_null=True)
+    authorAvatarUrl = serializers.URLField(
+        source="author_avatar_url", allow_blank=True, allow_null=True
+    )
     category = serializers.CharField(source="category.code")
 
     class Meta:
         model = SchoolReview
-        fields = ("uuid", "authorName", "authorAvatarUrl", "category", "rating", "date", "comment")
+        fields = (
+            "uuid",
+            "authorName",
+            "authorAvatarUrl",
+            "category",
+            "rating",
+            "date",
+            "comment",
+        )
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -273,8 +414,12 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     reviews = serializers.SerializerMethodField()
     courses = serializers.SerializerMethodField()
     registryNumber = serializers.CharField(source="registry_number", allow_blank=True)
-    registryAuthority = serializers.CharField(source="registry_authority", allow_blank=True)
-    registryVerifiedAt = serializers.DateTimeField(source="registry_verified_at", allow_null=True)
+    registryAuthority = serializers.CharField(
+        source="registry_authority", allow_blank=True
+    )
+    registryVerifiedAt = serializers.DateTimeField(
+        source="registry_verified_at", allow_null=True
+    )
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
 
     class Meta:
@@ -325,7 +470,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         return PublicInstructorSerializer(instructors, many=True).data
 
     def get_vehicles(self, school):
-        vehicles = school.vehicles.filter(is_active=True).select_related("license_category")
+        vehicles = school.vehicles.filter(is_active=True).select_related(
+            "license_category"
+        )
         return PublicVehicleSerializer(vehicles, many=True).data
 
     def get_reviews(self, school):
@@ -333,7 +480,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         return PublicReviewSerializer(reviews, many=True).data
 
     def get_courses(self, school):
-        return PublicCourseOfferPreviewSerializer(self._active_offers(school), many=True).data
+        return PublicCourseOfferPreviewSerializer(
+            self._active_offers(school), many=True
+        ).data
 
 
 class PublicCourseExtraSerializer(serializers.ModelSerializer):
@@ -343,7 +492,9 @@ class PublicCourseExtraSerializer(serializers.ModelSerializer):
 
 
 class PublicCourseInstructorSerializer(serializers.ModelSerializer):
-    avatarUrl = serializers.URLField(source="avatar_url", allow_blank=True, allow_null=True)
+    avatarUrl = serializers.URLField(
+        source="avatar_url", allow_blank=True, allow_null=True
+    )
     rating = serializers.FloatField()
 
     class Meta:
@@ -396,7 +547,11 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
 
     def get_requirements(self, offer):
         request = self.context.get("request")
-        birth_date = request.user.birth_date if request and request.user.is_authenticated else None
+        birth_date = (
+            request.user.birth_date
+            if request and request.user.is_authenticated
+            else None
+        )
         return build_eligibility(
             offer.category,
             birth_date,
