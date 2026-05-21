@@ -11,6 +11,7 @@ export const exampleSchools: DrivingSchools = {
             passRate: 63,
             address: 'ul. Długa 12',
             city: 'Warszawa',
+            isRegistryVerified: true,
             categories: ['B', 'A', 'C'],
             courses: [
                 {
@@ -34,6 +35,7 @@ export const exampleSchools: DrivingSchools = {
             passRate: 58,
             address: 'al. Jana Pawła II 45',
             city: 'Kraków',
+            isRegistryVerified: true,
             categories: ['B', 'B+E'],
             courses: [
                 {
@@ -57,6 +59,7 @@ export const exampleSchools: DrivingSchools = {
             passRate: 49,
             address: 'ul. Grunwaldzka 7',
             city: 'Gdańsk',
+            isRegistryVerified: false,
             categories: ['B', 'AM'],
             courses: [
                 {

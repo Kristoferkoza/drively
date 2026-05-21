@@ -60,7 +60,8 @@ export const QuickReviewQuizClient = ({
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
 
-    const currentQuestion = questions[currentIndex] ?? null;
+    const currentQuestion =
+        questions.find((_, index) => index === currentIndex) ?? null;
     const progressLabel = useMemo(() => {
         if (!currentQuestion) return 'Brak pytań';
         return `${currentIndex + 1} z ${questions.length}`;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
+import { createCourseEnrollmentAction } from '../lib/actions';
 import { CheckoutHeader } from './CheckoutHeader';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
@@ -29,6 +30,7 @@ export const CourseCheckout = ({
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [acceptedPolicy, setAcceptedPolicy] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [, startTransition] = useTransition();
 
     const router = useRouter();
 
@@ -57,31 +59,43 @@ export const CourseCheckout = ({
 
     const canProceed = acceptedTerms && acceptedPolicy;
 
-    const handlePay = async () => {
+    const handleEnrollment = () => {
         if (!canProceed || isProcessing) return;
 
         setIsProcessing(true);
 
-        try {
-            // Mock payment processing
-            await new Promise((r) => setTimeout(r, 3200));
+        startTransition(async () => {
+            const result = await createCourseEnrollmentAction({
+                courseUuid: course.uuid,
+                selectedInstructorUuid,
+                selectedExtraUuids,
+                acceptedTerms,
+                acceptedPolicy,
+            });
 
-            // Mock result (np. 70% success)
-            const isSuccess = Math.random() < 0.7;
-
-            if (!isSuccess) {
-                throw new Error('Mock payment failed');
+            if (!result.success) {
+                setIsProcessing(false);
+                toast.error('Nie udało się zapisać na kurs', {
+                    description:
+                        result.message ??
+                        'Spróbuj ponownie za chwilę albo wybierz inny kurs.',
+                });
+                return;
             }
 
-            router.push(`/wyszukiwarka/kursy/${course.uuid}/platnosc/sukces`);
-        } catch {
-            toast.error('Płatność nie powiodła się', {
-                description:
-                    'Nie udało się dokończyć zapisu na kurs. Spróbuj ponownie za chwilę lub wybierz inną metodę płatności.',
-            });
-        } finally {
-            setIsProcessing(false);
-        }
+            const params = new URLSearchParams();
+            if (result.enrollmentUuid) {
+                params.set('enrollment', result.enrollmentUuid);
+            }
+            if (result.paymentReference) {
+                params.set('payment', result.paymentReference);
+            }
+
+            const qs = params.toString();
+            router.push(
+                `/wyszukiwarka/kursy/${course.uuid}/platnosc/sukces${qs ? `?${qs}` : ''}`,
+            );
+        });
     };
 
     return (
@@ -112,7 +126,7 @@ export const CourseCheckout = ({
                 totalPrice={totalPrice}
                 canProceed={canProceed}
                 isProcessing={isProcessing}
-                onPay={handlePay}
+                onPay={handleEnrollment}
             />
         </div>
     );

@@ -24,7 +24,7 @@ export const OrderSummaryCard = ({
 }: OrderSummaryCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Szczegóły zamówienia</CardTitle>
+            <CardTitle>Szczegóły zapisu</CardTitle>
         </CardHeader>
 
         <CardContent className="space-y-4">
@@ -86,7 +86,7 @@ export const OrderSummaryCard = ({
             <Separator />
 
             <div className="flex items-end justify-between gap-4">
-                <strong>Suma do zapłaty</strong>
+                <strong>Wartość zapisu</strong>
                 <p className="text-primary text-2xl font-bold">
                     {formatPrice(totalPrice)} zł
                 </p>

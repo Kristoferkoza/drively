@@ -5,6 +5,7 @@ import type { TheoryModule, TheoryProgress } from './types';
 export const theoryModules: TheoryModule[] = [
     {
         id: 'road-rules',
+        slug: 'road-rules',
         category: 'B',
         order: 1,
         name: 'Przepisy ruchu drogowego',
@@ -28,6 +29,7 @@ export const theoryModules: TheoryModule[] = [
     },
     {
         id: 'driving-technique',
+        slug: 'driving-technique',
         category: 'B',
         order: 2,
         name: 'Technika kierowania pojazdem',
@@ -51,6 +53,7 @@ export const theoryModules: TheoryModule[] = [
     },
     {
         id: 'vehicle-maintenance',
+        slug: 'vehicle-maintenance',
         category: 'B',
         order: 3,
         name: 'Budowa pojazdu i obsługa techniczna',
@@ -72,6 +75,7 @@ export const theoryModules: TheoryModule[] = [
     },
     {
         id: 'accident-and-first-aid',
+        slug: 'accident-and-first-aid',
         category: 'B',
         order: 4,
         name: 'Wypadek i pierwsza pomoc',

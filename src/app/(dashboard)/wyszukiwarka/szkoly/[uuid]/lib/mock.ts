@@ -22,6 +22,10 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
         email: 'kontakt@oskturboo.pl',
         website: 'oskturboo.pl',
         openingHours: 'Pon-Pt 08:00-20:00, Sob 09:00-14:00',
+        registryNumber: 'OSK/WA/123/2026',
+        registryAuthority: 'Prezydent m.st. Warszawy',
+        registryVerifiedAt: new Date('2026-04-08T10:00:00+02:00'),
+        isRegistryVerified: true,
 
         instructors: [
             {
@@ -140,6 +144,10 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
         email: 'biuro@prometeusz-osk.pl',
         website: 'https://prometeusz-osk.pl',
         openingHours: 'Pon-Pt 09:00-19:00, Sob 10:00-14:00',
+        registryNumber: 'OSK/KR/45/2026',
+        registryAuthority: 'Prezydent Miasta Krakowa',
+        registryVerifiedAt: new Date('2026-03-15T09:30:00+01:00'),
+        isRegistryVerified: true,
 
         instructors: [
             {
@@ -248,6 +256,10 @@ export const exampleSchoolDetails: DrivingSchoolDetails[] = [
         email: 'hello@zielonafala.pl',
         website: null,
         openingHours: 'Pon-Pt 08:00-18:00',
+        registryNumber: 'OSK/GD/7/2026',
+        registryAuthority: 'Prezydent Miasta Gdańska',
+        registryVerifiedAt: null,
+        isRegistryVerified: false,
 
         instructors: [
             {

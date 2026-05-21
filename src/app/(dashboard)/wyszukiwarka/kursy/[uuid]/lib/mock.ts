@@ -8,6 +8,25 @@ export const exampleSchoolCourse: SchoolCourse = {
     practiceHours: 30,
     price: 3200,
     schoolUuid: 'b6b5f4e8-7c2a-4f8d-8b9f-3b9c2d1a5d11',
+    requirements: {
+        status: 'CAN_START',
+        minAgeYears: 17,
+        eligibleFrom: new Date('2026-02-01'),
+        licenseAgeDate: new Date('2026-05-01'),
+        canStartCourse: true,
+        canObtainLicense: true,
+        requiresGuardianConsent: false,
+        requiresMedicalCertificate: true,
+        requiresPsychologicalCertificate: false,
+        requiresExistingLicenseCategory: null,
+        requiredDocuments: [
+            'Profil kandydata na kierowcę (PKK)',
+            'Orzeczenie lekarskie',
+        ],
+        legalNotes: [
+            'Kurs można rozpocząć najwcześniej 3 miesiące przed osiągnięciem wymaganego wieku.',
+        ],
+    },
 
     courseExtras: [
         {

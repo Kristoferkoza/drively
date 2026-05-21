@@ -1,4 +1,4 @@
-import { CreditCard } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -27,15 +27,15 @@ export const PayCTA = ({
             {isProcessing ? (
                 <>
                     <Spinner />
-                    Przetwarzanie...
+                    Przetwarzanie płatności...
                 </>
             ) : (
                 <>
-                    <CreditCard
+                    <CheckCircle
                         className="size-4 shrink-0"
                         aria-hidden="true"
                     />
-                    Zapłać {formatPrice(totalPrice)} zł
+                    Opłać i zapisz się za {formatPrice(totalPrice)} zł
                 </>
             )}
         </Button>
