@@ -18,11 +18,12 @@ from apps.users.models import UserNotificationPreferences
 pytestmark = pytest.mark.django_db
 
 
-def create_user(email="driver@example.com"):
+def create_user(email="driver@example.com", **extra_fields):
     return get_user_model().objects.create_user(
         email=email,
         password="StrongPass123!",
         email_verified_at=timezone.now(),
+        **extra_fields,
     )
 
 
@@ -135,6 +136,120 @@ def test_school_membership_detail_is_limited_to_current_user():
 
     assert response.status_code == 404
 
+
+
+def test_school_staff_list_returns_staff_members_and_pending_count():
+    manager = create_user(
+        "staff-manager@example.com",
+        first_name="Maria",
+        last_name="Zarządca",
+    )
+    instructor = create_user(
+        "staff-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    candidate = create_user("staff-candidate@example.com")
+    school = create_school()
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        position="Manager",
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    SchoolStaffMembership.objects.create(
+        user=instructor,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 2
+    assert response.data["pendingRequestsCount"] == 1
+    assert response.data["items"][0]["email"] == instructor.email
+    assert response.data["items"][0]["firstName"] == "Adam"
+    assert response.data["items"][0]["lastName"] == "Instruktor"
+    assert response.data["items"][0]["status"] == "ACTIVE"
+    assert response.data["items"][0]["position"] == "Instruktor"
+    assert response.data["items"][0]["permissions"] == INSTRUCTOR_WORK_PERMISSIONS
+    assert response.data["items"][0]["schoolUuid"] == str(school.uuid)
+
+
+def test_school_staff_list_supports_search_filters_and_pagination():
+    manager = create_user("filter-manager@example.com")
+    instructor = create_user(
+        "filter-instructor@example.com",
+        first_name="Anna",
+        last_name="Nowak",
+    )
+    office = create_user(
+        "filter-office@example.com",
+        first_name="Biuro",
+        last_name="Szkoły",
+    )
+    school = create_school()
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        position="Manager",
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    SchoolStaffMembership.objects.create(
+        user=instructor,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    SchoolStaffMembership.objects.create(
+        user=office,
+        school=school,
+        position="Biuro",
+        permissions={"canViewStaff": True},
+        is_active=False,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {
+            "szukaj": "anna",
+            "rola": "instructor",
+            "status": "active",
+            "dostep": "limited",
+            "limit": 1,
+            "offset": 0,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert len(response.data["items"]) == 1
+    assert response.data["items"][0]["email"] == instructor.email
+
+
+def test_school_staff_list_requires_staff_view_permission():
+    user = create_user("no-staff-view@example.com")
+    school = create_school()
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions={"canViewLessons": True},
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
+
+    assert response.status_code == 403
 
 def test_request_join_school_by_code_creates_pending_request():
     user = create_user("candidate@example.com")

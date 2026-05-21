@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from apps.users.models import UserNotificationPreferences
 
-from .constants import INSTRUCTOR_WORK_PERMISSIONS
+from .constants import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from .models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -30,6 +30,7 @@ from .serializers import (
     SchoolMembershipSerializer,
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
+    SchoolStaffListResponseSerializer,
     UserConnectionsSerializer,
 )
 
@@ -49,22 +50,40 @@ def get_active_staff_memberships(user):
     )
 
 
-def get_staff_join_request_management_membership(user, school_uuid):
+def get_staff_membership_with_permissions(
+    user,
+    school_uuid,
+    permission_keys,
+    error_message,
+):
     membership = get_object_or_404(
         get_active_staff_memberships(user),
         school__uuid=school_uuid,
     )
 
     permissions = membership.permissions or {}
-    if not (
-        permissions.get("canManageStaff")
-        or permissions.get("canManageStaffPermissions")
-    ):
-        raise PermissionDenied(
-            "Nie masz uprawnień do zarządzania zgłoszeniami pracowników."
-        )
+    if not any(permissions.get(permission_key) for permission_key in permission_keys):
+        raise PermissionDenied(error_message)
 
     return membership
+
+
+def get_staff_list_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        ("canViewStaff", "canManageStaff", "canManageStaffPermissions"),
+        "Nie masz uprawnień do przeglądania listy pracowników.",
+    )
+
+
+def get_staff_join_request_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        ("canManageStaff", "canManageStaffPermissions"),
+        "Nie masz uprawnień do zarządzania zgłoszeniami pracowników.",
+    )
 
 
 def get_user_course_enrollments(user):
@@ -82,6 +101,37 @@ def active_course_offers():
         category__is_active=True,
         school__is_active=True,
     ).select_related("category", "school")
+
+
+STAFF_ROLE_FILTERS = {
+    "instructor": Q(position__icontains="instruktor"),
+    "office": Q(position__icontains="biuro"),
+    "admin": Q(position__icontains="admin"),
+    "owner": Q(position__icontains="właściciel") | Q(position__icontains="owner"),
+    "manager": Q(position__icontains="manager") | Q(position__icontains="menedżer"),
+}
+
+
+def get_positive_int_query_param(request, name, default):
+    try:
+        value = int(request.query_params.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+    return max(value, 0)
+
+
+def get_staff_member_status(value):
+    if value in {"active", "ACTIVE"}:
+        return True
+    if value in {"inactive", "blocked", "INACTIVE", "BLOCKED"}:
+        return False
+    return None
+
+
+def has_full_staff_access(permissions):
+    normalized_permissions = {**EMPTY_WORK_PERMISSIONS, **(permissions or {})}
+    return all(bool(value) for value in normalized_permissions.values())
 
 
 class DashboardNavStateView(APIView):
@@ -122,6 +172,110 @@ class SchoolMembershipDetailView(generics.RetrieveAPIView):
             get_active_staff_memberships(self.request.user),
             school__uuid=self.kwargs[self.lookup_url_kwarg],
         )
+
+
+class SchoolStaffListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_staff_list_membership(request.user, school_uuid)
+        staff_memberships = (
+            SchoolStaffMembership.objects.filter(school=membership.school)
+            .select_related("user", "school")
+            .order_by("user__last_name", "user__first_name", "user__email")
+        )
+
+        search = (
+            request.query_params.get("search")
+            or request.query_params.get("szukaj")
+            or ""
+        ).strip()
+        if search:
+            staff_memberships = staff_memberships.filter(
+                Q(user__first_name__icontains=search)
+                | Q(user__last_name__icontains=search)
+                | Q(user__email__icontains=search)
+            )
+
+        role = request.query_params.get("role") or request.query_params.get("rola")
+        role_filter = STAFF_ROLE_FILTERS.get(role or "")
+        if role_filter is not None:
+            staff_memberships = staff_memberships.filter(role_filter)
+
+        staff_status = get_staff_member_status(
+            request.query_params.get("status") or ""
+        )
+        if staff_status is not None:
+            staff_memberships = staff_memberships.filter(is_active=staff_status)
+
+        access = request.query_params.get("access") or request.query_params.get("dostep")
+        if access in {"full", "limited"}:
+            memberships = list(staff_memberships)
+            memberships = [
+                item
+                for item in memberships
+                if has_full_staff_access(item.permissions or {}) == (access == "full")
+            ]
+            total_count = len(memberships)
+            sort_by = request.query_params.get("sortBy") or request.query_params.get(
+                "sortowanie"
+            )
+            if sort_by == "name-desc":
+                memberships.reverse()
+            elif sort_by == "newest":
+                memberships.sort(key=lambda item: item.created_at, reverse=True)
+            elif sort_by == "role":
+                memberships.sort(key=lambda item: item.position.lower())
+
+            offset = get_positive_int_query_param(request, "offset", 0)
+            limit = get_positive_int_query_param(request, "limit", 10)
+            items = memberships[offset : offset + limit]
+        else:
+            sort_by = request.query_params.get("sortBy") or request.query_params.get(
+                "sortowanie"
+            )
+            if sort_by == "name-desc":
+                staff_memberships = staff_memberships.order_by(
+                    "-user__last_name",
+                    "-user__first_name",
+                    "-user__email",
+                )
+            elif sort_by == "newest":
+                staff_memberships = staff_memberships.order_by("-created_at")
+            elif sort_by == "role":
+                staff_memberships = staff_memberships.order_by(
+                    "position",
+                    "user__last_name",
+                    "user__first_name",
+                    "user__email",
+                )
+
+            total_count = staff_memberships.count()
+            offset = get_positive_int_query_param(request, "offset", 0)
+            limit = get_positive_int_query_param(request, "limit", 10)
+            items = list(staff_memberships[offset : offset + limit])
+
+        permissions = membership.permissions or {}
+        can_manage_staff = permissions.get("canManageStaff") or permissions.get(
+            "canManageStaffPermissions"
+        )
+        pending_requests_count = (
+            SchoolStaffJoinRequest.objects.filter(
+                school=membership.school,
+                status=SchoolStaffJoinRequestStatus.PENDING,
+            ).count()
+            if can_manage_staff
+            else 0
+        )
+
+        serializer = SchoolStaffListResponseSerializer(
+            {
+                "items": items,
+                "totalCount": total_count,
+                "pendingRequestsCount": pending_requests_count,
+            }
+        )
+        return Response(serializer.data)
 
 
 class SchoolStaffJoinRequestCreateView(APIView):

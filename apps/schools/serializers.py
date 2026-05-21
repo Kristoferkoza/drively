@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 from apps.licensing.services import build_eligibility
 
-from .constants import WORK_PERMISSION_LABELS
+from .constants import EMPTY_WORK_PERMISSIONS, WORK_PERMISSION_LABELS
 from .models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -21,6 +21,13 @@ from .models import (
     SchoolStaffMembership,
     SchoolVehicle,
 )
+
+
+class WorkPermissionsSerializerMixin:
+    permissions = serializers.SerializerMethodField()
+
+    def get_permissions(self, membership):
+        return {**EMPTY_WORK_PERMISSIONS, **(membership.permissions or {})}
 
 
 class DashboardNavSchoolSerializer(serializers.ModelSerializer):
@@ -39,18 +46,23 @@ class DashboardNavStateSerializer(serializers.Serializer):
     hasEnrollments = serializers.BooleanField()
 
 
-class SchoolMembershipSerializer(serializers.ModelSerializer):
+class SchoolMembershipSerializer(
+    WorkPermissionsSerializerMixin,
+    serializers.ModelSerializer,
+):
     uuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
     city = serializers.CharField(source="school.city")
-    permissions = serializers.JSONField()
 
     class Meta:
         model = SchoolStaffMembership
         fields = ("uuid", "schoolName", "city", "permissions")
 
 
-class SchoolMembershipDetailSerializer(serializers.ModelSerializer):
+class SchoolMembershipDetailSerializer(
+    WorkPermissionsSerializerMixin,
+    serializers.ModelSerializer,
+):
     joinCode = serializers.CharField(source="school.join_code")
     uuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
@@ -59,7 +71,6 @@ class SchoolMembershipDetailSerializer(serializers.ModelSerializer):
     postalCode = serializers.CharField(source="school.postal_code")
     phone = serializers.CharField(source="school.phone")
     email = serializers.EmailField(source="school.email")
-    permissions = serializers.JSONField()
 
     class Meta:
         model = SchoolStaffMembership
@@ -74,6 +85,45 @@ class SchoolMembershipDetailSerializer(serializers.ModelSerializer):
             "joinCode",
             "permissions",
         )
+
+
+class SchoolStaffMemberSerializer(
+    WorkPermissionsSerializerMixin,
+    serializers.ModelSerializer,
+):
+    uuid = serializers.UUIDField(source="user.uuid")
+    firstName = serializers.CharField(source="user.first_name", allow_blank=True)
+    lastName = serializers.CharField(source="user.last_name", allow_blank=True)
+    email = serializers.EmailField(source="user.email")
+    status = serializers.SerializerMethodField()
+    joinDate = serializers.SerializerMethodField()
+    schoolUuid = serializers.UUIDField(source="school.uuid")
+
+    class Meta:
+        model = SchoolStaffMembership
+        fields = (
+            "uuid",
+            "firstName",
+            "lastName",
+            "email",
+            "position",
+            "status",
+            "joinDate",
+            "permissions",
+            "schoolUuid",
+        )
+
+    def get_status(self, membership):
+        return "ACTIVE" if membership.is_active else "INACTIVE"
+
+    def get_joinDate(self, membership):
+        return membership.created_at.date().isoformat()
+
+
+class SchoolStaffListResponseSerializer(serializers.Serializer):
+    items = SchoolStaffMemberSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+    pendingRequestsCount = serializers.IntegerField(min_value=0)
 
 
 class SchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
