@@ -1,4 +1,4 @@
-import { Car } from 'lucide-react';
+import { Car, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
@@ -6,35 +6,55 @@ import { Badge } from '@/components/ui/badge';
 
 import { LessonStatusBadge } from '../../../(upcoming-lessons)/components/LessonStatusBadge';
 import type { Lesson } from '../lib/schemas';
+import { CompleteLessonButton } from './CompleteLessonButton';
 
 interface UpcomingLessonItemProps {
     lesson: Lesson;
+    schoolUuid: string;
 }
 
-export const UpcomingLessonItem = ({ lesson }: UpcomingLessonItemProps) => (
+export const UpcomingLessonItem = ({
+    lesson,
+    schoolUuid,
+}: UpcomingLessonItemProps) => (
     <div className="bg-muted rounded-md px-4 py-2 transition-colors">
-        <div className="flex items-center gap-3">
-            <TimeRange startTime={lesson.startTime} endTime={lesson.endTime} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+                <TimeRange startTime={lesson.startTime} endTime={lesson.endTime} />
 
-            <div className="bg-border h-8 w-px" />
-
-            <div className="min-w-0 flex-1 space-y-1">
-                <p className="truncate text-sm font-bold">
-                    {lesson.studentName}
-                </p>
-
-                <IconText
-                    icon={Car}
-                    iconClassName="size-3"
-                    className="truncate text-xs"
-                >
-                    {lesson.vehicleName}
-                </IconText>
+                <div className="bg-border hidden h-8 w-px sm:block" />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1 space-y-1">
+                <p className="truncate text-sm font-bold">{lesson.studentName}</p>
+
+                <div className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:gap-3">
+                    <IconText
+                        icon={Car}
+                        iconClassName="size-3"
+                        className="truncate text-xs"
+                    >
+                        {lesson.vehicleName}
+                    </IconText>
+                    <IconText
+                        icon={User}
+                        iconClassName="size-3"
+                        className="truncate text-xs"
+                    >
+                        {lesson.instructorName}
+                    </IconText>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
                 <LessonStatusBadge status={lesson.status} />
                 <Badge variant="primary">Kat. {lesson.category}</Badge>
+                {lesson.status === 'scheduled' && lesson.canComplete && (
+                    <CompleteLessonButton
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                    />
+                )}
             </div>
         </div>
     </div>

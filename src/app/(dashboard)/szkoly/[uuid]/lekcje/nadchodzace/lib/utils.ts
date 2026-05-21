@@ -23,6 +23,28 @@ export const getLessonStartDateTime = (lesson: Lesson): Date =>
 export const getLessonEndDateTime = (lesson: Lesson): Date =>
     toDateTime(lesson.date, lesson.endTime);
 
+const createDayGroups = (lessons: Lesson[]): LessonDayGroup[] => {
+    const groups = new Map<string, LessonDayGroup>();
+
+    for (const lesson of lessons) {
+        const key = formatIsoDate(lesson.date);
+        const existingGroup = groups.get(key);
+
+        if (existingGroup) {
+            existingGroup.lessons.push(lesson);
+            continue;
+        }
+
+        groups.set(key, {
+            key,
+            date: lesson.date,
+            lessons: [lesson],
+        });
+    }
+
+    return Array.from(groups.values());
+};
+
 /**
  * Returns upcoming lessons grouped by calendar day.
  * A lesson is treated as upcoming when its end time is not earlier than now.
@@ -41,23 +63,27 @@ export const groupUpcomingLessonsByDay = (
                 getLessonStartDateTime(b).getTime(),
         );
 
-    const groups = new Map<string, LessonDayGroup>();
+    return createDayGroups(upcomingLessons);
+};
 
-    for (const lesson of upcomingLessons) {
-        const key = formatIsoDate(lesson.date);
-        const existingGroup = groups.get(key);
+/**
+ * Returns completed and cancelled lessons grouped by calendar day.
+ */
+export const groupPastLessonsByDay = (
+    lessons: Lesson[],
+    now = new Date(),
+): LessonDayGroup[] => {
+    const pastLessons = lessons
+        .filter(
+            (lesson) =>
+                lesson.status !== 'scheduled' ||
+                getLessonEndDateTime(lesson).getTime() < now.getTime(),
+        )
+        .sort(
+            (a, b) =>
+                getLessonStartDateTime(b).getTime() -
+                getLessonStartDateTime(a).getTime(),
+        );
 
-        if (existingGroup) {
-            existingGroup.lessons.push(lesson);
-            continue;
-        }
-
-        groups.set(key, {
-            key,
-            date: lesson.date,
-            lessons: [lesson],
-        });
-    }
-
-    return Array.from(groups.values());
+    return createDayGroups(pastLessons);
 };

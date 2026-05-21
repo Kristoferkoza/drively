@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { api } from '@/server';
+import { api, type QueryParamValue } from '@/server';
+import { rawDrivingLessonsSchema, type DrivingLesson } from '@/lib/lesson/schemas';
 
 import { schoolDetails, type SchoolDetails } from './schemas';
 
@@ -15,4 +16,42 @@ export const getWorkSchoolDetails = async (
 
     const raw = await response.json();
     return schoolDetails.parse(raw);
+};
+
+interface SchoolLessonsParams {
+    status?: string | string[];
+    scope?: 'upcoming' | 'past';
+    search?: string;
+    term?: string;
+    category?: string;
+    limit?: number;
+    offset?: number;
+}
+
+const buildLessonParams = (params: SchoolLessonsParams) => ({
+    status: params.status,
+    scope: params.scope,
+    szukaj: params.search,
+    termin: params.term,
+    kategoria: params.category,
+    limit: params.limit,
+    offset: params.offset,
+}) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
+
+export const getSchoolLessons = async (
+    uuid: string,
+    params: SchoolLessonsParams = {},
+): Promise<DrivingLesson[]> => {
+    const response = await api.get(
+        `/api/v1/schools/memberships/${uuid}/lessons/`,
+        buildLessonParams(params),
+    );
+
+    if (response.status === 403 || response.status === 404) return [];
+    if (!response.ok) {
+        throw new Error('WORK_SCHOOL_LESSONS_FETCH_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawDrivingLessonsSchema.parse(raw);
 };

@@ -24,7 +24,7 @@ export const UpcomingLessonsFilters = ({
     const categoryOptions: SelectOption[] = licenseCategories.map(
         (category) => ({
             label: category.name,
-            value: category.name,
+            value: category.code,
         }),
     );
 

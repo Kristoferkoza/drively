@@ -10,12 +10,14 @@ interface UpcomingLessonsDaySectionProps {
     date: Date;
     lessons: Lesson[];
     disabled: boolean;
+    schoolUuid: string;
 }
 
 export const UpcomingLessonsDaySection = ({
     date,
     lessons,
     disabled,
+    schoolUuid,
 }: UpcomingLessonsDaySectionProps) => (
     <section
         className={cn(
@@ -27,7 +29,11 @@ export const UpcomingLessonsDaySection = ({
 
         <div className="space-y-2">
             {lessons.map((lesson) => (
-                <UpcomingLessonItem key={lesson.uuid} lesson={lesson} />
+                <UpcomingLessonItem
+                    key={lesson.uuid}
+                    lesson={lesson}
+                    schoolUuid={schoolUuid}
+                />
             ))}
         </div>
     </section>

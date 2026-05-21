@@ -4,18 +4,29 @@ import { ClipboardList } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
+import type { DrivingLesson } from '@/lib/lesson/schemas';
 
 import { NextLessonBanner } from './components/NextLessonBanner';
-import { getMyCourses } from './lib/api';
+import { getMyCourses, getMyUpcomingLessons } from './lib/api';
 
 export const metadata: Metadata = {
     title: 'Moje kursy',
     description: 'Zobacz listę swoich kursów w aplikacji Drively.',
 };
 
+const toLessonDateTime = (lesson: DrivingLesson, time: string): Date => {
+    const [hours = '0', minutes = '0', seconds = '0'] = time.split(':');
+    const date = new Date(lesson.date);
+    date.setHours(Number(hours), Number(minutes), Number(seconds), 0);
+    return date;
+};
+
 export default async function MyCoursesPage() {
-    const courses = await getMyCourses();
-    const nextLessonCourse = courses.find((course) => course.nextLessonAt);
+    const [courses, upcomingLessons] = await Promise.all([
+        getMyCourses(),
+        getMyUpcomingLessons(1),
+    ]);
+    const nextLesson = upcomingLessons[0];
 
     return (
         <div className="space-y-6">
@@ -25,22 +36,24 @@ export default async function MyCoursesPage() {
                 description="Zarządzaj swoimi jazdami i śledź postępy"
             />
 
-            {nextLessonCourse?.nextLessonAt ? (
+            {nextLesson ? (
                 <NextLessonBanner
-                    topic={`Jazda praktyczna kat. ${nextLessonCourse.category}`}
-                    startDatetime={nextLessonCourse.nextLessonAt}
-                    endDatetime={
-                        new Date(
-                            nextLessonCourse.nextLessonAt.getTime() +
-                                90 * 60 * 1000,
-                        )
-                    }
-                    instructorFullName={nextLessonCourse.instructor.name}
+                    topic={`Jazda praktyczna kat. ${nextLesson.category}`}
+                    startDatetime={toLessonDateTime(
+                        nextLesson,
+                        nextLesson.startTime,
+                    )}
+                    endDatetime={toLessonDateTime(nextLesson, nextLesson.endTime)}
+                    instructorFullName={nextLesson.instructorName}
                 />
             ) : (
                 <EmptyState
                     title="Brak zaplanowanych jazd"
-                    description="Nie masz aktualnie zaplanowanej najbliższej jazdy."
+                    description={
+                        courses.length > 0
+                            ? 'Nie masz aktualnie zaplanowanej najbliższej jazdy.'
+                            : 'Nie masz jeszcze aktywnego kursu w aplikacji Drively.'
+                    }
                     buttonText="Znajdź kurs"
                     buttonHref="/wyszukiwarka/wybierz-kategorie"
                 />

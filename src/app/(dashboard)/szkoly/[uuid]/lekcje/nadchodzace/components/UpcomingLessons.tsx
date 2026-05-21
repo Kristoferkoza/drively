@@ -10,14 +10,24 @@ import { UpcomingLessonsFilters } from './UpcomingLessonsFilters';
 
 interface UpcomingLessonsProps {
     groupedLessons: LessonDayGroup[];
+    schoolUuid: string;
+    emptyMessage?: string;
+    showFilters?: boolean;
 }
 
-export const UpcomingLessons = ({ groupedLessons }: UpcomingLessonsProps) => {
+export const UpcomingLessons = ({
+    groupedLessons,
+    schoolUuid,
+    emptyMessage = 'Brak nadchodzących lekcji.',
+    showFilters = true,
+}: UpcomingLessonsProps) => {
     const [pending, startTransition] = useTransition();
 
     return (
         <div className="space-y-4">
-            <UpcomingLessonsFilters startTransition={startTransition} />
+            {showFilters && (
+                <UpcomingLessonsFilters startTransition={startTransition} />
+            )}
 
             {!groupedLessons.length ? (
                 <div
@@ -26,7 +36,7 @@ export const UpcomingLessons = ({ groupedLessons }: UpcomingLessonsProps) => {
                         pending && 'pointer-events-none opacity-50 select-none',
                     )}
                 >
-                    Brak nadchodzących lekcji.
+                    {emptyMessage}
                 </div>
             ) : (
                 groupedLessons.map((group) => (
@@ -35,6 +45,7 @@ export const UpcomingLessons = ({ groupedLessons }: UpcomingLessonsProps) => {
                         date={group.date}
                         lessons={group.lessons}
                         disabled={pending}
+                        schoolUuid={schoolUuid}
                     />
                 ))
             )}

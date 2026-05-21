@@ -11,14 +11,16 @@ import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
 import { exampleStudentsCardStats } from '../(students)/lib/mock';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
-import { mockWorkLessons } from '../(upcoming-lessons)/lib/mock';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
+import type { WorkLesson } from '../(upcoming-lessons)/lib/schemas';
 import type { SchoolDetails } from '../lib/schemas';
 
 export const SchoolDetailsCards = ({
     schoolDetails,
+    upcomingLessons,
 }: {
     schoolDetails: SchoolDetails;
+    upcomingLessons: WorkLesson[];
 }) => {
     const p = schoolDetails.permissions;
 
@@ -51,7 +53,7 @@ export const SchoolDetailsCards = ({
             {showUpcomingLessons && (
                 <UpcomingLessonsCard
                     schoolUuid={schoolDetails.uuid}
-                    lessons={mockWorkLessons}
+                    lessons={upcomingLessons}
                 />
             )}
 
