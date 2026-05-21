@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import type { SearchParams } from 'nuqs/server';
 import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -6,15 +7,26 @@ import { NoticeBox } from '@/components/NoticeBox';
 
 import { getWorkSchoolDetails } from '../lib/api';
 import { StaffList } from './components/StaffList';
-import { getPendingStaffRequests } from './oczekujacy/lib/api';
-import { exampleStaff } from './lib/mock';
+import { getSchoolStaff } from './lib/api';
+import { loadStaffListSearchParams } from './lib/searchParams';
 
 export default async function StaffPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ uuid: string }>;
+    searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
+    const {
+        szukaj,
+        rola,
+        sortowanie,
+        status,
+        dostep,
+        limit,
+        offset,
+    } = await loadStaffListSearchParams(searchParams);
     const schoolDetails = await getWorkSchoolDetails(uuid);
     if (!schoolDetails) notFound();
 
@@ -28,11 +40,18 @@ export default async function StaffPage({
 
     if (!canViewStaff) return null;
 
-    const pendingStaff = canManageStaff
-        ? await getPendingStaffRequests(uuid)
-        : [];
-    const numberOfPendingStaff = pendingStaff.length;
-    const staff = exampleStaff;
+    const staff = await getSchoolStaff(uuid, {
+        search: szukaj,
+        role: rola,
+        sortBy: sortowanie,
+        status,
+        access: dostep,
+        limit,
+        offset,
+    });
+    const numberOfPendingStaff = canManageStaff
+        ? staff.pendingRequestsCount
+        : 0;
 
     return (
         <div className="space-y-6">

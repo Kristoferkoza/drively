@@ -8,21 +8,23 @@ const staffMemberSchema = z
         uuid: z.uuid(),
         firstName: z.string(),
         lastName: z.string(),
-        isPresent: z.boolean(),
-
+        email: z.email(),
+        position: z.string(),
+        status: z.enum(['ACTIVE', 'INACTIVE']),
         permissions: workPermissionsSchema,
         joinDate: dateSchema,
-
         schoolUuid: z.uuid(),
     })
     .transform((member) => ({
         ...member,
-        fullName: `${member.firstName} ${member.lastName}`,
+        fullName:
+            `${member.firstName} ${member.lastName}`.trim() || member.email,
     }));
 
 export const staffSchema = z.object({
     items: z.array(staffMemberSchema),
     totalCount: z.int(),
+    pendingRequestsCount: z.int(),
 });
 
 export type StaffMember = z.infer<typeof staffMemberSchema>;

@@ -3,16 +3,20 @@ import { createColumn } from '@/components/static-table';
 import { PermissionsSummary } from '@/components/work-permissions/PermissionsSummary';
 
 import type { StaffMember } from '../lib/schemas';
-import { PresenceBadge } from './PresenceBadge';
+import { StaffStatusBadge } from './StaffStatusBadge';
 
 export const staffColumns = [
     createColumn<StaffMember, string>({
         accessorKey: 'fullName',
         header: 'Imię i nazwisko',
     }),
+    createColumn<StaffMember, string>({
+        accessorKey: 'position',
+        header: 'Rola',
+    }),
     createColumn<StaffMember>({
-        header: 'Obecność',
-        cell: (row) => <PresenceBadge isPresent={row.isPresent} />,
+        header: 'Status',
+        cell: (row) => <StaffStatusBadge status={row.status} />,
     }),
     createColumn<StaffMember>({
         header: 'Uprawnienia',

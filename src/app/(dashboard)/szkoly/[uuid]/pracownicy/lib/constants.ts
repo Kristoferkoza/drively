@@ -1,8 +1,9 @@
-import type { SelectOption } from "@/components/select";
+import type { SelectOption } from '@/components/select';
 
 export const roleOptions: SelectOption[] = [
     { label: 'Instruktor', value: 'instructor' },
     { label: 'Biuro', value: 'office' },
+    { label: 'Manager', value: 'manager' },
     { label: 'Administrator', value: 'admin' },
     { label: 'Właściciel', value: 'owner' },
 ];
@@ -16,8 +17,7 @@ export const sortByOptions: SelectOption[] = [
 
 export const statusOptions: SelectOption[] = [
     { label: 'Aktywni', value: 'active' },
-    { label: 'Oczekujący', value: 'pending' },
-    { label: 'Zablokowani', value: 'blocked' },
+    { label: 'Nieaktywni', value: 'inactive' },
 ];
 
 export const accessOptions: SelectOption[] = [
