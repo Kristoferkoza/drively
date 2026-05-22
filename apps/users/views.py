@@ -9,7 +9,7 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .emails import send_email_verification_message, send_password_reset_message
-from .models import UserNotificationPreferences
+from .models import UserLoginEvent, UserNotificationPreferences
 
 from .serializers import (
     AccountDeactivationSerializer,
@@ -20,6 +20,7 @@ from .serializers import (
     LogoutSerializer,
     NotificationPreferencesSerializer,
     PasswordChangeSerializer,
+    UserLoginEventSerializer,
     PasswordResetConfirmSerializer,
     EmailVerificationConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -92,6 +93,25 @@ class AccountOverviewView(generics.RetrieveAPIView):
         request.user.save(update_fields=["is_active"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProfileSecurityView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        events = list(
+            UserLoginEvent.objects.filter(user=request.user).order_by(
+                "-logged_at",
+                "-id",
+            )[:10]
+        )
+        current_login_event_id = events[0].pk if events else None
+        serializer = UserLoginEventSerializer(
+            events,
+            many=True,
+            context={"current_login_event_id": current_login_event_id},
+        )
+        return Response({"loginHistory": serializer.data})
 
 
 class NotificationPreferencesView(generics.RetrieveUpdateAPIView):

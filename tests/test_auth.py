@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.users.models import UserLoginEvent
+
 pytestmark = pytest.mark.django_db
 
 
@@ -563,3 +565,52 @@ def test_account_overview_reports_verified_email():
     assert response.status_code == 200
     assert response.data["verificationStatus"] == "VERIFIED"
     assert response.data["emailVerifiedAt"] is not None
+
+def test_verified_login_creates_login_event():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+        email_verified_at=timezone.now(),
+    )
+    client = APIClient(HTTP_USER_AGENT="Mozilla/5.0 (Windows NT 10.0) Chrome/123.0")
+
+    response = client.post(
+        "/api/v1/auth/token/",
+        {"email": "driver@example.com", "password": "StrongPass123!"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    event = UserLoginEvent.objects.get(user=user)
+    assert event.device == "Chrome na Windows"
+    assert event.location
+
+
+def test_authenticated_user_can_read_profile_security_overview():
+    user = get_user_model().objects.create_user(
+        email="driver@example.com",
+        password="StrongPass123!",
+    )
+    older = UserLoginEvent.objects.create(
+        user=user,
+        device="Safari na iPhone",
+        location="Lokalizacja niedostępna",
+    )
+    latest = UserLoginEvent.objects.create(
+        user=user,
+        device="Chrome na Windows",
+        location="Lokalizacja niedostępna",
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/auth/profile/security/")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.data["loginHistory"]] == [
+        latest.id,
+        older.id,
+    ]
+    assert response.data["loginHistory"][0]["current"] is True
+    assert response.data["loginHistory"][1]["current"] is False
+    assert response.data["loginHistory"][0]["device"] == "Chrome na Windows"

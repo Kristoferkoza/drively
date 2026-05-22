@@ -10,6 +10,7 @@ from .views import (
     MeView,
     NotificationPreferencesView,
     PasswordChangeView,
+    ProfileSecurityView,
     PasswordResetConfirmView,
     PasswordResetRequestView,
     RegisterView,
@@ -26,6 +27,11 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="auth-logout"),
     path("me/", MeView.as_view(), name="auth-me"),
     path("account/", AccountOverviewView.as_view(), name="auth-account"),
+    path(
+        "profile/security/",
+        ProfileSecurityView.as_view(),
+        name="auth-profile-security",
+    ),
     path(
         "email/verification/request/",
         EmailVerificationRequestView.as_view(),
