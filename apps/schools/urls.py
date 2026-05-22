@@ -16,6 +16,9 @@ from .views import (
     SchoolStaffJoinRequestRejectView,
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
+    SchoolCourseOfferDeactivateView,
+    SchoolCourseOfferDetailView,
+    SchoolCourseOfferListCreateView,
     SchoolDashboardView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonListView,
@@ -54,6 +57,21 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/announcements/<uuid:announcement_uuid>/",
         SchoolAnnouncementDetailView.as_view(),
         name="school-announcement-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/course-offers/",
+        SchoolCourseOfferListCreateView.as_view(),
+        name="school-course-offer-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/course-offers/<uuid:offer_uuid>/",
+        SchoolCourseOfferDetailView.as_view(),
+        name="school-course-offer-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/course-offers/<uuid:offer_uuid>/deactivate/",
+        SchoolCourseOfferDeactivateView.as_view(),
+        name="school-course-offer-deactivate",
     ),
     path(
         "memberships/<uuid:school_uuid>/staff/",
