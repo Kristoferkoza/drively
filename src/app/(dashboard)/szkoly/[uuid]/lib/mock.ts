@@ -100,6 +100,7 @@ export const schoolMembership1: SchoolDetails = {
     postalCode: '31-128',
     phone: '+48 12 345 67 89',
     email: 'kontakt@osk-autostart.pl',
+    joinCode: 'AUTOSTART1',
     permissions: { ...instructorSchoolPermissions },
 };
 
@@ -111,6 +112,7 @@ export const schoolMembership2: SchoolDetails = {
     postalCode: '00-683',
     phone: '+48 22 456 78 90',
     email: 'biuro@osk-vmax.pl',
+    joinCode: 'VMAX000001',
     permissions: { ...managerSchoolPermissions },
 };
 
