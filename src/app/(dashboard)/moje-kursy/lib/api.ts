@@ -1,23 +1,26 @@
 import 'server-only';
 
 import { api } from '@/server';
-import { rawUserConnectionsSchema } from '@/app/(dashboard)/profil/powiazania/lib/schemas';
-import { rawDrivingLessonsSchema } from '@/lib/lesson/schemas';
 
-export const getMyCourses = async () => {
-    const response = await api.get('/api/v1/schools/connections/');
+import {
+    rawMyCourseSchema,
+    rawMyCoursesSchema,
+    type MyCourse,
+} from './schemas';
+
+export const getMyCourses = async (): Promise<MyCourse[]> => {
+    const response = await api.get('/api/v1/schools/my-courses/');
     if (!response.ok) return [];
 
     const raw = await response.json();
-    return rawUserConnectionsSchema.parse(raw).studentCourses;
+    return rawMyCoursesSchema.parse(raw);
 };
 
-export const getMyUpcomingLessons = async (limit = 1) => {
-    const response = await api.get('/api/v1/schools/my-lessons/upcoming/', {
-        limit,
-    });
-    if (!response.ok) return [];
+export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
+    const response = await api.get(`/api/v1/schools/my-courses/${uuid}/`);
+    if (response.status === 404) return null;
+    if (!response.ok) return null;
 
     const raw = await response.json();
-    return rawDrivingLessonsSchema.parse(raw);
+    return rawMyCourseSchema.parse(raw);
 };

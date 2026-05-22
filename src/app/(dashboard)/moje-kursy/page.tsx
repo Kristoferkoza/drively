@@ -4,29 +4,24 @@ import { ClipboardList } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-import type { DrivingLesson } from '@/lib/lesson/schemas';
 
+import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
-import { getMyCourses, getMyUpcomingLessons } from './lib/api';
+import { getMyCourses } from './lib/api';
+import {
+    findNearestLessonCourse,
+    toLessonDateTime,
+} from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Moje kursy',
     description: 'Zobacz listę swoich kursów w aplikacji Drively.',
 };
 
-const toLessonDateTime = (lesson: DrivingLesson, time: string): Date => {
-    const [hours = '0', minutes = '0', seconds = '0'] = time.split(':');
-    const date = new Date(lesson.date);
-    date.setHours(Number(hours), Number(minutes), Number(seconds), 0);
-    return date;
-};
-
 export default async function MyCoursesPage() {
-    const [courses, upcomingLessons] = await Promise.all([
-        getMyCourses(),
-        getMyUpcomingLessons(1),
-    ]);
-    const nextLesson = upcomingLessons[0];
+    const courses = await getMyCourses();
+    const nearestLessonCourse = findNearestLessonCourse(courses);
+    const nextLesson = nearestLessonCourse?.nextLesson ?? null;
 
     return (
         <div className="space-y-6">
@@ -46,18 +41,14 @@ export default async function MyCoursesPage() {
                     endDatetime={toLessonDateTime(nextLesson, nextLesson.endTime)}
                     instructorFullName={nextLesson.instructorName}
                 />
-            ) : (
+            ) : courses.length > 0 ? (
                 <EmptyState
                     title="Brak zaplanowanych jazd"
-                    description={
-                        courses.length > 0
-                            ? 'Nie masz aktualnie zaplanowanej najbliższej jazdy.'
-                            : 'Nie masz jeszcze aktywnego kursu w aplikacji Drively.'
-                    }
-                    buttonText="Znajdź kurs"
-                    buttonHref="/wyszukiwarka/wybierz-kategorie"
+                    description="Masz aktywny kurs, ale nie masz jeszcze zaplanowanej najbliższej jazdy."
                 />
-            )}
+            ) : null}
+
+            <CourseList courses={courses} />
         </div>
     );
 }
