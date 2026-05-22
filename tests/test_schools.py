@@ -12,6 +12,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
+    SchoolReview,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
@@ -222,6 +223,103 @@ def test_school_membership_detail_is_limited_to_current_user():
 
     assert response.status_code == 404
 
+
+
+
+
+def test_school_dashboard_returns_card_data_for_manager():
+    manager = create_user("dashboard-manager@example.com")
+    student = create_user("dashboard-student@example.com")
+    candidate = create_user("dashboard-candidate@example.com")
+    school = create_school("OSK Dashboard")
+    category = get_category("B")
+    membership = SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="",
+        started_at=timezone.localdate(),
+        total_price=3200,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Adam Nowak",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+    CoursePayment.objects.create(
+        user=student,
+        enrollment=enrollment,
+        amount=3200,
+        provider_reference="MOCK-DASHBOARD",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+    )
+    SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant",
+        category=category,
+        rating=5,
+        date=timezone.localdate(),
+        comment="Bardzo dobra szkoła jazdy.",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["upcomingLessons"]) == 1
+    assert response.data["students"] == {
+        "activeStudents": 2,
+        "newStudentsThisMonth": 1,
+        "unassignedActiveStudents": 1,
+    }
+    assert response.data["staff"]["totalCount"] == 1
+    assert response.data["staff"]["pendingCount"] == 1
+    assert response.data["vehicles"] == {
+        "allCount": 0,
+        "availableCount": 0,
+        "inServiceCount": 0,
+    }
+    assert response.data["reviews"]["reviewCount"] == 1
+    assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
+    assert response.data["announcements"] == {"items": []}
+    assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+
+def test_school_dashboard_requires_school_membership():
+    user = create_user("dashboard-outside@example.com")
+    school = create_school("OSK Dashboard Private")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 404
 
 
 def test_school_staff_list_returns_staff_members_and_pending_count():

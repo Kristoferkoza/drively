@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 
 from django.db import transaction
-from django.db.models import Min, Prefetch, Q
+from django.db.models import Avg, Min, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -16,13 +16,17 @@ from .constants import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from .models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    CoursePayment,
+    CoursePaymentStatus,
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolReview,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolVehicle,
 )
 from .serializers import (
     CourseEnrollmentCreateSerializer,
@@ -32,6 +36,7 @@ from .serializers import (
     DrivingSchoolSearchResponseSerializer,
     PublicCourseOfferDetailSerializer,
     PublicDrivingSchoolDetailSerializer,
+    SchoolDashboardSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
     SchoolStaffJoinRequestCreateSerializer,
@@ -262,6 +267,197 @@ def has_full_staff_access(permissions):
     return all(bool(value) for value in normalized_permissions.values())
 
 
+WEEKLY_DASHBOARD_AVAILABILITY = {
+    "MONDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
+    "TUESDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
+    "WEDNESDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
+    "THURSDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
+    "FRIDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "14:00"}]},
+    "SATURDAY": {"enabled": False, "ranges": []},
+    "SUNDAY": {"enabled": False, "ranges": []},
+}
+
+MONTH_LABELS = [
+    ("Sty", "Styczeń"),
+    ("Lut", "Luty"),
+    ("Mar", "Marzec"),
+    ("Kwi", "Kwiecień"),
+    ("Maj", "Maj"),
+    ("Cze", "Czerwiec"),
+    ("Lip", "Lipiec"),
+    ("Sie", "Sierpień"),
+    ("Wrz", "Wrzesień"),
+    ("Paź", "Październik"),
+    ("Lis", "Listopad"),
+    ("Gru", "Grudzień"),
+]
+
+
+def can_view_dashboard_lessons(permissions):
+    return any(
+        permissions.get(key)
+        for key in ("canTeachLessons", "canViewLessons", "canManageLessons")
+    )
+
+
+def get_school_dashboard_lessons(membership):
+    permissions = membership.permissions or {}
+    if not can_view_dashboard_lessons(permissions):
+        return DrivingLesson.objects.none()
+
+    queryset = get_driving_lesson_queryset().filter(
+        school=membership.school,
+        status=DrivingLessonStatus.SCHEDULED,
+        ends_at__gte=timezone.now(),
+    )
+    if permissions.get("canTeachLessons") and not (
+        permissions.get("canViewLessons") or permissions.get("canManageLessons")
+    ):
+        queryset = queryset.filter(instructor=membership)
+
+    return queryset.order_by("starts_at", "id")[:4]
+
+
+def get_school_dashboard_students(school, permissions):
+    if not (permissions.get("canViewStudents") or permissions.get("canManageStudents")):
+        return {
+            "activeStudents": 0,
+            "newStudentsThisMonth": 0,
+            "unassignedActiveStudents": 0,
+        }
+
+    today = timezone.localdate()
+    month_start = today.replace(day=1)
+    active_courses = CourseEnrollment.objects.filter(
+        school=school,
+        status=CourseEnrollmentStatus.ACTIVE,
+    )
+    return {
+        "activeStudents": active_courses.count(),
+        "newStudentsThisMonth": active_courses.filter(
+            started_at__gte=month_start,
+        ).count(),
+        "unassignedActiveStudents": active_courses.filter(
+            instructor_name="",
+        ).count(),
+    }
+
+
+def get_school_dashboard_staff(school, permissions):
+    if not any(
+        permissions.get(key)
+        for key in ("canViewStaff", "canManageStaff", "canManageStaffPermissions")
+    ):
+        return {
+            "totalCount": 0,
+            "presentCount": 0,
+            "absentCount": 0,
+            "pendingCount": 0,
+        }
+
+    memberships = SchoolStaffMembership.objects.filter(school=school)
+    can_manage_staff = permissions.get("canManageStaff") or permissions.get(
+        "canManageStaffPermissions"
+    )
+    return {
+        "totalCount": memberships.count(),
+        "presentCount": memberships.filter(is_active=True).count(),
+        "absentCount": memberships.filter(is_active=False).count(),
+        "pendingCount": (
+            SchoolStaffJoinRequest.objects.filter(
+                school=school,
+                status=SchoolStaffJoinRequestStatus.PENDING,
+            ).count()
+            if can_manage_staff
+            else 0
+        ),
+    }
+
+
+def get_school_dashboard_vehicles(school, permissions):
+    if not (permissions.get("canViewVehicles") or permissions.get("canManageVehicles")):
+        return {"allCount": 0, "availableCount": 0, "inServiceCount": 0}
+
+    vehicles = SchoolVehicle.objects.filter(school=school)
+    return {
+        "allCount": vehicles.count(),
+        "availableCount": vehicles.filter(is_active=True).count(),
+        "inServiceCount": vehicles.filter(is_active=False).count(),
+    }
+
+
+def get_school_dashboard_finances(school, permissions):
+    if not (permissions.get("canViewFinances") or permissions.get("canManageFinances")):
+        return [
+            {"month": month, "fullMonth": full_month, "revenue": 0}
+            for month, full_month in MONTH_LABELS
+        ]
+
+    year = timezone.localdate().year
+    rows = (
+        CoursePayment.objects.filter(
+            Q(enrollment__school=school) | Q(course_offer__school=school),
+            status=CoursePaymentStatus.SUCCEEDED,
+            paid_at__year=year,
+        )
+        .values("paid_at__month")
+        .annotate(revenue=Sum("amount"))
+    )
+    revenue_by_month = {
+        item["paid_at__month"]: item["revenue"] or 0
+        for item in rows
+    }
+    return [
+        {
+            "month": month,
+            "fullMonth": full_month,
+            "revenue": revenue_by_month.get(index, 0),
+        }
+        for index, (month, full_month) in enumerate(MONTH_LABELS, start=1)
+    ]
+
+
+def get_school_dashboard_reviews(school, permissions):
+    if not (permissions.get("canViewReviews") or permissions.get("canManageReviews")):
+        return {"averageRating": 0, "reviewCount": 0, "latestReviews": []}
+
+    reviews = SchoolReview.objects.filter(school=school, is_public=True).order_by(
+        "-date",
+        "-id",
+    )
+    aggregate = reviews.aggregate(average=Avg("rating"))
+    return {
+        "averageRating": float(aggregate["average"] or school.rating or 0),
+        "reviewCount": reviews.count() or school.review_count,
+        "latestReviews": [
+            {
+                "uuid": str(review.uuid),
+                "authorName": review.author_name,
+                "rating": review.rating,
+                "date": review.date.isoformat(),
+                "preview": review.comment[:160],
+            }
+            for review in reviews[:3]
+        ],
+    }
+
+
+def build_school_dashboard_payload(membership):
+    school = membership.school
+    permissions = membership.permissions or {}
+    return {
+        "upcomingLessons": list(get_school_dashboard_lessons(membership)),
+        "announcements": {"items": []},
+        "students": get_school_dashboard_students(school, permissions),
+        "staff": get_school_dashboard_staff(school, permissions),
+        "vehicles": get_school_dashboard_vehicles(school, permissions),
+        "finances": get_school_dashboard_finances(school, permissions),
+        "reviews": get_school_dashboard_reviews(school, permissions),
+        "myAvailability": WEEKLY_DASHBOARD_AVAILABILITY,
+        "schoolAvailability": WEEKLY_DASHBOARD_AVAILABILITY,
+    }
+
+
 class DashboardNavStateView(APIView):
     def get(self, request):
         schools = list(get_active_staff_memberships(request.user))
@@ -300,6 +496,26 @@ class SchoolMembershipDetailView(generics.RetrieveAPIView):
             get_active_staff_memberships(self.request.user),
             school__uuid=self.kwargs[self.lookup_url_kwarg],
         )
+
+
+class SchoolDashboardView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_object_or_404(
+            get_active_staff_memberships(request.user),
+            school__uuid=school_uuid,
+        )
+        serializer = SchoolDashboardSerializer(
+            build_school_dashboard_payload(membership),
+            context={
+                "can_complete_lesson": lambda lesson: can_complete_driving_lesson(
+                    membership,
+                    lesson,
+                ),
+            },
+        )
+        return Response(serializer.data)
 
 
 class SchoolStaffListView(APIView):

@@ -282,6 +282,18 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
         return can_complete(lesson)
 
 
+class SchoolDashboardSerializer(serializers.Serializer):
+    upcomingLessons = DrivingLessonSerializer(many=True)
+    announcements = serializers.DictField()
+    students = serializers.DictField()
+    staff = serializers.DictField()
+    vehicles = serializers.DictField()
+    finances = serializers.ListField(child=serializers.DictField())
+    reviews = serializers.DictField()
+    myAvailability = serializers.DictField()
+    schoolAvailability = serializers.DictField()
+
+
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
     courseLabel = serializers.CharField(source="course_label", allow_blank=True)
     courseOfferUuid = serializers.UUIDField(source="course_offer.uuid", allow_null=True)

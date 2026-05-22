@@ -14,6 +14,7 @@ from .views import (
     SchoolStaffJoinRequestCreateView,
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
+    SchoolDashboardView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonListView,
     SchoolStaffListView,
@@ -36,6 +37,11 @@ urlpatterns = [
         "join-requests/",
         SchoolStaffJoinRequestCreateView.as_view(),
         name="school-staff-join-request-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/dashboard/",
+        SchoolDashboardView.as_view(),
+        name="school-dashboard",
     ),
     path(
         "memberships/<uuid:school_uuid>/staff/",
