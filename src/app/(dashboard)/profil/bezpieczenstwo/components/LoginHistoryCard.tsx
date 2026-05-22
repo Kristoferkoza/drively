@@ -23,11 +23,17 @@ export const LoginHistoryCard = ({
         </CardHeader>
 
         <CardContent>
-            <div className="space-y-3">
-                {sessions.map((session) => (
-                    <LoginHistoryItem key={session.id} session={session} />
-                ))}
-            </div>
+            {sessions.length > 0 ? (
+                <div className="space-y-3">
+                    {sessions.map((session) => (
+                        <LoginHistoryItem key={session.id} session={session} />
+                    ))}
+                </div>
+            ) : (
+                <p className="text-muted-foreground text-sm">
+                    Brak zapisanej historii logowań dla tego konta.
+                </p>
+            )}
         </CardContent>
     </Card>
 );

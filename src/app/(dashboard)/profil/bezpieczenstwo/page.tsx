@@ -1,8 +1,8 @@
 import { ProfileSecurityTab } from './components/ProfileSecurityTab';
-import { getProfileSecurityMock } from './lib/mock-api';
+import { getProfileSecurity } from './lib/api';
 
 export default async function ProfileSecurityPage() {
-    const data = await getProfileSecurityMock();
-    
+    const data = await getProfileSecurity();
+
     return <ProfileSecurityTab data={data} />;
 }
