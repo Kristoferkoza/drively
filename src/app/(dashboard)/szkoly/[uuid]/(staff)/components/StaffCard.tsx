@@ -6,11 +6,16 @@ import { pluralizePl } from '@/utils/pluralizePl';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import { StatCell } from '../../components/StatCell';
-import { exampleStaffStats } from '../lib/mock';
+import type { StaffStats } from '../lib/schemas';
 
-export const StaffCard = ({ schoolUuid }: { schoolUuid: string }) => {
-    const { totalCount, presentCount, absentCount, pendingCount } =
-        exampleStaffStats;
+export const StaffCard = ({
+    schoolUuid,
+    stats,
+}: {
+    schoolUuid: string;
+    stats: StaffStats;
+}) => {
+    const { totalCount, presentCount, absentCount, pendingCount } = stats;
 
     return (
         <DashboardCardWrapper
@@ -32,17 +37,17 @@ export const StaffCard = ({ schoolUuid }: { schoolUuid: string }) => {
                 <StatCell
                     value={presentCount}
                     label={pluralizePl(presentCount, {
-                        one: 'obecny',
-                        few: 'obecni',
-                        many: 'obecnych',
+                        one: 'aktywny',
+                        few: 'aktywni',
+                        many: 'aktywnych',
                     })}
                 />
                 <StatCell
                     value={absentCount}
                     label={pluralizePl(absentCount, {
-                        one: 'nieobecny',
-                        few: 'nieobecni',
-                        many: 'nieobecnych',
+                        one: 'nieaktywny',
+                        few: 'nieaktywni',
+                        many: 'nieaktywnych',
                     })}
                 />
             </div>

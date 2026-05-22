@@ -45,6 +45,8 @@ export default async function MyCoursesPage() {
                 <EmptyState
                     title="Brak zaplanowanych jazd"
                     description="Masz aktywny kurs, ale nie masz jeszcze zaplanowanej najbliższej jazdy."
+                    buttonText="Zobacz kursy"
+                    buttonHref="/moje-kursy"
                 />
             ) : null}
 

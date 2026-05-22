@@ -4,7 +4,7 @@ import { Building2 } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { SchoolDetailsCards } from './components/SchoolDetailsCards';
-import { getSchoolLessons, getWorkSchoolDetails } from './lib/api';
+import { getSchoolDashboard, getWorkSchoolDetails } from './lib/api';
 
 export default async function SchoolDetailsPage({
     params,
@@ -12,19 +12,12 @@ export default async function SchoolDetailsPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const schoolDetails = await getWorkSchoolDetails(uuid);
-    if (!schoolDetails) notFound();
+    const [schoolDetails, dashboard] = await Promise.all([
+        getWorkSchoolDetails(uuid),
+        getSchoolDashboard(uuid),
+    ]);
 
-    const p = schoolDetails.permissions;
-    const canSeeLessons =
-        p.canTeachLessons || p.canViewLessons || p.canManageLessons;
-    const upcomingLessons = canSeeLessons
-        ? await getSchoolLessons(uuid, {
-              status: 'SCHEDULED',
-              scope: 'upcoming',
-              limit: 4,
-          })
-        : [];
+    if (!schoolDetails || !dashboard) notFound();
 
     return (
         <div className="space-y-6">
@@ -36,7 +29,7 @@ export default async function SchoolDetailsPage({
 
             <SchoolDetailsCards
                 schoolDetails={schoolDetails}
-                upcomingLessons={upcomingLessons}
+                dashboard={dashboard}
             />
         </div>
     );

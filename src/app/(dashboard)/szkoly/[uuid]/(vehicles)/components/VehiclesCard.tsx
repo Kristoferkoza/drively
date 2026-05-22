@@ -4,10 +4,16 @@ import { pluralizePl } from '@/utils/pluralizePl';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import { StatCell } from '../../components/StatCell';
-import { exampleVehiclesStats } from '../lib/mock';
+import type { VehiclesPreviewStats } from '../lib/schemas';
 
-export const VehiclesCard = ({ schoolUuid }: { schoolUuid: string }) => {
-    const { allCount, availableCount, inServiceCount } = exampleVehiclesStats;
+export const VehiclesCard = ({
+    schoolUuid,
+    stats,
+}: {
+    schoolUuid: string;
+    stats: VehiclesPreviewStats;
+}) => {
+    const { allCount, availableCount, inServiceCount } = stats;
 
     return (
         <DashboardCardWrapper
@@ -29,17 +35,17 @@ export const VehiclesCard = ({ schoolUuid }: { schoolUuid: string }) => {
                 <StatCell
                     value={availableCount}
                     label={pluralizePl(availableCount, {
-                        one: 'dostępny',
-                        few: 'dostępne',
-                        many: 'dostępnych',
+                        one: 'aktywny',
+                        few: 'aktywne',
+                        many: 'aktywnych',
                     })}
                 />
                 <StatCell
                     value={inServiceCount}
                     label={pluralizePl(inServiceCount, {
-                        one: 'w serwisie',
-                        few: 'w serwisie',
-                        many: 'w serwisie',
+                        one: 'nieaktywny',
+                        few: 'nieaktywne',
+                        many: 'nieaktywnych',
                     })}
                 />
             </div>

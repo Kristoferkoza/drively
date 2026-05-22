@@ -1,11 +1,17 @@
 import { Clock } from 'lucide-react';
 
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
+import type { WeeklyAvailability } from '@/lib/time';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
-import { mockMyAvailability } from '../lib/mock';
 
-export const MyAvailabilityCard = ({ schoolUuid }: { schoolUuid: string }) => {
+export const MyAvailabilityCard = ({
+    schoolUuid,
+    availability,
+}: {
+    schoolUuid: string;
+    availability: WeeklyAvailability;
+}) => {
     return (
         <DashboardCardWrapper
             title="Mój grafik"
@@ -16,7 +22,7 @@ export const MyAvailabilityCard = ({ schoolUuid }: { schoolUuid: string }) => {
             contentClassName="px-4 sm:px-3"
         >
             <WeeklyAvailabilityHours
-                availability={mockMyAvailability}
+                availability={availability}
                 dayLabelVariant="short"
                 showClosedDays={false}
             />

@@ -1,7 +1,5 @@
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
-import { mockAnnouncementsPreview } from '../(announcement)/lib/mock';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
-import { exampleMonthlyIncomeData } from '../(finances)/lib/mock';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { PricingCard } from '../(pricing)/components/PricingCard';
 import { ReportsCard } from '../(reports)/components/ReportsCard';
@@ -9,18 +7,17 @@ import { ReviewsCard } from '../(reviews)/components/ReviewsCard';
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
-import { exampleStudentsCardStats } from '../(students)/lib/mock';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
-import type { WorkLesson } from '../(upcoming-lessons)/lib/schemas';
+import type { SchoolDashboardData } from '../lib/dashboard-schemas';
 import type { SchoolDetails } from '../lib/schemas';
 
 export const SchoolDetailsCards = ({
     schoolDetails,
-    upcomingLessons,
+    dashboard,
 }: {
     schoolDetails: SchoolDetails;
-    upcomingLessons: WorkLesson[];
+    dashboard: SchoolDashboardData;
 }) => {
     const p = schoolDetails.permissions;
 
@@ -47,33 +44,52 @@ export const SchoolDetailsCards = ({
         <section className="flex flex-col gap-4 md:gap-5">
             <AnnouncementsCard
                 schoolUuid={schoolDetails.uuid}
-                data={mockAnnouncementsPreview}
+                data={dashboard.announcements}
             />
 
             {showUpcomingLessons && (
                 <UpcomingLessonsCard
                     schoolUuid={schoolDetails.uuid}
-                    lessons={upcomingLessons}
+                    lessons={dashboard.upcomingLessons}
                 />
             )}
 
-            {showStaff && <StaffCard schoolUuid={schoolDetails.uuid} />}
+            {showStaff && (
+                <StaffCard
+                    schoolUuid={schoolDetails.uuid}
+                    stats={dashboard.staff}
+                />
+            )}
 
-            <MyAvailabilityCard schoolUuid={schoolDetails.uuid} />
+            <MyAvailabilityCard
+                schoolUuid={schoolDetails.uuid}
+                availability={dashboard.myAvailability}
+            />
 
-            <SchoolInfoCard schoolDetails={schoolDetails} />
+            <SchoolInfoCard
+                schoolDetails={schoolDetails}
+                availability={dashboard.schoolAvailability}
+            />
 
             {showStudents && (
                 <StudentsCard
                     schoolUuid={schoolDetails.uuid}
-                    stats={exampleStudentsCardStats}
+                    stats={dashboard.students}
                 />
             )}
 
-            {showVehicles && <VehiclesCard schoolUuid={schoolDetails.uuid} />}
+            {showVehicles && (
+                <VehiclesCard
+                    schoolUuid={schoolDetails.uuid}
+                    stats={dashboard.vehicles}
+                />
+            )}
 
             {showReviewsAndPassRate && (
-                <ReviewsCard schoolUuid={schoolDetails.uuid} />
+                <ReviewsCard
+                    schoolUuid={schoolDetails.uuid}
+                    stats={dashboard.reviews}
+                />
             )}
 
             {showCoursesAndPricing && (
@@ -85,7 +101,7 @@ export const SchoolDetailsCards = ({
             {showFinances && (
                 <FinancesCard
                     schoolUuid={schoolDetails.uuid}
-                    income={exampleMonthlyIncomeData}
+                    income={dashboard.finances}
                 />
             )}
         </section>

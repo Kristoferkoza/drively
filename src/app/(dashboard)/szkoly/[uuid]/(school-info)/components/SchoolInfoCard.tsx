@@ -3,19 +3,20 @@ import { Building2, Clock, MapPin, Phone } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Separator } from '@/components/ui/separator';
+import type { WeeklyAvailability } from '@/lib/time';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { SchoolDetails } from '../../lib/schemas';
-import { mockSchoolAvailability } from '../lib/mock';
 
 export const SchoolInfoCard = ({
     schoolDetails,
+    availability,
 }: {
     schoolDetails: SchoolDetails;
+    availability: WeeklyAvailability;
 }) => {
     const { uuid, schoolName, street, postalCode, city, phone, email } =
         schoolDetails;
-    const schoolAvailability = mockSchoolAvailability;
 
     return (
         <DashboardCardWrapper
@@ -81,7 +82,7 @@ export const SchoolInfoCard = ({
                     </IconText>
 
                     <WeeklyAvailabilityHours
-                        availability={schoolAvailability}
+                        availability={availability}
                         dayLabelVariant="short"
                     />
                 </div>

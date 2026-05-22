@@ -3,6 +3,10 @@ import 'server-only';
 import { api, type QueryParamValue } from '@/server';
 import { rawDrivingLessonsSchema, type DrivingLesson } from '@/lib/lesson/schemas';
 
+import {
+    rawSchoolDashboardSchema,
+    type SchoolDashboardData,
+} from './dashboard-schemas';
 import { schoolDetails, type SchoolDetails } from './schemas';
 
 export const getWorkSchoolDetails = async (
@@ -16,6 +20,21 @@ export const getWorkSchoolDetails = async (
 
     const raw = await response.json();
     return schoolDetails.parse(raw);
+};
+
+export const getSchoolDashboard = async (
+    uuid: string,
+): Promise<SchoolDashboardData | null> => {
+    const response = await api.get(
+        `/api/v1/schools/memberships/${uuid}/dashboard/`,
+    );
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('WORK_SCHOOL_DASHBOARD_FETCH_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawSchoolDashboardSchema.parse(raw);
 };
 
 interface SchoolLessonsParams {
