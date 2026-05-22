@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     CourseOfferEnrollmentCreateView,
+    MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
     MyUpcomingDrivingLessonListView,
     PublicCourseOfferDetailView,
@@ -57,6 +58,11 @@ urlpatterns = [
         name="school-staff-join-request-reject",
     ),
     path("my-courses/", MyCourseEnrollmentListView.as_view(), name="my-course-list"),
+    path(
+        "my-courses/<uuid:course_uuid>/",
+        MyCourseEnrollmentDetailView.as_view(),
+        name="my-course-detail",
+    ),
     path(
         "my-lessons/upcoming/",
         MyUpcomingDrivingLessonListView.as_view(),

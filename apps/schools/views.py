@@ -3,6 +3,7 @@ from datetime import datetime, time, timedelta
 from django.db import transaction
 from django.db.models import Min, Prefetch, Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -124,9 +125,21 @@ def get_driving_lesson_queryset():
 
 
 def get_user_course_enrollments(user):
+    upcoming_lessons = get_driving_lesson_queryset().filter(
+        status=DrivingLessonStatus.SCHEDULED,
+        ends_at__gte=timezone.now(),
+    ).order_by("starts_at", "id")
+
     return (
         CourseEnrollment.objects.filter(user=user)
-        .select_related("school")
+        .select_related("school", "payment")
+        .prefetch_related(
+            Prefetch(
+                "driving_lessons",
+                queryset=upcoming_lessons,
+                to_attr="prefetched_upcoming_lessons",
+            )
+        )
         .order_by("status", "-started_at", "-created_at")
     )
 
@@ -519,6 +532,16 @@ class MyCourseEnrollmentListView(generics.ListAPIView):
         return get_user_course_enrollments(self.request.user)
 
 
+class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = CourseEnrollmentSerializer
+    lookup_field = "uuid"
+    lookup_url_kwarg = "course_uuid"
+
+    def get_queryset(self):
+        return get_user_course_enrollments(self.request.user)
+
+
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = DrivingLessonSerializer
@@ -572,7 +595,12 @@ class SchoolDrivingLessonCompleteView(APIView):
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)
         lesson = get_object_or_404(
-            get_driving_lesson_queryset().select_for_update(),
+            DrivingLesson.objects.select_for_update().select_related(
+                "category",
+                "enrollment",
+                "enrollment__user",
+                "school",
+            ),
             school=membership.school,
             uuid=lesson_uuid,
         )

@@ -11,6 +11,7 @@ from .models import (
     CourseEnrollmentStatus,
     CoursePayment,
     DrivingLesson,
+    DrivingLessonStatus,
     CoursePaymentStatus,
     DrivingSchool,
     SchoolCourseExtra,
@@ -289,6 +290,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
     nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
+    nextLesson = serializers.SerializerMethodField()
     school = serializers.SerializerMethodField()
     instructor = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
@@ -307,6 +309,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "startedAt",
             "lastLessonAt",
             "nextLessonAt",
+            "nextLesson",
             "selectedExtraUuids",
             "totalPrice",
             "progress",
@@ -315,9 +318,41 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
 
     def get_school(self, enrollment):
         return {
+            "uuid": str(enrollment.school.uuid),
             "name": enrollment.school.name,
             "city": enrollment.school.city,
+            "phone": enrollment.school.phone,
+            "email": enrollment.school.email,
         }
+
+    def get_nextLesson(self, enrollment):
+        prefetched_lessons = getattr(enrollment, "prefetched_upcoming_lessons", None)
+        if prefetched_lessons is not None:
+            lesson = prefetched_lessons[0] if prefetched_lessons else None
+        else:
+            lesson = (
+                DrivingLesson.objects.select_related(
+                    "category",
+                    "enrollment",
+                    "enrollment__user",
+                    "instructor",
+                    "instructor__user",
+                    "school",
+                    "vehicle",
+                )
+                .filter(
+                    enrollment=enrollment,
+                    status=DrivingLessonStatus.SCHEDULED,
+                    ends_at__gte=timezone.now(),
+                )
+                .order_by("starts_at", "id")
+                .first()
+            )
+
+        if lesson is None:
+            return None
+
+        return DrivingLessonSerializer(lesson, context=self.context).data
 
     def get_instructor(self, enrollment):
         return {
