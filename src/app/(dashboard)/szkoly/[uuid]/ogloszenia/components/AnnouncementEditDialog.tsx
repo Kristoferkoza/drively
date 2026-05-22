@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
+
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -13,17 +15,21 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
+import { updateAnnouncement } from '../lib/actions';
 import type { Announcement } from '../lib/schemas';
 
 export const AnnouncementEditDialog = ({
+    schoolUuid,
     item,
     open,
     onOpenChange,
     onSuccess,
 }: {
+    schoolUuid: string;
     item: Announcement;
     open: boolean;
     onOpenChange(open: boolean): void;
@@ -32,6 +38,7 @@ export const AnnouncementEditDialog = ({
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [pinned, setPinned] = useState(false);
+    const [pending, startTransition] = useTransition();
 
     useEffect(() => {
         if (!item || !open) return;
@@ -48,14 +55,23 @@ export const AnnouncementEditDialog = ({
         content.trim().length <= 1000;
 
     const handleSave = () => {
-        if (!item || !canSave) return;
+        if (!item || !canSave || pending) return;
 
-        onSuccess({
-            ...item,
-            title: title.trim(),
-            content: content.trim(),
-            pinned,
-            editedAt: new Date(),
+        startTransition(async () => {
+            const result = await updateAnnouncement(schoolUuid, item.uuid, {
+                title: title.trim(),
+                content: content.trim(),
+                pinned,
+            });
+
+            if (!result.success || !result.announcement) {
+                toast.error(
+                    result.message ?? 'Nie udało się zapisać ogłoszenia.',
+                );
+                return;
+            }
+
+            onSuccess(result.announcement);
         });
     };
 
@@ -77,6 +93,7 @@ export const AnnouncementEditDialog = ({
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Tytuł ogłoszenia..."
+                            disabled={pending}
                         />
                     </div>
 
@@ -88,6 +105,7 @@ export const AnnouncementEditDialog = ({
                             onChange={(e) => setContent(e.target.value)}
                             placeholder="Treść ogłoszenia..."
                             rows={6}
+                            disabled={pending}
                         />
                     </div>
 
@@ -96,6 +114,7 @@ export const AnnouncementEditDialog = ({
                             id="ann-pinned"
                             checked={pinned}
                             onCheckedChange={setPinned}
+                            disabled={pending}
                         />
                         <Label htmlFor="ann-pinned" className="text-sm">
                             Przypnij na górze listy
@@ -107,11 +126,13 @@ export const AnnouncementEditDialog = ({
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}
+                        disabled={pending}
                     >
                         Anuluj
                     </Button>
-                    <Button disabled={!canSave} onClick={handleSave}>
+                    <Button disabled={!canSave || pending} onClick={handleSave}>
                         Zapisz zmiany
+                        {pending && <Spinner className="size-4" />}
                     </Button>
                 </DialogFooter>
             </DialogContent>

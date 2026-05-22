@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
+import { deleteAnnouncement, updateAnnouncement } from '../lib/actions';
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementDeleteDialog } from './AnnouncementDeleteDialog';
 import { AnnouncementEditDialog } from './AnnouncementEditDialog';
@@ -24,13 +25,16 @@ const sortAnnouncements = (items: Announcement[]) => {
 };
 
 export const AnnouncementsDialogsController = ({
+    schoolUuid,
     announcements: initialAnnouncements,
     canManageAnnouncements,
 }: {
+    schoolUuid: string;
     announcements: Announcement[];
     canManageAnnouncements: boolean;
 }) => {
     const router = useRouter();
+    const [pending, startTransition] = useTransition();
 
     const [announcements, setAnnouncements] = useState<Announcement[]>(
         sortAnnouncements(initialAnnouncements),
@@ -70,30 +74,42 @@ export const AnnouncementsDialogsController = ({
     };
 
     const handleTogglePin = () => {
-        if (!selectedAnnouncement) return;
+        if (!selectedAnnouncement || pending) return;
 
         const nextPinnedValue = !selectedAnnouncement.pinned;
 
-        setAnnouncements((prev) =>
-            sortAnnouncements(
-                prev.map((announcement) =>
-                    announcement.uuid === selectedAnnouncement.uuid
-                        ? {
-                              ...announcement,
-                              pinned: nextPinnedValue,
-                          }
-                        : announcement,
+        startTransition(async () => {
+            const result = await updateAnnouncement(
+                schoolUuid,
+                selectedAnnouncement.uuid,
+                { pinned: nextPinnedValue },
+            );
+
+            if (!result.success || !result.announcement) {
+                toast.error(
+                    result.message ?? 'Nie udało się zapisać ogłoszenia.',
+                );
+                return;
+            }
+
+            setAnnouncements((prev) =>
+                sortAnnouncements(
+                    prev.map((announcement) =>
+                        announcement.uuid === selectedAnnouncement.uuid
+                            ? result.announcement!
+                            : announcement,
+                    ),
                 ),
-            ),
-        );
+            );
 
-        toast.success(
-            nextPinnedValue
-                ? 'Ogłoszenie zostało przypięte.'
-                : 'Ogłoszenie zostało odpięte.',
-        );
+            toast.success(
+                nextPinnedValue
+                    ? 'Ogłoszenie zostało przypięte.'
+                    : 'Ogłoszenie zostało odpięte.',
+            );
 
-        router.refresh();
+            router.refresh();
+        });
     };
 
     const handleEditSuccess = (updatedAnnouncement: Announcement) => {
@@ -111,22 +127,34 @@ export const AnnouncementsDialogsController = ({
         setActiveDialog('view');
 
         toast.success('Ogłoszenie zostało zaktualizowane.');
+        router.refresh();
     };
 
     const handleDeleteSuccess = () => {
-        if (!selectedAnnouncement) return;
+        if (!selectedAnnouncement || pending) return;
 
-        setAnnouncements((prev) =>
-            prev.filter(
-                (announcement) =>
-                    announcement.uuid !== selectedAnnouncement.uuid,
-            ),
-        );
+        startTransition(async () => {
+            const announcementUuid = selectedAnnouncement.uuid;
+            const result = await deleteAnnouncement(schoolUuid, announcementUuid);
 
-        closeAllDialogs();
-        toast.success('Ogłoszenie zostało usunięte.');
+            if (!result.success) {
+                toast.error(
+                    result.message ?? 'Nie udało się usunąć ogłoszenia.',
+                );
+                return;
+            }
 
-        router.refresh();
+            setAnnouncements((prev) =>
+                prev.filter(
+                    (announcement) => announcement.uuid !== announcementUuid,
+                ),
+            );
+
+            closeAllDialogs();
+            toast.success('Ogłoszenie zostało usunięte.');
+
+            router.refresh();
+        });
     };
 
     return (
@@ -152,6 +180,7 @@ export const AnnouncementsDialogsController = ({
 
             {selectedAnnouncement && (
                 <AnnouncementEditDialog
+                    schoolUuid={schoolUuid}
                     item={selectedAnnouncement}
                     open={activeDialog === 'edit'}
                     onOpenChange={(open) => {

@@ -16,7 +16,11 @@ import {
 
 import { AnnouncementCreateDialogForm } from './AnnouncementCreateDialogForm';
 
-export const AnnouncementCreateDialog = () => {
+export const AnnouncementCreateDialog = ({
+    schoolUuid,
+}: {
+    schoolUuid: string;
+}) => {
     const [open, setOpen] = useState(false);
 
     return (
@@ -35,7 +39,10 @@ export const AnnouncementCreateDialog = () => {
                     </DialogDescription>
                 </DialogHeader>
 
-                <AnnouncementCreateDialogForm setOpen={setOpen} />
+                <AnnouncementCreateDialogForm
+                    schoolUuid={schoolUuid}
+                    setOpen={setOpen}
+                />
             </DialogContent>
         </Dialog>
     );

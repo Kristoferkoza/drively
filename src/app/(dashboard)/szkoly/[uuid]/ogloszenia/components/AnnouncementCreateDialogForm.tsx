@@ -27,10 +27,12 @@ import { createAnnouncement } from '../lib/actions';
 import { createAnnouncementSchema } from '../lib/schemas';
 
 interface AnnouncementCreateDialogFormProps {
+    schoolUuid: string;
     setOpen(open: boolean): void;
 }
 
 export const AnnouncementCreateDialogForm = ({
+    schoolUuid,
     setOpen,
 }: AnnouncementCreateDialogFormProps) => {
     const router = useRouter();
@@ -43,6 +45,7 @@ export const AnnouncementCreateDialogForm = ({
             action: createAnnouncement,
             schema: createAnnouncementSchema,
             defaultFormValues: {
+                schoolUuid,
                 title: '',
                 content: '',
                 pinned: false,
@@ -94,6 +97,7 @@ export const AnnouncementCreateDialogForm = ({
                 className="space-y-6"
                 aria-label="Formularz tworzenia ogłoszenia"
             >
+                <input type="hidden" {...form.register('schoolUuid')} />
                 <FormField
                     control={form.control}
                     name="title"

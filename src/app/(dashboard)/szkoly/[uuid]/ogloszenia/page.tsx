@@ -1,10 +1,12 @@
+import { notFound } from 'next/navigation';
 import { Megaphone } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getWorkSchoolDetails } from '../lib/api';
 import { AnnouncementCreateDialog } from './components/AnnouncementCreateDialog';
 import { AnnouncementsDialogsController } from './components/AnnouncementsDialogsController';
-import { mockAnnouncements } from './lib/mock';
+import { getSchoolAnnouncements } from './lib/service';
 
 export default async function AnnouncementsPage({
     params,
@@ -12,10 +14,15 @@ export default async function AnnouncementsPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
+    const [schoolDetails, announcements] = await Promise.all([
+        getWorkSchoolDetails(uuid),
+        getSchoolAnnouncements(uuid),
+    ]);
 
-    // TODO: podmień na realne uprawnienia
-    const canManageAnnouncements = true;
-    const announcements = mockAnnouncements;
+    if (!schoolDetails) notFound();
+
+    const canManageAnnouncements =
+        schoolDetails.permissions.canManageAnnouncements;
 
     return (
         <div className="space-y-6">
@@ -26,10 +33,13 @@ export default async function AnnouncementsPage({
                 backLinkHref={`/szkoly/${uuid}`}
                 backLinkText="Wróć do strony głównej"
             >
-                {canManageAnnouncements && <AnnouncementCreateDialog />}
+                {canManageAnnouncements && (
+                    <AnnouncementCreateDialog schoolUuid={uuid} />
+                )}
             </DashboardHeader>
 
             <AnnouncementsDialogsController
+                schoolUuid={uuid}
                 announcements={announcements}
                 canManageAnnouncements={canManageAnnouncements}
             />

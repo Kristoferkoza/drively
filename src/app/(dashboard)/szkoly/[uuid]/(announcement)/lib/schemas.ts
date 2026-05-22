@@ -1,11 +1,9 @@
 import { z } from 'zod';
 
-import { dateSchema } from '@/lib/schemas/transforms';
-
 export const announcementSchema = z.object({
     uuid: z.uuid(),
     title: z.string(),
-    date: dateSchema,
+    date: z.coerce.date(),
     pinned: z.boolean(),
     preview: z.string(),
 });

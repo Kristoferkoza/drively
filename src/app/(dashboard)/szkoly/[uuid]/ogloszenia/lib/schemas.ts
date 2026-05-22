@@ -1,23 +1,25 @@
 import { z } from 'zod';
 
-import { dateSchema } from '@/lib/schemas/transforms';
+export const announcementDateSchema = z.coerce.date();
 
 export const announcementSchema = z.object({
     uuid: z.uuid(),
     title: z.string().min(10).max(150),
     content: z.string().min(10).max(1000),
-    date: dateSchema,
+    date: announcementDateSchema,
     pinned: z.boolean(),
+    visibility: z.enum(['STAFF', 'PUBLIC']).default('STAFF'),
     authorName: z.string().min(1),
-    editedAt: dateSchema.nullable(),
+    editedAt: announcementDateSchema.nullable(),
+    preview: z.string().optional(),
 });
 
 export type Announcement = z.infer<typeof announcementSchema>;
 
 export const announcementsSchema = z.array(announcementSchema);
 
-// CREATE
 export const createAnnouncementSchema = z.object({
+    schoolUuid: z.uuid(),
     title: z
         .string()
         .trim()
@@ -29,5 +31,23 @@ export const createAnnouncementSchema = z.object({
         .min(10, 'Treść musi mieć co najmniej 10 znaków.')
         .max(1000, 'Treść może mieć maksymalnie 1000 znaków.'),
     pinned: z.boolean(),
-    deadline: z.string(),
+    deadline: z.string().optional(),
 });
+
+export const updateAnnouncementSchema = z.object({
+    title: z
+        .string()
+        .trim()
+        .min(10, 'Tytuł musi mieć co najmniej 10 znaków.')
+        .max(150, 'Tytuł może mieć maksymalnie 150 znaków.')
+        .optional(),
+    content: z
+        .string()
+        .trim()
+        .min(10, 'Treść musi mieć co najmniej 10 znaków.')
+        .max(1000, 'Treść może mieć maksymalnie 1000 znaków.')
+        .optional(),
+    pinned: z.boolean().optional(),
+});
+
+export type UpdateAnnouncementInput = z.infer<typeof updateAnnouncementSchema>;
