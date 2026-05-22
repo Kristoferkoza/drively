@@ -5,6 +5,7 @@ from .models import (
     CoursePayment,
     DrivingLesson,
     DrivingSchool,
+    SchoolAnnouncement,
     SchoolCourseExtra,
     SchoolCourseOffer,
     SchoolInstructor,
@@ -71,6 +72,23 @@ class SchoolReviewAdmin(admin.ModelAdmin):
     list_filter = ("is_public", "rating", "category")
     readonly_fields = ("uuid",)
     autocomplete_fields = ("school", "category")
+
+
+@admin.register(SchoolAnnouncement)
+class SchoolAnnouncementAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "school",
+        "author",
+        "pinned",
+        "visibility",
+        "published_at",
+        "edited_at",
+    )
+    search_fields = ("title", "content", "school__name", "author__email")
+    list_filter = ("pinned", "visibility", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at", "edited_at")
+    autocomplete_fields = ("school", "author")
 
 
 @admin.register(SchoolStaffMembership)

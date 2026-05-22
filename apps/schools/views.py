@@ -21,6 +21,8 @@ from .models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
+    SchoolAnnouncement,
+    SchoolAnnouncementVisibility,
     SchoolCourseOffer,
     SchoolReview,
     SchoolStaffJoinRequest,
@@ -36,6 +38,8 @@ from .serializers import (
     DrivingSchoolSearchResponseSerializer,
     PublicCourseOfferDetailSerializer,
     PublicDrivingSchoolDetailSerializer,
+    SchoolAnnouncementSerializer,
+    SchoolAnnouncementWriteSerializer,
     SchoolDashboardSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
@@ -94,6 +98,22 @@ def get_staff_join_request_management_membership(user, school_uuid):
         school_uuid,
         ("canManageStaff", "canManageStaffPermissions"),
         "Nie masz uprawnień do zarządzania zgłoszeniami pracowników.",
+    )
+
+
+def get_school_announcement_membership(user, school_uuid):
+    return get_object_or_404(
+        get_active_staff_memberships(user),
+        school__uuid=school_uuid,
+    )
+
+
+def get_school_announcement_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        ("canManageAnnouncements",),
+        "Nie masz uprawnień do zarządzania ogłoszeniami tej szkoły.",
     )
 
 
@@ -318,6 +338,23 @@ def get_school_dashboard_lessons(membership):
     return queryset.order_by("starts_at", "id")[:4]
 
 
+def get_school_dashboard_announcements(school):
+    announcements = (
+        SchoolAnnouncement.objects.filter(
+            school=school,
+            visibility__in=[
+                SchoolAnnouncementVisibility.STAFF,
+                SchoolAnnouncementVisibility.PUBLIC,
+            ],
+        )
+        .select_related("author")
+        .order_by("-pinned", "-published_at", "-created_at")[:5]
+    )
+    return {
+        "items": SchoolAnnouncementSerializer(announcements, many=True).data,
+    }
+
+
 def get_school_dashboard_students(school, permissions):
     if not (permissions.get("canViewStudents") or permissions.get("canManageStudents")):
         return {
@@ -447,7 +484,7 @@ def build_school_dashboard_payload(membership):
     permissions = membership.permissions or {}
     return {
         "upcomingLessons": list(get_school_dashboard_lessons(membership)),
-        "announcements": {"items": []},
+        "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(school, permissions),
         "staff": get_school_dashboard_staff(school, permissions),
         "vehicles": get_school_dashboard_vehicles(school, permissions),
@@ -516,6 +553,88 @@ class SchoolDashboardView(APIView):
             },
         )
         return Response(serializer.data)
+
+
+class SchoolAnnouncementListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_announcement_membership(request.user, school_uuid)
+        announcements = (
+            SchoolAnnouncement.objects.filter(
+                school=membership.school,
+                visibility__in=[
+                    SchoolAnnouncementVisibility.STAFF,
+                    SchoolAnnouncementVisibility.PUBLIC,
+                ],
+            )
+            .select_related("author")
+            .order_by("-pinned", "-published_at", "-created_at")
+        )
+        serializer = SchoolAnnouncementSerializer(announcements, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, school_uuid):
+        membership = get_school_announcement_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = SchoolAnnouncementWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        announcement = serializer.save(
+            school=membership.school,
+            author=request.user,
+        )
+        return Response(
+            SchoolAnnouncementSerializer(announcement).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class SchoolAnnouncementDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get_object(self, request, school_uuid, announcement_uuid, *, for_update=False):
+        membership = get_school_announcement_membership(request.user, school_uuid)
+        queryset = SchoolAnnouncement.objects.filter(
+            school=membership.school,
+            uuid=announcement_uuid,
+        )
+        if for_update:
+            queryset = queryset.select_for_update()
+        else:
+            queryset = queryset.select_related("author")
+        return membership, get_object_or_404(queryset)
+
+    def patch(self, request, school_uuid, announcement_uuid):
+        membership = get_school_announcement_management_membership(
+            request.user,
+            school_uuid,
+        )
+        announcement = get_object_or_404(
+            SchoolAnnouncement.objects.filter(school=membership.school),
+            uuid=announcement_uuid,
+        )
+        serializer = SchoolAnnouncementWriteSerializer(
+            announcement,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        announcement = serializer.save(edited_at=timezone.now())
+        return Response(SchoolAnnouncementSerializer(announcement).data)
+
+    def delete(self, request, school_uuid, announcement_uuid):
+        membership = get_school_announcement_management_membership(
+            request.user,
+            school_uuid,
+        )
+        announcement = get_object_or_404(
+            SchoolAnnouncement.objects.filter(school=membership.school),
+            uuid=announcement_uuid,
+        )
+        announcement.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class SchoolStaffListView(APIView):

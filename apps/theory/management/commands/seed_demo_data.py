@@ -16,6 +16,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
+    SchoolAnnouncement,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -313,6 +314,13 @@ def create_demo_school_data(*, student, fresh, now):
         },
     )
 
+    create_demo_announcements(
+        auto_start=auto_start,
+        v_max=v_max,
+        author=student,
+        now=now,
+    )
+
     create_demo_lessons(
         student_auto_enrollment=student_auto_enrollment,
         student_vmax_enrollment=student_vmax_enrollment,
@@ -321,6 +329,53 @@ def create_demo_school_data(*, student, fresh, now):
         student_vmax_membership=student_vmax_membership,
         now=now,
     )
+
+
+def create_demo_announcements(*, auto_start, v_max, author, now):
+    demo_announcements = [
+        {
+            "school": auto_start,
+            "title": "Zmiana godzin pracy biura w tym tygodniu",
+            "content": (
+                "Biuro OSK AutoStart będzie czynne od 8:00 do 17:00. "
+                "W sprawach pilnych prosimy o kontakt telefoniczny."
+            ),
+            "pinned": True,
+            "published_at": now - timedelta(days=2),
+        },
+        {
+            "school": auto_start,
+            "title": "Nowy pojazd szkoleniowy dla kategorii B",
+            "content": (
+                "Do floty dołączyła Toyota Yaris. Pojazd jest dostępny "
+                "dla jazd dziennych od przyszłego tygodnia."
+            ),
+            "pinned": False,
+            "published_at": now - timedelta(days=1),
+        },
+        {
+            "school": v_max,
+            "title": "Szkolenie BHP dla instruktorów V-Max",
+            "content": (
+                "Przypominamy o obowiązkowym szkoleniu BHP dla instruktorów. "
+                "Potwierdź obecność u koordynatora do piątku."
+            ),
+            "pinned": True,
+            "published_at": now - timedelta(days=3),
+        },
+    ]
+
+    for item in demo_announcements:
+        SchoolAnnouncement.objects.update_or_create(
+            school=item["school"],
+            title=item["title"],
+            defaults={
+                "content": item["content"],
+                "author": author,
+                "pinned": item["pinned"],
+                "published_at": item["published_at"],
+            },
+        )
 
 
 def create_demo_lessons(

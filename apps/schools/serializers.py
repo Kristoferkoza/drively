@@ -14,6 +14,8 @@ from .models import (
     DrivingLessonStatus,
     CoursePaymentStatus,
     DrivingSchool,
+    SchoolAnnouncement,
+    SchoolAnnouncementVisibility,
     SchoolCourseExtra,
     SchoolCourseOffer,
     SchoolInstructor,
@@ -208,6 +210,59 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
 def get_user_display_name(user):
     full_name = f"{user.first_name} {user.last_name}".strip()
     return full_name or user.email
+
+
+class SchoolAnnouncementSerializer(serializers.ModelSerializer):
+    date = serializers.DateTimeField(source="published_at")
+    authorName = serializers.SerializerMethodField()
+    editedAt = serializers.DateTimeField(source="edited_at", allow_null=True)
+    preview = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SchoolAnnouncement
+        fields = (
+            "uuid",
+            "title",
+            "content",
+            "date",
+            "pinned",
+            "visibility",
+            "authorName",
+            "editedAt",
+            "preview",
+        )
+
+    def get_authorName(self, announcement):
+        if announcement.author_id:
+            return get_user_display_name(announcement.author)
+        return "Nieznany autor"
+
+    def get_preview(self, announcement):
+        return announcement.content[:180]
+
+
+class SchoolAnnouncementWriteSerializer(serializers.ModelSerializer):
+    publishedAt = serializers.DateTimeField(
+        source="published_at",
+        required=False,
+        allow_null=True,
+    )
+    visibility = serializers.ChoiceField(
+        choices=SchoolAnnouncementVisibility.choices,
+        required=False,
+    )
+
+    class Meta:
+        model = SchoolAnnouncement
+        fields = ("title", "content", "pinned", "visibility", "publishedAt")
+        extra_kwargs = {
+            "title": {"min_length": 10, "max_length": 150},
+            "content": {"min_length": 10, "max_length": 1000},
+            "pinned": {"required": False},
+        }
+
+    def validate_publishedAt(self, value):
+        return value or timezone.now()
 
 
 class DrivingLessonSerializer(serializers.ModelSerializer):
