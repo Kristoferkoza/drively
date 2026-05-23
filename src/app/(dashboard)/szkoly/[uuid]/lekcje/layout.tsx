@@ -2,6 +2,7 @@ import { Calendar } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getSchoolAccessOrNotFound } from '../lib/access';
 import { LessonsTabs } from './LessonsTabs';
 
 export default async function LessonsLayout({
@@ -12,6 +13,8 @@ export default async function LessonsLayout({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewLessons'] });
+
     return (
         <div className="space-y-6">
             <DashboardHeader

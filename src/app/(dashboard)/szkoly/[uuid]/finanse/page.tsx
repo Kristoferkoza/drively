@@ -2,6 +2,7 @@ import { Wallet } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { WorkInProgress } from '@/components/WorkInProgress';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 
 export default async function FinancePage({
     params,
@@ -10,8 +11,7 @@ export default async function FinancePage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canManageFinance = true;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewFinances'] });
 
     return (
         <div className="space-y-6">

@@ -1,10 +1,8 @@
-import { notFound } from 'next/navigation';
-
 import { BookOpen } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { getWorkSchoolDetails } from '../lib/api';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CourseOfferDialog } from './components/CourseOfferDialog';
 import { CourseOffersList } from './components/CourseOffersList';
 import { getSchoolCourseOffers } from './lib/service';
@@ -15,22 +13,10 @@ export default async function PricingPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const [schoolDetails, offers] = await Promise.all([
-        getWorkSchoolDetails(uuid),
+    const [{ canManagePricing }, offers] = await Promise.all([
+        getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewPricing'] }),
         getSchoolCourseOffers(uuid),
     ]);
-
-    if (!schoolDetails) notFound();
-
-    const canViewPricing =
-        schoolDetails.permissions.canViewPricing ||
-        schoolDetails.permissions.canManagePricing ||
-        schoolDetails.permissions.canManageCourseCatalog;
-    const canManagePricing =
-        schoolDetails.permissions.canManagePricing ||
-        schoolDetails.permissions.canManageCourseCatalog;
-
-    if (!canViewPricing) notFound();
 
     return (
         <div className="space-y-6">

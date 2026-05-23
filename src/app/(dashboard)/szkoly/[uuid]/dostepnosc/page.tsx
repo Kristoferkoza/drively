@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 
 export default async function AvailabilityPage({
     params,
@@ -9,8 +10,9 @@ export default async function AvailabilityPage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canManageStudents = true;
+    await getSchoolAccessOrNotFound(uuid, {
+        requireAny: ['canTeachLessons', 'canManageAvailability'],
+    });
 
     return (
         <div className="space-y-6">

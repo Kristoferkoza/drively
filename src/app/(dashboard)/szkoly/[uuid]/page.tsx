@@ -4,7 +4,8 @@ import { Building2 } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { SchoolDetailsCards } from './components/SchoolDetailsCards';
-import { getSchoolDashboard, getWorkSchoolDetails } from './lib/api';
+import { getSchoolDashboard } from './lib/api';
+import { getSchoolAccessOrNotFound } from './lib/access';
 
 export default async function SchoolDetailsPage({
     params,
@@ -12,12 +13,12 @@ export default async function SchoolDetailsPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const [schoolDetails, dashboard] = await Promise.all([
-        getWorkSchoolDetails(uuid),
+    const [{ schoolDetails }, dashboard] = await Promise.all([
+        getSchoolAccessOrNotFound(uuid),
         getSchoolDashboard(uuid),
     ]);
 
-    if (!schoolDetails || !dashboard) notFound();
+    if (!dashboard) notFound();
 
     return (
         <div className="space-y-6">

@@ -2,6 +2,7 @@ import { UserIcon } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolSettingsTabs } from './SchoolSettingsTabs';
 
 export default async function SchoolSettingsLayout({
@@ -12,6 +13,10 @@ export default async function SchoolSettingsLayout({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
+    await getSchoolAccessOrNotFound(uuid, {
+        requireAny: ['canViewSchoolSettings'],
+    });
+
     return (
         <div className='space-y-6'>
             <DashboardHeader

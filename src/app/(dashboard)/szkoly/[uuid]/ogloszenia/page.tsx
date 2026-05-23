@@ -1,9 +1,8 @@
-import { notFound } from 'next/navigation';
 import { Megaphone } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { getWorkSchoolDetails } from '../lib/api';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 import { AnnouncementCreateDialog } from './components/AnnouncementCreateDialog';
 import { AnnouncementsDialogsController } from './components/AnnouncementsDialogsController';
 import { getSchoolAnnouncements } from './lib/service';
@@ -14,15 +13,10 @@ export default async function AnnouncementsPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const [schoolDetails, announcements] = await Promise.all([
-        getWorkSchoolDetails(uuid),
+    const [{ canManageAnnouncements }, announcements] = await Promise.all([
+        getSchoolAccessOrNotFound(uuid),
         getSchoolAnnouncements(uuid),
     ]);
-
-    if (!schoolDetails) notFound();
-
-    const canManageAnnouncements =
-        schoolDetails.permissions.canManageAnnouncements;
 
     return (
         <div className="space-y-6">

@@ -2,6 +2,7 @@ import { Car } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { WorkInProgress } from '@/components/WorkInProgress';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 
 export default async function VehiclesPage({
     params,
@@ -10,8 +11,7 @@ export default async function VehiclesPage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canManageVehicles = true;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewVehicles'] });
 
     return (
         <div className="space-y-6">

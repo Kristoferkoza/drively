@@ -2,6 +2,7 @@ import { FileText } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { WorkInProgress } from '@/components/WorkInProgress';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 
 export default async function ReportsPage({
     params,
@@ -10,8 +11,7 @@ export default async function ReportsPage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canGenerateDocuments = true;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewReports'] });
 
     return (
         <div className="space-y-6">

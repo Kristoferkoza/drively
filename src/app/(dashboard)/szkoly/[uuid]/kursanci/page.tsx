@@ -1,6 +1,8 @@
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Users } from 'lucide-react';
 
+import { getSchoolAccessOrNotFound } from '../lib/access';
+
 export default async function StudentsPage({
     params,
 }: {
@@ -8,8 +10,7 @@ export default async function StudentsPage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canManageStudents = true;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStudents'] });
 
     return (
         <div className="space-y-6">

@@ -2,6 +2,7 @@ import { Star } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { WorkInProgress } from '@/components/WorkInProgress';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 
 export default async function ReviewsPage({
     params,
@@ -10,8 +11,7 @@ export default async function ReviewsPage({
 }) {
     const { uuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canViewReviews = true;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewReviews'] });
 
     return (
         <div className="space-y-6">

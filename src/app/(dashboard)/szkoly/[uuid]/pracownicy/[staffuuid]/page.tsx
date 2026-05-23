@@ -2,6 +2,7 @@ import { User } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { WorkInProgress } from '@/components/WorkInProgress';
+import { getSchoolAccessOrNotFound } from '../../lib/access';
 
 export default async function StaffMemberDetailsPage({
     params,
@@ -10,8 +11,7 @@ export default async function StaffMemberDetailsPage({
 }) {
     const { uuid, staffuuid } = await params;
 
-    // TODO: podmień na realne uprawnienia
-    // const canManageStaff = true;
+    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStaff'] });
 
     return (
         <div className="space-y-6">
