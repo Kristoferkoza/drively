@@ -217,7 +217,7 @@ export const CourseOfferDialog = ({
                     <div className="space-y-3">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <h3 className="font-semibold">Dodatki kursu</h3>
+                                <h3 className="font-bold">Dodatki kursu</h3>
                                 <p className="text-muted-foreground text-sm">
                                     Dodaj jazdy dodatkowe, materiały lub pakiety rozszerzone.
                                 </p>

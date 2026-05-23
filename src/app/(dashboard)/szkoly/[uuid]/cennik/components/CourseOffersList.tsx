@@ -79,11 +79,11 @@ export const CourseOffersList = ({
                     <TableBody>
                         {offers.map((offer) => (
                             <TableRow key={offer.uuid}>
-                                <TableCell className="font-semibold">
+                                <TableCell className="font-bold">
                                     {offer.category}
                                 </TableCell>
                                 <TableCell>
-                                    <div className="font-medium">
+                                    <div className="font-bold">
                                         {offer.name || `Kurs kategorii ${offer.category}`}
                                     </div>
                                     <div className="text-muted-foreground text-xs">

@@ -281,7 +281,7 @@ export const QuickReviewQuizClient = ({
                                 )}
                                 <div className="space-y-2">
                                     <div>
-                                        <p className="font-semibold">
+                                        <p className="font-bold">
                                             {result.isCorrect
                                                 ? 'Dobrze! To pytanie znika z aktualnej powtórki.'
                                                 : 'Nie tym razem. Pytanie wróci na koniec kolejki.'}
