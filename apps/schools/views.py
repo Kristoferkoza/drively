@@ -67,6 +67,40 @@ def get_active_staff_memberships(user):
     )
 
 
+
+LESSON_VIEW_PERMISSION_KEYS = (
+    "canTeachLessons",
+    "canViewLessons",
+    "canManageLessons",
+)
+STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
+STAFF_VIEW_PERMISSION_KEYS = (
+    "canViewStaff",
+    "canManageStaff",
+    "canManageStaffPermissions",
+)
+STAFF_MANAGE_PERMISSION_KEYS = ("canManageStaff", "canManageStaffPermissions")
+VEHICLE_VIEW_PERMISSION_KEYS = ("canViewVehicles", "canManageVehicles")
+PRICING_VIEW_PERMISSION_KEYS = (
+    "canViewPricing",
+    "canManagePricing",
+    "canManageCourseCatalog",
+)
+PRICING_MANAGE_PERMISSION_KEYS = ("canManagePricing", "canManageCourseCatalog")
+REVIEW_VIEW_PERMISSION_KEYS = ("canViewReviews", "canManageReviews")
+REPORT_VIEW_PERMISSION_KEYS = ("canViewReports", "canExportReports")
+FINANCE_VIEW_PERMISSION_KEYS = ("canViewFinances", "canManageFinances")
+SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS = (
+    "canViewSchoolSettings",
+    "canEditSchoolSettings",
+)
+
+
+def has_any_work_permission(permissions, permission_keys):
+    permissions = permissions or {}
+    return any(permissions.get(permission_key) for permission_key in permission_keys)
+
+
 def get_staff_membership_with_permissions(
     user,
     school_uuid,
@@ -78,8 +112,7 @@ def get_staff_membership_with_permissions(
         school__uuid=school_uuid,
     )
 
-    permissions = membership.permissions or {}
-    if not any(permissions.get(permission_key) for permission_key in permission_keys):
+    if not has_any_work_permission(membership.permissions, permission_keys):
         raise PermissionDenied(error_message)
 
     return membership
@@ -89,7 +122,7 @@ def get_staff_list_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
         school_uuid,
-        ("canViewStaff", "canManageStaff", "canManageStaffPermissions"),
+        STAFF_VIEW_PERMISSION_KEYS,
         "Nie masz uprawnień do przeglądania listy pracowników.",
     )
 
@@ -98,7 +131,7 @@ def get_staff_join_request_management_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
         school_uuid,
-        ("canManageStaff", "canManageStaffPermissions"),
+        STAFF_MANAGE_PERMISSION_KEYS,
         "Nie masz uprawnień do zarządzania zgłoszeniami pracowników.",
     )
 
@@ -123,7 +156,7 @@ def get_school_pricing_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
         school_uuid,
-        ("canViewPricing", "canManagePricing", "canManageCourseCatalog"),
+        PRICING_VIEW_PERMISSION_KEYS,
         "Nie masz uprawnień do przeglądania cennika tej szkoły.",
     )
 
@@ -132,7 +165,7 @@ def get_school_pricing_management_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
         school_uuid,
-        ("canManagePricing", "canManageCourseCatalog"),
+        PRICING_MANAGE_PERMISSION_KEYS,
         "Nie masz uprawnień do zarządzania cennikiem tej szkoły.",
     )
 
@@ -141,7 +174,7 @@ def get_school_lesson_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
         school_uuid,
-        ("canTeachLessons", "canViewLessons", "canManageLessons"),
+        LESSON_VIEW_PERMISSION_KEYS,
         "Nie masz uprawnień do przeglądania lekcji tej szkoły.",
     )
 
@@ -334,10 +367,7 @@ MONTH_LABELS = [
 
 
 def can_view_dashboard_lessons(permissions):
-    return any(
-        permissions.get(key)
-        for key in ("canTeachLessons", "canViewLessons", "canManageLessons")
-    )
+    return has_any_work_permission(permissions, LESSON_VIEW_PERMISSION_KEYS)
 
 
 def get_school_dashboard_lessons(membership):
@@ -376,7 +406,7 @@ def get_school_dashboard_announcements(school):
 
 
 def get_school_dashboard_students(school, permissions):
-    if not (permissions.get("canViewStudents") or permissions.get("canManageStudents")):
+    if not has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS):
         return {
             "activeStudents": 0,
             "newStudentsThisMonth": 0,
@@ -401,10 +431,7 @@ def get_school_dashboard_students(school, permissions):
 
 
 def get_school_dashboard_staff(school, permissions):
-    if not any(
-        permissions.get(key)
-        for key in ("canViewStaff", "canManageStaff", "canManageStaffPermissions")
-    ):
+    if not has_any_work_permission(permissions, STAFF_VIEW_PERMISSION_KEYS):
         return {
             "totalCount": 0,
             "presentCount": 0,
@@ -413,8 +440,9 @@ def get_school_dashboard_staff(school, permissions):
         }
 
     memberships = SchoolStaffMembership.objects.filter(school=school)
-    can_manage_staff = permissions.get("canManageStaff") or permissions.get(
-        "canManageStaffPermissions"
+    can_manage_staff = has_any_work_permission(
+        permissions,
+        STAFF_MANAGE_PERMISSION_KEYS,
     )
     return {
         "totalCount": memberships.count(),
@@ -432,7 +460,7 @@ def get_school_dashboard_staff(school, permissions):
 
 
 def get_school_dashboard_vehicles(school, permissions):
-    if not (permissions.get("canViewVehicles") or permissions.get("canManageVehicles")):
+    if not has_any_work_permission(permissions, VEHICLE_VIEW_PERMISSION_KEYS):
         return {"allCount": 0, "availableCount": 0, "inServiceCount": 0}
 
     vehicles = SchoolVehicle.objects.filter(school=school)
@@ -444,7 +472,7 @@ def get_school_dashboard_vehicles(school, permissions):
 
 
 def get_school_dashboard_finances(school, permissions):
-    if not (permissions.get("canViewFinances") or permissions.get("canManageFinances")):
+    if not has_any_work_permission(permissions, FINANCE_VIEW_PERMISSION_KEYS):
         return [
             {"month": month, "fullMonth": full_month, "revenue": 0}
             for month, full_month in MONTH_LABELS
@@ -475,7 +503,7 @@ def get_school_dashboard_finances(school, permissions):
 
 
 def get_school_dashboard_reviews(school, permissions):
-    if not (permissions.get("canViewReviews") or permissions.get("canManageReviews")):
+    if not has_any_work_permission(permissions, REVIEW_VIEW_PERMISSION_KEYS):
         return {"averageRating": 0, "reviewCount": 0, "latestReviews": []}
 
     reviews = SchoolReview.objects.filter(school=school, is_public=True).order_by(
@@ -844,8 +872,9 @@ class SchoolStaffListView(APIView):
             items = list(staff_memberships[offset : offset + limit])
 
         permissions = membership.permissions or {}
-        can_manage_staff = permissions.get("canManageStaff") or permissions.get(
-            "canManageStaffPermissions"
+        can_manage_staff = has_any_work_permission(
+            permissions,
+            STAFF_MANAGE_PERMISSION_KEYS,
         )
         pending_requests_count = (
             SchoolStaffJoinRequest.objects.filter(
