@@ -17,7 +17,9 @@ const bgVariants = cva(
                 red: 'bg-red-600/10',
             },
             size: {
+                sm: 'p-1.5',
                 default: 'p-2',
+                lg: 'p-2.5',
                 xl: 'p-3',
             },
         },
@@ -40,7 +42,9 @@ const bgIconVariants = cva('shrink-0', {
             red: 'text-red-600',
         },
         size: {
+            sm: 'size-4',
             default: 'size-5',
+            lg: 'size-5',
             xl: 'size-6',
         },
     },
@@ -61,6 +65,9 @@ interface BgIconProps extends BgIconVariantProps {
     iconClassName?: string;
 }
 
+/**
+ * Renders a Lucide icon inside a shared colored background container.
+ */
 export const BgIcon = ({
     color = 'blue',
     size = 'default',

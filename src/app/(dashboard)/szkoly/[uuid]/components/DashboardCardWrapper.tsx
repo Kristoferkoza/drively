@@ -1,12 +1,72 @@
 import Link from 'next/link';
 
+import { cva } from 'class-variance-authority';
 import { ChevronRightIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import { BgIcon, type BgIconColor } from '@/components/BgIcon';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BgIcon, type BgIconColor, type BgIconSize } from '@/components/BgIcon';
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    type CardVariant,
+} from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+
+const dashboardCardHeaderVariants = cva('space-y-0', {
+    variants: {
+        variant: {
+            default: '',
+            interactive: '',
+            summary: '',
+            compact: '!p-4 !pb-0',
+            flat: '!p-0 !pb-0',
+        },
+    },
+    defaultVariants: {
+        variant: 'default',
+    },
+});
+
+const dashboardCardContentVariants = cva('!pt-0', {
+    variants: {
+        variant: {
+            default: '',
+            interactive: '',
+            summary: '',
+            compact: '!p-4 !pt-0',
+            flat: '!p-0 !pt-4',
+        },
+    },
+    defaultVariants: {
+        variant: 'default',
+    },
+});
+
+const dashboardCardTitleVariants = cva('truncate', {
+    variants: {
+        variant: {
+            default: '',
+            interactive: '',
+            summary: '',
+            compact: '!text-base',
+            flat: '!text-base',
+        },
+    },
+    defaultVariants: {
+        variant: 'default',
+    },
+});
+
+export type DashboardCardVariant = CardVariant;
+
+const getIconSize = (variant: DashboardCardVariant): BgIconSize => {
+    if (variant === 'compact' || variant === 'flat') return 'sm';
+    if (variant === 'summary') return 'lg';
+    return 'default';
+};
 
 interface DashboardCardProps {
     title: string;
@@ -16,6 +76,7 @@ interface DashboardCardProps {
     iconColor?: BgIconColor;
     description?: React.ReactNode;
     children: React.ReactNode;
+    variant?: DashboardCardVariant;
 
     className?: string;
     contentClassName?: string;
@@ -26,6 +87,7 @@ interface DashboardCardProps {
 
 type CardInnerProps = Omit<DashboardCardProps, 'href' | 'schoolUuid'> & {
     clickable: boolean;
+    resolvedVariant: DashboardCardVariant;
 };
 
 const CardInner = ({
@@ -39,21 +101,36 @@ const CardInner = ({
     actionLabel,
     headerRight,
     clickable,
+    resolvedVariant,
 }: CardInnerProps) => (
     <Card
+        variant={resolvedVariant}
         className={cn(
-            'rounded-2xl border transition-all',
-            clickable && 'hover:border-primary/60 hover:shadow-md',
+            resolvedVariant !== 'compact' &&
+                resolvedVariant !== 'flat' &&
+                'rounded-2xl',
             className,
         )}
     >
-        <CardHeader className="space-y-0">
+        <CardHeader
+            className={dashboardCardHeaderVariants({ variant: resolvedVariant })}
+        >
             <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                    <BgIcon icon={icon} color={iconColor} />
+                    <BgIcon
+                        icon={icon}
+                        color={iconColor}
+                        size={getIconSize(resolvedVariant)}
+                    />
 
                     <div className="min-w-0">
-                        <CardTitle className="truncate">{title}</CardTitle>
+                        <CardTitle
+                            className={dashboardCardTitleVariants({
+                                variant: resolvedVariant,
+                            })}
+                        >
+                            {title}
+                        </CardTitle>
                         {description && (
                             <div className="text-muted-foreground mt-1 text-sm">
                                 {description}
@@ -66,8 +143,10 @@ const CardInner = ({
                     {headerRight
                         ? headerRight
                         : clickable && (
-                              <span className="text-muted-foreground group-hover:text-primary group-hover:translate-x-1 duration-200 inline-flex items-center gap-1 text-sm transition-all">
-                                  <span className='hidden md:flex'>{actionLabel ?? 'Szczegóły'}</span>
+                              <span className="text-muted-foreground group-hover:text-primary group-hover:translate-x-1 inline-flex items-center gap-1 text-sm transition-all duration-200">
+                                  <span className="hidden md:flex">
+                                      {actionLabel ?? 'Szczegóły'}
+                                  </span>
                                   <ChevronRightIcon
                                       className="size-4"
                                       aria-hidden="true"
@@ -78,7 +157,12 @@ const CardInner = ({
             </div>
         </CardHeader>
 
-        <CardContent className={cn('pt-0', contentClassName)}>
+        <CardContent
+            className={cn(
+                dashboardCardContentVariants({ variant: resolvedVariant }),
+                contentClassName,
+            )}
+        >
             {children}
         </CardContent>
     </Card>
@@ -92,12 +176,14 @@ export const DashboardCardWrapper = ({
     iconColor,
     description,
     children,
+    variant,
     className,
     contentClassName,
     actionLabel,
     headerRight,
 }: DashboardCardProps) => {
     const clickable = Boolean(href);
+    const resolvedVariant = variant ?? (clickable ? 'interactive' : 'default');
 
     const inner = (
         <CardInner
@@ -110,6 +196,7 @@ export const DashboardCardWrapper = ({
             actionLabel={actionLabel}
             headerRight={headerRight}
             clickable={clickable}
+            resolvedVariant={resolvedVariant}
         >
             {children}
         </CardInner>

@@ -1,15 +1,40 @@
 import * as React from 'react';
 
+import { cva, type VariantProps } from 'class-variance-authority';
+
 import { cn } from '@/lib/cn';
 
-function Card({ className, ...props }: React.ComponentProps<'div'>) {
+const cardVariants = cva(
+    'bg-card text-card-foreground flex flex-col rounded-xl border shadow-sm transition-all',
+    {
+        variants: {
+            variant: {
+                default: '',
+                interactive: 'hover:border-primary/60 hover:shadow-md',
+                summary: 'border-primary/20 bg-primary/5 shadow-sm',
+                compact: 'rounded-xl shadow-none',
+                flat: 'border-transparent bg-transparent shadow-none',
+            },
+        },
+        defaultVariants: {
+            variant: 'default',
+        },
+    },
+);
+
+export type CardVariant = NonNullable<
+    VariantProps<typeof cardVariants>['variant']
+>;
+
+function Card({
+    className,
+    variant,
+    ...props
+}: React.ComponentProps<'div'> & VariantProps<typeof cardVariants>) {
     return (
         <div
             data-slot="card"
-            className={cn(
-                'bg-card text-card-foreground flex flex-col rounded-xl border shadow-sm',
-                className,
-            )}
+            className={cn(cardVariants({ variant }), className)}
             {...props}
         />
     );
