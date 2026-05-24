@@ -28,6 +28,7 @@ from .models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
+    InstructorAvailabilitySlot,
     SchoolAnnouncement,
     SchoolAnnouncementVisibility,
     SchoolCourseOffer,
@@ -38,10 +39,13 @@ from .models import (
     SchoolVehicle,
 )
 from .serializers import (
+    AvailabilityWriteSerializer,
+    InstructorAvailabilityProfileSerializer,
     CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
     CourseReadinessSerializer,
     CourseReadinessUpdateSerializer,
+    MyInstructorAvailabilitySerializer,
     DashboardNavStateSerializer,
     DrivingLessonCancelSerializer,
     DrivingLessonSerializer,
@@ -51,6 +55,7 @@ from .serializers import (
     PublicDrivingSchoolDetailSerializer,
     SchoolAnnouncementSerializer,
     SchoolAnnouncementWriteSerializer,
+    SchoolAvailabilitySerializer,
     SchoolCourseOfferManagementSerializer,
     SchoolCourseOfferWriteSerializer,
     SchoolDashboardSerializer,
@@ -61,7 +66,10 @@ from .serializers import (
     SchoolStaffListResponseSerializer,
     SchoolStudentDetailSerializer,
     SchoolStudentListResponseSerializer,
+    build_date_exceptions,
+    build_weekly_availability,
     build_course_readiness_payload,
+    empty_weekly_availability,
     UserConnectionsSerializer,
 )
 
@@ -108,6 +116,20 @@ REPORT_VIEW_PERMISSION_KEYS = ("canViewReports", "canExportReports")
 FINANCE_VIEW_PERMISSION_KEYS = ("canViewFinances", "canManageFinances")
 SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS = (
     "canViewSchoolSettings",
+    "canEditSchoolSettings",
+)
+AVAILABILITY_VIEW_PERMISSION_KEYS = (
+    "canTeachLessons",
+    "canManageAvailability",
+    "canViewSchoolSettings",
+    "canEditSchoolSettings",
+)
+INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
+    "canTeachLessons",
+    "canManageAvailability",
+)
+SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
+    "canManageAvailability",
     "canEditSchoolSettings",
 )
 
@@ -224,6 +246,33 @@ def get_school_lesson_management_membership(user, school_uuid):
     )
 
 
+def get_school_availability_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        AVAILABILITY_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania dostępności tej szkoły.",
+    )
+
+
+def get_instructor_availability_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+        "Nie masz uprawnień do edycji dostępności instruktora.",
+    )
+
+
+def get_school_availability_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+        "Nie masz uprawnień do edycji dostępności szkoły.",
+    )
+
+
 def can_complete_driving_lesson(membership, lesson):
     permissions = membership.permissions or {}
     if permissions.get("canManageLessons"):
@@ -251,40 +300,143 @@ def can_manage_driving_lesson(membership, lesson):
     return bool((membership.permissions or {}).get("canManageLessons"))
 
 
-def get_weekday_availability_key(value):
-    keys = [
-        "MONDAY",
-        "TUESDAY",
-        "WEDNESDAY",
-        "THURSDAY",
-        "FRIDAY",
-        "SATURDAY",
-        "SUNDAY",
-    ]
-    return keys[value.weekday()]
+def normalize_local_time(value):
+    return timezone.localtime(value).time().replace(second=0, microsecond=0)
 
 
-def is_within_default_instructor_availability(starts_at, ends_at):
+def is_lesson_within_availability(school, instructor, starts_at, ends_at):
     local_start = timezone.localtime(starts_at)
     local_end = timezone.localtime(ends_at)
     if local_start.date() != local_end.date():
         return False
 
-    day = WEEKLY_DASHBOARD_AVAILABILITY.get(
-        get_weekday_availability_key(local_start),
-        {"enabled": False, "ranges": []},
+    start_time = normalize_local_time(starts_at)
+    end_time = normalize_local_time(ends_at)
+    slots = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=instructor,
     )
-    if not day.get("enabled"):
+
+    if slots.filter(
+        date=local_start.date(),
+        is_available=False,
+        starts_at__lt=end_time,
+        ends_at__gt=start_time,
+    ).exists():
         return False
 
-    start_time = local_start.time().replace(second=0, microsecond=0)
-    end_time = local_end.time().replace(second=0, microsecond=0)
-    for availability_range in day.get("ranges", []):
-        range_start = time.fromisoformat(availability_range["from"])
-        range_end = time.fromisoformat(availability_range["to"])
-        if range_start <= start_time and end_time <= range_end:
-            return True
-    return False
+    if slots.filter(
+        date=local_start.date(),
+        is_available=True,
+        starts_at__lte=start_time,
+        ends_at__gte=end_time,
+    ).exists():
+        return True
+
+    return slots.filter(
+        weekday=local_start.weekday(),
+        date__isnull=True,
+        is_available=True,
+        starts_at__lte=start_time,
+        ends_at__gte=end_time,
+    ).exists()
+
+
+def get_availability_slots(school, instructor):
+    return InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=instructor,
+    ).order_by("date", "weekday", "starts_at")
+
+
+def build_instructor_availability_profile(instructor):
+    slots = list(get_availability_slots(instructor.school, instructor))
+    return {
+        "uuid": instructor.user.uuid,
+        "name": get_user_display_name(instructor.user),
+        "email": instructor.user.email,
+        "categories": instructor.categories,
+        "weeklyAvailability": build_weekly_availability(slots),
+        "dateExceptions": build_date_exceptions(slots),
+    }
+
+
+def build_school_availability_payload(school):
+    school_slots = list(get_availability_slots(school, None))
+    instructors = (
+        SchoolStaffMembership.objects.filter(school=school, is_active=True)
+        .select_related("user")
+        .order_by("user__last_name", "user__first_name", "user__email")
+    )
+    return {
+        "schoolAvailability": build_weekly_availability(school_slots),
+        "schoolDateExceptions": build_date_exceptions(school_slots),
+        "instructors": [
+            build_instructor_availability_profile(instructor)
+            for instructor in instructors
+            if (instructor.permissions or {}).get("canTeachLessons")
+        ],
+    }
+
+
+def get_instructor_availability_profile(school, instructor_uuid):
+    return get_object_or_404(
+        SchoolStaffMembership.objects.select_related("user"),
+        school=school,
+        user__uuid=instructor_uuid,
+        is_active=True,
+    )
+
+
+def replace_availability_slots(school, instructor, validated_data):
+    base_queryset = InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=instructor,
+    )
+
+    if "weeklyAvailability" in validated_data:
+        base_queryset.filter(date__isnull=True).delete()
+        weekly_slots = []
+        for day_key, day_value in validated_data["weeklyAvailability"].items():
+            if not day_value["enabled"]:
+                continue
+            weekday = (
+                "MONDAY",
+                "TUESDAY",
+                "WEDNESDAY",
+                "THURSDAY",
+                "FRIDAY",
+                "SATURDAY",
+                "SUNDAY",
+            ).index(day_key)
+            for availability_range in day_value["ranges"]:
+                weekly_slots.append(
+                    InstructorAvailabilitySlot(
+                        school=school,
+                        instructor=instructor,
+                        weekday=weekday,
+                        starts_at=availability_range["from"],
+                        ends_at=availability_range["to"],
+                        is_available=True,
+                    )
+                )
+        InstructorAvailabilitySlot.objects.bulk_create(weekly_slots)
+
+    if "dateExceptions" in validated_data:
+        base_queryset.filter(date__isnull=False).delete()
+        exception_slots = [
+            InstructorAvailabilitySlot(
+                school=school,
+                instructor=instructor,
+                date=item["date"],
+                starts_at=item["starts_at"],
+                ends_at=item["ends_at"],
+                is_available=item["is_available"],
+                note=item["note"],
+            )
+            for item in validated_data["dateExceptions"]
+        ]
+        InstructorAvailabilitySlot.objects.bulk_create(exception_slots)
 
 
 def update_enrollment_next_lesson(enrollment):
@@ -450,7 +602,9 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
     if vehicle.license_category_id != category.id:
         raise ValidationError("Pojazd musi obsługiwać kategorię wybranej lekcji.")
 
-    if not is_within_default_instructor_availability(starts_at, ends_at):
+    if not is_lesson_within_availability(school, None, starts_at, ends_at):
+        raise ValidationError("Termin lekcji jest poza dostępnością szkoły.")
+    if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
         raise ValidationError("Termin lekcji jest poza dostępnością instruktora.")
 
     conflict_errors = get_lesson_conflict_errors(
@@ -733,16 +887,6 @@ def has_full_staff_access(permissions):
     return all(bool(value) for value in normalized_permissions.values())
 
 
-WEEKLY_DASHBOARD_AVAILABILITY = {
-    "MONDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
-    "TUESDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
-    "WEDNESDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
-    "THURSDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "16:00"}]},
-    "FRIDAY": {"enabled": True, "ranges": [{"from": "08:00", "to": "14:00"}]},
-    "SATURDAY": {"enabled": False, "ranges": []},
-    "SUNDAY": {"enabled": False, "ranges": []},
-}
-
 MONTH_LABELS = [
     ("Sty", "Styczeń"),
     ("Lut", "Luty"),
@@ -931,9 +1075,107 @@ def build_school_dashboard_payload(membership):
         "vehicles": get_school_dashboard_vehicles(school, permissions),
         "finances": get_school_dashboard_finances(school, permissions),
         "reviews": get_school_dashboard_reviews(school, permissions),
-        "myAvailability": WEEKLY_DASHBOARD_AVAILABILITY,
-        "schoolAvailability": WEEKLY_DASHBOARD_AVAILABILITY,
+        "myAvailability": build_weekly_availability(
+            list(get_availability_slots(school, membership))
+        ) if (permissions.get("canTeachLessons")) else empty_weekly_availability(),
+        "schoolAvailability": build_weekly_availability(
+            list(get_availability_slots(school, None))
+        ),
     }
+
+
+class SchoolAvailabilityView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_availability_membership(request.user, school_uuid)
+        serializer = SchoolAvailabilitySerializer(
+            build_school_availability_payload(membership.school)
+        )
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = AvailabilityWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        replace_availability_slots(membership.school, None, serializer.validated_data)
+        response_serializer = SchoolAvailabilitySerializer(
+            build_school_availability_payload(membership.school)
+        )
+        return Response(response_serializer.data)
+
+
+class MyInstructorAvailabilityView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_instructor_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = MyInstructorAvailabilitySerializer(
+            build_instructor_availability_profile(membership)
+        )
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid):
+        membership = get_instructor_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = AvailabilityWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        replace_availability_slots(
+            membership.school,
+            membership,
+            serializer.validated_data,
+        )
+        response_serializer = MyInstructorAvailabilitySerializer(
+            build_instructor_availability_profile(membership)
+        )
+        return Response(response_serializer.data)
+
+
+class InstructorAvailabilityDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, instructor_uuid):
+        membership = get_school_availability_membership(request.user, school_uuid)
+        instructor = get_instructor_availability_profile(
+            membership.school,
+            instructor_uuid,
+        )
+        serializer = InstructorAvailabilityProfileSerializer(
+            build_instructor_availability_profile(instructor)
+        )
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, instructor_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        instructor = get_instructor_availability_profile(
+            membership.school,
+            instructor_uuid,
+        )
+        serializer = AvailabilityWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        replace_availability_slots(
+            membership.school,
+            instructor,
+            serializer.validated_data,
+        )
+        response_serializer = InstructorAvailabilityProfileSerializer(
+            build_instructor_availability_profile(instructor)
+        )
+        return Response(response_serializer.data)
 
 
 class DashboardNavStateView(APIView):

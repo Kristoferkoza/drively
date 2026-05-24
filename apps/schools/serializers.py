@@ -1,4 +1,5 @@
 import uuid
+from datetime import time
 
 from django.utils import timezone
 from rest_framework import serializers
@@ -8,6 +9,7 @@ from apps.licensing.services import build_eligibility
 
 from .constants import EMPTY_WORK_PERMISSIONS, WORK_PERMISSION_LABELS
 from .models import (
+    AvailabilityWeekday,
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
@@ -383,6 +385,205 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
 
 class DrivingLessonCancelSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255, allow_blank=False)
+
+
+WEEKDAY_KEYS = (
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+    "SUNDAY",
+)
+WEEKDAY_KEY_TO_VALUE = {
+    "MONDAY": AvailabilityWeekday.MONDAY,
+    "TUESDAY": AvailabilityWeekday.TUESDAY,
+    "WEDNESDAY": AvailabilityWeekday.WEDNESDAY,
+    "THURSDAY": AvailabilityWeekday.THURSDAY,
+    "FRIDAY": AvailabilityWeekday.FRIDAY,
+    "SATURDAY": AvailabilityWeekday.SATURDAY,
+    "SUNDAY": AvailabilityWeekday.SUNDAY,
+}
+WEEKDAY_VALUE_TO_KEY = {value: key for key, value in WEEKDAY_KEY_TO_VALUE.items()}
+
+
+def empty_weekly_availability():
+    return {day: {"enabled": False, "ranges": []} for day in WEEKDAY_KEYS}
+
+
+def format_availability_time(value):
+    return value.strftime("%H:%M")
+
+
+def build_weekly_availability(slots):
+    availability = empty_weekly_availability()
+    for slot in slots:
+        if slot.weekday is None or not slot.is_available:
+            continue
+
+        day_key = WEEKDAY_VALUE_TO_KEY.get(slot.weekday)
+        if day_key is None:
+            continue
+
+        availability[day_key]["enabled"] = True
+        availability[day_key]["ranges"].append(
+            {
+                "from": format_availability_time(slot.starts_at),
+                "to": format_availability_time(slot.ends_at),
+            }
+        )
+
+    for day in availability.values():
+        day["ranges"].sort(key=lambda item: item["from"])
+    return availability
+
+
+def build_date_exceptions(slots):
+    return [
+        {
+            "uuid": str(slot.uuid),
+            "date": slot.date.isoformat(),
+            "from": format_availability_time(slot.starts_at),
+            "to": format_availability_time(slot.ends_at),
+            "isAvailable": slot.is_available,
+            "note": slot.note,
+        }
+        for slot in slots
+        if slot.date is not None
+    ]
+
+
+class AvailabilityWriteSerializer(serializers.Serializer):
+    weeklyAvailability = serializers.DictField(required=False)
+    dateExceptions = serializers.ListField(
+        child=serializers.DictField(),
+        required=False,
+    )
+
+    default_error_messages = {
+        "invalid_weekday": "Nieprawidłowy dzień tygodnia.",
+        "invalid_time": "Godzina musi mieć format HH:mm.",
+        "invalid_range": "Godzina zakończenia musi być późniejsza niż rozpoczęcia.",
+        "missing_range": "Włączony dzień musi mieć co najmniej jeden zakres godzin.",
+        "overlap": "Zakresy dostępności nie mogą na siebie nachodzić.",
+    }
+
+    def _parse_time(self, value):
+        if not isinstance(value, str):
+            raise serializers.ValidationError(self.error_messages["invalid_time"])
+        try:
+            parsed = time.fromisoformat(value.strip())
+        except ValueError as exc:
+            raise serializers.ValidationError(self.error_messages["invalid_time"]) from exc
+        return parsed.replace(second=0, microsecond=0)
+
+    def _validate_ranges(self, ranges):
+        if not isinstance(ranges, list):
+            raise serializers.ValidationError(self.error_messages["missing_range"])
+
+        normalized_ranges = []
+        for availability_range in ranges:
+            if not isinstance(availability_range, dict):
+                raise serializers.ValidationError(self.error_messages["invalid_range"])
+            starts_at = self._parse_time(availability_range.get("from"))
+            ends_at = self._parse_time(availability_range.get("to"))
+            if ends_at <= starts_at:
+                raise serializers.ValidationError(self.error_messages["invalid_range"])
+            normalized_ranges.append({"from": starts_at, "to": ends_at})
+
+        normalized_ranges.sort(key=lambda item: item["from"])
+        previous_end = None
+        for availability_range in normalized_ranges:
+            if previous_end is not None and availability_range["from"] < previous_end:
+                raise serializers.ValidationError(self.error_messages["overlap"])
+            previous_end = availability_range["to"]
+        return normalized_ranges
+
+    def _validate_weekly_availability(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("Nieprawidłowa struktura dostępności.")
+
+        normalized = {}
+        for day_key in WEEKDAY_KEYS:
+            day_value = value.get(day_key, {})
+            if not isinstance(day_value, dict):
+                raise serializers.ValidationError(
+                    {day_key: self.error_messages["invalid_weekday"]}
+                )
+
+            enabled = bool(day_value.get("enabled", False))
+            ranges = (
+                self._validate_ranges(day_value.get("ranges", []))
+                if enabled
+                else []
+            )
+            if enabled and not ranges:
+                raise serializers.ValidationError(
+                    {day_key: self.error_messages["missing_range"]}
+                )
+            normalized[day_key] = {"enabled": enabled, "ranges": ranges}
+
+        return normalized
+
+    def _validate_date_exceptions(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError("Nieprawidłowa struktura wyjątków.")
+
+        normalized = []
+        for item in value:
+            if not isinstance(item, dict):
+                raise serializers.ValidationError("Nieprawidłowy wyjątek dostępności.")
+            date_value = serializers.DateField().to_internal_value(item.get("date"))
+            starts_at = self._parse_time(item.get("from"))
+            ends_at = self._parse_time(item.get("to"))
+            if ends_at <= starts_at:
+                raise serializers.ValidationError(self.error_messages["invalid_range"])
+            normalized.append(
+                {
+                    "date": date_value,
+                    "starts_at": starts_at,
+                    "ends_at": ends_at,
+                    "is_available": bool(item.get("isAvailable", False)),
+                    "note": str(item.get("note", ""))[:255],
+                }
+            )
+        return normalized
+
+    def validate(self, attrs):
+        if "weeklyAvailability" in attrs:
+            attrs["weeklyAvailability"] = self._validate_weekly_availability(
+                attrs["weeklyAvailability"]
+            )
+        if "dateExceptions" in attrs:
+            attrs["dateExceptions"] = self._validate_date_exceptions(
+                attrs["dateExceptions"]
+            )
+        return attrs
+
+
+class InstructorAvailabilityProfileSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    email = serializers.EmailField()
+    categories = serializers.ListField(child=serializers.CharField())
+    weeklyAvailability = serializers.DictField()
+    dateExceptions = serializers.ListField(child=serializers.DictField())
+
+
+class SchoolAvailabilitySerializer(serializers.Serializer):
+    schoolAvailability = serializers.DictField()
+    schoolDateExceptions = serializers.ListField(child=serializers.DictField())
+    instructors = InstructorAvailabilityProfileSerializer(many=True)
+
+
+class MyInstructorAvailabilitySerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    email = serializers.EmailField()
+    categories = serializers.ListField(child=serializers.CharField())
+    weeklyAvailability = serializers.DictField()
+    dateExceptions = serializers.ListField(child=serializers.DictField())
 
 
 class SchoolDashboardSerializer(serializers.Serializer):

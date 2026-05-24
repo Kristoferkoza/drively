@@ -16,6 +16,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
+    InstructorAvailabilitySlot,
     SchoolAnnouncement,
     SchoolCourseOffer,
     SchoolReview,
@@ -145,8 +146,6 @@ def test_user_connections_include_courses_and_staff_affiliations():
     assert response.data["instructorAffiliations"][0]["name"] == "OSK AutoStart"
     assert "Prowadzenie zajęć" in response.data["instructorAffiliations"][0]["permissions"]
 
-
-
 def test_my_courses_include_payment_status_and_next_lesson():
     user = create_user("my-courses@example.com")
     school = create_school("OSK Moje Kursy")
@@ -245,15 +244,12 @@ def test_school_membership_detail_is_limited_to_current_user():
 
     assert response.status_code == 404
 
-
-
-
-
 def test_school_dashboard_returns_card_data_for_manager():
     manager = create_user("dashboard-manager@example.com")
     student = create_user("dashboard-student@example.com")
     candidate = create_user("dashboard-candidate@example.com")
     school = create_school("OSK Dashboard")
+    create_weekly_availability(school)
     category = get_category("B")
     membership = SchoolStaffMembership.objects.create(
         user=manager,
@@ -456,8 +452,6 @@ def test_school_staff_list_requires_staff_view_permission():
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
 
     assert response.status_code == 403
-
-
 
 def test_school_students_list_returns_enrollments_with_progress_and_payment():
     manager = create_user("students-manager@example.com")
@@ -899,6 +893,23 @@ def get_category(code="B"):
     return LicenseCategory.objects.get(code=code)
 
 
+def create_weekly_availability(
+    school,
+    instructor=None,
+    start=time(8, 0),
+    end=time(18, 0),
+):
+    for weekday in range(5):
+        InstructorAvailabilitySlot.objects.create(
+            school=school,
+            instructor=instructor,
+            weekday=weekday,
+            starts_at=start,
+            ends_at=end,
+            is_available=True,
+        )
+
+
 def get_next_available_lesson_start(days_ahead=1):
     target_date = timezone.localdate() + timedelta(days=days_ahead)
     while target_date.weekday() >= 5:
@@ -918,6 +929,7 @@ def create_lesson_fixture():
         last_name="Instruktor",
     )
     school = create_school("OSK Lekcje")
+    create_weekly_availability(school)
     category = get_category("B")
     enrollment = CourseEnrollment.objects.create(
         user=student,
@@ -936,6 +948,7 @@ def create_lesson_fixture():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
+    create_weekly_availability(school, instructor)
     vehicle = SchoolVehicle.objects.create(
         school=school,
         license_category=category,
@@ -956,6 +969,173 @@ def create_lesson_fixture():
         practice_units=2,
     )
     return student, instructor_user, school, enrollment, instructor, lesson
+
+
+def test_my_instructor_availability_can_be_updated():
+    instructor_user = create_user("availability-instructor@example.com")
+    school = create_school("OSK Dostępność Instruktora")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
+        {
+            "weeklyAvailability": {
+                "MONDAY": {
+                    "enabled": True,
+                    "ranges": [{"from": "09:00", "to": "15:00"}],
+                },
+                "TUESDAY": {"enabled": False, "ranges": []},
+                "WEDNESDAY": {"enabled": False, "ranges": []},
+                "THURSDAY": {"enabled": False, "ranges": []},
+                "FRIDAY": {"enabled": False, "ranges": []},
+                "SATURDAY": {"enabled": False, "ranges": []},
+                "SUNDAY": {"enabled": False, "ranges": []},
+            },
+            "dateExceptions": [
+                {
+                    "date": "2026-06-01",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "isAvailable": False,
+                    "note": "Urlop",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["weeklyAvailability"]["MONDAY"] == {
+        "enabled": True,
+        "ranges": [{"from": "09:00", "to": "15:00"}],
+    }
+    assert response.data["dateExceptions"][0]["note"] == "Urlop"
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=membership,
+    ).count() == 2
+
+
+def test_manager_can_update_instructor_availability():
+    manager = create_user("availability-manager@example.com")
+    instructor_user = create_user("availability-managed-instructor@example.com")
+    school = create_school("OSK Dostępność Kadry")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/"
+        f"availability/instructors/{instructor.user.uuid}/",
+        {
+            "weeklyAvailability": {
+                "MONDAY": {
+                    "enabled": True,
+                    "ranges": [{"from": "10:00", "to": "14:00"}],
+                },
+                "TUESDAY": {"enabled": False, "ranges": []},
+                "WEDNESDAY": {"enabled": False, "ranges": []},
+                "THURSDAY": {"enabled": False, "ranges": []},
+                "FRIDAY": {"enabled": False, "ranges": []},
+                "SATURDAY": {"enabled": False, "ranges": []},
+                "SUNDAY": {"enabled": False, "ranges": []},
+            },
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["weeklyAvailability"]["MONDAY"] == {
+        "enabled": True,
+        "ranges": [{"from": "10:00", "to": "14:00"}],
+    }
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=instructor,
+        weekday=0,
+    ).exists()
+
+
+def test_school_lesson_schedule_blocks_instructor_vacation():
+    manager = create_user("lesson-vacation-manager@example.com")
+    student = create_user("lesson-vacation-student@example.com")
+    instructor_user = create_user("lesson-vacation-instructor@example.com")
+    school = create_school("OSK Urlopy")
+    create_weekly_availability(school)
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor)
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=timezone.localdate(starts_at),
+        starts_at=time(0, 0),
+        ends_at=time(23, 59),
+        is_available=False,
+        note="Urlop",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(instructor.user.uuid),
+            "vehicleUuid": str(vehicle.uuid),
+            "category": "B",
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+            "practiceUnits": 2,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data[0] == "Termin lekcji jest poza dostępnością instruktora."
 
 
 def test_my_upcoming_lessons_returns_student_lessons():
@@ -1008,13 +1188,12 @@ def test_school_lessons_can_be_listed_by_instructor():
     assert response.data[0]["canComplete"] is True
 
 
-
-
 def test_school_lesson_can_be_scheduled_by_manager():
     manager = create_user("lesson-manager@example.com")
     student = create_user("lesson-new-student@example.com")
     instructor_user = create_user("lesson-new-instructor@example.com")
     school = create_school("OSK Planowanie Lekcji")
+    create_weekly_availability(school)
     category = get_category("B")
     SchoolStaffMembership.objects.create(
         user=manager,
@@ -1027,6 +1206,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
+    create_weekly_availability(school, instructor)
     vehicle = SchoolVehicle.objects.create(
         school=school,
         license_category=category,
@@ -1088,6 +1268,7 @@ def test_school_lesson_schedule_blocks_student_conflict():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
+    create_weekly_availability(school, second_instructor)
     second_vehicle = SchoolVehicle.objects.create(
         school=school,
         license_category=category,
@@ -1210,8 +1391,6 @@ def test_school_lesson_completion_updates_enrollment_progress():
     assert enrollment.last_lesson_at == lesson.starts_at
     assert enrollment.next_lesson_at is None
 
-
-
 def test_school_announcements_can_be_listed_by_staff_member():
     author = create_user("ann-author@example.com", first_name="Anna", last_name="Admin")
     school = create_school("OSK Ogłoszenia")
@@ -1324,8 +1503,6 @@ def test_school_dashboard_includes_announcement_preview():
         "Przypięte ogłoszenie dashboardowe"
     )
     assert response.data["announcements"]["items"][0]["preview"]
-
-
 
 def test_school_course_offers_can_be_listed_by_pricing_staff():
     user = create_user("pricing-view@example.com")

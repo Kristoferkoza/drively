@@ -7,6 +7,7 @@ from .models import (
     CourseRequirementStatus,
     DrivingLesson,
     DrivingSchool,
+    InstructorAvailabilitySlot,
     SchoolAnnouncement,
     SchoolCourseExtra,
     SchoolCourseOffer,
@@ -147,6 +148,27 @@ class DrivingLessonAdmin(admin.ModelAdmin):
     autocomplete_fields = ("enrollment", "school", "instructor", "vehicle", "category")
 
 
+@admin.register(InstructorAvailabilitySlot)
+class InstructorAvailabilitySlotAdmin(admin.ModelAdmin):
+    list_display = (
+        "school",
+        "instructor",
+        "weekday",
+        "date",
+        "starts_at",
+        "ends_at",
+        "is_available",
+    )
+    search_fields = (
+        "school__name",
+        "instructor__user__email",
+        "instructor__user__first_name",
+        "instructor__user__last_name",
+        "note",
+    )
+    list_filter = ("is_available", "weekday", "date", "school__city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    autocomplete_fields = ("school", "instructor")
 
 
 @admin.register(CourseRequirementStatus)

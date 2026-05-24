@@ -5,6 +5,8 @@ from .views import (
     MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
     MyCourseReadinessView,
+    InstructorAvailabilityDetailView,
+    MyInstructorAvailabilityView,
     MyUpcomingDrivingLessonListView,
     PublicCourseOfferDetailView,
     PublicDrivingSchoolDetailView,
@@ -20,6 +22,7 @@ from .views import (
     SchoolStudentReadinessView,
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
+    SchoolAvailabilityView,
     SchoolCourseOfferDeactivateView,
     SchoolCourseOfferDetailView,
     SchoolCourseOfferListCreateView,
@@ -54,6 +57,21 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/dashboard/",
         SchoolDashboardView.as_view(),
         name="school-dashboard",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/",
+        SchoolAvailabilityView.as_view(),
+        name="school-availability",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/me/",
+        MyInstructorAvailabilityView.as_view(),
+        name="my-instructor-availability",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/",
+        InstructorAvailabilityDetailView.as_view(),
+        name="instructor-availability",
     ),
     path(
         "memberships/<uuid:school_uuid>/announcements/",

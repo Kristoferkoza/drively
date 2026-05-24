@@ -55,6 +55,16 @@ class SchoolAnnouncementVisibility(models.TextChoices):
     PUBLIC = "PUBLIC", "Publiczne"
 
 
+class AvailabilityWeekday(models.IntegerChoices):
+    MONDAY = 0, "Poniedziałek"
+    TUESDAY = 1, "Wtorek"
+    WEDNESDAY = 2, "Środa"
+    THURSDAY = 3, "Czwartek"
+    FRIDAY = 4, "Piątek"
+    SATURDAY = 5, "Sobota"
+    SUNDAY = 6, "Niedziela"
+
+
 class DrivingSchool(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     join_code = models.CharField(
@@ -317,6 +327,67 @@ class SchoolStaffMembership(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} @ {self.school}"
+
+
+class InstructorAvailabilitySlot(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        DrivingSchool,
+        related_name="availability_slots",
+        on_delete=models.CASCADE,
+    )
+    instructor = models.ForeignKey(
+        SchoolStaffMembership,
+        related_name="availability_slots",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    weekday = models.PositiveSmallIntegerField(
+        choices=AvailabilityWeekday.choices,
+        null=True,
+        blank=True,
+    )
+    date = models.DateField(null=True, blank=True)
+    starts_at = models.TimeField()
+    ends_at = models.TimeField()
+    is_available = models.BooleanField(default=True)
+    note = models.CharField(max_length=255, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("instructor_id", "date", "weekday", "starts_at")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ends_at__gt=models.F("starts_at")),
+                name="availability_slot_end_after_start",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(weekday__isnull=False, date__isnull=True)
+                    | models.Q(weekday__isnull=True, date__isnull=False)
+                ),
+                name="availability_slot_weekday_or_date",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=("school", "instructor", "weekday"),
+                name="availability_weekly_idx",
+            ),
+            models.Index(
+                fields=("school", "instructor", "date"),
+                name="availability_date_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        owner = self.instructor or self.school
+        day = self.date if self.date else self.get_weekday_display()
+        availability = "dostępny" if self.is_available else "niedostępny"
+        return f"{owner} - {day} {self.starts_at:%H:%M}-{self.ends_at:%H:%M} ({availability})"
 
 
 class SchoolStaffJoinRequest(models.Model):
