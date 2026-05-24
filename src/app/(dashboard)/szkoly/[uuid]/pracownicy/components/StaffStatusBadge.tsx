@@ -2,9 +2,13 @@ import { Badge } from '@/components/ui/badge';
 
 import type { StaffMember } from '../lib/schemas';
 
-const statusLabels: Record<StaffMember['status'], string> = {
-    ACTIVE: 'Aktywny',
-    INACTIVE: 'Nieaktywny',
+const getStatusLabel = (status: StaffMember['status']): string => {
+    switch (status) {
+        case 'ACTIVE':
+            return 'Aktywny';
+        case 'INACTIVE':
+            return 'Nieaktywny';
+    }
 };
 
 export const StaffStatusBadge = ({
@@ -13,6 +17,6 @@ export const StaffStatusBadge = ({
     status: StaffMember['status'];
 }) => (
     <Badge variant={status === 'ACTIVE' ? 'success' : 'secondary'}>
-        {statusLabels[status]}
+        {getStatusLabel(status)}
     </Badge>
 );

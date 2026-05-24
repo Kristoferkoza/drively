@@ -93,6 +93,60 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
     };
 };
 
+const hasSchoolAccessRequirement = (
+    access: SchoolAccess,
+    requirement: SchoolAccessRequirement,
+): boolean => {
+    switch (requirement) {
+        case 'canTeachLessons':
+            return access.canTeachLessons;
+        case 'canViewLessons':
+            return access.canViewLessons;
+        case 'canManageLessons':
+            return access.canManageLessons;
+        case 'canManageAvailability':
+            return access.canManageAvailability;
+        case 'canViewStudents':
+            return access.canViewStudents;
+        case 'canManageStudents':
+            return access.canManageStudents;
+        case 'canViewStaff':
+            return access.canViewStaff;
+        case 'canManageStaff':
+            return access.canManageStaff;
+        case 'canManageStaffPermissions':
+            return access.canManageStaffPermissions;
+        case 'canViewVehicles':
+            return access.canViewVehicles;
+        case 'canManageVehicles':
+            return access.canManageVehicles;
+        case 'canManageAnnouncements':
+            return access.canManageAnnouncements;
+        case 'canViewPricing':
+            return access.canViewPricing;
+        case 'canManagePricing':
+            return access.canManagePricing;
+        case 'canManageCourseCatalog':
+            return access.canManageCourseCatalog;
+        case 'canViewReviews':
+            return access.canViewReviews;
+        case 'canManageReviews':
+            return access.canManageReviews;
+        case 'canViewReports':
+            return access.canViewReports;
+        case 'canExportReports':
+            return access.canExportReports;
+        case 'canViewFinances':
+            return access.canViewFinances;
+        case 'canManageFinances':
+            return access.canManageFinances;
+        case 'canViewSchoolSettings':
+            return access.canViewSchoolSettings;
+        case 'canEditSchoolSettings':
+            return access.canEditSchoolSettings;
+    }
+};
+
 export const getSchoolAccessOrNotFound = async (
     uuid: string,
     options: SchoolAccessOptions = {},
@@ -104,7 +158,9 @@ export const getSchoolAccessOrNotFound = async (
     const requirements = options.requireAny ?? [];
     if (
         requirements.length > 0 &&
-        !requirements.some((requirement) => access[requirement])
+        !requirements.some((requirement) =>
+            hasSchoolAccessRequirement(access, requirement),
+        )
     ) {
         notFound();
     }
