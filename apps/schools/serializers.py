@@ -458,6 +458,118 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         }
 
 
+class SchoolStudentListItemSerializer(serializers.ModelSerializer):
+    studentUuid = serializers.UUIDField(source="user.uuid")
+    firstName = serializers.CharField(source="user.first_name", allow_blank=True)
+    lastName = serializers.CharField(source="user.last_name", allow_blank=True)
+    fullName = serializers.SerializerMethodField()
+    email = serializers.EmailField(source="user.email")
+    phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
+    courseLabel = serializers.CharField(source="course_label", allow_blank=True)
+    startedAt = serializers.DateField(source="started_at")
+    lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
+    nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
+    instructor = serializers.SerializerMethodField()
+    totalPrice = serializers.IntegerField(source="total_price")
+    progress = serializers.SerializerMethodField()
+    payment = serializers.SerializerMethodField()
+    lessons = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseEnrollment
+        fields = (
+            "uuid",
+            "studentUuid",
+            "firstName",
+            "lastName",
+            "fullName",
+            "email",
+            "phoneNumber",
+            "category",
+            "courseLabel",
+            "status",
+            "startedAt",
+            "lastLessonAt",
+            "nextLessonAt",
+            "instructor",
+            "totalPrice",
+            "progress",
+            "payment",
+            "lessons",
+        )
+
+    def get_fullName(self, enrollment):
+        return get_user_display_name(enrollment.user)
+
+    def get_instructor(self, enrollment):
+        return {
+            "name": enrollment.instructor_name or "Instruktor nieprzypisany",
+            "phone": enrollment.instructor_phone or None,
+            "assigned": bool(enrollment.instructor_name),
+        }
+
+    def get_progress(self, enrollment):
+        return {
+            "theory": {
+                "done": enrollment.theory_done,
+                "required": enrollment.theory_required,
+            },
+            "firstAid": {
+                "done": enrollment.first_aid_done,
+                "required": enrollment.first_aid_required,
+            },
+            "practice": {
+                "done": enrollment.practice_done,
+                "required": enrollment.practice_required,
+            },
+        }
+
+    def get_payment(self, enrollment):
+        payment = getattr(enrollment, "payment", None)
+        if payment is None:
+            return {"status": "MISSING", "amount": enrollment.total_price, "paidAt": None}
+
+        return {
+            "status": payment.status,
+            "amount": payment.amount,
+            "paidAt": payment.paid_at,
+        }
+
+    def get_lessons(self, enrollment):
+        return {
+            "scheduled": getattr(enrollment, "scheduled_lessons_count", 0),
+            "completed": getattr(enrollment, "completed_lessons_count", 0),
+            "cancelled": getattr(enrollment, "cancelled_lessons_count", 0),
+        }
+
+
+class SchoolStudentListResponseSerializer(serializers.Serializer):
+    items = SchoolStudentListItemSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
+    recentLessons = serializers.SerializerMethodField()
+
+    class Meta(SchoolStudentListItemSerializer.Meta):
+        fields = SchoolStudentListItemSerializer.Meta.fields + ("recentLessons",)
+
+    def get_recentLessons(self, enrollment):
+        lessons = getattr(enrollment, "prefetched_recent_lessons", None)
+        if lessons is None:
+            lessons = enrollment.driving_lessons.select_related(
+                "category",
+                "enrollment",
+                "enrollment__user",
+                "instructor",
+                "instructor__user",
+                "school",
+                "vehicle",
+            ).order_by("-starts_at", "-id")[:10]
+
+        return DrivingLessonSerializer(lessons, many=True).data
+
+
 class CourseEnrollmentCreateSerializer(serializers.Serializer):
     selectedInstructorUuid = serializers.UUIDField(required=False, allow_null=True)
     selectedExtraUuids = serializers.ListField(

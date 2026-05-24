@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 
 from django.db import transaction
-from django.db.models import Avg, Min, Prefetch, Q, Sum
+from django.db.models import Avg, Count, F, Min, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -48,6 +48,8 @@ from .serializers import (
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
     SchoolStaffListResponseSerializer,
+    SchoolStudentDetailSerializer,
+    SchoolStudentListResponseSerializer,
     UserConnectionsSerializer,
 )
 
@@ -170,6 +172,15 @@ def get_school_pricing_management_membership(user, school_uuid):
     )
 
 
+def get_school_student_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        STUDENT_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania kursantów tej szkoły.",
+    )
+
+
 def get_school_lesson_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,
@@ -220,6 +231,111 @@ def get_user_course_enrollments(user):
         )
         .order_by("status", "-started_at", "-created_at")
     )
+
+
+def get_school_student_enrollments(school):
+    return (
+        CourseEnrollment.objects.filter(school=school)
+        .select_related("user", "school", "payment", "course_offer")
+        .annotate(
+            scheduled_lessons_count=Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=DrivingLessonStatus.SCHEDULED),
+                distinct=True,
+            ),
+            completed_lessons_count=Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
+                distinct=True,
+            ),
+            cancelled_lessons_count=Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=DrivingLessonStatus.CANCELLED),
+                distinct=True,
+            ),
+        )
+    )
+
+
+def get_student_course_status_filter(value):
+    if not value:
+        return None
+    normalized = value.upper()
+    return normalized if normalized in CourseEnrollmentStatus.values else None
+
+
+def apply_school_student_filters(queryset, request):
+    search = (
+        request.query_params.get("search")
+        or request.query_params.get("szukaj")
+        or ""
+    ).strip()
+    if search:
+        queryset = queryset.filter(
+            Q(user__first_name__icontains=search)
+            | Q(user__last_name__icontains=search)
+            | Q(user__email__icontains=search)
+            | Q(user__phone__icontains=search)
+        )
+
+    category = request.query_params.get("category") or request.query_params.get(
+        "kategoria"
+    )
+    if category:
+        queryset = queryset.filter(category=category.strip().upper())
+
+    course_status = get_student_course_status_filter(
+        request.query_params.get("status") or ""
+    )
+    if course_status:
+        queryset = queryset.filter(status=course_status)
+
+    instructor = request.query_params.get("instructor") or request.query_params.get(
+        "instruktor"
+    )
+    if instructor == "unassigned":
+        queryset = queryset.filter(instructor_name="")
+    elif instructor == "assigned":
+        queryset = queryset.exclude(instructor_name="")
+
+    payment_status = (
+        request.query_params.get("paymentStatus")
+        or request.query_params.get("platnosc")
+        or ""
+    ).upper()
+    if payment_status == "MISSING":
+        queryset = queryset.filter(payment__isnull=True)
+    elif payment_status in CoursePaymentStatus.values:
+        queryset = queryset.filter(payment__status=payment_status)
+
+    progress = request.query_params.get("progress") or request.query_params.get(
+        "postep"
+    )
+    if progress == "practice_completed":
+        queryset = queryset.filter(practice_done__gte=F("practice_required"))
+    elif progress == "practice_pending":
+        queryset = queryset.filter(practice_done__lt=F("practice_required"))
+
+    return queryset
+
+
+def order_school_student_enrollments(queryset, sort_by):
+    if sort_by == "name-desc":
+        return queryset.order_by(
+            "-user__last_name",
+            "-user__first_name",
+            "-user__email",
+            "-created_at",
+        )
+    if sort_by == "newest":
+        return queryset.order_by("-created_at")
+    if sort_by == "oldest":
+        return queryset.order_by("created_at")
+    if sort_by == "next-lesson":
+        return queryset.order_by("next_lesson_at", "user__last_name", "user__first_name")
+    if sort_by == "practice-desc":
+        return queryset.order_by("-practice_done", "user__last_name", "user__first_name")
+    return queryset.order_by("user__last_name", "user__first_name", "user__email")
 
 
 def active_course_offers():
@@ -791,6 +907,51 @@ class SchoolCourseOfferDeactivateView(APIView):
             )
         )
         return Response(response_serializer.data)
+
+
+class SchoolStudentListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        queryset = get_school_student_enrollments(membership.school)
+        queryset = apply_school_student_filters(queryset, request)
+        queryset = order_school_student_enrollments(
+            queryset,
+            request.query_params.get("sortBy")
+            or request.query_params.get("sortowanie")
+            or "name-asc",
+        )
+
+        total_count = queryset.count()
+        offset = get_positive_int_query_param(request, "offset", 0)
+        limit = get_positive_int_query_param(request, "limit", 10)
+        items = list(queryset[offset : offset + limit])
+
+        serializer = SchoolStudentListResponseSerializer(
+            {"items": items, "totalCount": total_count}
+        )
+        return Response(serializer.data)
+
+
+class SchoolStudentDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        recent_lessons = get_driving_lesson_queryset().order_by("-starts_at", "-id")
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership.school).prefetch_related(
+                Prefetch(
+                    "driving_lessons",
+                    queryset=recent_lessons,
+                    to_attr="prefetched_recent_lessons",
+                )
+            ),
+            uuid=enrollment_uuid,
+        )
+        serializer = SchoolStudentDetailSerializer(enrollment)
+        return Response(serializer.data)
 
 
 class SchoolStaffListView(APIView):
