@@ -9,6 +9,13 @@ import {
 } from '@/lib/lesson/schemas';
 
 import {
+    rawInstructorAvailabilityProfileSchema,
+    rawSchoolAvailabilitySchema,
+    type InstructorAvailabilityProfile,
+    type SchoolAvailability,
+} from '@/lib/availability';
+
+import {
     rawSchoolDashboardSchema,
     type SchoolDashboardData,
 } from './dashboard-schemas';
@@ -95,4 +102,36 @@ export const getSchoolLessonSchedulingOptions = async (
 
     const raw = await response.json();
     return rawLessonSchedulingOptionsSchema.parse(raw);
+};
+
+export const getSchoolAvailability = async (
+    uuid: string,
+): Promise<SchoolAvailability | null> => {
+    const response = await api.get(
+        `/api/v1/schools/memberships/${uuid}/availability/`,
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('WORK_SCHOOL_AVAILABILITY_FETCH_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawSchoolAvailabilitySchema.parse(raw);
+};
+
+export const getMyInstructorAvailability = async (
+    uuid: string,
+): Promise<InstructorAvailabilityProfile | null> => {
+    const response = await api.get(
+        `/api/v1/schools/memberships/${uuid}/availability/me/`,
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('WORK_MY_AVAILABILITY_FETCH_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawInstructorAvailabilityProfileSchema.parse(raw);
 };
