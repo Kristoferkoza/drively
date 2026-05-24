@@ -566,7 +566,22 @@ class DrivingLesson(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(10)],
     )
     cancellation_reason = models.CharField(max_length=255, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="cancelled_driving_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    rescheduled_from = models.ForeignKey(
+        "self",
+        related_name="rescheduled_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

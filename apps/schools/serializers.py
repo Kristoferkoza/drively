@@ -283,7 +283,13 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     schoolUuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
     courseEnrollmentUuid = serializers.UUIDField(source="enrollment.uuid")
+    instructorUuid = serializers.UUIDField(source="instructor.user.uuid", allow_null=True)
+    vehicleUuid = serializers.UUIDField(source="vehicle.uuid", allow_null=True)
+    practiceUnits = serializers.IntegerField(source="practice_units")
+    cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
     canComplete = serializers.SerializerMethodField()
+    canReschedule = serializers.SerializerMethodField()
+    canCancel = serializers.SerializerMethodField()
 
     class Meta:
         model = DrivingLesson
@@ -301,7 +307,13 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "schoolUuid",
             "schoolName",
             "courseEnrollmentUuid",
+            "instructorUuid",
+            "vehicleUuid",
+            "practiceUnits",
+            "cancellationReason",
             "canComplete",
+            "canReschedule",
+            "canCancel",
         )
 
     def _local_start(self, lesson):
@@ -340,6 +352,37 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
         if can_complete is None:
             return False
         return can_complete(lesson)
+
+    def get_canReschedule(self, lesson):
+        can_manage = self.context.get("can_manage_lesson")
+        return bool(can_manage and can_manage(lesson))
+
+    def get_canCancel(self, lesson):
+        can_manage = self.context.get("can_manage_lesson")
+        return bool(can_manage and can_manage(lesson))
+
+
+class DrivingLessonWriteSerializer(serializers.Serializer):
+    enrollmentUuid = serializers.UUIDField(required=False)
+    instructorUuid = serializers.UUIDField(required=False, allow_null=True)
+    vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
+    category = serializers.CharField(required=False, max_length=16)
+    startsAt = serializers.DateTimeField(required=False)
+    endsAt = serializers.DateTimeField(required=False)
+    practiceUnits = serializers.IntegerField(required=False, min_value=1, max_value=10)
+
+    def validate(self, attrs):
+        starts_at = attrs.get("startsAt")
+        ends_at = attrs.get("endsAt")
+        if starts_at and ends_at and ends_at <= starts_at:
+            raise serializers.ValidationError(
+                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
+            )
+        return attrs
+
+
+class DrivingLessonCancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, allow_blank=False)
 
 
 class SchoolDashboardSerializer(serializers.Serializer):

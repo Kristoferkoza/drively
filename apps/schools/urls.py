@@ -24,8 +24,11 @@ from .views import (
     SchoolCourseOfferDetailView,
     SchoolCourseOfferListCreateView,
     SchoolDashboardView,
+    SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
+    SchoolDrivingLessonDetailView,
     SchoolDrivingLessonListView,
+    SchoolDrivingLessonOptionsView,
     SchoolStaffListView,
     UserConnectionsView,
 )
@@ -129,9 +132,24 @@ urlpatterns = [
         name="my-upcoming-driving-lessons",
     ),
     path(
+        "memberships/<uuid:school_uuid>/lessons/options/",
+        SchoolDrivingLessonOptionsView.as_view(),
+        name="school-driving-lesson-options",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/lessons/",
         SchoolDrivingLessonListView.as_view(),
         name="school-driving-lesson-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/",
+        SchoolDrivingLessonDetailView.as_view(),
+        name="school-driving-lesson-detail",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/cancel/",
+        SchoolDrivingLessonCancelView.as_view(),
+        name="school-driving-lesson-cancel",
     ),
     path(
         "memberships/<uuid:school_uuid>/lessons/<uuid:lesson_uuid>/complete/",

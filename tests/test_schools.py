@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -22,8 +22,13 @@ from apps.schools.models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolVehicle,
 )
-from apps.users.models import UserNotification, UserNotificationPreferences
+from apps.users.models import (
+    UserNotification,
+    UserNotificationPreferences,
+    UserNotificationType,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -894,9 +899,14 @@ def get_category(code="B"):
     return LicenseCategory.objects.get(code=code)
 
 
-def create_lesson_fixture():
-    from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicle
+def get_next_available_lesson_start(days_ahead=1):
+    target_date = timezone.localdate() + timedelta(days=days_ahead)
+    while target_date.weekday() >= 5:
+        target_date += timedelta(days=1)
+    return timezone.make_aware(datetime.combine(target_date, time(10, 0)))
 
+
+def create_lesson_fixture():
     student = create_user(
         "lesson-student@example.com",
         first_name="Lena",
@@ -933,6 +943,7 @@ def create_lesson_fixture():
         model="Yaris",
         year=2025,
     )
+    starts_at = get_next_available_lesson_start()
     lesson = DrivingLesson.objects.create(
         enrollment=enrollment,
         school=school,
@@ -940,8 +951,8 @@ def create_lesson_fixture():
         vehicle=vehicle,
         category=category,
         status=DrivingLessonStatus.SCHEDULED,
-        starts_at=timezone.now() + timedelta(days=1),
-        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
     return student, instructor_user, school, enrollment, instructor, lesson
@@ -995,6 +1006,187 @@ def test_school_lessons_can_be_listed_by_instructor():
     assert response.status_code == 200
     assert response.data[0]["uuid"] == str(lesson.uuid)
     assert response.data[0]["canComplete"] is True
+
+
+
+
+def test_school_lesson_can_be_scheduled_by_manager():
+    manager = create_user("lesson-manager@example.com")
+    student = create_user("lesson-new-student@example.com")
+    instructor_user = create_user("lesson-new-instructor@example.com")
+    school = create_school("OSK Planowanie Lekcji")
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(instructor.user.uuid),
+            "vehicleUuid": str(vehicle.uuid),
+            "category": "B",
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+            "practiceUnits": 2,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.next_lesson_at == starts_at
+    assert response.data["status"] == "scheduled"
+    assert response.data["canCancel"] is True
+    assert UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.LESSON_CONFIRMED,
+    ).exists()
+
+
+def test_school_lesson_schedule_blocks_student_conflict():
+    student, _instructor_user, school, enrollment, instructor, lesson = (
+        create_lesson_fixture()
+    )
+    manager = create_user("lesson-conflict-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    category = get_category("B")
+    second_instructor = SchoolStaffMembership.objects.create(
+        user=create_user("lesson-conflict-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    second_vehicle = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category,
+        brand="Hyundai",
+        model="i20",
+        year=2024,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(second_instructor.user.uuid),
+            "vehicleUuid": str(second_vehicle.uuid),
+            "category": "B",
+            "startsAt": (lesson.starts_at + timedelta(minutes=15)).isoformat(),
+            "endsAt": (lesson.ends_at + timedelta(minutes=15)).isoformat(),
+            "practiceUnits": 1,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "conflicts" in response.data
+    assert UserNotification.objects.filter(user=student).count() == 0
+
+
+def test_school_lesson_can_be_rescheduled_by_manager():
+    student, _instructor_user, school, enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    manager = create_user("lesson-reschedule-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=3)
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/",
+        {
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    lesson.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED
+    assert lesson.cancelled_by == manager
+    assert response.data["status"] == "scheduled"
+    assert response.data["uuid"] != str(lesson.uuid)
+    new_lesson = DrivingLesson.objects.get(uuid=response.data["uuid"])
+    assert new_lesson.rescheduled_from == lesson
+    enrollment.refresh_from_db()
+    assert enrollment.next_lesson_at == starts_at
+    assert UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.LESSON_RESCHEDULED,
+    ).exists()
+
+
+def test_school_lesson_can_be_cancelled_by_manager():
+    student, _instructor_user, school, enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    manager = create_user("lesson-cancel-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/cancel/",
+        {"reason": "Instruktor jest niedostępny."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "cancelled"
+    lesson.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED
+    assert lesson.cancellation_reason == "Instruktor jest niedostępny."
+    assert lesson.cancelled_by == manager
+    assert enrollment.next_lesson_at is None
+    assert UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.LESSON_CANCELLED,
+    ).exists()
 
 
 def test_school_lesson_completion_updates_enrollment_progress():
