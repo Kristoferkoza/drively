@@ -19,7 +19,7 @@ from apps.schools.models import (
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
 )
-from apps.users.models import UserNotificationPreferences
+from apps.users.models import UserNotification, UserNotificationPreferences
 
 pytestmark = pytest.mark.django_db
 
@@ -65,6 +65,17 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
         user=user,
         show_learning_section=False,
     )
+    UserNotification.objects.create(
+        user=user,
+        title="Nieprzeczytane powiadomienie",
+        message="To powiadomienie powinno zwiększać licznik w nawigacji.",
+    )
+    UserNotification.objects.create(
+        user=user,
+        title="Przeczytane powiadomienie",
+        message="To powiadomienie nie powinno zwiększać licznika.",
+        read_at=timezone.now(),
+    )
     client = APIClient()
     client.force_authenticate(user=user)
 
@@ -73,7 +84,7 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
     assert response.status_code == 200
     assert response.data["hideLearningSection"] is True
     assert response.data["hasEnrollments"] is True
-    assert response.data["unreadNotificationsCount"] == 0
+    assert response.data["unreadNotificationsCount"] == 1
     assert response.data["schools"] == [
         {"uuid": str(school.uuid), "name": "OSK AutoStart"}
     ]

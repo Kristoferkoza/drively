@@ -9,17 +9,34 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.schools.constants import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.constants import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
+    CoursePayment,
+    CoursePaymentStatus,
     DrivingLesson,
     DrivingLessonStatus,
     DrivingSchool,
     SchoolAnnouncement,
+    SchoolCourseExtra,
+    SchoolCourseOffer,
+    SchoolStaffJoinRequest,
+    SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
     SchoolVehicle,
 )
+from apps.users.models import (
+    UserNotification,
+    UserNotificationPriority,
+    UserNotificationStatus,
+    UserNotificationType,
+)
+
 from apps.theory.constants import (
     EXAM_SESSION_BLUEPRINT,
     EXAM_TOTAL_SECONDS,
@@ -45,8 +62,21 @@ DEMO_PASSWORD = "StrongPass123!"
 DEMO_USER_EMAIL = "student@drively.local"
 FRESH_USER_EMAIL = "fresh@drively.local"
 PERFECT_USER_EMAIL = "perfect@drively.local"
+MANAGER_USER_EMAIL = "manager@drively.local"
+INSTRUCTOR_USER_EMAIL = "instructor@drively.local"
+SUPPORT_USER_EMAIL = "office@drively.local"
+CANDIDATE_USER_EMAIL = "candidate@drively.local"
 ADMIN_USER_EMAIL = "admin@drively.local"
-DEMO_EMAILS = (DEMO_USER_EMAIL, FRESH_USER_EMAIL, PERFECT_USER_EMAIL, ADMIN_USER_EMAIL)
+DEMO_EMAILS = (
+    DEMO_USER_EMAIL,
+    FRESH_USER_EMAIL,
+    PERFECT_USER_EMAIL,
+    MANAGER_USER_EMAIL,
+    INSTRUCTOR_USER_EMAIL,
+    SUPPORT_USER_EMAIL,
+    CANDIDATE_USER_EMAIL,
+    ADMIN_USER_EMAIL,
+)
 
 
 class Command(BaseCommand):
@@ -69,11 +99,19 @@ class Command(BaseCommand):
                 "admin@drively.local / StrongPass123!."
             ),
         )
+        parser.add_argument(
+            "--skip-offers",
+            action="store_true",
+            help="Do not run seed_school_course_offers before creating workflow data.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
         if not options["skip_questions"]:
             call_command("seed_theory_questions")
+
+        if not options["skip_offers"]:
+            call_command("seed_school_course_offers", reset=True)
 
         questions = pick_demo_questions()
         if len(questions) != TOTAL_QUESTIONS:
@@ -108,8 +146,45 @@ class Command(BaseCommand):
             birth_date=date(1994, 2, 8),
             phone="+48 500 500 600",
         )
+        manager = create_demo_user(
+            email=MANAGER_USER_EMAIL,
+            first_name="Marta",
+            last_name="Manager",
+            birth_date=date(1988, 3, 14),
+            phone="+48 501 100 200",
+        )
+        instructor = create_demo_user(
+            email=INSTRUCTOR_USER_EMAIL,
+            first_name="Adam",
+            last_name="Instruktor",
+            birth_date=date(1985, 7, 9),
+            phone="+48 501 300 400",
+        )
+        support = create_demo_user(
+            email=SUPPORT_USER_EMAIL,
+            first_name="Olga",
+            last_name="Biuro",
+            birth_date=date(1992, 11, 2),
+            phone="+48 501 500 600",
+        )
+        candidate = create_demo_user(
+            email=CANDIDATE_USER_EMAIL,
+            first_name="Kamil",
+            last_name="Kandydat",
+            birth_date=date(1996, 8, 18),
+            phone="+48 501 700 800",
+        )
 
-        create_demo_school_data(student=student, fresh=fresh, now=now)
+        create_demo_school_data(
+            student=student,
+            fresh=fresh,
+            perfect=perfect,
+            manager=manager,
+            instructor=instructor,
+            support=support,
+            candidate=candidate,
+            now=now,
+        )
 
         create_finished_attempt(
             user=student,
@@ -171,6 +246,22 @@ class Command(BaseCommand):
             f"- {PERFECT_USER_EMAIL} / {DEMO_PASSWORD} - zdany egzamin bez "
             "aktywnych błędów"
         )
+        self.stdout.write(
+            f"- {MANAGER_USER_EMAIL} / {DEMO_PASSWORD} - manager szkoły z pełnym "
+            "dostępem do panelu"
+        )
+        self.stdout.write(
+            f"- {INSTRUCTOR_USER_EMAIL} / {DEMO_PASSWORD} - instruktor z lekcjami "
+            "i kursantami"
+        )
+        self.stdout.write(
+            f"- {SUPPORT_USER_EMAIL} / {DEMO_PASSWORD} - pracownik biura z "
+            "ograniczonymi uprawnieniami"
+        )
+        self.stdout.write(
+            f"- {CANDIDATE_USER_EMAIL} / {DEMO_PASSWORD} - konto z oczekującym "
+            "zgłoszeniem do szkoły"
+        )
         if options["with_admin"]:
             self.stdout.write(
                 f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora "
@@ -204,7 +295,17 @@ def create_demo_user(
     )
 
 
-def create_demo_school_data(*, student, fresh, now):
+def create_demo_school_data(
+    *,
+    student,
+    fresh,
+    perfect,
+    manager,
+    instructor,
+    support,
+    candidate,
+    now,
+):
     auto_start, _ = DrivingSchool.objects.update_or_create(
         name="OSK AutoStart",
         city="Kraków",
@@ -213,6 +314,13 @@ def create_demo_school_data(*, student, fresh, now):
             "postal_code": "31-128",
             "phone": "+48 12 345 67 89",
             "email": "kontakt@osk-autostart.pl",
+            "description": "Demo szkoła do testowania panelu pracy szkoły.",
+            "opening_hours": "Pon.-Pt. 8:00-18:00, Sob. 9:00-13:00",
+            "rating": "4.82",
+            "review_count": 48,
+            "pass_rate": 76,
+            "is_registry_verified": True,
+            "registry_verified_at": now,
             "is_active": True,
         },
     )
@@ -224,19 +332,31 @@ def create_demo_school_data(*, student, fresh, now):
             "postal_code": "00-683",
             "phone": "+48 22 456 78 90",
             "email": "biuro@osk-vmax.pl",
+            "description": "Demo szkoła z pełnymi uprawnieniami managera.",
+            "opening_hours": "Pon.-Pt. 7:00-20:00",
+            "rating": "4.74",
+            "review_count": 92,
+            "pass_rate": 81,
+            "is_registry_verified": True,
+            "registry_verified_at": now,
             "is_active": True,
         },
     )
+
+    offers = create_demo_course_offers(auto_start=auto_start, v_max=v_max)
 
     student_auto_enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=student,
         school=auto_start,
         category="B",
         defaults={
-            "course_label": "Standardowy",
+            "course_offer": offers["auto_b"],
+            "course_label": offers["auto_b"].display_name,
             "status": "ACTIVE",
-            "instructor_name": "Adam Nowak",
-            "instructor_phone": "+48 987 654 321",
+            "instructor_name": "Adam Instruktor",
+            "instructor_phone": "+48 501 300 400",
+            "selected_extra_uuids": get_active_extra_uuids(offers["auto_b"], limit=1),
+            "total_price": offers["auto_b"].base_price + 180,
             "started_at": date(2025, 12, 1),
             "last_lesson_at": now - timedelta(days=2, hours=3),
             "next_lesson_at": now + timedelta(days=3, hours=2),
@@ -253,10 +373,13 @@ def create_demo_school_data(*, student, fresh, now):
         school=v_max,
         category="A",
         defaults={
-            "course_label": "Przyspieszony",
+            "course_offer": offers["vmax_a"],
+            "course_label": offers["vmax_a"].display_name,
             "status": "INACTIVE",
-            "instructor_name": "Katarzyna Wiśniewska",
-            "instructor_phone": "",
+            "instructor_name": "Marta Manager",
+            "instructor_phone": "+48 501 100 200",
+            "selected_extra_uuids": [],
+            "total_price": offers["vmax_a"].base_price,
             "started_at": date(2025, 6, 15),
             "last_lesson_at": now - timedelta(days=70),
             "next_lesson_at": None,
@@ -273,10 +396,13 @@ def create_demo_school_data(*, student, fresh, now):
         school=auto_start,
         category="B",
         defaults={
-            "course_label": "Standardowy",
+            "course_offer": offers["auto_b"],
+            "course_label": offers["auto_b"].display_name,
             "status": "ACTIVE",
-            "instructor_name": "",
-            "instructor_phone": "",
+            "instructor_name": "Adam Instruktor",
+            "instructor_phone": "+48 501 300 400",
+            "selected_extra_uuids": [],
+            "total_price": offers["auto_b"].base_price,
             "started_at": date.today(),
             "last_lesson_at": None,
             "next_lesson_at": None,
@@ -288,8 +414,193 @@ def create_demo_school_data(*, student, fresh, now):
             "practice_required": 30,
         },
     )
+    perfect_vmax_enrollment, _ = CourseEnrollment.objects.update_or_create(
+        user=perfect,
+        school=v_max,
+        category="B",
+        defaults={
+            "course_offer": offers["vmax_b"],
+            "course_label": offers["vmax_b"].display_name,
+            "status": "ACTIVE",
+            "instructor_name": "Marta Manager",
+            "instructor_phone": "+48 501 100 200",
+            "selected_extra_uuids": get_active_extra_uuids(offers["vmax_b"], limit=2),
+            "total_price": offers["vmax_b"].base_price + 600,
+            "started_at": date.today() - timedelta(days=21),
+            "last_lesson_at": now - timedelta(days=1, hours=2),
+            "next_lesson_at": now + timedelta(days=2, hours=5),
+            "theory_done": 30,
+            "theory_required": 30,
+            "first_aid_done": 6,
+            "first_aid_required": 6,
+            "practice_done": 18,
+            "practice_required": 30,
+        },
+    )
 
-    student_auto_membership, _ = SchoolStaffMembership.objects.update_or_create(
+    memberships = create_demo_staff_memberships(
+        student=student,
+        manager=manager,
+        instructor=instructor,
+        support=support,
+        auto_start=auto_start,
+        v_max=v_max,
+        now=now,
+    )
+
+    create_demo_announcements(
+        auto_start=auto_start,
+        v_max=v_max,
+        author=manager,
+        now=now,
+    )
+    create_demo_join_requests(candidate=candidate, perfect=perfect, auto_start=auto_start, v_max=v_max)
+    create_demo_payments(
+        enrollments=[
+            student_auto_enrollment,
+            student_vmax_enrollment,
+            fresh_auto_enrollment,
+            perfect_vmax_enrollment,
+        ],
+        now=now,
+    )
+
+    create_demo_lessons(
+        student_auto_enrollment=student_auto_enrollment,
+        student_vmax_enrollment=student_vmax_enrollment,
+        fresh_auto_enrollment=fresh_auto_enrollment,
+        perfect_vmax_enrollment=perfect_vmax_enrollment,
+        student_auto_membership=memberships["student_auto"],
+        student_vmax_membership=memberships["student_vmax"],
+        manager_vmax_membership=memberships["manager_vmax"],
+        instructor_auto_membership=memberships["instructor_auto"],
+        now=now,
+    )
+    create_demo_notifications(
+        student=student,
+        fresh=fresh,
+        perfect=perfect,
+        manager=manager,
+        instructor=instructor,
+        support=support,
+        candidate=candidate,
+        auto_start=auto_start,
+        v_max=v_max,
+        now=now,
+    )
+
+
+def create_demo_course_offers(*, auto_start, v_max):
+    category_b = LicenseCategory.objects.get(code="B")
+    category_a = LicenseCategory.objects.get(code="A")
+    category_c = LicenseCategory.objects.get(code="C")
+
+    offer_specs = {
+        "auto_b": {
+            "school": auto_start,
+            "category": category_b,
+            "name": "Kurs B Standard",
+            "base_price": 3900,
+            "theory_hours": 30,
+            "practice_hours": 30,
+            "extras": [
+                ("Dodatkowa godzina jazdy", "Jedna dodatkowa godzina praktyki.", 180, True),
+                ("Pakiet egzaminacyjny", "Trasa próbna i powtórka manewrów.", 420, True),
+            ],
+        },
+        "vmax_a": {
+            "school": v_max,
+            "category": category_a,
+            "name": "Kurs A Intensywny",
+            "base_price": 3800,
+            "theory_hours": 30,
+            "practice_hours": 20,
+            "extras": [
+                ("Dodatkowy plac manewrowy", "Sesja manewrów na motocyklu.", 260, True),
+            ],
+        },
+        "vmax_b": {
+            "school": v_max,
+            "category": category_b,
+            "name": "Kurs B Premium",
+            "base_price": 4300,
+            "theory_hours": 30,
+            "practice_hours": 30,
+            "extras": [
+                ("Jazdy wieczorne", "Pakiet pięciu jazd po zmroku.", 350, True),
+                ("Materiały online", "Dostęp do materiałów premium.", 250, True),
+            ],
+        },
+        "vmax_c": {
+            "school": v_max,
+            "category": category_c,
+            "name": "Kurs C Zawodowy",
+            "base_price": 6500,
+            "theory_hours": 20,
+            "practice_hours": 30,
+            "extras": [
+                ("Jazda z ładunkiem", "Ćwiczenia z masą i gabarytami.", 650, True),
+            ],
+        },
+    }
+
+    offers = {}
+    for key, spec in offer_specs.items():
+        offer, _ = SchoolCourseOffer.objects.update_or_create(
+            school=spec["school"],
+            category=spec["category"],
+            defaults={
+                "name": spec["name"],
+                "base_price": spec["base_price"],
+                "theory_hours": spec["theory_hours"],
+                "practice_hours": spec["practice_hours"],
+                "installments_available": True,
+                "is_active": True,
+                "accepts_enrollments": True,
+            },
+        )
+        for name, description, price, is_active in spec["extras"]:
+            SchoolCourseExtra.objects.update_or_create(
+                course_offer=offer,
+                name=name,
+                defaults={
+                    "description": description,
+                    "price": price,
+                    "is_active": is_active,
+                },
+            )
+        SchoolCourseExtra.objects.update_or_create(
+            course_offer=offer,
+            name="Nieaktywny dodatek demo",
+            defaults={
+                "description": "Archiwalny dodatek do testowania filtrowania.",
+                "price": 1,
+                "is_active": False,
+            },
+        )
+        offers[key] = offer
+    return offers
+
+
+def get_active_extra_uuids(offer, *, limit: int) -> list[str]:
+    return [
+        str(extra.uuid)
+        for extra in offer.extras.filter(is_active=True).order_by("name")[:limit]
+    ]
+
+
+def create_demo_staff_memberships(*, student, manager, instructor, support, auto_start, v_max, now):
+    office_permissions = {
+        **EMPTY_WORK_PERMISSIONS,
+        "canViewLessons": True,
+        "canViewStudents": True,
+        "canViewStaff": True,
+        "canViewPricing": True,
+        "canViewSchoolSettings": True,
+    }
+
+    memberships = {}
+    memberships["student_auto"], _ = SchoolStaffMembership.objects.update_or_create(
         user=student,
         school=auto_start,
         defaults={
@@ -301,7 +612,7 @@ def create_demo_school_data(*, student, fresh, now):
             "is_active": True,
         },
     )
-    student_vmax_membership, _ = SchoolStaffMembership.objects.update_or_create(
+    memberships["student_vmax"], _ = SchoolStaffMembership.objects.update_or_create(
         user=student,
         school=v_max,
         defaults={
@@ -313,22 +624,219 @@ def create_demo_school_data(*, student, fresh, now):
             "is_active": True,
         },
     )
-
-    create_demo_announcements(
-        auto_start=auto_start,
-        v_max=v_max,
-        author=student,
-        now=now,
+    memberships["manager_vmax"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=manager,
+        school=v_max,
+        defaults={
+            "position": "Kierownik szkoły",
+            "categories": ["A", "B", "C"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 42,
+            "next_lesson_at": now + timedelta(days=2, hours=5),
+            "is_active": True,
+        },
     )
-
-    create_demo_lessons(
-        student_auto_enrollment=student_auto_enrollment,
-        student_vmax_enrollment=student_vmax_enrollment,
-        fresh_auto_enrollment=fresh_auto_enrollment,
-        student_auto_membership=student_auto_membership,
-        student_vmax_membership=student_vmax_membership,
-        now=now,
+    memberships["manager_auto"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=manager,
+        school=auto_start,
+        defaults={
+            "position": "Manager oddziału",
+            "categories": ["B"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 24,
+            "next_lesson_at": now + timedelta(days=1, hours=2),
+            "is_active": True,
+        },
     )
+    memberships["instructor_auto"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=instructor,
+        school=auto_start,
+        defaults={
+            "position": "Instruktor",
+            "categories": ["B"],
+            "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+            "active_students_count": 18,
+            "next_lesson_at": now + timedelta(days=1, hours=4),
+            "is_active": True,
+        },
+    )
+    memberships["support_auto"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=support,
+        school=auto_start,
+        defaults={
+            "position": "Biuro obsługi kursanta",
+            "categories": [],
+            "permissions": office_permissions,
+            "active_students_count": 0,
+            "next_lesson_at": None,
+            "is_active": True,
+        },
+    )
+    return memberships
+
+
+def create_demo_join_requests(*, candidate, perfect, auto_start, v_max):
+    for user, school in [(candidate, auto_start), (perfect, auto_start), (candidate, v_max)]:
+        SchoolStaffJoinRequest.objects.update_or_create(
+            user=user,
+            school=school,
+            status=SchoolStaffJoinRequestStatus.PENDING,
+            defaults={
+                "reviewed_by": None,
+                "responded_at": None,
+            },
+        )
+
+
+def create_demo_payments(*, enrollments, now):
+    for index, enrollment in enumerate(enrollments, start=1):
+        amount = enrollment.total_price or 0
+        status = CoursePaymentStatus.SUCCEEDED
+        paid_at = now - timedelta(days=index)
+        if enrollment.user.email == FRESH_USER_EMAIL:
+            status = CoursePaymentStatus.FAILED
+            paid_at = None
+
+        CoursePayment.objects.update_or_create(
+            provider_reference=f"DEMO-PAYMENT-{enrollment.user.email}-{enrollment.category}",
+            defaults={
+                "user": enrollment.user,
+                "course_offer": enrollment.course_offer,
+                "enrollment": enrollment,
+                "amount": amount,
+                "provider": "DEMO",
+                "status": status,
+                "failure_reason": "Płatność testowa oczekuje na ponowienie."
+                if status == CoursePaymentStatus.FAILED
+                else "",
+                "paid_at": paid_at,
+            },
+        )
+
+
+def create_demo_notifications(
+    *,
+    student,
+    fresh,
+    perfect,
+    manager,
+    instructor,
+    support,
+    candidate,
+    auto_start,
+    v_max,
+    now,
+):
+    notifications = [
+        {
+            "user": student,
+            "type": UserNotificationType.LESSON_REMINDER,
+            "title": "Nadchodząca jazda praktyczna",
+            "message": "Twoja kolejna jazda w OSK AutoStart rozpocznie się za 3 dni.",
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.MEDIUM,
+            "school_name": auto_start.name,
+            "action_url": "/moje-kursy",
+            "action_label": "Zobacz kurs",
+            "created_at": now - timedelta(hours=3),
+            "read_at": None,
+        },
+        {
+            "user": student,
+            "type": UserNotificationType.ANNOUNCEMENT,
+            "title": "Nowe ogłoszenie szkoły",
+            "message": "OSK AutoStart opublikował informację o zmianie godzin pracy biura.",
+            "status": UserNotificationStatus.SUCCESS,
+            "priority": UserNotificationPriority.LOW,
+            "school_name": auto_start.name,
+            "action_url": f"/szkoly/{auto_start.uuid}/ogloszenia",
+            "action_label": "Przejdź do ogłoszeń",
+            "created_at": now - timedelta(days=1),
+            "read_at": now - timedelta(hours=12),
+        },
+        {
+            "user": fresh,
+            "type": UserNotificationType.PAYMENT_DUE,
+            "title": "Płatność wymaga uwagi",
+            "message": "Nie udało się zaksięgować płatności za kurs B w OSK AutoStart.",
+            "status": UserNotificationStatus.WARNING,
+            "priority": UserNotificationPriority.HIGH,
+            "school_name": auto_start.name,
+            "action_url": "/moje-kursy",
+            "action_label": "Sprawdź kurs",
+            "created_at": now - timedelta(hours=8),
+            "read_at": None,
+        },
+        {
+            "user": manager,
+            "type": UserNotificationType.NEW_STUDENT_ASSIGNED,
+            "title": "Nowe zgłoszenia pracowników",
+            "message": "W panelu V-Max czekają zgłoszenia kandydatów do zespołu.",
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.MEDIUM,
+            "school_name": v_max.name,
+            "action_url": f"/szkoly/{v_max.uuid}/pracownicy/oczekujacy",
+            "action_label": "Sprawdź zgłoszenia",
+            "created_at": now - timedelta(minutes=45),
+            "read_at": None,
+        },
+        {
+            "user": instructor,
+            "type": UserNotificationType.LESSON_CONFIRMED,
+            "title": "Potwierdzono jazdę z kursantem",
+            "message": "Jazda z Janem Testowym została potwierdzona w kalendarzu.",
+            "status": UserNotificationStatus.SUCCESS,
+            "priority": UserNotificationPriority.MEDIUM,
+            "school_name": auto_start.name,
+            "action_url": f"/szkoly/{auto_start.uuid}/lekcje/nadchodzace",
+            "action_label": "Zobacz lekcje",
+            "created_at": now - timedelta(hours=2),
+            "read_at": None,
+        },
+        {
+            "user": support,
+            "type": UserNotificationType.DOCUMENT_READY,
+            "title": "Dokument kursanta gotowy",
+            "message": "Zaświadczenie dla kursanta jest gotowe do weryfikacji w biurze.",
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.LOW,
+            "school_name": auto_start.name,
+            "action_url": f"/szkoly/{auto_start.uuid}/dokumenty",
+            "action_label": "Otwórz dokumenty",
+            "created_at": now - timedelta(days=3),
+            "read_at": None,
+        },
+        {
+            "user": candidate,
+            "type": UserNotificationType.SYSTEM,
+            "title": "Zgłoszenie wysłane",
+            "message": "Twoje zgłoszenie do szkoły jazdy czeka na decyzję managera.",
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.LOW,
+            "school_name": auto_start.name,
+            "action_url": "/moje-kursy",
+            "action_label": "Wróć do panelu",
+            "created_at": now - timedelta(hours=5),
+            "read_at": None,
+        },
+    ]
+
+    for item in notifications:
+        UserNotification.objects.update_or_create(
+            user=item["user"],
+            title=item["title"],
+            defaults={
+                "type": item["type"],
+                "message": item["message"],
+                "status": item["status"],
+                "priority": item["priority"],
+                "school_name": item["school_name"],
+                "action_url": item["action_url"],
+                "action_label": item["action_label"],
+                "created_at": item["created_at"],
+                "read_at": item["read_at"],
+            },
+        )
 
 
 def create_demo_announcements(*, auto_start, v_max, author, now):
@@ -383,8 +891,11 @@ def create_demo_lessons(
     student_auto_enrollment,
     student_vmax_enrollment,
     fresh_auto_enrollment,
+    perfect_vmax_enrollment,
     student_auto_membership,
     student_vmax_membership,
+    manager_vmax_membership,
+    instructor_auto_membership,
     now,
 ):
     category_b = LicenseCategory.objects.get(code="B")
@@ -397,6 +908,13 @@ def create_demo_lessons(
         model="Yaris",
         defaults={"year": 2025, "is_active": True},
     )
+    auto_backup_vehicle, _ = SchoolVehicle.objects.update_or_create(
+        school=student_auto_enrollment.school,
+        license_category=category_b,
+        brand="Hyundai",
+        model="i20",
+        defaults={"year": 2024, "is_active": True},
+    )
     vmax_vehicle, _ = SchoolVehicle.objects.update_or_create(
         school=student_vmax_enrollment.school,
         license_category=category_a,
@@ -404,11 +922,18 @@ def create_demo_lessons(
         model="MT-07",
         defaults={"year": 2024, "is_active": True},
     )
+    vmax_car, _ = SchoolVehicle.objects.update_or_create(
+        school=perfect_vmax_enrollment.school,
+        license_category=category_b,
+        brand="Kia",
+        model="Ceed",
+        defaults={"year": 2025, "is_active": True},
+    )
 
     demo_lessons = [
         {
             "enrollment": student_auto_enrollment,
-            "instructor": student_auto_membership,
+            "instructor": instructor_auto_membership,
             "vehicle": auto_vehicle,
             "category": category_b,
             "starts_at": now - timedelta(days=2, hours=3),
@@ -417,7 +942,7 @@ def create_demo_lessons(
         },
         {
             "enrollment": student_auto_enrollment,
-            "instructor": student_auto_membership,
+            "instructor": instructor_auto_membership,
             "vehicle": auto_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=3, hours=2),
@@ -426,12 +951,22 @@ def create_demo_lessons(
         },
         {
             "enrollment": fresh_auto_enrollment,
-            "instructor": student_auto_membership,
-            "vehicle": auto_vehicle,
+            "instructor": instructor_auto_membership,
+            "vehicle": auto_backup_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=1, hours=4),
             "status": DrivingLessonStatus.SCHEDULED,
             "practice_units": 2,
+        },
+        {
+            "enrollment": fresh_auto_enrollment,
+            "instructor": student_auto_membership,
+            "vehicle": auto_backup_vehicle,
+            "category": category_b,
+            "starts_at": now + timedelta(days=5, hours=1),
+            "status": DrivingLessonStatus.CANCELLED,
+            "practice_units": 2,
+            "cancellation_reason": "Kursant poprosił o zmianę terminu.",
         },
         {
             "enrollment": student_vmax_enrollment,
@@ -450,6 +985,25 @@ def create_demo_lessons(
             "starts_at": now - timedelta(days=65),
             "status": DrivingLessonStatus.CANCELLED,
             "practice_units": 2,
+            "cancellation_reason": "Złe warunki pogodowe.",
+        },
+        {
+            "enrollment": perfect_vmax_enrollment,
+            "instructor": manager_vmax_membership,
+            "vehicle": vmax_car,
+            "category": category_b,
+            "starts_at": now - timedelta(days=1, hours=2),
+            "status": DrivingLessonStatus.COMPLETED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": perfect_vmax_enrollment,
+            "instructor": manager_vmax_membership,
+            "vehicle": vmax_car,
+            "category": category_b,
+            "starts_at": now + timedelta(days=2, hours=5),
+            "status": DrivingLessonStatus.SCHEDULED,
+            "practice_units": 2,
         },
     ]
 
@@ -466,6 +1020,7 @@ def create_demo_lessons(
                 "status": item["status"],
                 "ends_at": starts_at + timedelta(minutes=90),
                 "practice_units": item["practice_units"],
+                "cancellation_reason": item.get("cancellation_reason", ""),
                 "completed_at": starts_at + timedelta(minutes=90)
                 if item["status"] == DrivingLessonStatus.COMPLETED
                 else None,
@@ -476,6 +1031,7 @@ def create_demo_lessons(
         student_auto_enrollment,
         student_vmax_enrollment,
         fresh_auto_enrollment,
+        perfect_vmax_enrollment,
     ]:
         next_lesson = (
             enrollment.driving_lessons.filter(
@@ -495,7 +1051,6 @@ def create_demo_lessons(
         enrollment.save(
             update_fields=["next_lesson_at", "last_lesson_at", "updated_at"]
         )
-
 
 def pick_demo_questions() -> list[Question]:
     selected: list[Question] = []

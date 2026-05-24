@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.utils.translation import gettext_lazy as _
 
-from .models import User, UserLoginEvent, UserNotificationPreferences
+from .models import User, UserLoginEvent, UserNotification, UserNotificationPreferences
 
 
 @admin.register(User)
@@ -143,3 +143,26 @@ class UserLoginEventAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(UserNotification)
+class UserNotificationAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "title",
+        "type",
+        "status",
+        "priority",
+        "read_at",
+        "created_at",
+    )
+    list_filter = ("type", "status", "priority", "read_at", "created_at")
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+        "title",
+        "message",
+        "school_name",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")

@@ -4,7 +4,45 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+
+class UserNotificationType(models.TextChoices):
+    """Supported categories for in-app notifications."""
+
+    LESSON_REMINDER = "lesson_reminder", "Przypomnienie o jeździe"
+    LESSON_CONFIRMED = "lesson_confirmed", "Jazda potwierdzona"
+    LESSON_RESCHEDULED = "lesson_rescheduled", "Zmiana terminu jazdy"
+    LESSON_CANCELLED = "lesson_cancelled", "Jazda odwołana"
+    AVAILABILITY_REQUEST = "availability_request", "Prośba o dostępność"
+    NEW_STUDENT_ASSIGNED = "new_student_assigned", "Nowy kursant"
+    REQUIREMENT_MISSING = "requirement_missing", "Brak wymagania"
+    DEADLINE_REMINDER = "deadline_reminder", "Przypomnienie o terminie"
+    EXAM_SCHEDULED = "exam_scheduled", "Egzamin zaplanowany"
+    EXAM_RESULT = "exam_result", "Wynik egzaminu"
+    PAYMENT_DUE = "payment_due", "Płatność wymagana"
+    PAYMENT_OVERDUE = "payment_overdue", "Płatność po terminie"
+    DOCUMENT_READY = "document_ready", "Dokument gotowy"
+    ANNOUNCEMENT = "announcement", "Ogłoszenie"
+    SYSTEM = "system", "Systemowe"
+
+
+class UserNotificationPriority(models.TextChoices):
+    """Notification priority values used by the UI."""
+
+    LOW = "low", "Niski"
+    MEDIUM = "medium", "Średni"
+    HIGH = "high", "Wysoki"
+
+
+class UserNotificationStatus(models.TextChoices):
+    """Visual status of an in-app notification."""
+
+    SUCCESS = "success", "Sukces"
+    WARNING = "warning", "Ostrzeżenie"
+    ERROR = "error", "Błąd"
+    INFO = "info", "Informacja"
 
 
 class UserManager(BaseUserManager):
@@ -94,6 +132,7 @@ class UserNotificationPreferences(models.Model):
     def __str__(self) -> str:
         return f"Preferences for {self.user.email}"
 
+
 class UserLoginEvent(models.Model):
     """A lightweight audit entry created after a successful sign-in."""
 
@@ -122,3 +161,59 @@ class UserLoginEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user.email} at {self.logged_at:%Y-%m-%d %H:%M:%S}"
+
+
+class UserNotification(models.Model):
+    """In-app notification displayed in the user dashboard."""
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    type = models.CharField(
+        max_length=40,
+        choices=UserNotificationType.choices,
+        default=UserNotificationType.SYSTEM,
+    )
+    title = models.CharField(max_length=160)
+    message = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=UserNotificationStatus.choices,
+        default=UserNotificationStatus.INFO,
+    )
+    priority = models.CharField(
+        max_length=20,
+        choices=UserNotificationPriority.choices,
+        default=UserNotificationPriority.MEDIUM,
+    )
+    read_at = models.DateTimeField(null=True, blank=True)
+    school_name = models.CharField(max_length=255, blank=True)
+    action_url = models.CharField(max_length=255, blank=True)
+    action_label = models.CharField(max_length=80, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("user", "read_at", "-created_at"),
+                name="user_notification_unread_idx",
+            ),
+            models.Index(
+                fields=("user", "-created_at"),
+                name="user_notif_user_time_idx",
+            ),
+        ]
+        verbose_name = "user notification"
+        verbose_name_plural = "user notifications"
+
+    def __str__(self) -> str:
+        return f"{self.user.email} - {self.title}"
+
+    @property
+    def read(self) -> bool:
+        return self.read_at is not None

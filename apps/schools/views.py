@@ -10,7 +10,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.users.models import UserNotificationPreferences
+from apps.users.models import UserNotification, UserNotificationPreferences
 
 from .constants import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from .models import (
@@ -557,7 +557,10 @@ class DashboardNavStateView(APIView):
         serializer = DashboardNavStateSerializer(
             {
                 "hideLearningSection": get_user_learning_hidden(request.user),
-                "unreadNotificationsCount": 0,
+                "unreadNotificationsCount": UserNotification.objects.filter(
+                    user=request.user,
+                    read_at__isnull=True,
+                ).count(),
                 "schools": schools,
                 "hasEnrollments": has_enrollments,
             }
