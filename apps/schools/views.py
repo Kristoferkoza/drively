@@ -33,6 +33,8 @@ from .models import (
 from .serializers import (
     CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
+    CourseReadinessSerializer,
+    CourseReadinessUpdateSerializer,
     DashboardNavStateSerializer,
     DrivingLessonSerializer,
     DrivingSchoolSearchResponseSerializer,
@@ -50,6 +52,7 @@ from .serializers import (
     SchoolStaffListResponseSerializer,
     SchoolStudentDetailSerializer,
     SchoolStudentListResponseSerializer,
+    build_course_readiness_payload,
     UserConnectionsSerializer,
 )
 
@@ -76,6 +79,7 @@ LESSON_VIEW_PERMISSION_KEYS = (
     "canManageLessons",
 )
 STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
+STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
 STAFF_VIEW_PERMISSION_KEYS = (
     "canViewStaff",
     "canManageStaff",
@@ -178,6 +182,17 @@ def get_school_student_membership(user, school_uuid):
         school_uuid,
         STUDENT_VIEW_PERMISSION_KEYS,
         "Nie masz uprawnień do przeglądania kursantów tej szkoły.",
+    )
+
+
+
+
+def get_school_student_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        STUDENT_MANAGE_PERMISSION_KEYS,
+        "Nie masz uprawnień do zarządzania kursantami tej szkoły.",
     )
 
 
@@ -1195,6 +1210,20 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
         return get_user_course_enrollments(self.request.user)
 
 
+class MyCourseReadinessView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        enrollment = get_object_or_404(
+            get_user_course_enrollments(request.user).prefetch_related("documents"),
+            uuid=course_uuid,
+        )
+        serializer = CourseReadinessSerializer(
+            build_course_readiness_payload(enrollment)
+        )
+        return Response(serializer.data)
+
+
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = DrivingLessonSerializer
@@ -1210,6 +1239,40 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
             )
             .order_by("starts_at")[:limit]
         )
+
+
+class SchoolStudentReadinessView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership.school).prefetch_related("documents"),
+            uuid=enrollment_uuid,
+        )
+        serializer = CourseReadinessSerializer(
+            build_course_readiness_payload(enrollment)
+        )
+        return Response(serializer.data)
+
+    def patch(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership.school).prefetch_related("documents"),
+            uuid=enrollment_uuid,
+        )
+        serializer = CourseReadinessUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(enrollment=enrollment, updated_by=request.user)
+
+        refreshed = get_object_or_404(
+            get_school_student_enrollments(membership.school).prefetch_related("documents"),
+            uuid=enrollment_uuid,
+        )
+        response_serializer = CourseReadinessSerializer(
+            build_course_readiness_payload(refreshed)
+        )
+        return Response(response_serializer.data)
 
 
 class SchoolDrivingLessonListView(APIView):

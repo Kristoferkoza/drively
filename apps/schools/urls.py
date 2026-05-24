@@ -4,6 +4,7 @@ from .views import (
     CourseOfferEnrollmentCreateView,
     MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
+    MyCourseReadinessView,
     MyUpcomingDrivingLessonListView,
     PublicCourseOfferDetailView,
     PublicDrivingSchoolDetailView,
@@ -16,6 +17,7 @@ from .views import (
     SchoolStaffJoinRequestRejectView,
     SchoolStudentDetailView,
     SchoolStudentListView,
+    SchoolStudentReadinessView,
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
     SchoolCourseOfferDeactivateView,
@@ -91,6 +93,11 @@ urlpatterns = [
         name="school-student-detail",
     ),
     path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/readiness/",
+        SchoolStudentReadinessView.as_view(),
+        name="school-student-readiness",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/join-requests/",
         SchoolStaffJoinRequestListView.as_view(),
         name="school-staff-join-request-list",
@@ -110,6 +117,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/",
         MyCourseEnrollmentDetailView.as_view(),
         name="my-course-detail",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/readiness/",
+        MyCourseReadinessView.as_view(),
+        name="my-course-readiness",
     ),
     path(
         "my-lessons/upcoming/",

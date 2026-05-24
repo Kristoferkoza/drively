@@ -36,6 +36,20 @@ class DrivingLessonStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Odwołana"
 
 
+class CourseDocumentType(models.TextChoices):
+    PKK = "PKK", "Profil Kandydata na Kierowcę"
+    MEDICAL_CERTIFICATE = "MEDICAL_CERTIFICATE", "Orzeczenie lekarskie"
+    GUARDIAN_CONSENT = "GUARDIAN_CONSENT", "Zgoda rodzica lub opiekuna"
+    OTHER = "OTHER", "Inny dokument"
+
+
+class CourseDocumentStatus(models.TextChoices):
+    MISSING = "MISSING", "Brak"
+    PENDING = "PENDING", "Do weryfikacji"
+    ACCEPTED = "ACCEPTED", "Zaakceptowany"
+    REJECTED = "REJECTED", "Odrzucony"
+
+
 class SchoolAnnouncementVisibility(models.TextChoices):
     STAFF = "STAFF", "Pracownicy"
     PUBLIC = "PUBLIC", "Publiczne"
@@ -424,6 +438,89 @@ class CourseEnrollment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} - kat. {self.category} ({self.status})"
+
+
+class CourseRequirementStatus(models.Model):
+    enrollment = models.OneToOneField(
+        CourseEnrollment,
+        related_name="requirement_status",
+        on_delete=models.CASCADE,
+    )
+    pkk_number = models.CharField(max_length=32, blank=True)
+    pkk_completed = models.BooleanField(default=False)
+    medical_certificate_completed = models.BooleanField(default=False)
+    guardian_consent_completed = models.BooleanField(default=False)
+    theory_completed = models.BooleanField(default=False)
+    theory_passed_in_word = models.BooleanField(default=False)
+    first_aid_completed = models.BooleanField(default=False)
+    internal_exam_required = models.BooleanField(default=True)
+    internal_theory_exam_passed = models.BooleanField(default=False)
+    internal_practical_exam_passed = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="updated_course_requirements",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "course requirement status"
+        verbose_name_plural = "course requirement statuses"
+        indexes = [
+            models.Index(fields=("enrollment",), name="course_req_enroll_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Requirements for {self.enrollment}"
+
+
+class CourseDocument(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    enrollment = models.ForeignKey(
+        CourseEnrollment,
+        related_name="documents",
+        on_delete=models.CASCADE,
+    )
+    type = models.CharField(
+        max_length=32,
+        choices=CourseDocumentType.choices,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=CourseDocumentStatus.choices,
+        default=CourseDocumentStatus.MISSING,
+    )
+    document_number = models.CharField(max_length=64, blank=True)
+    note = models.CharField(max_length=255, blank=True)
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="verified_course_documents",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("type", "id")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("enrollment", "type"),
+                name="uniq_course_doc_type",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=("enrollment", "type"), name="course_doc_enroll_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.enrollment} - {self.type} ({self.status})"
 
 
 class DrivingLesson(models.Model):

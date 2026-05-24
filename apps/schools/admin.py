@@ -1,8 +1,10 @@
 from django.contrib import admin
 
 from .models import (
+    CourseDocument,
     CourseEnrollment,
     CoursePayment,
+    CourseRequirementStatus,
     DrivingLesson,
     DrivingSchool,
     SchoolAnnouncement,
@@ -142,6 +144,50 @@ class DrivingLessonAdmin(admin.ModelAdmin):
     list_filter = ("status", "category", "school__city")
     readonly_fields = ("uuid", "created_at", "updated_at", "completed_at")
     autocomplete_fields = ("enrollment", "school", "instructor", "vehicle", "category")
+
+
+
+
+@admin.register(CourseRequirementStatus)
+class CourseRequirementStatusAdmin(admin.ModelAdmin):
+    list_display = (
+        "enrollment",
+        "pkk_completed",
+        "medical_certificate_completed",
+        "guardian_consent_completed",
+        "theory_completed",
+        "first_aid_completed",
+        "internal_practical_exam_passed",
+    )
+    search_fields = (
+        "enrollment__user__email",
+        "enrollment__user__first_name",
+        "enrollment__user__last_name",
+        "enrollment__school__name",
+        "pkk_number",
+    )
+    list_filter = (
+        "pkk_completed",
+        "medical_certificate_completed",
+        "guardian_consent_completed",
+        "internal_exam_required",
+    )
+    readonly_fields = ("created_at", "updated_at")
+    autocomplete_fields = ("enrollment", "updated_by")
+
+
+@admin.register(CourseDocument)
+class CourseDocumentAdmin(admin.ModelAdmin):
+    list_display = ("enrollment", "type", "status", "document_number", "verified_at")
+    search_fields = (
+        "enrollment__user__email",
+        "enrollment__user__first_name",
+        "enrollment__user__last_name",
+        "document_number",
+    )
+    list_filter = ("type", "status")
+    readonly_fields = ("uuid", "created_at", "updated_at", "verified_at")
+    autocomplete_fields = ("enrollment", "verified_by")
 
 
 @admin.register(CoursePayment)
