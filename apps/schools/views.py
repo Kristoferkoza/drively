@@ -37,6 +37,7 @@ from .models import (
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
     SchoolVehicle,
+    SchoolVehicleStatus,
 )
 from .serializers import (
     AvailabilityWriteSerializer,
@@ -66,6 +67,8 @@ from .serializers import (
     SchoolStaffListResponseSerializer,
     SchoolStudentDetailSerializer,
     SchoolStudentListResponseSerializer,
+    SchoolVehicleSerializer,
+    SchoolVehicleWriteSerializer,
     build_date_exceptions,
     build_weekly_availability,
     build_course_readiness_payload,
@@ -105,6 +108,7 @@ STAFF_VIEW_PERMISSION_KEYS = (
 )
 STAFF_MANAGE_PERMISSION_KEYS = ("canManageStaff", "canManageStaffPermissions")
 VEHICLE_VIEW_PERMISSION_KEYS = ("canViewVehicles", "canManageVehicles")
+VEHICLE_MANAGE_PERMISSION_KEYS = ("canManageVehicles",)
 PRICING_VIEW_PERMISSION_KEYS = (
     "canViewPricing",
     "canManagePricing",
@@ -187,6 +191,24 @@ def get_school_announcement_management_membership(user, school_uuid):
         school_uuid,
         ("canManageAnnouncements",),
         "Nie masz uprawnień do zarządzania ogłoszeniami tej szkoły.",
+    )
+
+
+def get_school_vehicle_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        VEHICLE_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania pojazdów tej szkoły.",
+    )
+
+
+def get_school_vehicle_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        VEHICLE_MANAGE_PERMISSION_KEYS,
+        "Nie masz uprawnień do zarządzania pojazdami tej szkoły.",
     )
 
 
@@ -598,6 +620,7 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         school=school,
         uuid=vehicle_uuid,
         is_active=True,
+        status=SchoolVehicleStatus.ACTIVE,
     )
     if vehicle.license_category_id != category.id:
         raise ValidationError("Pojazd musi obsługiwać kategorię wybranej lekcji.")
@@ -767,6 +790,52 @@ def order_school_student_enrollments(queryset, sort_by):
     if sort_by == "practice-desc":
         return queryset.order_by("-practice_done", "user__last_name", "user__first_name")
     return queryset.order_by("user__last_name", "user__first_name", "user__email")
+
+
+def get_school_vehicle_queryset(school):
+    return (
+        SchoolVehicle.objects.filter(school=school)
+        .select_related("license_category")
+        .annotate(
+            scheduled_lessons_count=Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=DrivingLessonStatus.SCHEDULED),
+                distinct=True,
+            ),
+            completed_lessons_count=Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
+                distinct=True,
+            ),
+        )
+        .order_by("license_category__display_order", "brand", "model")
+    )
+
+
+def apply_school_vehicle_filters(queryset, request):
+    search = (
+        request.query_params.get("search")
+        or request.query_params.get("szukaj")
+        or ""
+    ).strip()
+    if search:
+        queryset = queryset.filter(
+            Q(brand__icontains=search)
+            | Q(model__icontains=search)
+            | Q(registration_number__icontains=search)
+        )
+
+    category = request.query_params.get("category") or request.query_params.get(
+        "kategoria"
+    )
+    if category:
+        queryset = queryset.filter(license_category__code=category.strip().upper())
+
+    vehicle_status = (request.query_params.get("status") or "").strip().upper()
+    if vehicle_status in SchoolVehicleStatus.values:
+        queryset = queryset.filter(status=vehicle_status)
+
+    return queryset
 
 
 def active_course_offers():
@@ -998,13 +1067,19 @@ def get_school_dashboard_staff(school, permissions):
 
 def get_school_dashboard_vehicles(school, permissions):
     if not has_any_work_permission(permissions, VEHICLE_VIEW_PERMISSION_KEYS):
-        return {"allCount": 0, "availableCount": 0, "inServiceCount": 0}
+        return {
+            "allCount": 0,
+            "availableCount": 0,
+            "inServiceCount": 0,
+            "retiredCount": 0,
+        }
 
     vehicles = SchoolVehicle.objects.filter(school=school)
     return {
         "allCount": vehicles.count(),
-        "availableCount": vehicles.filter(is_active=True).count(),
-        "inServiceCount": vehicles.filter(is_active=False).count(),
+        "availableCount": vehicles.filter(status=SchoolVehicleStatus.ACTIVE).count(),
+        "inServiceCount": vehicles.filter(status=SchoolVehicleStatus.SERVICE).count(),
+        "retiredCount": vehicles.filter(status=SchoolVehicleStatus.RETIRED).count(),
     }
 
 
@@ -1082,6 +1157,95 @@ def build_school_dashboard_payload(membership):
             list(get_availability_slots(school, None))
         ),
     }
+
+
+class SchoolVehicleListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_vehicle_membership(request.user, school_uuid)
+        queryset = apply_school_vehicle_filters(
+            get_school_vehicle_queryset(membership.school),
+            request,
+        )
+        serializer = SchoolVehicleSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_vehicle_management_membership(
+            request.user,
+            school_uuid,
+        )
+        serializer = SchoolVehicleWriteSerializer(
+            data=request.data,
+            context={"school": membership.school},
+        )
+        serializer.is_valid(raise_exception=True)
+        vehicle = serializer.save(school=membership.school)
+        response_serializer = SchoolVehicleSerializer(
+            get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolVehicleDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, vehicle_uuid):
+        membership = get_school_vehicle_membership(request.user, school_uuid)
+        vehicle = get_object_or_404(
+            get_school_vehicle_queryset(membership.school),
+            uuid=vehicle_uuid,
+        )
+        return Response(SchoolVehicleSerializer(vehicle).data)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, vehicle_uuid):
+        membership = get_school_vehicle_management_membership(
+            request.user,
+            school_uuid,
+        )
+        vehicle = get_object_or_404(
+            SchoolVehicle.objects.select_for_update().select_related(
+                "license_category"
+            ),
+            school=membership.school,
+            uuid=vehicle_uuid,
+        )
+        serializer = SchoolVehicleWriteSerializer(
+            data=request.data,
+            context={"school": membership.school, "instance": vehicle},
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save(school=membership.school, instance=vehicle)
+        response_serializer = SchoolVehicleSerializer(
+            get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
+        )
+        return Response(response_serializer.data)
+
+
+class SchoolVehicleDeactivateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid, vehicle_uuid):
+        membership = get_school_vehicle_management_membership(
+            request.user,
+            school_uuid,
+        )
+        vehicle = get_object_or_404(
+            SchoolVehicle.objects.select_for_update(),
+            school=membership.school,
+            uuid=vehicle_uuid,
+        )
+        vehicle.status = SchoolVehicleStatus.RETIRED
+        vehicle.is_active = False
+        vehicle.save(update_fields=["status", "is_active"])
+        response_serializer = SchoolVehicleSerializer(
+            get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
+        )
+        return Response(response_serializer.data)
 
 
 class SchoolAvailabilityView(APIView):
@@ -1801,7 +1965,11 @@ class SchoolDrivingLessonOptionsView(APIView):
             .order_by("user__last_name", "user__first_name", "user__email")
         )
         vehicles = (
-            SchoolVehicle.objects.filter(school=membership.school, is_active=True)
+            SchoolVehicle.objects.filter(
+                school=membership.school,
+                is_active=True,
+                status=SchoolVehicleStatus.ACTIVE,
+            )
             .select_related("license_category")
             .order_by("license_category__display_order", "brand", "model")
         )

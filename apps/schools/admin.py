@@ -61,9 +61,18 @@ class SchoolInstructorAdmin(admin.ModelAdmin):
 
 @admin.register(SchoolVehicle)
 class SchoolVehicleAdmin(admin.ModelAdmin):
-    list_display = ("brand", "model", "year", "license_category", "school", "is_active")
-    search_fields = ("brand", "model", "school__name")
-    list_filter = ("is_active", "license_category", "school__city")
+    list_display = (
+        "brand",
+        "model",
+        "year",
+        "registration_number",
+        "license_category",
+        "transmission",
+        "status",
+        "school",
+    )
+    search_fields = ("brand", "model", "registration_number", "school__name")
+    list_filter = ("status", "transmission", "license_category", "school__city")
     readonly_fields = ("uuid",)
     autocomplete_fields = ("school", "license_category")
 
