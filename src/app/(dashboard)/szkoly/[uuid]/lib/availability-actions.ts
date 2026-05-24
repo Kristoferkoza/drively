@@ -2,7 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { WEEKDAYS, type WeeklyAvailability } from '@/lib/time';
+import {
+    type DayAvailability,
+    type DayOfWeek,
+    type WeeklyAvailability,
+} from '@/lib/time';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
@@ -17,19 +21,28 @@ const getTimeValue = (
     fallback: string,
 ): string => getStringValue(formData, name) || fallback;
 
-const buildWeeklyAvailability = (formData: FormData): WeeklyAvailability => {
-    return WEEKDAYS.reduce((availability, day) => {
-        const enabled = formData.get(`${day}.enabled`) === 'on';
-        const from = getTimeValue(formData, `${day}.from`, '08:00');
-        const to = getTimeValue(formData, `${day}.to`, '16:00');
+const buildDayAvailability = (
+    formData: FormData,
+    day: DayOfWeek,
+): DayAvailability => {
+    const enabled = formData.get(`${day}.enabled`) === 'on';
+    const from = getTimeValue(formData, `${day}.from`, '08:00');
+    const to = getTimeValue(formData, `${day}.to`, '16:00');
 
-        availability[day] = enabled
-            ? { enabled: true, ranges: [{ from, to }] }
-            : { enabled: false, ranges: [] };
-
-        return availability;
-    }, {} as WeeklyAvailability);
+    return enabled
+        ? { enabled: true, ranges: [{ from, to }] }
+        : { enabled: false, ranges: [] };
 };
+
+const buildWeeklyAvailability = (formData: FormData): WeeklyAvailability => ({
+    MONDAY: buildDayAvailability(formData, 'MONDAY'),
+    TUESDAY: buildDayAvailability(formData, 'TUESDAY'),
+    WEDNESDAY: buildDayAvailability(formData, 'WEDNESDAY'),
+    THURSDAY: buildDayAvailability(formData, 'THURSDAY'),
+    FRIDAY: buildDayAvailability(formData, 'FRIDAY'),
+    SATURDAY: buildDayAvailability(formData, 'SATURDAY'),
+    SUNDAY: buildDayAvailability(formData, 'SUNDAY'),
+});
 
 const revalidateAvailabilityPages = (schoolUuid: string) => {
     revalidatePath(`/szkoly/${schoolUuid}`);

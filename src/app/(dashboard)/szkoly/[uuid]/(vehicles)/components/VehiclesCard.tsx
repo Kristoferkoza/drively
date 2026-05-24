@@ -13,7 +13,7 @@ export const VehiclesCard = ({
     schoolUuid: string;
     stats: VehiclesPreviewStats;
 }) => {
-    const { allCount, availableCount, inServiceCount } = stats;
+    const { allCount, availableCount, inServiceCount, retiredCount } = stats;
 
     return (
         <DashboardCardWrapper
@@ -23,7 +23,7 @@ export const VehiclesCard = ({
             icon={Car}
             iconColor="green"
         >
-            <div className="grid grid-cols-3 gap-2 py-2">
+            <div className="grid grid-cols-2 gap-2 py-2 sm:grid-cols-4">
                 <StatCell
                     value={allCount}
                     label={pluralizePl(allCount, {
@@ -42,10 +42,14 @@ export const VehiclesCard = ({
                 />
                 <StatCell
                     value={inServiceCount}
-                    label={pluralizePl(inServiceCount, {
-                        one: 'nieaktywny',
-                        few: 'nieaktywne',
-                        many: 'nieaktywnych',
+                    label="w serwisie"
+                />
+                <StatCell
+                    value={retiredCount}
+                    label={pluralizePl(retiredCount, {
+                        one: 'wycofany',
+                        few: 'wycofane',
+                        many: 'wycofanych',
                     })}
                 />
             </div>
