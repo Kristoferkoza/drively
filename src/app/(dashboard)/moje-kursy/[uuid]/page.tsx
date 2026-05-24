@@ -5,7 +5,7 @@ import { ClipboardList } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { CourseDetails } from '../components/CourseDetails';
-import { getMyCourse } from '../lib/api';
+import { getMyCourse, getMyCourseReadiness } from '../lib/api';
 
 export default async function MyCourseDetailsPage({
     params,
@@ -13,8 +13,11 @@ export default async function MyCourseDetailsPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const course = await getMyCourse(uuid);
-    if (!course) notFound();
+    const [course, readiness] = await Promise.all([
+        getMyCourse(uuid),
+        getMyCourseReadiness(uuid),
+    ]);
+    if (!course || !readiness) notFound();
 
     const title = course.courseLabel
         ? `Kurs kat. ${course.category} — ${course.courseLabel}`
@@ -30,7 +33,7 @@ export default async function MyCourseDetailsPage({
                 backLinkText="Wróć do kursów"
             />
 
-            <CourseDetails course={course} />
+            <CourseDetails course={course} readiness={readiness} />
         </div>
     );
 }

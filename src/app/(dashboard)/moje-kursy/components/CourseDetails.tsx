@@ -12,12 +12,15 @@ import {
     User,
 } from 'lucide-react';
 
+import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
+import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+
 import type { MyCourse } from '../lib/schemas';
 import {
     formatDateLabel,
@@ -28,7 +31,12 @@ import {
 import { CourseInfoStat } from './CourseInfoStat';
 import { CourseProgressRow } from './CourseProgressRow';
 
-export const CourseDetails = ({ course }: { course: MyCourse }) => {
+interface CourseDetailsProps {
+    course: MyCourse;
+    readiness: CourseReadiness;
+}
+
+export const CourseDetails = ({ course, readiness }: CourseDetailsProps) => {
     const statusMeta = COURSE_STATUS_META[course.status];
     const paymentMeta = course.payment
         ? PAYMENT_STATUS_META[course.payment.status]
@@ -102,6 +110,8 @@ export const CourseDetails = ({ course }: { course: MyCourse }) => {
                             progress={course.progress.practice}
                         />
                     </div>
+
+                    <CourseReadinessCard readiness={readiness} />
 
                     {course.nextLesson ? (
                         <div className="rounded-xl border p-4">

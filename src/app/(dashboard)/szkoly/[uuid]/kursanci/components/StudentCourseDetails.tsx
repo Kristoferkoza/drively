@@ -1,11 +1,14 @@
 import { Calendar, Car, CreditCard, Mail, Phone, Shield, User } from 'lucide-react';
 
+import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPriceWithCurrency } from '@/utils/price';
+
+import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -14,6 +17,9 @@ import { StudentStatusBadge } from './StudentStatusBadge';
 
 interface StudentCourseDetailsProps {
     student: SchoolStudentDetail;
+    readiness: CourseReadiness;
+    canManageReadiness: boolean;
+    updateReadinessAction: (formData: FormData) => Promise<void>;
 }
 
 type LessonStatus = SchoolStudentDetail['recentLessons'][number]['status'];
@@ -40,7 +46,12 @@ const getLessonStatusVariant = (status: LessonStatus): BadgeVariant => {
     }
 };
 
-export const StudentCourseDetails = ({ student }: StudentCourseDetailsProps) => (
+export const StudentCourseDetails = ({
+    student,
+    readiness,
+    canManageReadiness,
+    updateReadinessAction,
+}: StudentCourseDetailsProps) => (
     <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
             <CardHeader className="space-y-3">
@@ -98,6 +109,12 @@ export const StudentCourseDetails = ({ student }: StudentCourseDetailsProps) => 
                     />
                     <ProgressSummary label="Praktyka" value={student.progress.practice} />
                 </div>
+
+                <CourseReadinessCard
+                    readiness={readiness}
+                    editable={canManageReadiness}
+                    formAction={canManageReadiness ? updateReadinessAction : undefined}
+                />
 
                 <div className="space-y-3 rounded-xl border p-4">
                     <h2 className="text-sm font-bold">Ostatnie lekcje</h2>

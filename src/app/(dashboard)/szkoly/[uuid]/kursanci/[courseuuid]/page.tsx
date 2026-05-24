@@ -5,7 +5,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
-import { getSchoolStudent } from '../lib/api';
+import { updateStudentReadiness } from '../lib/actions';
+import { getSchoolStudent, getSchoolStudentReadiness } from '../lib/api';
 
 export default async function StudentDetailsPage({
     params,
@@ -14,9 +15,20 @@ export default async function StudentDetailsPage({
 }) {
     const { uuid, courseuuid } = await params;
 
-    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStudents'] });
-    const student = await getSchoolStudent(uuid, courseuuid);
-    if (!student) notFound();
+    const access = await getSchoolAccessOrNotFound(uuid, {
+        requireAny: ['canViewStudents'],
+    });
+    const [student, readiness] = await Promise.all([
+        getSchoolStudent(uuid, courseuuid),
+        getSchoolStudentReadiness(uuid, courseuuid),
+    ]);
+    if (!student || !readiness) notFound();
+
+    const updateReadinessAction = updateStudentReadiness.bind(
+        null,
+        uuid,
+        courseuuid,
+    );
 
     return (
         <div className="space-y-6">
@@ -28,7 +40,12 @@ export default async function StudentDetailsPage({
                 backLinkText="Wróć do kursantów"
             />
 
-            <StudentCourseDetails student={student} />
+            <StudentCourseDetails
+                student={student}
+                readiness={readiness}
+                canManageReadiness={access.canManageStudents}
+                updateReadinessAction={updateReadinessAction}
+            />
         </div>
     );
 }
