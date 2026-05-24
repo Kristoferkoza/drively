@@ -1,4 +1,5 @@
 import { SectionHeader } from '@/components/SectionHeader';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDay } from '@/utils/date';
@@ -11,6 +12,7 @@ interface UpcomingLessonsDaySectionProps {
     lessons: Lesson[];
     disabled: boolean;
     schoolUuid: string;
+    schedulingOptions?: LessonSchedulingOptions | null;
 }
 
 export const UpcomingLessonsDaySection = ({
@@ -18,6 +20,7 @@ export const UpcomingLessonsDaySection = ({
     lessons,
     disabled,
     schoolUuid,
+    schedulingOptions,
 }: UpcomingLessonsDaySectionProps) => (
     <section
         className={cn(
@@ -33,6 +36,7 @@ export const UpcomingLessonsDaySection = ({
                     key={lesson.uuid}
                     lesson={lesson}
                     schoolUuid={schoolUuid}
+                    schedulingOptions={schedulingOptions}
                 />
             ))}
         </div>

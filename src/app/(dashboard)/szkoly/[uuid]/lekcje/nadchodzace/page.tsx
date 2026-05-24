@@ -1,4 +1,4 @@
-import { getSchoolLessons } from '../../lib/api';
+import { getSchoolLessons, getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { UpcomingLessons } from './components/UpcomingLessons';
 import { groupUpcomingLessonsByDay } from './lib/utils';
 
@@ -16,15 +16,24 @@ export default async function UpcomingLessonsPage({
     searchParams,
 }: UpcomingLessonsPageProps) {
     const [{ uuid }, filters] = await Promise.all([params, searchParams]);
-    const lessons = await getSchoolLessons(uuid, {
-        status: 'SCHEDULED',
-        scope: 'upcoming',
-        search: filters.szukaj,
-        term: filters.termin,
-        category: filters.kategoria,
-        limit: 100,
-    });
+    const [lessons, schedulingOptions] = await Promise.all([
+        getSchoolLessons(uuid, {
+            status: 'SCHEDULED',
+            scope: 'upcoming',
+            search: filters.szukaj,
+            term: filters.termin,
+            category: filters.kategoria,
+            limit: 100,
+        }),
+        getSchoolLessonSchedulingOptions(uuid),
+    ]);
     const groupedLessons = groupUpcomingLessonsByDay(lessons);
 
-    return <UpcomingLessons schoolUuid={uuid} groupedLessons={groupedLessons} />;
+    return (
+        <UpcomingLessons
+            schoolUuid={uuid}
+            groupedLessons={groupedLessons}
+            schedulingOptions={schedulingOptions}
+        />
+    );
 }

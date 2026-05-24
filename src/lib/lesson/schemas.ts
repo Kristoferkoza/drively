@@ -27,10 +27,47 @@ export const drivingLessonSchema = z.object({
     schoolUuid: z.uuid(),
     schoolName: z.string().min(1),
     courseEnrollmentUuid: z.uuid(),
+    instructorUuid: z.uuid().nullable().optional(),
+    vehicleUuid: z.uuid().nullable().optional(),
+    practiceUnits: z.number().int().min(1).default(1),
+    cancellationReason: z.string().default(''),
     canComplete: z.boolean().default(false),
+    canReschedule: z.boolean().default(false),
+    canCancel: z.boolean().default(false),
 });
 
 export const drivingLessonsSchema = z.array(drivingLessonSchema);
 export const rawDrivingLessonsSchema = createRawSchema(drivingLessonsSchema);
 
+const lessonSchedulingStudentOptionSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string().min(1),
+    email: z.email(),
+    category: licenseCategoryCodeSchema,
+});
+
+const lessonSchedulingInstructorOptionSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string().min(1),
+    email: z.email(),
+    categories: z.array(licenseCategoryCodeSchema),
+});
+
+const lessonSchedulingVehicleOptionSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string().min(1),
+    category: licenseCategoryCodeSchema,
+});
+
+export const lessonSchedulingOptionsSchema = z.object({
+    students: z.array(lessonSchedulingStudentOptionSchema),
+    instructors: z.array(lessonSchedulingInstructorOptionSchema),
+    vehicles: z.array(lessonSchedulingVehicleOptionSchema),
+});
+
+export const rawLessonSchedulingOptionsSchema = createRawSchema(
+    lessonSchedulingOptionsSchema,
+);
+
 export type DrivingLesson = z.infer<typeof drivingLessonSchema>;
+export type LessonSchedulingOptions = z.infer<typeof lessonSchedulingOptionsSchema>;

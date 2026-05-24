@@ -4,8 +4,11 @@ import { useTransition } from 'react';
 
 import { cn } from '@/lib/cn';
 
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
 import type { LessonDayGroup } from '../lib/utils';
 import { UpcomingLessonsDaySection } from './UpcomingLessonsDaySection';
+import { LessonScheduleDialog } from './LessonScheduleDialog';
 import { UpcomingLessonsFilters } from './UpcomingLessonsFilters';
 
 interface UpcomingLessonsProps {
@@ -13,6 +16,7 @@ interface UpcomingLessonsProps {
     schoolUuid: string;
     emptyMessage?: string;
     showFilters?: boolean;
+    schedulingOptions?: LessonSchedulingOptions | null;
 }
 
 export const UpcomingLessons = ({
@@ -20,13 +24,29 @@ export const UpcomingLessons = ({
     schoolUuid,
     emptyMessage = 'Brak nadchodzących lekcji.',
     showFilters = true,
+    schedulingOptions,
 }: UpcomingLessonsProps) => {
     const [pending, startTransition] = useTransition();
+    const canScheduleLessons = schedulingOptions
+        ? schedulingOptions.students.length > 0 &&
+          schedulingOptions.instructors.length > 0 &&
+          schedulingOptions.vehicles.length > 0
+        : false;
 
     return (
         <div className="space-y-4">
             {showFilters && (
-                <UpcomingLessonsFilters startTransition={startTransition} />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                        <UpcomingLessonsFilters startTransition={startTransition} />
+                    </div>
+                    {canScheduleLessons && schedulingOptions && (
+                        <LessonScheduleDialog
+                            schoolUuid={schoolUuid}
+                            options={schedulingOptions}
+                        />
+                    )}
+                </div>
             )}
 
             {!groupedLessons.length ? (
@@ -46,6 +66,7 @@ export const UpcomingLessons = ({
                         lessons={group.lessons}
                         disabled={pending}
                         schoolUuid={schoolUuid}
+                        schedulingOptions={canScheduleLessons ? schedulingOptions : null}
                     />
                 ))
             )}

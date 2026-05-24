@@ -6,16 +6,22 @@ import { Badge } from '@/components/ui/badge';
 
 import { LessonStatusBadge } from '../../../(upcoming-lessons)/components/LessonStatusBadge';
 import type { Lesson } from '../lib/schemas';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
+import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
+import { LessonScheduleDialog } from './LessonScheduleDialog';
 
 interface UpcomingLessonItemProps {
     lesson: Lesson;
     schoolUuid: string;
+    schedulingOptions?: LessonSchedulingOptions | null;
 }
 
 export const UpcomingLessonItem = ({
     lesson,
     schoolUuid,
+    schedulingOptions,
 }: UpcomingLessonItemProps) => (
     <div className="bg-muted rounded-md px-4 py-2 transition-colors">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -49,6 +55,19 @@ export const UpcomingLessonItem = ({
             <div className="flex flex-wrap items-center gap-2">
                 <LessonStatusBadge status={lesson.status} />
                 <Badge variant="primary">Kat. {lesson.category}</Badge>
+                {lesson.status === 'scheduled' && lesson.canReschedule && schedulingOptions && (
+                    <LessonScheduleDialog
+                        schoolUuid={schoolUuid}
+                        options={schedulingOptions}
+                        lesson={lesson}
+                    />
+                )}
+                {lesson.status === 'scheduled' && lesson.canCancel && (
+                    <CancelLessonDialog
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                    />
+                )}
                 {lesson.status === 'scheduled' && lesson.canComplete && (
                     <CompleteLessonButton
                         schoolUuid={schoolUuid}

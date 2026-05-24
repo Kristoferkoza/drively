@@ -1,7 +1,12 @@
 import 'server-only';
 
 import { api, type QueryParamValue } from '@/server';
-import { rawDrivingLessonsSchema, type DrivingLesson } from '@/lib/lesson/schemas';
+import {
+    rawDrivingLessonsSchema,
+    rawLessonSchedulingOptionsSchema,
+    type DrivingLesson,
+    type LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
 import {
     rawSchoolDashboardSchema,
@@ -73,4 +78,21 @@ export const getSchoolLessons = async (
 
     const raw = await response.json();
     return rawDrivingLessonsSchema.parse(raw);
+};
+
+
+export const getSchoolLessonSchedulingOptions = async (
+    uuid: string,
+): Promise<LessonSchedulingOptions | null> => {
+    const response = await api.get(
+        `/api/v1/schools/memberships/${uuid}/lessons/options/`,
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('WORK_SCHOOL_LESSON_OPTIONS_FETCH_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawLessonSchedulingOptionsSchema.parse(raw);
 };
