@@ -1,16 +1,47 @@
-import { DashboardHeader } from '@/components/DashboardHeader';
+import type { SearchParams } from 'nuqs/server';
 import { Users } from 'lucide-react';
 
+import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { StudentsList } from './components/StudentsList';
+import { StudentsSummaryCards } from './components/StudentsSummaryCards';
+import { getSchoolStudents } from './lib/api';
+import { loadSchoolStudentsSearchParams } from './lib/searchParams';
 
 export default async function StudentsPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ uuid: string }>;
+    searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
+    const {
+        szukaj,
+        kategoria,
+        status,
+        instruktor,
+        platnosc,
+        postep,
+        sortowanie,
+        limit,
+        offset,
+    } = await loadSchoolStudentsSearchParams(searchParams);
 
     await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStudents'] });
+
+    const students = await getSchoolStudents(uuid, {
+        search: szukaj,
+        category: kategoria,
+        status,
+        instructor: instruktor,
+        paymentStatus: platnosc,
+        progress: postep,
+        sortBy: sortowanie,
+        limit,
+        offset,
+    });
 
     return (
         <div className="space-y-6">
@@ -22,10 +53,16 @@ export default async function StudentsPage({
                 backLinkText="Wróć do strony głównej"
             />
 
-            {/* <StudentsDialogsController
-            announcements={announcements}
-            canManageStudents={canManageStudents}
-        /> */}
+            <StudentsSummaryCards
+                students={students.items}
+                totalCount={students.totalCount}
+            />
+
+            <StudentsList
+                schoolUuid={uuid}
+                students={students.items}
+                totalCount={students.totalCount}
+            />
         </div>
     );
 }
