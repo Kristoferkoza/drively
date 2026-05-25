@@ -51,13 +51,19 @@ class CourseDocumentType(models.TextChoices):
     PKK = "PKK", "Profil Kandydata na Kierowcę"
     MEDICAL_CERTIFICATE = "MEDICAL_CERTIFICATE", "Orzeczenie lekarskie"
     GUARDIAN_CONSENT = "GUARDIAN_CONSENT", "Zgoda rodzica lub opiekuna"
+    PSYCHOLOGICAL_CERTIFICATE = (
+        "PSYCHOLOGICAL_CERTIFICATE",
+        "Orzeczenie psychologiczne",
+    )
     OTHER = "OTHER", "Inny dokument"
 
 
 class CourseDocumentStatus(models.TextChoices):
     MISSING = "MISSING", "Brak"
-    PENDING = "PENDING", "Do weryfikacji"
+    RECEIVED = "RECEIVED", "Otrzymany"
+    NEEDS_CORRECTION = "NEEDS_CORRECTION", "Do poprawy"
     ACCEPTED = "ACCEPTED", "Zaakceptowany"
+    PENDING = "PENDING", "Do weryfikacji"
     REJECTED = "REJECTED", "Odrzucony"
 
 
@@ -570,6 +576,7 @@ class CourseRequirementStatus(models.Model):
     pkk_completed = models.BooleanField(default=False)
     medical_certificate_completed = models.BooleanField(default=False)
     guardian_consent_completed = models.BooleanField(default=False)
+    psychological_certificate_completed = models.BooleanField(default=False)
     theory_completed = models.BooleanField(default=False)
     theory_passed_in_word = models.BooleanField(default=False)
     first_aid_completed = models.BooleanField(default=False)

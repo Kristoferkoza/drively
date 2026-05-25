@@ -26,6 +26,8 @@ from .views import (
     SchoolAnnouncementDetailView,
     SchoolAnnouncementListCreateView,
     SchoolAvailabilityView,
+    SchoolCourseDocumentDetailView,
+    SchoolCourseDocumentListView,
     SchoolCourseOfferDeactivateView,
     SchoolCourseOfferDetailView,
     SchoolCourseOfferListCreateView,
@@ -112,6 +114,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/finances/export/",
         SchoolFinanceExportView.as_view(),
         name="school-finance-export",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/documents/",
+        SchoolCourseDocumentListView.as_view(),
+        name="school-course-document-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/documents/<uuid:document_uuid>/",
+        SchoolCourseDocumentDetailView.as_view(),
+        name="school-course-document-detail",
     ),
     path(
         "memberships/<uuid:school_uuid>/vehicles/",

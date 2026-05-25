@@ -23,6 +23,8 @@ from apps.users.models import (
 
 from .constants import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from .models import (
+    CourseDocument,
+    CourseDocumentStatus,
     CourseEnrollment,
     CourseEnrollmentStatus,
     CoursePayment,
@@ -44,6 +46,7 @@ from .models import (
 from .serializers import (
     AvailabilityWriteSerializer,
     InstructorAvailabilityProfileSerializer,
+    CourseDocumentUpdateSerializer,
     CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
     CourseReadinessSerializer,
@@ -59,6 +62,8 @@ from .serializers import (
     SchoolAnnouncementSerializer,
     SchoolAnnouncementWriteSerializer,
     SchoolAvailabilitySerializer,
+    SchoolCourseDocumentListResponseSerializer,
+    SchoolCourseDocumentSerializer,
     SchoolCourseOfferManagementSerializer,
     SchoolCourseOfferWriteSerializer,
     SchoolDashboardSerializer,
@@ -75,6 +80,8 @@ from .serializers import (
     build_date_exceptions,
     build_weekly_availability,
     build_course_readiness_payload,
+    get_required_course_document_types,
+    sync_required_course_documents,
     empty_weekly_availability,
     UserConnectionsSerializer,
 )
@@ -104,6 +111,13 @@ LESSON_VIEW_PERMISSION_KEYS = (
 LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
 STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
 STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
+DOCUMENT_VIEW_PERMISSION_KEYS = (
+    "canViewDocuments",
+    "canManageDocuments",
+    "canViewStudents",
+    "canManageStudents",
+)
+DOCUMENT_MANAGE_PERMISSION_KEYS = ("canManageDocuments", "canManageStudents")
 STAFF_VIEW_PERMISSION_KEYS = (
     "canViewStaff",
     "canManageStaff",
@@ -259,6 +273,24 @@ def get_school_student_management_membership(user, school_uuid):
         school_uuid,
         STUDENT_MANAGE_PERMISSION_KEYS,
         "Nie masz uprawnień do zarządzania kursantami tej szkoły.",
+    )
+
+
+def get_school_document_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        DOCUMENT_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania dokumentów kursantów tej szkoły.",
+    )
+
+
+def get_school_document_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        DOCUMENT_MANAGE_PERMISSION_KEYS,
+        "Nie masz uprawnień do zarządzania dokumentami kursantów tej szkoły.",
     )
 
 
@@ -687,7 +719,7 @@ def get_user_course_enrollments(user):
 
     return (
         CourseEnrollment.objects.filter(user=user)
-        .select_related("school", "payment")
+        .select_related("school", "payment", "course_offer", "course_offer__category")
         .prefetch_related(
             Prefetch(
                 "driving_lessons",
@@ -702,7 +734,7 @@ def get_user_course_enrollments(user):
 def get_school_student_enrollments(school):
     return (
         CourseEnrollment.objects.filter(school=school)
-        .select_related("user", "school", "payment", "course_offer")
+        .select_related("user", "school", "payment", "course_offer", "course_offer__category")
         .annotate(
             scheduled_lessons_count=Count(
                 "driving_lessons",
@@ -728,6 +760,76 @@ def get_student_course_status_filter(value):
         return None
     normalized = value.upper()
     return normalized if normalized in CourseEnrollmentStatus.values else None
+
+
+def ensure_school_course_documents(school):
+    enrollments = (
+        CourseEnrollment.objects.filter(school=school)
+        .select_related("user", "course_offer", "course_offer__category")
+        .prefetch_related("documents")
+    )
+    for enrollment in enrollments:
+        sync_required_course_documents(enrollment)
+
+
+def get_school_course_document_queryset(school):
+    ensure_school_course_documents(school)
+    return (
+        CourseDocument.objects.filter(enrollment__school=school)
+        .select_related(
+            "verified_by",
+            "enrollment",
+            "enrollment__user",
+            "enrollment__school",
+            "enrollment__course_offer",
+            "enrollment__course_offer__category",
+        )
+        .order_by("enrollment__user__last_name", "enrollment__user__first_name", "type")
+    )
+
+
+def apply_school_document_filters(queryset, request):
+    search = (
+        request.query_params.get("search")
+        or request.query_params.get("szukaj")
+        or ""
+    ).strip()
+    if search:
+        queryset = queryset.filter(
+            Q(enrollment__user__first_name__icontains=search)
+            | Q(enrollment__user__last_name__icontains=search)
+            | Q(enrollment__user__email__icontains=search)
+            | Q(enrollment__course_label__icontains=search)
+            | Q(document_number__icontains=search)
+        )
+
+    category = request.query_params.get("category") or request.query_params.get(
+        "kategoria"
+    )
+    if category:
+        queryset = queryset.filter(enrollment__category=category)
+
+    document_type = request.query_params.get("type") or request.query_params.get("typ")
+    if document_type:
+        queryset = queryset.filter(type=document_type)
+
+    document_status = request.query_params.get("status")
+    if document_status:
+        queryset = queryset.filter(status=document_status)
+
+    return queryset
+
+
+def get_document_counts(queryset):
+    missing_count = queryset.filter(status=CourseDocumentStatus.MISSING).count()
+    needs_correction_count = queryset.filter(
+        status__in=(
+            CourseDocumentStatus.NEEDS_CORRECTION,
+            CourseDocumentStatus.REJECTED,
+        )
+    ).count()
+    accepted_count = queryset.filter(status=CourseDocumentStatus.ACCEPTED).count()
+    return missing_count, needs_correction_count, accepted_count
 
 
 def apply_school_student_filters(queryset, request):
@@ -1945,6 +2047,63 @@ class SchoolStudentDetailView(APIView):
         )
         serializer = SchoolStudentDetailSerializer(enrollment)
         return Response(serializer.data)
+
+
+class SchoolCourseDocumentListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_document_membership(request.user, school_uuid)
+        base_queryset = get_school_course_document_queryset(membership.school)
+        queryset = apply_school_document_filters(base_queryset, request)
+        missing_count, needs_correction_count, accepted_count = get_document_counts(queryset)
+
+        total_count = queryset.count()
+        offset = get_positive_int_query_param(request, "offset", 0)
+        limit = get_positive_int_query_param(request, "limit", 20)
+        items = list(queryset[offset : offset + limit])
+        required_types_by_enrollment = {
+            document.enrollment_id: get_required_course_document_types(document.enrollment)
+            for document in items
+        }
+        serializer = SchoolCourseDocumentListResponseSerializer(
+            {
+                "items": items,
+                "totalCount": total_count,
+                "missingCount": missing_count,
+                "needsCorrectionCount": needs_correction_count,
+                "acceptedCount": accepted_count,
+            },
+            context={"required_types_by_enrollment": required_types_by_enrollment},
+        )
+        return Response(serializer.data)
+
+
+class SchoolCourseDocumentDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, document_uuid):
+        membership = get_school_document_management_membership(request.user, school_uuid)
+        document = get_object_or_404(
+            CourseDocument.objects.select_for_update().select_related(
+                "enrollment",
+                "enrollment__user",
+                "enrollment__course_offer",
+                "enrollment__course_offer__category",
+                "verified_by",
+            ),
+            enrollment__school=membership.school,
+            uuid=document_uuid,
+        )
+        serializer = CourseDocumentUpdateSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        document = serializer.update(document, serializer.validated_data)
+        response_serializer = SchoolCourseDocumentSerializer(document)
+        return Response(response_serializer.data)
 
 
 class SchoolStaffListView(APIView):

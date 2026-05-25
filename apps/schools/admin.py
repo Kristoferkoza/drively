@@ -187,6 +187,7 @@ class CourseRequirementStatusAdmin(admin.ModelAdmin):
         "pkk_completed",
         "medical_certificate_completed",
         "guardian_consent_completed",
+        "psychological_certificate_completed",
         "theory_completed",
         "first_aid_completed",
         "internal_practical_exam_passed",
@@ -202,6 +203,7 @@ class CourseRequirementStatusAdmin(admin.ModelAdmin):
         "pkk_completed",
         "medical_certificate_completed",
         "guardian_consent_completed",
+        "psychological_certificate_completed",
         "internal_exam_required",
     )
     readonly_fields = ("created_at", "updated_at")

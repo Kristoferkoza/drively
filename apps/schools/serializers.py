@@ -931,6 +931,163 @@ def get_requirement_status(enrollment):
     return status
 
 
+def get_enrollment_license_category(enrollment):
+    course_offer = getattr(enrollment, "course_offer", None)
+    category = getattr(course_offer, "category", None)
+    if category is not None:
+        return category
+
+    return LicenseCategory.objects.filter(code=enrollment.category).first()
+
+
+def is_guardian_consent_required(enrollment, category=None):
+    category = category or get_enrollment_license_category(enrollment)
+    if category is not None and not category.requires_guardian_consent_under_18:
+        return False
+    return is_user_minor(enrollment.user)
+
+
+def get_required_course_document_types(enrollment):
+    category = get_enrollment_license_category(enrollment)
+    document_types = [
+        CourseDocumentType.PKK,
+        CourseDocumentType.MEDICAL_CERTIFICATE,
+    ]
+
+    if is_guardian_consent_required(enrollment, category):
+        document_types.append(CourseDocumentType.GUARDIAN_CONSENT)
+
+    if category is not None and category.requires_psychological_certificate:
+        document_types.append(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE)
+
+    return tuple(document_types)
+
+
+def get_course_document_meta(document_type):
+    if document_type == CourseDocumentType.PKK:
+        return {
+            "label": "Numer PKK",
+            "description": (
+                "Profil Kandydata na Kierowcę identyfikuje kursanta w urzędzie, "
+                "OSK i WORD."
+            ),
+        }
+    if document_type == CourseDocumentType.MEDICAL_CERTIFICATE:
+        return {
+            "label": "Orzeczenie lekarskie",
+            "description": "Potwierdzenie braku przeciwwskazań zdrowotnych do kierowania pojazdem.",
+        }
+    if document_type == CourseDocumentType.GUARDIAN_CONSENT:
+        return {
+            "label": "Zgoda rodzica lub opiekuna",
+            "description": "Wymagana dla kursantów niepełnoletnich.",
+        }
+    if document_type == CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE:
+        return {
+            "label": "Orzeczenie psychologiczne",
+            "description": "Wymagane dla kategorii zawodowych i ciężkich wskazanych w katalogu prawa jazdy.",
+        }
+    return {
+        "label": "Inny dokument",
+        "description": "Dodatkowy dokument wymagany przez szkołę.",
+    }
+
+
+def is_document_accepted(document):
+    return document is not None and document.status == CourseDocumentStatus.ACCEPTED
+
+
+def get_initial_document_defaults(document_type, requirement_status):
+    status = CourseDocumentStatus.MISSING
+    document_number = ""
+
+    if document_type == CourseDocumentType.PKK and requirement_status.pkk_completed:
+        status = CourseDocumentStatus.ACCEPTED
+        document_number = requirement_status.pkk_number
+    elif (
+        document_type == CourseDocumentType.MEDICAL_CERTIFICATE
+        and requirement_status.medical_certificate_completed
+    ):
+        status = CourseDocumentStatus.ACCEPTED
+    elif (
+        document_type == CourseDocumentType.GUARDIAN_CONSENT
+        and requirement_status.guardian_consent_completed
+    ):
+        status = CourseDocumentStatus.ACCEPTED
+    elif (
+        document_type == CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE
+        and requirement_status.psychological_certificate_completed
+    ):
+        status = CourseDocumentStatus.ACCEPTED
+
+    return {"status": status, "document_number": document_number}
+
+
+def sync_required_course_documents(enrollment):
+    requirement_status = get_requirement_status(enrollment)
+    for document_type in get_required_course_document_types(enrollment):
+        CourseDocument.objects.get_or_create(
+            enrollment=enrollment,
+            type=document_type,
+            defaults=get_initial_document_defaults(document_type, requirement_status),
+        )
+
+    return get_course_documents_for_enrollment(enrollment)
+
+
+def get_course_documents_for_enrollment(enrollment):
+    required_types = get_required_course_document_types(enrollment)
+    required_order = {document_type: index for index, document_type in enumerate(required_types)}
+    fallback_order = len(required_order)
+    documents = list(
+        CourseDocument.objects.filter(enrollment=enrollment)
+        .select_related("verified_by", "enrollment", "enrollment__user")
+        .order_by("type", "id")
+    )
+    return sorted(
+        documents,
+        key=lambda document: (
+            required_order.get(document.type, fallback_order),
+            document.type,
+            document.id,
+        ),
+    )
+
+
+def sync_requirement_status_from_documents(enrollment, *, updated_by):
+    requirement_status = get_requirement_status(enrollment)
+    documents_by_type = {
+        document.type: document for document in CourseDocument.objects.filter(enrollment=enrollment)
+    }
+    pkk_document = documents_by_type.get(CourseDocumentType.PKK)
+
+    requirement_status.pkk_completed = is_document_accepted(pkk_document)
+    requirement_status.medical_certificate_completed = is_document_accepted(
+        documents_by_type.get(CourseDocumentType.MEDICAL_CERTIFICATE)
+    )
+    requirement_status.guardian_consent_completed = is_document_accepted(
+        documents_by_type.get(CourseDocumentType.GUARDIAN_CONSENT)
+    )
+    requirement_status.psychological_certificate_completed = is_document_accepted(
+        documents_by_type.get(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE)
+    )
+    if pkk_document is not None:
+        requirement_status.pkk_number = pkk_document.document_number
+    requirement_status.updated_by = updated_by
+    requirement_status.save(
+        update_fields=[
+            "pkk_completed",
+            "medical_certificate_completed",
+            "guardian_consent_completed",
+            "psychological_certificate_completed",
+            "pkk_number",
+            "updated_by",
+            "updated_at",
+        ]
+    )
+    return requirement_status
+
+
 def build_requirement_item(key, label, completed, *, required=True, automatic=False, description=""):
     if not required:
         status = "NOT_REQUIRED"
@@ -949,9 +1106,26 @@ def build_requirement_item(key, label, completed, *, required=True, automatic=Fa
     }
 
 
+def build_document_requirement_item(document_type, document, *, required=True):
+    meta = get_course_document_meta(document_type)
+    return build_requirement_item(
+        document_type.lower(),
+        meta["label"],
+        is_document_accepted(document),
+        required=required,
+        description=meta["description"],
+    )
+
+
 def build_course_readiness_payload(enrollment):
     requirement_status = get_requirement_status(enrollment)
-    guardian_required = is_user_minor(enrollment.user)
+    required_document_types = get_required_course_document_types(enrollment)
+    documents = sync_required_course_documents(enrollment)
+    documents_by_type = {document.type: document for document in documents}
+    guardian_required = CourseDocumentType.GUARDIAN_CONSENT in required_document_types
+    psychological_certificate_required = (
+        CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE in required_document_types
+    )
     practice_completed = enrollment.practice_done >= enrollment.practice_required
     first_aid_completed = (
         requirement_status.first_aid_completed
@@ -962,10 +1136,9 @@ def build_course_readiness_payload(enrollment):
         or requirement_status.theory_passed_in_word
         or enrollment.theory_done >= enrollment.theory_required
     )
-    documents_ready = (
-        requirement_status.pkk_completed
-        and requirement_status.medical_certificate_completed
-        and (not guardian_required or requirement_status.guardian_consent_completed)
+    documents_ready = all(
+        is_document_accepted(documents_by_type.get(document_type))
+        for document_type in required_document_types
     )
     internal_theory_ready = (
         not requirement_status.internal_exam_required
@@ -986,81 +1159,84 @@ def build_course_readiness_payload(enrollment):
     )
 
     items = [
-        build_requirement_item(
-            "pkk",
-            "Numer PKK",
-            requirement_status.pkk_completed,
-            description=(
-                "Profil Kandydata na Kierowcę identyfikuje kursanta w urzędzie, "
-                "OSK i WORD."
-            ),
+        build_document_requirement_item(
+            CourseDocumentType.PKK,
+            documents_by_type.get(CourseDocumentType.PKK),
         ),
-        build_requirement_item(
-            "medicalCertificate",
-            "Orzeczenie lekarskie",
-            requirement_status.medical_certificate_completed,
-            description="Potwierdzenie braku przeciwwskazań zdrowotnych do kierowania pojazdem.",
+        build_document_requirement_item(
+            CourseDocumentType.MEDICAL_CERTIFICATE,
+            documents_by_type.get(CourseDocumentType.MEDICAL_CERTIFICATE),
         ),
-        build_requirement_item(
-            "guardianConsent",
-            "Zgoda rodzica lub opiekuna",
-            requirement_status.guardian_consent_completed,
+        build_document_requirement_item(
+            CourseDocumentType.GUARDIAN_CONSENT,
+            documents_by_type.get(CourseDocumentType.GUARDIAN_CONSENT),
             required=guardian_required,
-            description="Wymagana dla kursantów niepełnoletnich.",
-        ),
-        build_requirement_item(
-            "theory",
-            "Teoria ukończona lub zdana w WORD",
-            theory_completed,
-            automatic=(
-                enrollment.theory_done >= enrollment.theory_required
-                or requirement_status.theory_passed_in_word
-            ),
-            description="Spełnione po ukończeniu teorii w aplikacji albo po oznaczeniu zdanej teorii w WORD.",
-        ),
-        build_requirement_item(
-            "firstAid",
-            "Pierwsza pomoc",
-            first_aid_completed,
-            automatic=enrollment.first_aid_done >= enrollment.first_aid_required,
-        ),
-        build_requirement_item(
-            "practice",
-            "Wymagane godziny praktyki",
-            practice_completed,
-            automatic=True,
-            description=(
-                f"Zrealizowano {enrollment.practice_done} z "
-                f"{enrollment.practice_required} wymaganych godzin."
-            ),
-        ),
-        build_requirement_item(
-            "internalTheoryExam",
-            "Egzamin wewnętrzny teoretyczny",
-            requirement_status.internal_theory_exam_passed,
-            required=requirement_status.internal_exam_required,
-        ),
-        build_requirement_item(
-            "internalPracticalExam",
-            "Egzamin wewnętrzny praktyczny",
-            requirement_status.internal_practical_exam_passed,
-            required=requirement_status.internal_exam_required,
-        ),
-        build_requirement_item(
-            "theoryExamReady",
-            "Gotowość do egzaminu teoretycznego",
-            theory_exam_ready,
-            automatic=True,
-            description="Wymaga kompletu podstawowych dokumentów formalnych.",
-        ),
-        build_requirement_item(
-            "practicalExamReady",
-            "Gotowość do egzaminu praktycznego",
-            practical_exam_ready,
-            automatic=True,
-            description="Wymaga dokumentów, teorii, pierwszej pomocy, jazd i egzaminów wewnętrznych.",
         ),
     ]
+    if psychological_certificate_required:
+        items.append(
+            build_document_requirement_item(
+                CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE,
+                documents_by_type.get(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE),
+            )
+        )
+
+    items.extend(
+        [
+            build_requirement_item(
+                "theory",
+                "Teoria ukończona lub zdana w WORD",
+                theory_completed,
+                automatic=(
+                    enrollment.theory_done >= enrollment.theory_required
+                    or requirement_status.theory_passed_in_word
+                ),
+                description="Spełnione po ukończeniu teorii w aplikacji albo po oznaczeniu zdanej teorii w WORD.",
+            ),
+            build_requirement_item(
+                "firstAid",
+                "Pierwsza pomoc",
+                first_aid_completed,
+                automatic=enrollment.first_aid_done >= enrollment.first_aid_required,
+            ),
+            build_requirement_item(
+                "practice",
+                "Wymagane godziny praktyki",
+                practice_completed,
+                automatic=True,
+                description=(
+                    f"Zrealizowano {enrollment.practice_done} z "
+                    f"{enrollment.practice_required} wymaganych godzin."
+                ),
+            ),
+            build_requirement_item(
+                "internalTheoryExam",
+                "Egzamin wewnętrzny teoretyczny",
+                requirement_status.internal_theory_exam_passed,
+                required=requirement_status.internal_exam_required,
+            ),
+            build_requirement_item(
+                "internalPracticalExam",
+                "Egzamin wewnętrzny praktyczny",
+                requirement_status.internal_practical_exam_passed,
+                required=requirement_status.internal_exam_required,
+            ),
+            build_requirement_item(
+                "theoryExamReady",
+                "Gotowość do egzaminu teoretycznego",
+                theory_exam_ready,
+                automatic=True,
+                description="Wymaga kompletu dokumentów formalnych.",
+            ),
+            build_requirement_item(
+                "practicalExamReady",
+                "Gotowość do egzaminu praktycznego",
+                practical_exam_ready,
+                automatic=True,
+                description="Wymaga dokumentów, teorii, pierwszej pomocy, jazd i egzaminów wewnętrznych.",
+            ),
+        ]
+    )
 
     if practical_exam_ready:
         summary_status = "READY_FOR_PRACTICAL_EXAM"
@@ -1075,14 +1251,16 @@ def build_course_readiness_payload(enrollment):
         summary_status = "IN_PROGRESS"
         badge_label = "W trakcie"
 
-    documents = enrollment.documents.all()
     return {
         "status": summary_status,
         "badgeLabel": badge_label,
         "theoryExamReady": theory_exam_ready,
         "practicalExamReady": practical_exam_ready,
         "guardianConsentRequired": guardian_required,
-        "pkkNumber": requirement_status.pkk_number,
+        "psychologicalCertificateRequired": psychological_certificate_required,
+        "pkkNumber": documents_by_type.get(CourseDocumentType.PKK).document_number
+        if documents_by_type.get(CourseDocumentType.PKK) is not None
+        else requirement_status.pkk_number,
         "notes": requirement_status.notes,
         "updatedAt": requirement_status.updated_at,
         "items": items,
@@ -1092,19 +1270,117 @@ def build_course_readiness_payload(enrollment):
 
 
 class CourseDocumentSerializer(serializers.ModelSerializer):
+    typeLabel = serializers.SerializerMethodField()
+    typeDescription = serializers.SerializerMethodField()
     documentNumber = serializers.CharField(source="document_number", allow_blank=True)
     verifiedAt = serializers.DateTimeField(source="verified_at", allow_null=True)
+    verifiedByName = serializers.SerializerMethodField()
+    required = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseDocument
         fields = (
             "uuid",
             "type",
+            "typeLabel",
+            "typeDescription",
             "status",
+            "required",
             "documentNumber",
             "note",
             "verifiedAt",
+            "verifiedByName",
         )
+
+    def get_typeLabel(self, document):
+        return get_course_document_meta(document.type)["label"]
+
+    def get_typeDescription(self, document):
+        return get_course_document_meta(document.type)["description"]
+
+    def get_verifiedByName(self, document):
+        if document.verified_by_id is None:
+            return ""
+        return get_user_display_name(document.verified_by)
+
+    def get_required(self, document):
+        required_types = self.context.get("required_document_types")
+        if required_types is None:
+            required_types_by_enrollment = self.context.get(
+                "required_types_by_enrollment",
+                {},
+            )
+            required_types = required_types_by_enrollment.get(document.enrollment_id)
+        if required_types is None:
+            required_types = get_required_course_document_types(document.enrollment)
+        return document.type in required_types
+
+
+class SchoolCourseDocumentSerializer(CourseDocumentSerializer):
+    studentName = serializers.SerializerMethodField()
+    studentEmail = serializers.EmailField(source="enrollment.user.email")
+    enrollmentUuid = serializers.UUIDField(source="enrollment.uuid")
+    category = serializers.CharField(source="enrollment.category")
+    courseLabel = serializers.CharField(source="enrollment.course_label", allow_blank=True)
+
+    class Meta(CourseDocumentSerializer.Meta):
+        fields = CourseDocumentSerializer.Meta.fields + (
+            "studentName",
+            "studentEmail",
+            "enrollmentUuid",
+            "category",
+            "courseLabel",
+        )
+
+    def get_studentName(self, document):
+        return get_user_display_name(document.enrollment.user)
+
+
+class SchoolCourseDocumentListResponseSerializer(serializers.Serializer):
+    items = SchoolCourseDocumentSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+    missingCount = serializers.IntegerField(min_value=0)
+    needsCorrectionCount = serializers.IntegerField(min_value=0)
+    acceptedCount = serializers.IntegerField(min_value=0)
+
+
+class CourseDocumentUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=CourseDocumentStatus.values)
+    documentNumber = serializers.CharField(required=False, allow_blank=True, max_length=64)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+    def update(self, instance, validated_data):
+        new_status = validated_data.get("status", instance.status)
+        instance.status = new_status
+        if "documentNumber" in validated_data:
+            instance.document_number = validated_data["documentNumber"].strip()
+        if "note" in validated_data:
+            instance.note = validated_data["note"].strip()
+
+        reviewer = self.context["request"].user
+        if new_status in (
+            CourseDocumentStatus.ACCEPTED,
+            CourseDocumentStatus.NEEDS_CORRECTION,
+            CourseDocumentStatus.REJECTED,
+        ):
+            instance.verified_by = reviewer
+            instance.verified_at = timezone.now()
+        else:
+            instance.verified_by = None
+            instance.verified_at = None
+
+        instance.save(
+            update_fields=[
+                "status",
+                "document_number",
+                "note",
+                "verified_by",
+                "verified_at",
+                "updated_at",
+            ]
+        )
+        sync_requirement_status_from_documents(instance.enrollment, updated_by=reviewer)
+        return instance
 
 
 class CourseReadinessItemSerializer(serializers.Serializer):
@@ -1121,6 +1397,9 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     pkkCompleted = serializers.BooleanField(source="pkk_completed")
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
     guardianConsentCompleted = serializers.BooleanField(source="guardian_consent_completed")
+    psychologicalCertificateCompleted = serializers.BooleanField(
+        source="psychological_certificate_completed"
+    )
     theoryCompleted = serializers.BooleanField(source="theory_completed")
     theoryPassedInWord = serializers.BooleanField(source="theory_passed_in_word")
     firstAidCompleted = serializers.BooleanField(source="first_aid_completed")
@@ -1135,6 +1414,7 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
             "pkkCompleted",
             "medicalCertificateCompleted",
             "guardianConsentCompleted",
+            "psychologicalCertificateCompleted",
             "theoryCompleted",
             "theoryPassedInWord",
             "firstAidCompleted",
@@ -1150,6 +1430,7 @@ class CourseReadinessSerializer(serializers.Serializer):
     theoryExamReady = serializers.BooleanField()
     practicalExamReady = serializers.BooleanField()
     guardianConsentRequired = serializers.BooleanField()
+    psychologicalCertificateRequired = serializers.BooleanField()
     pkkNumber = serializers.CharField(allow_blank=True)
     notes = serializers.CharField(allow_blank=True)
     updatedAt = serializers.DateTimeField(allow_null=True)
@@ -1163,6 +1444,7 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
     pkkCompleted = serializers.BooleanField(required=False)
     medicalCertificateCompleted = serializers.BooleanField(required=False)
     guardianConsentCompleted = serializers.BooleanField(required=False)
+    psychologicalCertificateCompleted = serializers.BooleanField(required=False)
     theoryCompleted = serializers.BooleanField(required=False)
     theoryPassedInWord = serializers.BooleanField(required=False)
     firstAidCompleted = serializers.BooleanField(required=False)
@@ -1176,6 +1458,7 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
         "pkkCompleted": "pkk_completed",
         "medicalCertificateCompleted": "medical_certificate_completed",
         "guardianConsentCompleted": "guardian_consent_completed",
+        "psychologicalCertificateCompleted": "psychological_certificate_completed",
         "theoryCompleted": "theory_completed",
         "theoryPassedInWord": "theory_passed_in_word",
         "firstAidCompleted": "first_aid_completed",
@@ -1189,6 +1472,9 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
         "pkkCompleted": CourseDocumentType.PKK,
         "medicalCertificateCompleted": CourseDocumentType.MEDICAL_CERTIFICATE,
         "guardianConsentCompleted": CourseDocumentType.GUARDIAN_CONSENT,
+        "psychologicalCertificateCompleted": (
+            CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE
+        ),
     }
 
     def save(self, *, enrollment, updated_by):
@@ -1474,6 +1760,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         )
         payment.enrollment = enrollment
         payment.save(update_fields=["enrollment"])
+        sync_required_course_documents(enrollment)
 
         return enrollment
 
