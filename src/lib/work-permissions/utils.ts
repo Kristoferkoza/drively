@@ -1,6 +1,7 @@
 import {
     Banknote,
     Bell,
+    CalendarCheck,
     CalendarClock,
     Car,
     FileBarChart2,
@@ -64,6 +65,14 @@ export const PERMISSION_META = {
     canManageDocuments: {
         label: 'Edycja dokumentów kursantów',
         icon: FileText,
+    },
+    canViewExams: {
+        label: 'Egzaminy kursantów',
+        icon: CalendarCheck,
+    },
+    canManageExams: {
+        label: 'Edycja egzaminów kursantów',
+        icon: CalendarCheck,
     },
 
     // Staff

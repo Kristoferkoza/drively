@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import type { FormState } from '@/types/formState';
 
 import type { MyCourse } from '../lib/schemas';
 import {
@@ -28,15 +29,24 @@ import {
     formatLessonLabel,
     formatMoney,
 } from '../lib/utils';
+import { CourseExamsCard } from './CourseExamsCard';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CourseProgressRow } from './CourseProgressRow';
 
 interface CourseDetailsProps {
     course: MyCourse;
     readiness: CourseReadiness;
+    createStateExamAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
-export const CourseDetails = ({ course, readiness }: CourseDetailsProps) => {
+export const CourseDetails = ({
+    course,
+    readiness,
+    createStateExamAction,
+}: CourseDetailsProps) => {
     const statusMeta = COURSE_STATUS_META[course.status];
     const paymentMeta = course.payment
         ? PAYMENT_STATUS_META[course.payment.status]
@@ -112,6 +122,11 @@ export const CourseDetails = ({ course, readiness }: CourseDetailsProps) => {
                     </div>
 
                     <CourseReadinessCard readiness={readiness} />
+
+                    <CourseExamsCard
+                        exams={course.exams}
+                        createStateExamAction={createStateExamAction}
+                    />
 
                     {course.nextLesson ? (
                         <div className="rounded-xl border p-4">

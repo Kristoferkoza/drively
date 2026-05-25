@@ -14,6 +14,8 @@ export interface SchoolAccessFlags {
     canManageStudents: boolean;
     canViewDocuments: boolean;
     canManageDocuments: boolean;
+    canViewExams: boolean;
+    canManageExams: boolean;
     canViewStaff: boolean;
     canManageStaff: boolean;
     canManageStaffPermissions: boolean;
@@ -69,6 +71,13 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
             permissions.canManageStudents,
         canManageDocuments:
             permissions.canManageDocuments || permissions.canManageStudents,
+        canViewExams:
+            permissions.canViewExams ||
+            permissions.canManageExams ||
+            permissions.canViewStudents ||
+            permissions.canManageStudents,
+        canManageExams:
+            permissions.canManageExams || permissions.canManageStudents,
         canViewStaff:
             permissions.canViewStaff ||
             permissions.canManageStaff ||
@@ -123,6 +132,10 @@ const hasSchoolAccessRequirement = (
             return access.canViewDocuments;
         case 'canManageDocuments':
             return access.canManageDocuments;
+        case 'canViewExams':
+            return access.canViewExams;
+        case 'canManageExams':
+            return access.canManageExams;
         case 'canViewStaff':
             return access.canViewStaff;
         case 'canManageStaff':

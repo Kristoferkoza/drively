@@ -7,6 +7,7 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 import { courseDocumentSchema } from '@/lib/course-readiness/schemas';
+import { courseExamSchema } from '@/lib/course-exams/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 
 const courseProgressSectionSchema = z.object({
@@ -77,6 +78,7 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     documents: z.array(courseDocumentSchema),
     payments: z.array(studentPaymentDetailSchema),
     recentLessons: z.array(drivingLessonSchema),
+    exams: z.array(courseExamSchema),
     schoolNotes: z.string(),
 });
 

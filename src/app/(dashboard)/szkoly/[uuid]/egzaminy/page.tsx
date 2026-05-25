@@ -1,0 +1,84 @@
+import type { SearchParams } from 'nuqs/server';
+import { ClipboardCheck } from 'lucide-react';
+
+import { DashboardHeader } from '@/components/DashboardHeader';
+
+import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolStudents } from '../kursanci/lib/api';
+import { ExamsSection } from './components/ExamsSection';
+import { ExamsSummaryCards } from './components/ExamsSummaryCards';
+import { loadSchoolExamsSearchParams } from './lib/searchParams';
+import { getSchoolCourseExams } from './lib/service';
+
+export default async function SchoolExamsPage({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ uuid: string }>;
+    searchParams: Promise<SearchParams>;
+}) {
+    const { uuid } = await params;
+    const {
+        szukaj,
+        kategoria,
+        rodzaj,
+        typ,
+        status,
+        od,
+        do: scheduledTo,
+        sortowanie,
+        limit,
+        offset,
+    } = await loadSchoolExamsSearchParams(searchParams);
+
+    const access = await getSchoolAccessOrNotFound(uuid, {
+        requireAny: ['canViewExams', 'canViewStudents'],
+    });
+
+    const [exams, students] = await Promise.all([
+        getSchoolCourseExams(uuid, {
+            search: szukaj,
+            category: kategoria,
+            examKind: rodzaj,
+            examType: typ,
+            status,
+            scheduledFrom: od,
+            scheduledTo,
+            sortBy: sortowanie,
+            limit,
+            offset,
+        }),
+        getSchoolStudents(uuid, {
+            search: '',
+            category: '',
+            status: 'ACTIVE',
+            instructor: '',
+            paymentStatus: '',
+            progress: '',
+            sortBy: 'name-asc',
+            limit: 200,
+            offset: 0,
+        }),
+    ]);
+
+    return (
+        <div className="space-y-6">
+            <DashboardHeader
+                title="Egzaminy kursantów"
+                description="Oznaczaj egzaminy wewnętrzne i śledź ręcznie wpisane terminy oraz wyniki egzaminów WORD."
+                icon={ClipboardCheck}
+                iconColor="blue"
+                backLinkHref={`/szkoly/${uuid}`}
+                backLinkText="Wróć do strony głównej"
+            />
+
+            <ExamsSummaryCards exams={exams} />
+            <ExamsSection
+                schoolUuid={uuid}
+                exams={exams}
+                students={students.items}
+                canManageExams={access.canManageExams || access.canManageStudents}
+            />
+        </div>
+    );
+}

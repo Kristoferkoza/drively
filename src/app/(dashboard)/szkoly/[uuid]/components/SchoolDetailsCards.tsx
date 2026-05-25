@@ -1,4 +1,5 @@
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
+import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { PricingCard } from '../(pricing)/components/PricingCard';
@@ -34,6 +35,12 @@ export const SchoolDetailsCards = ({
     const showDocuments =
         p.canViewDocuments ||
         p.canManageDocuments ||
+        p.canViewStudents ||
+        p.canManageStudents;
+
+    const showExams =
+        p.canViewExams ||
+        p.canManageExams ||
         p.canViewStudents ||
         p.canManageStudents;
 
@@ -101,6 +108,8 @@ export const SchoolDetailsCards = ({
             {showCoursesAndPricing && (
                 <PricingCard schoolUuid={schoolDetails.uuid} />
             )}
+
+            {showExams && <ExamsCard schoolUuid={schoolDetails.uuid} />}
 
             {(showDocuments || showReports) && (
                 <ReportsCard schoolUuid={schoolDetails.uuid} />

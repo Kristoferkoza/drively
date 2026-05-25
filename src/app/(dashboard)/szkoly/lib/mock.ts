@@ -15,6 +15,10 @@ const instructorMembershipPermissions: WorkPermissions = {
     canViewDocuments: true,
     canManageDocuments: false,
 
+    // Exams
+    canViewExams: true,
+    canManageExams: false,
+
     // Staff
     canViewStaff: false,
     canManageStaff: false,
@@ -61,6 +65,10 @@ const managerMembershipPermissions: WorkPermissions = {
     canManageStudents: true,
     canViewDocuments: true,
     canManageDocuments: true,
+
+    // Exams
+    canViewExams: true,
+    canManageExams: true,
 
     // Staff
     canViewStaff: true,

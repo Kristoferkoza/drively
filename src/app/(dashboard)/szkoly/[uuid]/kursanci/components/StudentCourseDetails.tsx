@@ -1,4 +1,4 @@
-import { Calendar, Car, CreditCard, Mail, Phone, Shield, StickyNote, User } from 'lucide-react';
+import { Calendar, CalendarCheck, Car, CreditCard, Mail, Phone, Shield, StickyNote, User } from 'lucide-react';
 
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
@@ -9,6 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import {
+    getCourseExamKindLabel,
+    getCourseExamStatusLabel,
+    getCourseExamStatusVariant,
+    getCourseExamTypeLabel,
+} from '@/lib/course-exams/constants';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -33,6 +39,8 @@ const getLessonStatusLabel = (status: LessonStatus): string => {
         case 'cancelled':
             return 'Odwołana';
     }
+
+    return status;
 };
 
 const getLessonStatusVariant = (status: LessonStatus): BadgeVariant => {
@@ -44,6 +52,8 @@ const getLessonStatusVariant = (status: LessonStatus): BadgeVariant => {
         case 'cancelled':
             return 'destructive';
     }
+
+    return 'secondary';
 };
 
 export const StudentCourseDetails = ({
@@ -115,6 +125,54 @@ export const StudentCourseDetails = ({
                     editable={canManageReadiness}
                     formAction={canManageReadiness ? updateReadinessAction : undefined}
                 />
+
+                <div className="space-y-3 rounded-xl border p-4">
+                    <IconText icon={CalendarCheck} className="text-sm font-bold">
+                        Egzaminy
+                    </IconText>
+                    {student.exams.length > 0 ? (
+                        <div className="space-y-2">
+                            {student.exams.map((exam) => (
+                                <div
+                                    key={exam.uuid}
+                                    className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                    <div className="space-y-1 text-sm">
+                                        <div className="font-bold">
+                                            {getCourseExamKindLabel(exam.examKind)} ·{' '}
+                                            {getCourseExamTypeLabel(exam.examType)}
+                                        </div>
+                                        <div className="text-muted-foreground text-xs">
+                                            {exam.scheduledAt ? (
+                                                <DateTime date={exam.scheduledAt} format="datetime" />
+                                            ) : (
+                                                'Bez terminu'
+                                            )}
+                                            {exam.theoryPoints !== null
+                                                ? ` · ${exam.theoryPoints}/74 pkt`
+                                                : ''}
+                                        </div>
+                                        {exam.resultNote ? (
+                                            <div className="text-muted-foreground text-xs">
+                                                {exam.resultNote}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                    <Badge
+                                        variant={getCourseExamStatusVariant(exam.status)}
+                                        showIcon={false}
+                                    >
+                                        {getCourseExamStatusLabel(exam.status)}
+                                    </Badge>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground text-sm">
+                            Brak egzaminów przypisanych do tego kursu.
+                        </p>
+                    )}
+                </div>
 
                 <div className="space-y-3 rounded-xl border p-4">
                     <h2 className="text-sm font-bold">Dokumenty</h2>

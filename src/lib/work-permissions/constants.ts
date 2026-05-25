@@ -8,6 +8,7 @@ type PermissionAreaKey =
     | 'lessons'
     | 'students'
     | 'documents'
+    | 'exams'
     | 'staff'
     | 'vehicles'
     | 'announcements'
@@ -42,6 +43,11 @@ export const PERMISSION_AREAS: PermissionArea[] = [
         key: 'documents',
         label: 'Dokumenty',
         enabled: (p) => p.canViewDocuments || p.canManageDocuments,
+    },
+    {
+        key: 'exams',
+        label: 'Egzaminy',
+        enabled: (p) => p.canViewExams || p.canManageExams,
     },
     {
         key: 'staff',

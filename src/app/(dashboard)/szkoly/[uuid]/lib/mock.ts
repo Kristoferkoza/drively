@@ -14,6 +14,8 @@ const instructorSchoolPermissions: WorkPermissions = {
     canManageStudents: false,
     canViewDocuments: true,
     canManageDocuments: false,
+    canViewExams: true,
+    canManageExams: false,
 
     // Staff
     canViewStaff: false,
@@ -61,6 +63,8 @@ const managerSchoolPermissions: WorkPermissions = {
     canManageStudents: true,
     canViewDocuments: true,
     canManageDocuments: true,
+    canViewExams: true,
+    canManageExams: true,
 
     // Staff
     canViewStaff: true,

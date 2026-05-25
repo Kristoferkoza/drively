@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { courseExamSchema } from '@/lib/course-exams/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
     createRawSchema,
@@ -58,6 +59,7 @@ export const myCourseSchema = z.object({
     }),
 
     payment: coursePaymentSchema.nullable(),
+    exams: z.array(courseExamSchema).default([]),
 });
 
 export const myCoursesSchema = z.array(myCourseSchema);

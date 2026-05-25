@@ -6,6 +6,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { CourseDetails } from '../components/CourseDetails';
 import { getMyCourse, getMyCourseReadiness } from '../lib/api';
+import { createMyCourseStateExamAction } from '../lib/actions';
 
 export default async function MyCourseDetailsPage({
     params,
@@ -33,7 +34,11 @@ export default async function MyCourseDetailsPage({
                 backLinkText="Wróć do kursów"
             />
 
-            <CourseDetails course={course} readiness={readiness} />
+            <CourseDetails
+                course={course}
+                readiness={readiness}
+                createStateExamAction={createMyCourseStateExamAction.bind(null, uuid)}
+            />
         </div>
     );
 }

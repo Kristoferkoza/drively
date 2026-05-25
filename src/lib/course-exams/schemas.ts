@@ -1,0 +1,69 @@
+import { z } from 'zod';
+
+import {
+    createRawSchema,
+    dateTimeSchema,
+} from '@/lib/schemas/transforms';
+
+export const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
+export const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
+export const courseExamStatusSchema = z.enum([
+    'SCHEDULED',
+    'PASSED',
+    'FAILED',
+    'CANCELLED',
+]);
+
+export const courseExamSchema = z.object({
+    uuid: z.uuid(),
+    enrollmentUuid: z.uuid(),
+    studentName: z.string(),
+    studentEmail: z.email(),
+    category: z.string(),
+    courseLabel: z.string(),
+    examKind: courseExamKindSchema,
+    examType: courseExamTypeSchema,
+    label: z.string(),
+    status: courseExamStatusSchema,
+    scheduledAt: dateTimeSchema.nullable(),
+    theoryPoints: z.number().int().min(0).max(74).nullable(),
+    practicePassed: z.boolean().nullable(),
+    resultNote: z.string(),
+    createdAt: dateTimeSchema,
+    updatedAt: dateTimeSchema,
+});
+
+export const courseExamListResponseSchema = z.object({
+    items: z.array(courseExamSchema),
+    totalCount: z.number().int().min(0),
+    scheduledCount: z.number().int().min(0),
+    passedCount: z.number().int().min(0),
+    failedCount: z.number().int().min(0),
+    upcomingCount: z.number().int().min(0),
+});
+
+export const courseExamWriteSchema = z.object({
+    schoolUuid: z.uuid().optional(),
+    examUuid: z.uuid().optional(),
+    enrollmentUuid: z.uuid().optional(),
+    examKind: courseExamKindSchema,
+    examType: courseExamTypeSchema,
+    status: courseExamStatusSchema,
+    scheduledAt: z.string().optional(),
+    theoryPoints: z.coerce.number().int().min(0).max(74).nullable().optional(),
+    practicePassed: z.boolean().nullable().optional(),
+    resultNote: z.string().max(1000).optional(),
+});
+
+export const rawCourseExamSchema = createRawSchema(courseExamSchema);
+export const rawCourseExamListResponseSchema = createRawSchema(
+    courseExamListResponseSchema,
+);
+export const rawCourseExamsSchema = createRawSchema(z.array(courseExamSchema));
+
+export type CourseExam = z.output<typeof courseExamSchema>;
+export type CourseExamKind = z.output<typeof courseExamKindSchema>;
+export type CourseExamType = z.output<typeof courseExamTypeSchema>;
+export type CourseExamStatus = z.output<typeof courseExamStatusSchema>;
+export type CourseExamListResponse = z.output<typeof courseExamListResponseSchema>;
+export type CourseExamWriteInput = z.output<typeof courseExamWriteSchema>;
