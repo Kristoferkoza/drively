@@ -10,6 +10,8 @@ export const workPermissionsSchema = z.object({
     // Students
     canViewStudents: z.boolean(), // Allows access to student lists, profiles, and learning progress.
     canManageStudents: z.boolean(), // Allows creating and editing student data and handling student lifecycle actions.
+    canViewDocuments: z.boolean(), // Allows access to candidate document checklists and verification status.
+    canManageDocuments: z.boolean(), // Allows updating received, correction, and accepted document statuses.
 
     // Staff
     canViewStaff: z.boolean(), // Allows access to staff lists, profiles, and roles.

@@ -5,7 +5,7 @@ import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 export const ReportsCard = ({ schoolUuid }: { schoolUuid: string }) => {
     return (
         <DashboardCardWrapper
-            title="Raporty i dokumenty"
+            title="Dokumenty kursantów"
             schoolUuid={schoolUuid}
             href="dokumenty"
             icon={FileText}
@@ -13,7 +13,7 @@ export const ReportsCard = ({ schoolUuid }: { schoolUuid: string }) => {
         >
             <div className="py-2">
                 <p className="text-muted-foreground text-sm">
-                    Zawartość tej sekcji zostanie uzupełniona wkrótce.
+                    Sprawdzaj PKK, orzeczenia lekarskie, zgody opiekunów i dokumenty wymagane dla kategorii zawodowych.
                 </p>
             </div>
         </DashboardCardWrapper>

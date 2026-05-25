@@ -12,6 +12,7 @@ import {
     Tags,
     UserCheck,
     Users,
+    FileText,
     Wrench,
     type LucideIcon,
 } from 'lucide-react';
@@ -55,6 +56,14 @@ export const PERMISSION_META = {
     canManageStudents: {
         label: 'Edycja kursantów',
         icon: Users,
+    },
+    canViewDocuments: {
+        label: 'Dokumenty kursantów',
+        icon: FileText,
+    },
+    canManageDocuments: {
+        label: 'Edycja dokumentów kursantów',
+        icon: FileText,
     },
 
     // Staff
@@ -190,7 +199,9 @@ export const getMembershipAccessLabel = (
     if (isManager) return 'Manager';
 
     const isOffice =
-        permissions.canManageStudents || permissions.canManageLessons;
+        permissions.canManageStudents ||
+        permissions.canManageDocuments ||
+        permissions.canManageLessons;
 
     if (isOffice) return 'Biuro';
 

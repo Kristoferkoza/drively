@@ -7,6 +7,7 @@ export const PERMISSION_KEYS = Object.keys(PERMISSION_META) as PermissionKey[];
 type PermissionAreaKey =
     | 'lessons'
     | 'students'
+    | 'documents'
     | 'staff'
     | 'vehicles'
     | 'announcements'
@@ -36,6 +37,11 @@ export const PERMISSION_AREAS: PermissionArea[] = [
         key: 'students',
         label: 'Kursanci',
         enabled: (p) => p.canViewStudents || p.canManageStudents,
+    },
+    {
+        key: 'documents',
+        label: 'Dokumenty',
+        enabled: (p) => p.canViewDocuments || p.canManageDocuments,
     },
     {
         key: 'staff',

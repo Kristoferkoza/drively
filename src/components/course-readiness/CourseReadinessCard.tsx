@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import type {
+    CourseDocumentStatus,
     CourseReadiness,
     CourseReadinessItemStatus,
 } from '@/lib/course-readiness/schemas';
@@ -48,6 +49,38 @@ const getItemLabel = (status: CourseReadinessItemStatus): string => {
             return 'Brakuje';
         case 'NOT_REQUIRED':
             return 'Niewymagane';
+    }
+};
+
+const getDocumentStatusLabel = (status: CourseDocumentStatus): string => {
+    switch (status) {
+        case 'MISSING':
+            return 'Brak';
+        case 'RECEIVED':
+        case 'PENDING':
+            return 'Otrzymany';
+        case 'NEEDS_CORRECTION':
+        case 'REJECTED':
+            return 'Do poprawy';
+        case 'ACCEPTED':
+            return 'Zaakceptowany';
+    }
+};
+
+const getDocumentStatusVariant = (
+    status: CourseDocumentStatus,
+): BadgeVariant => {
+    switch (status) {
+        case 'MISSING':
+            return 'warning';
+        case 'RECEIVED':
+        case 'PENDING':
+            return 'pending';
+        case 'NEEDS_CORRECTION':
+        case 'REJECTED':
+            return 'destructive';
+        case 'ACCEPTED':
+            return 'success';
     }
 };
 
@@ -154,6 +187,39 @@ export const CourseReadinessCard = ({
                 ))}
             </div>
 
+            {readiness.documents.length > 0 ? (
+                <div className="space-y-3 rounded-xl border p-4">
+                    <h3 className="text-sm font-bold">Dokumenty do dostarczenia</h3>
+                    <div className="space-y-2">
+                        {readiness.documents.map((document) => (
+                            <div
+                                key={document.uuid}
+                                className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                <div className="space-y-1">
+                                    <div className="text-sm font-bold">
+                                        {document.typeLabel}
+                                    </div>
+                                    <p className="text-muted-foreground text-xs">
+                                        {document.typeDescription}
+                                    </p>
+                                    {document.note ? (
+                                        <p className="text-xs">Notatka: {document.note}</p>
+                                    ) : null}
+                                </div>
+                                <Badge
+                                    variant={getDocumentStatusVariant(document.status)}
+                                    showIcon={false}
+                                    className="w-fit"
+                                >
+                                    {getDocumentStatusLabel(document.status)}
+                                </Badge>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ) : null}
+
             {readiness.notes ? (
                 <div className="rounded-xl border p-4">
                     <h3 className="text-sm font-bold">Notatka szkoły</h3>
@@ -199,6 +265,16 @@ export const CourseReadinessCard = ({
                                     : 'Pole opcjonalne dla pełnoletniego kursanta.'
                             }
                         />
+                        {readiness.psychologicalCertificateRequired ? (
+                            <ReadinessCheckbox
+                                id="psychologicalCertificateCompleted"
+                                name="psychologicalCertificateCompleted"
+                                label="Orzeczenie psychologiczne dostarczone"
+                                defaultChecked={
+                                    readiness.manual.psychologicalCertificateCompleted
+                                }
+                            />
+                        ) : null}
                         <ReadinessCheckbox
                             id="theoryCompleted"
                             name="theoryCompleted"

@@ -24,6 +24,10 @@ export const updateStudentReadiness = async (
             formData,
             'guardianConsentCompleted',
         ),
+        psychologicalCertificateCompleted: getCheckboxValue(
+            formData,
+            'psychologicalCertificateCompleted',
+        ),
         theoryCompleted: getCheckboxValue(formData, 'theoryCompleted'),
         theoryPassedInWord: getCheckboxValue(formData, 'theoryPassedInWord'),
         firstAidCompleted: getCheckboxValue(formData, 'firstAidCompleted'),

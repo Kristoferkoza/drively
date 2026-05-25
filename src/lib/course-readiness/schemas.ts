@@ -19,13 +19,16 @@ export const courseDocumentTypeSchema = z.enum([
     'PKK',
     'MEDICAL_CERTIFICATE',
     'GUARDIAN_CONSENT',
+    'PSYCHOLOGICAL_CERTIFICATE',
     'OTHER',
 ]);
 
 export const courseDocumentStatusSchema = z.enum([
     'MISSING',
-    'PENDING',
+    'RECEIVED',
+    'NEEDS_CORRECTION',
     'ACCEPTED',
+    'PENDING',
     'REJECTED',
 ]);
 
@@ -41,10 +44,14 @@ export const courseReadinessItemSchema = z.object({
 export const courseDocumentSchema = z.object({
     uuid: z.uuid(),
     type: courseDocumentTypeSchema,
+    typeLabel: z.string(),
+    typeDescription: z.string(),
     status: courseDocumentStatusSchema,
+    required: z.boolean(),
     documentNumber: z.string(),
     note: z.string(),
     verifiedAt: dateTimeSchema.nullable(),
+    verifiedByName: z.string(),
 });
 
 export const courseReadinessManualSchema = z.object({
@@ -52,6 +59,7 @@ export const courseReadinessManualSchema = z.object({
     pkkCompleted: z.boolean(),
     medicalCertificateCompleted: z.boolean(),
     guardianConsentCompleted: z.boolean(),
+    psychologicalCertificateCompleted: z.boolean(),
     theoryCompleted: z.boolean(),
     theoryPassedInWord: z.boolean(),
     firstAidCompleted: z.boolean(),
@@ -66,6 +74,7 @@ export const courseReadinessSchema = z.object({
     theoryExamReady: z.boolean(),
     practicalExamReady: z.boolean(),
     guardianConsentRequired: z.boolean(),
+    psychologicalCertificateRequired: z.boolean(),
     pkkNumber: z.string(),
     notes: z.string(),
     updatedAt: dateTimeSchema.nullable(),
@@ -81,3 +90,7 @@ export type CourseReadinessItemStatus = z.infer<
     typeof courseReadinessItemStatusSchema
 >;
 export type CourseReadinessStatus = z.infer<typeof courseReadinessStatusSchema>;
+
+export type CourseDocument = z.infer<typeof courseDocumentSchema>;
+export type CourseDocumentStatus = z.infer<typeof courseDocumentStatusSchema>;
+export type CourseDocumentType = z.infer<typeof courseDocumentTypeSchema>;

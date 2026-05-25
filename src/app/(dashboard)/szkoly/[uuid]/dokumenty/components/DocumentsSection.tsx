@@ -1,0 +1,41 @@
+'use client';
+
+import { useTransition } from 'react';
+
+import { Pagination } from '@/components/pagination/Pagination';
+
+import type { SchoolCourseDocumentListResponse } from '../lib/schemas';
+import { DocumentFilters } from './DocumentFilters';
+import { DocumentsTable } from './DocumentsTable';
+
+interface DocumentsSectionProps {
+    schoolUuid: string;
+    documents: SchoolCourseDocumentListResponse;
+    canManageDocuments: boolean;
+}
+
+export const DocumentsSection = ({
+    schoolUuid,
+    documents,
+    canManageDocuments,
+}: DocumentsSectionProps) => {
+    const [pending, startTransition] = useTransition();
+
+    return (
+        <div className="space-y-4" aria-busy={pending}>
+            <DocumentFilters startTransition={startTransition} />
+            <div className={pending ? 'opacity-60' : undefined}>
+                <DocumentsTable
+                    schoolUuid={schoolUuid}
+                    documents={documents.items}
+                    canManageDocuments={canManageDocuments}
+                />
+                <Pagination
+                    totalItems={documents.totalCount}
+                    pending={pending}
+                    startTransition={startTransition}
+                />
+            </div>
+        </div>
+    );
+};

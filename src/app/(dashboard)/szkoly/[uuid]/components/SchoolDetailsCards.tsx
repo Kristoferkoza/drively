@@ -31,6 +31,12 @@ export const SchoolDetailsCards = ({
 
     const showStudents = p.canViewStudents || p.canManageStudents;
 
+    const showDocuments =
+        p.canViewDocuments ||
+        p.canManageDocuments ||
+        p.canViewStudents ||
+        p.canManageStudents;
+
     const showFinances = p.canViewFinances || p.canManageFinances;
 
     const showCoursesAndPricing =
@@ -96,7 +102,9 @@ export const SchoolDetailsCards = ({
                 <PricingCard schoolUuid={schoolDetails.uuid} />
             )}
 
-            {showReports && <ReportsCard schoolUuid={schoolDetails.uuid} />}
+            {(showDocuments || showReports) && (
+                <ReportsCard schoolUuid={schoolDetails.uuid} />
+            )}
 
             {showFinances && (
                 <FinancesCard
