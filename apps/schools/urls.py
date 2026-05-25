@@ -7,6 +7,8 @@ from .views import (
     MyCourseReadinessView,
     InstructorAvailabilityDetailView,
     MyInstructorAvailabilityView,
+    MyCourseExamDetailView,
+    MyCourseExamListCreateView,
     MyUpcomingDrivingLessonListView,
     PublicCourseOfferDetailView,
     PublicDrivingSchoolDetailView,
@@ -28,6 +30,8 @@ from .views import (
     SchoolAnnouncementListCreateView,
     SchoolAvailabilityView,
     SchoolCourseDocumentDetailView,
+    SchoolCourseExamDetailView,
+    SchoolCourseExamListCreateView,
     SchoolCourseDocumentListView,
     SchoolCourseOfferDeactivateView,
     SchoolCourseOfferDetailView,
@@ -117,6 +121,16 @@ urlpatterns = [
         name="school-finance-export",
     ),
     path(
+        "memberships/<uuid:school_uuid>/exams/",
+        SchoolCourseExamListCreateView.as_view(),
+        name="school-course-exam-list-create",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/exams/<uuid:exam_uuid>/",
+        SchoolCourseExamDetailView.as_view(),
+        name="school-course-exam-detail",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/documents/",
         SchoolCourseDocumentListView.as_view(),
         name="school-course-document-list",
@@ -191,6 +205,16 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/readiness/",
         MyCourseReadinessView.as_view(),
         name="my-course-readiness",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/exams/",
+        MyCourseExamListCreateView.as_view(),
+        name="my-course-exam-list-create",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/exams/<uuid:exam_uuid>/",
+        MyCourseExamDetailView.as_view(),
+        name="my-course-exam-detail",
     ),
     path(
         "my-lessons/upcoming/",

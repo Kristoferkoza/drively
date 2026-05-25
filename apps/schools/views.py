@@ -26,6 +26,9 @@ from .models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
     CourseEnrollmentStatus,
     CoursePayment,
     CoursePaymentStatus,
@@ -49,6 +52,10 @@ from .serializers import (
     CourseDocumentUpdateSerializer,
     CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
+    CourseExamListResponseSerializer,
+    CourseExamSerializer,
+    CourseExamUpdateSerializer,
+    CourseExamWriteSerializer,
     CourseReadinessSerializer,
     CourseReadinessUpdateSerializer,
     MyInstructorAvailabilitySerializer,
@@ -120,6 +127,8 @@ DOCUMENT_VIEW_PERMISSION_KEYS = (
     "canManageStudents",
 )
 DOCUMENT_MANAGE_PERMISSION_KEYS = ("canManageDocuments", "canManageStudents")
+EXAM_VIEW_PERMISSION_KEYS = ("canViewExams", "canManageExams", "canViewStudents", "canManageStudents")
+EXAM_MANAGE_PERMISSION_KEYS = ("canManageExams", "canManageStudents")
 STAFF_VIEW_PERMISSION_KEYS = (
     "canViewStaff",
     "canManageStaff",
@@ -293,6 +302,24 @@ def get_school_document_management_membership(user, school_uuid):
         school_uuid,
         DOCUMENT_MANAGE_PERMISSION_KEYS,
         "Nie masz uprawnień do zarządzania dokumentami kursantów tej szkoły.",
+    )
+
+
+def get_school_exam_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        EXAM_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania egzaminów kursantów tej szkoły.",
+    )
+
+
+def get_school_exam_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        EXAM_MANAGE_PERMISSION_KEYS,
+        "Nie masz uprawnień do zarządzania egzaminami kursantów tej szkoły.",
     )
 
 
@@ -727,7 +754,16 @@ def get_user_course_enrollments(user):
                 "driving_lessons",
                 queryset=upcoming_lessons,
                 to_attr="prefetched_upcoming_lessons",
-            )
+            ),
+            Prefetch(
+                "exams",
+                queryset=get_course_exam_queryset().order_by(
+                    "scheduled_at",
+                    "created_at",
+                    "id",
+                ),
+                to_attr="prefetched_course_exams",
+            ),
         )
         .order_by("status", "-started_at", "-created_at")
     )
@@ -832,6 +868,124 @@ def get_document_counts(queryset):
     ).count()
     accepted_count = queryset.filter(status=CourseDocumentStatus.ACCEPTED).count()
     return missing_count, needs_correction_count, accepted_count
+
+
+def get_course_exam_queryset():
+    return CourseExam.objects.select_related(
+        "enrollment",
+        "enrollment__user",
+        "enrollment__school",
+        "school",
+        "created_by",
+        "updated_by",
+    )
+
+
+def get_school_course_exam_queryset(school):
+    return get_course_exam_queryset().filter(school=school)
+
+
+def apply_school_exam_filters(queryset, request):
+    query = (request.query_params.get("search") or "").strip()
+    if query:
+        queryset = queryset.filter(
+            Q(enrollment__user__first_name__icontains=query)
+            | Q(enrollment__user__last_name__icontains=query)
+            | Q(enrollment__user__email__icontains=query)
+            | Q(enrollment__course_label__icontains=query)
+        )
+
+    category = (request.query_params.get("category") or "").strip()
+    if category:
+        queryset = queryset.filter(enrollment__category__iexact=category)
+
+    kind = (request.query_params.get("examKind") or "").strip().upper()
+    if kind in CourseExamKind.values:
+        queryset = queryset.filter(kind=kind)
+
+    status_value = (request.query_params.get("status") or "").strip().upper()
+    if status_value in CourseExamStatus.values:
+        queryset = queryset.filter(status=status_value)
+
+    exam_type = (request.query_params.get("examType") or "").strip().upper()
+    if exam_type in {"THEORY", "PRACTICAL"}:
+        queryset = queryset.filter(type=exam_type)
+
+    scheduled_from = parse_date_query_param(request, "scheduledFrom")
+    if scheduled_from is not None:
+        queryset = queryset.filter(scheduled_at__date__gte=scheduled_from)
+
+    scheduled_to = parse_date_query_param(request, "scheduledTo")
+    if scheduled_to is not None:
+        queryset = queryset.filter(scheduled_at__date__lte=scheduled_to)
+
+    return queryset
+
+
+def order_course_exams(queryset, sort_by):
+    if sort_by == "date-desc":
+        return queryset.order_by(F("scheduled_at").desc(nulls_last=True), "-created_at")
+    if sort_by == "student":
+        return queryset.order_by(
+            "enrollment__user__last_name",
+            "enrollment__user__first_name",
+            "enrollment__user__email",
+            F("scheduled_at").asc(nulls_last=True),
+        )
+    return queryset.order_by(F("scheduled_at").asc(nulls_last=True), "created_at", "id")
+
+
+def get_course_exam_counts(queryset):
+    now = timezone.now()
+    scheduled_count = queryset.filter(status=CourseExamStatus.SCHEDULED).count()
+    passed_count = queryset.filter(status=CourseExamStatus.PASSED).count()
+    failed_count = queryset.filter(status=CourseExamStatus.FAILED).count()
+    upcoming_count = queryset.filter(
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at__gte=now,
+    ).count()
+    return scheduled_count, passed_count, failed_count, upcoming_count
+
+
+def create_exam_notification(exam, *, created):
+    user = exam.enrollment.user
+    if exam.status == CourseExamStatus.SCHEDULED:
+        if exam.scheduled_at is None:
+            message = f"Dodano planowany {exam.get_kind_display().lower()} {exam.get_type_display().lower()}."
+        else:
+            scheduled_at = timezone.localtime(exam.scheduled_at).strftime("%d.%m.%Y %H:%M")
+            message = f"Twój {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jest zaplanowany na {scheduled_at}."
+        title = "Egzamin zaplanowany" if created else "Termin egzaminu zaktualizowany"
+        notification_type = UserNotificationType.EXAM_SCHEDULED
+        notification_status = UserNotificationStatus.INFO
+        priority = UserNotificationPriority.MEDIUM
+    elif exam.status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}:
+        result_label = "zdany" if exam.status == CourseExamStatus.PASSED else "niezdany"
+        title = "Wynik egzaminu dostępny"
+        message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako {result_label}."
+        notification_type = UserNotificationType.EXAM_RESULT
+        notification_status = UserNotificationStatus.SUCCESS if exam.status == CourseExamStatus.PASSED else UserNotificationStatus.WARNING
+        priority = UserNotificationPriority.HIGH if exam.status == CourseExamStatus.FAILED else UserNotificationPriority.MEDIUM
+    elif exam.status == CourseExamStatus.CANCELLED:
+        title = "Egzamin odwołany"
+        message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako odwołany."
+        notification_type = UserNotificationType.EXAM_SCHEDULED
+        notification_status = UserNotificationStatus.WARNING
+        priority = UserNotificationPriority.MEDIUM
+    else:
+        return
+
+    UserNotification.objects.create(
+        user=user,
+        type=notification_type,
+        title=title,
+        message=message,
+        status=notification_status,
+        priority=priority,
+        school_name=exam.school.name,
+        action_url=f"/moje-kursy/{exam.enrollment.uuid}",
+        action_label="Zobacz kurs",
+    )
 
 
 def apply_school_student_filters(queryset, request):
@@ -1048,6 +1202,16 @@ STAFF_ROLE_FILTERS = {
     "owner": Q(position__icontains="właściciel") | Q(position__icontains="owner"),
     "manager": Q(position__icontains="manager") | Q(position__icontains="menedżer"),
 }
+
+
+def parse_date_query_param(request, name):
+    value = request.query_params.get(name)
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 
 def get_positive_int_query_param(request, name, default):
@@ -2049,11 +2213,155 @@ class SchoolStudentDetailView(APIView):
                     queryset=CourseDocument.objects.select_related("verified_by").order_by("type", "id"),
                     to_attr="prefetched_course_documents",
                 ),
+                Prefetch(
+                    "exams",
+                    queryset=get_course_exam_queryset().order_by(
+                        "scheduled_at",
+                        "created_at",
+                        "id",
+                    ),
+                    to_attr="prefetched_course_exams",
+                ),
             ),
             uuid=enrollment_uuid,
         )
         serializer = SchoolStudentDetailSerializer(enrollment)
         return Response(serializer.data)
+
+
+class SchoolCourseExamListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_exam_membership(request.user, school_uuid)
+        base_queryset = get_school_course_exam_queryset(membership.school)
+        queryset = apply_school_exam_filters(base_queryset, request)
+        scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(queryset)
+        queryset = order_course_exams(queryset, request.query_params.get("sortBy"))
+
+        total_count = queryset.count()
+        offset = get_positive_int_query_param(request, "offset", 0)
+        limit = get_positive_int_query_param(request, "limit", 20)
+        items = list(queryset[offset : offset + limit])
+
+        serializer = CourseExamListResponseSerializer(
+            {
+                "items": items,
+                "totalCount": total_count,
+                "scheduledCount": scheduled_count,
+                "passedCount": passed_count,
+                "failedCount": failed_count,
+                "upcomingCount": upcoming_count,
+            }
+        )
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_exam_management_membership(request.user, school_uuid)
+        serializer = CourseExamWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(user=request.user, school=membership.school)
+        create_exam_notification(exam, created=True)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolCourseExamDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, exam_uuid):
+        membership = get_school_exam_management_membership(request.user, school_uuid)
+        exam = get_object_or_404(
+            get_school_course_exam_queryset(membership.school).select_for_update(),
+            uuid=exam_uuid,
+        )
+        old_status = exam.status
+        old_scheduled_at = exam.scheduled_at
+        serializer = CourseExamUpdateSerializer(
+            data=request.data,
+            context={"instance": exam},
+        )
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(user=request.user, school=membership.school, instance=exam)
+        if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
+            create_exam_notification(exam, created=False)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data)
+
+
+class MyCourseExamListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        enrollment = get_object_or_404(
+            get_user_course_enrollments(request.user),
+            uuid=course_uuid,
+        )
+        exams = get_course_exam_queryset().filter(enrollment=enrollment).order_by(
+            F("scheduled_at").asc(nulls_last=True),
+            "created_at",
+            "id",
+        )
+        serializer = CourseExamSerializer(exams, many=True)
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def post(self, request, course_uuid):
+        enrollment = get_object_or_404(
+            CourseEnrollment.objects.select_for_update().filter(user=request.user),
+            uuid=course_uuid,
+        )
+        payload = {**request.data}
+        payload.setdefault("examKind", CourseExamKind.STATE)
+        serializer = CourseExamWriteSerializer(data=payload)
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(
+            user=request.user,
+            enrollment=enrollment,
+            allow_internal=False,
+        )
+        create_exam_notification(exam, created=True)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class MyCourseExamDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def patch(self, request, course_uuid, exam_uuid):
+        enrollment = get_object_or_404(
+            CourseEnrollment.objects.select_for_update().filter(user=request.user),
+            uuid=course_uuid,
+        )
+        exam = get_object_or_404(
+            get_course_exam_queryset().select_for_update().filter(
+                enrollment=enrollment,
+                kind=CourseExamKind.STATE,
+            ),
+            uuid=exam_uuid,
+        )
+        old_status = exam.status
+        old_scheduled_at = exam.scheduled_at
+        payload = {**request.data}
+        payload.setdefault("examKind", CourseExamKind.STATE)
+        serializer = CourseExamUpdateSerializer(
+            data=payload,
+            context={"instance": exam},
+        )
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(
+            user=request.user,
+            enrollment=enrollment,
+            instance=exam,
+            allow_internal=False,
+        )
+        if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
+            create_exam_notification(exam, created=False)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data)
 
 
 class SchoolCourseDocumentListView(APIView):

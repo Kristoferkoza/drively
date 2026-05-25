@@ -5,6 +5,8 @@ WORK_PERMISSION_LABELS = {
     "canManageAvailability": "Dostępność kadry",
     "canViewStudents": "Kursanci",
     "canManageStudents": "Edycja kursantów",
+    "canViewExams": "Egzaminy kursantów",
+    "canManageExams": "Edycja egzaminów kursantów",
     "canViewDocuments": "Dokumenty kursantów",
     "canManageDocuments": "Edycja dokumentów kursantów",
     "canViewStaff": "Kadra",
