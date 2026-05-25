@@ -95,20 +95,92 @@ from ..serializers import (
     UserConnectionsSerializer,
 )
 
+from ..selectors.availability import (
+    build_instructor_availability_profile,
+    build_school_availability_payload,
+    get_availability_slots,
+    get_instructor_availability_profile,
+)
+from ..selectors.common import (
+    get_active_staff_memberships,
+    get_local_day_bounds,
+    get_positive_int_query_param,
+    get_user_learning_hidden,
+    parse_date_query_param,
+)
+from ..selectors.documents import (
+    apply_school_document_filters,
+    get_document_counts,
+    get_school_course_document_queryset,
+)
+from ..selectors.exams import (
+    apply_school_exam_filters,
+    get_course_exam_counts,
+    get_course_exam_queryset,
+    get_school_course_exam_queryset,
+    order_course_exams,
+)
+from ..selectors.finances import (
+    FINANCE_PAYMENT_STATUS_MISSING,
+    FINANCE_PAYMENT_STATUSES,
+    apply_school_finance_filters,
+    get_school_finance_enrollments,
+    parse_finance_date_param,
+)
+from ..selectors.lessons import (
+    apply_school_lesson_filters,
+    get_driving_lesson_queryset,
+    get_lesson_status_filters,
+)
+from ..selectors.students import (
+    apply_school_student_filters,
+    get_school_student_enrollments,
+    get_student_course_status_filter,
+    get_user_course_enrollments,
+    order_school_student_enrollments,
+)
+from ..selectors.vehicles import (
+    apply_school_vehicle_filters,
+    get_school_vehicle_queryset,
+)
+from ..services.availability import (
+    is_lesson_within_availability,
+    normalize_local_time,
+    replace_availability_slots,
+)
+from ..services.documents import ensure_school_course_documents
+from ..services.exams import create_exam_notification
+from ..services.lessons import (
+    build_lesson_serializer_context,
+    build_lesson_time_label,
+    can_complete_driving_lesson,
+    can_manage_driving_lesson,
+    create_lesson_notification,
+    get_lesson_conflict_errors,
+    get_schedule_payload_value,
+    resolve_scheduled_lesson_payload,
+    update_enrollment_next_lesson,
+)
+from ..services.payments import (
+    build_finance_category_totals,
+    build_finance_monthly_revenue,
+    build_finance_payment_row,
+    build_finance_payment_rows,
+    build_finance_summary,
+    build_school_finance_csv_response,
+    build_school_finance_overview_payload,
+    finance_csv_status_label,
+    get_enrollment_category_name,
+    get_finance_outstanding_amount,
+    get_finance_payment_amount,
+    get_finance_payment_status,
+)
+from ..services.readiness import build_enrollment_readiness_payload
+from ..services.vehicles import deactivate_school_vehicle
 
-def get_user_learning_hidden(user) -> bool:
-    preferences, _ = UserNotificationPreferences.objects.get_or_create(user=user)
-    return not preferences.show_learning_section
 
 
-def get_active_staff_memberships(user):
-    return (
-        SchoolStaffMembership.objects.filter(
-            user=user, is_active=True, school__is_active=True
-        )
-        .select_related("school")
-        .order_by("school__name", "school__city")
-    )
+
 
 
 
@@ -368,744 +440,72 @@ def get_school_availability_management_membership(user, school_uuid):
     )
 
 
-def can_complete_driving_lesson(membership, lesson):
-    permissions = membership.permissions or {}
-    if permissions.get("canManageLessons"):
-        return True
-    return bool(
-        permissions.get("canTeachLessons")
-        and lesson.instructor_id
-        and lesson.instructor_id == membership.id
-    )
-
-
-def get_driving_lesson_queryset():
-    return DrivingLesson.objects.select_related(
-        "category",
-        "enrollment",
-        "enrollment__user",
-        "instructor",
-        "instructor__user",
-        "school",
-        "vehicle",
-    )
-
-
-def can_manage_driving_lesson(membership, lesson):
-    return bool((membership.permissions or {}).get("canManageLessons"))
-
-
-def normalize_local_time(value):
-    return timezone.localtime(value).time().replace(second=0, microsecond=0)
-
-
-def is_lesson_within_availability(school, instructor, starts_at, ends_at):
-    local_start = timezone.localtime(starts_at)
-    local_end = timezone.localtime(ends_at)
-    if local_start.date() != local_end.date():
-        return False
-
-    start_time = normalize_local_time(starts_at)
-    end_time = normalize_local_time(ends_at)
-    slots = InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor=instructor,
-    )
-
-    if slots.filter(
-        date=local_start.date(),
-        is_available=False,
-        starts_at__lt=end_time,
-        ends_at__gt=start_time,
-    ).exists():
-        return False
-
-    if slots.filter(
-        date=local_start.date(),
-        is_available=True,
-        starts_at__lte=start_time,
-        ends_at__gte=end_time,
-    ).exists():
-        return True
-
-    return slots.filter(
-        weekday=local_start.weekday(),
-        date__isnull=True,
-        is_available=True,
-        starts_at__lte=start_time,
-        ends_at__gte=end_time,
-    ).exists()
-
-
-def get_availability_slots(school, instructor):
-    return InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor=instructor,
-    ).order_by("date", "weekday", "starts_at")
-
-
-def build_instructor_availability_profile(instructor):
-    slots = list(get_availability_slots(instructor.school, instructor))
-    return {
-        "uuid": instructor.user.uuid,
-        "name": get_user_display_name(instructor.user),
-        "email": instructor.user.email,
-        "categories": instructor.categories,
-        "weeklyAvailability": build_weekly_availability(slots),
-        "dateExceptions": build_date_exceptions(slots),
-    }
-
-
-def build_school_availability_payload(school):
-    school_slots = list(get_availability_slots(school, None))
-    instructors = (
-        SchoolStaffMembership.objects.filter(school=school, is_active=True)
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
-    )
-    return {
-        "schoolAvailability": build_weekly_availability(school_slots),
-        "schoolDateExceptions": build_date_exceptions(school_slots),
-        "instructors": [
-            build_instructor_availability_profile(instructor)
-            for instructor in instructors
-            if (instructor.permissions or {}).get("canTeachLessons")
-        ],
-    }
-
-
-def get_instructor_availability_profile(school, instructor_uuid):
-    return get_object_or_404(
-        SchoolStaffMembership.objects.select_related("user"),
-        school=school,
-        user__uuid=instructor_uuid,
-        is_active=True,
-    )
-
-
-def replace_availability_slots(school, instructor, validated_data):
-    base_queryset = InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor=instructor,
-    )
-
-    if "weeklyAvailability" in validated_data:
-        base_queryset.filter(date__isnull=True).delete()
-        weekly_slots = []
-        for day_key, day_value in validated_data["weeklyAvailability"].items():
-            if not day_value["enabled"]:
-                continue
-            weekday = (
-                "MONDAY",
-                "TUESDAY",
-                "WEDNESDAY",
-                "THURSDAY",
-                "FRIDAY",
-                "SATURDAY",
-                "SUNDAY",
-            ).index(day_key)
-            for availability_range in day_value["ranges"]:
-                weekly_slots.append(
-                    InstructorAvailabilitySlot(
-                        school=school,
-                        instructor=instructor,
-                        weekday=weekday,
-                        starts_at=availability_range["from"],
-                        ends_at=availability_range["to"],
-                        is_available=True,
-                    )
-                )
-        InstructorAvailabilitySlot.objects.bulk_create(weekly_slots)
-
-    if "dateExceptions" in validated_data:
-        base_queryset.filter(date__isnull=False).delete()
-        exception_slots = [
-            InstructorAvailabilitySlot(
-                school=school,
-                instructor=instructor,
-                date=item["date"],
-                starts_at=item["starts_at"],
-                ends_at=item["ends_at"],
-                is_available=item["is_available"],
-                note=item["note"],
-            )
-            for item in validated_data["dateExceptions"]
-        ]
-        InstructorAvailabilitySlot.objects.bulk_create(exception_slots)
-
-
-def update_enrollment_next_lesson(enrollment):
-    next_lesson = (
-        enrollment.driving_lessons.filter(
-            status=DrivingLessonStatus.SCHEDULED,
-            starts_at__gt=timezone.now(),
-        )
-        .order_by("starts_at", "id")
-        .first()
-    )
-    enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
-    enrollment.save(update_fields=["next_lesson_at", "updated_at"])
-
-
-def create_lesson_notification(lesson, notification_type, title, message):
-    UserNotification.objects.create(
-        user=lesson.enrollment.user,
-        type=notification_type,
-        title=title,
-        message=message,
-        status=UserNotificationStatus.INFO,
-        priority=UserNotificationPriority.MEDIUM,
-        school_name=lesson.school.name,
-        action_url=f"/moje-kursy/{lesson.enrollment.uuid}",
-        action_label="Zobacz kurs",
-    )
-
-
-def build_lesson_time_label(lesson):
-    start = timezone.localtime(lesson.starts_at)
-    end = timezone.localtime(lesson.ends_at)
-    return f"{start:%d.%m.%Y} w godzinach {start:%H:%M}-{end:%H:%M}"
-
-
-def get_lesson_conflict_errors(
-    *,
-    school,
-    starts_at,
-    ends_at,
-    enrollment,
-    instructor,
-    vehicle,
-    excluded_lesson=None,
-):
-    queryset = DrivingLesson.objects.filter(
-        school=school,
-        status=DrivingLessonStatus.SCHEDULED,
-        starts_at__lt=ends_at,
-        ends_at__gt=starts_at,
-    )
-    if excluded_lesson is not None and excluded_lesson.pk:
-        queryset = queryset.exclude(pk=excluded_lesson.pk)
-
-    errors = []
-    if queryset.filter(enrollment=enrollment).exists():
-        errors.append("Kursant ma już zaplanowaną lekcję w tym terminie.")
-    if instructor and queryset.filter(instructor=instructor).exists():
-        errors.append("Instruktor ma już zaplanowaną lekcję w tym terminie.")
-    if vehicle and queryset.filter(vehicle=vehicle).exists():
-        errors.append("Pojazd jest już zajęty w tym terminie.")
-    return errors
-
-
-def get_schedule_payload_value(data, field_name, lesson, fallback):
-    if field_name in data:
-        return data[field_name]
-    if lesson is not None:
-        return fallback(lesson)
-    return None
-
-
-def resolve_scheduled_lesson_payload(membership, data, lesson=None):
-    school = membership.school
-    enrollment_uuid = get_schedule_payload_value(
-        data,
-        "enrollmentUuid",
-        lesson,
-        lambda item: item.enrollment.uuid,
-    )
-    instructor_uuid = get_schedule_payload_value(
-        data,
-        "instructorUuid",
-        lesson,
-        lambda item: item.instructor.user.uuid if item.instructor_id else None,
-    )
-    vehicle_uuid = get_schedule_payload_value(
-        data,
-        "vehicleUuid",
-        lesson,
-        lambda item: item.vehicle.uuid if item.vehicle_id else None,
-    )
-    category_code = get_schedule_payload_value(
-        data,
-        "category",
-        lesson,
-        lambda item: item.category.code,
-    )
-    starts_at = get_schedule_payload_value(
-        data,
-        "startsAt",
-        lesson,
-        lambda item: item.starts_at,
-    )
-    ends_at = get_schedule_payload_value(
-        data,
-        "endsAt",
-        lesson,
-        lambda item: item.ends_at,
-    )
-    practice_units = get_schedule_payload_value(
-        data,
-        "practiceUnits",
-        lesson,
-        lambda item: item.practice_units,
-    )
-
-    missing_fields = [
-        label
-        for label, value in (
-            ("enrollmentUuid", enrollment_uuid),
-            ("instructorUuid", instructor_uuid),
-            ("vehicleUuid", vehicle_uuid),
-            ("category", category_code),
-            ("startsAt", starts_at),
-            ("endsAt", ends_at),
-        )
-        if value in (None, "")
-    ]
-    if missing_fields:
-        raise ValidationError({"fields": f"Brak wymaganych pól: {', '.join(missing_fields)}."})
-
-    if ends_at <= starts_at:
-        raise ValidationError("Godzina zakończenia musi być późniejsza niż rozpoczęcia.")
-    if starts_at <= timezone.now():
-        raise ValidationError("Lekcję można zaplanować wyłącznie w przyszłości.")
-
-    enrollment = get_object_or_404(
-        CourseEnrollment.objects.select_related("user", "school"),
-        school=school,
-        uuid=enrollment_uuid,
-        status=CourseEnrollmentStatus.ACTIVE,
-    )
-    category = get_object_or_404(LicenseCategory, code=category_code, is_active=True)
-    if enrollment.category != category.code:
-        raise ValidationError("Kategoria lekcji musi być zgodna z kategorią kursu.")
-
-    instructor = get_object_or_404(
-        SchoolStaffMembership.objects.select_related("user"),
-        school=school,
-        user__uuid=instructor_uuid,
-        is_active=True,
-    )
-    if not (instructor.permissions or {}).get("canTeachLessons"):
-        raise ValidationError("Wybrany pracownik nie ma uprawnień instruktora.")
-
-    vehicle = get_object_or_404(
-        SchoolVehicle.objects.select_related("license_category"),
-        school=school,
-        uuid=vehicle_uuid,
-        is_active=True,
-        status=SchoolVehicleStatus.ACTIVE,
-    )
-    if vehicle.license_category_id != category.id:
-        raise ValidationError("Pojazd musi obsługiwać kategorię wybranej lekcji.")
-
-    if not is_lesson_within_availability(school, None, starts_at, ends_at):
-        raise ValidationError("Termin lekcji jest poza dostępnością szkoły.")
-    if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
-        raise ValidationError("Termin lekcji jest poza dostępnością instruktora.")
-
-    conflict_errors = get_lesson_conflict_errors(
-        school=school,
-        starts_at=starts_at,
-        ends_at=ends_at,
-        enrollment=enrollment,
-        instructor=instructor,
-        vehicle=vehicle,
-        excluded_lesson=lesson,
-    )
-    if conflict_errors:
-        raise ValidationError({"conflicts": conflict_errors})
-
-    return {
-        "enrollment": enrollment,
-        "school": school,
-        "instructor": instructor,
-        "vehicle": vehicle,
-        "category": category,
-        "starts_at": starts_at,
-        "ends_at": ends_at,
-        "practice_units": practice_units or 1,
-    }
-
-
-def build_lesson_serializer_context(membership):
-    return {
-        "can_complete_lesson": lambda lesson: can_complete_driving_lesson(
-            membership,
-            lesson,
-        ),
-        "can_manage_lesson": lambda lesson: can_manage_driving_lesson(
-            membership,
-            lesson,
-        ),
-    }
-
-
-def get_user_course_enrollments(user):
-    upcoming_lessons = get_driving_lesson_queryset().filter(
-        status=DrivingLessonStatus.SCHEDULED,
-        ends_at__gte=timezone.now(),
-    ).order_by("starts_at", "id")
-
-    return (
-        CourseEnrollment.objects.filter(user=user)
-        .select_related("school", "payment", "course_offer", "course_offer__category")
-        .prefetch_related(
-            Prefetch(
-                "driving_lessons",
-                queryset=upcoming_lessons,
-                to_attr="prefetched_upcoming_lessons",
-            ),
-            Prefetch(
-                "exams",
-                queryset=get_course_exam_queryset().order_by(
-                    "scheduled_at",
-                    "created_at",
-                    "id",
-                ),
-                to_attr="prefetched_course_exams",
-            ),
-        )
-        .order_by("status", "-started_at", "-created_at")
-    )
-
-
-def get_school_student_enrollments(school):
-    return (
-        CourseEnrollment.objects.filter(school=school)
-        .select_related("user", "school", "payment", "course_offer", "course_offer__category")
-        .annotate(
-            scheduled_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.SCHEDULED),
-                distinct=True,
-            ),
-            completed_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
-                distinct=True,
-            ),
-            cancelled_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.CANCELLED),
-                distinct=True,
-            ),
-        )
-    )
-
-
-def get_student_course_status_filter(value):
-    if not value:
-        return None
-    normalized = value.upper()
-    return normalized if normalized in CourseEnrollmentStatus.values else None
-
-
-def ensure_school_course_documents(school):
-    enrollments = (
-        CourseEnrollment.objects.filter(school=school)
-        .select_related("user", "course_offer", "course_offer__category")
-        .prefetch_related("documents")
-    )
-    for enrollment in enrollments:
-        sync_required_course_documents(enrollment)
-
-
-def get_school_course_document_queryset(school):
-    ensure_school_course_documents(school)
-    return (
-        CourseDocument.objects.filter(enrollment__school=school)
-        .select_related(
-            "verified_by",
-            "enrollment",
-            "enrollment__user",
-            "enrollment__school",
-            "enrollment__course_offer",
-            "enrollment__course_offer__category",
-        )
-        .order_by("enrollment__user__last_name", "enrollment__user__first_name", "type")
-    )
-
-
-def apply_school_document_filters(queryset, request):
-    search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
-    ).strip()
-    if search:
-        queryset = queryset.filter(
-            Q(enrollment__user__first_name__icontains=search)
-            | Q(enrollment__user__last_name__icontains=search)
-            | Q(enrollment__user__email__icontains=search)
-            | Q(enrollment__course_label__icontains=search)
-            | Q(document_number__icontains=search)
-        )
-
-    category = request.query_params.get("category") or request.query_params.get(
-        "kategoria"
-    )
-    if category:
-        queryset = queryset.filter(enrollment__category=category)
-
-    document_type = request.query_params.get("type") or request.query_params.get("typ")
-    if document_type:
-        queryset = queryset.filter(type=document_type)
-
-    document_status = request.query_params.get("status")
-    if document_status:
-        queryset = queryset.filter(status=document_status)
-
-    return queryset
-
-
-def get_document_counts(queryset):
-    missing_count = queryset.filter(status=CourseDocumentStatus.MISSING).count()
-    needs_correction_count = queryset.filter(
-        status__in=(
-            CourseDocumentStatus.NEEDS_CORRECTION,
-            CourseDocumentStatus.REJECTED,
-        )
-    ).count()
-    accepted_count = queryset.filter(status=CourseDocumentStatus.ACCEPTED).count()
-    return missing_count, needs_correction_count, accepted_count
-
-
-def get_course_exam_queryset():
-    return CourseExam.objects.select_related(
-        "enrollment",
-        "enrollment__user",
-        "enrollment__school",
-        "school",
-        "created_by",
-        "updated_by",
-    )
-
-
-def get_school_course_exam_queryset(school):
-    return get_course_exam_queryset().filter(school=school)
-
-
-def apply_school_exam_filters(queryset, request):
-    query = (request.query_params.get("search") or "").strip()
-    if query:
-        queryset = queryset.filter(
-            Q(enrollment__user__first_name__icontains=query)
-            | Q(enrollment__user__last_name__icontains=query)
-            | Q(enrollment__user__email__icontains=query)
-            | Q(enrollment__course_label__icontains=query)
-        )
-
-    category = (request.query_params.get("category") or "").strip()
-    if category:
-        queryset = queryset.filter(enrollment__category__iexact=category)
-
-    kind = (request.query_params.get("examKind") or "").strip().upper()
-    if kind in CourseExamKind.values:
-        queryset = queryset.filter(kind=kind)
-
-    status_value = (request.query_params.get("status") or "").strip().upper()
-    if status_value in CourseExamStatus.values:
-        queryset = queryset.filter(status=status_value)
-
-    exam_type = (request.query_params.get("examType") or "").strip().upper()
-    if exam_type in {"THEORY", "PRACTICAL"}:
-        queryset = queryset.filter(type=exam_type)
-
-    scheduled_from = parse_date_query_param(request, "scheduledFrom")
-    if scheduled_from is not None:
-        queryset = queryset.filter(scheduled_at__date__gte=scheduled_from)
-
-    scheduled_to = parse_date_query_param(request, "scheduledTo")
-    if scheduled_to is not None:
-        queryset = queryset.filter(scheduled_at__date__lte=scheduled_to)
-
-    return queryset
-
-
-def order_course_exams(queryset, sort_by):
-    if sort_by == "date-desc":
-        return queryset.order_by(F("scheduled_at").desc(nulls_last=True), "-created_at")
-    if sort_by == "student":
-        return queryset.order_by(
-            "enrollment__user__last_name",
-            "enrollment__user__first_name",
-            "enrollment__user__email",
-            F("scheduled_at").asc(nulls_last=True),
-        )
-    return queryset.order_by(F("scheduled_at").asc(nulls_last=True), "created_at", "id")
-
-
-def get_course_exam_counts(queryset):
-    now = timezone.now()
-    scheduled_count = queryset.filter(status=CourseExamStatus.SCHEDULED).count()
-    passed_count = queryset.filter(status=CourseExamStatus.PASSED).count()
-    failed_count = queryset.filter(status=CourseExamStatus.FAILED).count()
-    upcoming_count = queryset.filter(
-        status=CourseExamStatus.SCHEDULED,
-        scheduled_at__gte=now,
-    ).count()
-    return scheduled_count, passed_count, failed_count, upcoming_count
-
-
-def create_exam_notification(exam, *, created):
-    user = exam.enrollment.user
-    if exam.status == CourseExamStatus.SCHEDULED:
-        if exam.scheduled_at is None:
-            message = f"Dodano planowany {exam.get_kind_display().lower()} {exam.get_type_display().lower()}."
-        else:
-            scheduled_at = timezone.localtime(exam.scheduled_at).strftime("%d.%m.%Y %H:%M")
-            message = f"Twój {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jest zaplanowany na {scheduled_at}."
-        title = "Egzamin zaplanowany" if created else "Termin egzaminu zaktualizowany"
-        notification_type = UserNotificationType.EXAM_SCHEDULED
-        notification_status = UserNotificationStatus.INFO
-        priority = UserNotificationPriority.MEDIUM
-    elif exam.status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}:
-        result_label = "zdany" if exam.status == CourseExamStatus.PASSED else "niezdany"
-        title = "Wynik egzaminu dostępny"
-        message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako {result_label}."
-        notification_type = UserNotificationType.EXAM_RESULT
-        notification_status = UserNotificationStatus.SUCCESS if exam.status == CourseExamStatus.PASSED else UserNotificationStatus.WARNING
-        priority = UserNotificationPriority.HIGH if exam.status == CourseExamStatus.FAILED else UserNotificationPriority.MEDIUM
-    elif exam.status == CourseExamStatus.CANCELLED:
-        title = "Egzamin odwołany"
-        message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako odwołany."
-        notification_type = UserNotificationType.EXAM_SCHEDULED
-        notification_status = UserNotificationStatus.WARNING
-        priority = UserNotificationPriority.MEDIUM
-    else:
-        return
-
-    UserNotification.objects.create(
-        user=user,
-        type=notification_type,
-        title=title,
-        message=message,
-        status=notification_status,
-        priority=priority,
-        school_name=exam.school.name,
-        action_url=f"/moje-kursy/{exam.enrollment.uuid}",
-        action_label="Zobacz kurs",
-    )
-
-
-def apply_school_student_filters(queryset, request):
-    search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
-    ).strip()
-    if search:
-        queryset = queryset.filter(
-            Q(user__first_name__icontains=search)
-            | Q(user__last_name__icontains=search)
-            | Q(user__email__icontains=search)
-            | Q(user__phone__icontains=search)
-        )
-
-    category = request.query_params.get("category") or request.query_params.get(
-        "kategoria"
-    )
-    if category:
-        queryset = queryset.filter(category=category.strip().upper())
-
-    course_status = get_student_course_status_filter(
-        request.query_params.get("status") or ""
-    )
-    if course_status:
-        queryset = queryset.filter(status=course_status)
-
-    instructor = request.query_params.get("instructor") or request.query_params.get(
-        "instruktor"
-    )
-    if instructor == "unassigned":
-        queryset = queryset.filter(instructor_name="")
-    elif instructor == "assigned":
-        queryset = queryset.exclude(instructor_name="")
-
-    payment_status = (
-        request.query_params.get("paymentStatus")
-        or request.query_params.get("platnosc")
-        or ""
-    ).upper()
-    if payment_status == "MISSING":
-        queryset = queryset.filter(payment__isnull=True)
-    elif payment_status in CoursePaymentStatus.values:
-        queryset = queryset.filter(payment__status=payment_status)
-
-    progress = request.query_params.get("progress") or request.query_params.get(
-        "postep"
-    )
-    if progress == "practice_completed":
-        queryset = queryset.filter(practice_done__gte=F("practice_required"))
-    elif progress == "practice_pending":
-        queryset = queryset.filter(practice_done__lt=F("practice_required"))
-
-    return queryset
-
-
-def order_school_student_enrollments(queryset, sort_by):
-    if sort_by == "name-desc":
-        return queryset.order_by(
-            "-user__last_name",
-            "-user__first_name",
-            "-user__email",
-            "-created_at",
-        )
-    if sort_by == "newest":
-        return queryset.order_by("-created_at")
-    if sort_by == "oldest":
-        return queryset.order_by("created_at")
-    if sort_by == "next-lesson":
-        return queryset.order_by("next_lesson_at", "user__last_name", "user__first_name")
-    if sort_by == "practice-desc":
-        return queryset.order_by("-practice_done", "user__last_name", "user__first_name")
-    return queryset.order_by("user__last_name", "user__first_name", "user__email")
-
-
-def get_school_vehicle_queryset(school):
-    return (
-        SchoolVehicle.objects.filter(school=school)
-        .select_related("license_category")
-        .annotate(
-            scheduled_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.SCHEDULED),
-                distinct=True,
-            ),
-            completed_lessons_count=Count(
-                "driving_lessons",
-                filter=Q(driving_lessons__status=DrivingLessonStatus.COMPLETED),
-                distinct=True,
-            ),
-        )
-        .order_by("license_category__display_order", "brand", "model")
-    )
-
-
-def apply_school_vehicle_filters(queryset, request):
-    search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
-    ).strip()
-    if search:
-        queryset = queryset.filter(
-            Q(brand__icontains=search)
-            | Q(model__icontains=search)
-            | Q(registration_number__icontains=search)
-        )
-
-    category = request.query_params.get("category") or request.query_params.get(
-        "kategoria"
-    )
-    if category:
-        queryset = queryset.filter(license_category__code=category.strip().upper())
-
-    vehicle_status = (request.query_params.get("status") or "").strip().upper()
-    if vehicle_status in SchoolVehicleStatus.values:
-        queryset = queryset.filter(status=vehicle_status)
-
-    return queryset
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def active_course_offers():
@@ -1117,82 +517,10 @@ def active_course_offers():
     ).select_related("category", "school")
 
 
-def get_local_day_bounds(day):
-    timezone_obj = timezone.get_current_timezone()
-    start = timezone.make_aware(datetime.combine(day, time.min), timezone_obj)
-    end = start + timedelta(days=1)
-    return start, end
 
 
-def get_lesson_status_filters(request):
-    raw_statuses = request.query_params.getlist("status")
-    status_aliases = {
-        "scheduled": DrivingLessonStatus.SCHEDULED,
-        "completed": DrivingLessonStatus.COMPLETED,
-        "cancelled": DrivingLessonStatus.CANCELLED,
-    }
-
-    statuses = []
-    for raw_status in raw_statuses:
-        normalized = raw_status.strip()
-        if not normalized:
-            continue
-        normalized_upper = normalized.upper()
-        statuses.append(status_aliases.get(normalized.lower(), normalized_upper))
-
-    valid_statuses = set(DrivingLessonStatus.values)
-    return [status for status in statuses if status in valid_statuses]
 
 
-def apply_school_lesson_filters(queryset, request):
-    statuses = get_lesson_status_filters(request)
-    if statuses:
-        queryset = queryset.filter(status__in=statuses)
-
-    search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
-    ).strip()
-    if search:
-        queryset = queryset.filter(
-            Q(enrollment__user__first_name__icontains=search)
-            | Q(enrollment__user__last_name__icontains=search)
-            | Q(enrollment__user__email__icontains=search)
-        )
-
-    category = request.query_params.get("category") or request.query_params.get(
-        "kategoria"
-    )
-    if category:
-        queryset = queryset.filter(category__code=category)
-
-    term = request.query_params.get("term") or request.query_params.get("termin")
-    today = timezone.localdate()
-    if term == "today":
-        start, end = get_local_day_bounds(today)
-        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
-    elif term == "tomorrow":
-        start, end = get_local_day_bounds(today + timedelta(days=1))
-        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
-    elif term == "next_7_days":
-        start, _ = get_local_day_bounds(today)
-        _, end = get_local_day_bounds(today + timedelta(days=7))
-        queryset = queryset.filter(starts_at__gte=start, starts_at__lt=end)
-
-    scope = request.query_params.get("scope")
-    if scope == "upcoming":
-        queryset = queryset.filter(ends_at__gte=timezone.now())
-    elif scope == "past":
-        queryset = queryset.filter(
-            Q(ends_at__lt=timezone.now())
-            | Q(status__in=[
-                DrivingLessonStatus.COMPLETED,
-                DrivingLessonStatus.CANCELLED,
-            ])
-        )
-
-    return queryset
 
 
 STAFF_ROLE_FILTERS = {
@@ -1204,23 +532,8 @@ STAFF_ROLE_FILTERS = {
 }
 
 
-def parse_date_query_param(request, name):
-    value = request.query_params.get(name)
-    if not value:
-        return None
-    try:
-        return datetime.strptime(value, "%Y-%m-%d").date()
-    except ValueError:
-        return None
 
 
-def get_positive_int_query_param(request, name, default):
-    try:
-        value = int(request.query_params.get(name, default))
-    except (TypeError, ValueError):
-        return default
-
-    return max(value, 0)
 
 
 def get_staff_member_status(value):
@@ -1437,282 +750,3 @@ def build_school_dashboard_payload(membership):
             list(get_availability_slots(school, None))
         ),
     }
-
-
-FINANCE_PAYMENT_STATUS_MISSING = "MISSING"
-FINANCE_PAYMENT_STATUSES = (
-    CoursePaymentStatus.SUCCEEDED,
-    CoursePaymentStatus.FAILED,
-    FINANCE_PAYMENT_STATUS_MISSING,
-)
-FINANCE_CSV_COLUMNS = (
-    "Kursant",
-    "Email",
-    "Kategoria",
-    "Kurs",
-    "Status",
-    "Kwota",
-    "Zaleglosc",
-    "Data platnosci",
-    "Data rozpoczecia",
-)
-
-
-def get_school_finance_enrollments(school):
-    return (
-        CourseEnrollment.objects.filter(school=school)
-        .select_related("user", "payment", "course_offer", "course_offer__category")
-        .order_by("-started_at", "user__last_name", "user__first_name")
-    )
-
-
-def parse_finance_date_param(request, key):
-    value = (request.query_params.get(key) or "").strip()
-    if not value:
-        return None
-
-    try:
-        return datetime.fromisoformat(value).date()
-    except ValueError as exc:
-        raise ValidationError({key: "Data musi mieć format YYYY-MM-DD."}) from exc
-
-
-def apply_school_finance_filters(queryset, request):
-    search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
-    ).strip()
-    if search:
-        queryset = queryset.filter(
-            Q(user__first_name__icontains=search)
-            | Q(user__last_name__icontains=search)
-            | Q(user__email__icontains=search)
-            | Q(course_label__icontains=search)
-        )
-
-    category = (
-        request.query_params.get("category")
-        or request.query_params.get("kategoria")
-        or ""
-    ).strip()
-    if category:
-        queryset = queryset.filter(category=category)
-
-    payment_status = (
-        request.query_params.get("status")
-        or request.query_params.get("platnosc")
-        or ""
-    ).strip()
-    if payment_status:
-        if payment_status not in FINANCE_PAYMENT_STATUSES:
-            raise ValidationError({"status": "Nieprawidłowy status płatności."})
-        if payment_status == FINANCE_PAYMENT_STATUS_MISSING:
-            queryset = queryset.filter(payment__isnull=True)
-        else:
-            queryset = queryset.filter(payment__status=payment_status)
-
-    date_from = parse_finance_date_param(request, "dateFrom")
-    if date_from is None:
-        date_from = parse_finance_date_param(request, "od")
-    if date_from is not None:
-        queryset = queryset.filter(
-            Q(payment__paid_at__date__gte=date_from)
-            | Q(payment__paid_at__isnull=True, started_at__gte=date_from)
-        )
-
-    date_to = parse_finance_date_param(request, "dateTo")
-    if date_to is None:
-        date_to = parse_finance_date_param(request, "do")
-    if date_to is not None:
-        queryset = queryset.filter(
-            Q(payment__paid_at__date__lte=date_to)
-            | Q(payment__paid_at__isnull=True, started_at__lte=date_to)
-        )
-
-    return queryset
-
-
-def get_finance_payment_status(enrollment):
-    payment = getattr(enrollment, "payment", None)
-    if payment is None:
-        return FINANCE_PAYMENT_STATUS_MISSING
-    return payment.status
-
-
-def get_finance_payment_amount(enrollment):
-    payment = getattr(enrollment, "payment", None)
-    if payment is None:
-        return enrollment.total_price
-    return payment.amount
-
-
-def get_finance_outstanding_amount(enrollment):
-    status_value = get_finance_payment_status(enrollment)
-    if status_value == CoursePaymentStatus.SUCCEEDED:
-        return 0
-    return get_finance_payment_amount(enrollment)
-
-
-def get_enrollment_category_name(enrollment):
-    category = getattr(getattr(enrollment, "course_offer", None), "category", None)
-    if category is not None:
-        return category.name
-    return f"Kategoria {enrollment.category}"
-
-
-def build_finance_payment_row(enrollment):
-    payment = getattr(enrollment, "payment", None)
-    status_value = get_finance_payment_status(enrollment)
-    amount = get_finance_payment_amount(enrollment)
-    return {
-        "uuid": enrollment.uuid,
-        "enrollmentUuid": enrollment.uuid,
-        "paymentUuid": payment.uuid if payment else None,
-        "studentName": get_user_display_name(enrollment.user),
-        "studentEmail": enrollment.user.email,
-        "courseLabel": enrollment.course_label or f"Kurs kategorii {enrollment.category}",
-        "category": enrollment.category,
-        "categoryName": get_enrollment_category_name(enrollment),
-        "status": status_value,
-        "amount": amount,
-        "outstandingAmount": 0
-        if status_value == CoursePaymentStatus.SUCCEEDED
-        else amount,
-        "totalPrice": enrollment.total_price,
-        "paidAt": payment.paid_at if payment else None,
-        "startedAt": enrollment.started_at,
-    }
-
-
-def build_finance_payment_rows(enrollments):
-    return [build_finance_payment_row(enrollment) for enrollment in enrollments]
-
-
-def build_finance_monthly_revenue(rows):
-    current_year = timezone.localdate().year
-    revenue_by_month = {month: 0 for month in range(1, 13)}
-
-    for row in rows:
-        paid_at = row["paidAt"]
-        if row["status"] != CoursePaymentStatus.SUCCEEDED or paid_at is None:
-            continue
-        paid_at = timezone.localtime(paid_at)
-        if paid_at.year != current_year:
-            continue
-        revenue_by_month[paid_at.month] += row["amount"]
-
-    return [
-        {
-            "month": month,
-            "fullMonth": full_month,
-            "revenue": revenue_by_month.get(index, 0),
-        }
-        for index, (month, full_month) in enumerate(MONTH_LABELS, start=1)
-    ]
-
-
-def build_finance_category_totals(rows):
-    totals = {}
-    for row in rows:
-        key = row["category"]
-        if key not in totals:
-            totals[key] = {
-                "category": row["category"],
-                "categoryName": row["categoryName"],
-                "revenue": 0,
-                "outstandingAmount": 0,
-                "paymentsCount": 0,
-            }
-
-        totals[key]["paymentsCount"] += 1
-        totals[key]["outstandingAmount"] += row["outstandingAmount"]
-        if row["status"] == CoursePaymentStatus.SUCCEEDED:
-            totals[key]["revenue"] += row["amount"]
-
-    return sorted(totals.values(), key=lambda item: item["category"])
-
-
-def build_finance_summary(rows):
-    current_month = timezone.localdate().month
-    current_year = timezone.localdate().year
-    total_revenue = 0
-    monthly_revenue = 0
-    paid_count = 0
-    overdue_count = 0
-    outstanding_amount = 0
-
-    for row in rows:
-        outstanding_amount += row["outstandingAmount"]
-        if row["status"] == CoursePaymentStatus.SUCCEEDED:
-            paid_count += 1
-            total_revenue += row["amount"]
-            paid_at = row["paidAt"]
-            if paid_at is not None:
-                local_paid_at = timezone.localtime(paid_at)
-                if local_paid_at.year == current_year and local_paid_at.month == current_month:
-                    monthly_revenue += row["amount"]
-        else:
-            overdue_count += 1
-
-    return {
-        "monthlyRevenue": monthly_revenue,
-        "totalRevenue": total_revenue,
-        "outstandingAmount": outstanding_amount,
-        "paidCount": paid_count,
-        "overdueCount": overdue_count,
-    }
-
-
-def build_school_finance_overview_payload(school, request):
-    enrollments = list(
-        apply_school_finance_filters(
-            get_school_finance_enrollments(school),
-            request,
-        )
-    )
-    rows = build_finance_payment_rows(enrollments)
-    return {
-        "summary": build_finance_summary(rows),
-        "monthlyRevenue": build_finance_monthly_revenue(rows),
-        "categoryTotals": build_finance_category_totals(rows),
-        "payments": rows,
-    }
-
-
-def finance_csv_status_label(status_value):
-    if status_value == CoursePaymentStatus.SUCCEEDED:
-        return "Opłacona"
-    if status_value == CoursePaymentStatus.FAILED:
-        return "Odrzucona"
-    return "Brak płatności"
-
-
-def build_school_finance_csv_response(school, request):
-    payload = build_school_finance_overview_payload(school, request)
-    response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = (
-        f'attachment; filename="{school.uuid}-finanse.csv"'
-    )
-    response.write("\ufeff")
-
-    writer = csv.writer(response)
-    writer.writerow(FINANCE_CSV_COLUMNS)
-    for row in payload["payments"]:
-        paid_at = row["paidAt"]
-        writer.writerow(
-            [
-                row["studentName"],
-                row["studentEmail"],
-                row["category"],
-                row["courseLabel"],
-                finance_csv_status_label(row["status"]),
-                row["amount"],
-                row["outstandingAmount"],
-                timezone.localtime(paid_at).date().isoformat()
-                if paid_at is not None
-                else "",
-                row["startedAt"].isoformat(),
-            ]
-        )
-    return response

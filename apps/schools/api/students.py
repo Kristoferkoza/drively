@@ -69,7 +69,7 @@ class SchoolStudentReadinessView(APIView):
             uuid=enrollment_uuid,
         )
         serializer = CourseReadinessSerializer(
-            build_course_readiness_payload(enrollment)
+            build_enrollment_readiness_payload(enrollment)
         )
         return Response(serializer.data)
 
@@ -88,6 +88,6 @@ class SchoolStudentReadinessView(APIView):
             uuid=enrollment_uuid,
         )
         response_serializer = CourseReadinessSerializer(
-            build_course_readiness_payload(refreshed)
+            build_enrollment_readiness_payload(refreshed)
         )
         return Response(response_serializer.data)

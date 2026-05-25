@@ -80,9 +80,7 @@ class SchoolVehicleDeactivateView(APIView):
             school=membership.school,
             uuid=vehicle_uuid,
         )
-        vehicle.status = SchoolVehicleStatus.RETIRED
-        vehicle.is_active = False
-        vehicle.save(update_fields=["status", "is_active"])
+        deactivate_school_vehicle(vehicle)
         response_serializer = SchoolVehicleSerializer(
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
         )
