@@ -13,6 +13,7 @@ from .views import (
     PublicDrivingSchoolSearchView,
     SchoolMembershipDetailView,
     SchoolMembershipListView,
+    SchoolStaffDetailView,
     SchoolStaffJoinRequestApproveView,
     SchoolStaffJoinRequestCreateView,
     SchoolStaffJoinRequestListView,
@@ -144,6 +145,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/staff/",
         SchoolStaffListView.as_view(),
         name="school-staff-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/staff/<uuid:staff_uuid>/",
+        SchoolStaffDetailView.as_view(),
+        name="school-staff-detail",
     ),
     path(
         "memberships/<uuid:school_uuid>/students/",

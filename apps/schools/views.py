@@ -68,10 +68,12 @@ from .serializers import (
     SchoolCourseOfferWriteSerializer,
     SchoolDashboardSerializer,
     SchoolFinanceOverviewSerializer,
+    get_user_display_name,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
+    SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
     SchoolStudentDetailSerializer,
     SchoolStudentListResponseSerializer,
@@ -2041,7 +2043,12 @@ class SchoolStudentDetailView(APIView):
                     "driving_lessons",
                     queryset=recent_lessons,
                     to_attr="prefetched_recent_lessons",
-                )
+                ),
+                Prefetch(
+                    "documents",
+                    queryset=CourseDocument.objects.select_related("verified_by").order_by("type", "id"),
+                    to_attr="prefetched_course_documents",
+                ),
             ),
             uuid=enrollment_uuid,
         )
@@ -2208,6 +2215,44 @@ class SchoolStaffListView(APIView):
                 "pendingRequestsCount": pending_requests_count,
             }
         )
+        return Response(serializer.data)
+
+
+class SchoolStaffDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, staff_uuid):
+        membership = get_staff_list_membership(request.user, school_uuid)
+        now = timezone.now()
+        staff_member = get_object_or_404(
+            SchoolStaffMembership.objects.select_related("user", "school").prefetch_related(
+                Prefetch(
+                    "availability_slots",
+                    queryset=InstructorAvailabilitySlot.objects.order_by(
+                        "date",
+                        "weekday",
+                        "starts_at",
+                    ),
+                    to_attr="prefetched_availability_slots",
+                ),
+                Prefetch(
+                    "driving_lessons",
+                    queryset=get_driving_lesson_queryset()
+                    .filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gte=now)
+                    .order_by("starts_at", "id"),
+                    to_attr="prefetched_upcoming_staff_lessons",
+                ),
+                Prefetch(
+                    "driving_lessons",
+                    queryset=get_driving_lesson_queryset()
+                    .exclude(status=DrivingLessonStatus.SCHEDULED)
+                    .order_by("-starts_at", "-id"),
+                    to_attr="prefetched_staff_lesson_history",
+                ),
+            ).filter(school=membership.school),
+            user__uuid=staff_uuid,
+        )
+        serializer = SchoolStaffDetailSerializer(staff_member)
         return Response(serializer.data)
 
 

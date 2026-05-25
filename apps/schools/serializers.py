@@ -133,6 +133,117 @@ class SchoolStaffMemberSerializer(
         return membership.created_at.date().isoformat()
 
 
+class StaffStudentSummarySerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    fullName = serializers.CharField()
+    email = serializers.EmailField()
+    category = serializers.CharField()
+    courseLabel = serializers.CharField()
+    nextLessonAt = serializers.DateTimeField(allow_null=True)
+
+
+class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
+    phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
+    categories = serializers.JSONField()
+    activeStudents = serializers.SerializerMethodField()
+    upcomingLessons = serializers.SerializerMethodField()
+    lessonHistory = serializers.SerializerMethodField()
+    weeklyAvailability = serializers.SerializerMethodField()
+    dateExceptions = serializers.SerializerMethodField()
+
+    class Meta(SchoolStaffMemberSerializer.Meta):
+        fields = SchoolStaffMemberSerializer.Meta.fields + (
+            "phoneNumber",
+            "categories",
+            "activeStudents",
+            "upcomingLessons",
+            "lessonHistory",
+            "weeklyAvailability",
+            "dateExceptions",
+        )
+
+    def _lessons(self, membership, attr, status=None, limit=8):
+        lessons = getattr(membership, attr, None)
+        if lessons is None:
+            queryset = membership.driving_lessons.select_related(
+                "category",
+                "enrollment",
+                "enrollment__user",
+                "instructor",
+                "instructor__user",
+                "school",
+                "vehicle",
+            )
+            if status is not None:
+                queryset = queryset.filter(status=status)
+            lessons = queryset.order_by("starts_at", "id")[:limit]
+        return DrivingLessonSerializer(list(lessons)[:limit], many=True).data
+
+    def get_activeStudents(self, membership):
+        enrollments = getattr(membership, "prefetched_active_student_enrollments", None)
+        if enrollments is None:
+            enrollments = (
+                CourseEnrollment.objects.filter(
+                    school=membership.school,
+                    driving_lessons__instructor=membership,
+                    status=CourseEnrollmentStatus.ACTIVE,
+                )
+                .select_related("user")
+                .distinct()
+                .order_by("user__last_name", "user__first_name", "user__email")[:8]
+            )
+        return StaffStudentSummarySerializer(
+            [
+                {
+                    "uuid": enrollment.uuid,
+                    "fullName": get_user_display_name(enrollment.user),
+                    "email": enrollment.user.email,
+                    "category": enrollment.category,
+                    "courseLabel": enrollment.course_label,
+                    "nextLessonAt": enrollment.next_lesson_at,
+                }
+                for enrollment in enrollments
+            ],
+            many=True,
+        ).data
+
+    def get_upcomingLessons(self, membership):
+        return self._lessons(
+            membership,
+            "prefetched_upcoming_staff_lessons",
+            status=DrivingLessonStatus.SCHEDULED,
+            limit=8,
+        )
+
+    def get_lessonHistory(self, membership):
+        lessons = getattr(membership, "prefetched_staff_lesson_history", None)
+        if lessons is None:
+            lessons = membership.driving_lessons.exclude(
+                status=DrivingLessonStatus.SCHEDULED,
+            ).select_related(
+                "category",
+                "enrollment",
+                "enrollment__user",
+                "instructor",
+                "instructor__user",
+                "school",
+                "vehicle",
+            ).order_by("-starts_at", "-id")[:8]
+        return DrivingLessonSerializer(list(lessons)[:8], many=True).data
+
+    def get_weeklyAvailability(self, membership):
+        slots = getattr(membership, "prefetched_availability_slots", None)
+        if slots is None:
+            slots = membership.availability_slots.filter(date__isnull=True)
+        return build_weekly_availability(slots)
+
+    def get_dateExceptions(self, membership):
+        slots = getattr(membership, "prefetched_availability_slots", None)
+        if slots is None:
+            slots = membership.availability_slots.filter(date__isnull=False)
+        return build_date_exceptions(slots)
+
+
 class SchoolStaffListResponseSerializer(serializers.Serializer):
     items = SchoolStaffMemberSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
@@ -412,6 +523,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
     def save(self, *, school, instance=None):
         data = dict(self.validated_data)
         license_category = data.pop("license_category")
+        data.pop("licenseCategory", None)
         registration_number = data.pop("registrationNumber", "")
         inspection_valid_until = data.pop("inspectionValidUntil", None)
         insurance_valid_until = data.pop("insuranceValidUntil", None)
@@ -1601,10 +1713,50 @@ class SchoolStudentListResponseSerializer(serializers.Serializer):
 
 
 class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
+    documents = serializers.SerializerMethodField()
+    payments = serializers.SerializerMethodField()
     recentLessons = serializers.SerializerMethodField()
+    schoolNotes = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
-        fields = SchoolStudentListItemSerializer.Meta.fields + ("recentLessons",)
+        fields = SchoolStudentListItemSerializer.Meta.fields + (
+            "documents",
+            "payments",
+            "recentLessons",
+            "schoolNotes",
+        )
+
+    def get_documents(self, enrollment):
+        documents = getattr(enrollment, "prefetched_course_documents", None)
+        if documents is None:
+            documents = enrollment.documents.select_related("verified_by")
+        return CourseDocumentSerializer(
+            documents,
+            many=True,
+            context={"required_document_types": get_required_course_document_types(enrollment)},
+        ).data
+
+    def get_payments(self, enrollment):
+        payment = getattr(enrollment, "payment", None)
+        if payment is None:
+            return []
+        return [
+            {
+                "uuid": str(payment.uuid),
+                "status": payment.status,
+                "amount": payment.amount,
+                "provider": payment.provider,
+                "providerReference": payment.provider_reference,
+                "paidAt": payment.paid_at,
+            }
+        ]
+
+    def get_schoolNotes(self, enrollment):
+        try:
+            requirement_status = enrollment.requirement_status
+        except CourseRequirementStatus.DoesNotExist:
+            return ""
+        return requirement_status.notes
 
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)
