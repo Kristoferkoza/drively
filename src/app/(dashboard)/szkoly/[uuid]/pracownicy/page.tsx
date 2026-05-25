@@ -27,7 +27,7 @@ export default async function StaffPage({
         offset,
     } = await loadStaffListSearchParams(searchParams);
     const { canManageStaff } = await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canViewStaff'],
+        requireGroupsAny: ['staffView'],
     });
 
     const staff = await getSchoolStaff(uuid, {

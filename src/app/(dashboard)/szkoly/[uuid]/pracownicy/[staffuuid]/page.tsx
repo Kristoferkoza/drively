@@ -14,7 +14,7 @@ export default async function StaffMemberDetailsPage({
 }) {
     const { uuid, staffuuid } = await params;
 
-    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStaff'] });
+    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['staffView'] });
     const staff = await getSchoolStaffMember(uuid, staffuuid);
     if (!staff) notFound();
 

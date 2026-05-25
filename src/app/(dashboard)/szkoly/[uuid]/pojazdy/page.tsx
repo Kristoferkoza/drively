@@ -14,7 +14,7 @@ export default async function VehiclesPage({
 }) {
     const { uuid } = await params;
     const [access, vehicles] = await Promise.all([
-        getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewVehicles'] }),
+        getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['vehicleView'] }),
         getSchoolVehicles(uuid),
     ]);
 

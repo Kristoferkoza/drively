@@ -29,7 +29,7 @@ export default async function StudentsPage({
         offset,
     } = await loadSchoolStudentsSearchParams(searchParams);
 
-    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStudents'] });
+    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['studentView'] });
 
     const students = await getSchoolStudents(uuid, {
         search: szukaj,

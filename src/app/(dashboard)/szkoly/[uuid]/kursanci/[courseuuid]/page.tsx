@@ -16,7 +16,7 @@ export default async function StudentDetailsPage({
     const { uuid, courseuuid } = await params;
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canViewStudents'],
+        requireGroupsAny: ['studentView'],
     });
     const [student, readiness] = await Promise.all([
         getSchoolStudent(uuid, courseuuid),

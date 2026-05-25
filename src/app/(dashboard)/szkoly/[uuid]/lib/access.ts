@@ -1,11 +1,15 @@
 import 'server-only';
 
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import {
+    canAccessSchoolSection,
+    hasAllPermissions,
     hasPermission,
     hasPermissionGroup,
+    type PermissionGroupKey,
     type PermissionKey,
+    type SchoolSectionKey,
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
@@ -23,7 +27,15 @@ export interface SchoolAccess extends WorkPermissions {
 export type SchoolAccessRequirement = keyof SchoolAccessFlags;
 
 interface SchoolAccessOptions {
-    requireAny?: SchoolAccessRequirement[];
+    requireAny?: readonly SchoolAccessRequirement[];
+    requireAll?: readonly SchoolAccessRequirement[];
+    requireGroupsAny?: readonly PermissionGroupKey[];
+    requireGroupsAll?: readonly PermissionGroupKey[];
+    requireSection?: SchoolSectionKey;
+}
+
+interface SchoolAccessRedirectOptions extends SchoolAccessOptions {
+    redirectTo: string;
 }
 
 export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
@@ -35,10 +47,10 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
         permissions,
         canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
         canViewLessons: hasPermissionGroup(permissions, 'lessonView'),
-        canManageLessons: hasPermission(permissions, 'canManageLessons'),
+        canManageLessons: hasPermissionGroup(permissions, 'lessonManage'),
         canManageAvailability: hasPermission(permissions, 'canManageAvailability'),
         canViewStudents: hasPermissionGroup(permissions, 'studentView'),
-        canManageStudents: hasPermission(permissions, 'canManageStudents'),
+        canManageStudents: hasPermissionGroup(permissions, 'studentManage'),
         canViewDocuments: hasPermissionGroup(permissions, 'documentView'),
         canManageDocuments: hasPermissionGroup(permissions, 'documentManage'),
         canViewExams: hasPermissionGroup(permissions, 'examView'),
@@ -50,7 +62,7 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
             'canManageStaffPermissions',
         ),
         canViewVehicles: hasPermissionGroup(permissions, 'vehicleView'),
-        canManageVehicles: hasPermission(permissions, 'canManageVehicles'),
+        canManageVehicles: hasPermissionGroup(permissions, 'vehicleManage'),
         canManageAnnouncements: hasPermission(
             permissions,
             'canManageAnnouncements',
@@ -80,6 +92,60 @@ const hasSchoolAccessRequirement = (
     requirement: SchoolAccessRequirement,
 ): boolean => hasPermission(access, requirement as PermissionKey);
 
+export const canAccessSchool = (
+    access: SchoolAccess,
+    options: SchoolAccessOptions = {},
+): boolean => {
+    const permissions = access.permissions;
+
+    if (
+        options.requireSection &&
+        !canAccessSchoolSection(permissions, options.requireSection)
+    ) {
+        return false;
+    }
+
+    if (
+        options.requireAny?.length &&
+        !options.requireAny.some((requirement) =>
+            hasSchoolAccessRequirement(access, requirement),
+        )
+    ) {
+        return false;
+    }
+
+    if (
+        options.requireAll?.length &&
+        !hasAllPermissions(permissions, options.requireAll as readonly PermissionKey[])
+    ) {
+        return false;
+    }
+
+    if (
+        options.requireGroupsAny?.length &&
+        !options.requireGroupsAny.some((group) => hasPermissionGroup(permissions, group))
+    ) {
+        return false;
+    }
+
+    if (
+        options.requireGroupsAll?.length &&
+        !options.requireGroupsAll.every((group) => hasPermissionGroup(permissions, group))
+    ) {
+        return false;
+    }
+
+    return true;
+};
+
+export const requireSchoolPermission = (
+    access: SchoolAccess,
+    options: SchoolAccessOptions = {},
+): SchoolAccess => {
+    if (!canAccessSchool(access, options)) notFound();
+    return access;
+};
+
 export const getSchoolAccessOrNotFound = async (
     uuid: string,
     options: SchoolAccessOptions = {},
@@ -87,16 +153,18 @@ export const getSchoolAccessOrNotFound = async (
     const schoolDetails = await getWorkSchoolDetails(uuid);
     if (!schoolDetails) notFound();
 
+    return requireSchoolPermission(buildSchoolAccess(schoolDetails), options);
+};
+
+export const getSchoolAccessOrRedirect = async (
+    uuid: string,
+    options: SchoolAccessRedirectOptions,
+): Promise<SchoolAccess> => {
+    const schoolDetails = await getWorkSchoolDetails(uuid);
+    if (!schoolDetails) redirect(options.redirectTo);
+
     const access = buildSchoolAccess(schoolDetails);
-    const requirements = options.requireAny ?? [];
-    if (
-        requirements.length > 0 &&
-        !requirements.some((requirement) =>
-            hasSchoolAccessRequirement(access, requirement),
-        )
-    ) {
-        notFound();
-    }
+    if (!canAccessSchool(access, options)) redirect(options.redirectTo);
 
     return access;
 };

@@ -18,7 +18,7 @@ export default async function SchoolAvailabilityPage({
     const { uuid } = await params;
 
     await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canManageAvailability', 'canEditSchoolSettings'],
+        requireGroupsAny: ['schoolAvailabilityManage'],
     });
     const availability = await getSchoolAvailability(uuid);
     if (!availability) notFound();

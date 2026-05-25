@@ -14,7 +14,7 @@ export default async function PricingPage({
 }) {
     const { uuid } = await params;
     const [{ canManagePricing }, offers] = await Promise.all([
-        getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewPricing'] }),
+        getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['pricingView'] }),
         getSchoolCourseOffers(uuid),
     ]);
 

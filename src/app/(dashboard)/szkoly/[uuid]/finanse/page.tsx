@@ -46,7 +46,7 @@ export default async function FinancePage({
     const parsedSearchParams = await loadSchoolFinancesSearchParams(searchParams);
     const { szukaj, kategoria, status, od, do: dateTo } = parsedSearchParams;
 
-    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewFinances'] });
+    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['financeView'] });
 
     const finances = await getSchoolFinances(uuid, {
         search: szukaj,

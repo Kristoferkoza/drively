@@ -14,7 +14,7 @@ export default async function SchoolSettingsLayout({
 }) {
     const { uuid } = await params;
     await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canViewSchoolSettings'],
+        requireGroupsAny: ['schoolSettingsView'],
     });
 
     return (

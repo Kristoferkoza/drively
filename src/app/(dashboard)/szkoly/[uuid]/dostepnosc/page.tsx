@@ -19,7 +19,7 @@ export default async function AvailabilityPage({
     const { uuid } = await params;
 
     await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canTeachLessons', 'canManageAvailability'],
+        requireGroupsAny: ['instructorAvailabilityManage'],
     });
     const availability = await getMyInstructorAvailability(uuid);
     if (!availability) notFound();

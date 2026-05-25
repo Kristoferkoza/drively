@@ -13,7 +13,7 @@ export default async function LessonsLayout({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewLessons'] });
+    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['lessonView'] });
 
     return (
         <div className="space-y-6">

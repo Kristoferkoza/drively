@@ -11,7 +11,7 @@ export default async function ReviewsPage({
 }) {
     const { uuid } = await params;
 
-    await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewReviews'] });
+    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['reviewView'] });
 
     return (
         <div className="space-y-6">

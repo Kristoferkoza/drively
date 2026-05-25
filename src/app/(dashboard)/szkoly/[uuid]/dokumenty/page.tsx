@@ -21,7 +21,7 @@ export default async function DocumentsPage({
         await loadSchoolDocumentsSearchParams(searchParams);
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canViewDocuments'],
+        requireGroupsAny: ['documentView'],
     });
 
     const documents = await getSchoolCourseDocuments(uuid, {

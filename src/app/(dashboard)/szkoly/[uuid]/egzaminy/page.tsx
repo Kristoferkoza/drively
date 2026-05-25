@@ -32,7 +32,7 @@ export default async function SchoolExamsPage({
     } = await loadSchoolExamsSearchParams(searchParams);
 
     const access = await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canViewExams', 'canViewStudents'],
+        requireGroupsAny: ['examView'],
     });
 
     const [exams, students] = await Promise.all([

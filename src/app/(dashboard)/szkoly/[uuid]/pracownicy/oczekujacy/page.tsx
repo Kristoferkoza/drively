@@ -14,7 +14,7 @@ export default async function PendingStaffPage({
 }) {
     const { uuid } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
-        requireAny: ['canManageStaff'],
+        requireGroupsAny: ['staffManage'],
     });
 
     const pendingStaff = await getPendingStaffRequests(uuid);
