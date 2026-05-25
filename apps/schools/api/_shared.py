@@ -21,7 +21,38 @@ from apps.users.models import (
     UserNotificationType,
 )
 
-from ..constants import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
+from ..permissions import (
+    AVAILABILITY_VIEW_PERMISSION_KEYS,
+    DOCUMENT_MANAGE_PERMISSION_KEYS,
+    DOCUMENT_VIEW_PERMISSION_KEYS,
+    EMPTY_WORK_PERMISSIONS,
+    EXAM_MANAGE_PERMISSION_KEYS,
+    EXAM_VIEW_PERMISSION_KEYS,
+    FINANCE_VIEW_PERMISSION_KEYS,
+    INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    LESSON_MANAGE_PERMISSION_KEYS,
+    LESSON_VIEW_PERMISSION_KEYS,
+    PRICING_MANAGE_PERMISSION_KEYS,
+    PRICING_VIEW_PERMISSION_KEYS,
+    REPORT_VIEW_PERMISSION_KEYS,
+    REVIEW_VIEW_PERMISSION_KEYS,
+    SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
+    STAFF_MANAGE_PERMISSION_KEYS,
+    STAFF_VIEW_PERMISSION_KEYS,
+    STUDENT_MANAGE_PERMISSION_KEYS,
+    STUDENT_VIEW_PERMISSION_KEYS,
+    VEHICLE_MANAGE_PERMISSION_KEYS,
+    VEHICLE_VIEW_PERMISSION_KEYS,
+    has_any_school_permission,
+    has_any_work_permission,
+    has_school_permission,
+    has_work_permission,
+    normalize_work_permissions,
+    require_any_school_permission,
+    require_school_permission,
+)
 from ..models import (
     CourseDocument,
     CourseDocumentStatus,
@@ -379,6 +410,12 @@ __all__ = (
     "get_user_display_name",
     "get_user_learning_hidden",
     "has_any_work_permission",
+    "has_any_school_permission",
+    "has_school_permission",
+    "has_work_permission",
+    "normalize_work_permissions",
+    "require_any_school_permission",
+    "require_school_permission",
     "has_full_staff_access",
     "is_lesson_within_availability",
     "normalize_local_time",
@@ -404,64 +441,6 @@ __all__ = (
 
 
 
-LESSON_VIEW_PERMISSION_KEYS = (
-    "canTeachLessons",
-    "canViewLessons",
-    "canManageLessons",
-)
-LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
-STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
-STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
-DOCUMENT_VIEW_PERMISSION_KEYS = (
-    "canViewDocuments",
-    "canManageDocuments",
-    "canViewStudents",
-    "canManageStudents",
-)
-DOCUMENT_MANAGE_PERMISSION_KEYS = ("canManageDocuments", "canManageStudents")
-EXAM_VIEW_PERMISSION_KEYS = ("canViewExams", "canManageExams", "canViewStudents", "canManageStudents")
-EXAM_MANAGE_PERMISSION_KEYS = ("canManageExams", "canManageStudents")
-STAFF_VIEW_PERMISSION_KEYS = (
-    "canViewStaff",
-    "canManageStaff",
-    "canManageStaffPermissions",
-)
-STAFF_MANAGE_PERMISSION_KEYS = ("canManageStaff", "canManageStaffPermissions")
-VEHICLE_VIEW_PERMISSION_KEYS = ("canViewVehicles", "canManageVehicles")
-VEHICLE_MANAGE_PERMISSION_KEYS = ("canManageVehicles",)
-PRICING_VIEW_PERMISSION_KEYS = (
-    "canViewPricing",
-    "canManagePricing",
-    "canManageCourseCatalog",
-)
-PRICING_MANAGE_PERMISSION_KEYS = ("canManagePricing", "canManageCourseCatalog")
-REVIEW_VIEW_PERMISSION_KEYS = ("canViewReviews", "canManageReviews")
-REPORT_VIEW_PERMISSION_KEYS = ("canViewReports", "canExportReports")
-FINANCE_VIEW_PERMISSION_KEYS = ("canViewFinances", "canManageFinances")
-SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS = (
-    "canViewSchoolSettings",
-    "canEditSchoolSettings",
-)
-AVAILABILITY_VIEW_PERMISSION_KEYS = (
-    "canTeachLessons",
-    "canManageAvailability",
-    "canViewSchoolSettings",
-    "canEditSchoolSettings",
-)
-INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
-    "canTeachLessons",
-    "canManageAvailability",
-)
-SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
-    "canManageAvailability",
-    "canEditSchoolSettings",
-)
-
-
-def has_any_work_permission(permissions, permission_keys):
-    permissions = permissions or {}
-    return any(permissions.get(permission_key) for permission_key in permission_keys)
-
 
 def get_staff_membership_with_permissions(
     user,
@@ -474,8 +453,7 @@ def get_staff_membership_with_permissions(
         school__uuid=school_uuid,
     )
 
-    if not has_any_work_permission(membership.permissions, permission_keys):
-        raise PermissionDenied(error_message)
+    require_any_school_permission(membership, permission_keys, error_message)
 
     return membership
 
@@ -765,8 +743,8 @@ def get_staff_member_status(value):
 
 
 def has_full_staff_access(permissions):
-    normalized_permissions = {**EMPTY_WORK_PERMISSIONS, **(permissions or {})}
-    return all(bool(value) for value in normalized_permissions.values())
+    normalized_permissions = normalize_work_permissions(permissions)
+    return all(normalized_permissions.values())
 
 
 MONTH_LABELS = [
@@ -799,8 +777,9 @@ def get_school_dashboard_lessons(membership):
         status=DrivingLessonStatus.SCHEDULED,
         ends_at__gte=timezone.now(),
     )
-    if permissions.get("canTeachLessons") and not (
-        permissions.get("canViewLessons") or permissions.get("canManageLessons")
+    if has_work_permission(permissions, "canTeachLessons") and not has_any_work_permission(
+        permissions,
+        ("canViewLessons", "canManageLessons"),
     ):
         queryset = queryset.filter(instructor=membership)
 
@@ -965,7 +944,7 @@ def build_school_dashboard_payload(membership):
         "reviews": get_school_dashboard_reviews(school, permissions),
         "myAvailability": build_weekly_availability(
             list(get_availability_slots(school, membership))
-        ) if (permissions.get("canTeachLessons")) else empty_weekly_availability(),
+        ) if has_work_permission(permissions, "canTeachLessons") else empty_weekly_availability(),
         "schoolAvailability": build_weekly_availability(
             list(get_availability_slots(school, None))
         ),

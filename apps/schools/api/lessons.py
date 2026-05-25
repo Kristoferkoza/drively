@@ -27,6 +27,7 @@ from ._shared import (
     get_school_lesson_management_membership,
     get_school_lesson_membership,
     get_user_display_name,
+    has_school_permission,
     resolve_scheduled_lesson_payload,
     status,
     timezone,
@@ -102,7 +103,7 @@ class SchoolDrivingLessonOptionsView(APIView):
                         "categories": instructor.categories,
                     }
                     for instructor in instructors
-                    if (instructor.permissions or {}).get("canTeachLessons")
+                    if has_school_permission(instructor, "canTeachLessons")
                 ],
                 "vehicles": [
                     {

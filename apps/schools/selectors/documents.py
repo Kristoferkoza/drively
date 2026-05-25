@@ -1,7 +1,6 @@
 from django.db.models import Q
 
 from ..models import CourseDocument, CourseDocumentStatus
-from ..serializers import sync_required_course_documents
 from ..services.documents import ensure_school_course_documents
 
 

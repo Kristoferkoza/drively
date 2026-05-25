@@ -13,6 +13,7 @@ from .common import (
     timezone,
     uuid,
 )
+from ..permissions import has_school_permission
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
 
@@ -320,7 +321,7 @@ class InstructorAffiliationSerializer(serializers.ModelSerializer):
         return [
             label
             for key, label in WORK_PERMISSION_LABELS.items()
-            if membership.permissions.get(key) is True
+            if has_school_permission(membership, key)
         ]
 
 

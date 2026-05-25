@@ -9,6 +9,7 @@ from apps.users.models import (
     UserNotificationStatus,
 )
 
+from ..permissions import has_school_permission
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -22,18 +23,17 @@ from .availability import is_lesson_within_availability
 
 
 def can_complete_driving_lesson(membership, lesson):
-    permissions = membership.permissions or {}
-    if permissions.get("canManageLessons"):
+    if has_school_permission(membership, "canManageLessons"):
         return True
     return bool(
-        permissions.get("canTeachLessons")
+        has_school_permission(membership, "canTeachLessons")
         and lesson.instructor_id
         and lesson.instructor_id == membership.id
     )
 
 
 def can_manage_driving_lesson(membership, lesson):
-    return bool((membership.permissions or {}).get("canManageLessons"))
+    return has_school_permission(membership, "canManageLessons")
 
 
 def update_enrollment_next_lesson(enrollment):
@@ -187,7 +187,7 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         user__uuid=instructor_uuid,
         is_active=True,
     )
-    if not (instructor.permissions or {}).get("canTeachLessons"):
+    if not has_school_permission(instructor, "canTeachLessons"):
         raise ValidationError("Wybrany pracownik nie ma uprawnień instruktora.")
 
     vehicle = get_object_or_404(

@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 
 from ..models import InstructorAvailabilitySlot, SchoolStaffMembership
+from ..permissions import has_school_permission
 from ..serializers import build_date_exceptions, build_weekly_availability, get_user_display_name
 
 
@@ -36,7 +37,7 @@ def build_school_availability_payload(school):
         "instructors": [
             build_instructor_availability_profile(instructor)
             for instructor in instructors
-            if (instructor.permissions or {}).get("canTeachLessons")
+            if has_school_permission(instructor, "canTeachLessons")
         ],
     }
 
