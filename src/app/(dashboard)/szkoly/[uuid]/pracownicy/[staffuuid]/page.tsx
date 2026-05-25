@@ -1,17 +1,22 @@
+import { notFound } from 'next/navigation';
 import { User } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { WorkInProgress } from '@/components/WorkInProgress';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StaffMemberDetails } from '../components/StaffMemberDetails';
+import { getSchoolStaffMember } from '../lib/api';
 
 export default async function StaffMemberDetailsPage({
     params,
 }: {
-    params: Promise<{ uuid: string, staffuuid: string }>;
+    params: Promise<{ uuid: string; staffuuid: string }>;
 }) {
     const { uuid, staffuuid } = await params;
 
     await getSchoolAccessOrNotFound(uuid, { requireAny: ['canViewStaff'] });
+    const staff = await getSchoolStaffMember(uuid, staffuuid);
+    if (!staff) notFound();
 
     return (
         <div className="space-y-6">
@@ -23,8 +28,7 @@ export default async function StaffMemberDetailsPage({
                 backLinkText="Wróć do listy pracowników"
             />
 
-            {staffuuid}
-            <WorkInProgress />
+            <StaffMemberDetails staff={staff} schoolUuid={uuid} />
         </div>
     );
 }

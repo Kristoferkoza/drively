@@ -6,6 +6,7 @@ import {
     dateSchema,
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
+import { courseDocumentSchema } from '@/lib/course-readiness/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 
 const courseProgressSectionSchema = z.object({
@@ -29,6 +30,15 @@ const studentInstructorSchema = z.object({
     name: z.string(),
     phone: z.string().nullable(),
     assigned: z.boolean(),
+});
+
+const studentPaymentDetailSchema = z.object({
+    uuid: z.uuid(),
+    status: z.enum(['SUCCEEDED', 'FAILED', 'MISSING']),
+    amount: z.number().int().min(0),
+    provider: z.string(),
+    providerReference: z.string(),
+    paidAt: dateTimeSchema.nullable(),
 });
 
 const studentLessonStatsSchema = z.object({
@@ -64,7 +74,10 @@ export const schoolStudentsResponseSchema = z.object({
 });
 
 export const schoolStudentDetailSchema = schoolStudentSchema.extend({
+    documents: z.array(courseDocumentSchema),
+    payments: z.array(studentPaymentDetailSchema),
     recentLessons: z.array(drivingLessonSchema),
+    schoolNotes: z.string(),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(

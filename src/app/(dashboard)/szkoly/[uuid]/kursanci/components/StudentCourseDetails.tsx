@@ -1,4 +1,4 @@
-import { Calendar, Car, CreditCard, Mail, Phone, Shield, User } from 'lucide-react';
+import { Calendar, Car, CreditCard, Mail, Phone, Shield, StickyNote, User } from 'lucide-react';
 
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
@@ -117,6 +117,60 @@ export const StudentCourseDetails = ({
                 />
 
                 <div className="space-y-3 rounded-xl border p-4">
+                    <h2 className="text-sm font-bold">Dokumenty</h2>
+                    {student.documents.length > 0 ? (
+                        <div className="space-y-2">
+                            {student.documents.map((document) => (
+                                <div
+                                    key={document.uuid}
+                                    className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                    <div className="space-y-1 text-sm">
+                                        <div className="font-bold">{document.typeLabel}</div>
+                                        <div className="text-muted-foreground text-xs">
+                                            {document.documentNumber || document.typeDescription}
+                                        </div>
+                                    </div>
+                                    <Badge variant={document.status === 'ACCEPTED' ? 'success' : 'secondary'} showIcon={false}>
+                                        {document.status}
+                                    </Badge>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground text-sm">
+                            Brak dokumentów przypisanych do kursu.
+                        </p>
+                    )}
+                </div>
+
+                <div className="space-y-3 rounded-xl border p-4">
+                    <h2 className="text-sm font-bold">Płatności</h2>
+                    {student.payments.length > 0 ? (
+                        <div className="space-y-2">
+                            {student.payments.map((payment) => (
+                                <div
+                                    key={payment.uuid}
+                                    className="flex items-center justify-between rounded-lg bg-muted p-3 text-sm"
+                                >
+                                    <div>
+                                        <div className="font-bold">{formatPriceWithCurrency(payment.amount)}</div>
+                                        <div className="text-muted-foreground text-xs">
+                                            {payment.paidAt ? <DateTime date={payment.paidAt} format="datetime" /> : 'Brak daty płatności'}
+                                        </div>
+                                    </div>
+                                    <PaymentStatusBadge status={payment.status} />
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground text-sm">
+                            Brak zaksięgowanych płatności dla tego kursu.
+                        </p>
+                    )}
+                </div>
+
+                <div className="space-y-3 rounded-xl border p-4">
                     <h2 className="text-sm font-bold">Ostatnie lekcje</h2>
                     {student.recentLessons.length > 0 ? (
                         <div className="space-y-2">
@@ -188,6 +242,17 @@ export const StudentCourseDetails = ({
                             </a>
                         </Button>
                     )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Notatki szkoły</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                    <IconText icon={StickyNote}>
+                        {student.schoolNotes || 'Brak notatek dla tego kursanta.'}
+                    </IconText>
                 </CardContent>
             </Card>
 

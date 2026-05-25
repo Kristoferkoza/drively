@@ -2,7 +2,7 @@ import 'server-only';
 
 import { api, type QueryParams } from '@/server';
 
-import { staffSchema, type Staff } from './schemas';
+import { staffMemberDetailsSchema, staffSchema, type Staff, type StaffMemberDetails } from './schemas';
 
 interface StaffListParams {
     search?: string;
@@ -47,4 +47,22 @@ export const getSchoolStaff = async (
 
     const raw = await response.json();
     return staffSchema.parse(raw);
+};
+
+
+export const getSchoolStaffMember = async (
+    schoolUuid: string,
+    staffUuid: string,
+): Promise<StaffMemberDetails | null> => {
+    const response = await api.get(
+        `/api/v1/schools/memberships/${schoolUuid}/staff/${staffUuid}/`,
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('SCHOOL_STAFF_MEMBER_FETCH_FAILED');
+    }
+
+    const raw = await response.json();
+    return staffMemberDetailsSchema.parse(raw);
 };
