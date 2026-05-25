@@ -1,0 +1,135 @@
+from ._shared import *
+
+class SchoolCourseExamListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_exam_membership(request.user, school_uuid)
+        base_queryset = get_school_course_exam_queryset(membership.school)
+        queryset = apply_school_exam_filters(base_queryset, request)
+        scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(queryset)
+        queryset = order_course_exams(queryset, request.query_params.get("sortBy"))
+
+        total_count = queryset.count()
+        offset = get_positive_int_query_param(request, "offset", 0)
+        limit = get_positive_int_query_param(request, "limit", 20)
+        items = list(queryset[offset : offset + limit])
+
+        serializer = CourseExamListResponseSerializer(
+            {
+                "items": items,
+                "totalCount": total_count,
+                "scheduledCount": scheduled_count,
+                "passedCount": passed_count,
+                "failedCount": failed_count,
+                "upcomingCount": upcoming_count,
+            }
+        )
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_exam_management_membership(request.user, school_uuid)
+        serializer = CourseExamWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(user=request.user, school=membership.school)
+        create_exam_notification(exam, created=True)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SchoolCourseExamDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, exam_uuid):
+        membership = get_school_exam_management_membership(request.user, school_uuid)
+        exam = get_object_or_404(
+            get_school_course_exam_queryset(membership.school).select_for_update(),
+            uuid=exam_uuid,
+        )
+        old_status = exam.status
+        old_scheduled_at = exam.scheduled_at
+        serializer = CourseExamUpdateSerializer(
+            data=request.data,
+            context={"instance": exam},
+        )
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(user=request.user, school=membership.school, instance=exam)
+        if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
+            create_exam_notification(exam, created=False)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data)
+
+
+class MyCourseExamListCreateView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid):
+        enrollment = get_object_or_404(
+            get_user_course_enrollments(request.user),
+            uuid=course_uuid,
+        )
+        exams = get_course_exam_queryset().filter(enrollment=enrollment).order_by(
+            F("scheduled_at").asc(nulls_last=True),
+            "created_at",
+            "id",
+        )
+        serializer = CourseExamSerializer(exams, many=True)
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def post(self, request, course_uuid):
+        enrollment = get_object_or_404(
+            CourseEnrollment.objects.select_for_update().filter(user=request.user),
+            uuid=course_uuid,
+        )
+        payload = {**request.data}
+        payload.setdefault("examKind", CourseExamKind.STATE)
+        serializer = CourseExamWriteSerializer(data=payload)
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(
+            user=request.user,
+            enrollment=enrollment,
+            allow_internal=False,
+        )
+        create_exam_notification(exam, created=True)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class MyCourseExamDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def patch(self, request, course_uuid, exam_uuid):
+        enrollment = get_object_or_404(
+            CourseEnrollment.objects.select_for_update().filter(user=request.user),
+            uuid=course_uuid,
+        )
+        exam = get_object_or_404(
+            get_course_exam_queryset().select_for_update().filter(
+                enrollment=enrollment,
+                kind=CourseExamKind.STATE,
+            ),
+            uuid=exam_uuid,
+        )
+        old_status = exam.status
+        old_scheduled_at = exam.scheduled_at
+        payload = {**request.data}
+        payload.setdefault("examKind", CourseExamKind.STATE)
+        serializer = CourseExamUpdateSerializer(
+            data=payload,
+            context={"instance": exam},
+        )
+        serializer.is_valid(raise_exception=True)
+        exam = serializer.save(
+            user=request.user,
+            enrollment=enrollment,
+            instance=exam,
+            allow_internal=False,
+        )
+        if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
+            create_exam_notification(exam, created=False)
+        response_serializer = CourseExamSerializer(exam)
+        return Response(response_serializer.data)
