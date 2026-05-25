@@ -1,6 +1,8 @@
+import csv
 from datetime import datetime, time, timedelta
 
 from django.db import transaction
+from django.http import HttpResponse
 from django.db.models import Avg, Count, F, Min, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -60,6 +62,7 @@ from .serializers import (
     SchoolCourseOfferManagementSerializer,
     SchoolCourseOfferWriteSerializer,
     SchoolDashboardSerializer,
+    SchoolFinanceOverviewSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
     SchoolStaffJoinRequestCreateSerializer,
@@ -227,6 +230,15 @@ def get_school_pricing_management_membership(user, school_uuid):
         school_uuid,
         PRICING_MANAGE_PERMISSION_KEYS,
         "Nie masz uprawnień do zarządzania cennikiem tej szkoły.",
+    )
+
+
+def get_school_finance_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        FINANCE_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania finansów tej szkoły.",
     )
 
 
@@ -1157,6 +1169,304 @@ def build_school_dashboard_payload(membership):
             list(get_availability_slots(school, None))
         ),
     }
+
+
+FINANCE_PAYMENT_STATUS_MISSING = "MISSING"
+FINANCE_PAYMENT_STATUSES = (
+    CoursePaymentStatus.SUCCEEDED,
+    CoursePaymentStatus.FAILED,
+    FINANCE_PAYMENT_STATUS_MISSING,
+)
+FINANCE_CSV_COLUMNS = (
+    "Kursant",
+    "Email",
+    "Kategoria",
+    "Kurs",
+    "Status",
+    "Kwota",
+    "Zaleglosc",
+    "Data platnosci",
+    "Data rozpoczecia",
+)
+
+
+def get_school_finance_enrollments(school):
+    return (
+        CourseEnrollment.objects.filter(school=school)
+        .select_related("user", "payment", "course_offer", "course_offer__category")
+        .order_by("-started_at", "user__last_name", "user__first_name")
+    )
+
+
+def parse_finance_date_param(request, key):
+    value = (request.query_params.get(key) or "").strip()
+    if not value:
+        return None
+
+    try:
+        return datetime.fromisoformat(value).date()
+    except ValueError as exc:
+        raise ValidationError({key: "Data musi mieć format YYYY-MM-DD."}) from exc
+
+
+def apply_school_finance_filters(queryset, request):
+    search = (
+        request.query_params.get("search")
+        or request.query_params.get("szukaj")
+        or ""
+    ).strip()
+    if search:
+        queryset = queryset.filter(
+            Q(user__first_name__icontains=search)
+            | Q(user__last_name__icontains=search)
+            | Q(user__email__icontains=search)
+            | Q(course_label__icontains=search)
+        )
+
+    category = (
+        request.query_params.get("category")
+        or request.query_params.get("kategoria")
+        or ""
+    ).strip()
+    if category:
+        queryset = queryset.filter(category=category)
+
+    payment_status = (
+        request.query_params.get("status")
+        or request.query_params.get("platnosc")
+        or ""
+    ).strip()
+    if payment_status:
+        if payment_status not in FINANCE_PAYMENT_STATUSES:
+            raise ValidationError({"status": "Nieprawidłowy status płatności."})
+        if payment_status == FINANCE_PAYMENT_STATUS_MISSING:
+            queryset = queryset.filter(payment__isnull=True)
+        else:
+            queryset = queryset.filter(payment__status=payment_status)
+
+    date_from = parse_finance_date_param(request, "dateFrom")
+    if date_from is None:
+        date_from = parse_finance_date_param(request, "od")
+    if date_from is not None:
+        queryset = queryset.filter(
+            Q(payment__paid_at__date__gte=date_from)
+            | Q(payment__paid_at__isnull=True, started_at__gte=date_from)
+        )
+
+    date_to = parse_finance_date_param(request, "dateTo")
+    if date_to is None:
+        date_to = parse_finance_date_param(request, "do")
+    if date_to is not None:
+        queryset = queryset.filter(
+            Q(payment__paid_at__date__lte=date_to)
+            | Q(payment__paid_at__isnull=True, started_at__lte=date_to)
+        )
+
+    return queryset
+
+
+def get_finance_payment_status(enrollment):
+    payment = getattr(enrollment, "payment", None)
+    if payment is None:
+        return FINANCE_PAYMENT_STATUS_MISSING
+    return payment.status
+
+
+def get_finance_payment_amount(enrollment):
+    payment = getattr(enrollment, "payment", None)
+    if payment is None:
+        return enrollment.total_price
+    return payment.amount
+
+
+def get_finance_outstanding_amount(enrollment):
+    status_value = get_finance_payment_status(enrollment)
+    if status_value == CoursePaymentStatus.SUCCEEDED:
+        return 0
+    return get_finance_payment_amount(enrollment)
+
+
+def get_enrollment_category_name(enrollment):
+    category = getattr(getattr(enrollment, "course_offer", None), "category", None)
+    if category is not None:
+        return category.name
+    return f"Kategoria {enrollment.category}"
+
+
+def build_finance_payment_row(enrollment):
+    payment = getattr(enrollment, "payment", None)
+    status_value = get_finance_payment_status(enrollment)
+    amount = get_finance_payment_amount(enrollment)
+    return {
+        "uuid": enrollment.uuid,
+        "enrollmentUuid": enrollment.uuid,
+        "paymentUuid": payment.uuid if payment else None,
+        "studentName": get_user_display_name(enrollment.user),
+        "studentEmail": enrollment.user.email,
+        "courseLabel": enrollment.course_label or f"Kurs kategorii {enrollment.category}",
+        "category": enrollment.category,
+        "categoryName": get_enrollment_category_name(enrollment),
+        "status": status_value,
+        "amount": amount,
+        "outstandingAmount": 0
+        if status_value == CoursePaymentStatus.SUCCEEDED
+        else amount,
+        "totalPrice": enrollment.total_price,
+        "paidAt": payment.paid_at if payment else None,
+        "startedAt": enrollment.started_at,
+    }
+
+
+def build_finance_payment_rows(enrollments):
+    return [build_finance_payment_row(enrollment) for enrollment in enrollments]
+
+
+def build_finance_monthly_revenue(rows):
+    current_year = timezone.localdate().year
+    revenue_by_month = {month: 0 for month in range(1, 13)}
+
+    for row in rows:
+        paid_at = row["paidAt"]
+        if row["status"] != CoursePaymentStatus.SUCCEEDED or paid_at is None:
+            continue
+        paid_at = timezone.localtime(paid_at)
+        if paid_at.year != current_year:
+            continue
+        revenue_by_month[paid_at.month] += row["amount"]
+
+    return [
+        {
+            "month": month,
+            "fullMonth": full_month,
+            "revenue": revenue_by_month.get(index, 0),
+        }
+        for index, (month, full_month) in enumerate(MONTH_LABELS, start=1)
+    ]
+
+
+def build_finance_category_totals(rows):
+    totals = {}
+    for row in rows:
+        key = row["category"]
+        if key not in totals:
+            totals[key] = {
+                "category": row["category"],
+                "categoryName": row["categoryName"],
+                "revenue": 0,
+                "outstandingAmount": 0,
+                "paymentsCount": 0,
+            }
+
+        totals[key]["paymentsCount"] += 1
+        totals[key]["outstandingAmount"] += row["outstandingAmount"]
+        if row["status"] == CoursePaymentStatus.SUCCEEDED:
+            totals[key]["revenue"] += row["amount"]
+
+    return sorted(totals.values(), key=lambda item: item["category"])
+
+
+def build_finance_summary(rows):
+    current_month = timezone.localdate().month
+    current_year = timezone.localdate().year
+    total_revenue = 0
+    monthly_revenue = 0
+    paid_count = 0
+    overdue_count = 0
+    outstanding_amount = 0
+
+    for row in rows:
+        outstanding_amount += row["outstandingAmount"]
+        if row["status"] == CoursePaymentStatus.SUCCEEDED:
+            paid_count += 1
+            total_revenue += row["amount"]
+            paid_at = row["paidAt"]
+            if paid_at is not None:
+                local_paid_at = timezone.localtime(paid_at)
+                if local_paid_at.year == current_year and local_paid_at.month == current_month:
+                    monthly_revenue += row["amount"]
+        else:
+            overdue_count += 1
+
+    return {
+        "monthlyRevenue": monthly_revenue,
+        "totalRevenue": total_revenue,
+        "outstandingAmount": outstanding_amount,
+        "paidCount": paid_count,
+        "overdueCount": overdue_count,
+    }
+
+
+def build_school_finance_overview_payload(school, request):
+    enrollments = list(
+        apply_school_finance_filters(
+            get_school_finance_enrollments(school),
+            request,
+        )
+    )
+    rows = build_finance_payment_rows(enrollments)
+    return {
+        "summary": build_finance_summary(rows),
+        "monthlyRevenue": build_finance_monthly_revenue(rows),
+        "categoryTotals": build_finance_category_totals(rows),
+        "payments": rows,
+    }
+
+
+def finance_csv_status_label(status_value):
+    if status_value == CoursePaymentStatus.SUCCEEDED:
+        return "Opłacona"
+    if status_value == CoursePaymentStatus.FAILED:
+        return "Odrzucona"
+    return "Brak płatności"
+
+
+def build_school_finance_csv_response(school, request):
+    payload = build_school_finance_overview_payload(school, request)
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = (
+        f'attachment; filename="{school.uuid}-finanse.csv"'
+    )
+    response.write("\ufeff")
+
+    writer = csv.writer(response)
+    writer.writerow(FINANCE_CSV_COLUMNS)
+    for row in payload["payments"]:
+        paid_at = row["paidAt"]
+        writer.writerow(
+            [
+                row["studentName"],
+                row["studentEmail"],
+                row["category"],
+                row["courseLabel"],
+                finance_csv_status_label(row["status"]),
+                row["amount"],
+                row["outstandingAmount"],
+                timezone.localtime(paid_at).date().isoformat()
+                if paid_at is not None
+                else "",
+                row["startedAt"].isoformat(),
+            ]
+        )
+    return response
+
+
+class SchoolFinanceOverviewView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_finance_membership(request.user, school_uuid)
+        serializer = SchoolFinanceOverviewSerializer(
+            build_school_finance_overview_payload(membership.school, request)
+        )
+        return Response(serializer.data)
+
+
+class SchoolFinanceExportView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_finance_membership(request.user, school_uuid)
+        return build_school_finance_csv_response(membership.school, request)
 
 
 class SchoolVehicleListCreateView(APIView):

@@ -35,6 +35,8 @@ from .views import (
     SchoolDrivingLessonDetailView,
     SchoolDrivingLessonListView,
     SchoolDrivingLessonOptionsView,
+    SchoolFinanceExportView,
+    SchoolFinanceOverviewView,
     SchoolStaffListView,
     UserConnectionsView,
 )
@@ -100,6 +102,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/course-offers/<uuid:offer_uuid>/deactivate/",
         SchoolCourseOfferDeactivateView.as_view(),
         name="school-course-offer-deactivate",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/",
+        SchoolFinanceOverviewView.as_view(),
+        name="school-finance-overview",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/export/",
+        SchoolFinanceExportView.as_view(),
+        name="school-finance-export",
     ),
     path(
         "memberships/<uuid:school_uuid>/vehicles/",
