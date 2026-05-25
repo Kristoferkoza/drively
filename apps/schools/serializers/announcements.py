@@ -1,4 +1,12 @@
-from .common import *
+from .common import (
+    SchoolAnnouncement,
+    SchoolAnnouncementVisibility,
+    get_user_display_name,
+    serializers,
+    timezone,
+)
+
+
 class SchoolAnnouncementSerializer(serializers.ModelSerializer):
     date = serializers.DateTimeField(source="published_at")
     authorName = serializers.SerializerMethodField()

@@ -20,7 +20,6 @@ from .constants import (
     THEORY_CATEGORY_CONFIG,
 )
 from .models import (
-    AnswerKey,
     ExamAnswer,
     ExamSession,
     ExamSessionQuestion,

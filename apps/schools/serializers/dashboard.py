@@ -1,5 +1,7 @@
-from .common import *
+from .common import serializers
 from .lessons import DrivingLessonSerializer
+
+
 class SchoolDashboardSerializer(serializers.Serializer):
     upcomingLessons = DrivingLessonSerializer(many=True)
     announcements = serializers.DictField()

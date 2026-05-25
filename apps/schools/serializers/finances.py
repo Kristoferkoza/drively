@@ -1,4 +1,6 @@
-from .common import *
+from .common import serializers
+
+
 class SchoolFinancePaymentSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     enrollmentUuid = serializers.UUIDField()

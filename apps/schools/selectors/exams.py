@@ -1,0 +1,82 @@
+from django.db.models import F, Q
+from django.utils import timezone
+
+from ..models import CourseExam, CourseExamKind, CourseExamStatus
+from .common import parse_date_query_param
+
+
+def get_course_exam_queryset():
+    return CourseExam.objects.select_related(
+        "enrollment",
+        "enrollment__user",
+        "enrollment__school",
+        "school",
+        "created_by",
+        "updated_by",
+    )
+
+
+def get_school_course_exam_queryset(school):
+    return get_course_exam_queryset().filter(school=school)
+
+
+def apply_school_exam_filters(queryset, request):
+    query = (request.query_params.get("search") or "").strip()
+    if query:
+        queryset = queryset.filter(
+            Q(enrollment__user__first_name__icontains=query)
+            | Q(enrollment__user__last_name__icontains=query)
+            | Q(enrollment__user__email__icontains=query)
+            | Q(enrollment__course_label__icontains=query)
+        )
+
+    category = (request.query_params.get("category") or "").strip()
+    if category:
+        queryset = queryset.filter(enrollment__category__iexact=category)
+
+    kind = (request.query_params.get("examKind") or "").strip().upper()
+    if kind in CourseExamKind.values:
+        queryset = queryset.filter(kind=kind)
+
+    status_value = (request.query_params.get("status") or "").strip().upper()
+    if status_value in CourseExamStatus.values:
+        queryset = queryset.filter(status=status_value)
+
+    exam_type = (request.query_params.get("examType") or "").strip().upper()
+    if exam_type in {"THEORY", "PRACTICAL"}:
+        queryset = queryset.filter(type=exam_type)
+
+    scheduled_from = parse_date_query_param(request, "scheduledFrom")
+    if scheduled_from is not None:
+        queryset = queryset.filter(scheduled_at__date__gte=scheduled_from)
+
+    scheduled_to = parse_date_query_param(request, "scheduledTo")
+    if scheduled_to is not None:
+        queryset = queryset.filter(scheduled_at__date__lte=scheduled_to)
+
+    return queryset
+
+
+def order_course_exams(queryset, sort_by):
+    if sort_by == "date-desc":
+        return queryset.order_by(F("scheduled_at").desc(nulls_last=True), "-created_at")
+    if sort_by == "student":
+        return queryset.order_by(
+            "enrollment__user__last_name",
+            "enrollment__user__first_name",
+            "enrollment__user__email",
+            F("scheduled_at").asc(nulls_last=True),
+        )
+    return queryset.order_by(F("scheduled_at").asc(nulls_last=True), "created_at", "id")
+
+
+def get_course_exam_counts(queryset):
+    now = timezone.now()
+    scheduled_count = queryset.filter(status=CourseExamStatus.SCHEDULED).count()
+    passed_count = queryset.filter(status=CourseExamStatus.PASSED).count()
+    failed_count = queryset.filter(status=CourseExamStatus.FAILED).count()
+    upcoming_count = queryset.filter(
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at__gte=now,
+    ).count()
+    return scheduled_count, passed_count, failed_count, upcoming_count

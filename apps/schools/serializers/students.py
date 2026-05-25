@@ -1,7 +1,15 @@
-from .common import *
+from .common import (
+    CourseEnrollment,
+    CourseRequirementStatus,
+    get_required_course_document_types,
+    get_user_display_name,
+    serializers,
+)
 from .documents import CourseDocumentSerializer
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
+
+
 class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     studentUuid = serializers.UUIDField(source="user.uuid")
     firstName = serializers.CharField(source="user.first_name", allow_blank=True)

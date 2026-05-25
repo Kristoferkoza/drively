@@ -1,4 +1,11 @@
-from .common import *
+from .common import (
+    LicenseCategory,
+    SchoolCourseExtra,
+    SchoolCourseOffer,
+    serializers,
+)
+
+
 class SchoolCourseExtraManagementSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(required=False)
     isActive = serializers.BooleanField(source="is_active", default=True)

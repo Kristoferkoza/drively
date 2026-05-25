@@ -1,4 +1,39 @@
-from ._shared import *
+from ._shared import (
+    APIView,
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    DrivingLesson,
+    DrivingLessonCancelSerializer,
+    DrivingLessonSerializer,
+    DrivingLessonStatus,
+    DrivingLessonWriteSerializer,
+    IsAuthenticated,
+    PermissionDenied,
+    Response,
+    SchoolStaffMembership,
+    SchoolVehicle,
+    SchoolVehicleStatus,
+    UserNotificationType,
+    ValidationError,
+    apply_school_lesson_filters,
+    build_lesson_serializer_context,
+    build_lesson_time_label,
+    can_complete_driving_lesson,
+    create_lesson_notification,
+    generics,
+    get_driving_lesson_queryset,
+    get_object_or_404,
+    get_positive_int_query_param,
+    get_school_lesson_management_membership,
+    get_school_lesson_membership,
+    get_user_display_name,
+    resolve_scheduled_lesson_payload,
+    status,
+    timezone,
+    transaction,
+    update_enrollment_next_lesson,
+)
+
 
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)

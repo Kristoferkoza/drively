@@ -1,4 +1,10 @@
-from .common import *
+from .common import (
+    SchoolStaffMembership,
+    WorkPermissionsSerializerMixin,
+    serializers,
+)
+
+
 class DashboardNavSchoolSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(source="school.uuid")
     name = serializers.CharField(source="school.name")

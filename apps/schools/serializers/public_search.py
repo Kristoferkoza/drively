@@ -1,4 +1,17 @@
-from .common import *
+from .common import (
+    DrivingSchool,
+    SchoolCourseExtra,
+    SchoolCourseOffer,
+    SchoolInstructor,
+    SchoolReview,
+    SchoolVehicle,
+    SchoolVehicleStatus,
+    build_eligibility,
+    serializers,
+    timezone,
+)
+
+
 class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.code")
     basePrice = serializers.IntegerField(source="base_price")

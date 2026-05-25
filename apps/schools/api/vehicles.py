@@ -1,4 +1,20 @@
-from ._shared import *
+from ._shared import (
+    APIView,
+    IsAuthenticated,
+    Response,
+    SchoolVehicle,
+    SchoolVehicleSerializer,
+    SchoolVehicleWriteSerializer,
+    apply_school_vehicle_filters,
+    deactivate_school_vehicle,
+    get_object_or_404,
+    get_school_vehicle_management_membership,
+    get_school_vehicle_membership,
+    get_school_vehicle_queryset,
+    status,
+    transaction,
+)
+
 
 class SchoolVehicleListCreateView(APIView):
     permission_classes = (IsAuthenticated,)

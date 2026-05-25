@@ -1,4 +1,12 @@
-from .common import *
+from .common import (
+    LicenseCategory,
+    SchoolVehicle,
+    SchoolVehicleStatus,
+    VehicleTransmission,
+    serializers,
+)
+
+
 class SchoolVehicleSerializer(serializers.ModelSerializer):
     registrationNumber = serializers.CharField(
         source="registration_number",

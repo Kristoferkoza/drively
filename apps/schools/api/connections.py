@@ -1,4 +1,11 @@
-from ._shared import *
+from ._shared import (
+    APIView,
+    Response,
+    UserConnectionsSerializer,
+    get_active_staff_memberships,
+    get_user_course_enrollments,
+)
+
 
 class UserConnectionsView(APIView):
     def get(self, request):

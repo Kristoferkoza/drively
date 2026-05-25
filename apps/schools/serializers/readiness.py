@@ -1,5 +1,14 @@
-from .common import *
+from .common import (
+    CourseDocument,
+    CourseDocumentStatus,
+    CourseDocumentType,
+    CourseRequirementStatus,
+    get_requirement_status,
+    serializers,
+    timezone,
+)
 from .documents import CourseDocumentSerializer
+
 
 class CourseReadinessItemSerializer(serializers.Serializer):
     key = serializers.CharField()

@@ -1,4 +1,18 @@
-from ._shared import *
+from ._shared import (
+    APIView,
+    AllowAny,
+    DrivingSchool,
+    DrivingSchoolSearchResponseSerializer,
+    Min,
+    Prefetch,
+    PublicCourseOfferDetailSerializer,
+    PublicDrivingSchoolDetailSerializer,
+    Q,
+    Response,
+    active_course_offers,
+    generics,
+)
+
 
 class PublicDrivingSchoolSearchView(APIView):
     permission_classes = (AllowAny,)

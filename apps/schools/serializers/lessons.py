@@ -1,4 +1,11 @@
-from .common import *
+from .common import (
+    DrivingLesson,
+    get_user_display_name,
+    serializers,
+    timezone,
+)
+
+
 class DrivingLessonSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     date = serializers.SerializerMethodField()
