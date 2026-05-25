@@ -5,7 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { AnnouncementCreateDialog } from './components/AnnouncementCreateDialog';
 import { AnnouncementsDialogsController } from './components/AnnouncementsDialogsController';
-import { getSchoolAnnouncements } from './lib/service';
+import { getSchoolAnnouncements } from './lib/api';
 
 export default async function AnnouncementsPage({
     params,

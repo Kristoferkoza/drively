@@ -8,7 +8,7 @@ import type { FormState } from '@/types/formState';
 import {
     createSchoolCourseExamService,
     updateSchoolCourseExamService,
-} from './service';
+} from './api';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';

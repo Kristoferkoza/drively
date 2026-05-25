@@ -7,7 +7,7 @@ import { getSchoolAccessOrNotFound } from '../lib/access';
 import { DocumentsSection } from './components/DocumentsSection';
 import { DocumentsSummaryCards } from './components/DocumentsSummaryCards';
 import { loadSchoolDocumentsSearchParams } from './lib/searchParams';
-import { getSchoolCourseDocuments } from './lib/service';
+import { getSchoolCourseDocuments } from './lib/api';
 
 export default async function DocumentsPage({
     params,

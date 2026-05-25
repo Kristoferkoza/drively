@@ -2,17 +2,14 @@ import 'server-only';
 
 import { api, type QueryParams } from '@/server';
 
-import { staffMemberDetailsSchema, staffSchema, type Staff, type StaffMemberDetails } from './schemas';
+import {
+    staffMemberDetailsSchema,
+    staffSchema,
+    type Staff,
+    type StaffMemberDetails,
+} from './schemas';
 
-interface StaffListParams {
-    search?: string;
-    role?: string;
-    sortBy?: string;
-    status?: string;
-    access?: string;
-    limit: number;
-    offset: number;
-}
+import type { StaffListParams } from './types';
 
 const buildStaffListParams = ({
     search,

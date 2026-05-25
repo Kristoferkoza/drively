@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/types/formState';
 
 import { schoolCourseDocumentUpdateSchema } from './schemas';
-import { updateSchoolCourseDocumentService } from './service';
+import { updateSchoolCourseDocumentService } from './api';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane dokumentu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';

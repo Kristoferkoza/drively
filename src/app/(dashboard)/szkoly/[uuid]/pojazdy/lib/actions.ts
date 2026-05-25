@@ -9,7 +9,7 @@ import {
     createSchoolVehicleService,
     deactivateSchoolVehicleService,
     updateSchoolVehicleService,
-} from './service';
+} from './api';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane pojazdu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';

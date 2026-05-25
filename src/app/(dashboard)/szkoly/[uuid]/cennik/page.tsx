@@ -5,7 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CourseOfferDialog } from './components/CourseOfferDialog';
 import { CourseOffersList } from './components/CourseOffersList';
-import { getSchoolCourseOffers } from './lib/service';
+import { getSchoolCourseOffers } from './lib/api';
 
 export default async function PricingPage({
     params,

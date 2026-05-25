@@ -5,7 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { VehicleDialog } from './components/VehicleDialog';
 import { VehiclesList } from './components/VehiclesList';
-import { getSchoolVehicles } from './lib/service';
+import { getSchoolVehicles } from './lib/api';
 
 export default async function VehiclesPage({
     params,

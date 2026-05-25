@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-import { getSchoolFinancesCsv } from '../lib/service';
+import { getSchoolFinancesCsv } from '../lib/api';
 
 export async function GET(
     request: NextRequest,

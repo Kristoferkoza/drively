@@ -1,6 +1,9 @@
 import 'server-only';
 
-import { rawCourseReadinessSchema, type CourseReadiness } from '@/lib/course-readiness/schemas';
+import {
+    rawCourseReadinessSchema,
+    type CourseReadiness,
+} from '@/lib/course-readiness/schemas';
 import { api, type QueryParams } from '@/server';
 
 import {
@@ -10,17 +13,7 @@ import {
     type SchoolStudentsResponse,
 } from './schemas';
 
-export interface SchoolStudentsParams {
-    search?: string;
-    category?: string;
-    status?: string;
-    instructor?: string;
-    paymentStatus?: string;
-    progress?: string;
-    sortBy?: string;
-    limit: number;
-    offset: number;
-}
+import type { SchoolStudentsParams } from './types';
 
 const buildSchoolStudentsParams = ({
     search,

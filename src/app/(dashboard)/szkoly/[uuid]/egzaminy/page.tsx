@@ -8,7 +8,7 @@ import { getSchoolStudents } from '../kursanci/lib/api';
 import { ExamsSection } from './components/ExamsSection';
 import { ExamsSummaryCards } from './components/ExamsSummaryCards';
 import { loadSchoolExamsSearchParams } from './lib/searchParams';
-import { getSchoolCourseExams } from './lib/service';
+import { getSchoolCourseExams } from './lib/api';
 
 export default async function SchoolExamsPage({
     params,

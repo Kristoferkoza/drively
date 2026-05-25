@@ -10,7 +10,7 @@ import { getSchoolAccessOrNotFound } from '../lib/access';
 import { FinanceCategoryTotals } from './components/FinanceCategoryTotals';
 import { FinancePaymentsSection } from './components/FinancePaymentsSection';
 import { FinanceSummaryCards } from './components/FinanceSummaryCards';
-import { getSchoolFinances } from './lib/service';
+import { getSchoolFinances } from './lib/api';
 import { loadSchoolFinancesSearchParams } from './lib/searchParams';
 
 const buildExportHref = (

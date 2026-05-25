@@ -9,7 +9,7 @@ import {
     createCourseOfferService,
     deactivateCourseOfferService,
     updateCourseOfferService,
-} from './service';
+} from './api';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';

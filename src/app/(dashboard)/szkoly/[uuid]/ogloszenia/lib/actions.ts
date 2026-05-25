@@ -15,7 +15,7 @@ import {
     createAnnouncementService,
     deleteAnnouncementService,
     updateAnnouncementService,
-} from './service';
+} from './api';
 
 const INVALID_ANNOUNCEMENT_MESSAGE = 'Nieprawidłowe dane ogłoszenia.';
 const UNEXPECTED_SERVER_ERROR = 'Wystąpił nieoczekiwany błąd serwera.';
