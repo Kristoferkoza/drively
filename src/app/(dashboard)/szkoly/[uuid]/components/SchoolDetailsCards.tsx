@@ -10,6 +10,8 @@ import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
+import { canAccessSchoolSection } from '@/lib/work-permissions';
+
 import type { SchoolDashboardData } from '../lib/dashboard-schemas';
 import type { SchoolDetails } from '../lib/schemas';
 
@@ -22,36 +24,16 @@ export const SchoolDetailsCards = ({
 }) => {
     const p = schoolDetails.permissions;
 
-    const showUpcomingLessons =
-        p.canTeachLessons || p.canViewLessons || p.canManageLessons;
-
-    const showVehicles = p.canViewVehicles || p.canManageVehicles;
-
-    const showStaff =
-        p.canViewStaff || p.canManageStaff || p.canManageStaffPermissions;
-
-    const showStudents = p.canViewStudents || p.canManageStudents;
-
-    const showDocuments =
-        p.canViewDocuments ||
-        p.canManageDocuments ||
-        p.canViewStudents ||
-        p.canManageStudents;
-
-    const showExams =
-        p.canViewExams ||
-        p.canManageExams ||
-        p.canViewStudents ||
-        p.canManageStudents;
-
-    const showFinances = p.canViewFinances || p.canManageFinances;
-
-    const showCoursesAndPricing =
-        p.canViewPricing || p.canManagePricing || p.canManageCourseCatalog;
-
-    const showReviewsAndPassRate = p.canViewReviews || p.canManageReviews;
-
-    const showReports = p.canViewReports || p.canExportReports;
+    const showUpcomingLessons = canAccessSchoolSection(p, 'lessons');
+    const showVehicles = canAccessSchoolSection(p, 'vehicles');
+    const showStaff = canAccessSchoolSection(p, 'staff');
+    const showStudents = canAccessSchoolSection(p, 'students');
+    const showDocuments = canAccessSchoolSection(p, 'documents');
+    const showExams = canAccessSchoolSection(p, 'exams');
+    const showFinances = canAccessSchoolSection(p, 'finances');
+    const showCoursesAndPricing = canAccessSchoolSection(p, 'pricing');
+    const showReviewsAndPassRate = canAccessSchoolSection(p, 'reviews');
+    const showReports = canAccessSchoolSection(p, 'reports');
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">

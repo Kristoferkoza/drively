@@ -2,40 +2,19 @@ import 'server-only';
 
 import { notFound } from 'next/navigation';
 
-import type { SchoolDetails } from './schemas';
+import {
+    hasPermission,
+    hasPermissionGroup,
+    type PermissionKey,
+    type WorkPermissions,
+} from '@/lib/work-permissions';
+
 import { getWorkSchoolDetails } from './api';
+import type { SchoolDetails } from './schemas';
 
-export interface SchoolAccessFlags {
-    canTeachLessons: boolean;
-    canViewLessons: boolean;
-    canManageLessons: boolean;
-    canManageAvailability: boolean;
-    canViewStudents: boolean;
-    canManageStudents: boolean;
-    canViewDocuments: boolean;
-    canManageDocuments: boolean;
-    canViewExams: boolean;
-    canManageExams: boolean;
-    canViewStaff: boolean;
-    canManageStaff: boolean;
-    canManageStaffPermissions: boolean;
-    canViewVehicles: boolean;
-    canManageVehicles: boolean;
-    canManageAnnouncements: boolean;
-    canViewPricing: boolean;
-    canManagePricing: boolean;
-    canManageCourseCatalog: boolean;
-    canViewReviews: boolean;
-    canManageReviews: boolean;
-    canViewReports: boolean;
-    canExportReports: boolean;
-    canViewFinances: boolean;
-    canManageFinances: boolean;
-    canViewSchoolSettings: boolean;
-    canEditSchoolSettings: boolean;
-}
+export type SchoolAccessFlags = WorkPermissions;
 
-export interface SchoolAccess extends SchoolAccessFlags {
+export interface SchoolAccess extends WorkPermissions {
     school: SchoolDetails;
     schoolDetails: SchoolDetails;
     permissions: SchoolDetails['permissions'];
@@ -54,124 +33,52 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
         school: schoolDetails,
         schoolDetails,
         permissions,
-        canTeachLessons: permissions.canTeachLessons,
-        canViewLessons:
-            permissions.canTeachLessons ||
-            permissions.canViewLessons ||
-            permissions.canManageLessons,
-        canManageLessons: permissions.canManageLessons,
-        canManageAvailability: permissions.canManageAvailability,
-        canViewStudents:
-            permissions.canViewStudents || permissions.canManageStudents,
-        canManageStudents: permissions.canManageStudents,
-        canViewDocuments:
-            permissions.canViewDocuments ||
-            permissions.canManageDocuments ||
-            permissions.canViewStudents ||
-            permissions.canManageStudents,
-        canManageDocuments:
-            permissions.canManageDocuments || permissions.canManageStudents,
-        canViewExams:
-            permissions.canViewExams ||
-            permissions.canManageExams ||
-            permissions.canViewStudents ||
-            permissions.canManageStudents,
-        canManageExams:
-            permissions.canManageExams || permissions.canManageStudents,
-        canViewStaff:
-            permissions.canViewStaff ||
-            permissions.canManageStaff ||
-            permissions.canManageStaffPermissions,
-        canManageStaff:
-            permissions.canManageStaff || permissions.canManageStaffPermissions,
-        canManageStaffPermissions: permissions.canManageStaffPermissions,
-        canViewVehicles:
-            permissions.canViewVehicles || permissions.canManageVehicles,
-        canManageVehicles: permissions.canManageVehicles,
-        canManageAnnouncements: permissions.canManageAnnouncements,
-        canViewPricing:
-            permissions.canViewPricing ||
-            permissions.canManagePricing ||
-            permissions.canManageCourseCatalog,
-        canManagePricing:
-            permissions.canManagePricing || permissions.canManageCourseCatalog,
-        canManageCourseCatalog: permissions.canManageCourseCatalog,
-        canViewReviews:
-            permissions.canViewReviews || permissions.canManageReviews,
-        canManageReviews: permissions.canManageReviews,
-        canViewReports:
-            permissions.canViewReports || permissions.canExportReports,
-        canExportReports: permissions.canExportReports,
-        canViewFinances:
-            permissions.canViewFinances || permissions.canManageFinances,
-        canManageFinances: permissions.canManageFinances,
-        canViewSchoolSettings:
-            permissions.canViewSchoolSettings || permissions.canEditSchoolSettings,
-        canEditSchoolSettings: permissions.canEditSchoolSettings,
+        canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
+        canViewLessons: hasPermissionGroup(permissions, 'lessonView'),
+        canManageLessons: hasPermission(permissions, 'canManageLessons'),
+        canManageAvailability: hasPermission(permissions, 'canManageAvailability'),
+        canViewStudents: hasPermissionGroup(permissions, 'studentView'),
+        canManageStudents: hasPermission(permissions, 'canManageStudents'),
+        canViewDocuments: hasPermissionGroup(permissions, 'documentView'),
+        canManageDocuments: hasPermissionGroup(permissions, 'documentManage'),
+        canViewExams: hasPermissionGroup(permissions, 'examView'),
+        canManageExams: hasPermissionGroup(permissions, 'examManage'),
+        canViewStaff: hasPermissionGroup(permissions, 'staffView'),
+        canManageStaff: hasPermissionGroup(permissions, 'staffManage'),
+        canManageStaffPermissions: hasPermission(
+            permissions,
+            'canManageStaffPermissions',
+        ),
+        canViewVehicles: hasPermissionGroup(permissions, 'vehicleView'),
+        canManageVehicles: hasPermission(permissions, 'canManageVehicles'),
+        canManageAnnouncements: hasPermission(
+            permissions,
+            'canManageAnnouncements',
+        ),
+        canViewPricing: hasPermissionGroup(permissions, 'pricingView'),
+        canManagePricing: hasPermissionGroup(permissions, 'pricingManage'),
+        canManageCourseCatalog: hasPermission(
+            permissions,
+            'canManageCourseCatalog',
+        ),
+        canViewReviews: hasPermissionGroup(permissions, 'reviewView'),
+        canManageReviews: hasPermission(permissions, 'canManageReviews'),
+        canViewReports: hasPermissionGroup(permissions, 'reportView'),
+        canExportReports: hasPermission(permissions, 'canExportReports'),
+        canViewFinances: hasPermissionGroup(permissions, 'financeView'),
+        canManageFinances: hasPermission(permissions, 'canManageFinances'),
+        canViewSchoolSettings: hasPermissionGroup(
+            permissions,
+            'schoolSettingsView',
+        ),
+        canEditSchoolSettings: hasPermission(permissions, 'canEditSchoolSettings'),
     };
 };
 
 const hasSchoolAccessRequirement = (
     access: SchoolAccess,
     requirement: SchoolAccessRequirement,
-): boolean => {
-    switch (requirement) {
-        case 'canTeachLessons':
-            return access.canTeachLessons;
-        case 'canViewLessons':
-            return access.canViewLessons;
-        case 'canManageLessons':
-            return access.canManageLessons;
-        case 'canManageAvailability':
-            return access.canManageAvailability;
-        case 'canViewStudents':
-            return access.canViewStudents;
-        case 'canManageStudents':
-            return access.canManageStudents;
-        case 'canViewDocuments':
-            return access.canViewDocuments;
-        case 'canManageDocuments':
-            return access.canManageDocuments;
-        case 'canViewExams':
-            return access.canViewExams;
-        case 'canManageExams':
-            return access.canManageExams;
-        case 'canViewStaff':
-            return access.canViewStaff;
-        case 'canManageStaff':
-            return access.canManageStaff;
-        case 'canManageStaffPermissions':
-            return access.canManageStaffPermissions;
-        case 'canViewVehicles':
-            return access.canViewVehicles;
-        case 'canManageVehicles':
-            return access.canManageVehicles;
-        case 'canManageAnnouncements':
-            return access.canManageAnnouncements;
-        case 'canViewPricing':
-            return access.canViewPricing;
-        case 'canManagePricing':
-            return access.canManagePricing;
-        case 'canManageCourseCatalog':
-            return access.canManageCourseCatalog;
-        case 'canViewReviews':
-            return access.canViewReviews;
-        case 'canManageReviews':
-            return access.canManageReviews;
-        case 'canViewReports':
-            return access.canViewReports;
-        case 'canExportReports':
-            return access.canExportReports;
-        case 'canViewFinances':
-            return access.canViewFinances;
-        case 'canManageFinances':
-            return access.canManageFinances;
-        case 'canViewSchoolSettings':
-            return access.canViewSchoolSettings;
-        case 'canEditSchoolSettings':
-            return access.canEditSchoolSettings;
-    }
-};
+): boolean => hasPermission(access, requirement as PermissionKey);
 
 export const getSchoolAccessOrNotFound = async (
     uuid: string,
