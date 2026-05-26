@@ -99,6 +99,16 @@ class AvailabilityWriteSerializer(serializers.Serializer):
                     "note": str(item.get("note", ""))[:255],
                 }
             )
+
+        normalized.sort(key=lambda item: (item["date"], item["starts_at"]))
+        previous_by_date = {}
+        for item in normalized:
+            previous_end = previous_by_date.get(item["date"])
+            if previous_end is not None and item["starts_at"] < previous_end:
+                raise serializers.ValidationError(
+                    {"dateExceptions": self.error_messages["overlap"]}
+                )
+            previous_by_date[item["date"]] = item["ends_at"]
         return normalized
 
     def validate(self, attrs):

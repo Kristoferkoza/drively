@@ -107,3 +107,106 @@ def test_manager_can_update_instructor_availability():
         instructor=instructor,
         weekday=0,
     ).exists()
+
+
+def test_school_date_exception_cannot_conflict_with_scheduled_lesson():
+    from datetime import timedelta
+
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("availability-school-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/",
+        {
+            "dateExceptions": [
+                {
+                    "date": lesson.starts_at.date().isoformat(),
+                    "from": (lesson.starts_at - timedelta(minutes=15)).strftime("%H:%M"),
+                    "to": (lesson.ends_at + timedelta(minutes=15)).strftime("%H:%M"),
+                    "isAvailable": False,
+                    "note": "Zamknięcie szkoły",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "conflicts" in response.data
+
+
+def test_instructor_date_exception_cannot_conflict_with_scheduled_lesson():
+    from datetime import timedelta
+
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
+        {
+            "dateExceptions": [
+                {
+                    "date": lesson.starts_at.date().isoformat(),
+                    "from": (lesson.starts_at - timedelta(minutes=15)).strftime("%H:%M"),
+                    "to": (lesson.ends_at + timedelta(minutes=15)).strftime("%H:%M"),
+                    "isAvailable": False,
+                    "note": "Urlop instruktora",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "conflicts" in response.data
+
+
+def test_instructor_date_exception_can_add_available_range():
+    from datetime import date
+
+    instructor_user = create_user("availability-extra-date@example.com")
+    school = create_school("OSK Dodatkowy Termin")
+    SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
+        {
+            "dateExceptions": [
+                {
+                    "date": "2026-07-04",
+                    "from": "09:00",
+                    "to": "12:00",
+                    "isAvailable": True,
+                    "note": "Dodatkowy dyżur",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["dateExceptions"][0]["isAvailable"] is True
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        date=date(2026, 7, 4),
+        is_available=True,
+    ).exists()

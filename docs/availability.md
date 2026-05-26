@@ -23,7 +23,7 @@ Zwraca tygodniową dostępność szkoły, wyjątki szkoły oraz listę instrukto
 
 `PATCH /api/v1/schools/memberships/{schoolUuid}/availability/`
 
-Aktualizuje dostępność szkoły. Wymaga uprawnień `canManageAvailability` albo `canEditSchoolSettings`.
+Aktualizuje dostępność szkoły. Wymaga uprawnień `canManageAvailability` albo `canEditSchoolSettings`. Endpoint przyjmuje częściowe aktualizacje: można wysłać samo `weeklyAvailability` albo samo `dateExceptions`.
 
 ### Moja dostępność instruktora
 
@@ -33,7 +33,7 @@ Zwraca dostępność aktualnie zalogowanego instruktora.
 
 `PATCH /api/v1/schools/memberships/{schoolUuid}/availability/me/`
 
-Aktualizuje dostępność aktualnie zalogowanego instruktora. Instruktor może zarządzać własnym grafikiem, a osoba z `canManageAvailability` może korzystać z tego samego kontraktu dla własnego profilu.
+Aktualizuje dostępność aktualnie zalogowanego instruktora. Instruktor może zarządzać własnym grafikiem, a osoba z `canManageAvailability` może korzystać z tego samego kontraktu dla własnego profilu. Endpoint przyjmuje częściowe aktualizacje: można wysłać samo `weeklyAvailability` albo samo `dateExceptions`.
 
 ### Dostępność wskazanego instruktora
 
@@ -76,6 +76,14 @@ Aktualizuje dostępność konkretnego instruktora. Wymaga uprawnień `canManageA
   ]
 }
 ```
+
+`isAvailable=false` oznacza niedostępność. `isAvailable=true` oznacza dodatkową dostępność w konkretnej dacie, na przykład jednorazowy dyżur poza standardowym tygodniowym grafikiem. Zakres `00:00-23:59` jest używany jako całodniowy urlop albo całodzienne zamknięcie szkoły.
+
+## Walidacja zapisu dostępności
+
+Przed zapisem backend symuluje nową dostępność i sprawdza wszystkie przyszłe zaplanowane lekcje. Zapis zostanie odrzucony z polem `conflicts`, jeżeli nowy grafik, urlop instruktora albo zamknięcie szkoły spowodowałyby, że istniejąca lekcja wypadnie poza dostępność szkoły lub instruktora. Najpierw trzeba przełożyć albo odwołać kolidujące lekcje.
+
+Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty.
 
 ## Walidacja planowania lekcji
 
