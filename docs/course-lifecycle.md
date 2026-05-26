@@ -1,0 +1,83 @@
+# Course lifecycle
+
+This document describes the intended course flow for a student in Drively.
+
+## Current assumption: enrollment after payment
+
+A `CourseEnrollment` is created only after the course has been paid for. This means a student should not be enrolled in a course without a successful initial payment.
+
+Because of this assumption, payment status is not currently part of course readiness calculation. Finance views can still show payments and summaries, but readiness should focus on course requirements after enrollment.
+
+## Lifecycle overview
+
+```text
+course offer -> payment -> enrollment -> documents -> lessons -> internal exams -> WORD exams
+```
+
+## Step 1: Course offer
+
+A school publishes course offers for license categories. Offers define visible course metadata such as category, course name, base price, theory hours, and practice hours.
+
+## Step 2: Payment
+
+The student pays for the selected course. On successful payment, the application can create the enrollment and connect the payment record to it.
+
+Future work may add installments, invoices, and payment schedules. Until then, enrollment implies the required initial payment exists.
+
+## Step 3: Enrollment
+
+`CourseEnrollment` represents the student's course at a given school and category. It is the main aggregate used by documents, lessons, payments, exams, and readiness.
+
+Important enrollment-related data:
+
+- selected license category,
+- course label,
+- status,
+- start date,
+- price,
+- next and last lesson timestamps.
+
+## Step 4: Documents
+
+After enrollment, the school tracks candidate documents:
+
+- PKK,
+- medical certificate,
+- guardian consent for minors,
+- psychological certificate for categories that require it.
+
+Accepted documents synchronize readiness flags through the readiness service.
+
+## Step 5: Lessons
+
+Driving lessons are scheduled against enrollment, school, category, instructor, and optionally a vehicle. Planning should respect:
+
+- instructor availability,
+- school availability,
+- instructor conflicts,
+- vehicle conflicts,
+- active vehicle status.
+
+Lesson completion and hour totals may become part of readiness rules in future work.
+
+## Step 6: Internal exams
+
+The school can track internal theory and practical exams. Passed internal exams synchronize readiness flags:
+
+- internal theory passed,
+- internal practical passed.
+
+## Step 7: WORD exams
+
+Students can manually enter planned WORD exam dates. Schools and students can track status manually:
+
+- scheduled,
+- passed,
+- failed,
+- cancelled.
+
+There is no WORD integration yet.
+
+## Readiness responsibility
+
+Course readiness is centralized in `apps/schools/services/readiness.py`. New modules that influence readiness should synchronize through this service rather than setting requirement flags directly.
