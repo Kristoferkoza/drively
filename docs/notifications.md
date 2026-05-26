@@ -1,0 +1,66 @@
+# Notifications
+
+The dashboard notifications page is connected to the backend platform inbox. The backend is prepared for multiple delivery channels, but the current UI renders platform notifications only.
+
+## Route
+
+```text
+/powiadomienia
+```
+
+The page reads paginated notifications from:
+
+```text
+GET /api/v1/auth/notifications/
+```
+
+The route keeps pagination in the URL using shared pagination params:
+
+- `page`,
+- `pageSize`.
+
+The page currently requests `status=all` and groups the returned page of notifications into date sections:
+
+- today,
+- yesterday,
+- last 7 days,
+- last 30 days,
+- older.
+
+## Backend response
+
+The frontend validates the response with `src/app/(dashboard)/powiadomienia/lib/schemas.ts`.
+
+The main list response contains:
+
+- `items` - current page of notifications,
+- `totalCount` - total filtered count,
+- `unreadCount` - global unread count for the current user,
+- `channels` - delivery channels supported by the backend contract.
+
+Each notification contains `deliveredChannels`. Today this is mostly `platform`; later the UI can expose e-mail, SMS and push delivery state without changing the page-level API.
+
+## Read state
+
+Clicking a notification marks it as read through:
+
+```text
+POST /api/v1/auth/notifications/{notification_uuid}/read/
+```
+
+The action returns the updated unread count. The client then updates `DashboardNavStateProvider`, so the sidebar and mobile bottom navigation badge stay in sync with the inbox.
+
+The page also exposes a bulk action:
+
+```text
+POST /api/v1/auth/notifications/read-all/
+```
+
+It marks all notifications owned by the current user as read and clears the navigation badge.
+
+## Extension rules
+
+- Keep browser components behind server actions. Browser components should not call backend URLs directly.
+- Keep `UserNotification` as the platform inbox entity.
+- Use backend delivery rows for future e-mail, SMS and push processing.
+- Add UI filters only after the backend contract and product behavior for read/unread/channel filters are final.

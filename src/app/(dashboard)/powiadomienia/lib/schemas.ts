@@ -6,29 +6,12 @@ import { dateSchema } from '@/lib/schemas/transforms';
  * Notification type used to categorize in-app notifications in a driving school app.
  *
  * Categories:
- * - Scheduling (lessons / availability / changes): reminders, cancellations, reschedules, confirmations.
- * - Course progress (milestones / requirements): reaching milestones, missing requirements, deadlines.
+ * - Scheduling: reminders, cancellations, reschedules, confirmations.
+ * - Course progress: milestones, missing requirements, deadlines.
  * - Exams (internal / state): exam scheduling, results, preparation reminders.
  * - Payments & documents: invoices, overdue payments, required documents, expiring eligibility.
  * - Communication: announcements.
  * - Account & system: security, policy changes, maintenance, general system info.
- *
- * Types:
- * - `lesson_reminder` — upcoming driving lesson reminder (student and instructor).
- * - `lesson_confirmed` — lesson confirmed by the other side (or auto-confirmed).
- * - `lesson_rescheduled` — lesson time/date changed.
- * - `lesson_cancelled` — lesson cancelled.
- * - `availability_request` — request to add/adjust availability (mostly instructor-facing).
- * - `new_student_assigned` — instructor got assigned a new student / student got assigned an instructor.
- * - `requirement_missing` — missing requirement (e.g., medical, profile data, consent, documents).
- * - `deadline_reminder` — deadline approaching (e.g., theory expiry, exam booking window, documents).
- * - `exam_scheduled` — exam date/time scheduled (theory/practical).
- * - `exam_result` — exam result available (pass/fail).
- * - `payment_due` — payment required / invoice issued.
- * - `payment_overdue` — payment overdue / access limited (if applicable).
- * - `document_ready` — document generated and ready (certificate/confirmation).
- * - `announcement` — school-wide or group announcement.
- * - `system` — technical/system notification (maintenance, outages, policy updates).
  */
 export const notificationTypeSchema = z.enum([
     'lesson_reminder',
@@ -57,6 +40,13 @@ export const notificationStatusSchema = z.enum([
     'info',
 ]);
 
+export const notificationDeliveryChannelSchema = z.enum([
+    'platform',
+    'email',
+    'sms',
+    'push',
+]);
+
 export const notificationSchema = z.object({
     uuid: z.uuid(),
     type: notificationTypeSchema,
@@ -69,12 +59,16 @@ export const notificationSchema = z.object({
     schoolName: z.string().optional(),
     actionUrl: z.string().optional(),
     actionLabel: z.string().optional(),
+    deliveredChannels: z.array(notificationDeliveryChannelSchema).default(['platform']),
 });
 
 export type Notification = z.infer<typeof notificationSchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 export type NotificationPriority = z.infer<typeof notificationPrioritySchema>;
 export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
+export type NotificationDeliveryChannel = z.infer<
+    typeof notificationDeliveryChannelSchema
+>;
 
 export const notificationSectionIdSchema = z.enum([
     'today',
@@ -89,11 +83,34 @@ export const notificationSectionSchema = z.object({
     items: z.array(notificationSchema),
 });
 
-export const myNotificationsSchema = z.object({
-    unreadCount: z.number().int(),
+export const notificationsResponseSchema = z.object({
+    items: z.array(notificationSchema),
+    totalCount: z.number().int().min(0),
+    unreadCount: z.number().int().min(0),
+    channels: z.array(notificationDeliveryChannelSchema),
+});
+
+export const myNotificationsSchema = notificationsResponseSchema.extend({
     sections: z.array(notificationSectionSchema),
 });
 
+export const markNotificationReadResponseSchema = z.object({
+    notification: notificationSchema,
+    unreadCount: z.number().int().min(0),
+});
+
+export const markAllNotificationsReadResponseSchema = z.object({
+    updatedCount: z.number().int().min(0),
+    unreadCount: z.number().int().min(0),
+});
+
+export type NotificationsResponse = z.infer<typeof notificationsResponseSchema>;
 export type MyNotifications = z.infer<typeof myNotificationsSchema>;
 export type NotificationSection = z.infer<typeof notificationSectionSchema>;
 export type NotificationSectionId = z.infer<typeof notificationSectionIdSchema>;
+export type MarkNotificationReadResponse = z.infer<
+    typeof markNotificationReadResponseSchema
+>;
+export type MarkAllNotificationsReadResponse = z.infer<
+    typeof markAllNotificationsReadResponseSchema
+>;

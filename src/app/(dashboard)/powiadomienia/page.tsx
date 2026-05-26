@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { SearchParams } from 'nuqs/server';
 
 import { Bell } from 'lucide-react';
 
@@ -7,7 +8,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import { NotificationsList } from './components/NotificationsList';
-import { getMyNotificationsMock } from './lib/mock';
+import { getMyNotifications } from './lib/api';
+import { loadNotificationsSearchParams } from './lib/searchParams';
+import { groupNotificationsByDate } from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Powiadomienia',
@@ -15,8 +18,14 @@ export const metadata: Metadata = {
         'Sprawdzaj nowe powiadomienia i bądź na bieżąco z ważnymi informacjami.',
 };
 
-export default async function NotificationsPage() {
-    const notifications = await getMyNotificationsMock({ delayMs: 600 });
+export default async function NotificationsPage({
+    searchParams,
+}: {
+    searchParams: Promise<SearchParams>;
+}) {
+    const { status, limit, offset } =
+        await loadNotificationsSearchParams(searchParams);
+    const notifications = await getMyNotifications({ status, limit, offset });
     const unreadCount = notifications.unreadCount;
 
     const description = formatCountPl(unreadCount, {
@@ -33,7 +42,11 @@ export default async function NotificationsPage() {
                 description={description}
             />
 
-            <NotificationsList sections={notifications.sections} />
+            <NotificationsList
+                sections={groupNotificationsByDate(notifications.items)}
+                totalCount={notifications.totalCount}
+                unreadCount={notifications.unreadCount}
+            />
         </div>
     );
 }

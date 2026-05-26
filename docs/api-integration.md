@@ -73,3 +73,8 @@ School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/s
 ## School reviews
 
 School reviews use `GET /api/v1/schools/memberships/{school_uuid}/reviews/` and validate responses with the local reviews Zod schemas. Visibility moderation uses `PATCH /api/v1/schools/memberships/{school_uuid}/reviews/{review_uuid}/` through a server action and then revalidates the school dashboard plus the reviews page.
+
+
+## Notifications
+
+The notifications inbox uses `GET /api/v1/auth/notifications/` and validates responses with local Zod schemas. Read-state mutations go through server actions that call `POST /api/v1/auth/notifications/{notification_uuid}/read/` or `POST /api/v1/auth/notifications/read-all/`, then revalidate `/powiadomienia` and update `DashboardNavStateProvider` so navigation badges stay current.

@@ -19,13 +19,13 @@ The following areas have current backend integrations and should be treated as s
 - school staff memberships and school dashboard,
 - school panel modules for students, lessons, availability with date exceptions, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
-- profile preferences and security actions.
+- profile preferences and security actions,
+- platform notification inbox with read-state actions and navigation badge synchronization.
 
 ## Known mocks and placeholders
 
 The following areas still contain mock or placeholder code and should not be used as proof that backend behavior is complete:
 
-- `src/app/(dashboard)/powiadomienia/lib/mock.ts` powers the notifications page.
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
 - Some legacy mock files remain in school modules as compatibility or fallback data; remove them when the related pages use real API data only.
 
@@ -33,7 +33,6 @@ The following areas still contain mock or placeholder code and should not be use
 
 - Add user-flow documents for registration, email verification, login, logout and password reset.
 - Add school work-panel user-flow documentation for day-to-day staff workflows.
-- Add a notifications document after the frontend page is connected to real backend notifications.
 - Add a profile data/account/connections document that documents the current backend-backed profile flows.
 
 ## Cleanup notes
@@ -46,3 +45,5 @@ The following areas still contain mock or placeholder code and should not be use
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder.
 
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.
+
+- Notifications no longer use a local mock file. The page reads platform inbox data from `/api/v1/auth/notifications/`, while the backend contract already exposes delivery-channel metadata for future e-mail, SMS and push support.
