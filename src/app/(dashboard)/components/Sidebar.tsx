@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation';
 import { LogoLink } from '@/components/LogoLink';
 
 import { getSidebarBottomItems, getSidebarNavItems } from '../lib/constants';
-import type { DashboardNavState } from '../lib/schemas';
+import { useDashboardNavState } from './DashboardNavStateProvider';
 import { SidebarItem } from './SidebarItem';
 import { WorkNavSection } from './WorkNavSection';
 
-export const Sidebar = ({ navState }: { navState: DashboardNavState }) => {
+export const Sidebar = () => {
     const pathname = usePathname();
+    const { navState } = useDashboardNavState();
 
     const navItems = getSidebarNavItems(navState);
     const bottomItems = getSidebarBottomItems(navState);

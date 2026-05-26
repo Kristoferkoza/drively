@@ -3,11 +3,12 @@
 import { usePathname } from 'next/navigation';
 
 import { getMobileNavItems } from '../lib/constants';
-import type { DashboardNavState } from '../lib/schemas';
 import { BottomNavItem } from './BottomNavItem';
+import { useDashboardNavState } from './DashboardNavStateProvider';
 
-export const BottomNav = ({ navState }: { navState: DashboardNavState }) => {
+export const BottomNav = () => {
     const pathname = usePathname();
+    const { navState } = useDashboardNavState();
     const navItems = getMobileNavItems(navState);
 
     return (

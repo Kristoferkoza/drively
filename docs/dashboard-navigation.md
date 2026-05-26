@@ -1,0 +1,16 @@
+# Dashboard navigation
+
+The dashboard layout fetches `DashboardNavState` on the server from `/api/v1/dashboard/nav/` and passes it to `DashboardNavStateProvider`.
+
+Sidebar and mobile bottom navigation read the current state from the provider instead of receiving it through props. This keeps navigation rendering in one shared client-side source of truth.
+
+## Learning section preference
+
+The profile preferences page exposes the `showLearningSection` option. Navigation uses the inverse field from `DashboardNavState`:
+
+- `showLearningSection: true` means `hideLearningSection: false`.
+- `showLearningSection: false` means `hideLearningSection: true`.
+
+When the user toggles this preference, the preferences tab updates the provider optimistically before the API request finishes. This makes the sidebar and mobile bottom navigation react immediately, without waiting for a full page refresh.
+
+After the save succeeds, the tab calls `router.refresh()` so the server-rendered dashboard state can be synchronized with the backend response. If the save fails, the tab rolls back both local preferences and the optimistic navigation state.
