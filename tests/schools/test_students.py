@@ -53,7 +53,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         user=student,
         enrollment=enrollment,
         amount=320000,
-        provider_reference="MOCK-STUDENT-LIST",
+        provider_reference="DEMO-STUDENT-LIST",
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )
@@ -126,7 +126,7 @@ def test_school_students_list_supports_filters_and_pagination():
         user=second_student,
         enrollment=second_enrollment,
         amount=450000,
-        provider_reference="MOCK-STUDENT-FILTER",
+        provider_reference="DEMO-STUDENT-FILTER",
         status="FAILED",
     )
 

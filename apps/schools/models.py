@@ -24,6 +24,12 @@ class CoursePaymentStatus(models.TextChoices):
     FAILED = "FAILED", "Odrzucona"
 
 
+class CoursePaymentProvider(models.TextChoices):
+    DEMO = "DEMO", "Demo"
+    MANUAL = "MANUAL", "Ręczna"
+    EXTERNAL = "EXTERNAL", "Zewnętrzna"
+
+
 class SchoolStaffJoinRequestStatus(models.TextChoices):
     PENDING = "PENDING", "Oczekujące"
     APPROVED = "APPROVED", "Zaakceptowane"
@@ -875,7 +881,11 @@ class CoursePayment(models.Model):
         blank=True,
     )
     amount = models.PositiveIntegerField()
-    provider = models.CharField(max_length=32, default="MOCK")
+    provider = models.CharField(
+        max_length=32,
+        choices=CoursePaymentProvider.choices,
+        default=CoursePaymentProvider.DEMO,
+    )
     provider_reference = models.CharField(max_length=64, unique=True)
     status = models.CharField(
         max_length=20,

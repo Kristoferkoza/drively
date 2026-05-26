@@ -108,7 +108,7 @@ def test_school_dashboard_returns_card_data_for_manager():
         user=student,
         enrollment=enrollment,
         amount=3200,
-        provider_reference="MOCK-DASHBOARD",
+        provider_reference="DEMO-DASHBOARD",
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )

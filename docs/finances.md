@@ -1,6 +1,6 @@
 # School finances
 
-The finance module currently provides a payments overview for course enrollments. It is intentionally not a full invoicing or installment module yet.
+The finance module currently provides a payments overview for course enrollments. It reads normalized `CoursePayment` records created by the payment provider layer and is intentionally not a full invoicing or installment module yet.
 
 ## Current scope
 
@@ -16,7 +16,7 @@ The finance module currently provides a payments overview for course enrollments
 
 The current course lifecycle assumes enrollment is created after successful payment. Because of this, payment status is not used as a readiness condition.
 
-Finance views can still show payment records and summaries, especially for reporting and future compatibility with installments or invoices.
+Course checkout persists payments through the provider abstraction documented in [Payments](payments.md). Finance views consume the normalized records and can still show failed or missing payments for reporting, data audits and future compatibility with installments or invoices.
 
 ## Payment statuses
 
@@ -31,6 +31,7 @@ Finance views can still show payment records and summaries, especially for repor
 - `api/finances.py` — HTTP endpoints and CSV response.
 - `selectors/finances.py` — enrollment/payment query filters.
 - `services/payments.py` — overview and CSV building.
+- `services/payment_providers.py` — provider abstraction for checkout payment processing.
 
 ## Future work
 

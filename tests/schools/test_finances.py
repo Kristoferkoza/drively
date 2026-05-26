@@ -58,7 +58,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         course_offer=offer_b,
         enrollment=paid_enrollment,
         amount=3200,
-        provider_reference="MOCK-FINANCE-PAID",
+        provider_reference="DEMO-FINANCE-PAID",
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )
@@ -136,7 +136,7 @@ def test_school_finances_export_requires_finance_permission():
         course_offer=offer,
         enrollment=enrollment,
         amount=3200,
-        provider_reference="MOCK-FINANCE-EXPORT",
+        provider_reference="DEMO-FINANCE-EXPORT",
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )

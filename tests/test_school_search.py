@@ -6,6 +6,7 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
+    CoursePaymentProvider,
     CoursePaymentStatus,
     DrivingSchool,
     SchoolCourseOffer,
@@ -182,7 +183,8 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     payment = CoursePayment.objects.get(enrollment=enrollment)
     assert payment.amount == 4080
     assert payment.status == CoursePaymentStatus.SUCCEEDED
-    assert payment.provider_reference.startswith("MOCK-")
+    assert payment.provider == CoursePaymentProvider.DEMO
+    assert payment.provider_reference.startswith("DEMO-")
 
     assert response.data["totalPrice"] == 4080
     assert response.data["payment"]["status"] == CoursePaymentStatus.SUCCEEDED
@@ -269,7 +271,8 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
     assert response.status_code == 400
     assert CourseEnrollment.objects.filter(user=user).count() == 0
 
-def test_course_offer_enrollment_rejects_failed_mock_payment(django_user_model):
+
+def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
     user = django_user_model.objects.create_user(
         email="platnosc@example.com",
         password="testpass123",
@@ -277,7 +280,7 @@ def test_course_offer_enrollment_rejects_failed_mock_payment(django_user_model):
     )
     category_b = LicenseCategory.objects.get(code="B")
     school = DrivingSchool.objects.create(
-        name="OSK Mock Payment",
+        name="OSK Demo Payment",
         city="Warszawa",
     )
     offer = SchoolCourseOffer.objects.create(
@@ -294,7 +297,7 @@ def test_course_offer_enrollment_rejects_failed_mock_payment(django_user_model):
             "selectedExtraUuids": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
-            "mockPaymentStatus": CoursePaymentStatus.FAILED,
+            "paymentScenario": "failure",
         },
         format="json",
     )

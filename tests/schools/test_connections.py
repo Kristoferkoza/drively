@@ -85,7 +85,7 @@ def test_my_courses_include_payment_status_and_next_lesson():
         user=user,
         enrollment=enrollment,
         amount=320000,
-        provider_reference="MOCK-MY-COURSES",
+        provider_reference="DEMO-MY-COURSES",
         status="SUCCEEDED",
         paid_at=timezone.now(),
     )

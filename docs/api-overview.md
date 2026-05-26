@@ -66,7 +66,7 @@ Public endpoints:
 - `GET search/` - paginated public school search.
 - `GET public/{school_uuid}/` - public school details.
 - `GET course-offers/{course_uuid}/` - public course offer details.
-- `POST course-offers/{course_uuid}/enroll/` - creates a course enrollment for the authenticated user.
+- `POST course-offers/{course_uuid}/enroll/` - creates a course enrollment for the authenticated user after a provider-neutral payment flow.
 
 See [Public school search](public-school-search.md) for search filters and pagination semantics.
 

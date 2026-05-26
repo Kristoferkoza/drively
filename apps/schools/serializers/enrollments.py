@@ -1,7 +1,6 @@
 from .common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
-    CoursePayment,
     CoursePaymentStatus,
     DrivingLesson,
     DrivingLessonStatus,
@@ -10,9 +9,13 @@ from .common import (
     build_eligibility,
     serializers,
     timezone,
-    uuid,
 )
 from ..permissions import has_school_permission
+from ..services.payment_providers import (
+    PaymentScenario,
+    create_course_enrollment_payment,
+    normalize_payment_scenario,
+)
 from ..services.readiness import sync_required_course_documents
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
@@ -137,6 +140,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             },
         }
 
+
 class CourseEnrollmentCreateSerializer(serializers.Serializer):
     selectedInstructorUuid = serializers.UUIDField(required=False, allow_null=True)
     selectedExtraUuids = serializers.ListField(
@@ -146,9 +150,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     )
     acceptedTerms = serializers.BooleanField(write_only=True)
     acceptedPolicy = serializers.BooleanField(write_only=True)
-    mockPaymentStatus = serializers.ChoiceField(
-        choices=CoursePaymentStatus.values,
-        default=CoursePaymentStatus.SUCCEEDED,
+    paymentScenario = serializers.ChoiceField(
+        choices=PaymentScenario.choices(),
+        default=PaymentScenario.SUCCESS.value,
         required=False,
         write_only=True,
     )
@@ -158,7 +162,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
-        "payment_failed": "Mockowana płatność została odrzucona.",
+        "payment_failed": "Płatność została odrzucona.",
     }
 
     def validate(self, attrs):
@@ -230,28 +234,16 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         offer = self.context["offer"]
         instructor = validated_data.get("instructor")
-        payment_status = validated_data.get(
-            "mockPaymentStatus",
-            CoursePaymentStatus.SUCCEEDED,
+        payment_scenario = normalize_payment_scenario(
+            validated_data.get("paymentScenario"),
         )
         total_price = validated_data["totalPrice"]
 
-        payment = CoursePayment.objects.create(
+        payment = create_course_enrollment_payment(
             user=request.user,
             course_offer=offer,
             amount=total_price,
-            provider_reference=self._build_mock_payment_reference(),
-            status=payment_status,
-            failure_reason=(
-                self.error_messages["payment_failed"]
-                if payment_status == CoursePaymentStatus.FAILED
-                else ""
-            ),
-            paid_at=(
-                timezone.now()
-                if payment_status == CoursePaymentStatus.SUCCEEDED
-                else None
-            ),
+            scenario=payment_scenario,
         )
 
         if payment.status == CoursePaymentStatus.FAILED:
@@ -289,12 +281,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 "providerReference": payment.provider_reference if payment else "",
             },
         }
-
-    @staticmethod
-    def _build_mock_payment_reference():
-        now = timezone.now().strftime("%Y%m%d%H%M%S")
-        suffix = uuid.uuid4().hex[:8].upper()
-        return f"MOCK-{now}-{suffix}"
 
 
 class InstructorAffiliationSerializer(serializers.ModelSerializer):

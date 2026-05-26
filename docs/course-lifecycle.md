@@ -20,9 +20,9 @@ A school publishes course offers for license categories. Offers define visible c
 
 ## Step 2: Payment
 
-The student pays for the selected course. On successful payment, the application can create the enrollment and connect the payment record to it.
+The student pays for the selected course. On successful payment, the application creates the enrollment and connects the normalized payment record to it.
 
-Future work may add installments, invoices, and payment schedules. Until then, enrollment implies the required initial payment exists.
+Payment processing goes through the provider abstraction described in [Payments](payments.md). The current provider is `DEMO`, while future work may add external payment sessions, webhooks, installments, invoices, and payment schedules. Until then, enrollment implies the required initial payment exists.
 
 ## Step 3: Enrollment
 

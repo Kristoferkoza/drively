@@ -18,6 +18,7 @@ This directory describes the current architecture and business rules of Drively.
 - [Availability](availability.md)
 - [Vehicles](vehicles.md)
 - [Finances](finances.md)
+- [Payments](payments.md)
 - [Documents](documents.md)
 - [Exams](exams.md)
 - [Public school search](public-school-search.md)
