@@ -2,6 +2,8 @@
 
 import { useTransition } from 'react';
 
+import { EntityListContent } from '@/components/entity';
+
 import type { FinancePayment } from '../lib/schemas';
 import { FinanceFilters } from './FinanceFilters';
 import { FinancePaymentsTable } from './FinancePaymentsTable';
@@ -16,9 +18,9 @@ export const FinancePaymentsSection = ({ payments }: FinancePaymentsSectionProps
     return (
         <div className="space-y-4" aria-busy={pending}>
             <FinanceFilters startTransition={startTransition} />
-            <div className={pending ? 'opacity-60' : undefined}>
+            <EntityListContent pending={pending}>
                 <FinancePaymentsTable payments={payments} />
-            </div>
+            </EntityListContent>
         </div>
     );
 };

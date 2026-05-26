@@ -4,6 +4,7 @@ import type { TransitionStartFunction } from 'react';
 
 import { parseAsString, useQueryStates } from 'nuqs';
 
+import { EntityFiltersCard } from '@/components/entity';
 import { Input } from '@/components/ui/input';
 import {
     courseExamKindOptions,
@@ -62,7 +63,7 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
     };
 
     return (
-        <div className="grid gap-2 lg:grid-cols-[1.5fr_repeat(6,minmax(0,1fr))]">
+        <EntityFiltersCard contentClassName="grid gap-2 lg:grid-cols-[1.5fr_repeat(6,minmax(0,1fr))]">
             <Input
                 value={filters.szukaj}
                 onChange={(event) => updateSearch(event.target.value)}
@@ -126,6 +127,6 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
                 type="date"
                 aria-label="Egzaminy do"
             />
-        </div>
+        </EntityFiltersCard>
     );
 };

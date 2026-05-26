@@ -4,6 +4,7 @@ import { useState, type TransitionStartFunction } from 'react';
 
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
+import { EntityFiltersCard } from '@/components/entity';
 import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect } from '@/components/select';
@@ -53,7 +54,7 @@ export const FinanceFilters = ({ startTransition }: FinanceFiltersProps) => {
     };
 
     return (
-        <div className="space-y-3">
+        <EntityFiltersCard contentClassName="space-y-3">
             <div className="space-y-2">
                 <Label htmlFor="finance-search" className="sr-only">
                     Szukaj kursanta lub kursu
@@ -117,6 +118,6 @@ export const FinanceFilters = ({ startTransition }: FinanceFiltersProps) => {
                     </div>
                 </FiltersSheet>
             </div>
-        </div>
+        </EntityFiltersCard>
     );
 };

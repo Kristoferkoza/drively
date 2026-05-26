@@ -1,4 +1,5 @@
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/entity';
+import type { BadgeVariant } from '@/components/ui/badge';
 
 import type { FinancePaymentStatus } from '../lib/schemas';
 
@@ -29,5 +30,5 @@ const getStatusVariant = (status: FinancePaymentStatus): BadgeVariant => {
 };
 
 export const FinanceStatusBadge = ({ status }: FinanceStatusBadgeProps) => (
-    <Badge variant={getStatusVariant(status)}>{getStatusLabel(status)}</Badge>
+    <StatusBadge label={getStatusLabel(status)} variant={getStatusVariant(status)} />
 );

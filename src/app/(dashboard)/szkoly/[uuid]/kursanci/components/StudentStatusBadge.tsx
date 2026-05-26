@@ -1,4 +1,5 @@
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/entity';
+import type { BadgeVariant } from '@/components/ui/badge';
 
 import type { SchoolStudent } from '../lib/schemas';
 
@@ -29,5 +30,5 @@ const getStatusVariant = (status: SchoolStudent['status']): BadgeVariant => {
 };
 
 export const StudentStatusBadge = ({ status }: StudentStatusBadgeProps) => (
-    <Badge variant={getStatusVariant(status)}>{getStatusLabel(status)}</Badge>
+    <StatusBadge label={getStatusLabel(status)} variant={getStatusVariant(status)} />
 );

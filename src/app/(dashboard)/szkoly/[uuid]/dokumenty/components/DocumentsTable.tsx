@@ -1,7 +1,7 @@
 import { FileText } from 'lucide-react';
 
+import { EntityListEmptyState, EntityTable } from '@/components/entity';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -34,24 +34,17 @@ export const DocumentsTable = ({
 }: DocumentsTableProps) => {
     if (documents.length === 0) {
         return (
-            <Card>
-                <CardContent className="flex flex-col items-center justify-center gap-4 py-12 text-center">
-                    <div className="bg-muted text-muted-foreground flex size-14 items-center justify-center rounded-full">
-                        <FileText className="size-7" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1">
-                        <h2 className="text-lg font-semibold">Brak dokumentów</h2>
-                        <p className="text-muted-foreground max-w-lg text-sm">
-                            Nie znaleziono dokumentów dla wybranych filtrów.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+            <EntityListEmptyState
+                icon={FileText}
+                title="Brak dokumentów"
+                description="Nie znaleziono dokumentów dla wybranych filtrów."
+            />
         );
     }
 
     return (
-        <Table>
+        <EntityTable>
+            <Table>
             <TableHeader>
                 <TableRow>
                     <TableHead>Kursant</TableHead>
@@ -114,6 +107,7 @@ export const DocumentsTable = ({
                     </TableRow>
                 ))}
             </TableBody>
-        </Table>
+            </Table>
+        </EntityTable>
     );
 };

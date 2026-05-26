@@ -2,6 +2,7 @@
 
 import { useTransition } from 'react';
 
+import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination/Pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CourseExamListResponse } from '@/lib/course-exams/schemas';
@@ -41,7 +42,7 @@ export const ExamsSection = ({
                 </Card>
             ) : null}
 
-            <div className={pending ? 'opacity-60' : undefined}>
+            <EntityListContent pending={pending}>
                 <ExamsTable
                     schoolUuid={schoolUuid}
                     exams={exams.items}
@@ -53,7 +54,7 @@ export const ExamsSection = ({
                     pending={pending}
                     startTransition={startTransition}
                 />
-            </div>
+            </EntityListContent>
         </div>
     );
 };

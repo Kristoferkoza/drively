@@ -2,6 +2,7 @@
 
 import { useTransition } from 'react';
 
+import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination/Pagination';
 
 import type { SchoolCourseDocumentListResponse } from '../lib/schemas';
@@ -24,7 +25,7 @@ export const DocumentsSection = ({
     return (
         <div className="space-y-4" aria-busy={pending}>
             <DocumentFilters startTransition={startTransition} />
-            <div className={pending ? 'opacity-60' : undefined}>
+            <EntityListContent pending={pending}>
                 <DocumentsTable
                     schoolUuid={schoolUuid}
                     documents={documents.items}
@@ -35,7 +36,7 @@ export const DocumentsSection = ({
                     pending={pending}
                     startTransition={startTransition}
                 />
-            </div>
+            </EntityListContent>
         </div>
     );
 };

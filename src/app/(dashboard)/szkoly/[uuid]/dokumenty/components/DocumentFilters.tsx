@@ -4,6 +4,7 @@ import { useState, type TransitionStartFunction } from 'react';
 
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
+import { EntityFiltersCard } from '@/components/entity';
 import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect } from '@/components/select';
@@ -50,7 +51,7 @@ export const DocumentFilters = ({ startTransition }: DocumentFiltersProps) => {
     };
 
     return (
-        <div className="space-y-3">
+        <EntityFiltersCard contentClassName="space-y-3">
             <div className="space-y-2">
                 <Label htmlFor="document-search" className="sr-only">
                     Szukaj kursanta lub dokumentu
@@ -101,6 +102,6 @@ export const DocumentFilters = ({ startTransition }: DocumentFiltersProps) => {
                     />
                 </FiltersSheet>
             </div>
-        </div>
+        </EntityFiltersCard>
     );
 };

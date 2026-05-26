@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/entity';
 
 import type { StaffMember } from '../lib/schemas';
 
@@ -16,7 +16,8 @@ export const StaffStatusBadge = ({
 }: {
     status: StaffMember['status'];
 }) => (
-    <Badge variant={status === 'ACTIVE' ? 'success' : 'secondary'}>
-        {getStatusLabel(status)}
-    </Badge>
+    <StatusBadge
+        label={getStatusLabel(status)}
+        variant={status === 'ACTIVE' ? 'success' : 'secondary'}
+    />
 );

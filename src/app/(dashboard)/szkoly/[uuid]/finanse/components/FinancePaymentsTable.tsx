@@ -1,7 +1,7 @@
 import { ReceiptText } from 'lucide-react';
 
+import { EntityListEmptyState, EntityTable } from '@/components/entity';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -27,24 +27,17 @@ interface FinancePaymentsTableProps {
 export const FinancePaymentsTable = ({ payments }: FinancePaymentsTableProps) => {
     if (payments.length === 0) {
         return (
-            <Card>
-                <CardContent className="flex flex-col items-center justify-center gap-4 py-12 text-center">
-                    <div className="bg-muted text-muted-foreground flex size-14 items-center justify-center rounded-full">
-                        <ReceiptText className="size-7" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1">
-                        <h2 className="text-lg font-semibold">Brak płatności</h2>
-                        <p className="text-muted-foreground max-w-lg text-sm">
-                            Nie znaleziono płatności dla wybranych filtrów.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+            <EntityListEmptyState
+                icon={ReceiptText}
+                title="Brak płatności"
+                description="Nie znaleziono płatności dla wybranych filtrów."
+            />
         );
     }
 
     return (
-        <Table>
+        <EntityTable>
+            <Table>
             <TableHeader>
                 <TableRow>
                     <TableHead>Kursant</TableHead>
@@ -89,6 +82,7 @@ export const FinancePaymentsTable = ({ payments }: FinancePaymentsTableProps) =>
                     </TableRow>
                 ))}
             </TableBody>
-        </Table>
+            </Table>
+        </EntityTable>
     );
 };

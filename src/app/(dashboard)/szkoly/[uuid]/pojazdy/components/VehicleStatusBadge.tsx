@@ -1,4 +1,5 @@
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/entity';
+import type { BadgeVariant } from '@/components/ui/badge';
 
 import type { VehicleStatus } from '../lib/schemas';
 
@@ -21,5 +22,5 @@ const getVehicleStatusConfig = (status: VehicleStatus): VehicleStatusConfig => {
 export const VehicleStatusBadge = ({ status }: { status: VehicleStatus }) => {
     const config = getVehicleStatusConfig(status);
 
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+    return <StatusBadge label={config.label} variant={config.variant} />;
 };

@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/entity';
 import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
 
 import { getDocumentStatusLabel, getDocumentStatusVariant } from '../lib/constants';
@@ -8,7 +8,9 @@ interface DocumentStatusBadgeProps {
 }
 
 export const DocumentStatusBadge = ({ status }: DocumentStatusBadgeProps) => (
-    <Badge variant={getDocumentStatusVariant(status)} showIcon={false}>
-        {getDocumentStatusLabel(status)}
-    </Badge>
+    <StatusBadge
+        label={getDocumentStatusLabel(status)}
+        variant={getDocumentStatusVariant(status)}
+        showIcon={false}
+    />
 );

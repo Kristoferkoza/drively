@@ -1,3 +1,6 @@
+import { ClipboardCheck } from 'lucide-react';
+
+import { EntityListEmptyState, EntityTable } from '@/components/entity';
 import { DateTime } from '@/components/time/DateTime';
 import {
     Table,
@@ -32,17 +35,16 @@ export const ExamsTable = ({
 }: ExamsTableProps) => {
     if (exams.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed p-6 text-center">
-                <h2 className="font-bold">Brak egzaminów</h2>
-                <p className="text-muted-foreground mt-1 text-sm">
-                    Po dodaniu egzaminu wewnętrznego lub terminu WORD pojawi się tutaj.
-                </p>
-            </div>
+            <EntityListEmptyState
+                icon={ClipboardCheck}
+                title="Brak egzaminów"
+                description="Po dodaniu egzaminu wewnętrznego lub terminu WORD pojawi się tutaj."
+            />
         );
     }
 
     return (
-        <div className="overflow-hidden rounded-xl border">
+        <EntityTable>
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -106,6 +108,6 @@ export const ExamsTable = ({
                     ))}
                 </TableBody>
             </Table>
-        </div>
+        </EntityTable>
     );
 };

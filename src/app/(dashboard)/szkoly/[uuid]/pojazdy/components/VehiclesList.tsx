@@ -1,7 +1,7 @@
 import { Car, Wrench } from 'lucide-react';
 
+import { EntityListEmptyState, EntityTable } from '@/components/entity';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -39,31 +39,25 @@ export const VehiclesList = ({
 }: VehiclesListProps) => {
     if (vehicles.length === 0) {
         return (
-            <Card>
-                <CardContent className="flex flex-col items-center justify-center gap-4 py-12 text-center">
-                    <div className="bg-muted text-muted-foreground flex size-14 items-center justify-center rounded-full">
-                        <Car className="size-7" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1">
-                        <h2 className="text-lg font-semibold">Brak pojazdów</h2>
-                        <p className="text-muted-foreground max-w-lg text-sm">
-                            Dodaj pojazdy szkoły, aby można było wybierać je przy
-                            planowaniu jazd i kontrolować konflikty terminów.
-                        </p>
-                    </div>
-                    {canManageVehicles && (
+            <EntityListEmptyState
+                icon={Car}
+                title="Brak pojazdów"
+                description="Dodaj pojazdy szkoły, aby można było wybierać je przy planowaniu jazd i kontrolować konflikty terminów."
+                action={
+                    canManageVehicles ? (
                         <VehicleDialog
                             schoolUuid={schoolUuid}
                             triggerLabel="Dodaj pierwszy pojazd"
                         />
-                    )}
-                </CardContent>
-            </Card>
+                    ) : null
+                }
+            />
         );
     }
 
     return (
-        <Table>
+        <EntityTable>
+            <Table>
             <TableHeader>
                 <TableRow>
                     <TableHead>Pojazd</TableHead>
@@ -137,6 +131,7 @@ export const VehiclesList = ({
                     </TableRow>
                 ))}
             </TableBody>
-        </Table>
+            </Table>
+        </EntityTable>
     );
 };
