@@ -1,15 +1,7 @@
 import { StatusBadge } from '@/components/entity';
+import { getStaffStatusLabel, getStaffStatusVariant } from '@/lib/status/staff';
 
 import type { StaffMember } from '../lib/schemas';
-
-const getStatusLabel = (status: StaffMember['status']): string => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'Aktywny';
-        case 'INACTIVE':
-            return 'Nieaktywny';
-    }
-};
 
 export const StaffStatusBadge = ({
     status,
@@ -17,7 +9,7 @@ export const StaffStatusBadge = ({
     status: StaffMember['status'];
 }) => (
     <StatusBadge
-        label={getStatusLabel(status)}
-        variant={status === 'ACTIVE' ? 'success' : 'secondary'}
+        label={getStaffStatusLabel(status)}
+        variant={getStaffStatusVariant(status)}
     />
 );

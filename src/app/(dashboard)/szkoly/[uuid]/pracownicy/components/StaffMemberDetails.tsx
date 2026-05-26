@@ -2,9 +2,10 @@ import { Calendar, Mail, Phone, Shield, Users } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getLessonStatusLabel, getLessonStatusVariant } from '@/lib/status/lessons';
 import { WEEKDAYS, type TimeRange } from '@/lib/time';
 import { getPermissionLabel, PERMISSION_KEYS } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safeGet';
@@ -17,36 +18,9 @@ interface StaffMemberDetailsProps {
     schoolUuid: string;
 }
 
-type LessonStatus = StaffMemberDetailsType['upcomingLessons'][number]['status'];
 type StaffLesson = StaffMemberDetailsType['upcomingLessons'][number];
 type StaffActiveStudent = StaffMemberDetailsType['activeStudents'][number];
 type StaffDateException = StaffMemberDetailsType['dateExceptions'][number];
-
-const getLessonStatusLabel = (status: LessonStatus): string => {
-    switch (status) {
-        case 'scheduled':
-            return 'Zaplanowana';
-        case 'completed':
-            return 'Zakończona';
-        case 'cancelled':
-            return 'Odwołana';
-        default:
-            return 'Zaplanowana';
-    }
-};
-
-const getLessonStatusVariant = (status: LessonStatus): BadgeVariant => {
-    switch (status) {
-        case 'scheduled':
-            return 'pending';
-        case 'completed':
-            return 'success';
-        case 'cancelled':
-            return 'destructive';
-        default:
-            return 'pending';
-    }
-};
 
 const LessonsList = ({
     emptyText,

@@ -12,13 +12,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { courseExamTypeOptions } from '@/lib/course-exams/constants';
 import {
-    courseExamTypeOptions,
     getCourseExamKindLabel,
     getCourseExamStatusLabel,
     getCourseExamStatusVariant,
     getCourseExamTypeLabel,
-} from '@/lib/course-exams/constants';
+} from '@/lib/status/exams';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import type { FormState } from '@/types/formState';
 

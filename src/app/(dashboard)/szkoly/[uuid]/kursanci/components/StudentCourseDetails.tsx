@@ -3,7 +3,7 @@ import { Calendar, CalendarCheck, Car, CreditCard, Mail, Phone, Shield, StickyNo
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPriceWithCurrency } from '@/utils/price';
@@ -14,7 +14,9 @@ import {
     getCourseExamStatusLabel,
     getCourseExamStatusVariant,
     getCourseExamTypeLabel,
-} from '@/lib/course-exams/constants';
+} from '@/lib/status/exams';
+
+import { getLessonStatusLabel, getLessonStatusVariant } from '@/lib/status/lessons';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -27,34 +29,6 @@ interface StudentCourseDetailsProps {
     canManageReadiness: boolean;
     updateReadinessAction: (formData: FormData) => Promise<void>;
 }
-
-type LessonStatus = SchoolStudentDetail['recentLessons'][number]['status'];
-
-const getLessonStatusLabel = (status: LessonStatus): string => {
-    switch (status) {
-        case 'scheduled':
-            return 'Zaplanowana';
-        case 'completed':
-            return 'Zakończona';
-        case 'cancelled':
-            return 'Odwołana';
-    }
-
-    return status;
-};
-
-const getLessonStatusVariant = (status: LessonStatus): BadgeVariant => {
-    switch (status) {
-        case 'scheduled':
-            return 'pending';
-        case 'completed':
-            return 'success';
-        case 'cancelled':
-            return 'destructive';
-    }
-
-    return 'secondary';
-};
 
 export const StudentCourseDetails = ({
     student,

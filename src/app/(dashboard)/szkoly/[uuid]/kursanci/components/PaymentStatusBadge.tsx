@@ -1,4 +1,8 @@
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
+import {
+    getCoursePaymentStatusLabel,
+    getPaymentStatusVariant,
+} from '@/lib/status/payments';
 
 import type { SchoolStudent } from '../lib/schemas';
 
@@ -8,28 +12,8 @@ interface PaymentStatusBadgeProps {
     status: PaymentStatus;
 }
 
-const getPaymentLabel = (status: PaymentStatus): string => {
-    switch (status) {
-        case 'SUCCEEDED':
-            return 'Opłacony';
-        case 'FAILED':
-            return 'Odrzucona';
-        case 'MISSING':
-            return 'Brak płatności';
-    }
-};
-
-const getPaymentVariant = (status: PaymentStatus): BadgeVariant => {
-    switch (status) {
-        case 'SUCCEEDED':
-            return 'success';
-        case 'FAILED':
-            return 'destructive';
-        case 'MISSING':
-            return 'pending';
-    }
-};
-
 export const PaymentStatusBadge = ({ status }: PaymentStatusBadgeProps) => (
-    <Badge variant={getPaymentVariant(status)}>{getPaymentLabel(status)}</Badge>
+    <Badge variant={getPaymentStatusVariant(status)}>
+        {getCoursePaymentStatusLabel(status)}
+    </Badge>
 );

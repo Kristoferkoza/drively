@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleDashed, ClipboardCheck, XCircle } from 'lucide-react';
 
 import { DateTime } from '@/components/time/DateTime';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,10 +9,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import type {
-    CourseDocumentStatus,
     CourseReadiness,
     CourseReadinessItemStatus,
 } from '@/lib/course-readiness/schemas';
+
+import { getDocumentStatusLabel, getDocumentStatusVariant } from '@/lib/status/documents';
+import {
+    getReadinessItemStatusLabel,
+    getReadinessItemStatusVariant,
+} from '@/lib/status/readiness';
 
 import { CourseReadinessBadge } from './CourseReadinessBadge';
 
@@ -29,60 +34,6 @@ interface ReadinessCheckboxProps {
     defaultChecked: boolean;
     description?: string;
 }
-
-const getItemBadgeVariant = (status: CourseReadinessItemStatus): BadgeVariant => {
-    switch (status) {
-        case 'COMPLETED':
-            return 'success';
-        case 'MISSING':
-            return 'warning';
-        case 'NOT_REQUIRED':
-            return 'secondary';
-    }
-};
-
-const getItemLabel = (status: CourseReadinessItemStatus): string => {
-    switch (status) {
-        case 'COMPLETED':
-            return 'Spełnione';
-        case 'MISSING':
-            return 'Brakuje';
-        case 'NOT_REQUIRED':
-            return 'Niewymagane';
-    }
-};
-
-const getDocumentStatusLabel = (status: CourseDocumentStatus): string => {
-    switch (status) {
-        case 'MISSING':
-            return 'Brak';
-        case 'RECEIVED':
-        case 'PENDING':
-            return 'Otrzymany';
-        case 'NEEDS_CORRECTION':
-        case 'REJECTED':
-            return 'Do poprawy';
-        case 'ACCEPTED':
-            return 'Zaakceptowany';
-    }
-};
-
-const getDocumentStatusVariant = (
-    status: CourseDocumentStatus,
-): BadgeVariant => {
-    switch (status) {
-        case 'MISSING':
-            return 'warning';
-        case 'RECEIVED':
-        case 'PENDING':
-            return 'pending';
-        case 'NEEDS_CORRECTION':
-        case 'REJECTED':
-            return 'destructive';
-        case 'ACCEPTED':
-            return 'success';
-    }
-};
 
 const ReadinessStatusIcon = ({ status }: { status: CourseReadinessItemStatus }) => {
     if (status === 'COMPLETED') {
@@ -177,11 +128,11 @@ export const CourseReadinessCard = ({
                             </div>
                         </div>
                         <Badge
-                            variant={getItemBadgeVariant(item.status)}
+                            variant={getReadinessItemStatusVariant(item.status)}
                             showIcon={false}
                             className="w-fit"
                         >
-                            {getItemLabel(item.status)}
+                            {getReadinessItemStatusLabel(item.status)}
                         </Badge>
                     </div>
                 ))}

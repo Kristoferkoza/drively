@@ -13,7 +13,7 @@ import {
 import {
     getCourseExamKindLabel,
     getCourseExamTypeLabel,
-} from '@/lib/course-exams/constants';
+} from '@/lib/status/exams';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../kursanci/lib/schemas';
@@ -96,7 +96,7 @@ export const ExamsTable = ({
                                 ) : null}
                             </TableCell>
                             {canManageExams ? (
-                                <TableCell className="min-w-[48rem]">
+                                <TableCell className="min-w-3xl">
                                     <ExamForm
                                         schoolUuid={schoolUuid}
                                         students={students}
