@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WEEKDAYS } from './constants';
+import { WEEKDAYS, type DayOfWeek } from './constants';
 import { hasOverlapsInSortedRanges, isTimeHHmm, timeToMinutes } from './utils';
 
 /**
@@ -83,10 +83,43 @@ export const dayAvailabilitySchema = z
 
 export type DayAvailability = z.infer<typeof dayAvailabilitySchema>;
 
-/**
- * Weekly availability (reusable for instructors, school opening hours, contact hours, etc.).
- */
-export const weeklyAvailabilitySchema = z
+const hasOwn = (value: Record<string, unknown>, key: string): boolean =>
+    Object.prototype.hasOwnProperty.call(value, key);
+
+const normalizeWeeklyAvailabilityInput = (value: unknown): unknown => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return value;
+    }
+
+    const record = value as Record<string, unknown>;
+    const normalized: Record<string, unknown> = {};
+    const handledKeys = new Set<string>();
+
+    WEEKDAYS.forEach((day: DayOfWeek) => {
+        const lowerCaseDay = day.toLowerCase();
+
+        if (hasOwn(record, day)) {
+            normalized[day] = record[day];
+            handledKeys.add(day);
+            return;
+        }
+
+        if (hasOwn(record, lowerCaseDay)) {
+            normalized[day] = record[lowerCaseDay];
+            handledKeys.add(lowerCaseDay);
+        }
+    });
+
+    Object.entries(record).forEach(([key, entryValue]) => {
+        if (!handledKeys.has(key)) {
+            normalized[key] = entryValue;
+        }
+    });
+
+    return normalized;
+};
+
+const weeklyAvailabilityObjectSchema = z
     .object({
         MONDAY: dayAvailabilitySchema,
         TUESDAY: dayAvailabilitySchema,
@@ -97,6 +130,18 @@ export const weeklyAvailabilitySchema = z
         SUNDAY: dayAvailabilitySchema,
     })
     .strict();
+
+/**
+ * Weekly availability (reusable for instructors, school opening hours, contact hours, etc.).
+ *
+ * Raw Django responses are normalized by camelcaseKeys before Zod validation,
+ * so uppercase enum-like day keys can arrive as lowercase keys here. The schema
+ * accepts both forms and normalizes them to the frontend's stable uppercase shape.
+ */
+export const weeklyAvailabilitySchema = z.preprocess(
+    normalizeWeeklyAvailabilityInput,
+    weeklyAvailabilityObjectSchema,
+);
 
 export type WeeklyAvailability = z.infer<typeof weeklyAvailabilitySchema>;
 

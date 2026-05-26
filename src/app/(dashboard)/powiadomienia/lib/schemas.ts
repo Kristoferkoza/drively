@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { dateSchema } from '@/lib/schemas/transforms';
+import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 /**
  * Notification type used to categorize in-app notifications in a driving school app.
@@ -55,7 +55,7 @@ export const notificationSchema = z.object({
     status: notificationStatusSchema,
     priority: notificationPrioritySchema,
     read: z.boolean(),
-    createdAt: dateSchema,
+    createdAt: z.union([dateTimeSchema, dateSchema]),
     schoolName: z.string().optional(),
     actionUrl: z.string().optional(),
     actionLabel: z.string().optional(),
