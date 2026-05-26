@@ -14,7 +14,7 @@ The following areas have current backend integrations and should be treated as s
 - authentication and current user loading,
 - dashboard navigation state,
 - public school search and public school details,
-- public course offer details and enrollment,
+- public course offer details, provider-neutral checkout and enrollment,
 - student course list, course details, readiness, exams and upcoming lessons,
 - school staff memberships and school dashboard,
 - school panel modules for students, lessons, availability with date exceptions, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
@@ -47,3 +47,4 @@ The following areas still contain mock or placeholder code and should not be use
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.
 
 - Notifications no longer use a local mock file. The page reads platform inbox data from `/api/v1/auth/notifications/`, while the backend contract already exposes delivery-channel metadata for future e-mail, SMS and push support.
+- Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.

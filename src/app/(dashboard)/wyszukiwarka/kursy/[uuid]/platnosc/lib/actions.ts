@@ -5,12 +5,15 @@ import { z } from 'zod';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
 
+const paymentScenarioSchema = z.enum(['success', 'failure']);
+
 const createEnrollmentInputSchema = z.object({
     courseUuid: z.uuid(),
     selectedInstructorUuid: z.uuid().nullable(),
     selectedExtraUuids: z.array(z.uuid()),
     acceptedTerms: z.boolean(),
     acceptedPolicy: z.boolean(),
+    paymentScenario: paymentScenarioSchema.optional(),
 });
 
 const enrollmentResponseSchema = z.object({
@@ -109,6 +112,7 @@ export const createCourseEnrollmentAction = async (
         selectedExtraUuids,
         acceptedTerms,
         acceptedPolicy,
+        paymentScenario,
     } = parsed.data;
 
     try {
@@ -119,6 +123,7 @@ export const createCourseEnrollmentAction = async (
                 selectedExtraUuids,
                 acceptedTerms,
                 acceptedPolicy,
+                ...(paymentScenario ? { paymentScenario } : {}),
             },
         );
 
