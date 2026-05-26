@@ -69,3 +69,7 @@ URL state is preferred for filters, sorting, and pagination because it keeps pag
 ## School settings
 
 School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/`. The response is split into `data`, `organization`, and `preferences`, and each settings tab submits only its own section through a server action.
+
+## School reviews
+
+School reviews use `GET /api/v1/schools/memberships/{school_uuid}/reviews/` and validate responses with the local reviews Zod schemas. Visibility moderation uses `PATCH /api/v1/schools/memberships/{school_uuid}/reviews/{review_uuid}/` through a server action and then revalidates the school dashboard plus the reviews page.

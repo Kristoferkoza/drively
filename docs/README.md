@@ -10,7 +10,8 @@ This directory describes the current frontend implementation. Keep these files i
 4. [Profile preferences](profile-preferences.md)
 5. [Public school search](public-school-search.md)
 6. [School settings](school-settings.md)
-7. [Project status](project-status.md)
+7. [School reviews](school-reviews.md)
+8. [Project status](project-status.md)
 
 ## Documentation rules
 
