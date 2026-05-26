@@ -1,0 +1,41 @@
+# Project status
+
+This document tracks the frontend state that is important for manual testing and future cleanup. Update it when a mock is replaced, a WIP page becomes functional, or a new integration gap is discovered.
+
+## Recently fixed manual-test issues
+
+- Public school search pagination now stores `page` and `pageSize` in the URL and sends `limit` and `offset` to the backend.
+- Changing `showLearningSection` in profile preferences updates the dashboard sidebar and mobile bottom navigation immediately through `DashboardNavStateProvider`.
+
+## Real backend integrations
+
+The following areas have current backend integrations and should be treated as source-of-truth flows during manual tests:
+
+- authentication and current user loading,
+- dashboard navigation state,
+- public school search and public school details,
+- public course offer details and enrollment,
+- student course list, course details, readiness, exams and upcoming lessons,
+- school staff memberships and school dashboard,
+- school panel modules for students, lessons, availability, finances, documents, exams, vehicles, staff, announcements and course offers,
+- theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
+- profile preferences and security actions.
+
+## Known mocks and placeholders
+
+The following areas still contain mock or placeholder code and should not be used as proof that backend behavior is complete:
+
+- `src/app/(dashboard)/powiadomienia/lib/mock.ts` powers the notifications page.
+- `src/app/(dashboard)/profil/dane/lib/mock-api.ts` powers part of personal profile data editing.
+- `src/app/(dashboard)/profil/konto/lib/mock-api.ts` powers part of account overview data.
+- `src/app/(dashboard)/profil/powiazania/lib/mock-api.ts` powers profile connections.
+- `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
+- School reviews and school settings subpages still include `WorkInProgress` placeholders.
+- Some legacy mock files remain in dashboard and school modules as compatibility or fallback data; remove them when the related pages use real API data only.
+
+## Documentation backlog
+
+- Add user-flow documents for registration, email verification, login, logout and password reset.
+- Add a school work-panel frontend document once the remaining settings and reviews placeholders are implemented.
+- Add a notifications document after the frontend page is connected to real backend notifications.
+- Add a profile data/account/connections document after mock APIs are replaced.

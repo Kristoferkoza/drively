@@ -1,0 +1,77 @@
+# Frontend architecture
+
+The frontend is a Next.js App Router application. It uses server-rendered pages for dashboard routes and smaller client components for forms, interactive filters, navigation, and optimistic UI updates.
+
+## Route groups
+
+```text
+src/app/(landing)/       Public landing page.
+src/app/(auth)/          Login, registration, email verification, logout and password reset.
+src/app/(dashboard)/     Authenticated user dashboard.
+src/app/api/             Next.js route handlers used by the frontend when needed.
+```
+
+The authenticated dashboard layout checks the current user on the server. Users without a valid session are redirected to `/logowanie`; users with an unverified email are redirected to `/sprawdz-email`.
+
+## Dashboard areas
+
+```text
+src/app/(dashboard)/strona-glowna/       User home dashboard.
+src/app/(dashboard)/moje-kursy/          Student course list and details.
+src/app/(dashboard)/teoria/              Theory learning, quick review, mistakes and trial exam.
+src/app/(dashboard)/wyszukiwarka/        Public course and school discovery.
+src/app/(dashboard)/szkoly/              School work panel for staff memberships.
+src/app/(dashboard)/profil/              Profile data, account, preferences and security.
+src/app/(dashboard)/powiadomienia/       Notifications list.
+src/app/(dashboard)/spolecznosc/         Placeholder route.
+```
+
+## Module convention
+
+Feature modules usually keep route-specific logic close to the page:
+
+```text
+feature/
+  components/
+  lib/
+    api.ts
+    actions.ts
+    schemas.ts
+    types.ts
+    constants.ts
+    searchParams.ts
+```
+
+Use files only when they are needed:
+
+- `api.ts` talks to backend endpoints from server code.
+- `actions.ts` contains server actions and form mutation orchestration.
+- `schemas.ts` keeps Zod schemas for API DTOs, query params, and form values.
+- `types.ts` keeps local TypeScript types that are not directly inferred from schemas.
+- `constants.ts` keeps stable UI options and labels.
+- `searchParams.ts` parses URL state for server-rendered routes.
+
+## Shared code
+
+```text
+src/components/          Shared UI and feature-agnostic components.
+src/components/ui/       shadcn/Radix-style primitives.
+src/hooks/               Shared client hooks.
+src/lib/                 Domain helpers shared across routes.
+src/server/              Server-only API, auth, env and path helpers.
+src/types/               Cross-cutting TypeScript utility types.
+src/utils/               Generic formatting and safety helpers.
+```
+
+Prefer shared helpers for stable, repeated concepts such as pagination, time formatting, status labels, work permissions, and typed API paths. Avoid moving one-off route logic to shared directories too early.
+
+## Rendering and state
+
+- Server pages fetch initial data and parse URL search params.
+- Client components own transient UI state, form state, optimistic updates, and interactive controls.
+- URL-backed filters and pagination use `nuqs` and route-level loaders.
+- Dashboard navigation state is fetched by the server layout and then shared through `DashboardNavStateProvider` so the sidebar and mobile bottom navigation stay synchronized.
+
+## Styling
+
+The application uses Tailwind CSS utilities with shared UI primitives under `src/components/ui/`. Feature components should prefer composition of small cards, rows, and form controls over large monolithic components.

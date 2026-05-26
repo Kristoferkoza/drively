@@ -1,0 +1,67 @@
+# API integration
+
+The frontend communicates with the Django backend through server-side helpers. Browser components should call server actions or route-level server functions instead of directly reaching into backend URLs unless a feature explicitly requires a public client-side request.
+
+## Environment variables
+
+Server helpers read the backend URL from:
+
+```text
+INTERNAL_API_URL
+```
+
+`PUBLIC_API_URL` is available for cases where browser-visible URLs are needed, but most dashboard data should use `INTERNAL_API_URL` through server code.
+
+## Authenticated requests
+
+The shared API client lives in:
+
+```text
+src/server/api.ts
+```
+
+It adds request headers through `getRequestHeaders`, forwards auth cookies as bearer tokens, appends query params, and serializes JSON bodies for mutation methods.
+
+Use it from server-only code:
+
+```ts
+const response = await api.get('/api/v1/auth/me/');
+const response = await api.patch('/api/v1/auth/preferences/', body);
+```
+
+The helper returns the raw `Response`. Feature modules should parse and validate successful responses with Zod schemas before passing data to components.
+
+## Authentication cookies
+
+Auth tokens are stored in HTTP-only cookies:
+
+```text
+drively_access
+drively_refresh
+```
+
+Token handling is centralized in `src/server/auth/`. Login writes both cookies, refresh updates the access token, and logout clears them.
+
+## Path templates
+
+Use `src/server/path.ts` for backend paths with required UUID or slug segments. The `path()` helper provides compile-time checks for missing params.
+
+```ts
+const COURSE_DETAIL_PATH = path('/api/v1/schools/my-courses/{courseUuid}/');
+const url = COURSE_DETAIL_PATH.format({ courseUuid });
+```
+
+## Request validation
+
+Feature modules should validate backend responses with Zod schemas close to the route that consumes them. This keeps backend contract changes visible in the feature where they matter.
+
+Recommended pattern:
+
+1. Define schema in `lib/schemas.ts`.
+2. Fetch data in `lib/api.ts` or `lib/actions.ts`.
+3. Parse response before returning it to the page or component.
+4. Keep user-facing fallback states explicit when parsing or request errors occur.
+
+## Search params and pagination
+
+URL state is preferred for filters, sorting, and pagination because it keeps pages shareable and reload-safe. The public school search page is the current reference implementation: Polish query keys are stored in the URL, then converted to backend-friendly params in the route loader.

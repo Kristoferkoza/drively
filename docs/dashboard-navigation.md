@@ -14,3 +14,4 @@ The profile preferences page exposes the `showLearningSection` option. Navigatio
 When the user toggles this preference, the preferences tab updates the provider optimistically before the API request finishes. This makes the sidebar and mobile bottom navigation react immediately, without waiting for a full page refresh.
 
 After the save succeeds, the tab calls `router.refresh()` so the server-rendered dashboard state can be synchronized with the backend response. If the save fails, the tab rolls back both local preferences and the optimistic navigation state.
+For the profile-side implementation details, see [Profile preferences](profile-preferences.md).
