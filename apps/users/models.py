@@ -45,6 +45,24 @@ class UserNotificationStatus(models.TextChoices):
     INFO = "info", "Informacja"
 
 
+class UserNotificationDeliveryChannel(models.TextChoices):
+    """Channels supported by the notification delivery pipeline."""
+
+    PLATFORM = "platform", "Platforma"
+    EMAIL = "email", "E-mail"
+    SMS = "sms", "SMS"
+    PUSH = "push", "Push"
+
+
+class UserNotificationDeliveryStatus(models.TextChoices):
+    """Processing status for a notification delivery attempt."""
+
+    PENDING = "pending", "Oczekuje"
+    DELIVERED = "delivered", "Dostarczono"
+    FAILED = "failed", "Błąd"
+    SKIPPED = "skipped", "Pominięto"
+
+
 class UserManager(BaseUserManager):
     """User manager that uses e-mail as the unique identifier."""
 
@@ -164,7 +182,7 @@ class UserLoginEvent(models.Model):
 
 
 class UserNotification(models.Model):
-    """In-app notification displayed in the user dashboard."""
+    """Logical notification displayed in the platform inbox."""
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
@@ -217,3 +235,60 @@ class UserNotification(models.Model):
     @property
     def read(self) -> bool:
         return self.read_at is not None
+
+
+class UserNotificationDelivery(models.Model):
+    """Delivery state for one notification channel.
+
+    A single logical notification can have multiple delivery rows: platform,
+    e-mail, SMS and push. The platform channel is available immediately in the
+    dashboard inbox; external channels can be processed asynchronously later.
+    """
+
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    notification = models.ForeignKey(
+        UserNotification,
+        on_delete=models.CASCADE,
+        related_name="deliveries",
+    )
+    channel = models.CharField(
+        max_length=20,
+        choices=UserNotificationDeliveryChannel.choices,
+        default=UserNotificationDeliveryChannel.PLATFORM,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=UserNotificationDeliveryStatus.choices,
+        default=UserNotificationDeliveryStatus.PENDING,
+    )
+    scheduled_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    provider_message_id = models.CharField(max_length=255, blank=True)
+    error_message = models.TextField(blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("channel", "status", "-created_at"),
+                name="notif_delivery_queue_idx",
+            ),
+            models.Index(
+                fields=("notification", "channel"),
+                name="notif_delivery_notif_chan_idx",
+            ),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("notification", "channel"),
+                name="unique_notification_delivery_channel",
+            ),
+        ]
+        verbose_name = "user notification delivery"
+        verbose_name_plural = "user notification deliveries"
+
+    def __str__(self) -> str:
+        return f"{self.notification_id} via {self.channel}: {self.status}"

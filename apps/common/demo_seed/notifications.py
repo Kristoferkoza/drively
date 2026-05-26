@@ -2,6 +2,9 @@ from datetime import timedelta
 
 from apps.users.models import (
     UserNotification,
+    UserNotificationDelivery,
+    UserNotificationDeliveryChannel,
+    UserNotificationDeliveryStatus,
     UserNotificationPriority,
     UserNotificationStatus,
     UserNotificationType,
@@ -116,7 +119,7 @@ def create_demo_notifications(
     ]
 
     for item in notifications:
-        UserNotification.objects.update_or_create(
+        notification, _ = UserNotification.objects.update_or_create(
             user=item["user"],
             title=item["title"],
             defaults={
@@ -129,5 +132,13 @@ def create_demo_notifications(
                 "action_label": item["action_label"],
                 "created_at": item["created_at"],
                 "read_at": item["read_at"],
+            },
+        )
+        UserNotificationDelivery.objects.update_or_create(
+            notification=notification,
+            channel=UserNotificationDeliveryChannel.PLATFORM,
+            defaults={
+                "status": UserNotificationDeliveryStatus.DELIVERED,
+                "delivered_at": item["created_at"],
             },
         )

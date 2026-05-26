@@ -4,10 +4,10 @@ from rest_framework.exceptions import ValidationError
 
 from apps.licensing.models import LicenseCategory
 from apps.users.models import (
-    UserNotification,
     UserNotificationPriority,
     UserNotificationStatus,
 )
+from apps.users.services.notifications import create_user_notification
 
 from ..permissions import has_school_permission
 from ..models import (
@@ -50,9 +50,9 @@ def update_enrollment_next_lesson(enrollment):
 
 
 def create_lesson_notification(lesson, notification_type, title, message):
-    UserNotification.objects.create(
+    create_user_notification(
         user=lesson.enrollment.user,
-        type=notification_type,
+        notification_type=notification_type,
         title=title,
         message=message,
         status=UserNotificationStatus.INFO,

@@ -1,11 +1,11 @@
 from django.utils import timezone
 
 from apps.users.models import (
-    UserNotification,
     UserNotificationPriority,
     UserNotificationStatus,
     UserNotificationType,
 )
+from apps.users.services.notifications import create_user_notification
 
 from ..models import CourseExamStatus
 
@@ -38,9 +38,9 @@ def create_exam_notification(exam, *, created):
     else:
         return
 
-    UserNotification.objects.create(
+    create_user_notification(
         user=user,
-        type=notification_type,
+        notification_type=notification_type,
         title=title,
         message=message,
         status=notification_status,

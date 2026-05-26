@@ -20,8 +20,13 @@ Important endpoints:
 - `GET account/` and `DELETE account/` - account overview and account deactivation.
 - `GET profile/security/` - recent login history.
 - `GET/PATCH preferences/` - notification and UI preferences.
+- `GET notifications/` - paginated platform notification inbox.
+- `POST notifications/{notification_uuid}/read/` - marks one notification as read.
+- `POST notifications/read-all/` - marks all current user notifications as read.
 - `POST password/change/`, `POST password/reset/request/`, `POST password/reset/confirm/` - password flows.
 - `POST email/verification/request/`, `POST email/verification/confirm/` - email verification flows.
+
+See [Notifications](notifications.md) for inbox response shape and the delivery-channel model.
 
 ## Dashboard
 

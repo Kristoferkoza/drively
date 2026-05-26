@@ -8,7 +8,10 @@ from .views import (
     EmailVerifiedTokenRefreshView,
     LogoutView,
     MeView,
+    NotificationInboxView,
     NotificationPreferencesView,
+    NotificationReadAllView,
+    NotificationReadView,
     PasswordChangeView,
     ProfileSecurityView,
     PasswordResetConfirmView,
@@ -46,6 +49,21 @@ urlpatterns = [
         "preferences/",
         NotificationPreferencesView.as_view(),
         name="auth-preferences",
+    ),
+    path(
+        "notifications/",
+        NotificationInboxView.as_view(),
+        name="auth-notifications",
+    ),
+    path(
+        "notifications/read-all/",
+        NotificationReadAllView.as_view(),
+        name="auth-notifications-read-all",
+    ),
+    path(
+        "notifications/<uuid:notification_uuid>/read/",
+        NotificationReadView.as_view(),
+        name="auth-notification-read",
     ),
     path(
         "password/change/",

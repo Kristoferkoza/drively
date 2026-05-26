@@ -2,7 +2,13 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.utils.translation import gettext_lazy as _
 
-from .models import User, UserLoginEvent, UserNotification, UserNotificationPreferences
+from .models import (
+    User,
+    UserLoginEvent,
+    UserNotification,
+    UserNotificationDelivery,
+    UserNotificationPreferences,
+)
 
 
 @admin.register(User)
@@ -145,6 +151,16 @@ class UserLoginEventAdmin(admin.ModelAdmin):
         return False
 
 
+class UserNotificationDeliveryInline(admin.TabularInline):
+    model = UserNotificationDelivery
+    extra = 0
+    readonly_fields = (
+        "uuid",
+        "created_at",
+        "updated_at",
+    )
+
+
 @admin.register(UserNotification)
 class UserNotificationAdmin(admin.ModelAdmin):
     list_display = (
@@ -164,5 +180,26 @@ class UserNotificationAdmin(admin.ModelAdmin):
         "title",
         "message",
         "school_name",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")
+    inlines = (UserNotificationDeliveryInline,)
+
+
+@admin.register(UserNotificationDelivery)
+class UserNotificationDeliveryAdmin(admin.ModelAdmin):
+    list_display = (
+        "notification",
+        "channel",
+        "status",
+        "scheduled_at",
+        "delivered_at",
+        "created_at",
+    )
+    list_filter = ("channel", "status", "created_at", "delivered_at")
+    search_fields = (
+        "notification__user__email",
+        "notification__title",
+        "provider_message_id",
+        "error_message",
     )
     readonly_fields = ("uuid", "created_at", "updated_at")
