@@ -1,144 +1,78 @@
-# drively-backend
+# Drively backend
 
-Startowa wersja backendu dla aplikacji Drively. Projekt jest przygotowany jako osobne repozytorium backendowe oparte o Django, Django REST Framework, JWT i PostgreSQL.
+Backend application for Drively built with Django, Django REST Framework, JWT authentication and PostgreSQL.
 
-## Co zawiera
+## Documentation
 
-- Django 5.2 LTS + Django REST Framework.
-- PostgreSQL uruchamiany przez Docker Compose.
-- Osobny model użytkownika oparty o logowanie adresem e-mail.
-- Rejestrację, logowanie JWT, refresh tokenów, logout z blacklistowaniem refresh tokena oraz endpoint `me`.
-- Django Admin dla użytkowników, pytań, sesji egzaminu i odpowiedzi.
-- Modele dla banku pytań teoretycznych, opcji odpowiedzi, sesji egzaminu, pytań w sesji i odpowiedzi użytkownika.
-- Serwerową logikę egzaminu: losowanie zestawu 32 pytań, timer globalny, timer pytania, punktacja, próg zaliczenia i historia podejść.
-- Endpointy API v1 zaprojektowane od zera, bez utrwalania tymczasowych endpointów z frontendu.
-- Seed przykładowych pytań bez mediów.
-- Testy dla najważniejszej logiki egzaminu.
+Start with the documentation index:
 
-## Wymagania
+- [Backend documentation](docs/README.md)
 
-- Docker
-- Docker Compose
+Main documents:
 
-## Pierwsze uruchomienie
+- [Architecture](docs/architecture.md)
+- [Backend structure](docs/backend.md)
+- [API overview](docs/api-overview.md)
+- [Public school search](docs/public-school-search.md)
+- [Profile preferences](docs/profile-preferences.md)
+- [Testing](docs/testing.md)
 
-Skopiuj plik środowiskowy:
+## Requirements
+
+- Docker or Podman
+- Docker Compose or Podman Compose
+
+## First run
+
+Copy the environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Uruchom kontenery:
+Start containers:
 
 ```bash
 docker compose up --build
 ```
 
-W drugim terminalu wykonaj migracje:
+Run migrations:
 
 ```bash
 docker compose exec backend python manage.py migrate
 ```
 
-Załaduj przykładowe pytania:
+Seed demo data when needed:
 
 ```bash
-docker compose exec backend python manage.py seed_theory_questions
+docker compose exec backend python manage.py seed_demo_data
 ```
 
-Utwórz konto administratora:
+Create an administrator account:
 
 ```bash
 docker compose exec backend python manage.py createsuperuser
 ```
 
-Panel admina będzie dostępny pod adresem:
+The admin panel is available at:
 
 ```text
 http://localhost:8000/admin/
 ```
 
-## Testy
+## Tests and quality checks
 
 ```bash
 docker compose exec backend pytest
-```
-
-## Formatowanie i lint
-
-```bash
 docker compose exec backend ruff check .
 docker compose exec backend black --check .
 ```
 
-## Główne endpointy
-
-### Auth
+## API documentation
 
 ```text
-POST /api/v1/auth/register/
-POST /api/v1/auth/token/
-POST /api/v1/auth/token/refresh/
-POST /api/v1/auth/logout/
-GET  /api/v1/auth/me/
+GET /api/schema/
+GET /api/docs/
 ```
 
-### Teoria
-
-```text
-GET  /api/v1/theory/questions/
-POST /api/v1/theory/exam-sessions/
-GET  /api/v1/theory/exam-sessions/{sessionId}/
-POST /api/v1/theory/exam-sessions/{sessionId}/answers/
-POST /api/v1/theory/exam-sessions/{sessionId}/finish/
-GET  /api/v1/theory/exam-attempts/
-```
-
-## Przykładowy przepływ API
-
-Rejestracja:
-
-```bash
-curl -X POST http://localhost:8000/api/v1/auth/register/ \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"StrongPass123!","firstName":"Jan","lastName":"Kowalski"}'
-```
-
-Logowanie:
-
-```bash
-curl -X POST http://localhost:8000/api/v1/auth/token/ \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"StrongPass123!"}'
-```
-
-Start egzaminu:
-
-```bash
-curl -X POST http://localhost:8000/api/v1/theory/exam-sessions/ \
-  -H "Authorization: Bearer <ACCESS_TOKEN>"
-```
-
-Zapis odpowiedzi:
-
-```bash
-curl -X POST http://localhost:8000/api/v1/theory/exam-sessions/<SESSION_ID>/answers/ \
-  -H "Authorization: Bearer <ACCESS_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{"questionId":"<QUESTION_ID>","selectedAnswer":"TAK"}'
-```
-
-## Ważne założenia startowe
-
-- Pytania są trzymane w PostgreSQL.
-- Poprawna odpowiedź nie jest wysyłana do klienta w trakcie egzaminu.
-- Informacja `isCorrect` i `awardedPoints` nie jest wysyłana w trakcie trwającego egzaminu.
-- Sesje egzaminu są przypisane do użytkownika.
-- Sesje egzaminu są trwałe w bazie, więc nie znikają po odświeżeniu strony ani restarcie procesu.
-- Media pytań są na razie opcjonalnymi polami URL/MIME w modelu. Seed ich nie używa.
-
-## Proponowany pierwszy commit
-
-```text
-feat(backend): bootstrap django api with theory exam sessions
-```
+Application endpoints are exposed under `/api/v1/`.

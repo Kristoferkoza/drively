@@ -7,10 +7,11 @@ This directory describes the current architecture and business rules of Drively.
 1. [Architecture](architecture.md)
 2. [Backend](backend.md)
 3. [Frontend](frontend.md)
-4. [School panel](school-panel.md)
-5. [Course lifecycle](course-lifecycle.md)
-6. [Permissions](permissions.md)
-7. [Testing](testing.md)
+4. [API overview](api-overview.md)
+5. [School panel](school-panel.md)
+6. [Course lifecycle](course-lifecycle.md)
+7. [Permissions](permissions.md)
+8. [Testing](testing.md)
 
 ## Domain documentation
 
@@ -20,6 +21,7 @@ This directory describes the current architecture and business rules of Drively.
 - [Documents](documents.md)
 - [Exams](exams.md)
 - [Public school search](public-school-search.md)
+- [Profile preferences](profile-preferences.md)
 
 ## Architecture decisions
 
