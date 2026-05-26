@@ -1,7 +1,6 @@
-from datetime import date, datetime, time, timedelta
+from datetime import date, time, timedelta
 
 import pytest
-from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -19,7 +18,6 @@ from apps.schools.models import (
     CourseRequirementStatus,
     DrivingLesson,
     DrivingLessonStatus,
-    DrivingSchool,
     InstructorAvailabilitySlot,
     SchoolAnnouncement,
     SchoolCourseOffer,
@@ -35,28 +33,16 @@ from apps.users.models import (
     UserNotificationPreferences,
     UserNotificationType,
 )
+from tests.helpers.schools import (
+    create_lesson_fixture,
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+    get_next_available_lesson_start,
+)
 
 pytestmark = pytest.mark.django_db
-
-
-def create_user(email="driver@example.com", **extra_fields):
-    return get_user_model().objects.create_user(
-        email=email,
-        password="StrongPass123!",
-        email_verified_at=timezone.now(),
-        **extra_fields,
-    )
-
-
-def create_school(name="OSK AutoStart"):
-    return DrivingSchool.objects.create(
-        name=name,
-        city="Kraków",
-        street="ul. Karmelicka 12",
-        postal_code="31-128",
-        phone="+48 12 345 67 89",
-        email="kontakt@example.com",
-    )
 
 
 def test_dashboard_nav_state_reflects_user_school_and_course_data():
@@ -982,90 +968,6 @@ def test_pending_staff_request_can_be_rejected_by_manager():
         user=candidate,
         school=school,
     ).exists()
-
-
-def get_category(code="B"):
-    from apps.licensing.models import LicenseCategory
-
-    return LicenseCategory.objects.get(code=code)
-
-
-def create_weekly_availability(
-    school,
-    instructor=None,
-    start=time(8, 0),
-    end=time(18, 0),
-):
-    for weekday in range(5):
-        InstructorAvailabilitySlot.objects.create(
-            school=school,
-            instructor=instructor,
-            weekday=weekday,
-            starts_at=start,
-            ends_at=end,
-            is_available=True,
-        )
-
-
-def get_next_available_lesson_start(days_ahead=1):
-    target_date = timezone.localdate() + timedelta(days=days_ahead)
-    while target_date.weekday() >= 5:
-        target_date += timedelta(days=1)
-    return timezone.make_aware(datetime.combine(target_date, time(10, 0)))
-
-
-def create_lesson_fixture():
-    student = create_user(
-        "lesson-student@example.com",
-        first_name="Lena",
-        last_name="Kursantka",
-    )
-    instructor_user = create_user(
-        "lesson-instructor@example.com",
-        first_name="Adam",
-        last_name="Instruktor",
-    )
-    school = create_school("OSK Lekcje")
-    create_weekly_availability(school)
-    category = get_category("B")
-    enrollment = CourseEnrollment.objects.create(
-        user=student,
-        school=school,
-        category="B",
-        course_label="Standardowy",
-        status="ACTIVE",
-        started_at=date(2026, 1, 10),
-        practice_done=5,
-        practice_required=30,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        categories=["B"],
-    )
-    create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
-    starts_at = get_next_available_lesson_start()
-    lesson = DrivingLesson.objects.create(
-        enrollment=enrollment,
-        school=school,
-        instructor=instructor,
-        vehicle=vehicle,
-        category=category,
-        status=DrivingLessonStatus.SCHEDULED,
-        starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=90),
-        practice_units=2,
-    )
-    return student, instructor_user, school, enrollment, instructor, lesson
 
 
 def test_my_instructor_availability_can_be_updated():
