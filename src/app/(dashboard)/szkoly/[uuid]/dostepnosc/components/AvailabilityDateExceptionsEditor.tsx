@@ -218,7 +218,7 @@ export const AvailabilityDateExceptionsEditor = ({
                                         <Button
                                             type="button"
                                             variant="outline"
-                                            size="icon"
+                                            size="circle"
                                             className="md:mb-0"
                                             onClick={() => removeRow(rowKey)}
                                             aria-label="Usuń wyjątek dostępności"
