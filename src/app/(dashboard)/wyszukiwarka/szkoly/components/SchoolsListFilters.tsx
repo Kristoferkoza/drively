@@ -1,6 +1,6 @@
 import { useState, type TransitionStartFunction } from 'react';
 
-import { debounce, parseAsString, useQueryState } from 'nuqs';
+import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
@@ -32,40 +32,42 @@ export const SchoolListFilters = ({
         { label: 'Zdawalność', value: 'pass_rate' },
     ];
 
-    const [nameQuery, setNameQuery] = useQueryState(
-        'nazwa',
-        parseAsString.withDefault('').withOptions({
-            shallow: false,
-            limitUrlUpdates: debounce(200),
-            startTransition,
-        }),
-    );
+    const [{ nazwa, kategoria, sortowanie, miasto }, setFilters] =
+        useQueryStates(
+            {
+                nazwa: parseAsString.withDefault(''),
+                kategoria: parseAsString.withDefault(''),
+                sortowanie: parseAsString.withDefault('rating'),
+                miasto: parseAsString.withDefault(''),
+                page: parseAsIndex.withDefault(0),
+            },
+            {
+                shallow: false,
+                limitUrlUpdates: debounce(200),
+                startTransition,
+            },
+        );
 
-    const [categoryName, setCategoryName] = useQueryState(
-        'kategoria',
-        parseAsString
-            .withDefault('')
-            .withOptions({ shallow: false, startTransition }),
-    );
+    const setNameQuery = (value: string | null) => {
+        void setFilters({ nazwa: value || null, page: 0 });
+    };
 
-    const [sortBy, setSortBy] = useQueryState(
-        'sortowanie',
-        parseAsString
-            .withDefault('rating')
-            .withOptions({ shallow: false, startTransition }),
-    );
+    const setCategoryName = (value: string | null) => {
+        void setFilters({ kategoria: value || null, page: 0 });
+    };
 
-    const [city, setCity] = useQueryState(
-        'miasto',
-        parseAsString
-            .withDefault('')
-            .withOptions({ shallow: false, startTransition }),
-    );
+    const setSortBy = (value: string | null) => {
+        void setFilters({ sortowanie: value || 'rating', page: 0 });
+    };
 
-    const activeFiltersCount = [city].filter(Boolean).length;
+    const setCity = (value: string | null) => {
+        void setFilters({ miasto: value || null, page: 0 });
+    };
+
+    const activeFiltersCount = [miasto].filter(Boolean).length;
 
     const clearSheetFilters = () => {
-        void setCity('');
+        setCity(null);
     };
 
     return (
@@ -77,7 +79,7 @@ export const SchoolListFilters = ({
                 <SearchInput
                     id="name"
                     placeholder="Szukaj szkoły jazdy..."
-                    value={nameQuery}
+                    value={nazwa}
                     onChange={(e) => setNameQuery(e.target.value)}
                     onClear={() => setNameQuery(null)}
                     className="w-full"
@@ -90,7 +92,7 @@ export const SchoolListFilters = ({
                     placeholder="Wybierz kategorię"
                     showLabel={false}
                     options={categoryOptions}
-                    value={categoryName}
+                    value={kategoria}
                     onValueChange={setCategoryName}
                     containerClassName="flex-1 min-w-0"
                     triggerClassName="min-w-0 overflow-hidden"
@@ -101,7 +103,7 @@ export const SchoolListFilters = ({
                     showLabel={false}
                     showClearOption={false}
                     options={sortByOptions}
-                    value={sortBy}
+                    value={sortowanie}
                     onValueChange={setSortBy}
                     containerClassName="w-30"
                 />
@@ -119,7 +121,7 @@ export const SchoolListFilters = ({
                         <SearchInput
                             id="city"
                             placeholder="Wpisz miasto"
-                            value={city}
+                            value={miasto}
                             onChange={(e) => setCity(e.target.value)}
                             onClear={() => setCity(null)}
                             className="w-full max-w-90 min-w-50"
