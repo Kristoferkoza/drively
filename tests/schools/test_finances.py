@@ -1,0 +1,158 @@
+from datetime import date
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    CoursePayment,
+    SchoolCourseOffer,
+    SchoolStaffMembership,
+)
+from tests.helpers.schools import create_school, create_user, get_category
+
+pytestmark = pytest.mark.django_db
+
+
+def test_school_finances_overview_lists_payments_and_summaries():
+    manager = create_user("finance-manager@example.com")
+    paid_student = create_user("finance-paid@example.com", first_name="Jan", last_name="Kowalski")
+    missing_student = create_user("finance-missing@example.com", first_name="Anna", last_name="Nowak")
+    school = create_school("OSK Finanse")
+    category_b = get_category("B")
+    category_a = get_category("A")
+    offer_b = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        name="Kurs B",
+        base_price=3200,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    offer_a = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_a,
+        name="Kurs A",
+        base_price=2600,
+        theory_hours=30,
+        practice_hours=20,
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions={"canViewFinances": True},
+    )
+    paid_enrollment = CourseEnrollment.objects.create(
+        user=paid_student,
+        school=school,
+        course_offer=offer_b,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+    CoursePayment.objects.create(
+        user=paid_student,
+        course_offer=offer_b,
+        enrollment=paid_enrollment,
+        amount=3200,
+        provider_reference="MOCK-FINANCE-PAID",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    CourseEnrollment.objects.create(
+        user=missing_student,
+        school=school,
+        course_offer=offer_a,
+        category="A",
+        course_label="Kurs A",
+        status="ACTIVE",
+        started_at=date(2026, 1, 12),
+        total_price=2600,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
+
+    assert response.status_code == 200
+    assert response.data["summary"]["totalRevenue"] == 3200
+    assert response.data["summary"]["outstandingAmount"] == 2600
+    assert response.data["summary"]["paidCount"] == 1
+    assert response.data["summary"]["overdueCount"] == 1
+    assert {item["status"] for item in response.data["payments"]} == {
+        "SUCCEEDED",
+        "MISSING",
+    }
+    assert {item["category"] for item in response.data["categoryTotals"]} == {"A", "B"}
+
+    filtered_response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/",
+        {"status": "MISSING"},
+    )
+    assert filtered_response.status_code == 200
+    assert len(filtered_response.data["payments"]) == 1
+    assert filtered_response.data["payments"][0]["studentName"] == "Anna Nowak"
+
+def test_school_finances_export_requires_finance_permission():
+    manager = create_user("finance-export-manager@example.com")
+    viewer = create_user("finance-export-viewer@example.com")
+    student = create_user("finance-export-student@example.com")
+    school = create_school("OSK Eksport Finansów")
+    category = get_category("B")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs B",
+        base_price=3200,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions={"canViewFinances": True},
+    )
+    SchoolStaffMembership.objects.create(
+        user=viewer,
+        school=school,
+        permissions={"canViewStudents": True},
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+    CoursePayment.objects.create(
+        user=student,
+        course_offer=offer,
+        enrollment=enrollment,
+        amount=3200,
+        provider_reference="MOCK-FINANCE-EXPORT",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=viewer)
+    forbidden_response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/export/"
+    )
+    assert forbidden_response.status_code == 403
+
+    client.force_authenticate(user=manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/export/"
+    )
+
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/csv")
+    assert "Kursant" in response.content.decode("utf-8-sig")

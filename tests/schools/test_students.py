@@ -1,0 +1,204 @@
+from datetime import date, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.constants import MANAGER_WORK_PERMISSIONS
+from apps.schools.models import (
+    CourseEnrollment,
+    CoursePayment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+)
+from tests.helpers.schools import create_school, create_user, get_category
+
+pytestmark = pytest.mark.django_db
+
+
+def test_school_students_list_returns_enrollments_with_progress_and_payment():
+    manager = create_user("students-manager@example.com")
+    student = create_user(
+        "students-course@example.com",
+        first_name="Lena",
+        last_name="Kursantka",
+        phone="+48 500 100 200",
+    )
+    school = create_school("OSK Kursanci")
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Adam Instruktor",
+        instructor_phone="+48 111 222 333",
+        started_at=date(2026, 1, 10),
+        theory_done=12,
+        theory_required=30,
+        first_aid_done=3,
+        first_aid_required=6,
+        practice_done=8,
+        practice_required=30,
+        total_price=320000,
+    )
+    CoursePayment.objects.create(
+        user=student,
+        enrollment=enrollment,
+        amount=320000,
+        provider_reference="MOCK-STUDENT-LIST",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at=timezone.now() - timedelta(days=1),
+        ends_at=timezone.now() - timedelta(days=1, minutes=-90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    item = response.data["items"][0]
+    assert item["uuid"] == str(enrollment.uuid)
+    assert item["fullName"] == "Lena Kursantka"
+    assert item["phoneNumber"] == "+48 500 100 200"
+    assert item["instructor"] == {
+        "name": "Adam Instruktor",
+        "phone": "+48 111 222 333",
+        "assigned": True,
+    }
+    assert item["progress"]["practice"] == {"done": 8, "required": 30}
+    assert item["payment"]["status"] == "SUCCEEDED"
+    assert item["lessons"]["completed"] == 1
+
+def test_school_students_list_supports_filters_and_pagination():
+    manager = create_user("students-filter-manager@example.com")
+    first_student = create_user(
+        "students-filter-first@example.com",
+        first_name="Anna",
+        last_name="Nowak",
+    )
+    second_student = create_user(
+        "students-filter-second@example.com",
+        first_name="Piotr",
+        last_name="Kowalski",
+    )
+    school = create_school("OSK Filtry Kursantów")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    first_enrollment = CourseEnrollment.objects.create(
+        user=first_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="",
+        started_at=date(2026, 1, 10),
+    )
+    second_enrollment = CourseEnrollment.objects.create(
+        user=second_student,
+        school=school,
+        category="A",
+        course_label="Motocyklowy",
+        status="SUSPENDED",
+        instructor_name="Adam Instruktor",
+        started_at=date(2026, 2, 1),
+    )
+    CoursePayment.objects.create(
+        user=second_student,
+        enrollment=second_enrollment,
+        amount=450000,
+        provider_reference="MOCK-STUDENT-FILTER",
+        status="FAILED",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/",
+        {
+            "szukaj": "anna",
+            "status": "ACTIVE",
+            "kategoria": "B",
+            "instruktor": "unassigned",
+            "platnosc": "MISSING",
+            "limit": 1,
+            "offset": 0,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(first_enrollment.uuid)
+
+def test_school_student_detail_returns_recent_lessons():
+    manager = create_user("students-detail-manager@example.com")
+    student = create_user("students-detail@example.com")
+    school = create_school("OSK Szczegóły Kursanta")
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["uuid"] == str(enrollment.uuid)
+    assert response.data["recentLessons"][0]["uuid"] == str(lesson.uuid)
+
+def test_school_students_require_student_view_permission():
+    user = create_user("no-student-view@example.com")
+    school = create_school("OSK Bez Dostępu Do Kursantów")
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions={"canViewStaff": True},
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
+
+    assert response.status_code == 403

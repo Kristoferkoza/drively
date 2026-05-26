@@ -1,0 +1,194 @@
+from datetime import date, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.constants import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.models import (
+    CourseEnrollment,
+    CoursePayment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolAnnouncement,
+    SchoolReview,
+    SchoolStaffJoinRequest,
+    SchoolStaffMembership,
+)
+from apps.users.models import UserNotification, UserNotificationPreferences
+from tests.helpers.schools import (
+    create_school,
+    create_user,
+    create_weekly_availability,
+    get_category,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def test_dashboard_nav_state_reflects_user_school_and_course_data():
+    user = create_user()
+    school = create_school()
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    UserNotificationPreferences.objects.create(
+        user=user,
+        show_learning_section=False,
+    )
+    UserNotification.objects.create(
+        user=user,
+        title="Nieprzeczytane powiadomienie",
+        message="To powiadomienie powinno zwiększać licznik w nawigacji.",
+    )
+    UserNotification.objects.create(
+        user=user,
+        title="Przeczytane powiadomienie",
+        message="To powiadomienie nie powinno zwiększać licznika.",
+        read_at=timezone.now(),
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get("/api/v1/dashboard/nav/")
+
+    assert response.status_code == 200
+    assert response.data["hideLearningSection"] is True
+    assert response.data["hasEnrollments"] is True
+    assert response.data["unreadNotificationsCount"] == 1
+    assert response.data["schools"] == [
+        {"uuid": str(school.uuid), "name": "OSK AutoStart"}
+    ]
+
+def test_school_dashboard_returns_card_data_for_manager():
+    manager = create_user("dashboard-manager@example.com")
+    student = create_user("dashboard-student@example.com")
+    candidate = create_user("dashboard-candidate@example.com")
+    school = create_school("OSK Dashboard")
+    create_weekly_availability(school)
+    category = get_category("B")
+    membership = SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="",
+        started_at=timezone.localdate(),
+        total_price=3200,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Adam Nowak",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+    CoursePayment.objects.create(
+        user=student,
+        enrollment=enrollment,
+        amount=3200,
+        provider_reference="MOCK-DASHBOARD",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+    )
+    SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant",
+        category=category,
+        rating=5,
+        date=timezone.localdate(),
+        comment="Bardzo dobra szkoła jazdy.",
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["upcomingLessons"]) == 1
+    assert response.data["students"] == {
+        "activeStudents": 2,
+        "newStudentsThisMonth": 1,
+        "unassignedActiveStudents": 1,
+    }
+    assert response.data["staff"]["totalCount"] == 1
+    assert response.data["staff"]["pendingCount"] == 1
+    assert response.data["vehicles"] == {
+        "allCount": 0,
+        "availableCount": 0,
+        "inServiceCount": 0,
+        "retiredCount": 0,
+    }
+    assert response.data["reviews"]["reviewCount"] == 1
+    assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
+    assert response.data["announcements"] == {"items": []}
+    assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+def test_school_dashboard_requires_school_membership():
+    user = create_user("dashboard-outside@example.com")
+    school = create_school("OSK Dashboard Private")
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 404
+
+def test_school_dashboard_includes_announcement_preview():
+    user = create_user("dashboard-ann@example.com")
+    school = create_school("OSK Dashboard Ogłoszeń")
+    SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    SchoolAnnouncement.objects.create(
+        school=school,
+        author=user,
+        title="Przypięte ogłoszenie dashboardowe",
+        content="To ogłoszenie powinno pojawić się w podglądzie dashboardu szkoły.",
+        pinned=True,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert response.data["announcements"]["items"][0]["title"] == (
+        "Przypięte ogłoszenie dashboardowe"
+    )
+    assert response.data["announcements"]["items"][0]["preview"]
