@@ -60,25 +60,29 @@ export const SchoolPreferencesSettingsForm = ({
 
                     <SettingsFormNotice canEdit={canEdit} />
 
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4">
+                    <div className="flex items-start gap-3 rounded-xl border p-4">
                         <input
+                            id="school-is-active"
                             type="checkbox"
                             name="isActive"
                             defaultChecked={preferences.isActive}
                             disabled={!canEdit || pending}
                             className="border-input mt-1 size-4 rounded"
                         />
-                        <span>
-                            <span className="block font-bold">
+                        <div>
+                            <label
+                                htmlFor="school-is-active"
+                                className="block cursor-pointer font-bold"
+                            >
                                 Szkoła aktywna w systemie
-                            </span>
-                            <span className="text-muted-foreground mt-1 block text-sm">
+                            </label>
+                            <p className="text-muted-foreground mt-1 text-sm">
                                 Aktywna szkoła jest dostępna w publicznej wyszukiwarce i
                                 może obsługiwać bieżące przepływy zapisów oraz panelu pracy.
                                 Wyłączenie tej opcji ukrywa ją z publicznych wyników.
-                            </span>
-                        </span>
-                    </label>
+                            </p>
+                        </div>
+                    </div>
 
                     <div className="rounded-xl border bg-muted/40 p-4 text-sm text-muted-foreground">
                         Bardziej szczegółowe preferencje, takie jak automatyczne zapisy,
