@@ -22,6 +22,7 @@ Base path:
 - Cennik — school course offers.
 - Ogloszenia — school announcements.
 - Ustawienia — school settings.
+- Opinie — review list, rating counters and visibility moderation.
 
 ## Access model
 

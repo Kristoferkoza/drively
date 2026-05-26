@@ -21,6 +21,8 @@ from .views import (
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
     SchoolSettingsView,
+    SchoolReviewDetailView,
+    SchoolReviewListView,
     SchoolVehicleDeactivateView,
     SchoolVehicleDetailView,
     SchoolVehicleListCreateView,
@@ -80,6 +82,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/settings/",
         SchoolSettingsView.as_view(),
         name="school-settings",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/reviews/",
+        SchoolReviewListView.as_view(),
+        name="school-review-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/reviews/<uuid:review_uuid>/",
+        SchoolReviewDetailView.as_view(),
+        name="school-review-detail",
     ),
     path(
         "memberships/<uuid:school_uuid>/availability/me/",

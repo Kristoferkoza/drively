@@ -16,3 +16,4 @@ from .staff import *  # noqa: F401,F403
 from .students import *  # noqa: F401,F403
 from .vehicles import *  # noqa: F401,F403
 from .settings import *  # noqa: F401,F403
+from .reviews import *  # noqa: F401,F403

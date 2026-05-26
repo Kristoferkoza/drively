@@ -22,6 +22,7 @@ This directory describes the current architecture and business rules of Drively.
 - [Exams](exams.md)
 - [Public school search](public-school-search.md)
 - [School settings](school-settings.md)
+- [Reviews](reviews.md)
 - [Profile preferences](profile-preferences.md)
 
 ## Architecture decisions
