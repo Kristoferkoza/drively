@@ -5,9 +5,13 @@ import { Building2 } from 'lucide-react';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { AvailabilityDateExceptionsEditor } from '../../dostepnosc/components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from '../../dostepnosc/components/AvailabilityWeeklyEditor';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { updateSchoolAvailabilityAction } from '../../lib/availability-actions';
+import {
+    updateSchoolAvailabilityAction,
+    updateSchoolAvailabilityDateExceptionsAction,
+} from '../../lib/availability-actions';
 import { getSchoolAvailability } from '../../lib/api';
 
 export default async function SchoolAvailabilityPage({
@@ -32,22 +36,33 @@ export default async function SchoolAvailabilityPage({
                 <div>
                     <h2 className="font-semibold">Dostępność szkoły</h2>
                     <p className="text-muted-foreground text-sm">
-                        Te godziny są sprawdzane przed dostępnością instruktora przy
-                        planowaniu lekcji.
+                        Te godziny oraz zamknięcia są sprawdzane przed dostępnością
+                        instruktora przy planowaniu lekcji.
                     </p>
                 </div>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                <AvailabilityWeeklyEditor
-                    schoolUuid={uuid}
-                    title="Tygodniowe godziny pracy szkoły"
-                    description="Zaznacz dni, w których szkoła przyjmuje jazdy, i ustaw podstawowy zakres godzin."
-                    availability={availability.schoolAvailability}
-                    action={updateSchoolAvailabilityAction}
-                />
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="space-y-4">
+                    <AvailabilityWeeklyEditor
+                        schoolUuid={uuid}
+                        title="Tygodniowe godziny pracy szkoły"
+                        description="Zaznacz dni, w których szkoła przyjmuje jazdy, i ustaw podstawowy zakres godzin. Wyjątki dat nadpisują tygodniowy grafik."
+                        availability={availability.schoolAvailability}
+                        action={updateSchoolAvailabilityAction}
+                    />
 
-                <Card>
+                    <AvailabilityDateExceptionsEditor
+                        schoolUuid={uuid}
+                        title="Zamknięcia i dodatkowe terminy"
+                        description="Dodaj zamknięcie szkoły w konkretnym dniu albo jednorazowy dodatkowy zakres dostępności. Zapis zostanie zablokowany, jeśli zmiana koliduje z zaplanowaną lekcją."
+                        emptyMessage="Brak wyjątków dostępności szkoły. Dodaj zamknięcie, święto albo dodatkowy termin, gdy tygodniowe godziny nie wystarczają."
+                        exceptions={availability.schoolDateExceptions}
+                        action={updateSchoolAvailabilityDateExceptionsAction}
+                    />
+                </div>
+
+                <Card className="h-fit">
                     <CardHeader>
                         <CardTitle>Podgląd godzin szkoły</CardTitle>
                     </CardHeader>

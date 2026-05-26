@@ -51,7 +51,7 @@ Backed by the existing availability endpoint:
 GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
 ```
 
-This tab stays separate from the settings endpoint because availability has its own weekly/date-exception model and validation rules.
+This tab stays separate from the settings endpoint because availability has its own weekly/date-exception model and validation rules. See [School availability](school-availability.md) for the editor flow, date exceptions and conflict behavior.
 
 ### Organizacja
 

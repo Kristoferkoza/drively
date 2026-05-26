@@ -21,6 +21,11 @@ const getTimeValue = (
     fallback: string,
 ): string => getStringValue(formData, name) || fallback;
 
+const getPositiveIntegerValue = (formData: FormData, name: string): number => {
+    const value = Number.parseInt(getStringValue(formData, name), 10);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+};
+
 const buildDayAvailability = (
     formData: FormData,
     day: DayOfWeek,
@@ -44,6 +49,35 @@ const buildWeeklyAvailability = (formData: FormData): WeeklyAvailability => ({
     SUNDAY: buildDayAvailability(formData, 'SUNDAY'),
 });
 
+interface AvailabilityDateExceptionPayload {
+    date: string;
+    from: string;
+    to: string;
+    isAvailable: boolean;
+    note: string;
+}
+
+const buildDateExceptions = (formData: FormData): AvailabilityDateExceptionPayload[] => {
+    const count = getPositiveIntegerValue(formData, 'exceptionsCount');
+    const exceptions: AvailabilityDateExceptionPayload[] = [];
+
+    for (let index = 0; index < count; index += 1) {
+        const date = getStringValue(formData, `exception.${index}.date`);
+        if (!date) continue;
+
+        exceptions.push({
+            date,
+            from: getTimeValue(formData, `exception.${index}.from`, '08:00'),
+            to: getTimeValue(formData, `exception.${index}.to`, '16:00'),
+            isAvailable:
+                getStringValue(formData, `exception.${index}.isAvailable`) === 'true',
+            note: getStringValue(formData, `exception.${index}.note`),
+        });
+    }
+
+    return exceptions;
+};
+
 const revalidateAvailabilityPages = (schoolUuid: string) => {
     revalidatePath(`/szkoly/${schoolUuid}`);
     revalidatePath(`/szkoly/${schoolUuid}/dostepnosc`);
@@ -58,8 +92,15 @@ const getAvailabilityErrorMessage = async (
         const raw = await response.json();
         if (typeof raw?.detail === 'string') return raw.detail;
         if (Array.isArray(raw?.detail)) return raw.detail.join(' ');
+        if (Array.isArray(raw?.conflicts)) return raw.conflicts.join(' ');
         if (typeof raw?.weeklyAvailability === 'string') {
             return raw.weeklyAvailability;
+        }
+        if (typeof raw?.dateExceptions === 'string') {
+            return raw.dateExceptions;
+        }
+        if (Array.isArray(raw?.dateExceptions)) {
+            return raw.dateExceptions.join(' ');
         }
     } catch {
         return fallback;
@@ -70,11 +111,13 @@ const getAvailabilityErrorMessage = async (
 
 const updateAvailability = async ({
     endpoint,
+    payload,
     successMessage,
     fallbackErrorMessage,
     formData,
 }: {
     endpoint: string;
+    payload: Record<string, unknown>;
     successMessage: string;
     fallbackErrorMessage: string;
     formData: FormData;
@@ -88,9 +131,7 @@ const updateAvailability = async ({
     }
 
     try {
-        const response = await api.patch(endpoint, {
-            weeklyAvailability: buildWeeklyAvailability(formData),
-        });
+        const response = await api.patch(endpoint, payload);
 
         if (!response.ok) {
             return {
@@ -123,8 +164,23 @@ export const updateMyAvailabilityAction = async (
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     return updateAvailability({
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
+        payload: { weeklyAvailability: buildWeeklyAvailability(formData) },
         successMessage: 'Dostępność instruktora została zapisana.',
         fallbackErrorMessage: 'Nie udało się zapisać dostępności instruktora.',
+        formData,
+    });
+};
+
+export const updateMyAvailabilityDateExceptionsAction = async (
+    _state: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const schoolUuid = getStringValue(formData, 'schoolUuid');
+    return updateAvailability({
+        endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
+        payload: { dateExceptions: buildDateExceptions(formData) },
+        successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
+        fallbackErrorMessage: 'Nie udało się zapisać wyjątków dostępności instruktora.',
         formData,
     });
 };
@@ -136,8 +192,23 @@ export const updateSchoolAvailabilityAction = async (
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     return updateAvailability({
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
+        payload: { weeklyAvailability: buildWeeklyAvailability(formData) },
         successMessage: 'Dostępność szkoły została zapisana.',
         fallbackErrorMessage: 'Nie udało się zapisać dostępności szkoły.',
+        formData,
+    });
+};
+
+export const updateSchoolAvailabilityDateExceptionsAction = async (
+    _state: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const schoolUuid = getStringValue(formData, 'schoolUuid');
+    return updateAvailability({
+        endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
+        payload: { dateExceptions: buildDateExceptions(formData) },
+        successMessage: 'Wyjątki dostępności szkoły zostały zapisane.',
+        fallbackErrorMessage: 'Nie udało się zapisać wyjątków dostępności szkoły.',
         formData,
     });
 };

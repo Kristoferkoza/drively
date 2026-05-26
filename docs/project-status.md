@@ -17,7 +17,7 @@ The following areas have current backend integrations and should be treated as s
 - public course offer details and enrollment,
 - student course list, course details, readiness, exams and upcoming lessons,
 - school staff memberships and school dashboard,
-- school panel modules for students, lessons, availability, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
+- school panel modules for students, lessons, availability with date exceptions, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
 - profile preferences and security actions.
 
@@ -44,3 +44,5 @@ The following areas still contain mock or placeholder code and should not be use
 
 - School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder.
+
+- Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.

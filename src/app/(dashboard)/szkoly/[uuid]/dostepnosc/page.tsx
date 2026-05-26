@@ -7,8 +7,12 @@ import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHou
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
-import { updateMyAvailabilityAction } from '../lib/availability-actions';
+import {
+    updateMyAvailabilityAction,
+    updateMyAvailabilityDateExceptionsAction,
+} from '../lib/availability-actions';
 import { getMyInstructorAvailability } from '../lib/api';
+import { AvailabilityDateExceptionsEditor } from './components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from './components/AvailabilityWeeklyEditor';
 
 export default async function AvailabilityPage({
@@ -28,23 +32,34 @@ export default async function AvailabilityPage({
         <div className="space-y-6">
             <DashboardHeader
                 title="Moja dostępność"
-                description="Ustaw tygodniowe godziny, w których można planować jazdy z Tobą. Urlopy i wyjątki dat obsługuje już backendowy model dostępności."
+                description="Ustaw tygodniowe godziny, urlopy, wyjątki i dodatkowe terminy, w których można planować jazdy z Tobą."
                 icon={Clock}
                 iconColor="green"
                 backLinkHref={`/szkoly/${uuid}`}
                 backLinkText="Wróć do strony głównej"
             />
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                <AvailabilityWeeklyEditor
-                    schoolUuid={uuid}
-                    title="Tygodniowy grafik instruktora"
-                    description="W pierwszej wersji edytor obsługuje jeden zakres godzin na dzień. Backend zapisuje go jako realne sloty dostępności instruktora."
-                    availability={availability.weeklyAvailability}
-                    action={updateMyAvailabilityAction}
-                />
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="space-y-4">
+                    <AvailabilityWeeklyEditor
+                        schoolUuid={uuid}
+                        title="Tygodniowy grafik instruktora"
+                        description="Zaznacz stałe dni pracy i podstawowy zakres godzin. Wyjątki dat nadpisują ten tygodniowy grafik."
+                        availability={availability.weeklyAvailability}
+                        action={updateMyAvailabilityAction}
+                    />
 
-                <Card>
+                    <AvailabilityDateExceptionsEditor
+                        schoolUuid={uuid}
+                        title="Urlopy i wyjątki dat"
+                        description="Dodaj urlop, niedostępność w konkretnym dniu albo dodatkowy jednorazowy termin dostępności. Zapis zostanie zablokowany, jeśli wyjątek koliduje z zaplanowaną lekcją."
+                        emptyMessage="Brak wyjątków dostępności instruktora. Dodaj urlop albo dodatkowy termin, jeżeli tygodniowy grafik nie wystarcza."
+                        exceptions={availability.dateExceptions}
+                        action={updateMyAvailabilityDateExceptionsAction}
+                    />
+                </div>
+
+                <Card className="h-fit">
                     <CardHeader>
                         <CardTitle>Aktualny podgląd</CardTitle>
                     </CardHeader>
