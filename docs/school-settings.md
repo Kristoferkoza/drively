@@ -1,0 +1,109 @@
+# School settings
+
+School settings are managed from the school work panel and are scoped to an active staff membership.
+
+Base path:
+
+```text
+/api/v1/schools/memberships/{school_uuid}/settings/
+```
+
+## Permissions
+
+- `GET` requires `canViewSchoolSettings` or `canEditSchoolSettings`.
+- `PATCH` requires `canEditSchoolSettings`.
+
+The permission check is intentionally separate from other school modules so that staff members can view basic organization data without receiving access to pricing, staff, finances, or other operational areas.
+
+## Response shape
+
+The endpoint returns one settings payload split into three sections:
+
+```json
+{
+  "data": {
+    "uuid": "...",
+    "name": "OSK AutoStart",
+    "description": "...",
+    "city": "Kraków",
+    "street": "ul. Karmelicka 12",
+    "postalCode": "31-128",
+    "phone": "+48 12 345 67 89",
+    "email": "kontakt@example.com",
+    "website": "https://example.com",
+    "imageUrl": "https://example.com/school.jpg",
+    "openingHours": "Pon-Pt 8:00-18:00"
+  },
+  "organization": {
+    "joinCode": "ABC1234567",
+    "registryNumber": "12345",
+    "registryAuthority": "Prezydent miasta",
+    "isRegistryVerified": false,
+    "registryVerifiedAt": null,
+    "activeStaffCount": 3,
+    "activeVehiclesCount": 2,
+    "activeCourseOffersCount": 1,
+    "activeStudentsCount": 12
+  },
+  "preferences": {
+    "isActive": true
+  }
+}
+```
+
+## Updates
+
+`PATCH` accepts a partial nested payload. Missing sections and fields are left unchanged.
+
+Example:
+
+```json
+{
+  "data": {
+    "name": "OSK AutoStart Plus",
+    "city": "Warszawa"
+  },
+  "organization": {
+    "registryNumber": "12345",
+    "registryAuthority": "Prezydent miasta"
+  },
+  "preferences": {
+    "isActive": true
+  }
+}
+```
+
+Editable fields:
+
+- `data.name`
+- `data.description`
+- `data.city`
+- `data.street`
+- `data.postalCode`
+- `data.phone`
+- `data.email`
+- `data.website`
+- `data.imageUrl`
+- `data.openingHours`
+- `organization.registryNumber`
+- `organization.registryAuthority`
+- `preferences.isActive`
+
+Read-only fields:
+
+- `data.uuid`
+- `organization.joinCode`
+- `organization.isRegistryVerified`
+- `organization.registryVerifiedAt`
+- organization counters
+
+## Frontend behavior
+
+The frontend settings area maps the same payload into tabs:
+
+- `Dane` edits the public profile and contact details.
+- `Organizacja` edits registry metadata and shows join code plus operational counters.
+- `Preferencje` edits the school active/public visibility flag.
+- `Godziny pracy` remains backed by the availability endpoint, not the settings endpoint.
+
+When a settings form is saved, the frontend revalidates the school dashboard and settings pages so the header, cards and public-search visibility state stay consistent.

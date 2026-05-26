@@ -20,6 +20,7 @@ from .views import (
     SchoolStaffJoinRequestCreateView,
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
+    SchoolSettingsView,
     SchoolVehicleDeactivateView,
     SchoolVehicleDetailView,
     SchoolVehicleListCreateView,
@@ -74,6 +75,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/availability/",
         SchoolAvailabilityView.as_view(),
         name="school-availability",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/settings/",
+        SchoolSettingsView.as_view(),
+        name="school-settings",
     ),
     path(
         "memberships/<uuid:school_uuid>/availability/me/",

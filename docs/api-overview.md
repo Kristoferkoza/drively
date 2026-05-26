@@ -94,6 +94,7 @@ Main areas:
 
 - `dashboard/` - school dashboard payload.
 - `availability/` - school and instructor availability.
+- `settings/` - school profile, organization and preference settings.
 - `announcements/` - school announcements.
 - `course-offers/` - course offer management.
 - `students/` - student and readiness management.
@@ -105,6 +106,8 @@ Main areas:
 - `staff/` and `join-requests/` - staff and join-request management.
 
 Permission checks should use helpers from `apps/schools/permissions.py`, not direct ad hoc reads of membership permission dictionaries.
+
+See [School settings](school-settings.md) for the settings payload and permission rules.
 
 ## Theory
 
