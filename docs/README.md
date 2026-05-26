@@ -19,6 +19,7 @@ This directory describes the current architecture and business rules of Drively.
 - [Finances](finances.md)
 - [Documents](documents.md)
 - [Exams](exams.md)
+- [Public school search](public-school-search.md)
 
 ## Architecture decisions
 

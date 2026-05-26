@@ -52,6 +52,37 @@ def test_public_school_search_returns_only_active_offers_for_requested_category(
     assert response.data["items"][0]["isRegistryVerified"] is True
 
 
+def test_public_school_search_paginates_results_without_losing_total_count():
+    category_b = LicenseCategory.objects.get(code="B")
+    school_names = ["OSK Alfa", "OSK Bravo", "OSK Charlie"]
+
+    for name in school_names:
+        school = DrivingSchool.objects.create(
+            name=name,
+            city="Warszawa",
+            email=f"{name.lower().replace(' ', '.')}@example.com",
+            phone="+48 123 123 123",
+            rating=4.8,
+            pass_rate=70,
+            is_registry_verified=True,
+        )
+        SchoolCourseOffer.objects.create(
+            school=school,
+            category=category_b,
+            base_price=3900,
+        )
+
+    response = APIClient().get(
+        "/api/v1/schools/search/",
+        {"kategoria": "B", "limit": "1", "offset": "1"},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 3
+    assert len(response.data["items"]) == 1
+    assert response.data["items"][0]["name"] == "OSK Bravo"
+
+
 def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     category_b = LicenseCategory.objects.get(code="B")
     school = DrivingSchool.objects.create(

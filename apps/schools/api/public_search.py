@@ -11,6 +11,7 @@ from ._shared import (
     Response,
     active_course_offers,
     generics,
+    get_positive_int_query_param,
 )
 
 
@@ -32,6 +33,8 @@ class PublicDrivingSchoolSearchView(APIView):
             or request.query_params.get("sortowanie")
             or "rating"
         )
+        offset = get_positive_int_query_param(request, "offset", 0)
+        limit = get_positive_int_query_param(request, "limit", 10)
 
         offers_queryset = active_course_offers()
         if category:
@@ -72,11 +75,12 @@ class PublicDrivingSchoolSearchView(APIView):
         else:
             schools = schools.order_by("-rating", "name")
 
-        items = list(schools)
+        total_count = schools.count()
+        items = list(schools[offset : offset + limit])
         serializer = DrivingSchoolSearchResponseSerializer(
             {
                 "items": items,
-                "totalCount": len(items),
+                "totalCount": total_count,
             }
         )
         return Response(serializer.data)
