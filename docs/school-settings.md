@@ -1,0 +1,111 @@
+# School settings
+
+School settings live under:
+
+```text
+/szkoly/[uuid]/ustawienia
+```
+
+The settings area is available to staff memberships with the `schoolSettingsView` permission group. The `Godziny pracy` tab is also available to memberships with the `schoolAvailabilityManage` permission group, because availability has its own permission model. Data, organization and preferences forms become read-only when the user can view settings but does not have `canEditSchoolSettings`.
+
+## Tabs
+
+### Dane
+
+Route:
+
+```text
+/szkoly/[uuid]/ustawienia/dane
+```
+
+Backed by:
+
+```text
+GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/
+```
+
+This tab edits the `data` section of the settings payload:
+
+- school name,
+- description,
+- city,
+- street,
+- postal code,
+- phone,
+- email,
+- website,
+- image URL,
+- opening hours.
+
+### Godziny pracy
+
+Route:
+
+```text
+/szkoly/[uuid]/ustawienia/dostepnosc
+```
+
+Backed by the existing availability endpoint:
+
+```text
+GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
+```
+
+This tab stays separate from the settings endpoint because availability has its own weekly/date-exception model and validation rules.
+
+### Organizacja
+
+Route:
+
+```text
+/szkoly/[uuid]/ustawienia/organizacja
+```
+
+Backed by the `organization` section of the settings payload.
+
+Editable fields:
+
+- registry number,
+- registry authority.
+
+Read-only information:
+
+- staff join code,
+- registry verification state,
+- active staff count,
+- active vehicle count,
+- active course offer count,
+- active student count.
+
+The counter tiles link to the related school panel modules.
+
+### Preferencje
+
+Route:
+
+```text
+/szkoly/[uuid]/ustawienia/preferencje
+```
+
+Backed by the `preferences` section of the settings payload.
+
+Current editable preference:
+
+- `isActive` — controls whether the school is active in the system and visible in public discovery flows.
+
+## Client/server flow
+
+- Pages fetch settings on the server with `getSchoolSettings()`.
+- Client forms submit through `updateSchoolSettingsAction()`.
+- The action sends a partial nested payload to the backend, based on the edited tab.
+- After successful save, the school dashboard and all settings tabs are revalidated.
+- Toasts show success or backend validation errors.
+
+## Important files
+
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/api.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/actions.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/schemas.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`

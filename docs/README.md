@@ -9,7 +9,8 @@ This directory describes the current frontend implementation. Keep these files i
 3. [Dashboard navigation](dashboard-navigation.md)
 4. [Profile preferences](profile-preferences.md)
 5. [Public school search](public-school-search.md)
-6. [Project status](project-status.md)
+6. [School settings](school-settings.md)
+7. [Project status](project-status.md)
 
 ## Documentation rules
 

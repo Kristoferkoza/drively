@@ -1,6 +1,10 @@
 import { Building2, Calendar, FileText, Settings } from 'lucide-react';
 
 import type { TabOption } from '@/components/tab-nav';
+import {
+    hasPermissionGroup,
+    type WorkPermissions,
+} from '@/lib/work-permissions';
 
 /**
  * Available tabs for the school settings view.
@@ -28,3 +32,15 @@ export const tabOptions: TabOption[] = [
     { value: 'organizacja', label: 'Organizacja', icon: Building2 },
     { value: 'preferencje', label: 'Preferencje', icon: Settings },
 ];
+
+
+export const getSchoolSettingsTabOptions = (
+    permissions: WorkPermissions,
+): TabOption[] =>
+    tabOptions.filter((option) => {
+        if (option.value === 'dostepnosc') {
+            return hasPermissionGroup(permissions, 'schoolAvailabilityManage');
+        }
+
+        return hasPermissionGroup(permissions, 'schoolSettingsView');
+    });

@@ -65,3 +65,7 @@ Recommended pattern:
 ## Search params and pagination
 
 URL state is preferred for filters, sorting, and pagination because it keeps pages shareable and reload-safe. The public school search page is the current reference implementation: Polish query keys are stored in the URL, then converted to backend-friendly params in the route loader.
+
+## School settings
+
+School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/`. The response is split into `data`, `organization`, and `preferences`, and each settings tab submits only its own section through a server action.

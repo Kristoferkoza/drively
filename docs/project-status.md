@@ -17,7 +17,7 @@ The following areas have current backend integrations and should be treated as s
 - public course offer details and enrollment,
 - student course list, course details, readiness, exams and upcoming lessons,
 - school staff memberships and school dashboard,
-- school panel modules for students, lessons, availability, finances, documents, exams, vehicles, staff, announcements and course offers,
+- school panel modules for students, lessons, availability, finances, documents, exams, vehicles, staff, announcements, course offers and school settings,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
 - profile preferences and security actions.
 
@@ -27,13 +27,13 @@ The following areas still contain mock or placeholder code and should not be use
 
 - `src/app/(dashboard)/powiadomienia/lib/mock.ts` powers the notifications page.
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
-- School reviews and school settings subpages still include `WorkInProgress` placeholders.
+- School reviews still include a `WorkInProgress` placeholder.
 - Some legacy mock files remain in school modules as compatibility or fallback data; remove them when the related pages use real API data only.
 
 ## Documentation backlog
 
 - Add user-flow documents for registration, email verification, login, logout and password reset.
-- Add a school work-panel frontend document once the remaining settings and reviews placeholders are implemented.
+- Add a school work-panel frontend document once the remaining reviews placeholder is implemented.
 - Add a notifications document after the frontend page is connected to real backend notifications.
 - Add a profile data/account/connections document that documents the current backend-backed profile flows.
 
@@ -42,3 +42,5 @@ The following areas still contain mock or placeholder code and should not be use
 - Profile personal data, account overview and connections no longer keep local `mock-api.ts` modules. These tabs use backend-backed server actions/API calls only.
 - Dashboard navigation no longer keeps local mock navigation states or the deprecated `/api/v1/nav-state` service. Use `src/app/(dashboard)/lib/api.ts` and `/api/v1/dashboard/nav/` as the source of truth.
 - The old global `src/lib/profile` service has been removed because it targeted the deprecated `/api/v1/me/profile` endpoint and had no active consumers.
+
+- School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
