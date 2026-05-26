@@ -26,16 +26,19 @@ The following areas have current backend integrations and should be treated as s
 The following areas still contain mock or placeholder code and should not be used as proof that backend behavior is complete:
 
 - `src/app/(dashboard)/powiadomienia/lib/mock.ts` powers the notifications page.
-- `src/app/(dashboard)/profil/dane/lib/mock-api.ts` powers part of personal profile data editing.
-- `src/app/(dashboard)/profil/konto/lib/mock-api.ts` powers part of account overview data.
-- `src/app/(dashboard)/profil/powiazania/lib/mock-api.ts` powers profile connections.
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
 - School reviews and school settings subpages still include `WorkInProgress` placeholders.
-- Some legacy mock files remain in dashboard and school modules as compatibility or fallback data; remove them when the related pages use real API data only.
+- Some legacy mock files remain in school modules as compatibility or fallback data; remove them when the related pages use real API data only.
 
 ## Documentation backlog
 
 - Add user-flow documents for registration, email verification, login, logout and password reset.
 - Add a school work-panel frontend document once the remaining settings and reviews placeholders are implemented.
 - Add a notifications document after the frontend page is connected to real backend notifications.
-- Add a profile data/account/connections document after mock APIs are replaced.
+- Add a profile data/account/connections document that documents the current backend-backed profile flows.
+
+## Cleanup notes
+
+- Profile personal data, account overview and connections no longer keep local `mock-api.ts` modules. These tabs use backend-backed server actions/API calls only.
+- Dashboard navigation no longer keeps local mock navigation states or the deprecated `/api/v1/nav-state` service. Use `src/app/(dashboard)/lib/api.ts` and `/api/v1/dashboard/nav/` as the source of truth.
+- The old global `src/lib/profile` service has been removed because it targeted the deprecated `/api/v1/me/profile` endpoint and had no active consumers.
