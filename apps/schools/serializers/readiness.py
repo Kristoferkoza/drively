@@ -1,12 +1,8 @@
 from .common import (
-    CourseDocument,
-    CourseDocumentStatus,
-    CourseDocumentType,
     CourseRequirementStatus,
-    get_requirement_status,
     serializers,
-    timezone,
 )
+from ..services.readiness import update_manual_readiness
 from .documents import CourseDocumentSerializer
 
 
@@ -80,58 +76,9 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
     internalPracticalExamPassed = serializers.BooleanField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True, max_length=1000)
 
-    FIELD_MAP = {
-        "pkkNumber": "pkk_number",
-        "pkkCompleted": "pkk_completed",
-        "medicalCertificateCompleted": "medical_certificate_completed",
-        "guardianConsentCompleted": "guardian_consent_completed",
-        "psychologicalCertificateCompleted": "psychological_certificate_completed",
-        "theoryCompleted": "theory_completed",
-        "theoryPassedInWord": "theory_passed_in_word",
-        "firstAidCompleted": "first_aid_completed",
-        "internalExamRequired": "internal_exam_required",
-        "internalTheoryExamPassed": "internal_theory_exam_passed",
-        "internalPracticalExamPassed": "internal_practical_exam_passed",
-        "notes": "notes",
-    }
-
-    DOCUMENT_FIELD_MAP = {
-        "pkkCompleted": CourseDocumentType.PKK,
-        "medicalCertificateCompleted": CourseDocumentType.MEDICAL_CERTIFICATE,
-        "guardianConsentCompleted": CourseDocumentType.GUARDIAN_CONSENT,
-        "psychologicalCertificateCompleted": (
-            CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE
-        ),
-    }
-
     def save(self, *, enrollment, updated_by):
-        requirement_status = get_requirement_status(enrollment)
-        for input_key, model_field in self.FIELD_MAP.items():
-            if input_key in self.validated_data:
-                setattr(requirement_status, model_field, self.validated_data[input_key])
-
-        requirement_status.updated_by = updated_by
-        requirement_status.save()
-
-        for input_key, document_type in self.DOCUMENT_FIELD_MAP.items():
-            if input_key not in self.validated_data:
-                continue
-
-            completed = self.validated_data[input_key]
-            document_status = (
-                CourseDocumentStatus.ACCEPTED
-                if completed
-                else CourseDocumentStatus.MISSING
-            )
-            document, _ = CourseDocument.objects.get_or_create(
-                enrollment=enrollment,
-                type=document_type,
-            )
-            document.status = document_status
-            if input_key == "pkkCompleted":
-                document.document_number = requirement_status.pkk_number
-            document.verified_by = updated_by if completed else None
-            document.verified_at = timezone.now() if completed else None
-            document.save()
-
-        return requirement_status
+        return update_manual_readiness(
+            enrollment,
+            self.validated_data,
+            updated_by=updated_by,
+        )

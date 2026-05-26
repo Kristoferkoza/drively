@@ -119,9 +119,6 @@ from ..serializers import (
     SchoolVehicleWriteSerializer,
     build_date_exceptions,
     build_weekly_availability,
-    build_course_readiness_payload,
-    get_required_course_document_types,
-    sync_required_course_documents,
     empty_weekly_availability,
     UserConnectionsSerializer,
 )
@@ -206,7 +203,12 @@ from ..services.payments import (
     get_finance_payment_amount,
     get_finance_payment_status,
 )
-from ..services.readiness import build_enrollment_readiness_payload
+from ..services.readiness import (
+    build_course_readiness_payload,
+    build_enrollment_readiness_payload,
+    get_required_course_document_types,
+    sync_required_course_documents,
+)
 from ..services.vehicles import deactivate_school_vehicle
 
 __all__ = (

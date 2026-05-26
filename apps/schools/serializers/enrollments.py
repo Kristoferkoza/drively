@@ -9,11 +9,11 @@ from .common import (
     WORK_PERMISSION_LABELS,
     build_eligibility,
     serializers,
-    sync_required_course_documents,
     timezone,
     uuid,
 )
 from ..permissions import has_school_permission
+from ..services.readiness import sync_required_course_documents
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
 

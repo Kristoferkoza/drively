@@ -1,5 +1,5 @@
 from ..models import CourseEnrollment
-from ..serializers import sync_required_course_documents
+from .readiness import sync_required_course_documents
 
 
 def ensure_school_course_documents(school):

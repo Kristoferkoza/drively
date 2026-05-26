@@ -4,11 +4,10 @@ from .common import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    get_exam_display_label,
     get_user_display_name,
     serializers,
-    sync_requirement_status_from_exams,
 )
+from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 
 
 class CourseExamSerializer(serializers.ModelSerializer):
@@ -140,7 +139,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
             instance.save()
             exam = instance
 
-        sync_requirement_status_from_exams(enrollment, updated_by=user)
+        sync_readiness_from_exam(exam, updated_by=user)
         return exam
 
 

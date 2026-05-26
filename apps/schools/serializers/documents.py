@@ -5,9 +5,9 @@ from .common import (
     get_required_course_document_types,
     get_user_display_name,
     serializers,
-    sync_requirement_status_from_documents,
     timezone,
 )
+from ..services.readiness import sync_readiness_from_document
 
 
 class CourseDocumentSerializer(serializers.ModelSerializer):
@@ -120,5 +120,5 @@ class CourseDocumentUpdateSerializer(serializers.Serializer):
                 "updated_at",
             ]
         )
-        sync_requirement_status_from_documents(instance.enrollment, updated_by=reviewer)
+        sync_readiness_from_document(instance, updated_by=reviewer)
         return instance
