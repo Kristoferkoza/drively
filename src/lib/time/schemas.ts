@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WEEKDAYS, type DayOfWeek } from './constants';
+import { WEEKDAYS } from './constants';
 import { hasOverlapsInSortedRanges, isTimeHHmm, timeToMinutes } from './utils';
 
 /**
@@ -86,37 +86,47 @@ export type DayAvailability = z.infer<typeof dayAvailabilitySchema>;
 const hasOwn = (value: Record<string, unknown>, key: string): boolean =>
     Object.prototype.hasOwnProperty.call(value, key);
 
+const isWeeklyAvailabilityInputKey = (key: string): boolean => {
+    switch (key.toUpperCase()) {
+        case 'MONDAY':
+        case 'TUESDAY':
+        case 'WEDNESDAY':
+        case 'THURSDAY':
+        case 'FRIDAY':
+        case 'SATURDAY':
+        case 'SUNDAY':
+            return true;
+        default:
+            return false;
+    }
+};
+
 const normalizeWeeklyAvailabilityInput = (value: unknown): unknown => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
         return value;
     }
 
     const record = value as Record<string, unknown>;
-    const normalized: Record<string, unknown> = {};
-    const handledKeys = new Set<string>();
 
-    WEEKDAYS.forEach((day: DayOfWeek) => {
-        const lowerCaseDay = day.toLowerCase();
+    if (!Object.keys(record).every(isWeeklyAvailabilityInputKey)) {
+        return value;
+    }
 
-        if (hasOwn(record, day)) {
-            normalized[day] = record[day];
-            handledKeys.add(day);
-            return;
-        }
-
-        if (hasOwn(record, lowerCaseDay)) {
-            normalized[day] = record[lowerCaseDay];
-            handledKeys.add(lowerCaseDay);
-        }
-    });
-
-    Object.entries(record).forEach(([key, entryValue]) => {
-        if (!handledKeys.has(key)) {
-            normalized[key] = entryValue;
-        }
-    });
-
-    return normalized;
+    return {
+        MONDAY: hasOwn(record, 'MONDAY') ? record.MONDAY : record.monday,
+        TUESDAY: hasOwn(record, 'TUESDAY') ? record.TUESDAY : record.tuesday,
+        WEDNESDAY: hasOwn(record, 'WEDNESDAY')
+            ? record.WEDNESDAY
+            : record.wednesday,
+        THURSDAY: hasOwn(record, 'THURSDAY')
+            ? record.THURSDAY
+            : record.thursday,
+        FRIDAY: hasOwn(record, 'FRIDAY') ? record.FRIDAY : record.friday,
+        SATURDAY: hasOwn(record, 'SATURDAY')
+            ? record.SATURDAY
+            : record.saturday,
+        SUNDAY: hasOwn(record, 'SUNDAY') ? record.SUNDAY : record.sunday,
+    };
 };
 
 const weeklyAvailabilityObjectSchema = z
