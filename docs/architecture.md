@@ -44,12 +44,14 @@ feature/
 
 Use files only when they are needed:
 
-- `api.ts` talks to backend endpoints from server code.
+- `api.ts` talks to backend endpoints from server code. Keep all route-level fetchers and mutation helpers that call the backend here, even when the exported function name ends with `Service` for compatibility with existing server actions.
 - `actions.ts` contains server actions and form mutation orchestration.
 - `schemas.ts` keeps Zod schemas for API DTOs, query params, and form values.
 - `types.ts` keeps local TypeScript types that are not directly inferred from schemas.
 - `constants.ts` keeps stable UI options and labels.
 - `searchParams.ts` parses URL state for server-rendered routes.
+
+Avoid creating a parallel `service.ts` next to `api.ts` in school modules. Those files previously duplicated API calls for announcements, course offers, documents, exams, finances, and vehicles; the canonical location is now `lib/api.ts`.
 
 ## Shared code
 

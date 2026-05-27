@@ -53,3 +53,5 @@ The following areas still contain mock or placeholder code and should not be use
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
 - Shared pagination helpers normalize unsupported `pageSize` values on the frontend and cap backend `limit` values at 100.
 - School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures.
+
+- School module API calls have been consolidated under `lib/api.ts`; duplicated `lib/service.ts` files for announcements, course offers, documents, exams, finances and vehicles have been removed.
