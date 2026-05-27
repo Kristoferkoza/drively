@@ -1,40 +1,44 @@
-from ._shared import (
-    APIView,
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import generics, status
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.users.models import UserNotificationType
+
+from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingLesson,
-    DrivingLessonCancelSerializer,
-    DrivingLessonSerializer,
     DrivingLessonStatus,
-    DrivingLessonWriteSerializer,
-    IsAuthenticated,
-    PermissionDenied,
-    Response,
-    SchoolDrivingLessonListResponseSerializer,
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
-    UserNotificationType,
-    ValidationError,
-    apply_school_lesson_filters,
+)
+from ..permissions import has_school_permission
+from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
+from ..serializers import (
+    DrivingLessonCancelSerializer,
+    DrivingLessonSerializer,
+    DrivingLessonWriteSerializer,
+    SchoolDrivingLessonListResponseSerializer,
+    get_user_display_name,
+)
+from ..services.lessons import (
     build_lesson_serializer_context,
     build_lesson_time_label,
     can_complete_driving_lesson,
     create_lesson_notification,
-    generics,
-    get_driving_lesson_queryset,
-    get_object_or_404,
-    get_limit_query_param,
-    get_offset_query_param,
+    resolve_scheduled_lesson_payload,
+    update_enrollment_next_lesson,
+)
+from .memberships import (
     get_school_lesson_management_membership,
     get_school_lesson_membership,
-    get_user_display_name,
-    has_school_permission,
-    resolve_scheduled_lesson_payload,
-    status,
-    timezone,
-    transaction,
-    update_enrollment_next_lesson,
 )
 
 

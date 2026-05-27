@@ -1,26 +1,31 @@
 from rest_framework.parsers import FormParser, MultiPartParser
 
-from ._shared import (
-    APIView,
-    CourseDocument,
-    CourseDocumentUpdateSerializer,
-    CourseDocumentUploadSerializer,
-    IsAuthenticated,
-    Response,
-    SchoolCourseDocumentListResponseSerializer,
-    SchoolCourseDocumentSerializer,
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..models import CourseDocument
+from ..selectors.documents import (
     apply_school_document_filters,
     get_document_counts,
-    get_object_or_404,
-    get_limit_query_param,
-    get_offset_query_param,
-    get_required_course_document_types,
     get_school_course_document_queryset,
+)
+from ..selectors.students import get_user_course_enrollments
+from ..serializers import (
+    CourseDocumentUpdateSerializer,
+    CourseDocumentUploadSerializer,
+    SchoolCourseDocumentListResponseSerializer,
+    SchoolCourseDocumentSerializer,
+)
+from ..services.readiness import get_required_course_document_types
+from .memberships import (
     get_school_document_management_membership,
     get_school_document_membership,
-    get_user_course_enrollments,
-    status,
-    transaction,
 )
 
 

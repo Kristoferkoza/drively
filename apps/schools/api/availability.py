@@ -1,19 +1,24 @@
-from ._shared import (
-    APIView,
-    AvailabilityWriteSerializer,
-    InstructorAvailabilityProfileSerializer,
-    IsAuthenticated,
-    MyInstructorAvailabilitySerializer,
-    Response,
-    SchoolAvailabilitySerializer,
+from django.db import transaction
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..selectors.availability import (
     build_instructor_availability_profile,
     build_school_availability_payload,
-    get_instructor_availability_management_membership,
     get_instructor_availability_profile,
+)
+from ..serializers import (
+    AvailabilityWriteSerializer,
+    InstructorAvailabilityProfileSerializer,
+    MyInstructorAvailabilitySerializer,
+    SchoolAvailabilitySerializer,
+)
+from ..services.availability import replace_availability_slots
+from .memberships import (
+    get_instructor_availability_management_membership,
     get_school_availability_management_membership,
     get_school_availability_membership,
-    replace_availability_slots,
-    transaction,
 )
 
 

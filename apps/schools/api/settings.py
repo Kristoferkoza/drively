@@ -1,13 +1,12 @@
-from ._shared import (
-    APIView,
-    DrivingSchool,
-    IsAuthenticated,
-    Response,
-    SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS,
-    get_staff_membership_with_permissions,
-    get_object_or_404,
-    transaction,
-)
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..models import DrivingSchool
+from ..permissions import SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS
+from .memberships import get_staff_membership_with_permissions
 from ..serializers.settings import SchoolSettingsSerializer, SchoolSettingsUpdateSerializer
 
 

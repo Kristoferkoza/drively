@@ -1,18 +1,18 @@
-from ._shared import (
-    APIView,
-    INSTRUCTOR_WORK_PERMISSIONS,
-    IsAuthenticated,
-    Response,
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..models import (
     SchoolStaffJoinRequest,
-    SchoolStaffJoinRequestCreateSerializer,
-    SchoolStaffJoinRequestSerializer,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
-    get_object_or_404,
-    get_staff_join_request_management_membership,
-    status,
-    transaction,
 )
+from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
+from ..serializers import SchoolStaffJoinRequestCreateSerializer, SchoolStaffJoinRequestSerializer
+from .memberships import get_staff_join_request_management_membership
 
 
 class SchoolStaffJoinRequestCreateView(APIView):

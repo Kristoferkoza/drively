@@ -1,29 +1,30 @@
-from ._shared import (
-    APIView,
-    CourseEnrollment,
-    CourseExamKind,
+from django.db import transaction
+from django.db.models import F
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..models import CourseEnrollment, CourseExamKind
+from ..selectors.exams import (
+    apply_school_exam_filters,
+    get_course_exam_counts,
+    get_course_exam_queryset,
+    get_school_course_exam_queryset,
+    order_course_exams,
+)
+from ..selectors.students import get_user_course_enrollments
+from ..serializers import (
     CourseExamListResponseSerializer,
     CourseExamSerializer,
     CourseExamUpdateSerializer,
     CourseExamWriteSerializer,
-    F,
-    IsAuthenticated,
-    Response,
-    apply_school_exam_filters,
-    create_exam_notification,
-    get_course_exam_counts,
-    get_course_exam_queryset,
-    get_object_or_404,
-    get_limit_query_param,
-    get_offset_query_param,
-    get_school_course_exam_queryset,
-    get_school_exam_management_membership,
-    get_school_exam_membership,
-    get_user_course_enrollments,
-    order_course_exams,
-    status,
-    transaction,
 )
+from ..services.exams import create_exam_notification
+from .memberships import get_school_exam_management_membership, get_school_exam_membership
 
 
 class SchoolCourseExamListCreateView(APIView):

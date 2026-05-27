@@ -11,7 +11,7 @@ The backend exposes REST endpoints under `/api/v1/`. The school domain is implem
 Important backend areas:
 
 - `apps/schools/models.py` — school, course, lesson, availability, document, payment, exam, and vehicle models.
-- `apps/schools/api/` — HTTP layer grouped by domain.
+- `apps/schools/api/` — HTTP layer grouped by domain; API views should import their direct dependencies instead of using a broad shared barrel.
 - `apps/schools/serializers/` — request and response DTOs grouped by domain.
 - `apps/schools/selectors/` — query and filtering helpers.
 - `apps/schools/services/` — business operations and state synchronization.
@@ -50,3 +50,18 @@ Frontend page code should also stay thin:
 - `lib/schemas.ts` validates API DTOs and form input.
 - `lib/types.ts` keeps local module types that are not direct API schemas.
 - Components render UI and delegate mutations to actions.
+
+## School API import rules
+
+The school API used to rely on a broad `apps/schools/api/_shared.py` barrel that imported models, serializers, selectors, services and framework utilities for every domain. This made individual view modules hard to read and increased the chance of import cycles.
+
+Current rules:
+
+- Import Django/DRF utilities directly in each API module.
+- Import domain models directly from `apps/schools/models.py` until the models are split into a package.
+- Import read-only query helpers from `apps/schools/selectors/<domain>.py`.
+- Import write/business operations from `apps/schools/services/<domain>.py`.
+- Keep work-panel membership lookups in `apps/schools/api/memberships.py`, because they are HTTP-facing authorization helpers.
+- Keep dashboard payload aggregation in `apps/schools/selectors/dashboard.py`, because the view should only serialize the final payload.
+
+Future refactors can still split `models.py` into a package, but that should be done separately from API import cleanup to avoid mixing structural model changes with view-layer maintenance.

@@ -1,10 +1,9 @@
-from ._shared import (
-    APIView,
-    Response,
-    UserConnectionsSerializer,
-    get_active_staff_memberships,
-    get_user_course_enrollments,
-)
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..selectors.common import get_active_staff_memberships
+from ..selectors.students import get_user_course_enrollments
+from ..serializers import UserConnectionsSerializer
 
 
 class UserConnectionsView(APIView):

@@ -1,19 +1,15 @@
-from ._shared import (
-    APIView,
-    IsAuthenticated,
-    Response,
-    SchoolVehicle,
-    SchoolVehicleSerializer,
-    SchoolVehicleWriteSerializer,
-    apply_school_vehicle_filters,
-    deactivate_school_vehicle,
-    get_object_or_404,
-    get_school_vehicle_management_membership,
-    get_school_vehicle_membership,
-    get_school_vehicle_queryset,
-    status,
-    transaction,
-)
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..models import SchoolVehicle
+from ..selectors.vehicles import apply_school_vehicle_filters, get_school_vehicle_queryset
+from ..serializers import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
+from ..services.vehicles import deactivate_school_vehicle
+from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
 
 
 class SchoolVehicleListCreateView(APIView):

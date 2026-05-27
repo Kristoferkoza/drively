@@ -1,18 +1,17 @@
-from ._shared import (
-    APIView,
-    AllowAny,
-    DrivingSchool,
+from django.db.models import Min, Prefetch, Q
+from rest_framework import generics
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..models import DrivingSchool
+from ..selectors.course_offers import active_course_offers
+from ..serializers import (
     DrivingSchoolSearchResponseSerializer,
-    Min,
-    Prefetch,
     PublicCourseOfferDetailSerializer,
     PublicDrivingSchoolDetailSerializer,
-    Q,
-    Response,
-    active_course_offers,
-    generics,
-    get_limit_query_param,
-    get_offset_query_param,
 )
 
 

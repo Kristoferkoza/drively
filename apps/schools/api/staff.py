@@ -1,28 +1,24 @@
-from ._shared import (
-    APIView,
+from django.db.models import Prefetch, Q
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
-    IsAuthenticated,
-    Prefetch,
-    Q,
-    Response,
-    STAFF_MANAGE_PERMISSION_KEYS,
-    STAFF_ROLE_FILTERS,
-    SchoolStaffDetailSerializer,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
-    SchoolStaffListResponseSerializer,
     SchoolStaffMembership,
-    get_driving_lesson_queryset,
-    get_object_or_404,
-    get_limit_query_param,
-    get_offset_query_param,
-    get_staff_list_membership,
-    get_staff_member_status,
-    has_any_work_permission,
-    has_full_staff_access,
-    timezone,
 )
+from ..permissions import STAFF_MANAGE_PERMISSION_KEYS, has_any_work_permission
+from ..selectors.lessons import get_driving_lesson_queryset
+from ..selectors.staff import STAFF_ROLE_FILTERS, get_staff_member_status, has_full_staff_access
+from ..serializers import SchoolStaffDetailSerializer, SchoolStaffListResponseSerializer
+from .memberships import get_staff_list_membership
 
 
 class SchoolStaffListView(APIView):

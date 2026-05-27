@@ -1,16 +1,13 @@
-from ._shared import (
-    APIView,
-    IsAuthenticated,
-    Response,
-    SchoolCourseOffer,
-    SchoolCourseOfferManagementSerializer,
-    SchoolCourseOfferWriteSerializer,
-    get_object_or_404,
-    get_school_pricing_management_membership,
-    get_school_pricing_membership,
-    status,
-    transaction,
-)
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..models import SchoolCourseOffer
+from ..serializers import SchoolCourseOfferManagementSerializer, SchoolCourseOfferWriteSerializer
+from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 
 class SchoolCourseOfferListCreateView(APIView):

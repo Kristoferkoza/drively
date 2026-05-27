@@ -1,21 +1,21 @@
-from ._shared import (
-    APIView,
-    CourseEnrollment,
-    CourseEnrollmentStatus,
+from django.shortcuts import get_object_or_404
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.users.models import UserNotification
+
+from ..models import CourseEnrollment, CourseEnrollmentStatus
+from ..selectors.common import get_active_staff_memberships, get_user_learning_hidden
+from ..selectors.dashboard import build_school_dashboard_payload
+from ..serializers import (
     DashboardNavStateSerializer,
-    IsAuthenticated,
-    Response,
     SchoolDashboardSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
-    UserNotification,
-    build_school_dashboard_payload,
-    can_complete_driving_lesson,
-    generics,
-    get_active_staff_memberships,
-    get_object_or_404,
-    get_user_learning_hidden,
 )
+from ..services.lessons import can_complete_driving_lesson
 
 
 class DashboardNavStateView(APIView):

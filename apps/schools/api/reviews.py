@@ -1,17 +1,16 @@
 from django.db.models import Avg, Count, Q
 
-from ._shared import (
-    APIView,
-    IsAuthenticated,
-    Response,
-    REVIEW_VIEW_PERMISSION_KEYS,
-    SchoolReview,
-    get_object_or_404,
-    get_limit_query_param,
-    get_offset_query_param,
-    get_staff_membership_with_permissions,
-    transaction,
-)
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..models import SchoolReview
+from ..permissions import REVIEW_VIEW_PERMISSION_KEYS
+from .memberships import get_staff_membership_with_permissions
 from ..serializers.reviews import (
     SchoolReviewListResponseSerializer,
     SchoolReviewSerializer,

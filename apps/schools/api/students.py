@@ -1,25 +1,27 @@
-from ._shared import (
-    APIView,
-    CourseDocument,
-    CourseReadinessSerializer,
-    CourseReadinessUpdateSerializer,
-    IsAuthenticated,
-    Prefetch,
-    Response,
-    SchoolStudentDetailSerializer,
-    SchoolStudentListResponseSerializer,
+from django.db.models import Prefetch
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
+from ..models import CourseDocument
+from ..selectors.exams import get_course_exam_queryset
+from ..selectors.lessons import get_driving_lesson_queryset
+from ..selectors.students import (
     apply_school_student_filters,
-    build_enrollment_readiness_payload,
-    get_course_exam_queryset,
-    get_driving_lesson_queryset,
-    get_object_or_404,
-    get_limit_query_param,
-    get_offset_query_param,
     get_school_student_enrollments,
-    get_school_student_management_membership,
-    get_school_student_membership,
     order_school_student_enrollments,
 )
+from ..serializers import (
+    CourseReadinessSerializer,
+    CourseReadinessUpdateSerializer,
+    SchoolStudentDetailSerializer,
+    SchoolStudentListResponseSerializer,
+)
+from ..services.readiness import build_enrollment_readiness_payload
+from .memberships import get_school_student_management_membership, get_school_student_membership
 
 
 class SchoolStudentListView(APIView):

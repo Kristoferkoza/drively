@@ -143,6 +143,7 @@ List endpoints in the school work panel should return `items` and `totalCount`. 
 - Keep request and response payloads camelCase at API boundaries.
 - Convert camelCase payload fields to snake_case model fields in serializers or explicit service code.
 - Keep view classes thin: views orchestrate HTTP, serializers, selectors and services.
+- Avoid broad API barrel imports; each view module should import the models, serializers, selectors and services it actually uses.
 - Put filtering and read-only query construction in selectors.
 - Put cross-model mutations and notification side effects in services.
 - Update the relevant domain document when endpoint behavior changes.

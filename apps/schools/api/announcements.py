@@ -1,16 +1,15 @@
-from ._shared import (
-    APIView,
-    IsAuthenticated,
-    Response,
-    SchoolAnnouncement,
-    SchoolAnnouncementSerializer,
-    SchoolAnnouncementVisibility,
-    SchoolAnnouncementWriteSerializer,
-    get_object_or_404,
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..models import SchoolAnnouncement, SchoolAnnouncementVisibility
+from ..serializers import SchoolAnnouncementSerializer, SchoolAnnouncementWriteSerializer
+from .memberships import (
     get_school_announcement_management_membership,
     get_school_announcement_membership,
-    status,
-    timezone,
 )
 
 

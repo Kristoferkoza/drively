@@ -1,12 +1,13 @@
-from ._shared import (
-    APIView,
-    IsAuthenticated,
-    Response,
-    SchoolFinanceOverviewSerializer,
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ..serializers import SchoolFinanceOverviewSerializer
+from ..services.payments import (
     build_school_finance_csv_response,
     build_school_finance_overview_payload,
-    get_school_finance_membership,
 )
+from .memberships import get_school_finance_membership
 
 
 class SchoolFinanceOverviewView(APIView):
