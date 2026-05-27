@@ -1,15 +1,19 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    createMutationAction,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
-import { schoolVehicleFormSchema } from './schemas';
+import { schoolVehicleFormSchema, type SchoolVehicleFormInput } from './schemas';
 import {
     createSchoolVehicleService,
     deactivateSchoolVehicleService,
     updateSchoolVehicleService,
 } from './api';
+import type { SchoolVehicleMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane pojazdu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -42,60 +46,70 @@ const getVehicleFormInput = (formData: FormData) =>
         serviceNotes: String(formData.get('serviceNotes') ?? ''),
     });
 
-const revalidateVehiclePaths = (schoolUuid: string) => {
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/pojazdy`);
-    revalidatePath(`/szkoly/${schoolUuid}/lekcje/nadchodzace`);
-};
-
-export const createSchoolVehicle = async (
-    _prev: FormState,
+const getVehicleUpdateInput = (
     formData: FormData,
-): Promise<FormState> => {
-    const validatedFields = getVehicleFormInput(formData);
-    if (!validatedFields.success) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
-    }
-
-    const result = await createSchoolVehicleService(validatedFields.data);
-    if (!result.success) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidateVehiclePaths(validatedFields.data.schoolUuid);
-    return { success: true, message: 'Pojazd został dodany.' };
-};
-
-export const updateSchoolVehicle = async (
-    _prev: FormState,
-    formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<SchoolVehicleFormInput & { vehicleUuid: string }> => {
     const validatedFields = getVehicleFormInput(formData);
     if (!validatedFields.success || !validatedFields.data.vehicleUuid) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
+        return { success: false };
     }
 
-    const result = await updateSchoolVehicleService({
-        ...validatedFields.data,
-        vehicleUuid: validatedFields.data.vehicleUuid,
-    });
-    if (!result.success) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidateVehiclePaths(validatedFields.data.schoolUuid);
-    return { success: true, message: 'Pojazd został zaktualizowany.' };
+    return {
+        success: true,
+        data: {
+            ...validatedFields.data,
+            vehicleUuid: validatedFields.data.vehicleUuid,
+        },
+    };
 };
+
+const getVehiclePaths = (schoolUuid: string) => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/pojazdy`,
+    `/szkoly/${schoolUuid}/lekcje/nadchodzace`,
+];
+
+const vehicleMutationSucceeded = (result: SchoolVehicleMutationResult) =>
+    result.success;
+
+export const createSchoolVehicle = createMutationAction({
+    parse: getVehicleFormInput,
+    mutate: createSchoolVehicleService,
+    isSuccess: vehicleMutationSucceeded,
+    revalidate: ({ input }) => getVehiclePaths(input.schoolUuid),
+    success: () => ({ success: true, message: 'Pojazd został dodany.' }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'createSchoolVehicle',
+});
+
+export const updateSchoolVehicle = createMutationAction({
+    parse: getVehicleUpdateInput,
+    mutate: updateSchoolVehicleService,
+    isSuccess: vehicleMutationSucceeded,
+    revalidate: ({ input }) => getVehiclePaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: 'Pojazd został zaktualizowany.',
+    }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'updateSchoolVehicle',
+});
 
 export const deactivateSchoolVehicle = async (
     schoolUuid: string,
     vehicleUuid: string,
 ): Promise<FormState> => {
-    const result = await deactivateSchoolVehicleService(schoolUuid, vehicleUuid);
-    if (!result.success) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidateVehiclePaths(schoolUuid);
-    return { success: true, message: 'Pojazd został wycofany z floty.' };
+    return runMutationAction({
+        mutate: () => deactivateSchoolVehicleService(schoolUuid, vehicleUuid),
+        isSuccess: vehicleMutationSucceeded,
+        revalidate: () => getVehiclePaths(schoolUuid),
+        success: () => ({
+            success: true,
+            message: 'Pojazd został wycofany z floty.',
+        }),
+        errorMessage: UNEXPECTED_ERROR_MESSAGE,
+        logLabel: 'deactivateSchoolVehicle',
+    });
 };

@@ -1,15 +1,23 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    createMutationAction,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
-import { courseOfferFormSchema, type CourseOfferFormExtra } from './schemas';
+import {
+    courseOfferFormSchema,
+    type CourseOfferFormExtra,
+    type CourseOfferFormInput,
+} from './schemas';
 import {
     createCourseOfferService,
     deactivateCourseOfferService,
     updateCourseOfferService,
 } from './api';
+import type { CourseOfferMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -51,60 +59,70 @@ const getCourseOfferFormInput = (formData: FormData) =>
         extras: parseExtras(formData.get('extrasJson')),
     });
 
-const revalidatePricingPaths = (schoolUuid: string) => {
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/cennik`);
-    revalidatePath('/wyszukiwarka/szkoly');
-};
-
-export const createCourseOffer = async (
-    _prev: FormState,
+const getCourseOfferUpdateInput = (
     formData: FormData,
-): Promise<FormState> => {
-    const validatedFields = getCourseOfferFormInput(formData);
-    if (!validatedFields.success) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
-    }
-
-    const result = await createCourseOfferService(validatedFields.data);
-    if (!result.success) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidatePricingPaths(validatedFields.data.schoolUuid);
-    return { success: true, message: 'Oferta kursu została dodana.' };
-};
-
-export const updateCourseOffer = async (
-    _prev: FormState,
-    formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<CourseOfferFormInput & { offerUuid: string }> => {
     const validatedFields = getCourseOfferFormInput(formData);
     if (!validatedFields.success || !validatedFields.data.offerUuid) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
+        return { success: false };
     }
 
-    const result = await updateCourseOfferService({
-        ...validatedFields.data,
-        offerUuid: validatedFields.data.offerUuid,
-    });
-    if (!result.success) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidatePricingPaths(validatedFields.data.schoolUuid);
-    return { success: true, message: 'Oferta kursu została zaktualizowana.' };
+    return {
+        success: true,
+        data: {
+            ...validatedFields.data,
+            offerUuid: validatedFields.data.offerUuid,
+        },
+    };
 };
+
+const getPricingPaths = (schoolUuid: string) => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/cennik`,
+    '/wyszukiwarka/szkoly',
+];
+
+const courseOfferMutationSucceeded = (result: CourseOfferMutationResult) =>
+    result.success;
+
+export const createCourseOffer = createMutationAction({
+    parse: getCourseOfferFormInput,
+    mutate: createCourseOfferService,
+    isSuccess: courseOfferMutationSucceeded,
+    revalidate: ({ input }) => getPricingPaths(input.schoolUuid),
+    success: () => ({ success: true, message: 'Oferta kursu została dodana.' }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'createCourseOffer',
+});
+
+export const updateCourseOffer = createMutationAction({
+    parse: getCourseOfferUpdateInput,
+    mutate: updateCourseOfferService,
+    isSuccess: courseOfferMutationSucceeded,
+    revalidate: ({ input }) => getPricingPaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: 'Oferta kursu została zaktualizowana.',
+    }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'updateCourseOffer',
+});
 
 export const deactivateCourseOffer = async (
     schoolUuid: string,
     offerUuid: string,
 ): Promise<FormState> => {
-    const result = await deactivateCourseOfferService(schoolUuid, offerUuid);
-    if (!result.success) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidatePricingPaths(schoolUuid);
-    return { success: true, message: 'Oferta kursu została dezaktywowana.' };
+    return runMutationAction({
+        mutate: () => deactivateCourseOfferService(schoolUuid, offerUuid),
+        isSuccess: courseOfferMutationSucceeded,
+        revalidate: () => getPricingPaths(schoolUuid),
+        success: () => ({
+            success: true,
+            message: 'Oferta kursu została dezaktywowana.',
+        }),
+        errorMessage: UNEXPECTED_ERROR_MESSAGE,
+        logLabel: 'deactivateCourseOffer',
+    });
 };

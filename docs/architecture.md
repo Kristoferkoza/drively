@@ -45,7 +45,7 @@ feature/
 Use files only when they are needed:
 
 - `api.ts` talks to backend endpoints from server code. Keep all route-level fetchers and mutation helpers that call the backend here, even when the exported function name ends with `Service` for compatibility with existing server actions.
-- `actions.ts` contains server actions and form mutation orchestration.
+- `actions.ts` contains server actions and form mutation orchestration. Prefer `createMutationAction()` from `src/lib/actions.ts` for repeated validate -> mutate -> revalidate -> success/error response flows.
 - `schemas.ts` keeps Zod schemas for API DTOs, query params, and form values.
 - `types.ts` keeps local TypeScript types that are not directly inferred from schemas.
 - `constants.ts` keeps stable UI options and labels.
@@ -65,7 +65,7 @@ src/types/               Cross-cutting TypeScript utility types.
 src/utils/               Generic formatting and safety helpers.
 ```
 
-Prefer shared helpers for stable, repeated concepts such as pagination, time formatting, status labels, work permissions, and typed API paths. Avoid moving one-off route logic to shared directories too early.
+Prefer shared helpers for stable, repeated concepts such as pagination, time formatting, status labels, work permissions, server-action mutation orchestration, and typed API paths. Avoid moving one-off route logic to shared directories too early.
 
 ## Rendering and state
 
