@@ -1,6 +1,7 @@
 import { Car } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { VehicleDialog } from './components/VehicleDialog';
@@ -13,9 +14,10 @@ export default async function VehiclesPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const [access, vehicles] = await Promise.all([
+    const [access, vehicles, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['vehicleView'] }),
         getSchoolVehicles(uuid),
+        getLicenseCategories(),
     ]);
 
     return (
@@ -28,13 +30,16 @@ export default async function VehiclesPage({
                 backLinkHref={`/szkoly/${uuid}`}
                 backLinkText="Wróć do strony głównej"
             >
-                {access.canManageVehicles && <VehicleDialog schoolUuid={uuid} />}
+                {access.canManageVehicles && (
+                    <VehicleDialog schoolUuid={uuid} categories={categories} />
+                )}
             </DashboardHeader>
 
             <VehiclesList
                 schoolUuid={uuid}
                 vehicles={vehicles}
                 canManageVehicles={access.canManageVehicles}
+                categories={categories}
             />
         </div>
     );

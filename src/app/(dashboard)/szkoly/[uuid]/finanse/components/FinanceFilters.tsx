@@ -11,14 +11,24 @@ import { SingleSelect } from '@/components/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { financeCategoryOptions, financeStatusOptions } from '../lib/constants';
+import {
+    getLicenseCategoryCodeOptions,
+    type LicenseCategory,
+} from '@/lib/category';
+
+import { financeStatusOptions } from '../lib/constants';
 
 interface FinanceFiltersProps {
     startTransition: TransitionStartFunction;
+    categories: LicenseCategory[];
 }
 
-export const FinanceFilters = ({ startTransition }: FinanceFiltersProps) => {
+export const FinanceFilters = ({
+    startTransition,
+    categories,
+}: FinanceFiltersProps) => {
     const [isOpen, setIsOpen] = useState(false);
+    const categoryOptions = getLicenseCategoryCodeOptions(categories);
 
     const [search, setSearch] = useQueryState(
         'szukaj',
@@ -74,7 +84,7 @@ export const FinanceFilters = ({ startTransition }: FinanceFiltersProps) => {
                     label="Kategoria"
                     placeholder="Kategoria"
                     showLabel={false}
-                    options={financeCategoryOptions}
+                    options={categoryOptions}
                     value={category}
                     onValueChange={setCategory}
                     containerClassName="min-w-0 flex-1"

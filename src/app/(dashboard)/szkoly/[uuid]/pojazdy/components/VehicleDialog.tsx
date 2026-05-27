@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { licenseCategories } from '@/lib/category';
+import type { LicenseCategory } from '@/lib/category';
 import type { FormState } from '@/types/formState';
 
 import { createSchoolVehicle, updateSchoolVehicle } from '../lib/actions';
@@ -35,12 +35,14 @@ interface VehicleDialogProps {
     schoolUuid: string;
     vehicle?: SchoolVehicle;
     triggerLabel?: string;
+    categories: LicenseCategory[];
 }
 
 export const VehicleDialog = ({
     schoolUuid,
     vehicle,
     triggerLabel,
+    categories,
 }: VehicleDialogProps) => {
     const router = useRouter();
     const [open, setOpen] = useState(false);
@@ -149,7 +151,7 @@ export const VehicleDialog = ({
                                 defaultValue={vehicle?.licenseCategory ?? 'B'}
                                 className={selectClassName}
                             >
-                                {licenseCategories.map((category) => (
+                                {categories.map((category) => (
                                     <option key={category.code} value={category.code}>
                                         {category.code} · {category.description}
                                     </option>

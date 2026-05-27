@@ -2,12 +2,13 @@ import type { SearchParams } from 'nuqs/server';
 import { FileText } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { DocumentsSection } from './components/DocumentsSection';
 import { DocumentsSummaryCards } from './components/DocumentsSummaryCards';
-import { loadSchoolDocumentsSearchParams } from './lib/searchParams';
 import { getSchoolCourseDocuments } from './lib/api';
+import { loadSchoolDocumentsSearchParams } from './lib/searchParams';
 
 export default async function DocumentsPage({
     params,
@@ -24,14 +25,17 @@ export default async function DocumentsPage({
         requireGroupsAny: ['documentView'],
     });
 
-    const documents = await getSchoolCourseDocuments(uuid, {
-        search: szukaj,
-        category: kategoria,
-        type: typ,
-        status,
-        limit,
-        offset,
-    });
+    const [documents, categories] = await Promise.all([
+        getSchoolCourseDocuments(uuid, {
+            search: szukaj,
+            category: kategoria,
+            type: typ,
+            status,
+            limit,
+            offset,
+        }),
+        getLicenseCategories(),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -49,6 +53,7 @@ export default async function DocumentsPage({
                 schoolUuid={uuid}
                 documents={documents}
                 canManageDocuments={access.canManageDocuments}
+                categories={categories}
             />
         </div>
     );

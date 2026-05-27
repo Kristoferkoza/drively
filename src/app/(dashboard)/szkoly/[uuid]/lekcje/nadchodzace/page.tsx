@@ -1,5 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
+import { getLicenseCategories } from '@/lib/category/api';
+
 import { getSchoolLessons, getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from './components/UpcomingLessons';
@@ -18,7 +20,7 @@ export default async function UpcomingLessonsPage({
         params,
         loadSchoolLessonsSearchParams(searchParams),
     ]);
-    const [lessons, schedulingOptions] = await Promise.all([
+    const [lessons, schedulingOptions, categories] = await Promise.all([
         getSchoolLessons(uuid, {
             status: 'SCHEDULED',
             scope: 'upcoming',
@@ -29,6 +31,7 @@ export default async function UpcomingLessonsPage({
             offset: filters.offset,
         }),
         getSchoolLessonSchedulingOptions(uuid),
+        getLicenseCategories(),
     ]);
     const groupedLessons = groupUpcomingLessonsByDay(lessons.items);
 
@@ -38,6 +41,7 @@ export default async function UpcomingLessonsPage({
             groupedLessons={groupedLessons}
             totalCount={lessons.totalCount}
             schedulingOptions={schedulingOptions}
+            categories={categories}
         />
     );
 }

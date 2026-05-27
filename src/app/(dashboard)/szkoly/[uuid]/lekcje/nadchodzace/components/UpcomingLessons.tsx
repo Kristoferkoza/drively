@@ -6,6 +6,7 @@ import { Pagination } from '@/components/pagination';
 
 import { cn } from '@/lib/cn';
 
+import type { LicenseCategory } from '@/lib/category';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import type { LessonDayGroup } from '../lib/utils';
@@ -20,6 +21,7 @@ interface UpcomingLessonsProps {
     emptyMessage?: string;
     showFilters?: boolean;
     schedulingOptions?: LessonSchedulingOptions | null;
+    categories?: LicenseCategory[];
 }
 
 export const UpcomingLessons = ({
@@ -29,6 +31,7 @@ export const UpcomingLessons = ({
     emptyMessage = 'Brak nadchodzących lekcji.',
     showFilters = true,
     schedulingOptions,
+    categories = [],
 }: UpcomingLessonsProps) => {
     const [pending, startTransition] = useTransition();
     const canScheduleLessons = schedulingOptions
@@ -42,7 +45,10 @@ export const UpcomingLessons = ({
             {showFilters && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">
-                        <UpcomingLessonsFilters startTransition={startTransition} />
+                        <UpcomingLessonsFilters
+                            startTransition={startTransition}
+                            categories={categories}
+                        />
                     </div>
                     {canScheduleLessons && schedulingOptions && (
                         <LessonScheduleDialog

@@ -8,7 +8,10 @@ import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect, type SelectOption } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
-import { licenseCategories } from '@/lib/category';
+import {
+    getLicenseCategoryNameOptions,
+    type LicenseCategory,
+} from '@/lib/category';
 
 const termOptions: SelectOption[] = [
     { label: 'Dzisiaj', value: 'today' },
@@ -18,15 +21,12 @@ const termOptions: SelectOption[] = [
 
 export const UpcomingLessonsFilters = ({
     startTransition,
+    categories,
 }: {
     startTransition: TransitionStartFunction;
+    categories: LicenseCategory[];
 }) => {
-    const categoryOptions: SelectOption[] = licenseCategories.map(
-        (category) => ({
-            label: category.name,
-            value: category.code,
-        }),
-    );
+    const categoryOptions: SelectOption[] = getLicenseCategoryNameOptions(categories);
 
     const [{ szukaj, termin, kategoria }, setFilters] = useQueryStates(
         {

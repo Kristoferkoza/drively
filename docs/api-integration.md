@@ -66,6 +66,10 @@ Recommended pattern:
 
 URL state is preferred for filters, sorting, and pagination because it keeps pages shareable and reload-safe. The shared pagination helper validates `pageSize` against `PAGE_SIZE_OPTIONS`; unsupported manual values such as `pageSize=999` resolve to the default page size before `limit` and `offset` are sent to the backend. The public school search page is the current reference implementation: Polish query keys are stored in the URL, then converted to backend-friendly params in the route loader.
 
+## License categories
+
+License categories are fetched from `GET /api/v1/licensing/categories/` through the shared `getLicenseCategories()` helper in `src/lib/category/api.ts`. School-panel pages should fetch categories on the server and pass them to client filters or dialogs instead of importing static fixtures. Shared option builders in `src/lib/category/options.ts` keep labels consistent across filters and forms.
+
 ## School settings
 
 School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/`. The response is split into `data`, `organization`, and `preferences`, and each settings tab submits only its own section through a server action.

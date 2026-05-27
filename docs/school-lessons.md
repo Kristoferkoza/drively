@@ -19,7 +19,7 @@ The response follows the shared list shape:
 
 ## URL params
 
-The upcoming lessons page stores these params in the URL:
+The upcoming lessons page fetches license categories from the backend and stores these params in the URL:
 
 - `szukaj` - student search phrase.
 - `termin` - `today`, `tomorrow` or `next_7_days`.

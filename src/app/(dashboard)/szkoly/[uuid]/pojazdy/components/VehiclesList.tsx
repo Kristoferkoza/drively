@@ -2,6 +2,7 @@ import { Car, Wrench } from 'lucide-react';
 
 import { EntityListEmptyState, EntityTable } from '@/components/entity';
 import { Badge } from '@/components/ui/badge';
+import type { LicenseCategory } from '@/lib/category';
 import {
     Table,
     TableBody,
@@ -30,12 +31,14 @@ interface VehiclesListProps {
     schoolUuid: string;
     vehicles: SchoolVehicle[];
     canManageVehicles: boolean;
+    categories: LicenseCategory[];
 }
 
 export const VehiclesList = ({
     schoolUuid,
     vehicles,
     canManageVehicles,
+    categories,
 }: VehiclesListProps) => {
     if (vehicles.length === 0) {
         return (
@@ -48,6 +51,7 @@ export const VehiclesList = ({
                         <VehicleDialog
                             schoolUuid={schoolUuid}
                             triggerLabel="Dodaj pierwszy pojazd"
+                            categories={categories}
                         />
                     ) : null
                 }
@@ -119,6 +123,7 @@ export const VehiclesList = ({
                                     <VehicleDialog
                                         schoolUuid={schoolUuid}
                                         vehicle={vehicle}
+                                        categories={categories}
                                     />
                                     <DeactivateVehicleButton
                                         schoolUuid={schoolUuid}

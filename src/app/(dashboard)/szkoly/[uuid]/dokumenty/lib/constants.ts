@@ -1,13 +1,7 @@
-import { licenseCategories } from '@/lib/category/constants';
 import type {
     CourseDocumentStatus,
     CourseDocumentType,
 } from '@/lib/course-readiness/schemas';
-
-export const documentCategoryOptions = licenseCategories.map((category) => ({
-    value: category.code,
-    label: `Kat. ${category.code}`,
-}));
 
 export const documentTypeOptions: { value: CourseDocumentType; label: string }[] = [
     { value: 'PKK', label: 'Numer PKK' },

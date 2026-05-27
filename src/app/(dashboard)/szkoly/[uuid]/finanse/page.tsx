@@ -4,6 +4,7 @@ import { Download, Wallet } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
+import { getLicenseCategories } from '@/lib/category/api';
 
 import { FinancesChart } from '../(finances)/components/FinancesChart';
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -48,13 +49,16 @@ export default async function FinancePage({
 
     await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['financeView'] });
 
-    const finances = await getSchoolFinances(uuid, {
-        search: szukaj,
-        category: kategoria,
-        status,
-        dateFrom: od,
-        dateTo,
-    });
+    const [finances, categories] = await Promise.all([
+        getSchoolFinances(uuid, {
+            search: szukaj,
+            category: kategoria,
+            status,
+            dateFrom: od,
+            dateTo,
+        }),
+        getLicenseCategories(),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -84,7 +88,10 @@ export default async function FinancePage({
                 <FinanceCategoryTotals totals={finances.categoryTotals} />
             </div>
 
-            <FinancePaymentsSection payments={finances.payments} />
+            <FinancePaymentsSection
+                payments={finances.payments}
+                categories={categories}
+            />
         </div>
     );
 }

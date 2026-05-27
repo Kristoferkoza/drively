@@ -61,7 +61,11 @@ const category = (
     eligibility: legacyEligibility(minAgeYears),
 });
 
-export const licenseCategories: LicenseCategory[] = [
+/**
+ * Static category fixture kept only for tests, demos and Storybook-like previews.
+ * Runtime application screens should fetch categories from `/api/v1/licensing/categories/`.
+ */
+export const fallbackLicenseCategories: LicenseCategory[] = [
     category(10, 'AM', 'Motorowery', 'bike', 14),
     category(20, 'A1', 'Motocykle do 125 cm³', 'bike', 16),
     category(30, 'A2', 'Motocykle do 35 kW', 'bike', 17),

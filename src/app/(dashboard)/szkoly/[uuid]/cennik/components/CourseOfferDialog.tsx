@@ -20,7 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { licenseCategories } from '@/lib/category';
+import type { LicenseCategory } from '@/lib/category';
 import type { FormState } from '@/types/formState';
 
 import { createCourseOffer, updateCourseOffer } from '../lib/actions';
@@ -32,6 +32,7 @@ interface CourseOfferDialogProps {
     schoolUuid: string;
     offer?: CourseOffer;
     triggerLabel?: string;
+    categories: LicenseCategory[];
 }
 
 const toFormExtra = (extra?: CourseOffer['extras'][number]): CourseOfferFormExtra => ({
@@ -46,6 +47,7 @@ export const CourseOfferDialog = ({
     schoolUuid,
     offer,
     triggerLabel,
+    categories,
 }: CourseOfferDialogProps) => {
     const router = useRouter();
     const [open, setOpen] = useState(false);
@@ -116,7 +118,7 @@ export const CourseOfferDialog = ({
                                 defaultValue={offer?.category ?? 'B'}
                                 className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {licenseCategories.map((category) => (
+                                {categories.map((category) => (
                                     <option key={category.code} value={category.code}>
                                         {category.code} · {category.description}
                                     </option>

@@ -2,6 +2,7 @@ import type { SearchParams } from 'nuqs/server';
 import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { StudentsList } from './components/StudentsList';
@@ -31,17 +32,20 @@ export default async function StudentsPage({
 
     await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['studentView'] });
 
-    const students = await getSchoolStudents(uuid, {
-        search: szukaj,
-        category: kategoria,
-        status,
-        instructor: instruktor,
-        paymentStatus: platnosc,
-        progress: postep,
-        sortBy: sortowanie,
-        limit,
-        offset,
-    });
+    const [students, categories] = await Promise.all([
+        getSchoolStudents(uuid, {
+            search: szukaj,
+            category: kategoria,
+            status,
+            instructor: instruktor,
+            paymentStatus: platnosc,
+            progress: postep,
+            sortBy: sortowanie,
+            limit,
+            offset,
+        }),
+        getLicenseCategories(),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -62,6 +66,7 @@ export default async function StudentsPage({
                 schoolUuid={uuid}
                 students={students.items}
                 totalCount={students.totalCount}
+                categories={categories}
             />
         </div>
     );

@@ -28,6 +28,7 @@ The following areas still contain mock or placeholder code and should not be use
 
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
 - Some legacy mock files remain in school modules as compatibility or fallback data; remove them when the related pages use real API data only.
+- `src/lib/category/constants.ts` keeps `fallbackLicenseCategories` only for tests, demos or isolated previews; runtime pages should use `getLicenseCategories()`.
 
 ## Documentation backlog
 
@@ -51,3 +52,4 @@ The following areas still contain mock or placeholder code and should not be use
 
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
 - Shared pagination helpers normalize unsupported `pageSize` values on the frontend and cap backend `limit` values at 100.
+- School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures.

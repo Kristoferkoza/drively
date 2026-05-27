@@ -11,17 +11,23 @@ import { SingleSelect } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
 import {
-    documentCategoryOptions,
-    documentStatusOptions,
-    documentTypeOptions,
-} from '../lib/constants';
+    getLicenseCategoryShortOptions,
+    type LicenseCategory,
+} from '@/lib/category';
+
+import { documentStatusOptions, documentTypeOptions } from '../lib/constants';
 
 interface DocumentFiltersProps {
     startTransition: TransitionStartFunction;
+    categories: LicenseCategory[];
 }
 
-export const DocumentFilters = ({ startTransition }: DocumentFiltersProps) => {
+export const DocumentFilters = ({
+    startTransition,
+    categories,
+}: DocumentFiltersProps) => {
     const [isOpen, setIsOpen] = useState(false);
+    const categoryOptions = getLicenseCategoryShortOptions(categories);
     const [search, setSearch] = useQueryState(
         'szukaj',
         parseAsString.withDefault('').withOptions({
@@ -71,7 +77,7 @@ export const DocumentFilters = ({ startTransition }: DocumentFiltersProps) => {
                     label="Kategoria"
                     placeholder="Kategoria"
                     showLabel={false}
-                    options={documentCategoryOptions}
+                    options={categoryOptions}
                     value={category}
                     onValueChange={setCategory}
                     containerClassName="min-w-0 flex-1"

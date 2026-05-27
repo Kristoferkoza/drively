@@ -15,7 +15,8 @@ This directory describes the current frontend implementation. Keep these files i
 9. [School lessons](school-lessons.md)
 10. [Notifications](notifications.md)
 11. [Payments](payments.md)
-12. [Project status](project-status.md)
+12. [License categories](license-categories.md)
+13. [Project status](project-status.md)
 
 ## Documentation rules
 

@@ -10,7 +10,11 @@ import { SingleSelect } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
 import {
-    studentCategoryOptions,
+    getLicenseCategoryShortOptions,
+    type LicenseCategory,
+} from '@/lib/category';
+
+import {
     studentInstructorOptions,
     studentPaymentOptions,
     studentProgressOptions,
@@ -20,12 +24,15 @@ import {
 
 interface StudentListFiltersProps {
     startTransition: TransitionStartFunction;
+    categories: LicenseCategory[];
 }
 
 export const StudentListFilters = ({
     startTransition,
+    categories,
 }: StudentListFiltersProps) => {
     const [isOpen, setIsOpen] = useState(false);
+    const categoryOptions = getLicenseCategoryShortOptions(categories);
 
     const [search, setSearch] = useQueryState(
         'szukaj',
@@ -94,7 +101,7 @@ export const StudentListFilters = ({
                     label="Kategoria"
                     placeholder="Kategoria"
                     showLabel={false}
-                    options={studentCategoryOptions}
+                    options={categoryOptions}
                     value={category}
                     onValueChange={setCategory}
                     containerClassName="min-w-0 flex-1"

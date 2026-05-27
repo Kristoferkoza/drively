@@ -1,4 +1,9 @@
-export { LICENSE_CATEGORY_ICONS, licenseCategories } from './constants';
+export { LICENSE_CATEGORY_ICONS } from './constants';
+export {
+    getLicenseCategoryCodeOptions,
+    getLicenseCategoryNameOptions,
+    getLicenseCategoryShortOptions,
+} from './options';
 export {
     CATEGORY_VALUES,
     licenseCategoryCodeSchema,

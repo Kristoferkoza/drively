@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CourseOfferDialog } from './components/CourseOfferDialog';
@@ -13,9 +14,10 @@ export default async function PricingPage({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    const [{ canManagePricing }, offers] = await Promise.all([
+    const [{ canManagePricing }, offers, categories] = await Promise.all([
         getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['pricingView'] }),
         getSchoolCourseOffers(uuid),
+        getLicenseCategories(),
     ]);
 
     return (
@@ -30,6 +32,7 @@ export default async function PricingPage({
                     <CourseOfferDialog
                         schoolUuid={uuid}
                         triggerLabel="Nowa oferta"
+                        categories={categories}
                     />
                 )}
             </DashboardHeader>
@@ -38,6 +41,7 @@ export default async function PricingPage({
                 schoolUuid={uuid}
                 offers={offers}
                 canManagePricing={canManagePricing}
+                categories={categories}
             />
         </div>
     );

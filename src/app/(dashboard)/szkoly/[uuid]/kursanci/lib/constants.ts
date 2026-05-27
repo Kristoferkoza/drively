@@ -1,10 +1,3 @@
-import { licenseCategories } from '@/lib/category/constants';
-
-export const studentCategoryOptions = licenseCategories.map((category) => ({
-    value: category.code,
-    label: `Kat. ${category.code}`,
-}));
-
 export const studentStatusOptions = [
     { value: 'ACTIVE', label: 'Aktywny' },
     { value: 'SUSPENDED', label: 'Wstrzymany' },

@@ -14,6 +14,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import type { LicenseCategory } from '@/lib/category';
 import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { CourseOffer } from '../lib/schemas';
@@ -24,6 +25,7 @@ interface CourseOffersListProps {
     schoolUuid: string;
     offers: CourseOffer[];
     canManagePricing: boolean;
+    categories: LicenseCategory[];
 }
 
 const formatPrice = (price: number) => formatPriceWithCurrency(price);
@@ -32,6 +34,7 @@ export const CourseOffersList = ({
     schoolUuid,
     offers,
     canManagePricing,
+    categories,
 }: CourseOffersListProps) => {
     if (offers.length === 0) {
         return (
@@ -48,6 +51,7 @@ export const CourseOffersList = ({
                         <CourseOfferDialog
                             schoolUuid={schoolUuid}
                             triggerLabel="Dodaj ofertę"
+                            categories={categories}
                         />
                     </CardContent>
                 )}
@@ -139,6 +143,7 @@ export const CourseOffersList = ({
                                                 schoolUuid={schoolUuid}
                                                 offer={offer}
                                                 triggerLabel="Edytuj"
+                                                categories={categories}
                                             />
                                             <DeactivateCourseOfferButton
                                                 schoolUuid={schoolUuid}
