@@ -24,7 +24,8 @@ from ._shared import (
     generics,
     get_driving_lesson_queryset,
     get_object_or_404,
-    get_positive_int_query_param,
+    get_limit_query_param,
+    get_offset_query_param,
     get_school_lesson_management_membership,
     get_school_lesson_membership,
     get_user_display_name,
@@ -42,7 +43,7 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     serializer_class = DrivingLessonSerializer
 
     def get_queryset(self):
-        limit = get_positive_int_query_param(self.request, "limit", 10, max_value=100)
+        limit = get_limit_query_param(self.request)
         return (
             get_driving_lesson_queryset()
             .filter(
@@ -131,8 +132,8 @@ class SchoolDrivingLessonListView(APIView):
         queryset = apply_school_lesson_filters(queryset, request)
 
         total_count = queryset.count()
-        offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
         lessons = list(queryset[offset : offset + limit])
 
         serializer = SchoolDrivingLessonListResponseSerializer(

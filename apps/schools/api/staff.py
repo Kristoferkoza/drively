@@ -15,7 +15,8 @@ from ._shared import (
     SchoolStaffMembership,
     get_driving_lesson_queryset,
     get_object_or_404,
-    get_positive_int_query_param,
+    get_limit_query_param,
+    get_offset_query_param,
     get_staff_list_membership,
     get_staff_member_status,
     has_any_work_permission,
@@ -77,8 +78,8 @@ class SchoolStaffListView(APIView):
             elif sort_by == "role":
                 memberships.sort(key=lambda item: item.position.lower())
 
-            offset = get_positive_int_query_param(request, "offset", 0)
-            limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
+            offset = get_offset_query_param(request)
+            limit = get_limit_query_param(request)
             items = memberships[offset : offset + limit]
         else:
             sort_by = request.query_params.get("sortBy") or request.query_params.get(
@@ -101,8 +102,8 @@ class SchoolStaffListView(APIView):
                 )
 
             total_count = staff_memberships.count()
-            offset = get_positive_int_query_param(request, "offset", 0)
-            limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
+            offset = get_offset_query_param(request)
+            limit = get_limit_query_param(request)
             items = list(staff_memberships[offset : offset + limit])
 
         permissions = membership.permissions or {}

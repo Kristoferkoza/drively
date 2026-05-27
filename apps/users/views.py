@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
 from .emails import send_email_verification_message, send_password_reset_message
 from .models import (
     UserLoginEvent,
@@ -121,25 +123,7 @@ class ProfileSecurityView(APIView):
         return Response({"loginHistory": serializer.data})
 
 
-
-
 NOTIFICATION_LIST_DEFAULT_LIMIT = 20
-NOTIFICATION_LIST_MAX_LIMIT = 100
-
-
-def get_positive_int_query_param(request, name: str, default: int) -> int:
-    """Read a non-negative integer query parameter with a safe default."""
-
-    raw = request.query_params.get(name)
-    if raw in (None, ""):
-        return default
-
-    try:
-        value = int(raw)
-    except (TypeError, ValueError):
-        return default
-
-    return max(value, 0)
 
 
 def get_notification_queryset(user):
@@ -179,15 +163,11 @@ class NotificationInboxView(APIView):
             user=request.user,
             read_at__isnull=True,
         ).count()
-        limit = min(
-            get_positive_int_query_param(
-                request,
-                "limit",
-                NOTIFICATION_LIST_DEFAULT_LIMIT,
-            ),
-            NOTIFICATION_LIST_MAX_LIMIT,
+        limit = get_limit_query_param(
+            request,
+            default=NOTIFICATION_LIST_DEFAULT_LIMIT,
         )
-        offset = get_positive_int_query_param(request, "offset", 0)
+        offset = get_offset_query_param(request)
         items = list(queryset[offset : offset + limit])
 
         serializer = UserNotificationListResponseSerializer(

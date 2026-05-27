@@ -2,6 +2,11 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
+from apps.common.pagination import (
+    get_limit_query_param as get_limit_query_param,
+    get_non_negative_int_query_param,
+    get_offset_query_param as get_offset_query_param,
+)
 from apps.users.models import UserNotificationPreferences
 
 from ..models import SchoolStaffMembership
@@ -42,12 +47,9 @@ def parse_date_query_param(request, name):
 
 
 def get_positive_int_query_param(request, name, default, max_value=None):
-    try:
-        value = int(request.query_params.get(name, default))
-    except (TypeError, ValueError):
-        return default
+    """Backward-compatible wrapper for older school selectors and APIs."""
 
-    value = max(value, 0)
+    value = get_non_negative_int_query_param(request, name, default)
     if max_value is not None:
         value = min(value, max_value)
     return value

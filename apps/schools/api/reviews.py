@@ -7,7 +7,8 @@ from ._shared import (
     REVIEW_VIEW_PERMISSION_KEYS,
     SchoolReview,
     get_object_or_404,
-    get_positive_int_query_param,
+    get_limit_query_param,
+    get_offset_query_param,
     get_staff_membership_with_permissions,
     transaction,
 )
@@ -149,8 +150,8 @@ class SchoolReviewListView(APIView):
         filtered_queryset = apply_review_filters(base_queryset, request)
         sorted_queryset = apply_review_sorting(filtered_queryset, request)
         total_count = sorted_queryset.count()
-        offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
         items = list(sorted_queryset[offset : offset + limit])
 
         serializer = SchoolReviewListResponseSerializer(

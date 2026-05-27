@@ -9,7 +9,8 @@ from ._shared import (
     apply_school_document_filters,
     get_document_counts,
     get_object_or_404,
-    get_positive_int_query_param,
+    get_limit_query_param,
+    get_offset_query_param,
     get_required_course_document_types,
     get_school_course_document_queryset,
     get_school_document_management_membership,
@@ -28,8 +29,8 @@ class SchoolCourseDocumentListView(APIView):
         missing_count, needs_correction_count, accepted_count = get_document_counts(queryset)
 
         total_count = queryset.count()
-        offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 20, max_value=100)
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=20)
         items = list(queryset[offset : offset + limit])
         required_types_by_enrollment = {
             document.enrollment_id: get_required_course_document_types(document.enrollment)

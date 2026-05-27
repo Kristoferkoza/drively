@@ -136,7 +136,7 @@ Important endpoints:
 
 ## Pagination rules
 
-List endpoints in the school work panel should return `items` and `totalCount`. `totalCount` is counted after filters and before pagination. Query params should use non-negative `limit` and `offset`, and panel endpoints cap `limit` at 100 to prevent accidental over-fetching.
+List endpoints in the school work panel should return `items` and `totalCount`. `totalCount` is counted after filters and before pagination. Query params should use non-negative `limit` and `offset`. Use the shared helpers from `apps.common.pagination`: `get_limit_query_param()` caps page size at 100 by default, while `get_offset_query_param()` normalizes invalid or negative offsets to `0`.
 
 ## API maintenance rules
 

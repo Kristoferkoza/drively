@@ -11,7 +11,8 @@ from ._shared import (
     Response,
     active_course_offers,
     generics,
-    get_positive_int_query_param,
+    get_limit_query_param,
+    get_offset_query_param,
 )
 
 
@@ -33,8 +34,8 @@ class PublicDrivingSchoolSearchView(APIView):
             or request.query_params.get("sortowanie")
             or "rating"
         )
-        offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
 
         offers_queryset = active_course_offers()
         if category:

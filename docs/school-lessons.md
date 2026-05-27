@@ -21,8 +21,8 @@ Supported query params:
 - `category` / `kategoria` - filters by license category code.
 - `term` / `termin` - date shortcut: `today`, `tomorrow`, `next_7_days`.
 - `scope` - `upcoming` or `past`.
-- `limit` - page size. Values below zero fall back to zero and values above 100 are capped at 100.
-- `offset` - zero-based offset. Invalid values fall back to zero.
+- `limit` - page size. Invalid values use the default page size and values above 100 are capped at 100.
+- `offset` - zero-based offset. Invalid or negative values fall back to zero.
 
 Response shape:
 

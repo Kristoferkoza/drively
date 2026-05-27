@@ -14,7 +14,8 @@ from ._shared import (
     get_course_exam_counts,
     get_course_exam_queryset,
     get_object_or_404,
-    get_positive_int_query_param,
+    get_limit_query_param,
+    get_offset_query_param,
     get_school_course_exam_queryset,
     get_school_exam_management_membership,
     get_school_exam_membership,
@@ -36,8 +37,8 @@ class SchoolCourseExamListCreateView(APIView):
         queryset = order_course_exams(queryset, request.query_params.get("sortBy"))
 
         total_count = queryset.count()
-        offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 20, max_value=100)
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=20)
         items = list(queryset[offset : offset + limit])
 
         serializer = CourseExamListResponseSerializer(
