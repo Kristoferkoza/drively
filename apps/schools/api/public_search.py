@@ -34,7 +34,7 @@ class PublicDrivingSchoolSearchView(APIView):
             or "rating"
         )
         offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 10)
+        limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
 
         offers_queryset = active_course_offers()
         if category:

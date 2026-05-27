@@ -134,8 +134,39 @@ def test_school_lessons_can_be_listed_by_instructor():
     )
 
     assert response.status_code == 200
-    assert response.data[0]["uuid"] == str(lesson.uuid)
-    assert response.data[0]["canComplete"] is True
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["items"][0]["canComplete"] is True
+
+
+def test_school_lessons_return_paginated_response():
+    _student, instructor_user, school, enrollment, instructor, first_lesson = (
+        create_lesson_fixture()
+    )
+    second_lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=first_lesson.vehicle,
+        category=first_lesson.category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=first_lesson.starts_at + timedelta(days=1),
+        ends_at=first_lesson.ends_at + timedelta(days=1),
+        practice_units=2,
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"status": "SCHEDULED", "limit": 1, "offset": 1},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 2
+    assert len(response.data["items"]) == 1
+    assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
+
 
 def test_school_lesson_can_be_scheduled_by_manager():
     manager = create_user("lesson-manager@example.com")

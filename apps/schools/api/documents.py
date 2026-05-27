@@ -29,7 +29,7 @@ class SchoolCourseDocumentListView(APIView):
 
         total_count = queryset.count()
         offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 20)
+        limit = get_positive_int_query_param(request, "limit", 20, max_value=100)
         items = list(queryset[offset : offset + limit])
         required_types_by_enrollment = {
             document.enrollment_id: get_required_course_document_types(document.enrollment)

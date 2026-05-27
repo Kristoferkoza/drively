@@ -150,7 +150,7 @@ class SchoolReviewListView(APIView):
         sorted_queryset = apply_review_sorting(filtered_queryset, request)
         total_count = sorted_queryset.count()
         offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 10)
+        limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
         items = list(sorted_queryset[offset : offset + limit])
 
         serializer = SchoolReviewListResponseSerializer(

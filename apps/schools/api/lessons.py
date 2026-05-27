@@ -10,6 +10,7 @@ from ._shared import (
     IsAuthenticated,
     PermissionDenied,
     Response,
+    SchoolDrivingLessonListResponseSerializer,
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
@@ -41,7 +42,7 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
     serializer_class = DrivingLessonSerializer
 
     def get_queryset(self):
-        limit = get_positive_int_query_param(self.request, "limit", 10)
+        limit = get_positive_int_query_param(self.request, "limit", 10, max_value=100)
         return (
             get_driving_lesson_queryset()
             .filter(
@@ -129,13 +130,16 @@ class SchoolDrivingLessonListView(APIView):
         )
         queryset = apply_school_lesson_filters(queryset, request)
 
+        total_count = queryset.count()
         offset = get_positive_int_query_param(request, "offset", 0)
-        limit = get_positive_int_query_param(request, "limit", 50)
+        limit = get_positive_int_query_param(request, "limit", 10, max_value=100)
         lessons = list(queryset[offset : offset + limit])
 
-        serializer = DrivingLessonSerializer(
-            lessons,
-            many=True,
+        serializer = SchoolDrivingLessonListResponseSerializer(
+            {
+                "items": lessons,
+                "totalCount": total_count,
+            },
             context=build_lesson_serializer_context(membership),
         )
         return Response(serializer.data)

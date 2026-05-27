@@ -98,6 +98,11 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
         return bool(can_manage and can_manage(lesson))
 
 
+class SchoolDrivingLessonListResponseSerializer(serializers.Serializer):
+    items = DrivingLessonSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
 class DrivingLessonWriteSerializer(serializers.Serializer):
     enrollmentUuid = serializers.UUIDField(required=False)
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)

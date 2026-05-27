@@ -41,10 +41,13 @@ def parse_date_query_param(request, name):
         return None
 
 
-def get_positive_int_query_param(request, name, default):
+def get_positive_int_query_param(request, name, default, max_value=None):
     try:
         value = int(request.query_params.get(name, default))
     except (TypeError, ValueError):
         return default
 
-    return max(value, 0)
+    value = max(value, 0)
+    if max_value is not None:
+        value = min(value, max_value)
+    return value

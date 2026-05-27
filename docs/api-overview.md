@@ -104,7 +104,7 @@ Main areas:
 - `announcements/` - school announcements.
 - `course-offers/` - course offer management.
 - `students/` - student and readiness management.
-- `lessons/` - lesson planning, cancellation and completion.
+- `lessons/` - paginated lesson planning, cancellation and completion.
 - `finances/` and `finances/export/` - payment overview and CSV export.
 - `documents/` - course document tracking.
 - `exams/` - course exam tracking.
@@ -113,7 +113,7 @@ Main areas:
 
 Permission checks should use helpers from `apps/schools/permissions.py`, not direct ad hoc reads of membership permission dictionaries.
 
-See [School settings](school-settings.md) for the settings payload and permission rules. See [School reviews](reviews.md) for review list filters and moderation rules.
+See [School settings](school-settings.md) for the settings payload and permission rules. See [School reviews](reviews.md) for review list filters and moderation rules. See [School lessons](school-lessons.md) for the paginated lesson list response and scheduling mutations.
 
 ## Theory
 
@@ -133,6 +133,10 @@ Important endpoints:
 - `GET questions/` - raw question list.
 - `POST exam-sessions/`, `GET exam-sessions/{session_id}/`, answer and finish endpoints - trial exam session.
 - `GET exam-attempts/` - trial exam attempt history.
+
+## Pagination rules
+
+List endpoints in the school work panel should return `items` and `totalCount`. `totalCount` is counted after filters and before pagination. Query params should use non-negative `limit` and `offset`, and panel endpoints cap `limit` at 100 to prevent accidental over-fetching.
 
 ## API maintenance rules
 
