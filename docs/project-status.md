@@ -58,3 +58,4 @@ The following areas still contain mock or placeholder code and should not be use
 - School module API calls have been consolidated under `lib/api.ts`; duplicated `lib/service.ts` files for announcements, course offers, documents, exams, finances and vehicles have been removed.
 
 - Course document upload now uses multipart FormData through `api.postForm()`. Uploaded files move documents to `PENDING`; school verification still controls final readiness completion.
+- Lesson scheduling now filters instructor and vehicle choices by the selected student's license category and displays backend scheduling conflicts under the affected form controls.

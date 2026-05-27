@@ -5,6 +5,19 @@ import { revalidatePath } from 'next/cache';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
+interface LessonFieldErrors {
+    enrollmentUuid?: string;
+    instructorUuid?: string;
+    vehicleUuid?: string;
+    startsAt?: string;
+    endsAt?: string;
+    practiceUnits?: string;
+}
+
+export interface LessonFormState extends FormState {
+    fieldErrors?: LessonFieldErrors;
+}
+
 const revalidateLessonPages = (schoolUuid: string) => {
     revalidatePath('/moje-kursy');
     revalidatePath(`/szkoly/${schoolUuid}`);
@@ -69,33 +82,98 @@ const buildLessonPayload = (formData: FormData) => {
     };
 };
 
-const getLessonErrorMessage = async (
+interface LessonConflictError {
+    field: string;
+    message: string;
+}
+
+const isLessonConflictError = (value: unknown): value is LessonConflictError => {
+    if (!value || typeof value !== 'object') return false;
+
+    const maybeConflict = value as Partial<LessonConflictError>;
+    return (
+        typeof maybeConflict.field === 'string' &&
+        typeof maybeConflict.message === 'string'
+    );
+};
+
+const withLessonFieldError = (
+    fieldErrors: LessonFieldErrors,
+    field: string,
+    message: string,
+): LessonFieldErrors => {
+    switch (field) {
+        case 'enrollmentUuid':
+            return { ...fieldErrors, enrollmentUuid: message };
+        case 'instructorUuid':
+            return { ...fieldErrors, instructorUuid: message };
+        case 'vehicleUuid':
+            return { ...fieldErrors, vehicleUuid: message };
+        case 'startsAt':
+            return { ...fieldErrors, startsAt: message };
+        case 'endsAt':
+            return { ...fieldErrors, endsAt: message };
+        case 'practiceUnits':
+            return { ...fieldErrors, practiceUnits: message };
+        default:
+            return fieldErrors;
+    }
+};
+
+const getLessonErrorState = async (
     response: Response,
     fallback: string,
-): Promise<string> => {
+): Promise<LessonFormState> => {
     try {
         const raw = await response.json();
         const detail = raw?.detail;
-        if (typeof detail === 'string') return detail;
+        if (typeof detail === 'string') {
+            return { success: false, message: detail };
+        }
 
         const fields = raw?.fields;
-        if (typeof fields === 'string') return fields;
+        if (typeof fields === 'string') {
+            return { success: false, message: fields };
+        }
 
         const conflicts = raw?.conflicts;
         if (Array.isArray(conflicts) && conflicts.length > 0) {
-            return conflicts.join(' ');
+            let fieldErrors: LessonFieldErrors = {};
+            const messages: string[] = [];
+
+            for (const conflict of conflicts) {
+                if (typeof conflict === 'string') {
+                    messages.push(conflict);
+                    continue;
+                }
+
+                if (!isLessonConflictError(conflict)) continue;
+
+                fieldErrors = withLessonFieldError(
+                    fieldErrors,
+                    conflict.field,
+                    conflict.message,
+                );
+                messages.push(conflict.message);
+            }
+
+            return {
+                success: false,
+                message: messages.length ? messages.join(' ') : fallback,
+                fieldErrors,
+            };
         }
     } catch {
-        return fallback;
+        return { success: false, message: fallback };
     }
 
-    return fallback;
+    return { success: false, message: fallback };
 };
 
 export const createLessonAction = async (
-    _state: FormState,
+    _state: LessonFormState,
     formData: FormData,
-): Promise<FormState> => {
+): Promise<LessonFormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     const payload = buildLessonPayload(formData);
     if (!schoolUuid || !payload) {
@@ -112,13 +190,10 @@ export const createLessonAction = async (
         );
 
         if (!response.ok) {
-            return {
-                success: false,
-                message: await getLessonErrorMessage(
-                    response,
-                    'Nie udało się zaplanować lekcji.',
-                ),
-            };
+            return getLessonErrorState(
+                response,
+                'Nie udało się zaplanować lekcji.',
+            );
         }
 
         revalidateLessonPages(schoolUuid);
@@ -136,9 +211,9 @@ export const createLessonAction = async (
 };
 
 export const rescheduleLessonAction = async (
-    _state: FormState,
+    _state: LessonFormState,
     formData: FormData,
-): Promise<FormState> => {
+): Promise<LessonFormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     const lessonUuid = getStringValue(formData, 'lessonUuid');
     const payload = buildLessonPayload(formData);
@@ -156,13 +231,10 @@ export const rescheduleLessonAction = async (
         );
 
         if (!response.ok) {
-            return {
-                success: false,
-                message: await getLessonErrorMessage(
-                    response,
-                    'Nie udało się zmienić terminu lekcji.',
-                ),
-            };
+            return getLessonErrorState(
+                response,
+                'Nie udało się zmienić terminu lekcji.',
+            );
         }
 
         revalidateLessonPages(schoolUuid);
@@ -201,13 +273,10 @@ export const cancelLessonAction = async (
         );
 
         if (!response.ok) {
-            return {
-                success: false,
-                message: await getLessonErrorMessage(
-                    response,
-                    'Nie udało się odwołać lekcji.',
-                ),
-            };
+            return getLessonErrorState(
+                response,
+                'Nie udało się odwołać lekcji.',
+            );
         }
 
         revalidateLessonPages(schoolUuid);

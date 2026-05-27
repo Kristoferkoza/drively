@@ -31,13 +31,29 @@ Changing a filter resets `page` to `0`, so the page never remains on an out-of-r
 
 The past lessons page also uses shared pagination params but does not currently expose extra filters.
 
+## Scheduling options and conflicts
+
+`getSchoolLessonSchedulingOptions()` fetches the scheduling options used by the lesson dialog. The backend can optionally filter options by category, but the current dialog fetches the full payload and filters instructors and vehicles client-side after a student is selected. This lets staff switch students without a second request and prevents sending an instructor or vehicle that does not support the selected course category.
+
+The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Backend scheduling conflicts use a stable field-level shape:
+
+```ts
+{
+  conflicts: Array<{ field: string; message: string }>;
+}
+```
+
+`src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` maps those conflicts into `FormState.fieldErrors`, and `LessonScheduleDialog` renders them under the affected controls. The currently supported field keys are `enrollmentUuid`, `instructorUuid` and `vehicleUuid`.
+
 ## Frontend contracts
 
 Relevant files:
 
-- `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema` and related types.
-- `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons` fetcher.
+- `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, scheduling options and related types.
+- `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons` and `getSchoolLessonSchedulingOptions` fetchers.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - scheduling mutations and conflict parsing.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/searchParams.ts` - URL pagination/filter loader.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/UpcomingLessons.tsx` - shared list renderer for upcoming and past lessons.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware lesson scheduling form.
 
 The list renderer receives `totalCount` separately from grouped page items so pagination remains correct even when the current page is grouped by date.

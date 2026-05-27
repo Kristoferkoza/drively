@@ -91,9 +91,11 @@ export const getSchoolLessons = async (
 
 export const getSchoolLessonSchedulingOptions = async (
     uuid: string,
+    category?: string,
 ): Promise<LessonSchedulingOptions | null> => {
     const response = await api.get(
         `/api/v1/schools/memberships/${uuid}/lessons/options/`,
+        category ? { category } : undefined,
     );
 
     if (response.status === 403 || response.status === 404) return null;

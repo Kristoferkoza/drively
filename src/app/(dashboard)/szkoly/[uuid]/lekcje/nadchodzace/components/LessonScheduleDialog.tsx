@@ -20,11 +20,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import type { DrivingLesson, LessonSchedulingOptions } from '@/lib/lesson/schemas';
-import type { FormState } from '@/types/formState';
 
-import { createLessonAction, rescheduleLessonAction } from '../../lib/actions';
+import {
+    createLessonAction,
+    rescheduleLessonAction,
+    type LessonFormState,
+} from '../../lib/actions';
 
-const INITIAL_STATE: FormState = { success: false };
+const INITIAL_STATE: LessonFormState = { success: false };
 
 interface LessonScheduleDialogProps {
     schoolUuid: string;
@@ -34,6 +37,12 @@ interface LessonScheduleDialogProps {
 
 const formatDateInputValue = (date: Date): string => date.toISOString().slice(0, 10);
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
+
+const FieldError = ({ message }: { message?: string }) => {
+    if (!message) return null;
+
+    return <p className="text-destructive text-xs">{message}</p>;
+};
 
 export const LessonScheduleDialog = ({
     schoolUuid,
@@ -71,6 +80,10 @@ export const LessonScheduleDialog = ({
             options.vehicles.filter((vehicle) => vehicle.category === selectedCategory),
         [options.vehicles, selectedCategory],
     );
+    const fieldErrors = state.fieldErrors ?? {};
+    const hasMatchingInstructor = instructorOptions.length > 0;
+    const hasMatchingVehicle = vehicleOptions.length > 0;
+    const canSubmit = hasMatchingInstructor && hasMatchingVehicle;
 
     useEffect(() => {
         if (!state.message) return;
@@ -125,6 +138,7 @@ export const LessonScheduleDialog = ({
                                 onChange={(event) =>
                                     setSelectedEnrollmentUuid(event.target.value)
                                 }
+                                aria-invalid={Boolean(fieldErrors.enrollmentUuid)}
                                 className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 {options.students.map((student) => (
@@ -133,6 +147,7 @@ export const LessonScheduleDialog = ({
                                     </option>
                                 ))}
                             </select>
+                            <FieldError message={fieldErrors.enrollmentUuid} />
                         </div>
 
                         <div className="space-y-2">
@@ -142,14 +157,27 @@ export const LessonScheduleDialog = ({
                                 id="instructorUuid"
                                 name="instructorUuid"
                                 defaultValue={lesson?.instructorUuid ?? instructorOptions[0]?.uuid ?? ''}
-                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                                disabled={!hasMatchingInstructor}
+                                aria-invalid={Boolean(fieldErrors.instructorUuid)}
+                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             >
+                                {!hasMatchingInstructor && (
+                                    <option value="">Brak instruktora dla kat. {selectedCategory}</option>
+                                )}
                                 {instructorOptions.map((instructor) => (
                                     <option key={instructor.uuid} value={instructor.uuid}>
                                         {instructor.name}
                                     </option>
                                 ))}
                             </select>
+                            <FieldError
+                                message={
+                                    fieldErrors.instructorUuid ??
+                                    (!hasMatchingInstructor
+                                        ? `Dodaj instruktora z kategorią ${selectedCategory}.`
+                                        : undefined)
+                                }
+                            />
                         </div>
 
                         <div className="space-y-2">
@@ -159,14 +187,27 @@ export const LessonScheduleDialog = ({
                                 id="vehicleUuid"
                                 name="vehicleUuid"
                                 defaultValue={lesson?.vehicleUuid ?? vehicleOptions[0]?.uuid ?? ''}
-                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                                disabled={!hasMatchingVehicle}
+                                aria-invalid={Boolean(fieldErrors.vehicleUuid)}
+                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             >
+                                {!hasMatchingVehicle && (
+                                    <option value="">Brak pojazdu dla kat. {selectedCategory}</option>
+                                )}
                                 {vehicleOptions.map((vehicle) => (
                                     <option key={vehicle.uuid} value={vehicle.uuid}>
                                         {vehicle.name} · kat. {vehicle.category}
                                     </option>
                                 ))}
                             </select>
+                            <FieldError
+                                message={
+                                    fieldErrors.vehicleUuid ??
+                                    (!hasMatchingVehicle
+                                        ? `Dodaj aktywny pojazd z kategorią ${selectedCategory}.`
+                                        : undefined)
+                                }
+                            />
                         </div>
 
                         <div className="space-y-2">
@@ -176,8 +217,10 @@ export const LessonScheduleDialog = ({
                                 name="lessonDate"
                                 type="date"
                                 defaultValue={lessonDate}
+                                aria-invalid={Boolean(fieldErrors.startsAt)}
                                 required
                             />
+                            <FieldError message={fieldErrors.startsAt} />
                         </div>
 
                         <div className="space-y-2">
@@ -187,8 +230,10 @@ export const LessonScheduleDialog = ({
                                 name="startTime"
                                 type="time"
                                 defaultValue={startTime}
+                                aria-invalid={Boolean(fieldErrors.startsAt)}
                                 required
                             />
+                            <FieldError message={fieldErrors.startsAt} />
                         </div>
 
                         <div className="space-y-2">
@@ -201,8 +246,10 @@ export const LessonScheduleDialog = ({
                                 max={240}
                                 step={15}
                                 defaultValue={durationMinutes}
+                                aria-invalid={Boolean(fieldErrors.endsAt)}
                                 required
                             />
+                            <FieldError message={fieldErrors.endsAt} />
                         </div>
 
                         <div className="space-y-2">
@@ -215,13 +262,15 @@ export const LessonScheduleDialog = ({
                                 max={10}
                                 step={1}
                                 defaultValue={lesson?.practiceUnits ?? 1}
+                                aria-invalid={Boolean(fieldErrors.practiceUnits)}
                                 required
                             />
+                            <FieldError message={fieldErrors.practiceUnits} />
                         </div>
                     </div>
 
                     <DialogFooter>
-                        <Button type="submit" disabled={pending}>
+                        <Button type="submit" disabled={pending || !canSubmit}>
                             {pending && <Spinner className="size-4" />}
                             {lesson ? 'Zmień termin' : 'Zaplanuj'}
                         </Button>
