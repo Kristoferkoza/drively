@@ -2,6 +2,11 @@
 
 import { SelectCard } from '@/components/SelectCard';
 import { Badge } from '@/components/ui/badge';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 import {
     LICENSE_CATEGORY_ICONS,
@@ -16,13 +21,33 @@ interface AvailableCategoriesProps {
     handleSelect: (name: LicenseCategoryCode) => void;
 }
 
-const statusLabel = (category: LicenseCategory) => {
-    if (category.eligibility.canObtainLicense) return 'możesz uzyskać';
-    if (category.eligibility.canStartCourse) return 'możesz zacząć kurs';
-    if (category.eligibility.eligibleFrom) {
-        return `od ${category.eligibility.eligibleFrom.toLocaleDateString('pl-PL')}`;
+const formatDate = (date: Date) => date.toLocaleDateString('pl-PL');
+
+const getUnavailableReason = (category: LicenseCategory): string => {
+    const { eligibility } = category;
+
+    if (eligibility.status === 'MISSING_BIRTH_DATE') {
+        return 'Uzupełnij datę urodzenia w profilu, żeby sprawdzić, kiedy możesz rozpocząć kurs dla tej kategorii.';
     }
-    return 'uzupełnij datę urodzenia';
+
+    if (eligibility.status === 'REQUIRES_EXISTING_LICENSE') {
+        const requiredCategory = eligibility.requiresExistingLicenseCategory;
+        const years = category.existingLicenseMinYears;
+
+        if (requiredCategory && years) {
+            return `Ta kategoria wymaga posiadania prawa jazdy kat. ${requiredCategory} od co najmniej ${years} lat.`;
+        }
+
+        if (requiredCategory) {
+            return `Ta kategoria wymaga wcześniejszego posiadania prawa jazdy kat. ${requiredCategory}.`;
+        }
+    }
+
+    if (eligibility.eligibleFrom) {
+        return `Kurs dla tej kategorii możesz rozpocząć najwcześniej ${formatDate(eligibility.eligibleFrom)}.`;
+    }
+
+    return 'Nie spełniasz jeszcze wymagań formalnych dla tej kategorii prawa jazdy.';
 };
 
 export const AvailableCategories = ({
@@ -37,27 +62,51 @@ export const AvailableCategories = ({
 
             const disabled = !category.eligibility.canStartCourse;
 
-            return (
-                <SelectCard
-                    key={category.uuid}
-                    selected={selectedCategory === category.code}
-                    accent="blue"
-                    title={category.name}
-                    description={category.description}
-                    icon={icon}
-                    disabled={disabled}
-                    onSelect={() => {
-                        if (!disabled) handleSelect(category.code);
-                    }}
-                    titleSuffix={
-                        <div className="flex flex-wrap gap-1">
-                            <Badge>od {category.eligibility.minAgeYears} lat</Badge>
-                            <Badge variant={disabled ? 'default' : 'success'}>
-                                {statusLabel(category)}
+            if (!disabled) {
+                return (
+                    <SelectCard
+                        key={category.uuid}
+                        selected={selectedCategory === category.code}
+                        accent="blue"
+                        title={category.name}
+                        description={category.description}
+                        icon={icon}
+                        onSelect={() => handleSelect(category.code)}
+                        titleSuffix={
+                            <Badge>
+                                od {category.eligibility.minAgeYears} lat
                             </Badge>
-                        </div>
-                    }
-                />
+                        }
+                    />
+                );
+            }
+
+            const unavailableReason = getUnavailableReason(category);
+
+            return (
+                <Tooltip key={category.uuid}>
+                    <TooltipTrigger asChild>
+                        <SelectCard
+                            selected={selectedCategory === category.code}
+                            accent="blue"
+                            title={category.name}
+                            description={category.description}
+                            icon={icon}
+                            disabled
+                            focusableDisabled
+                            ariaLabel={`${category.name}. ${unavailableReason}`}
+                            titleSuffix={
+                                <Badge>
+                                    od {category.eligibility.minAgeYears} lat
+                                </Badge>
+                            }
+                        />
+                    </TooltipTrigger>
+
+                    <TooltipContent className="max-w-xs">
+                        <p>{unavailableReason}</p>
+                    </TooltipContent>
+                </Tooltip>
             );
         })}
     </div>

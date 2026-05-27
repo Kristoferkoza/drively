@@ -15,8 +15,14 @@ interface SelectCardProps {
     title: string;
     description: string;
     icon: LucideIcon;
-    onSelect: () => void;
+    onSelect?: () => void;
     disabled?: boolean;
+    /**
+     * Keeps a disabled-looking card focusable, for example when it acts as a
+     * tooltip trigger explaining why the option is unavailable.
+     */
+    focusableDisabled?: boolean;
+    ariaLabel?: string;
     titleSuffix?: ReactNode;
 }
 
@@ -81,12 +87,16 @@ export const SelectCard = ({
     icon,
     onSelect,
     disabled = false,
+    focusableDisabled = false,
+    ariaLabel,
     titleSuffix,
 }: SelectCardProps) => {
     const styles = safeGet(accentStyles, accent);
     if (!styles) return null;
 
-    const iconClassName = disabled
+    const isUnavailable = disabled || focusableDisabled;
+
+    const iconClassName = isUnavailable
         ? 'bg-muted text-muted-foreground'
         : selected
           ? styles.iconSelected
@@ -95,19 +105,20 @@ export const SelectCard = ({
     return (
         <button
             type="button"
-            disabled={disabled}
-            onClick={disabled ? undefined : onSelect}
-            aria-pressed={selected}
-            aria-disabled={disabled}
+            disabled={disabled && !focusableDisabled}
+            onClick={isUnavailable ? undefined : onSelect}
+            aria-pressed={isUnavailable ? undefined : selected}
+            aria-disabled={isUnavailable}
+            aria-label={ariaLabel}
             className={cn(
                 'w-full rounded-xl text-left focus-ring',
-                disabled && 'cursor-not-allowed',
+                isUnavailable && 'cursor-not-allowed',
             )}
         >
             <Card
                 className={cn(
                     'transition-all',
-                    disabled
+                    isUnavailable
                         ? 'opacity-60'
                         : selected
                           ? `${styles.ring} shadow-md ring-2`
