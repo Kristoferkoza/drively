@@ -106,7 +106,7 @@ Main areas:
 - `students/` - student and readiness management.
 - `lessons/` - paginated lesson planning, cancellation and completion.
 - `finances/` and `finances/export/` - payment overview and CSV export.
-- `documents/` - course document tracking.
+- `documents/` - course document tracking, uploads and verification.
 - `exams/` - course exam tracking.
 - `vehicles/` - fleet management.
 - `staff/` and `join-requests/` - staff and join-request management.

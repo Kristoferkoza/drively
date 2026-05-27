@@ -5,6 +5,7 @@ from .views import (
     MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
     MyCourseReadinessView,
+    MyCourseDocumentUploadView,
     InstructorAvailabilityDetailView,
     MyInstructorAvailabilityView,
     MyCourseExamDetailView,
@@ -33,6 +34,7 @@ from .views import (
     SchoolAnnouncementListCreateView,
     SchoolAvailabilityView,
     SchoolCourseDocumentDetailView,
+    SchoolCourseDocumentUploadView,
     SchoolCourseExamDetailView,
     SchoolCourseExamListCreateView,
     SchoolCourseDocumentListView,
@@ -159,6 +161,11 @@ urlpatterns = [
         name="school-course-document-detail",
     ),
     path(
+        "memberships/<uuid:school_uuid>/documents/<uuid:document_uuid>/upload/",
+        SchoolCourseDocumentUploadView.as_view(),
+        name="school-course-document-upload",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/vehicles/",
         SchoolVehicleListCreateView.as_view(),
         name="school-vehicle-list-create",
@@ -223,6 +230,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/readiness/",
         MyCourseReadinessView.as_view(),
         name="my-course-readiness",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",
+        MyCourseDocumentUploadView.as_view(),
+        name="my-course-document-upload",
     ),
     path(
         "my-courses/<uuid:course_uuid>/exams/",

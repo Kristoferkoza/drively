@@ -1,4 +1,5 @@
 import uuid
+from pathlib import Path
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -11,6 +12,11 @@ SCHOOL_JOIN_CODE_LENGTH = 10
 
 def generate_school_join_code():
     return uuid.uuid4().hex[:SCHOOL_JOIN_CODE_LENGTH].upper()
+
+
+def course_document_attachment_upload_path(instance, filename):
+    suffix = Path(filename).suffix.lower()
+    return f"course-documents/{instance.document.uuid}/{uuid.uuid4().hex}{suffix}"
 
 
 class CourseEnrollmentStatus(models.TextChoices):
@@ -673,6 +679,36 @@ class CourseDocument(models.Model):
 
     def __str__(self) -> str:
         return f"{self.enrollment} - {self.type} ({self.status})"
+
+
+class CourseDocumentAttachment(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    document = models.ForeignKey(
+        CourseDocument,
+        related_name="attachments",
+        on_delete=models.CASCADE,
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="uploaded_course_document_attachments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    file = models.FileField(upload_to=course_document_attachment_upload_path)
+    original_filename = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=120, blank=True)
+    size = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(fields=("document", "-created_at"), name="course_doc_attach_doc_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.original_filename} ({self.document})"
 
 
 class DrivingLesson(models.Model):

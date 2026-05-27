@@ -1,6 +1,8 @@
 # Dokumenty kursanta
 
-Moduł dokumentów kursanta opiera się na modelu `CourseDocument`. Na start przechowujemy wyłącznie metadane i statusy dokumentów, bez uploadu plików.
+Moduł dokumentów kursanta opiera się na modelach `CourseDocument` oraz
+`CourseDocumentAttachment`. `CourseDocument` przechowuje checklistę, status i notatki,
+a `CourseDocumentAttachment` przechowuje historię przesłanych plików.
 
 ## Zakres dokumentów
 
@@ -11,22 +13,37 @@ Dla każdego aktywnego zapisu na kurs system utrzymuje checklistę dokumentów:
 - `GUARDIAN_CONSENT` — zgoda rodzica lub opiekuna, wymagana dla osób poniżej 18 lat,
 - `PSYCHOLOGICAL_CERTIFICATE` — orzeczenie psychologiczne dla kategorii, które mają `requires_psychological_certificate=true`.
 
-Dokumenty wymagane są wyliczane z kategorii prawa jazdy oraz daty urodzenia kursanta. Dzięki temu kategorie zawodowe automatycznie dostają dodatkowy dokument psychologiczny.
+Dokumenty wymagane są wyliczane z kategorii prawa jazdy oraz daty urodzenia kursanta.
+Dzięki temu kategorie zawodowe automatycznie dostają dodatkowy dokument psychologiczny.
 
 ## Statusy
 
 Główne statusy używane w UI:
 
 - `MISSING` — dokument nie został jeszcze dostarczony,
-- `RECEIVED` — szkoła otrzymała dokument, ale nie zaakceptowała go jeszcze końcowo,
+- `RECEIVED` — szkoła otrzymała dokument poza systemem, ale nie zaakceptowała go jeszcze końcowo,
+- `PENDING` — plik został przesłany i czeka na weryfikację,
 - `NEEDS_CORRECTION` — dokument wymaga poprawy,
-- `ACCEPTED` — dokument został zaakceptowany.
+- `ACCEPTED` — dokument został zaakceptowany,
+- `REJECTED` — dokument został odrzucony.
 
-Statusy `PENDING` i `REJECTED` pozostają w modelu jako wartości kompatybilnościowe dla wcześniejszej checklisty gotowości.
+Upload pliku zawsze ustawia status `PENDING` i czyści wcześniejsze dane weryfikacji.
+Dopiero ręczna akceptacja przez pracownika szkoły synchronizuje gotowość kursanta.
 
-## Weryfikacja
+## Załączniki
 
-Pole `verified_by` i `verified_at` jest ustawiane wtedy, gdy pracownik szkoły oznacza dokument jako zaakceptowany albo wymagający poprawy. Status `RECEIVED` nie oznacza jeszcze końcowej weryfikacji.
+Załączniki są przechowywane jako osobne rekordy `CourseDocumentAttachment`, dzięki czemu
+możemy zachować historię przesłań. Najnowszy załącznik jest prezentowany w UI jako
+aktualny plik dokumentu.
+
+Obsługiwane formaty:
+
+- PDF,
+- JPG/JPEG,
+- PNG,
+- WEBP.
+
+Maksymalny rozmiar pliku: 10 MB.
 
 ## Endpointy
 
@@ -43,7 +60,16 @@ Zwraca listę dokumentów kursantów szkoły wraz z licznikami statusów. Obsłu
 
 `PATCH /api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/`
 
-Aktualizuje status dokumentu, numer dokumentu i notatkę. Aktualizacja synchronizuje również checklistę gotowości kursanta.
+Aktualizuje status dokumentu, numer dokumentu i notatkę. Aktualizacja synchronizuje
+checklistę gotowości kursanta, jeśli status końcowy tego wymaga.
+
+`POST /api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/upload/`
+
+Przesyła plik dokumentu przez pracownika szkoły.
+
+`POST /api/v1/schools/my-courses/{courseUuid}/documents/{documentUuid}/upload/`
+
+Przesyła plik dokumentu przez kursanta z poziomu szczegółów jego kursu.
 
 ## Uprawnienia
 
@@ -54,4 +80,6 @@ Podgląd dokumentów wymaga jednego z uprawnień:
 - `canViewStudents`,
 - `canManageStudents`.
 
-Edycja dokumentów wymaga `canManageDocuments` albo `canManageStudents`.
+Upload i edycja dokumentów przez szkołę wymagają `canManageDocuments` albo
+`canManageStudents`. Kursant może przesyłać wyłącznie dokumenty należące do jego własnego
+zapisu na kurs.

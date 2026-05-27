@@ -11,6 +11,7 @@ from ..constants import EMPTY_WORK_PERMISSIONS, WORK_PERMISSION_LABELS
 from ..models import (
     AvailabilityWeekday,
     CourseDocument,
+    CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
@@ -70,6 +71,7 @@ from ..services.readiness import (
 __all__ = (
     "AvailabilityWeekday",
     "CourseDocument",
+    "CourseDocumentAttachment",
     "CourseDocumentStatus",
     "CourseDocumentType",
     "CourseEnrollment",

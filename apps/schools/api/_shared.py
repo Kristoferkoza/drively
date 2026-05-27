@@ -55,6 +55,7 @@ from ..permissions import (
 )
 from ..models import (
     CourseDocument,
+    CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseEnrollment,
     CourseExam,
@@ -80,7 +81,9 @@ from ..models import (
 from ..serializers import (
     AvailabilityWriteSerializer,
     InstructorAvailabilityProfileSerializer,
+    CourseDocumentAttachmentSerializer,
     CourseDocumentUpdateSerializer,
+    CourseDocumentUploadSerializer,
     CourseEnrollmentCreateSerializer,
     CourseEnrollmentSerializer,
     CourseExamListResponseSerializer,
@@ -222,8 +225,11 @@ __all__ = (
     "Avg",
     "Count",
     "CourseDocument",
+    "CourseDocumentAttachment",
     "CourseDocumentStatus",
+    "CourseDocumentAttachmentSerializer",
     "CourseDocumentUpdateSerializer",
+    "CourseDocumentUploadSerializer",
     "CourseEnrollment",
     "CourseEnrollmentCreateSerializer",
     "CourseEnrollmentSerializer",

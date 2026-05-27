@@ -1,7 +1,10 @@
+from rest_framework.parsers import FormParser, MultiPartParser
+
 from ._shared import (
     APIView,
     CourseDocument,
     CourseDocumentUpdateSerializer,
+    CourseDocumentUploadSerializer,
     IsAuthenticated,
     Response,
     SchoolCourseDocumentListResponseSerializer,
@@ -15,6 +18,8 @@ from ._shared import (
     get_school_course_document_queryset,
     get_school_document_management_membership,
     get_school_document_membership,
+    get_user_course_enrollments,
+    status,
     transaction,
 )
 
@@ -44,7 +49,10 @@ class SchoolCourseDocumentListView(APIView):
                 "needsCorrectionCount": needs_correction_count,
                 "acceptedCount": accepted_count,
             },
-            context={"required_types_by_enrollment": required_types_by_enrollment},
+            context={
+                "request": request,
+                "required_types_by_enrollment": required_types_by_enrollment,
+            },
         )
         return Response(serializer.data)
 
@@ -56,13 +64,14 @@ class SchoolCourseDocumentDetailView(APIView):
     def patch(self, request, school_uuid, document_uuid):
         membership = get_school_document_management_membership(request.user, school_uuid)
         document = get_object_or_404(
-            CourseDocument.objects.select_for_update().select_related(
+            CourseDocument.objects.select_for_update(of=("self",))
+            .select_related(
                 "enrollment",
                 "enrollment__user",
                 "enrollment__course_offer",
                 "enrollment__course_offer__category",
-                "verified_by",
-            ),
+            )
+            .prefetch_related("attachments__uploaded_by"),
             enrollment__school=membership.school,
             uuid=document_uuid,
         )
@@ -72,5 +81,71 @@ class SchoolCourseDocumentDetailView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         document = serializer.update(document, serializer.validated_data)
-        response_serializer = SchoolCourseDocumentSerializer(document)
+        response_serializer = SchoolCourseDocumentSerializer(
+            document,
+            context={"request": request},
+        )
         return Response(response_serializer.data)
+
+
+class SchoolCourseDocumentUploadView(APIView):
+    permission_classes = (IsAuthenticated,)
+    parser_classes = (MultiPartParser, FormParser)
+
+    @transaction.atomic
+    def post(self, request, school_uuid, document_uuid):
+        membership = get_school_document_management_membership(request.user, school_uuid)
+        document = get_object_or_404(
+            CourseDocument.objects.select_for_update(of=("self",))
+            .select_related(
+                "enrollment",
+                "enrollment__user",
+                "enrollment__course_offer",
+                "enrollment__course_offer__category",
+            )
+            .prefetch_related("attachments__uploaded_by"),
+            enrollment__school=membership.school,
+            uuid=document_uuid,
+        )
+        serializer = CourseDocumentUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(document=document, uploaded_by=request.user)
+        document.refresh_from_db()
+        response_serializer = SchoolCourseDocumentSerializer(
+            document,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class MyCourseDocumentUploadView(APIView):
+    permission_classes = (IsAuthenticated,)
+    parser_classes = (MultiPartParser, FormParser)
+
+    @transaction.atomic
+    def post(self, request, course_uuid, document_uuid):
+        enrollment = get_object_or_404(
+            get_user_course_enrollments(request.user),
+            uuid=course_uuid,
+        )
+        document = get_object_or_404(
+            CourseDocument.objects.select_for_update(of=("self",))
+            .select_related(
+                "enrollment",
+                "enrollment__user",
+                "enrollment__course_offer",
+                "enrollment__course_offer__category",
+            )
+            .prefetch_related("attachments__uploaded_by"),
+            enrollment=enrollment,
+            uuid=document_uuid,
+        )
+        serializer = CourseDocumentUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(document=document, uploaded_by=request.user)
+        document.refresh_from_db()
+        response_serializer = SchoolCourseDocumentSerializer(
+            document,
+            context={"request": request},
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)

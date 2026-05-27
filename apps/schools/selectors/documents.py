@@ -1,6 +1,6 @@
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 
-from ..models import CourseDocument, CourseDocumentStatus
+from ..models import CourseDocument, CourseDocumentAttachment, CourseDocumentStatus
 from ..services.documents import ensure_school_course_documents
 
 
@@ -15,6 +15,13 @@ def get_school_course_document_queryset(school):
             "enrollment__school",
             "enrollment__course_offer",
             "enrollment__course_offer__category",
+        )
+        .prefetch_related(
+            Prefetch(
+                "attachments",
+                queryset=CourseDocumentAttachment.objects.select_related("uploaded_by"),
+                to_attr="prefetched_attachments",
+            )
         )
         .order_by("enrollment__user__last_name", "enrollment__user__first_name", "type")
     )
