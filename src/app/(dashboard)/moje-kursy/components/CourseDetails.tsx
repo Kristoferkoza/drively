@@ -40,12 +40,17 @@ interface CourseDetailsProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    uploadDocumentAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
 export const CourseDetails = ({
     course,
     readiness,
     createStateExamAction,
+    uploadDocumentAction,
 }: CourseDetailsProps) => {
     const statusMeta = COURSE_STATUS_META[course.status];
     const paymentMeta = course.payment
@@ -121,7 +126,10 @@ export const CourseDetails = ({
                         />
                     </div>
 
-                    <CourseReadinessCard readiness={readiness} />
+                    <CourseReadinessCard
+                        readiness={readiness}
+                        uploadDocumentAction={uploadDocumentAction}
+                    />
 
                     <CourseExamsCard
                         exams={course.exams}

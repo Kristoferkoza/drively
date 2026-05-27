@@ -15,9 +15,9 @@ The following areas have current backend integrations and should be treated as s
 - dashboard navigation state,
 - public school search and public school details,
 - public course offer details, provider-neutral checkout and enrollment,
-- student course list, course details, readiness, exams and upcoming lessons,
+- student course list, course details, readiness, course document uploads, exams and upcoming lessons,
 - school staff memberships and school dashboard,
-- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
+- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and reviews,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
@@ -56,3 +56,5 @@ The following areas still contain mock or placeholder code and should not be use
 - School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures.
 
 - School module API calls have been consolidated under `lib/api.ts`; duplicated `lib/service.ts` files for announcements, course offers, documents, exams, finances and vehicles have been removed.
+
+- Course document upload now uses multipart FormData through `api.postForm()`. Uploaded files move documents to `PENDING`; school verification still controls final readiness completion.

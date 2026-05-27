@@ -5,6 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
+import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
 import { getSchoolStudent, getSchoolStudentReadiness } from '../lib/api';
 
@@ -45,6 +46,11 @@ export default async function StudentDetailsPage({
                 readiness={readiness}
                 canManageReadiness={access.canManageStudents}
                 updateReadinessAction={updateReadinessAction}
+                uploadDocumentAction={
+                    access.canManageStudents
+                        ? uploadSchoolCourseDocument.bind(null, uuid)
+                        : undefined
+                }
             />
         </div>
     );

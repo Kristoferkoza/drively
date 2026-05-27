@@ -1,6 +1,7 @@
 import { FileText } from 'lucide-react';
 
 import { EntityListEmptyState, EntityTable } from '@/components/entity';
+import { CourseDocumentUploadForm } from '@/components/course-readiness/CourseDocumentUploadForm';
 import { Badge } from '@/components/ui/badge';
 import {
     Table,
@@ -11,6 +12,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
+import { uploadSchoolCourseDocument } from '../lib/actions';
 import type { SchoolCourseDocument } from '../lib/schemas';
 import { DocumentStatusBadge } from './DocumentStatusBadge';
 import { DocumentUpdateForm } from './DocumentUpdateForm';
@@ -50,6 +52,7 @@ export const DocumentsTable = ({
                     <TableHead>Kursant</TableHead>
                     <TableHead>Dokument</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Plik</TableHead>
                     <TableHead>Weryfikacja</TableHead>
                     <TableHead className="min-w-[28rem]">Obsługa</TableHead>
                 </TableRow>
@@ -90,14 +93,38 @@ export const DocumentsTable = ({
                             <DocumentStatusBadge status={document.status} />
                         </TableCell>
                         <TableCell className="text-sm">
+                            {document.latestAttachment ? (
+                                <a
+                                    href={document.latestAttachment.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-medium underline-offset-4 hover:underline"
+                                >
+                                    {document.latestAttachment.originalFilename}
+                                </a>
+                            ) : (
+                                <span className="text-muted-foreground">Brak pliku</span>
+                            )}
+                        </TableCell>
+                        <TableCell className="text-sm">
                             {formatVerification(document)}
                         </TableCell>
                         <TableCell>
                             {canManageDocuments ? (
-                                <DocumentUpdateForm
-                                    schoolUuid={schoolUuid}
-                                    document={document}
-                                />
+                                <div className="space-y-3">
+                                    <CourseDocumentUploadForm
+                                        documentUuid={document.uuid}
+                                        uploadAction={uploadSchoolCourseDocument.bind(
+                                            null,
+                                            schoolUuid,
+                                        )}
+                                        compact
+                                    />
+                                    <DocumentUpdateForm
+                                        schoolUuid={schoolUuid}
+                                        document={document}
+                                    />
+                                </div>
                             ) : (
                                 <span className="text-muted-foreground text-sm">
                                     Tylko podgląd

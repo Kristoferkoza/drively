@@ -17,8 +17,10 @@ export const documentStatusOptions: {
 }[] = [
     { value: 'MISSING', label: 'Brak' },
     { value: 'RECEIVED', label: 'Otrzymany' },
+    { value: 'PENDING', label: 'Do weryfikacji' },
     { value: 'NEEDS_CORRECTION', label: 'Do poprawy' },
     { value: 'ACCEPTED', label: 'Zaakceptowany' },
+    { value: 'REJECTED', label: 'Odrzucony' },
 ];
 
 export { getDocumentStatusLabel, getDocumentStatusVariant } from '@/lib/status/documents';

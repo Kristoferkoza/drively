@@ -9,8 +9,9 @@ export const getDocumentStatusLabel = (status: CourseDocumentStatus): string => 
         case 'MISSING':
             return 'Brak';
         case 'RECEIVED':
-        case 'PENDING':
             return 'Otrzymany';
+        case 'PENDING':
+            return 'Do weryfikacji';
         case 'NEEDS_CORRECTION':
         case 'REJECTED':
             return 'Do poprawy';

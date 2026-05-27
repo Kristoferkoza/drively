@@ -90,3 +90,8 @@ The notifications inbox uses `GET /api/v1/auth/notifications/` and validates res
 ## School lessons
 
 School lesson lists use `GET /api/v1/schools/memberships/{school_uuid}/lessons/` and validate the shared `{ items, totalCount }` response with `drivingLessonListResponseSchema`. Upcoming and past lesson pages derive `limit` and `offset` from the shared pagination loader instead of requesting a large fixed list.
+
+
+## Multipart uploads
+
+Course document upload uses `api.postForm()` so the browser/Node runtime can set the multipart boundary automatically. Do not send a manual `Content-Type` header for `FormData` requests.

@@ -6,7 +6,10 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { CourseDetails } from '../components/CourseDetails';
 import { getMyCourse, getMyCourseReadiness } from '../lib/api';
-import { createMyCourseStateExamAction } from '../lib/actions';
+import {
+    createMyCourseStateExamAction,
+    uploadMyCourseDocumentAction,
+} from '../lib/actions';
 
 export default async function MyCourseDetailsPage({
     params,
@@ -38,6 +41,7 @@ export default async function MyCourseDetailsPage({
                 course={course}
                 readiness={readiness}
                 createStateExamAction={createMyCourseStateExamAction.bind(null, uuid)}
+                uploadDocumentAction={uploadMyCourseDocumentAction.bind(null, uuid)}
             />
         </div>
     );

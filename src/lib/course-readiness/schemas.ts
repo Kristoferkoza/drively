@@ -41,6 +41,16 @@ export const courseReadinessItemSchema = z.object({
     automatic: z.boolean(),
 });
 
+export const courseDocumentAttachmentSchema = z.object({
+    uuid: z.uuid(),
+    url: z.string(),
+    originalFilename: z.string(),
+    contentType: z.string(),
+    size: z.number().int().min(0),
+    uploadedByName: z.string(),
+    createdAt: dateTimeSchema,
+});
+
 export const courseDocumentSchema = z.object({
     uuid: z.uuid(),
     type: courseDocumentTypeSchema,
@@ -52,6 +62,8 @@ export const courseDocumentSchema = z.object({
     note: z.string(),
     verifiedAt: dateTimeSchema.nullable(),
     verifiedByName: z.string(),
+    attachments: z.array(courseDocumentAttachmentSchema).default([]),
+    latestAttachment: courseDocumentAttachmentSchema.nullable().default(null),
 });
 
 export const courseReadinessManualSchema = z.object({
@@ -84,6 +96,7 @@ export const courseReadinessSchema = z.object({
 });
 
 export const rawCourseReadinessSchema = createRawSchema(courseReadinessSchema);
+export const rawCourseDocumentSchema = createRawSchema(courseDocumentSchema);
 
 export type CourseReadiness = z.infer<typeof courseReadinessSchema>;
 export type CourseReadinessItemStatus = z.infer<
@@ -91,6 +104,9 @@ export type CourseReadinessItemStatus = z.infer<
 >;
 export type CourseReadinessStatus = z.infer<typeof courseReadinessStatusSchema>;
 
+export type CourseDocumentAttachment = z.infer<
+    typeof courseDocumentAttachmentSchema
+>;
 export type CourseDocument = z.infer<typeof courseDocumentSchema>;
 export type CourseDocumentStatus = z.infer<typeof courseDocumentStatusSchema>;
 export type CourseDocumentType = z.infer<typeof courseDocumentTypeSchema>;

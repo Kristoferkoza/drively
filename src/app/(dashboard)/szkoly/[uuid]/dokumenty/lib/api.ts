@@ -60,9 +60,41 @@ export const updateSchoolCourseDocumentService = async ({
         { status, documentNumber, note },
     );
 
-    if (response.status === 403 || response.status === 404) return null;
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return null;
+    }
     if (!response.ok) {
         throw new Error('SCHOOL_DOCUMENT_UPDATE_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawSchoolCourseDocumentSchema.parse(raw);
+};
+
+
+export const uploadSchoolCourseDocumentFileService = async (
+    schoolUuid: string,
+    documentUuid: string,
+    formData: FormData,
+): Promise<SchoolCourseDocument | null> => {
+    const response = await api.postForm(
+        `${getDocumentsPath(schoolUuid)}${documentUuid}/upload/`,
+        formData,
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return null;
+    }
+    if (!response.ok) {
+        throw new Error('SCHOOL_DOCUMENT_UPLOAD_FAILED');
     }
 
     const raw = await response.json();

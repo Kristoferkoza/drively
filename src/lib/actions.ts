@@ -17,26 +17,22 @@ interface MutationContext<TInput, TResult> {
     result: TResult;
 }
 
-interface MutationActionConfig<
-    TInput,
-    TResult,
-    TState extends FormState = FormState,
-> {
+interface MutationActionConfig<TInput, TResult> {
     parse: (formData: FormData) => ValidationResult<TInput>;
     mutate: (input: TInput) => Promise<TResult>;
     isSuccess?: (result: TResult) => boolean;
     revalidate?: (context: MutationContext<TInput, TResult>) => string[];
-    success: (context: MutationContext<TInput, TResult>) => TState;
+    success: (context: MutationContext<TInput, TResult>) => FormState;
     invalidMessage?: string;
     errorMessage?: string;
     logLabel?: string;
 }
 
-interface RunMutationConfig<TResult, TState extends FormState = FormState> {
+interface RunMutationConfig<TResult> {
     mutate: () => Promise<TResult>;
     isSuccess?: (result: TResult) => boolean;
     revalidate?: (result: TResult) => string[];
-    success: (result: TResult) => TState;
+    success: (result: TResult) => FormState;
     errorMessage?: string;
     logLabel?: string;
 }
@@ -61,11 +57,7 @@ export const revalidatePaths = (paths: string[]) => {
     paths.forEach((path) => revalidatePath(path));
 };
 
-export const createMutationAction = <
-    TInput,
-    TResult,
-    TState extends FormState = FormState,
->({
+export const createMutationAction = <TInput, TResult>({
     parse,
     mutate,
     isSuccess = hasMutationSucceeded,
@@ -74,17 +66,17 @@ export const createMutationAction = <
     invalidMessage = INVALID_FORM_DATA_MESSAGE,
     errorMessage = UNEXPECTED_SERVER_ERROR_MESSAGE,
     logLabel = 'createMutationAction',
-}: MutationActionConfig<TInput, TResult, TState>) => {
-    return async (_prev: FormState, formData: FormData): Promise<TState> => {
+}: MutationActionConfig<TInput, TResult>) => {
+    return async (_prev: FormState, formData: FormData): Promise<FormState> => {
         const validation = parse(formData);
         if (!validation.success) {
-            return { success: false, message: invalidMessage } as TState;
+            return { success: false, message: invalidMessage };
         }
 
         try {
             const result = await mutate(validation.data);
             if (!isSuccess(result)) {
-                return { success: false, message: errorMessage } as TState;
+                return { success: false, message: errorMessage };
             }
 
             const context = { input: validation.data, result };
@@ -95,26 +87,23 @@ export const createMutationAction = <
             return success(context);
         } catch (error) {
             console.error(`[${logLabel}] API error:`, error);
-            return { success: false, message: errorMessage } as TState;
+            return { success: false, message: errorMessage };
         }
     };
 };
 
-export const runMutationAction = async <
-    TResult,
-    TState extends FormState = FormState,
->({
+export const runMutationAction = async <TResult>({
     mutate,
     isSuccess = hasMutationSucceeded,
     revalidate,
     success,
     errorMessage = UNEXPECTED_SERVER_ERROR_MESSAGE,
     logLabel = 'runMutationAction',
-}: RunMutationConfig<TResult, TState>): Promise<TState> => {
+}: RunMutationConfig<TResult>): Promise<FormState> => {
     try {
         const result = await mutate();
         if (!isSuccess(result)) {
-            return { success: false, message: errorMessage } as TState;
+            return { success: false, message: errorMessage };
         }
 
         if (revalidate) {
@@ -124,6 +113,6 @@ export const runMutationAction = async <
         return success(result);
     } catch (error) {
         console.error(`[${logLabel}] API error:`, error);
-        return { success: false, message: errorMessage } as TState;
+        return { success: false, message: errorMessage };
     }
 };

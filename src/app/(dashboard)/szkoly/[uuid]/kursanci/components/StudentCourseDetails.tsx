@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import type { FormState } from '@/types/formState';
 import {
     getCourseExamKindLabel,
     getCourseExamStatusLabel,
@@ -28,6 +29,10 @@ interface StudentCourseDetailsProps {
     readiness: CourseReadiness;
     canManageReadiness: boolean;
     updateReadinessAction: (formData: FormData) => Promise<void>;
+    uploadDocumentAction?: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
 export const StudentCourseDetails = ({
@@ -35,6 +40,7 @@ export const StudentCourseDetails = ({
     readiness,
     canManageReadiness,
     updateReadinessAction,
+    uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
     <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
@@ -98,6 +104,7 @@ export const StudentCourseDetails = ({
                     readiness={readiness}
                     editable={canManageReadiness}
                     formAction={canManageReadiness ? updateReadinessAction : undefined}
+                    uploadDocumentAction={uploadDocumentAction}
                 />
 
                 <div className="space-y-3 rounded-xl border p-4">

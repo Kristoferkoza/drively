@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
+import type { FormState } from '@/types/formState';
 import type {
     CourseReadiness,
     CourseReadinessItemStatus,
@@ -19,12 +20,14 @@ import {
     getReadinessItemStatusVariant,
 } from '@/lib/status/readiness';
 
+import { CourseDocumentUploadForm } from './CourseDocumentUploadForm';
 import { CourseReadinessBadge } from './CourseReadinessBadge';
 
 interface CourseReadinessCardProps {
     readiness: CourseReadiness;
     editable?: boolean;
     formAction?: (formData: FormData) => Promise<void>;
+    uploadDocumentAction?: (prev: FormState, formData: FormData) => Promise<FormState>;
 }
 
 interface ReadinessCheckboxProps {
@@ -79,6 +82,7 @@ export const CourseReadinessCard = ({
     readiness,
     editable = false,
     formAction,
+    uploadDocumentAction,
 }: CourseReadinessCardProps) => (
     <Card>
         <CardHeader className="space-y-3">
@@ -154,17 +158,39 @@ export const CourseReadinessCard = ({
                                     <p className="text-muted-foreground text-xs">
                                         {document.typeDescription}
                                     </p>
+                                    {document.latestAttachment ? (
+                                        <p className="text-muted-foreground text-xs">
+                                            Ostatni plik:{' '}
+                                            <a
+                                                href={document.latestAttachment.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="font-medium underline-offset-4 hover:underline"
+                                            >
+                                                {document.latestAttachment.originalFilename}
+                                            </a>
+                                        </p>
+                                    ) : null}
                                     {document.note ? (
                                         <p className="text-xs">Notatka: {document.note}</p>
                                     ) : null}
                                 </div>
-                                <Badge
-                                    variant={getDocumentStatusVariant(document.status)}
-                                    showIcon={false}
-                                    className="w-fit"
-                                >
-                                    {getDocumentStatusLabel(document.status)}
-                                </Badge>
+                                <div className="space-y-2 sm:min-w-56">
+                                    <Badge
+                                        variant={getDocumentStatusVariant(document.status)}
+                                        showIcon={false}
+                                        className="w-fit"
+                                    >
+                                        {getDocumentStatusLabel(document.status)}
+                                    </Badge>
+                                    {uploadDocumentAction && document.status !== 'ACCEPTED' ? (
+                                        <CourseDocumentUploadForm
+                                            documentUuid={document.uuid}
+                                            uploadAction={uploadDocumentAction}
+                                            compact
+                                        />
+                                    ) : null}
+                                </div>
                             </div>
                         ))}
                     </div>

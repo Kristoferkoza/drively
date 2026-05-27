@@ -7,12 +7,13 @@ const API_URL = getInternalApiUrl();
 
 type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 type JsonBody = Record<string, unknown>;
+type RequestBody = JsonBody | FormData;
 
 export type QueryParamValue = string | number | boolean | undefined | null;
 export type QueryParams = Record<string, QueryParamValue | QueryParamValue[]>;
 
 interface FetchApiOptions {
-    body?: JsonBody;
+    body?: RequestBody;
     params?: QueryParams;
     next?: NextFetchRequestConfig;
 }
@@ -45,14 +46,15 @@ const fetchApi = async (
     path: string,
     { body, params, next }: FetchApiOptions = {},
 ): Promise<Response> => {
-    const headers = await getRequestHeaders({ json: !!body });
+    const isFormData = body instanceof FormData;
+    const headers = await getRequestHeaders({ json: !!body && !isFormData });
     if (!headers) return new Response('Unauthorized', { status: 401 });
 
     const url = buildUrl(path, params);
     return fetch(url, {
         method,
         headers,
-        body: body ? JSON.stringify(body) : undefined,
+        body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
         next,
     });
 };
@@ -66,6 +68,9 @@ export const api = {
         return fetchApi('GET', path, { params, next });
     },
     post: (path: string, body?: JsonBody) => {
+        return fetchApi('POST', path, { body });
+    },
+    postForm: (path: string, body: FormData) => {
         return fetchApi('POST', path, { body });
     },
     patch: (path: string, body?: JsonBody) => {
