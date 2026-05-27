@@ -64,7 +64,7 @@ Recommended pattern:
 
 ## Search params and pagination
 
-URL state is preferred for filters, sorting, and pagination because it keeps pages shareable and reload-safe. The public school search page is the current reference implementation: Polish query keys are stored in the URL, then converted to backend-friendly params in the route loader.
+URL state is preferred for filters, sorting, and pagination because it keeps pages shareable and reload-safe. The shared pagination helper validates `pageSize` against `PAGE_SIZE_OPTIONS`; unsupported manual values such as `pageSize=999` resolve to the default page size before `limit` and `offset` are sent to the backend. The public school search page is the current reference implementation: Polish query keys are stored in the URL, then converted to backend-friendly params in the route loader.
 
 ## School settings
 

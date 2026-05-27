@@ -50,3 +50,4 @@ The following areas still contain mock or placeholder code and should not be use
 - Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.
 
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
+- Shared pagination helpers normalize unsupported `pageSize` values on the frontend and cap backend `limit` values at 100.

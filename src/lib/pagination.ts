@@ -10,6 +10,10 @@ export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];
 export const isValidPageSize = (size: number): size is PageSize =>
     (PAGE_SIZE_OPTIONS as readonly number[]).includes(size);
 
+/** Normalize user-controlled page size values to one of the supported options. */
+export const resolvePageSize = (size: number): PageSize =>
+    isValidPageSize(size) ? size : DEFAULT_PAGE_SIZE;
+
 interface PaginationFields {
     page: number;
     pageSize: number;
@@ -39,9 +43,7 @@ export const createPaginationLoader = <Parsers extends ParserMap>(
         const parsed = await loader(searchParams);
         const { page, pageSize } = parsed as PaginationFields;
         const resolvedPage = Math.max(page, 0);
-        const resolvedPageSize = isValidPageSize(pageSize)
-            ? pageSize
-            : DEFAULT_PAGE_SIZE;
+        const resolvedPageSize = resolvePageSize(pageSize);
 
         return {
             ...parsed,

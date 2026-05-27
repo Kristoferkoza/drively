@@ -2,7 +2,11 @@ import type { TransitionStartFunction } from 'react';
 
 import { parseAsIndex, parseAsInteger, useQueryState } from 'nuqs';
 
-import { isValidPageSize } from '@/lib/pagination';
+import {
+    DEFAULT_PAGE_SIZE,
+    isValidPageSize,
+    resolvePageSize,
+} from '@/lib/pagination';
 
 /**
  * Hook for managing pagination state with URL synchronization
@@ -23,12 +27,20 @@ export const usePagination = (
 
     const [pageSize, setPageSize] = useQueryState(
         'pageSize',
-        parseAsInteger.withDefault(10).withOptions({ shallow: false }),
+        parseAsInteger
+            .withDefault(DEFAULT_PAGE_SIZE)
+            .withOptions({ shallow: false }),
     );
 
-    const totalPages = Math.ceil(totalItems / pageSize);
-    const fromIndex = totalItems === 0 ? 0 : currentPage * pageSize + 1;
-    const toIndex = Math.min((currentPage + 1) * pageSize, totalItems);
+    const resolvedPageSize = resolvePageSize(pageSize);
+    const resolvedCurrentPage = Math.max(currentPage, 0);
+    const totalPages = Math.ceil(totalItems / resolvedPageSize);
+    const fromIndex =
+        totalItems === 0 ? 0 : resolvedCurrentPage * resolvedPageSize + 1;
+    const toIndex = Math.min(
+        (resolvedCurrentPage + 1) * resolvedPageSize,
+        totalItems,
+    );
 
     const setPage = (value: number | ((old: number) => number)) => {
         if (pending) return;
@@ -43,7 +55,7 @@ export const usePagination = (
     const toNextPage = () => setPage((p) => Math.min(totalPages - 1, p + 1));
 
     const changePageSize = (value: string) => {
-        const size = parseInt(value);
+        const size = parseInt(value, 10);
         if (!isValidPageSize(size)) return;
 
         startTransition(() => {
@@ -53,8 +65,8 @@ export const usePagination = (
     };
 
     return {
-        currentPage,
-        pageSize,
+        currentPage: resolvedCurrentPage,
+        pageSize: resolvedPageSize,
         totalPages,
         fromIndex,
         toIndex,

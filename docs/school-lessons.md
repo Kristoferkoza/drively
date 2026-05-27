@@ -25,7 +25,7 @@ The upcoming lessons page stores these params in the URL:
 - `termin` - `today`, `tomorrow` or `next_7_days`.
 - `kategoria` - license category code.
 - `page` - zero-based page index handled by the shared pagination helper.
-- `pageSize` - one of the supported values from `PAGE_SIZE_OPTIONS`.
+- `pageSize` - one of the supported values from `PAGE_SIZE_OPTIONS`; unsupported manual values fall back to the default page size.
 
 Changing a filter resets `page` to `0`, so the page never remains on an out-of-range offset after narrowing the result set.
 
