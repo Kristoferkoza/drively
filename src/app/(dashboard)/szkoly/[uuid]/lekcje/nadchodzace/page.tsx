@@ -1,21 +1,23 @@
+import type { SearchParams } from 'nuqs/server';
+
 import { getSchoolLessons, getSchoolLessonSchedulingOptions } from '../../lib/api';
+import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from './components/UpcomingLessons';
 import { groupUpcomingLessonsByDay } from './lib/utils';
 
 interface UpcomingLessonsPageProps {
     params: Promise<{ uuid: string }>;
-    searchParams: Promise<{
-        szukaj?: string;
-        termin?: string;
-        kategoria?: string;
-    }>;
+    searchParams: Promise<SearchParams>;
 }
 
 export default async function UpcomingLessonsPage({
     params,
     searchParams,
 }: UpcomingLessonsPageProps) {
-    const [{ uuid }, filters] = await Promise.all([params, searchParams]);
+    const [{ uuid }, filters] = await Promise.all([
+        params,
+        loadSchoolLessonsSearchParams(searchParams),
+    ]);
     const [lessons, schedulingOptions] = await Promise.all([
         getSchoolLessons(uuid, {
             status: 'SCHEDULED',
@@ -23,16 +25,18 @@ export default async function UpcomingLessonsPage({
             search: filters.szukaj,
             term: filters.termin,
             category: filters.kategoria,
-            limit: 100,
+            limit: filters.limit,
+            offset: filters.offset,
         }),
         getSchoolLessonSchedulingOptions(uuid),
     ]);
-    const groupedLessons = groupUpcomingLessonsByDay(lessons);
+    const groupedLessons = groupUpcomingLessonsByDay(lessons.items);
 
     return (
         <UpcomingLessons
             schoolUuid={uuid}
             groupedLessons={groupedLessons}
+            totalCount={lessons.totalCount}
             schedulingOptions={schedulingOptions}
         />
     );

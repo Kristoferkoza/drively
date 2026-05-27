@@ -38,13 +38,17 @@ export const createPaginationLoader = <Parsers extends ParserMap>(
     ): Promise<PaginationFields & inferParserType<Parsers>> => {
         const parsed = await loader(searchParams);
         const { page, pageSize } = parsed as PaginationFields;
+        const resolvedPage = Math.max(page, 0);
+        const resolvedPageSize = isValidPageSize(pageSize)
+            ? pageSize
+            : DEFAULT_PAGE_SIZE;
 
         return {
             ...parsed,
-            page,
-            pageSize,
-            limit: pageSize,
-            offset: pageSize * page,
+            page: resolvedPage,
+            pageSize: resolvedPageSize,
+            limit: resolvedPageSize,
+            offset: resolvedPageSize * resolvedPage,
         } as PaginationFields & inferParserType<Parsers>;
     };
 };

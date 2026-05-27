@@ -17,7 +17,7 @@ The following areas have current backend integrations and should be treated as s
 - public course offer details, provider-neutral checkout and enrollment,
 - student course list, course details, readiness, exams and upcoming lessons,
 - school staff memberships and school dashboard,
-- school panel modules for students, lessons, availability with date exceptions, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
+- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents, exams, vehicles, staff, announcements, course offers, school settings and reviews,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
@@ -48,3 +48,5 @@ The following areas still contain mock or placeholder code and should not be use
 
 - Notifications no longer use a local mock file. The page reads platform inbox data from `/api/v1/auth/notifications/`, while the backend contract already exposes delivery-channel metadata for future e-mail, SMS and push support.
 - Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.
+
+- Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.

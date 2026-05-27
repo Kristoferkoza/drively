@@ -82,3 +82,7 @@ Course checkout uses `POST /api/v1/schools/course-offers/{course_uuid}/enroll/`.
 ## Notifications
 
 The notifications inbox uses `GET /api/v1/auth/notifications/` and validates responses with local Zod schemas. Read-state mutations go through server actions that call `POST /api/v1/auth/notifications/{notification_uuid}/read/` or `POST /api/v1/auth/notifications/read-all/`, then revalidate `/powiadomienia` and update `DashboardNavStateProvider` so navigation badges stay current.
+
+## School lessons
+
+School lesson lists use `GET /api/v1/schools/memberships/{school_uuid}/lessons/` and validate the shared `{ items, totalCount }` response with `drivingLessonListResponseSchema`. Upcoming and past lesson pages derive `limit` and `offset` from the shared pagination loader instead of requesting a large fixed list.

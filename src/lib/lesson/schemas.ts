@@ -37,7 +37,16 @@ export const drivingLessonSchema = z.object({
 });
 
 export const drivingLessonsSchema = z.array(drivingLessonSchema);
+
+export const drivingLessonListResponseSchema = z.object({
+    items: drivingLessonsSchema,
+    totalCount: z.number().int().min(0),
+});
+
 export const rawDrivingLessonsSchema = createRawSchema(drivingLessonsSchema);
+export const rawDrivingLessonListResponseSchema = createRawSchema(
+    drivingLessonListResponseSchema,
+);
 
 const lessonSchedulingStudentOptionSchema = z.object({
     uuid: z.uuid(),
@@ -70,4 +79,7 @@ export const rawLessonSchedulingOptionsSchema = createRawSchema(
 );
 
 export type DrivingLesson = z.infer<typeof drivingLessonSchema>;
+export type DrivingLessonListResponse = z.infer<
+    typeof drivingLessonListResponseSchema
+>;
 export type LessonSchedulingOptions = z.infer<typeof lessonSchedulingOptionsSchema>;

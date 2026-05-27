@@ -12,9 +12,10 @@ This directory describes the current frontend implementation. Keep these files i
 6. [School settings](school-settings.md)
 7. [School availability](school-availability.md)
 8. [School reviews](school-reviews.md)
-9. [Notifications](notifications.md)
-10. [Payments](payments.md)
-11. [Project status](project-status.md)
+9. [School lessons](school-lessons.md)
+10. [Notifications](notifications.md)
+11. [Payments](payments.md)
+12. [Project status](project-status.md)
 
 ## Documentation rules
 

@@ -2,6 +2,8 @@
 
 import { useTransition } from 'react';
 
+import { Pagination } from '@/components/pagination';
+
 import { cn } from '@/lib/cn';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
@@ -13,6 +15,7 @@ import { UpcomingLessonsFilters } from './UpcomingLessonsFilters';
 
 interface UpcomingLessonsProps {
     groupedLessons: LessonDayGroup[];
+    totalCount: number;
     schoolUuid: string;
     emptyMessage?: string;
     showFilters?: boolean;
@@ -21,6 +24,7 @@ interface UpcomingLessonsProps {
 
 export const UpcomingLessons = ({
     groupedLessons,
+    totalCount,
     schoolUuid,
     emptyMessage = 'Brak nadchodzących lekcji.',
     showFilters = true,
@@ -70,6 +74,12 @@ export const UpcomingLessons = ({
                     />
                 ))
             )}
+
+            <Pagination
+                totalItems={totalCount}
+                pending={pending}
+                startTransition={startTransition}
+            />
         </div>
     );
 };

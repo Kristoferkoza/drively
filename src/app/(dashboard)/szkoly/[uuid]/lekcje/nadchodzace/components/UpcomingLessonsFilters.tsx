@@ -2,7 +2,7 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsString, useQueryState } from 'nuqs';
+import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect, type SelectOption } from '@/components/select';
@@ -28,41 +28,42 @@ export const UpcomingLessonsFilters = ({
         }),
     );
 
-    const [searchQuery, setSearchQuery] = useQueryState(
-        'szukaj',
-        parseAsString.withDefault('').withOptions({
+    const [{ szukaj, termin, kategoria }, setFilters] = useQueryStates(
+        {
+            szukaj: parseAsString.withDefault(''),
+            termin: parseAsString.withDefault(''),
+            kategoria: parseAsString.withDefault(''),
+            page: parseAsIndex.withDefault(0),
+        },
+        {
             shallow: false,
             limitUrlUpdates: debounce(200),
             startTransition,
-        }),
+        },
     );
 
-    const [term, setTerm] = useQueryState(
-        'termin',
-        parseAsString.withDefault('').withOptions({
-            shallow: false,
-            startTransition,
-        }),
-    );
+    const setSearchQuery = (value: string | null) => {
+        void setFilters({ szukaj: value || null, page: 0 });
+    };
 
-    const [category, setCategory] = useQueryState(
-        'kategoria',
-        parseAsString.withDefault('').withOptions({
-            shallow: false,
-            startTransition,
-        }),
-    );
+    const setTerm = (value: string | null) => {
+        void setFilters({ termin: value || null, page: 0 });
+    };
+
+    const setCategory = (value: string | null) => {
+        void setFilters({ kategoria: value || null, page: 0 });
+    };
 
     return (
         <div className="space-y-3">
-            <div className="space-y-2 w-full">
+            <div className="w-full space-y-2">
                 <Label htmlFor="lesson-search" className="sr-only">
                     Szukaj kursanta
                 </Label>
                 <SearchInput
                     id="lesson-search"
                     placeholder="Szukaj kursanta..."
-                    value={searchQuery}
+                    value={szukaj}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClear={() => setSearchQuery(null)}
                     className="w-full"
@@ -75,7 +76,7 @@ export const UpcomingLessonsFilters = ({
                     showLabel={false}
                     placeholder="Wybierz zakres"
                     options={termOptions}
-                    value={term}
+                    value={termin}
                     onValueChange={setTerm}
                     containerClassName="w-full"
                 />
@@ -85,7 +86,7 @@ export const UpcomingLessonsFilters = ({
                     showLabel={false}
                     placeholder="Kategoria"
                     options={categoryOptions}
-                    value={category}
+                    value={kategoria}
                     onValueChange={setCategory}
                     containerClassName="w-36"
                 />
