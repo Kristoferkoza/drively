@@ -273,8 +273,154 @@ def test_school_lesson_schedule_blocks_student_conflict():
     )
 
     assert response.status_code == 400
-    assert "conflicts" in response.data
+    assert response.data["conflicts"] == [
+        {
+            "field": "enrollmentUuid",
+            "message": "Kursant ma już zaplanowaną lekcję w tym terminie.",
+        }
+    ]
     assert UserNotification.objects.filter(user=student).count() == 0
+
+
+def test_school_lesson_reschedule_returns_structured_conflicts():
+    _student, _instructor_user, school, _enrollment, instructor, lesson = (
+        create_lesson_fixture()
+    )
+    manager = create_user("lesson-reschedule-conflict-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    second_student = create_user("lesson-reschedule-conflict-student@example.com")
+    second_enrollment = CourseEnrollment.objects.create(
+        user=second_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    second_lesson_start = get_next_available_lesson_start(days_ahead=3)
+    second_lesson = DrivingLesson.objects.create(
+        enrollment=second_enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=lesson.vehicle,
+        category=lesson.category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=second_lesson_start,
+        ends_at=second_lesson_start + timedelta(minutes=90),
+        practice_units=2,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{second_lesson.uuid}/",
+        {
+            "startsAt": (lesson.starts_at + timedelta(minutes=15)).isoformat(),
+            "endsAt": (lesson.ends_at + timedelta(minutes=15)).isoformat(),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["conflicts"] == [
+        {
+            "field": "instructorUuid",
+            "message": "Instruktor ma już zaplanowaną lekcję w tym terminie.",
+        },
+        {
+            "field": "vehicleUuid",
+            "message": "Pojazd jest już zajęty w tym terminie.",
+        },
+    ]
+    second_lesson.refresh_from_db()
+    assert second_lesson.status == DrivingLessonStatus.SCHEDULED
+
+
+def test_school_lesson_options_can_be_filtered_by_category():
+    manager = create_user("lesson-options-manager@example.com")
+    school = create_school("OSK Opcje Lekcji")
+    category_b = get_category("B")
+    category_a = get_category("A")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor_b = SchoolStaffMembership.objects.create(
+        user=create_user("lesson-options-b-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    SchoolStaffMembership.objects.create(
+        user=create_user("lesson-options-a-instructor@example.com"),
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["A"],
+    )
+    student_b = create_user("lesson-options-b-student@example.com")
+    CourseEnrollment.objects.create(
+        user=student_b,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    CourseEnrollment.objects.create(
+        user=create_user("lesson-options-a-student@example.com"),
+        school=school,
+        category="A",
+        course_label="Motocyklowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    vehicle_b = SchoolVehicle.objects.create(
+        school=school,
+        license_category=category_b,
+        brand="Toyota",
+        model="Yaris",
+        year=2025,
+    )
+    SchoolVehicle.objects.create(
+        school=school,
+        license_category=category_a,
+        brand="Yamaha",
+        model="MT-07",
+        year=2024,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/options/",
+        {"category": "B"},
+    )
+
+    assert response.status_code == 200
+    assert response.data["students"] == [
+        {
+            "uuid": str(student_b.course_enrollments.get().uuid),
+            "name": student_b.email,
+            "email": student_b.email,
+            "category": "B",
+        }
+    ]
+    assert [item["uuid"] for item in response.data["instructors"]] == [
+        str(instructor_b.user.uuid)
+    ]
+    assert response.data["vehicles"] == [
+        {
+            "uuid": str(vehicle_b.uuid),
+            "name": "Toyota Yaris",
+            "category": "B",
+        }
+    ]
+
 
 def test_school_lesson_can_be_rescheduled_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = (

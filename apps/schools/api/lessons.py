@@ -60,6 +60,9 @@ class SchoolDrivingLessonOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
+        category = request.query_params.get("category") or request.query_params.get(
+            "kategoria"
+        )
         enrollments = (
             CourseEnrollment.objects.filter(
                 school=membership.school,
@@ -68,6 +71,9 @@ class SchoolDrivingLessonOptionsView(APIView):
             .select_related("user")
             .order_by("user__last_name", "user__first_name", "user__email")
         )
+        if category:
+            enrollments = enrollments.filter(category=category)
+
         instructors = (
             SchoolStaffMembership.objects.filter(
                 school=membership.school,
@@ -76,6 +82,13 @@ class SchoolDrivingLessonOptionsView(APIView):
             .select_related("user")
             .order_by("user__last_name", "user__first_name", "user__email")
         )
+        instructor_options = [
+            instructor
+            for instructor in instructors
+            if has_school_permission(instructor, "canTeachLessons")
+            and (not category or category in instructor.categories)
+        ]
+
         vehicles = (
             SchoolVehicle.objects.filter(
                 school=membership.school,
@@ -85,12 +98,14 @@ class SchoolDrivingLessonOptionsView(APIView):
             .select_related("license_category")
             .order_by("license_category__display_order", "brand", "model")
         )
+        if category:
+            vehicles = vehicles.filter(license_category__code=category)
 
         return Response(
             {
                 "students": [
                     {
-                        "uuid": enrollment.uuid,
+                        "uuid": str(enrollment.uuid),
                         "name": get_user_display_name(enrollment.user),
                         "email": enrollment.user.email,
                         "category": enrollment.category,
@@ -99,17 +114,16 @@ class SchoolDrivingLessonOptionsView(APIView):
                 ],
                 "instructors": [
                     {
-                        "uuid": instructor.user.uuid,
+                        "uuid": str(instructor.user.uuid),
                         "name": get_user_display_name(instructor.user),
                         "email": instructor.user.email,
                         "categories": instructor.categories,
                     }
-                    for instructor in instructors
-                    if has_school_permission(instructor, "canTeachLessons")
+                    for instructor in instructor_options
                 ],
                 "vehicles": [
                     {
-                        "uuid": vehicle.uuid,
+                        "uuid": str(vehicle.uuid),
                         "name": f"{vehicle.brand} {vehicle.model}",
                         "category": vehicle.license_category.code,
                     }

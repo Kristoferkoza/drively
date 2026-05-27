@@ -69,6 +69,13 @@ def build_lesson_time_label(lesson):
     return f"{start:%d.%m.%Y} w godzinach {start:%H:%M}-{end:%H:%M}"
 
 
+def build_lesson_conflict(field, message):
+    return {
+        "field": field,
+        "message": message,
+    }
+
+
 def get_lesson_conflict_errors(
     *,
     school,
@@ -90,11 +97,26 @@ def get_lesson_conflict_errors(
 
     errors = []
     if queryset.filter(enrollment=enrollment).exists():
-        errors.append("Kursant ma już zaplanowaną lekcję w tym terminie.")
+        errors.append(
+            build_lesson_conflict(
+                "enrollmentUuid",
+                "Kursant ma już zaplanowaną lekcję w tym terminie.",
+            )
+        )
     if instructor and queryset.filter(instructor=instructor).exists():
-        errors.append("Instruktor ma już zaplanowaną lekcję w tym terminie.")
+        errors.append(
+            build_lesson_conflict(
+                "instructorUuid",
+                "Instruktor ma już zaplanowaną lekcję w tym terminie.",
+            )
+        )
     if vehicle and queryset.filter(vehicle=vehicle).exists():
-        errors.append("Pojazd jest już zajęty w tym terminie.")
+        errors.append(
+            build_lesson_conflict(
+                "vehicleUuid",
+                "Pojazd jest już zajęty w tym terminie.",
+            )
+        )
     return errors
 
 
@@ -189,6 +211,17 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
     )
     if not has_school_permission(instructor, "canTeachLessons"):
         raise ValidationError("Wybrany pracownik nie ma uprawnień instruktora.")
+    if category.code not in instructor.categories:
+        raise ValidationError(
+            {
+                "conflicts": [
+                    build_lesson_conflict(
+                        "instructorUuid",
+                        "Instruktor nie prowadzi lekcji dla wybranej kategorii.",
+                    )
+                ]
+            }
+        )
 
     vehicle = get_object_or_404(
         SchoolVehicle.objects.select_related("license_category"),
@@ -198,7 +231,16 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         status=SchoolVehicleStatus.ACTIVE,
     )
     if vehicle.license_category_id != category.id:
-        raise ValidationError("Pojazd musi obsługiwać kategorię wybranej lekcji.")
+        raise ValidationError(
+            {
+                "conflicts": [
+                    build_lesson_conflict(
+                        "vehicleUuid",
+                        "Pojazd musi obsługiwać kategorię wybranej lekcji.",
+                    )
+                ]
+            }
+        )
 
     if not is_lesson_within_availability(school, None, starts_at, ends_at):
         raise ValidationError("Termin lekcji jest poza dostępnością szkoły.")

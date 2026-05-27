@@ -58,6 +58,16 @@ Response shape:
 
 `totalCount` is calculated after filters and before pagination. The frontend should use it to render pagination controls and should not request a large fixed `limit` just to build the current page.
 
+## Scheduling options
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/lessons/options/
+```
+
+The options endpoint returns active course enrollments, instructors with lesson teaching permission, and active vehicles. It accepts an optional `category` / `kategoria` query param. When a category is provided, the response is narrowed to enrollments, instructors and vehicles that can be used for that license category.
+
+Frontend scheduling dialogs should still filter options client-side after a student is selected, because one unfiltered options payload is enough for switching between students without an extra request. The backend filter is available for category-specific screens and future autocomplete flows.
+
 ## Mutations
 
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson.
@@ -65,4 +75,21 @@ Response shape:
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/complete/` - completes a scheduled lesson.
 
-Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts and student conflicts.
+Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts and student conflicts. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
+
+```json
+{
+  "conflicts": [
+    {
+      "field": "instructorUuid",
+      "message": "Instruktor ma już zaplanowaną lekcję w tym terminie."
+    },
+    {
+      "field": "vehicleUuid",
+      "message": "Pojazd jest już zajęty w tym terminie."
+    }
+  ]
+}
+```
+
+Supported conflict fields currently include `enrollmentUuid`, `instructorUuid` and `vehicleUuid`.
