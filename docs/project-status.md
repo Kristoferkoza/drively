@@ -4,6 +4,7 @@ This document tracks the frontend state that is important for manual testing and
 
 ## Recently fixed manual-test issues
 
+- Dashboard sessions now refresh the short-lived access token through middleware and a one-time API retry path before redirecting to `/logowanie`.
 - Public school search pagination now stores `page` and `pageSize` in the URL and sends `limit` and `offset` to the backend.
 - Changing `showLearningSection` in profile preferences updates the dashboard sidebar and mobile bottom navigation immediately through `DashboardNavStateProvider`.
 
@@ -11,7 +12,7 @@ This document tracks the frontend state that is important for manual testing and
 
 The following areas have current backend integrations and should be treated as source-of-truth flows during manual tests:
 
-- authentication and current user loading,
+- authentication, current user loading and refresh-token-backed session continuation for dashboard routes,
 - dashboard navigation state,
 - public school search and public school details,
 - public course offer details, provider-neutral checkout and enrollment,

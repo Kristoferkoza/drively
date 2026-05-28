@@ -1,0 +1,155 @@
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
+
+import {
+    ACCESS_TOKEN_COOKIE,
+    ACCESS_TOKEN_MAX_AGE_SECONDS,
+    authCookieOptions,
+    REFRESH_TOKEN_COOKIE,
+    REFRESH_TOKEN_MAX_AGE_SECONDS,
+    type AuthTokens,
+} from '@/lib/auth/cookies';
+
+const TOKEN_REFRESH_PATH = '/api/v1/auth/token/refresh/';
+
+const getAuthUrl = (): string | null => {
+    const baseUrl = process.env.INTERNAL_API_URL || process.env.PUBLIC_API_URL;
+    if (!baseUrl) return null;
+
+    return new URL(TOKEN_REFRESH_PATH, baseUrl).toString();
+};
+
+const isAuthTokens = (value: unknown): value is AuthTokens => {
+    if (!value || typeof value !== 'object') return false;
+
+    const payload = value as Record<string, unknown>;
+    return (
+        typeof payload.access === 'string' &&
+        payload.access.length > 0 &&
+        (payload.refresh === undefined || typeof payload.refresh === 'string')
+    );
+};
+
+const refreshTokens = async (refresh: string): Promise<AuthTokens | null> => {
+    const url = getAuthUrl();
+    if (!url) return null;
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh }),
+            cache: 'no-store',
+        });
+
+        if (!response.ok) return null;
+
+        const payload = (await response.json()) as unknown;
+        return isAuthTokens(payload) ? payload : null;
+    } catch (error) {
+        console.error('[middleware] Token refresh failed:', error);
+        return null;
+    }
+};
+
+const setRequestCookie = (
+    cookieHeader: string | null,
+    name: string,
+    value: string,
+): string => {
+    const cookies = new Map<string, string>();
+
+    cookieHeader
+        ?.split(';')
+        .map((cookie) => cookie.trim())
+        .filter(Boolean)
+        .forEach((cookie) => {
+            const separatorIndex = cookie.indexOf('=');
+            if (separatorIndex === -1) return;
+
+            cookies.set(
+                cookie.slice(0, separatorIndex).trim(),
+                cookie.slice(separatorIndex + 1).trim(),
+            );
+        });
+
+    cookies.set(name, value);
+
+    return Array.from(cookies.entries())
+        .map(([cookieName, cookieValue]) => `${cookieName}=${cookieValue}`)
+        .join('; ');
+};
+
+const setResponseAuthCookies = (
+    response: NextResponse,
+    tokens: AuthTokens,
+): void => {
+    response.cookies.set(ACCESS_TOKEN_COOKIE, tokens.access, {
+        ...authCookieOptions,
+        maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS,
+    });
+
+    if (tokens.refresh) {
+        response.cookies.set(REFRESH_TOKEN_COOKIE, tokens.refresh, {
+            ...authCookieOptions,
+            maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
+        });
+    }
+};
+
+export async function middleware(request: NextRequest) {
+    if (request.cookies.has(ACCESS_TOKEN_COOKIE)) {
+        return NextResponse.next();
+    }
+
+    const refresh = request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+    if (!refresh) {
+        return NextResponse.next();
+    }
+
+    const tokens = await refreshTokens(refresh);
+    if (!tokens) {
+        return NextResponse.next();
+    }
+
+    const requestHeaders = new Headers(request.headers);
+    let cookieHeader = setRequestCookie(
+        requestHeaders.get('cookie'),
+        ACCESS_TOKEN_COOKIE,
+        tokens.access,
+    );
+
+    if (tokens.refresh) {
+        cookieHeader = setRequestCookie(
+            cookieHeader,
+            REFRESH_TOKEN_COOKIE,
+            tokens.refresh,
+        );
+    }
+
+    requestHeaders.set('cookie', cookieHeader);
+
+    const response = NextResponse.next({
+        request: {
+            headers: requestHeaders,
+        },
+    });
+
+    setResponseAuthCookies(response, tokens);
+
+    return response;
+}
+
+export const config = {
+    matcher: [
+        '/api/theory/:path*',
+        '/moje-kursy/:path*',
+        '/powiadomienia/:path*',
+        '/profil/:path*',
+        '/spolecznosc/:path*',
+        '/strona-glowna/:path*',
+        '/szkoly/:path*',
+        '/teoria/:path*',
+        '/wyszukiwarka/:path*',
+    ],
+};

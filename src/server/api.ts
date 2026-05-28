@@ -1,7 +1,8 @@
 import 'server-only';
 
+import { refreshAuthTokens } from './auth/client';
 import { getInternalApiUrl } from './env';
-import { getRequestHeaders } from './headers';
+import { createRequestHeaders, getRequestHeaders } from './headers';
 
 const API_URL = getInternalApiUrl();
 
@@ -47,15 +48,27 @@ const fetchApi = async (
     { body, params, next }: FetchApiOptions = {},
 ): Promise<Response> => {
     const isFormData = body instanceof FormData;
-    const headers = await getRequestHeaders({ json: !!body && !isFormData });
+    const json = !!body && !isFormData;
+    const headers = await getRequestHeaders({ json });
     if (!headers) return new Response('Unauthorized', { status: 401 });
 
     const url = buildUrl(path, params);
-    return fetch(url, {
+    const request: RequestInit & { next?: NextFetchRequestConfig } = {
         method,
         headers,
         body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
         next,
+    };
+
+    const response = await fetch(url, request);
+    if (response.status !== 401) return response;
+
+    const refreshedAccess = await refreshAuthTokens();
+    if (!refreshedAccess) return response;
+
+    return fetch(url, {
+        ...request,
+        headers: createRequestHeaders(refreshedAccess, { json }),
     });
 };
 

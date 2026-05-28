@@ -2,23 +2,23 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 
-export const ACCESS_TOKEN_COOKIE = 'drively_access';
-export const REFRESH_TOKEN_COOKIE = 'drively_refresh';
+import {
+    ACCESS_TOKEN_COOKIE,
+    ACCESS_TOKEN_MAX_AGE_SECONDS,
+    authCookieOptions,
+    REFRESH_TOKEN_COOKIE,
+    REFRESH_TOKEN_MAX_AGE_SECONDS,
+    type AuthTokens,
+} from '@/lib/auth/cookies';
 
-const ACCESS_TOKEN_MAX_AGE_SECONDS = 60 * 15;
-const REFRESH_TOKEN_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
-
-const cookieOptions = {
-    httpOnly: true,
-    path: '/',
-    sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
-};
-
-export interface AuthTokens {
-    access: string;
-    refresh?: string;
-}
+export {
+    ACCESS_TOKEN_COOKIE,
+    ACCESS_TOKEN_MAX_AGE_SECONDS,
+    authCookieOptions,
+    REFRESH_TOKEN_COOKIE,
+    REFRESH_TOKEN_MAX_AGE_SECONDS,
+    type AuthTokens,
+} from '@/lib/auth/cookies';
 
 export const getAccessToken = async (): Promise<string | null> => {
     const cookieStore = await cookies();
@@ -37,13 +37,13 @@ export const setAuthCookies = async ({
     const cookieStore = await cookies();
 
     cookieStore.set(ACCESS_TOKEN_COOKIE, access, {
-        ...cookieOptions,
+        ...authCookieOptions,
         maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS,
     });
 
     if (refresh) {
         cookieStore.set(REFRESH_TOKEN_COOKIE, refresh, {
-            ...cookieOptions,
+            ...authCookieOptions,
             maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
         });
     }

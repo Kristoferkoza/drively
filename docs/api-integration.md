@@ -20,7 +20,7 @@ The shared API client lives in:
 src/server/api.ts
 ```
 
-It adds request headers through `getRequestHeaders`, forwards auth cookies as bearer tokens, appends query params, and serializes JSON bodies for mutation methods.
+It adds request headers through `getRequestHeaders`, forwards auth cookies as bearer tokens, appends query params, and serializes JSON bodies for mutation methods. When the access cookie is missing or a backend request returns `401`, the helper attempts a one-time refresh with the HTTP-only refresh cookie and retries the request with the new access token.
 
 Use it from server-only code:
 
@@ -40,7 +40,9 @@ drively_access
 drively_refresh
 ```
 
-Token handling is centralized in `src/server/auth/`. Login writes both cookies, refresh updates the access token, and logout clears them.
+Token handling is centralized in `src/server/auth/` and shared cookie constants live in `src/lib/auth/cookies.ts`. Login writes both cookies, refresh updates the access token, and logout clears them.
+
+Protected dashboard routes are also guarded by `src/middleware.ts`. If a request reaches a dashboard page or authenticated frontend API route with only `drively_refresh`, middleware refreshes the access token before the server component tree reads cookies, writes the updated cookies to the response, and forwards the refreshed access token to the current request. This prevents users from being redirected to `/logowanie` when the 15-minute access token expires but the 7-day refresh token is still valid.
 
 ## Path templates
 
@@ -78,7 +80,6 @@ School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/s
 
 School reviews use `GET /api/v1/schools/memberships/{school_uuid}/reviews/` and validate responses with the local reviews Zod schemas. Visibility moderation uses `PATCH /api/v1/schools/memberships/{school_uuid}/reviews/{review_uuid}/` through a server action and then revalidates the school dashboard plus the reviews page.
 
-
 ## Payments
 
 Course checkout uses `POST /api/v1/schools/course-offers/{course_uuid}/enroll/`. The UI does not expose provider controls. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
@@ -90,7 +91,6 @@ The notifications inbox uses `GET /api/v1/auth/notifications/` and validates res
 ## School lessons
 
 School lesson lists use `GET /api/v1/schools/memberships/{school_uuid}/lessons/` and validate the shared `{ items, totalCount }` response with `drivingLessonListResponseSchema`. Upcoming and past lesson pages derive `limit` and `offset` from the shared pagination loader instead of requesting a large fixed list.
-
 
 ## Multipart uploads
 

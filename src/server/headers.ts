@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { refreshAuthTokens } from './auth/client';
 import { getAccessToken } from './auth/tokens';
 
 interface RequestHeadersOptions {
@@ -14,15 +15,27 @@ type RequestHeaders<T extends RequestHeadersOptions> = {
     Authorization: string;
 } & (T['json'] extends true ? { 'Content-Type': string } : EmptyObject);
 
-export async function getRequestHeaders<
-    T extends RequestHeadersOptions = RequestHeadersOptions,
->(options?: T): Promise<RequestHeaders<T> | null> {
-    const access = await getAccessToken();
-    if (!access) return null;
-
+const createRequestHeaders = <T extends RequestHeadersOptions>(
+    access: string,
+    options?: T,
+): RequestHeaders<T> => {
     return {
         Accept: 'application/json',
         Authorization: `Bearer ${access}`,
         ...(options?.json && { 'Content-Type': 'application/json' }),
     } as RequestHeaders<T>;
+};
+
+export async function getRequestHeaders<
+    T extends RequestHeadersOptions = RequestHeadersOptions,
+>(options?: T): Promise<RequestHeaders<T> | null> {
+    const access =
+        (await getAccessToken()) ??
+        (await refreshAuthTokens({ persist: false }));
+
+    if (!access) return null;
+
+    return createRequestHeaders(access, options);
 }
+
+export { createRequestHeaders };
