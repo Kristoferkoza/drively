@@ -4,6 +4,7 @@ This document tracks the frontend state that is important for manual testing and
 
 ## Recently fixed manual-test issues
 
+- Legacy school-module mock fixtures were removed after the school dashboard and detail modules moved to backend-backed data.
 - Dashboard sessions now refresh the short-lived access token through middleware and a one-time API retry path before redirecting to `/logowanie`.
 - Public school search pagination now stores `page` and `pageSize` in the URL and sends `limit` and `offset` to the backend.
 - Changing `showLearningSection` in profile preferences updates the dashboard sidebar and mobile bottom navigation immediately through `DashboardNavStateProvider`.
@@ -28,7 +29,6 @@ The following areas have current backend integrations and should be treated as s
 The following areas still contain mock or placeholder code and should not be used as proof that backend behavior is complete:
 
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
-- Some legacy mock files remain in school modules as compatibility or fallback data; remove them when the related pages use real API data only.
 - `src/lib/category/constants.ts` keeps `fallbackLicenseCategories` only for tests, demos or isolated previews; runtime pages should use `getLicenseCategories()`.
 
 ## Documentation backlog
@@ -45,6 +45,7 @@ The following areas still contain mock or placeholder code and should not be use
 - The old global `src/lib/profile` service has been removed because it targeted the deprecated `/api/v1/me/profile` endpoint and had no active consumers.
 
 - School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
+- School dashboard cards no longer keep local `lib/mock.ts` fixtures. The school overview reads membership details and dashboard summaries from backend-backed server helpers.
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder.
 
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.
