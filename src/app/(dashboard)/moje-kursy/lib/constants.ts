@@ -1,6 +1,6 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
-import type { CoursePaymentStatus, CourseStatus } from './schemas';
+import type { CoursePaymentStatus, CourseReviewStatus, CourseStatus } from './schemas';
 
 export const COURSE_STATUS_META: Record<
     CourseStatus,
@@ -23,4 +23,14 @@ export const PAYMENT_STATUS_META: Record<
 > = {
     SUCCEEDED: { label: 'Opłacony', badgeVariant: 'success' },
     FAILED: { label: 'Odrzucona', badgeVariant: 'destructive' },
+};
+
+
+export const COURSE_REVIEW_STATUS_META: Record<
+    CourseReviewStatus,
+    { label: string; badgeVariant: BadgeVariant }
+> = {
+    PENDING: { label: 'Oczekuje na moderację', badgeVariant: 'pending' },
+    PUBLIC: { label: 'Publiczna', badgeVariant: 'success' },
+    HIDDEN: { label: 'Ukryta', badgeVariant: 'warning' },
 };

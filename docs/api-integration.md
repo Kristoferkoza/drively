@@ -78,7 +78,9 @@ School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/s
 
 ## School reviews
 
-School reviews use `GET /api/v1/schools/memberships/{school_uuid}/reviews/` and validate responses with the local reviews Zod schemas. Visibility moderation uses `PATCH /api/v1/schools/memberships/{school_uuid}/reviews/{review_uuid}/` through a server action and then revalidates the school dashboard plus the reviews page.
+Student course details can create public course reviews with `POST /api/v1/schools/my-courses/{course_uuid}/review/`. The course payload includes `review` so the UI can hide the form after a student submits feedback.
+
+School reviews use `GET /api/v1/schools/memberships/{school_uuid}/reviews/` and validate responses with the local reviews Zod schemas. The school work-panel page is read-only; visibility moderation is reserved for a future administrator-only flow.
 
 ## Payments
 

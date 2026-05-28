@@ -26,7 +26,7 @@ export default async function ReviewsPage({
         limit,
         offset,
     } = await loadReviewListSearchParams(searchParams);
-    const { canManageReviews } = await getSchoolAccessOrNotFound(uuid, {
+    await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['reviewView'],
     });
     const reviews = await getSchoolReviews(uuid, {
@@ -52,11 +52,9 @@ export default async function ReviewsPage({
             <ReviewsSummaryCards summary={reviews.summary} />
 
             <ReviewsSection
-                schoolUuid={uuid}
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
-                canManageReviews={canManageReviews}
             />
         </div>
     );

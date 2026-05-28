@@ -32,6 +32,7 @@ import {
 import { CourseExamsCard } from './CourseExamsCard';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CourseProgressRow } from './CourseProgressRow';
+import { CourseReviewCard } from './CourseReviewCard';
 
 interface CourseDetailsProps {
     course: MyCourse;
@@ -44,6 +45,10 @@ interface CourseDetailsProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    createReviewAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
 export const CourseDetails = ({
@@ -51,6 +56,7 @@ export const CourseDetails = ({
     readiness,
     createStateExamAction,
     uploadDocumentAction,
+    createReviewAction,
 }: CourseDetailsProps) => {
     const statusMeta = COURSE_STATUS_META[course.status];
     const paymentMeta = course.payment
@@ -134,6 +140,11 @@ export const CourseDetails = ({
                     <CourseExamsCard
                         exams={course.exams}
                         createStateExamAction={createStateExamAction}
+                    />
+
+                    <CourseReviewCard
+                        course={course}
+                        createReviewAction={createReviewAction}
                     />
 
                     {course.nextLesson ? (

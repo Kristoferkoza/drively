@@ -7,6 +7,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { CourseDetails } from '../components/CourseDetails';
 import { getMyCourse, getMyCourseReadiness } from '../lib/api';
 import {
+    createMyCourseReviewAction,
     createMyCourseStateExamAction,
     uploadMyCourseDocumentAction,
 } from '../lib/actions';
@@ -42,6 +43,7 @@ export default async function MyCourseDetailsPage({
                 readiness={readiness}
                 createStateExamAction={createMyCourseStateExamAction.bind(null, uuid)}
                 uploadDocumentAction={uploadMyCourseDocumentAction.bind(null, uuid)}
+                createReviewAction={createMyCourseReviewAction.bind(null, uuid)}
             />
         </div>
     );

@@ -10,6 +10,21 @@ import {
 
 export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export const coursePaymentStatusSchema = z.enum(['SUCCEEDED', 'FAILED']);
+export const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
+
+
+export const courseReviewSchema = z.object({
+    uuid: z.uuid(),
+    authorName: z.string(),
+    authorAvatarUrl: z.string().nullable(),
+    category: z.string(),
+    categoryName: z.string(),
+    rating: z.int().min(1).max(5),
+    date: dateSchema,
+    comment: z.string(),
+    status: courseReviewStatusSchema,
+    statusLabel: z.string(),
+});
 
 export const progressPartSchema = z.object({
     done: z.number(),
@@ -60,13 +75,17 @@ export const myCourseSchema = z.object({
 
     payment: coursePaymentSchema.nullable(),
     exams: z.array(courseExamSchema).default([]),
+    review: courseReviewSchema.nullable(),
 });
 
 export const myCoursesSchema = z.array(myCourseSchema);
 export const rawMyCoursesSchema = createRawSchema(myCoursesSchema);
 export const rawMyCourseSchema = createRawSchema(myCourseSchema);
+export const rawCourseReviewSchema = createRawSchema(courseReviewSchema);
 
 export type CourseStatus = z.output<typeof courseStatusSchema>;
 export type CoursePaymentStatus = z.output<typeof coursePaymentStatusSchema>;
+export type CourseReviewStatus = z.output<typeof courseReviewStatusSchema>;
+export type CourseReview = z.output<typeof courseReviewSchema>;
 export type MyCourse = z.output<typeof myCourseSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;

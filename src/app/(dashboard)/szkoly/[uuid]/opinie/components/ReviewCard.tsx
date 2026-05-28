@@ -7,19 +7,12 @@ import { formatDate } from '@/utils/date';
 import type { SchoolReview } from '../lib/schemas';
 import { ReviewStars } from './ReviewStars';
 import { ReviewVisibilityBadge } from './ReviewVisibilityBadge';
-import { ReviewVisibilityButton } from './ReviewVisibilityButton';
 
 interface ReviewCardProps {
     review: SchoolReview;
-    schoolUuid: string;
-    canManageReviews: boolean;
 }
 
-export const ReviewCard = ({
-    review,
-    schoolUuid,
-    canManageReviews,
-}: ReviewCardProps) => (
+export const ReviewCard = ({ review }: ReviewCardProps) => (
     <Card>
         <CardContent className="space-y-4 p-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -32,7 +25,7 @@ export const ReviewCard = ({
                     <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <h2 className="font-bold">{review.authorName}</h2>
-                            <ReviewVisibilityBadge isPublic={review.isPublic} />
+                            <ReviewVisibilityBadge status={review.status} />
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -48,13 +41,6 @@ export const ReviewCard = ({
                     <Badge variant="secondary" showIcon={false}>
                         Kat. {review.category}
                     </Badge>
-                    {canManageReviews && (
-                        <ReviewVisibilityButton
-                            schoolUuid={schoolUuid}
-                            reviewUuid={review.uuid}
-                            isPublic={review.isPublic}
-                        />
-                    )}
                 </div>
             </div>
 

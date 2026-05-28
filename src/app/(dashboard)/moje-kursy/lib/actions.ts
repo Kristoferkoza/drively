@@ -4,7 +4,11 @@ import { revalidatePath } from 'next/cache';
 
 import type { FormState } from '@/types/formState';
 
-import { createMyCourseStateExam, uploadMyCourseDocumentFile } from './api';
+import {
+    createMyCourseReview,
+    createMyCourseStateExam,
+    uploadMyCourseDocumentFile,
+} from './api';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
@@ -75,4 +79,36 @@ export const uploadMyCourseDocumentAction = async (
     revalidatePath(`/moje-kursy/${courseUuid}`);
 
     return { success: true, message: 'Dokument został przesłany do weryfikacji.' };
+};
+
+
+const REVIEW_CREATE_ERROR_MESSAGE = 'Nie udało się dodać opinii.';
+
+export const createMyCourseReviewAction = async (
+    courseUuid: string,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const rating = Number(formData.get('rating'));
+    const comment = String(formData.get('comment') ?? '').trim();
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return { success: false, message: 'Wybierz ocenę od 1 do 5.' };
+    }
+
+    const result = await createMyCourseReview(courseUuid, { rating, comment });
+    if (!result.review) {
+        return {
+            success: false,
+            message: result.errorMessage ?? REVIEW_CREATE_ERROR_MESSAGE,
+        };
+    }
+
+    revalidatePath('/moje-kursy');
+    revalidatePath(`/moje-kursy/${courseUuid}`);
+
+    return {
+        success: true,
+        message: 'Opinia została dodana i czeka na moderację szkoły.',
+    };
 };

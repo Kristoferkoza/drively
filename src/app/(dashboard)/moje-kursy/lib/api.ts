@@ -15,8 +15,10 @@ import {
 } from '@/lib/course-exams/schemas';
 
 import {
+    rawCourseReviewSchema,
     rawMyCourseSchema,
     rawMyCoursesSchema,
+    type CourseReview,
     type MyCourse,
 } from './schemas';
 
@@ -106,4 +108,75 @@ export const uploadMyCourseDocumentFile = async (
 
     const raw = await response.json();
     return rawCourseDocumentSchema.parse(raw);
+};
+
+
+export interface CourseReviewCreateInput {
+    rating: number;
+    comment: string;
+}
+
+export interface CourseReviewMutationResult {
+    review: CourseReview | null;
+    errorMessage?: string;
+}
+
+const extractApiErrorMessage = async (response: Response): Promise<string | undefined> => {
+    try {
+        const payload = await response.json();
+        if (typeof payload?.detail === 'string') return payload.detail;
+        if (
+            Array.isArray(payload?.nonFieldErrors) &&
+            typeof payload.nonFieldErrors[0] === 'string'
+        ) {
+            return payload.nonFieldErrors[0];
+        }
+        if (
+            Array.isArray(payload?.non_field_errors) &&
+            typeof payload.non_field_errors[0] === 'string'
+        ) {
+            return payload.non_field_errors[0];
+        }
+        if (Array.isArray(payload?.rating) && typeof payload.rating[0] === 'string') {
+            return payload.rating[0];
+        }
+        if (Array.isArray(payload?.comment) && typeof payload.comment[0] === 'string') {
+            return payload.comment[0];
+        }
+    } catch {
+        return undefined;
+    }
+    return undefined;
+};
+
+export const createMyCourseReview = async (
+    courseUuid: string,
+    input: CourseReviewCreateInput,
+): Promise<CourseReviewMutationResult> => {
+    const payload: Record<string, unknown> = {
+        rating: input.rating,
+        comment: input.comment,
+    };
+
+    const response = await api.post(
+        `/api/v1/schools/my-courses/${courseUuid}/review/`,
+        payload,
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            review: null,
+            errorMessage: await extractApiErrorMessage(response),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_REVIEW_CREATE_FAILED');
+    }
+
+    const raw = await response.json();
+    return { review: rawCourseReviewSchema.parse(raw) };
 };

@@ -9,19 +9,15 @@ import { ReviewCard } from './ReviewCard';
 import { ReviewsFilters } from './ReviewsFilters';
 
 interface ReviewsSectionProps {
-    schoolUuid: string;
     reviews: SchoolReview[];
     totalCount: number;
     summary: SchoolReviewsSummary;
-    canManageReviews: boolean;
 }
 
 export const ReviewsSection = ({
-    schoolUuid,
     reviews,
     totalCount,
     summary,
-    canManageReviews,
 }: ReviewsSectionProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -40,12 +36,7 @@ export const ReviewsSection = ({
                 <div className="space-y-3">
                     {reviews.length > 0 ? (
                         reviews.map((review) => (
-                            <ReviewCard
-                                key={review.uuid}
-                                review={review}
-                                schoolUuid={schoolUuid}
-                                canManageReviews={canManageReviews}
-                            />
+                            <ReviewCard key={review.uuid} review={review} />
                         ))
                     ) : (
                         <div className="border-border text-muted-foreground rounded-xl border p-6 text-center text-sm">

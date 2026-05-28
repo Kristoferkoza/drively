@@ -2,6 +2,8 @@ import z from 'zod';
 
 import { dateSchema } from '@/lib/schemas/transforms';
 
+export const schoolReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
+
 export const schoolReviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),
@@ -11,7 +13,8 @@ export const schoolReviewSchema = z.object({
     rating: z.int().min(1).max(5),
     date: dateSchema,
     comment: z.string(),
-    isPublic: z.boolean(),
+    status: schoolReviewStatusSchema,
+    statusLabel: z.string(),
 });
 
 export const reviewRatingCountSchema = z.object({
@@ -30,6 +33,7 @@ export const schoolReviewsSummarySchema = z.object({
     allCount: z.int(),
     publicCount: z.int(),
     hiddenCount: z.int(),
+    pendingCount: z.int(),
     ratingCounts: z.array(reviewRatingCountSchema),
     categoryCounts: z.array(reviewCategoryCountSchema),
 });
@@ -40,6 +44,7 @@ export const schoolReviewsResponseSchema = z.object({
     summary: schoolReviewsSummarySchema,
 });
 
+export type SchoolReviewStatus = z.infer<typeof schoolReviewStatusSchema>;
 export type SchoolReview = z.infer<typeof schoolReviewSchema>;
 export type SchoolReviewsSummary = z.infer<typeof schoolReviewsSummarySchema>;
 export type SchoolReviewsResponse = z.infer<typeof schoolReviewsResponseSchema>;

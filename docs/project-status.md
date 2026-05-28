@@ -17,9 +17,9 @@ The following areas have current backend integrations and should be treated as s
 - dashboard navigation state,
 - public school search and public school details,
 - public course offer details, provider-neutral checkout and enrollment,
-- student course list, course details, readiness, course document uploads, exams and upcoming lessons,
+- student course list, course details, readiness, course document uploads, exams, course review submission and upcoming lessons,
 - school staff memberships and school dashboard,
-- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and reviews,
+- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and review moderation,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
@@ -47,6 +47,7 @@ The following areas still contain mock or placeholder code and should not be use
 - School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
 - School dashboard cards no longer keep local `lib/mock.ts` fixtures. The school overview reads membership details and dashboard summaries from backend-backed server helpers.
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder.
+- Course details now include a student review card. New reviews are submitted as pending and moderated from the school reviews panel.
 
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.
 

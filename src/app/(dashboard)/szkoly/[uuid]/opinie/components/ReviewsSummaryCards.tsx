@@ -1,4 +1,4 @@
-import { Eye, EyeOff, MessageSquareText, Star } from 'lucide-react';
+import { Clock3, Eye, EyeOff, MessageSquareText, Star } from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity/EntitySummaryCards';
 
@@ -29,6 +29,11 @@ export const ReviewsSummaryCards = ({ summary }: ReviewsSummaryCardsProps) => (
                 label: 'Publiczne',
                 value: summary.publicCount,
                 icon: Eye,
+            },
+            {
+                label: 'Oczekujące',
+                value: summary.pendingCount,
+                icon: Clock3,
             },
             {
                 label: 'Ukryte',
