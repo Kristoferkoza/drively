@@ -41,6 +41,8 @@ In `range` mode the popover must stay open after the first date click and close 
 
 Keep the trigger accessible by forwarding `aria-label` and `aria-describedby` to the button-like trigger. Do not set unsupported `aria-invalid` or `aria-required` attributes on the trigger button; use hidden inputs for native required validation and `data-invalid` for visual invalid styling. Keep the popover constrained to the viewport so the calendar remains usable on mobile and desktop screens.
 
+The calendar header should keep the current month label centered and render previous/next month buttons as visible controls. The navigation toolbar is layered above the caption area, while the buttons keep their own pointer events and focus ring so they remain both visible and keyboard-accessible.
+
 ## File structure
 
 Keep the component split by responsibility:

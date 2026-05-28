@@ -58,21 +58,21 @@ function Calendar({
                     defaultClassNames.month,
                 ),
                 nav: cn(
-                    'absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1',
+                    'pointer-events-none absolute inset-x-0 top-0 z-10 flex h-(--cell-size) w-full items-center justify-between gap-1',
                     defaultClassNames.nav,
                 ),
                 button_previous: cn(
                     buttonVariants({ variant: buttonVariant }),
-                    'size-(--cell-size) p-0 select-none aria-disabled:opacity-50',
+                    'pointer-events-auto size-(--cell-size) p-0 select-none aria-disabled:opacity-50 focus-visible:z-20',
                     defaultClassNames.button_previous,
                 ),
                 button_next: cn(
                     buttonVariants({ variant: buttonVariant }),
-                    'size-(--cell-size) p-0 select-none aria-disabled:opacity-50',
+                    'pointer-events-auto size-(--cell-size) p-0 select-none aria-disabled:opacity-50 focus-visible:z-20',
                     defaultClassNames.button_next,
                 ),
                 month_caption: cn(
-                    'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)',
+                    'relative z-0 flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)',
                     defaultClassNames.month_caption,
                 ),
                 dropdowns: cn(
@@ -88,7 +88,7 @@ function Calendar({
                     defaultClassNames.dropdown,
                 ),
                 caption_label: cn(
-                    'font-medium select-none',
+                    'font-bold text-gray-950 select-none',
                     captionLayout === 'label'
                         ? 'text-sm'
                         : 'flex h-8 items-center gap-1 rounded-md pr-1 pl-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground',
@@ -113,10 +113,7 @@ function Calendar({
                     defaultClassNames.week_number,
                 ),
                 day: cn(
-                    'group/day relative aspect-square h-full w-full p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-md',
-                    props.showWeekNumber
-                        ? '[&:nth-child(2)[data-selected=true]_button]:rounded-l-md'
-                        : '[&:first-child[data-selected=true]_button]:rounded-l-md',
+                    'group/day relative aspect-square h-full w-full p-0 text-sm text-center select-none',
                     defaultClassNames.day,
                 ),
                 range_start: cn(
@@ -158,7 +155,10 @@ function Calendar({
                     if (orientation === 'left') {
                         return (
                             <ChevronLeftIcon
-                                className={cn('size-4', className)}
+                                className={cn(
+                                    'size-5 shrink-0 stroke-current',
+                                    className,
+                                )}
                                 {...props}
                             />
                         );
@@ -167,7 +167,10 @@ function Calendar({
                     if (orientation === 'right') {
                         return (
                             <ChevronRightIcon
-                                className={cn('size-4', className)}
+                                className={cn(
+                                    'size-5 shrink-0 stroke-current',
+                                    className,
+                                )}
                                 {...props}
                             />
                         );
@@ -175,7 +178,10 @@ function Calendar({
 
                     return (
                         <ChevronDownIcon
-                            className={cn('size-4', className)}
+                            className={cn(
+                                'size-5 shrink-0 stroke-current',
+                                className,
+                            )}
                             {...props}
                         />
                     );
