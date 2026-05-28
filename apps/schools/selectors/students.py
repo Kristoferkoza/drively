@@ -14,7 +14,7 @@ def get_user_course_enrollments(user):
 
     return (
         CourseEnrollment.objects.filter(user=user)
-        .select_related("school", "payment", "course_offer", "course_offer__category")
+        .select_related("school", "payment", "course_offer", "course_offer__category", "review", "review__category")
         .prefetch_related(
             Prefetch(
                 "driving_lessons",

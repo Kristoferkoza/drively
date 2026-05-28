@@ -1,4 +1,13 @@
-from .common import SchoolReview, serializers
+from .common import (
+    CourseEnrollmentStatus,
+    DrivingLessonStatus,
+    LicenseCategory,
+    SchoolReview,
+    SchoolReviewStatus,
+    get_user_display_name,
+    serializers,
+    timezone,
+)
 
 
 class SchoolReviewSerializer(serializers.ModelSerializer):
@@ -10,7 +19,7 @@ class SchoolReviewSerializer(serializers.ModelSerializer):
     )
     category = serializers.CharField(source="category.code")
     categoryName = serializers.CharField(source="category.name")
-    isPublic = serializers.BooleanField(source="is_public")
+    statusLabel = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolReview
@@ -23,8 +32,12 @@ class SchoolReviewSerializer(serializers.ModelSerializer):
             "rating",
             "date",
             "comment",
-            "isPublic",
+            "status",
+            "statusLabel",
         )
+
+    def get_statusLabel(self, instance):
+        return instance.get_status_display()
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -48,6 +61,7 @@ class SchoolReviewSummarySerializer(serializers.Serializer):
     allCount = serializers.IntegerField(min_value=0)
     publicCount = serializers.IntegerField(min_value=0)
     hiddenCount = serializers.IntegerField(min_value=0)
+    pendingCount = serializers.IntegerField(min_value=0)
     ratingCounts = SchoolReviewRatingCountSerializer(many=True)
     categoryCounts = SchoolReviewCategoryCountSerializer(many=True)
 
@@ -58,13 +72,63 @@ class SchoolReviewListResponseSerializer(serializers.Serializer):
     summary = SchoolReviewSummarySerializer()
 
 
-class SchoolReviewVisibilityUpdateSerializer(serializers.Serializer):
-    isPublic = serializers.BooleanField()
+class CourseReviewCreateSerializer(serializers.Serializer):
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(
+        allow_blank=True,
+        max_length=2000,
+        trim_whitespace=True,
+    )
 
-    def update(self, instance, validated_data):
-        instance.is_public = validated_data["isPublic"]
-        instance.save(update_fields=("is_public",))
-        return instance
+    default_error_messages = {
+        "duplicate": "Opinia dla tego kursu została już dodana.",
+        "too_early": (
+            "Opinię możesz dodać po pierwszej zakończonej jeździe "
+            "lub po zakończeniu kursu."
+        ),
+        "missing_category": "Nie można ustalić kategorii prawa jazdy dla tego kursu.",
+    }
+
+    def validate(self, attrs):
+        enrollment = self.context["enrollment"]
+        if SchoolReview.objects.filter(enrollment=enrollment).exists():
+            self.fail("duplicate")
+
+        has_completed_lesson = enrollment.driving_lessons.filter(
+            status=DrivingLessonStatus.COMPLETED,
+        ).exists()
+        has_practice_progress = enrollment.practice_done > 0
+        course_finished = enrollment.status == CourseEnrollmentStatus.INACTIVE
+        if not (has_completed_lesson or has_practice_progress or course_finished):
+            self.fail("too_early")
+
+        return attrs
+
+    def _get_category(self, enrollment):
+        offer = getattr(enrollment, "course_offer", None)
+        if offer is not None and getattr(offer, "category_id", None):
+            return offer.category
+
+        try:
+            return LicenseCategory.objects.get(code=enrollment.category)
+        except LicenseCategory.DoesNotExist:
+            self.fail("missing_category")
 
     def create(self, validated_data):
-        raise NotImplementedError("School reviews cannot be created here.")
+        enrollment = self.context["enrollment"]
+        user = self.context["request"].user
+        return SchoolReview.objects.create(
+            school=enrollment.school,
+            enrollment=enrollment,
+            author=user,
+            author_name=get_user_display_name(user),
+            author_avatar_url=getattr(user, "avatar_url", "") or "",
+            category=self._get_category(enrollment),
+            rating=validated_data["rating"],
+            comment=validated_data.get("comment", ""),
+            date=timezone.localdate(),
+            status=SchoolReviewStatus.PUBLIC,
+        )
+
+    def to_representation(self, instance):
+        return SchoolReviewSerializer(instance, context=self.context).data

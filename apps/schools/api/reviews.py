@@ -1,23 +1,21 @@
-from django.db.models import Avg, Count, Q
-
 from django.db import transaction
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404
+from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import SchoolReview
+from ..models import CourseEnrollment, SchoolReview, SchoolReviewStatus
 from ..permissions import REVIEW_VIEW_PERMISSION_KEYS
-from .memberships import get_staff_membership_with_permissions
 from ..serializers.reviews import (
+    CourseReviewCreateSerializer,
     SchoolReviewListResponseSerializer,
     SchoolReviewSerializer,
-    SchoolReviewVisibilityUpdateSerializer,
 )
-
-REVIEW_MANAGE_PERMISSION_KEYS = ("canManageReviews",)
+from .memberships import get_staff_membership_with_permissions
 
 
 def get_school_review_membership(user, school_uuid):
@@ -29,24 +27,21 @@ def get_school_review_membership(user, school_uuid):
     )
 
 
-def get_school_review_management_membership(user, school_uuid):
-    return get_staff_membership_with_permissions(
-        user,
-        school_uuid,
-        REVIEW_MANAGE_PERMISSION_KEYS,
-        "Nie masz uprawnień do zarządzania opiniami tej szkoły.",
+def get_school_review_queryset(school):
+    return (
+        SchoolReview.objects.filter(school=school)
+        .select_related("category", "author", "enrollment")
     )
 
 
-def get_school_review_queryset(school):
-    return SchoolReview.objects.filter(school=school).select_related("category")
-
-
 def get_review_status_filter(value):
-    if value in {"public", "visible"}:
-        return True
-    if value in {"hidden", "private"}:
-        return False
+    normalized = (value or "").strip().lower()
+    if normalized in {"public", "visible", "published"}:
+        return SchoolReviewStatus.PUBLIC
+    if normalized in {"hidden", "private"}:
+        return SchoolReviewStatus.HIDDEN
+    if normalized in {"pending", "waiting"}:
+        return SchoolReviewStatus.PENDING
     return None
 
 
@@ -61,7 +56,7 @@ def parse_rating_filter(value):
 
 
 def build_review_summary(queryset):
-    public_queryset = queryset.filter(is_public=True)
+    public_queryset = queryset.filter(status=SchoolReviewStatus.PUBLIC)
     average = public_queryset.aggregate(average=Avg("rating"))["average"] or 0
     rating_counts = {
         row["rating"]: row["count"]
@@ -77,7 +72,8 @@ def build_review_summary(queryset):
         "averageRating": round(float(average), 2),
         "allCount": queryset.count(),
         "publicCount": public_queryset.count(),
-        "hiddenCount": queryset.filter(is_public=False).count(),
+        "hiddenCount": queryset.filter(status=SchoolReviewStatus.HIDDEN).count(),
+        "pendingCount": queryset.filter(status=SchoolReviewStatus.PENDING).count(),
         "ratingCounts": [
             {"rating": rating, "count": rating_counts.get(rating, 0)}
             for rating in range(5, 0, -1)
@@ -108,7 +104,7 @@ def apply_review_filters(queryset, request):
         request.query_params.get("status") or ""
     )
     if status_filter is not None:
-        queryset = queryset.filter(is_public=status_filter)
+        queryset = queryset.filter(status=status_filter)
 
     rating_filter = parse_rating_filter(
         request.query_params.get("rating") or request.query_params.get("ocena")
@@ -163,25 +159,27 @@ class SchoolReviewListView(APIView):
         return Response(serializer.data)
 
 
-class SchoolReviewDetailView(APIView):
+class MyCourseReviewCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
-    def patch(self, request, school_uuid, review_uuid):
-        membership = get_school_review_management_membership(
-            request.user,
-            school_uuid,
+    def post(self, request, course_uuid):
+        enrollment = get_object_or_404(
+            CourseEnrollment.objects.select_for_update(of=("self",)).select_related(
+                "school",
+                "course_offer",
+                "course_offer__category",
+            ),
+            user=request.user,
+            uuid=course_uuid,
         )
-        review = get_object_or_404(
-            SchoolReview.objects.select_for_update().select_related("category"),
-            school=membership.school,
-            uuid=review_uuid,
-        )
-        serializer = SchoolReviewVisibilityUpdateSerializer(
-            review,
+        serializer = CourseReviewCreateSerializer(
             data=request.data,
-            partial=True,
+            context={"request": request, "enrollment": enrollment},
         )
         serializer.is_valid(raise_exception=True)
         review = serializer.save()
-        return Response(SchoolReviewSerializer(review).data)
+        return Response(
+            SchoolReviewSerializer(review).data,
+            status=status.HTTP_201_CREATED,
+        )

@@ -83,6 +83,7 @@ Student endpoints:
 - `GET my-courses/` - current user's course enrollments.
 - `GET my-courses/{course_uuid}/` - course enrollment details.
 - `GET my-courses/{course_uuid}/readiness/` - course readiness summary.
+- `POST my-courses/{course_uuid}/review/` - creates the current student's public review for a reviewable course.
 - `GET/POST my-courses/{course_uuid}/exams/` - student-side course exams.
 - `GET/PATCH/DELETE my-courses/{course_uuid}/exams/{exam_uuid}/` - student-side course exam detail.
 - `GET my-lessons/upcoming/` - upcoming lessons for the current user.
@@ -100,7 +101,7 @@ Main areas:
 - `dashboard/` - school dashboard payload.
 - `availability/` - school and instructor availability.
 - `settings/` - school profile, organization and preference settings.
-- `reviews/` - school reviews, filters, pagination and visibility moderation.
+- `reviews/` - school reviews, filters and pagination.
 - `announcements/` - school announcements.
 - `course-offers/` - course offer management.
 - `students/` - student and readiness management.
@@ -113,7 +114,7 @@ Main areas:
 
 Permission checks should use helpers from `apps/schools/permissions.py`, not direct ad hoc reads of membership permission dictionaries.
 
-See [School settings](school-settings.md) for the settings payload and permission rules. See [School reviews](reviews.md) for review list filters and moderation rules. See [School lessons](school-lessons.md) for the paginated lesson list response and scheduling mutations.
+See [School settings](school-settings.md) for the settings payload and permission rules. See [School reviews](reviews.md) for student review creation, review list filters and visibility rules. See [School lessons](school-lessons.md) for the paginated lesson list response and scheduling mutations.
 
 ## Theory
 

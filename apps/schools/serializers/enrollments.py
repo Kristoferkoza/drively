@@ -19,6 +19,7 @@ from ..services.payment_providers import (
 from ..services.readiness import sync_required_course_documents
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
+from .reviews import SchoolReviewSerializer
 
 
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
@@ -35,6 +36,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     progress = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
     exams = serializers.SerializerMethodField()
+    review = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseEnrollment
@@ -55,6 +57,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "progress",
             "payment",
             "exams",
+            "review",
         )
 
     def get_school(self, enrollment):
@@ -117,12 +120,21 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     def get_exams(self, enrollment):
         exams = getattr(enrollment, "prefetched_course_exams", None)
         if exams is None:
-            exams = enrollment.exams.select_related("enrollment", "enrollment__user").order_by(
+            exams = enrollment.exams.select_related(
+                "enrollment",
+                "enrollment__user",
+            ).order_by(
                 "scheduled_at",
                 "created_at",
                 "id",
             )
         return CourseExamSerializer(exams, many=True).data
+
+    def get_review(self, enrollment):
+        review = getattr(enrollment, "review", None)
+        if review is None:
+            return None
+        return SchoolReviewSerializer(review, context=self.context).data
 
     def get_progress(self, enrollment):
         return {

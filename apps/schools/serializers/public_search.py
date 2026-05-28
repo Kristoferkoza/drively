@@ -4,6 +4,7 @@ from .common import (
     SchoolCourseOffer,
     SchoolInstructor,
     SchoolReview,
+    SchoolReviewStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
     build_eligibility,
@@ -209,7 +210,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         return PublicVehicleSerializer(vehicles, many=True).data
 
     def get_reviews(self, school):
-        reviews = school.reviews.filter(is_public=True).select_related("category")[:5]
+        reviews = school.reviews.filter(
+            status=SchoolReviewStatus.PUBLIC,
+        ).select_related("category")[:5]
         return PublicReviewSerializer(reviews, many=True).data
 
     def get_courses(self, school):

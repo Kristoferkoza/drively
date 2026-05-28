@@ -20,7 +20,7 @@ School domain models live in `apps/schools/models/` and are grouped by domain:
 - `schools.py` keeps the root driving school model and join-code generation,
 - `offers.py`, `enrollments.py`, `lessons.py`, `documents.py`, `exams.py`, and `payments.py` keep course lifecycle models,
 - `staff.py`, `availability.py`, and `vehicles.py` keep operational panel resources,
-- `reviews.py` and `announcements.py` keep public/community-facing records,
+- `reviews.py` and `announcements.py` keep public/community-facing records; reviews can be tied to student course enrollments and use `PUBLIC`, `PENDING` and `HIDDEN` statuses, with school APIs kept read-only for visibility,
 - `choices.py` and `utils.py` keep shared enums and migration-safe helper callables.
 
 Import models from `apps.schools.models` in serializers, selectors, services and tests. Treat concrete files inside `apps/schools/models/` as package internals to keep future reorganizations localized.

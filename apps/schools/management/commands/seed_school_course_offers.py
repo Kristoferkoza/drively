@@ -14,6 +14,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolInstructor,
     SchoolReview,
+    SchoolReviewStatus,
     SchoolVehicle,
 )
 
@@ -638,7 +639,7 @@ def upsert_reviews(
             defaults={
                 "rating": review_data["rating"],
                 "comment": review_data["comment"],
-                "is_public": True,
+                "status": SchoolReviewStatus.PUBLIC,
             },
         )
 

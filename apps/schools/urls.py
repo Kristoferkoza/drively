@@ -58,7 +58,7 @@ from .api.public_search import (
     PublicDrivingSchoolDetailView,
     PublicDrivingSchoolSearchView,
 )
-from .api.reviews import SchoolReviewDetailView, SchoolReviewListView
+from .api.reviews import MyCourseReviewCreateView, SchoolReviewListView
 from .api.settings import SchoolSettingsView
 from .api.staff import SchoolStaffDetailView, SchoolStaffListView
 from .api.students import (
@@ -108,11 +108,6 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/reviews/",
         SchoolReviewListView.as_view(),
         name="school-review-list",
-    ),
-    path(
-        "memberships/<uuid:school_uuid>/reviews/<uuid:review_uuid>/",
-        SchoolReviewDetailView.as_view(),
-        name="school-review-detail",
     ),
     path(
         "memberships/<uuid:school_uuid>/availability/me/",
@@ -249,6 +244,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/readiness/",
         MyCourseReadinessView.as_view(),
         name="my-course-readiness",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/review/",
+        MyCourseReviewCreateView.as_view(),
+        name="my-course-review-create",
     ),
     path(
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",

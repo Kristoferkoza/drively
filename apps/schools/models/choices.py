@@ -83,6 +83,12 @@ class SchoolAnnouncementVisibility(models.TextChoices):
     PUBLIC = "PUBLIC", "Publiczne"
 
 
+class SchoolReviewStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekująca"
+    PUBLIC = "PUBLIC", "Publiczna"
+    HIDDEN = "HIDDEN", "Ukryta"
+
+
 class AvailabilityWeekday(models.IntegerChoices):
     MONDAY = 0, "Poniedziałek"
     TUESDAY = 1, "Wtorek"

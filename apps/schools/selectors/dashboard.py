@@ -13,6 +13,7 @@ from ..models import (
     SchoolAnnouncement,
     SchoolAnnouncementVisibility,
     SchoolReview,
+    SchoolReviewStatus,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
@@ -198,7 +199,10 @@ def get_school_dashboard_reviews(school, permissions):
     if not has_any_work_permission(permissions, REVIEW_VIEW_PERMISSION_KEYS):
         return {"averageRating": 0, "reviewCount": 0, "latestReviews": []}
 
-    reviews = SchoolReview.objects.filter(school=school, is_public=True).order_by(
+    reviews = SchoolReview.objects.filter(
+        school=school,
+        status=SchoolReviewStatus.PUBLIC,
+    ).order_by(
         "-date",
         "-id",
     )

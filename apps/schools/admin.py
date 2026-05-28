@@ -81,11 +81,11 @@ class SchoolVehicleAdmin(admin.ModelAdmin):
 
 @admin.register(SchoolReview)
 class SchoolReviewAdmin(admin.ModelAdmin):
-    list_display = ("author_name", "school", "category", "rating", "date", "is_public")
+    list_display = ("author_name", "school", "category", "rating", "date", "status")
     search_fields = ("author_name", "school__name", "comment")
-    list_filter = ("is_public", "rating", "category")
+    list_filter = ("status", "rating", "category")
     readonly_fields = ("uuid",)
-    autocomplete_fields = ("school", "category")
+    autocomplete_fields = ("school", "category", "author", "enrollment")
 
 
 @admin.register(SchoolAnnouncement)
