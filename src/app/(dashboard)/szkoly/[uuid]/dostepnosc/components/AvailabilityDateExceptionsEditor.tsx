@@ -5,6 +5,7 @@ import { useActionState, useEffect, useMemo, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { DatePicker } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -82,7 +83,8 @@ export const AvailabilityDateExceptionsEditor = ({
     const sortedRows = useMemo(
         () =>
             [...rows].sort((first, second) => {
-                if (first.date === second.date) return first.from.localeCompare(second.from);
+                if (first.date === second.date)
+                    return first.from.localeCompare(second.from);
                 return first.date.localeCompare(second.date);
             }),
         [rows],
@@ -90,7 +92,9 @@ export const AvailabilityDateExceptionsEditor = ({
 
     const updateRow = (
         rowKey: string,
-        updater: (row: EditableAvailabilityDateException) => EditableAvailabilityDateException,
+        updater: (
+            row: EditableAvailabilityDateException,
+        ) => EditableAvailabilityDateException,
     ) => {
         setRows((currentRows) =>
             currentRows.map((row) =>
@@ -137,26 +141,33 @@ export const AvailabilityDateExceptionsEditor = ({
                                 >
                                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_9rem_9rem_10rem_auto] md:items-end">
                                         <div className="space-y-1.5">
-                                            <Label htmlFor={`exception.${index}.date`}>
+                                            <Label
+                                                htmlFor={`exception.${index}.date`}
+                                            >
                                                 Data
                                             </Label>
-                                            <Input
+                                            <DatePicker
                                                 id={`exception.${index}.date`}
                                                 name={`exception.${index}.date`}
-                                                type="date"
                                                 value={row.date}
-                                                onChange={(event) =>
-                                                    updateRow(rowKey, (currentRow) => ({
-                                                        ...currentRow,
-                                                        date: event.target.value,
-                                                    }))
+                                                onValueChange={(value) =>
+                                                    updateRow(
+                                                        rowKey,
+                                                        (currentRow) => ({
+                                                            ...currentRow,
+                                                            date: value,
+                                                        }),
+                                                    )
                                                 }
+                                                placeholder="Wybierz datę"
                                                 required
                                             />
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <Label htmlFor={`exception.${index}.from`}>
+                                            <Label
+                                                htmlFor={`exception.${index}.from`}
+                                            >
                                                 Od
                                             </Label>
                                             <Input
@@ -165,17 +176,23 @@ export const AvailabilityDateExceptionsEditor = ({
                                                 type="time"
                                                 value={row.from}
                                                 onChange={(event) =>
-                                                    updateRow(rowKey, (currentRow) => ({
-                                                        ...currentRow,
-                                                        from: event.target.value,
-                                                    }))
+                                                    updateRow(
+                                                        rowKey,
+                                                        (currentRow) => ({
+                                                            ...currentRow,
+                                                            from: event.target
+                                                                .value,
+                                                        }),
+                                                    )
                                                 }
                                                 required
                                             />
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <Label htmlFor={`exception.${index}.to`}>
+                                            <Label
+                                                htmlFor={`exception.${index}.to`}
+                                            >
                                                 Do
                                             </Label>
                                             <Input
@@ -184,34 +201,53 @@ export const AvailabilityDateExceptionsEditor = ({
                                                 type="time"
                                                 value={row.to}
                                                 onChange={(event) =>
-                                                    updateRow(rowKey, (currentRow) => ({
-                                                        ...currentRow,
-                                                        to: event.target.value,
-                                                    }))
+                                                    updateRow(
+                                                        rowKey,
+                                                        (currentRow) => ({
+                                                            ...currentRow,
+                                                            to: event.target
+                                                                .value,
+                                                        }),
+                                                    )
                                                 }
                                                 required
                                             />
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <Label htmlFor={`exception.${index}.isAvailable`}>
+                                            <Label
+                                                htmlFor={`exception.${index}.isAvailable`}
+                                            >
                                                 Typ
                                             </Label>
                                             <select
                                                 id={`exception.${index}.isAvailable`}
                                                 name={`exception.${index}.isAvailable`}
-                                                value={row.isAvailable ? 'true' : 'false'}
+                                                value={
+                                                    row.isAvailable
+                                                        ? 'true'
+                                                        : 'false'
+                                                }
                                                 onChange={(event) =>
-                                                    updateRow(rowKey, (currentRow) => ({
-                                                        ...currentRow,
-                                                        isAvailable:
-                                                            event.target.value === 'true',
-                                                    }))
+                                                    updateRow(
+                                                        rowKey,
+                                                        (currentRow) => ({
+                                                            ...currentRow,
+                                                            isAvailable:
+                                                                event.target
+                                                                    .value ===
+                                                                'true',
+                                                        }),
+                                                    )
                                                 }
                                                 className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                                             >
-                                                <option value="false">Niedostępność</option>
-                                                <option value="true">Dodatkowa dostępność</option>
+                                                <option value="false">
+                                                    Niedostępność
+                                                </option>
+                                                <option value="true">
+                                                    Dodatkowa dostępność
+                                                </option>
                                             </select>
                                         </div>
 
@@ -223,12 +259,17 @@ export const AvailabilityDateExceptionsEditor = ({
                                             onClick={() => removeRow(rowKey)}
                                             aria-label="Usuń wyjątek dostępności"
                                         >
-                                            <Trash2 className="size-4" aria-hidden="true" />
+                                            <Trash2
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
                                         </Button>
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <Label htmlFor={`exception.${index}.note`}>
+                                        <Label
+                                            htmlFor={`exception.${index}.note`}
+                                        >
                                             Notatka
                                         </Label>
                                         <Textarea
@@ -236,10 +277,14 @@ export const AvailabilityDateExceptionsEditor = ({
                                             name={`exception.${index}.note`}
                                             value={row.note}
                                             onChange={(event) =>
-                                                updateRow(rowKey, (currentRow) => ({
-                                                    ...currentRow,
-                                                    note: event.target.value,
-                                                }))
+                                                updateRow(
+                                                    rowKey,
+                                                    (currentRow) => ({
+                                                        ...currentRow,
+                                                        note: event.target
+                                                            .value,
+                                                    }),
+                                                )
                                             }
                                             placeholder="Np. urlop instruktora, zamknięcie szkoły, dodatkowy dyżur"
                                         />
@@ -253,7 +298,12 @@ export const AvailabilityDateExceptionsEditor = ({
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={() => setRows((currentRows) => [...currentRows, createEmptyException()])}
+                            onClick={() =>
+                                setRows((currentRows) => [
+                                    ...currentRows,
+                                    createEmptyException(),
+                                ])
+                            }
                         >
                             <Plus className="size-4" aria-hidden="true" />
                             Dodaj wyjątek

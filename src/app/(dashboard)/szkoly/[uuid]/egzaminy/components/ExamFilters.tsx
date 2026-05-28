@@ -4,6 +4,7 @@ import type { TransitionStartFunction } from 'react';
 
 import { parseAsString, useQueryStates } from 'nuqs';
 
+import { DatePicker } from '@/components/date-picker';
 import { EntityFiltersCard } from '@/components/entity';
 import { Input } from '@/components/ui/input';
 import {
@@ -54,16 +55,16 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
         void setFilters({ status: value, offset: '0' });
     };
 
-    const updateDateFrom = (value: string) => {
-        void setFilters({ od: value, offset: '0' });
-    };
-
-    const updateDateTo = (value: string) => {
-        void setFilters({ do: value, offset: '0' });
+    const updateDateRange = (value: { from?: string; to?: string }) => {
+        void setFilters({
+            od: value.from ?? '',
+            do: value.to ?? '',
+            offset: '0',
+        });
     };
 
     return (
-        <EntityFiltersCard contentClassName="grid gap-2 lg:grid-cols-[1.5fr_repeat(6,minmax(0,1fr))]">
+        <EntityFiltersCard contentClassName="grid gap-2 lg:grid-cols-[1.5fr_repeat(5,minmax(0,1fr))]">
             <Input
                 value={filters.szukaj}
                 onChange={(event) => updateSearch(event.target.value)}
@@ -115,17 +116,12 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
                     </option>
                 ))}
             </select>
-            <Input
-                value={filters.od}
-                onChange={(event) => updateDateFrom(event.target.value)}
-                type="date"
-                aria-label="Egzaminy od"
-            />
-            <Input
-                value={filters.do}
-                onChange={(event) => updateDateTo(event.target.value)}
-                type="date"
-                aria-label="Egzaminy do"
+            <DatePicker
+                mode="range"
+                value={{ from: filters.od, to: filters.do }}
+                onValueChange={updateDateRange}
+                placeholder="Zakres dat"
+                aria-label="Zakres dat egzaminów"
             />
         </EntityFiltersCard>
     );

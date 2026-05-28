@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form';
 
+import { DatePicker } from '@/components/date-picker';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import {
@@ -69,7 +70,14 @@ export const StepPersonal = () => {
                     <FormItem>
                         <Label htmlFor="birthDate">Data urodzenia</Label>
                         <FormControl>
-                            <Input id="birthDate" type="date" {...field} />
+                            <DatePicker
+                                id="birthDate"
+                                name={field.name}
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                placeholder="Wybierz datę urodzenia"
+                            />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

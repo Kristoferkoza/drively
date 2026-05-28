@@ -4,6 +4,7 @@ This document tracks the frontend state that is important for manual testing and
 
 ## Recently fixed manual-test issues
 
+- Native date inputs were replaced with a shared shadcn-based date picker that supports single dates and date ranges, uses the scoped `@daypicker/react` v10 API without relying on optional helper exports, and keeps the popover accessible on mobile and desktop.
 - Legacy school-module mock fixtures were removed after the school dashboard and detail modules moved to backend-backed data.
 - Dashboard sessions now refresh the short-lived access token through middleware and a one-time API retry path before redirecting to `/logowanie`.
 - Public school search pagination now stores `page` and `pageSize` in the URL and sends `limit` and `offset` to the backend.
@@ -19,7 +20,7 @@ The following areas have current backend integrations and should be treated as s
 - public course offer details, provider-neutral checkout and enrollment,
 - student course list, course details, readiness, course document uploads, exams, course review submission and upcoming lessons,
 - school staff memberships and school dashboard,
-- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and review moderation,
+- school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and read-only review visibility,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
@@ -47,7 +48,7 @@ The following areas still contain mock or placeholder code and should not be use
 - School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
 - School dashboard cards no longer keep local `lib/mock.ts` fixtures. The school overview reads membership details and dashboard summaries from backend-backed server helpers.
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder.
-- Course details now include a student review card. New reviews are submitted as pending and moderated from the school reviews panel.
+- Course details now include a student review card. New reviews are published immediately; schools can review feedback but cannot hide negative opinions.
 
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.
 

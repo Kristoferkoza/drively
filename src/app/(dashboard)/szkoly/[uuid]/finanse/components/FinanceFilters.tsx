@@ -2,13 +2,13 @@
 
 import { useState, type TransitionStartFunction } from 'react';
 
-import { debounce, parseAsString, useQueryState } from 'nuqs';
+import { debounce, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 
+import { DatePicker } from '@/components/date-picker';
 import { EntityFiltersCard } from '@/components/entity';
 import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect } from '@/components/select';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import {
@@ -40,27 +40,38 @@ export const FinanceFilters = ({
     );
     const [category, setCategory] = useQueryState(
         'kategoria',
-        parseAsString.withDefault('').withOptions({ shallow: false, startTransition }),
+        parseAsString
+            .withDefault('')
+            .withOptions({ shallow: false, startTransition }),
     );
     const [status, setStatus] = useQueryState(
         'status',
-        parseAsString.withDefault('').withOptions({ shallow: false, startTransition }),
+        parseAsString
+            .withDefault('')
+            .withOptions({ shallow: false, startTransition }),
     );
-    const [dateFrom, setDateFrom] = useQueryState(
-        'od',
-        parseAsString.withDefault('').withOptions({ shallow: false, startTransition }),
-    );
-    const [dateTo, setDateTo] = useQueryState(
-        'do',
-        parseAsString.withDefault('').withOptions({ shallow: false, startTransition }),
+    const [{ od: dateFrom, do: dateTo }, setDateFilters] = useQueryStates(
+        {
+            od: parseAsString.withDefault(''),
+            do: parseAsString.withDefault(''),
+        },
+        { shallow: false, startTransition },
     );
 
-    const activeFiltersCount = [status, dateFrom, dateTo].filter(Boolean).length;
+    const activeFiltersCount = [status, dateFrom, dateTo].filter(
+        Boolean,
+    ).length;
+
+    const setDateRange = (value: { from?: string; to?: string }) => {
+        void setDateFilters({
+            od: value.from ?? '',
+            do: value.to ?? '',
+        });
+    };
 
     const clearSheetFilters = () => {
         void setStatus('');
-        void setDateFrom('');
-        void setDateTo('');
+        void setDateFilters({ od: '', do: '' });
     };
 
     return (
@@ -106,25 +117,15 @@ export const FinanceFilters = ({
                         containerClassName="w-full"
                     />
 
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="finance-date-from">Od</Label>
-                            <Input
-                                id="finance-date-from"
-                                type="date"
-                                value={dateFrom}
-                                onChange={(e) => setDateFrom(e.target.value)}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="finance-date-to">Do</Label>
-                            <Input
-                                id="finance-date-to"
-                                type="date"
-                                value={dateTo}
-                                onChange={(e) => setDateTo(e.target.value)}
-                            />
-                        </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="finance-date-range">Zakres dat</Label>
+                        <DatePicker
+                            id="finance-date-range"
+                            mode="range"
+                            value={{ from: dateFrom, to: dateTo }}
+                            onValueChange={setDateRange}
+                            placeholder="Wybierz zakres dat"
+                        />
                     </div>
                 </FiltersSheet>
             </div>

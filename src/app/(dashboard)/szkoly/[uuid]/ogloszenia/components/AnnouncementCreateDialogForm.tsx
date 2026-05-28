@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
+import { DatePicker } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog';
@@ -148,7 +149,13 @@ export const AnnouncementCreateDialogForm = ({
                         <FormItem className="gap-2">
                             <FormLabel>Termin publikacji</FormLabel>
                             <FormControl>
-                                <Input type="date" {...field} />
+                                <DatePicker
+                                    name={field.name}
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    placeholder="Wybierz termin"
+                                />
                             </FormControl>
                             <FormDescription>
                                 Pole opcjonalne, jeśli schema na to pozwala.

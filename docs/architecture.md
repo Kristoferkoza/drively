@@ -67,6 +67,8 @@ src/utils/               Generic formatting and safety helpers.
 
 Prefer shared helpers for stable, repeated concepts such as pagination, time formatting, status labels, work permissions, server-action mutation orchestration, and typed API paths. Avoid moving one-off route logic to shared directories too early.
 
+Date inputs should use the shared `DatePicker` from `src/components/date-picker/`. It wraps the shadcn/Radix popover and `@daypicker/react`, supports both `single` and `range` modes, and keeps the trigger visually aligned with regular input fields. Do not introduce native `input type="date"` controls in forms or filters. The underlying `Calendar` must stay aligned with the installed DayPicker v10 API from `@daypicker/react`, expose real ARIA state on the trigger, and keep the popover constrained to the viewport so it remains usable on mobile and desktop screens. Keep the fallback `rdp-*` class names local to `Calendar` instead of importing optional helper utilities, so minor package export changes do not break type-checking.
+
 ## Rendering and state
 
 - Server pages fetch initial data and parse URL search params.

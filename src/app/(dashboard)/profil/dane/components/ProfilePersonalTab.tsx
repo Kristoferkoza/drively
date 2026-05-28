@@ -5,7 +5,11 @@ import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import type z from 'zod';
 
+import { DatePicker } from '@/components/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+
+import { cn } from '@/lib/cn';
 
 import { userProfileSchema } from '../lib/schemas';
 import type { UserProfile } from '../lib/schemas';
@@ -187,18 +191,32 @@ export const ProfilePersonalTab = ({
                         displayClassName="text-muted-foreground"
                     />
 
-                    <EditableTextField
-                        id={`${id}-birthDate`}
-                        label="Data urodzenia"
-                        isEditing={isEditing}
-                        value={draft.birthDate}
-                        displayValue={profile.birthDate}
-                        onValueChange={(next) =>
-                            setDraft((p) => ({ ...p, birthDate: next }))
-                        }
-                        autoComplete="bday"
-                        type="date"
-                    />
+                    <div className="space-y-2">
+                        <Label htmlFor={`${id}-birthDate`}>
+                            Data urodzenia
+                        </Label>
+
+                        {isEditing ? (
+                            <DatePicker
+                                id={`${id}-birthDate`}
+                                value={draft.birthDate}
+                                onValueChange={(next) =>
+                                    setDraft((p) => ({ ...p, birthDate: next }))
+                                }
+                                placeholder="Wybierz datę urodzenia"
+                            />
+                        ) : (
+                            <div
+                                className={cn(
+                                    'bg-muted text-foreground rounded-md px-4 py-3',
+                                    !profile.birthDate &&
+                                        'text-muted-foreground',
+                                )}
+                            >
+                                {profile.birthDate || '—'}
+                            </div>
+                        )}
+                    </div>
 
                     <EditableTextField
                         id={`${id}-phone`}

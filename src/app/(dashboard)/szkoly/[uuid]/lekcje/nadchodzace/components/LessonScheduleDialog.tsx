@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarPlus, Edit } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { DatePicker } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -19,7 +20,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import type { DrivingLesson, LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type {
+    DrivingLesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
 import {
     createLessonAction,
@@ -35,7 +39,8 @@ interface LessonScheduleDialogProps {
     lesson?: DrivingLesson;
 }
 
-const formatDateInputValue = (date: Date): string => date.toISOString().slice(0, 10);
+const formatDateInputValue = (date: Date): string =>
+    date.toISOString().slice(0, 10);
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
 
 const FieldError = ({ message }: { message?: string }) => {
@@ -66,7 +71,8 @@ export const LessonScheduleDialog = ({
             ),
         [options.students, selectedEnrollmentUuid],
     );
-    const selectedCategory = selectedStudent?.category ?? lesson?.category ?? 'B';
+    const selectedCategory =
+        selectedStudent?.category ?? lesson?.category ?? 'B';
 
     const instructorOptions = useMemo(
         () =>
@@ -77,7 +83,9 @@ export const LessonScheduleDialog = ({
     );
     const vehicleOptions = useMemo(
         () =>
-            options.vehicles.filter((vehicle) => vehicle.category === selectedCategory),
+            options.vehicles.filter(
+                (vehicle) => vehicle.category === selectedCategory,
+            ),
         [options.vehicles, selectedCategory],
     );
     const fieldErrors = state.fieldErrors ?? {};
@@ -116,17 +124,25 @@ export const LessonScheduleDialog = ({
                         {lesson ? 'Zmień termin jazdy' : 'Zaplanuj jazdę'}
                     </DialogTitle>
                     <DialogDescription>
-                        Wybierz kursanta, instruktora, pojazd i termin. Backend sprawdzi
-                        konflikty kursanta, instruktora oraz pojazdu.
+                        Wybierz kursanta, instruktora, pojazd i termin. Backend
+                        sprawdzi konflikty kursanta, instruktora oraz pojazdu.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form action={formAction} className="space-y-5">
                     <input type="hidden" name="schoolUuid" value={schoolUuid} />
                     {lesson && (
-                        <input type="hidden" name="lessonUuid" value={lesson.uuid} />
+                        <input
+                            type="hidden"
+                            name="lessonUuid"
+                            value={lesson.uuid}
+                        />
                     )}
-                    <input type="hidden" name="category" value={selectedCategory} />
+                    <input
+                        type="hidden"
+                        name="category"
+                        value={selectedCategory}
+                    />
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-2 sm:col-span-2">
@@ -136,14 +152,22 @@ export const LessonScheduleDialog = ({
                                 name="enrollmentUuid"
                                 value={selectedEnrollmentUuid}
                                 onChange={(event) =>
-                                    setSelectedEnrollmentUuid(event.target.value)
+                                    setSelectedEnrollmentUuid(
+                                        event.target.value,
+                                    )
                                 }
-                                aria-invalid={Boolean(fieldErrors.enrollmentUuid)}
+                                aria-invalid={Boolean(
+                                    fieldErrors.enrollmentUuid,
+                                )}
                                 className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 {options.students.map((student) => (
-                                    <option key={student.uuid} value={student.uuid}>
-                                        {student.name} · kat. {student.category} · {student.email}
+                                    <option
+                                        key={student.uuid}
+                                        value={student.uuid}
+                                    >
+                                        {student.name} · kat. {student.category}{' '}
+                                        · {student.email}
                                     </option>
                                 ))}
                             </select>
@@ -156,16 +180,28 @@ export const LessonScheduleDialog = ({
                                 key={`instructor-${selectedCategory}`}
                                 id="instructorUuid"
                                 name="instructorUuid"
-                                defaultValue={lesson?.instructorUuid ?? instructorOptions[0]?.uuid ?? ''}
+                                defaultValue={
+                                    lesson?.instructorUuid ??
+                                    instructorOptions[0]?.uuid ??
+                                    ''
+                                }
                                 disabled={!hasMatchingInstructor}
-                                aria-invalid={Boolean(fieldErrors.instructorUuid)}
+                                aria-invalid={Boolean(
+                                    fieldErrors.instructorUuid,
+                                )}
                                 className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {!hasMatchingInstructor && (
-                                    <option value="">Brak instruktora dla kat. {selectedCategory}</option>
+                                    <option value="">
+                                        Brak instruktora dla kat.{' '}
+                                        {selectedCategory}
+                                    </option>
                                 )}
                                 {instructorOptions.map((instructor) => (
-                                    <option key={instructor.uuid} value={instructor.uuid}>
+                                    <option
+                                        key={instructor.uuid}
+                                        value={instructor.uuid}
+                                    >
                                         {instructor.name}
                                     </option>
                                 ))}
@@ -186,16 +222,25 @@ export const LessonScheduleDialog = ({
                                 key={`vehicle-${selectedCategory}`}
                                 id="vehicleUuid"
                                 name="vehicleUuid"
-                                defaultValue={lesson?.vehicleUuid ?? vehicleOptions[0]?.uuid ?? ''}
+                                defaultValue={
+                                    lesson?.vehicleUuid ??
+                                    vehicleOptions[0]?.uuid ??
+                                    ''
+                                }
                                 disabled={!hasMatchingVehicle}
                                 aria-invalid={Boolean(fieldErrors.vehicleUuid)}
                                 className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {!hasMatchingVehicle && (
-                                    <option value="">Brak pojazdu dla kat. {selectedCategory}</option>
+                                    <option value="">
+                                        Brak pojazdu dla kat. {selectedCategory}
+                                    </option>
                                 )}
                                 {vehicleOptions.map((vehicle) => (
-                                    <option key={vehicle.uuid} value={vehicle.uuid}>
+                                    <option
+                                        key={vehicle.uuid}
+                                        value={vehicle.uuid}
+                                    >
                                         {vehicle.name} · kat. {vehicle.category}
                                     </option>
                                 ))}
@@ -212,11 +257,11 @@ export const LessonScheduleDialog = ({
 
                         <div className="space-y-2">
                             <Label htmlFor="lessonDate">Data</Label>
-                            <Input
+                            <DatePicker
                                 id="lessonDate"
                                 name="lessonDate"
-                                type="date"
                                 defaultValue={lessonDate}
+                                placeholder="Wybierz datę jazdy"
                                 aria-invalid={Boolean(fieldErrors.startsAt)}
                                 required
                             />
@@ -224,7 +269,9 @@ export const LessonScheduleDialog = ({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="startTime">Godzina rozpoczęcia</Label>
+                            <Label htmlFor="startTime">
+                                Godzina rozpoczęcia
+                            </Label>
                             <Input
                                 id="startTime"
                                 name="startTime"
@@ -237,7 +284,9 @@ export const LessonScheduleDialog = ({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="durationMinutes">Długość jazdy</Label>
+                            <Label htmlFor="durationMinutes">
+                                Długość jazdy
+                            </Label>
                             <Input
                                 id="durationMinutes"
                                 name="durationMinutes"
@@ -253,7 +302,9 @@ export const LessonScheduleDialog = ({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="practiceUnits">Jednostki praktyki</Label>
+                            <Label htmlFor="practiceUnits">
+                                Jednostki praktyki
+                            </Label>
                             <Input
                                 id="practiceUnits"
                                 name="practiceUnits"
@@ -262,7 +313,9 @@ export const LessonScheduleDialog = ({
                                 max={10}
                                 step={1}
                                 defaultValue={lesson?.practiceUnits ?? 1}
-                                aria-invalid={Boolean(fieldErrors.practiceUnits)}
+                                aria-invalid={Boolean(
+                                    fieldErrors.practiceUnits,
+                                )}
                                 required
                             />
                             <FieldError message={fieldErrors.practiceUnits} />

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Edit, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { DatePicker } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -78,8 +79,8 @@ export const VehicleDialog = ({
                         {vehicle ? 'Edytuj pojazd' : 'Dodaj pojazd'}
                     </DialogTitle>
                     <DialogDescription>
-                        Uzupełnij dane floty widoczne dla pracowników i używane przy
-                        planowaniu jazd.
+                        Uzupełnij dane floty widoczne dla pracowników i używane
+                        przy planowaniu jazd.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -124,7 +125,9 @@ export const VehicleDialog = ({
                                 type="number"
                                 min={1950}
                                 max={2100}
-                                defaultValue={vehicle?.year ?? new Date().getFullYear()}
+                                defaultValue={
+                                    vehicle?.year ?? new Date().getFullYear()
+                                }
                                 required
                             />
                         </div>
@@ -152,7 +155,10 @@ export const VehicleDialog = ({
                                 className={selectClassName}
                             >
                                 {categories.map((category) => (
-                                    <option key={category.code} value={category.code}>
+                                    <option
+                                        key={category.code}
+                                        value={category.code}
+                                    >
                                         {category.code} · {category.description}
                                     </option>
                                 ))}
@@ -160,7 +166,9 @@ export const VehicleDialog = ({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="transmission">Skrzynia biegów</Label>
+                            <Label htmlFor="transmission">
+                                Skrzynia biegów
+                            </Label>
                             <select
                                 id="transmission"
                                 name="transmission"
@@ -190,11 +198,13 @@ export const VehicleDialog = ({
                             <Label htmlFor="inspectionValidUntil">
                                 Przegląd ważny do
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="inspectionValidUntil"
                                 name="inspectionValidUntil"
-                                type="date"
-                                defaultValue={vehicle?.inspectionValidUntil ?? ''}
+                                defaultValue={
+                                    vehicle?.inspectionValidUntil ?? ''
+                                }
+                                placeholder="Wybierz datę przeglądu"
                             />
                         </div>
 
@@ -202,11 +212,13 @@ export const VehicleDialog = ({
                             <Label htmlFor="insuranceValidUntil">
                                 Ubezpieczenie ważne do
                             </Label>
-                            <Input
+                            <DatePicker
                                 id="insuranceValidUntil"
                                 name="insuranceValidUntil"
-                                type="date"
-                                defaultValue={vehicle?.insuranceValidUntil ?? ''}
+                                defaultValue={
+                                    vehicle?.insuranceValidUntil ?? ''
+                                }
+                                placeholder="Wybierz datę ubezpieczenia"
                             />
                         </div>
                     </div>
