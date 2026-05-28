@@ -1,56 +1,75 @@
 from django.urls import path
 
-from .views import (
+from .api.announcements import (
+    SchoolAnnouncementDetailView,
+    SchoolAnnouncementListCreateView,
+)
+from .api.availability import (
+    InstructorAvailabilityDetailView,
+    MyInstructorAvailabilityView,
+    SchoolAvailabilityView,
+)
+from .api.connections import UserConnectionsView
+from .api.courses import (
     CourseOfferEnrollmentCreateView,
     MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
     MyCourseReadinessView,
-    MyCourseDocumentUploadView,
-    InstructorAvailabilityDetailView,
-    MyInstructorAvailabilityView,
-    MyCourseExamDetailView,
-    MyCourseExamListCreateView,
-    MyUpcomingDrivingLessonListView,
-    PublicCourseOfferDetailView,
-    PublicDrivingSchoolDetailView,
-    PublicDrivingSchoolSearchView,
+)
+from .api.dashboard import (
+    SchoolDashboardView,
     SchoolMembershipDetailView,
     SchoolMembershipListView,
-    SchoolStaffDetailView,
+)
+from .api.documents import (
+    MyCourseDocumentUploadView,
+    SchoolCourseDocumentDetailView,
+    SchoolCourseDocumentListView,
+    SchoolCourseDocumentUploadView,
+)
+from .api.exams import (
+    MyCourseExamDetailView,
+    MyCourseExamListCreateView,
+    SchoolCourseExamDetailView,
+    SchoolCourseExamListCreateView,
+)
+from .api.finances import SchoolFinanceExportView, SchoolFinanceOverviewView
+from .api.join_requests import (
     SchoolStaffJoinRequestApproveView,
     SchoolStaffJoinRequestCreateView,
     SchoolStaffJoinRequestListView,
     SchoolStaffJoinRequestRejectView,
-    SchoolSettingsView,
-    SchoolReviewDetailView,
-    SchoolReviewListView,
-    SchoolVehicleDeactivateView,
-    SchoolVehicleDetailView,
-    SchoolVehicleListCreateView,
-    SchoolStudentDetailView,
-    SchoolStudentListView,
-    SchoolStudentReadinessView,
-    SchoolAnnouncementDetailView,
-    SchoolAnnouncementListCreateView,
-    SchoolAvailabilityView,
-    SchoolCourseDocumentDetailView,
-    SchoolCourseDocumentUploadView,
-    SchoolCourseExamDetailView,
-    SchoolCourseExamListCreateView,
-    SchoolCourseDocumentListView,
-    SchoolCourseOfferDeactivateView,
-    SchoolCourseOfferDetailView,
-    SchoolCourseOfferListCreateView,
-    SchoolDashboardView,
+)
+from .api.lessons import (
+    MyUpcomingDrivingLessonListView,
     SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonDetailView,
     SchoolDrivingLessonListView,
     SchoolDrivingLessonOptionsView,
-    SchoolFinanceExportView,
-    SchoolFinanceOverviewView,
-    SchoolStaffListView,
-    UserConnectionsView,
+)
+from .api.pricing import (
+    SchoolCourseOfferDeactivateView,
+    SchoolCourseOfferDetailView,
+    SchoolCourseOfferListCreateView,
+)
+from .api.public_search import (
+    PublicCourseOfferDetailView,
+    PublicDrivingSchoolDetailView,
+    PublicDrivingSchoolSearchView,
+)
+from .api.reviews import SchoolReviewDetailView, SchoolReviewListView
+from .api.settings import SchoolSettingsView
+from .api.staff import SchoolStaffDetailView, SchoolStaffListView
+from .api.students import (
+    SchoolStudentDetailView,
+    SchoolStudentListView,
+    SchoolStudentReadinessView,
+)
+from .api.vehicles import (
+    SchoolVehicleDeactivateView,
+    SchoolVehicleDetailView,
+    SchoolVehicleListCreateView,
 )
 
 urlpatterns = [

@@ -11,7 +11,7 @@ The backend exposes REST endpoints under `/api/v1/`. The school domain is implem
 Important backend areas:
 
 - `apps/schools/models.py` — school, course, lesson, availability, document, payment, exam, and vehicle models.
-- `apps/schools/api/` — HTTP layer grouped by domain; API views should import their direct dependencies instead of using a broad shared barrel.
+- `apps/schools/api/` — HTTP layer grouped by domain; URL modules import view classes directly from concrete API modules instead of going through compatibility barrels.
 - `apps/schools/serializers/` — request and response DTOs grouped by domain.
 - `apps/schools/selectors/` — query and filtering helpers.
 - `apps/schools/services/` — business operations and state synchronization.
@@ -53,15 +53,16 @@ Frontend page code should also stay thin:
 
 ## School API import rules
 
-The school API used to rely on a broad `apps/schools/api/_shared.py` barrel that imported models, serializers, selectors, services and framework utilities for every domain. This made individual view modules hard to read and increased the chance of import cycles.
+The school API used to rely on broad compatibility barrels that re-exported view classes and shared API dependencies. This made individual URL and view modules harder to read and increased the chance of import cycles.
 
 Current rules:
 
 - Import Django/DRF utilities directly in each API module.
+- Import view classes in `apps/schools/urls.py` and `apps/schools/dashboard_urls.py` directly from concrete `apps/schools/api/<domain>.py` modules.
 - Import domain models directly from `apps/schools/models.py` until the models are split into a package.
 - Import read-only query helpers from `apps/schools/selectors/<domain>.py`.
 - Import write/business operations from `apps/schools/services/<domain>.py`.
 - Keep work-panel membership lookups in `apps/schools/api/memberships.py`, because they are HTTP-facing authorization helpers.
 - Keep dashboard payload aggregation in `apps/schools/selectors/dashboard.py`, because the view should only serialize the final payload.
 
-Future refactors can still split `models.py` into a package, but that should be done separately from API import cleanup to avoid mixing structural model changes with view-layer maintenance.
+Future refactors can still split `models.py` into a package, but that should be done separately from URL/API import cleanup to avoid mixing structural model changes with view-layer maintenance.
