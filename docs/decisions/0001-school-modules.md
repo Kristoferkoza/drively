@@ -16,6 +16,7 @@ Split the school backend by domain and layer:
 
 ```text
 apps/schools/api/
+apps/schools/models/
 apps/schools/serializers/
 apps/schools/selectors/
 apps/schools/services/
@@ -28,6 +29,7 @@ Rules:
 - Selectors own querysets and filtering.
 - Services own mutations and cross-model synchronization.
 - Serializers own validation and DTO shape.
+- Models are grouped by domain and re-exported from `apps.schools.models`.
 - Permissions are centralized in one backend module and mirrored on the frontend.
 
 Frontend school modules follow a consistent route-local structure:
@@ -62,11 +64,12 @@ Trade-offs:
 
 - more files and imports,
 - refactors must avoid circular imports,
-- compatibility re-exports may be needed temporarily after large moves.
+- package-level model re-exports must stay stable after large moves.
 
 ## Follow-up work
 
 - Continue moving business logic from API modules to services.
 - Keep selectors side-effect free.
 - Avoid star imports in new modules.
+- Import school models from `apps.schools.models`, not from concrete files inside `apps/schools/models/`.
 - Keep documentation updated when a module changes behavior.

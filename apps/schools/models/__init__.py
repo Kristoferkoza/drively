@@ -1,0 +1,80 @@
+"""Public model exports for the schools app.
+
+The domain models are split into small modules, but existing imports should use
+``apps.schools.models`` so call sites stay decoupled from the internal layout.
+"""
+
+from .announcements import SchoolAnnouncement
+from .availability import InstructorAvailabilitySlot
+from .choices import (
+    AvailabilityWeekday,
+    CourseDocumentStatus,
+    CourseDocumentType,
+    CourseEnrollmentStatus,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
+    CoursePaymentProvider,
+    CoursePaymentStatus,
+    DrivingLessonStatus,
+    SchoolAnnouncementVisibility,
+    SchoolStaffJoinRequestStatus,
+    SchoolVehicleStatus,
+    VehicleTransmission,
+)
+from .documents import CourseDocument, CourseDocumentAttachment
+from .enrollments import CourseEnrollment, CourseRequirementStatus
+from .exams import CourseExam
+from .staff import (
+    SchoolInstructor,
+    SchoolStaffJoinRequest,
+    SchoolStaffMembership,
+)
+from .lessons import DrivingLesson
+from .offers import SchoolCourseExtra, SchoolCourseOffer
+from .payments import CoursePayment
+from .reviews import SchoolReview
+from .schools import DrivingSchool
+from .utils import (
+    SCHOOL_JOIN_CODE_LENGTH,
+    course_document_attachment_upload_path,
+    generate_school_join_code,
+)
+from .vehicles import SchoolVehicle
+
+__all__ = [
+    "AvailabilityWeekday",
+    "CourseDocument",
+    "CourseDocumentAttachment",
+    "CourseDocumentStatus",
+    "CourseDocumentType",
+    "CourseEnrollment",
+    "CourseEnrollmentStatus",
+    "CourseExam",
+    "CourseExamKind",
+    "CourseExamStatus",
+    "CourseExamType",
+    "CoursePayment",
+    "CoursePaymentProvider",
+    "CoursePaymentStatus",
+    "CourseRequirementStatus",
+    "DrivingLesson",
+    "DrivingLessonStatus",
+    "DrivingSchool",
+    "InstructorAvailabilitySlot",
+    "SCHOOL_JOIN_CODE_LENGTH",
+    "SchoolAnnouncement",
+    "SchoolAnnouncementVisibility",
+    "SchoolCourseExtra",
+    "SchoolCourseOffer",
+    "SchoolInstructor",
+    "SchoolReview",
+    "SchoolStaffJoinRequest",
+    "SchoolStaffJoinRequestStatus",
+    "SchoolStaffMembership",
+    "SchoolVehicle",
+    "SchoolVehicleStatus",
+    "VehicleTransmission",
+    "course_document_attachment_upload_path",
+    "generate_school_join_code",
+]

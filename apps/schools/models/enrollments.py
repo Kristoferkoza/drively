@@ -1,0 +1,104 @@
+import uuid
+
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+
+from .choices import CourseEnrollmentStatus
+
+
+class CourseEnrollment(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    course_offer = models.ForeignKey(
+        "schools.SchoolCourseOffer",
+        related_name="course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="course_enrollments",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="course_enrollments",
+        on_delete=models.CASCADE,
+    )
+    category = models.CharField(max_length=16)
+    course_label = models.CharField(max_length=120, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=CourseEnrollmentStatus.choices,
+        default=CourseEnrollmentStatus.ACTIVE,
+    )
+    instructor_name = models.CharField(max_length=255, blank=True)
+    instructor_phone = models.CharField(max_length=32, blank=True)
+    selected_extra_uuids = models.JSONField(default=list, blank=True)
+    total_price = models.PositiveIntegerField(default=0)
+    started_at = models.DateField()
+    last_lesson_at = models.DateTimeField(null=True, blank=True)
+    next_lesson_at = models.DateTimeField(null=True, blank=True)
+
+    theory_done = models.PositiveSmallIntegerField(default=0)
+    theory_required = models.PositiveSmallIntegerField(default=30)
+    first_aid_done = models.PositiveSmallIntegerField(default=0)
+    first_aid_required = models.PositiveSmallIntegerField(default=6)
+    practice_done = models.PositiveSmallIntegerField(default=0)
+    practice_required = models.PositiveSmallIntegerField(
+        default=30,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("status", "-started_at", "-created_at")
+        indexes = [
+            models.Index(fields=("user", "status")),
+            models.Index(fields=("school", "status")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} - kat. {self.category} ({self.status})"
+
+
+class CourseRequirementStatus(models.Model):
+    enrollment = models.OneToOneField(
+        CourseEnrollment,
+        related_name="requirement_status",
+        on_delete=models.CASCADE,
+    )
+    pkk_number = models.CharField(max_length=32, blank=True)
+    pkk_completed = models.BooleanField(default=False)
+    medical_certificate_completed = models.BooleanField(default=False)
+    guardian_consent_completed = models.BooleanField(default=False)
+    psychological_certificate_completed = models.BooleanField(default=False)
+    theory_completed = models.BooleanField(default=False)
+    theory_passed_in_word = models.BooleanField(default=False)
+    first_aid_completed = models.BooleanField(default=False)
+    internal_exam_required = models.BooleanField(default=True)
+    internal_theory_exam_passed = models.BooleanField(default=False)
+    internal_practical_exam_passed = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="updated_course_requirements",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "course requirement status"
+        verbose_name_plural = "course requirement statuses"
+        indexes = [
+            models.Index(fields=("enrollment",), name="course_req_enroll_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Requirements for {self.enrollment}"

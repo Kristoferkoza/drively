@@ -1,0 +1,53 @@
+import uuid
+
+from django.db import models
+
+from .utils import SCHOOL_JOIN_CODE_LENGTH, generate_school_join_code
+
+
+class DrivingSchool(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    join_code = models.CharField(
+        max_length=SCHOOL_JOIN_CODE_LENGTH,
+        unique=True,
+        default=generate_school_join_code,
+    )
+    name = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
+    city = models.CharField(max_length=120)
+    street = models.CharField(max_length=255, blank=True)
+    postal_code = models.CharField(max_length=16, blank=True)
+    phone = models.CharField(max_length=32, blank=True)
+    email = models.EmailField(blank=True)
+    website = models.URLField(blank=True)
+    image_url = models.URLField(blank=True)
+    opening_hours = models.CharField(max_length=255, blank=True)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
+    review_count = models.PositiveIntegerField(default=0)
+    pass_rate = models.PositiveSmallIntegerField(default=0)
+
+    registry_number = models.CharField(max_length=120, blank=True)
+    registry_authority = models.CharField(max_length=255, blank=True)
+    registry_verified_at = models.DateTimeField(null=True, blank=True)
+    is_registry_verified = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("name", "city")
+        indexes = [
+            models.Index(fields=("uuid",)),
+            models.Index(fields=("join_code",), name="schools_ds_join_code_idx"),
+            models.Index(fields=("is_active", "city")),
+            models.Index(fields=("is_active", "is_registry_verified")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.city})"
+
+    @property
+    def address(self) -> str:
+        return ", ".join(part for part in [self.street, self.postal_code] if part)

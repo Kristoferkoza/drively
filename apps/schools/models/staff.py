@@ -1,0 +1,128 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from .choices import SchoolStaffJoinRequestStatus
+
+
+class SchoolInstructor(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="instructors",
+        on_delete=models.CASCADE,
+    )
+    name = models.CharField(max_length=255)
+    avatar_url = models.URLField(blank=True)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
+    experience_years = models.PositiveSmallIntegerField(default=0)
+    categories = models.JSONField(default=list, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("name",)
+
+    def __str__(self) -> str:
+        return f"{self.name} @ {self.school.name}"
+
+
+class SchoolStaffMembership(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="school_staff_memberships",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="staff_memberships",
+        on_delete=models.CASCADE,
+    )
+    position = models.CharField(max_length=120, blank=True)
+    categories = models.JSONField(default=list, blank=True)
+    permissions = models.JSONField(default=dict, blank=True)
+    active_students_count = models.PositiveIntegerField(default=0)
+    next_lesson_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("school__name",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "school"),
+                name="unique_school_staff_membership",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=("user", "is_active")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} @ {self.school}"
+
+
+class SchoolStaffJoinRequest(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="staff_join_requests",
+        on_delete=models.CASCADE,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="school_staff_join_requests",
+        on_delete=models.CASCADE,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=SchoolStaffJoinRequestStatus.choices,
+        default=SchoolStaffJoinRequestStatus.PENDING,
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="reviewed_school_staff_join_requests",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    requested_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-requested_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "school"),
+                condition=models.Q(status=SchoolStaffJoinRequestStatus.PENDING),
+                name="unique_pending_staff_join_req",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=("school", "status", "requested_at"),
+                name="school_join_school_status_idx",
+            ),
+            models.Index(
+                fields=("user", "status"),
+                name="school_join_user_status_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} -> {self.school} ({self.status})"
+
+    def approve(self, reviewer):
+        self.status = SchoolStaffJoinRequestStatus.APPROVED
+        self.reviewed_by = reviewer
+        self.responded_at = timezone.now()
+        self.save(update_fields=["status", "reviewed_by", "responded_at"])
+
+    def reject(self, reviewer):
+        self.status = SchoolStaffJoinRequestStatus.REJECTED
+        self.reviewed_by = reviewer
+        self.responded_at = timezone.now()
+        self.save(update_fields=["status", "reviewed_by", "responded_at"])
