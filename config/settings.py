@@ -2,6 +2,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,11 +23,25 @@ env = environ.Env(
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
     THEORY_MEDIA_BASE_URL=(str, ""),
+    THEORY_MEDIA_STORAGE_BACKEND=(str, "local"),
+    THEORY_MEDIA_STORAGE_PREFIX=(str, "theory/questions"),
+    AWS_ACCESS_KEY_ID=(str, ""),
+    AWS_SECRET_ACCESS_KEY=(str, ""),
+    AWS_STORAGE_BUCKET_NAME=(str, ""),
+    AWS_S3_REGION_NAME=(str, ""),
+    AWS_S3_ENDPOINT_URL=(str, ""),
+    AWS_S3_CUSTOM_DOMAIN=(str, ""),
+    AWS_QUERYSTRING_AUTH=(bool, False),
 )
 
 env_file = BASE_DIR / ".env"
 if env_file.exists():
     environ.Env.read_env(env_file)
+
+
+def optional_env_value(value: str) -> str | None:
+    return value or None
+
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="unsafe-dev-key-change-me")
 DEBUG = env("DJANGO_DEBUG")
@@ -49,6 +64,10 @@ INSTALLED_APPS = [
     "apps.licensing",
     "apps.schools",
 ]
+
+THEORY_MEDIA_STORAGE_BACKEND = env("THEORY_MEDIA_STORAGE_BACKEND").lower()
+if THEORY_MEDIA_STORAGE_BACKEND == "s3":
+    INSTALLED_APPS.append("storages")
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -114,6 +133,40 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
+THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+if THEORY_MEDIA_STORAGE_BACKEND == "s3":
+    if not env("AWS_STORAGE_BUCKET_NAME"):
+        raise ImproperlyConfigured(
+            "AWS_STORAGE_BUCKET_NAME is required when THEORY_MEDIA_STORAGE_BACKEND=s3."
+        )
+
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": optional_env_value(env("AWS_ACCESS_KEY_ID")),
+            "secret_key": optional_env_value(env("AWS_SECRET_ACCESS_KEY")),
+            "bucket_name": env("AWS_STORAGE_BUCKET_NAME"),
+            "region_name": optional_env_value(env("AWS_S3_REGION_NAME")),
+            "endpoint_url": optional_env_value(env("AWS_S3_ENDPOINT_URL")),
+            "custom_domain": optional_env_value(env("AWS_S3_CUSTOM_DOMAIN")),
+            "querystring_auth": env("AWS_QUERYSTRING_AUTH"),
+            "default_acl": None,
+            "file_overwrite": True,
+            "object_parameters": {
+                "CacheControl": "public, max-age=31536000, immutable",
+            },
+        },
+    }
 
 FRONTEND_APP_URL = env("FRONTEND_APP_URL")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")

@@ -67,9 +67,15 @@ This lets the backend filter summary counts, quick review, mistakes, category le
 
 ## Media handling
 
-The importer stores media metadata from the `Media` column. It only sets `media_url` when `--media-base-url` or `THEORY_MEDIA_BASE_URL` is configured. This lets the database stay independent from the final storage provider.
+Do not commit official question media to the repository. The recommended production flow is:
 
-For the baseline importer, store public assets in one flat object-storage prefix that matches the exact filenames from the spreadsheet `Media` column:
+1. import spreadsheet rows into the database,
+2. upload referenced media files to object storage,
+3. store only the final public media URL in `Question.media_url`.
+
+The importer stores media metadata from the `Media` column. It only sets `media_url` when `--media-base-url` or `THEORY_MEDIA_BASE_URL` is configured. For the object-storage flow, prefer importing without a media base URL first, then use `sync_theory_question_media` to upload physical files and update URLs from the configured Django storage backend.
+
+Use one flat object-storage prefix that matches the exact filenames from the spreadsheet `Media` column:
 
 ```text
 theory/questions/{filename}
@@ -81,10 +87,50 @@ Keep a separate private/archive prefix for source files if you want to retain or
 theory/questions-original/{filename}
 ```
 
-Then run the importer with the public CDN/base path:
+### Object storage configuration
 
-```bash
-python manage.py import_theory_questions katalog.xlsx --media-base-url https://cdn.example.com/theory/questions
+Local development keeps Django's default filesystem storage. Production can switch media storage to any S3-compatible provider, for example AWS S3, Cloudflare R2, DigitalOcean Spaces or self-hosted MinIO:
+
+```env
+THEORY_MEDIA_STORAGE_BACKEND=s3
+THEORY_MEDIA_STORAGE_PREFIX=theory/questions
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_STORAGE_BUCKET_NAME=drively-media
+AWS_S3_REGION_NAME=auto
+AWS_S3_ENDPOINT_URL=https://<account-id>.r2.cloudflarestorage.com
+AWS_S3_CUSTOM_DOMAIN=cdn.example.com
+AWS_QUERYSTRING_AUTH=false
 ```
 
-The catalog currently contains JPG/JPEG images and WMV videos. Browsers do not reliably play WMV files, so production video assets should be converted to MP4 or WebM. Once converted filenames differ from the source `Media` value, extend the importer with a media manifest that maps the original filename to the public web filename before running a production video import.
+`AWS_S3_CUSTOM_DOMAIN` should point at the public CDN/custom domain used by the frontend. Keep bucket credentials private and grant them only object read/write access for the media bucket.
+
+### Media sync command
+
+After importing the XLSX, upload files from a local folder and update `Question.media_url` values:
+
+```bash
+python manage.py sync_theory_question_media ./theory-question-media --dry-run
+python manage.py sync_theory_question_media ./theory-question-media
+```
+
+Useful options:
+
+```bash
+python manage.py sync_theory_question_media ./theory-question-media --prefix theory/questions
+python manage.py sync_theory_question_media ./theory-question-media --force
+```
+
+The command scans the source directory recursively, matches files by filename against `Question.media_title`, uploads only files referenced by imported questions, and updates the database with URLs returned by Django's configured storage backend. It fails when duplicate filenames exist in the source directory, because the official catalog references media by filename only.
+
+A complete production import usually looks like this:
+
+```bash
+python manage.py migrate
+python manage.py import_theory_questions katalog.xlsx --dry-run
+python manage.py import_theory_questions katalog.xlsx
+python manage.py sync_theory_question_media ./theory-question-media --dry-run
+python manage.py sync_theory_question_media ./theory-question-media
+```
+
+The catalog currently contains JPG/JPEG images and WMV videos. Browsers do not reliably play WMV files, so production video assets should be converted to MP4 or WebM. Once converted filenames differ from the source `Media` value, extend the importer or sync command with a media manifest that maps the original filename to the public web filename before running a production video import.
