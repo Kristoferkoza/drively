@@ -9,8 +9,8 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
+import { AnswerOptionKey } from '../../components/AnswerOptionKey';
 import { getAnswerTitle } from '../lib/answer-labels';
-import { AnswerOptionKey } from './AnswerOptionKey';
 
 interface ExamReviewAnswerOptionProps {
     option: ExamQuestionOption;

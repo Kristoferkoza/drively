@@ -1,22 +1,15 @@
 import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import {
+    getAnswerTitle as getTheoryAnswerTitle,
+    getReadableAnswer as getTheoryReadableAnswer,
+    isBinaryAnswer as isTheoryBinaryAnswer,
+} from '@/app/(dashboard)/teoria/lib/answer-options';
 
-export const isBinaryAnswer = (answerKey: ExamAnswerKey) =>
-    answerKey === 'TAK' || answerKey === 'NIE';
+export const isBinaryAnswer = (answerKey: ExamAnswerKey): boolean =>
+    isTheoryBinaryAnswer(answerKey);
 
-export const getReadableAnswer = (answer: ExamAnswerKey | null) => {
-    if (!answer) return 'Brak odpowiedzi';
+export const getReadableAnswer = (answer: ExamAnswerKey | null): string =>
+    getTheoryReadableAnswer(answer);
 
-    if (answer === 'TAK') return 'Tak';
-
-    if (answer === 'NIE') return 'Nie';
-
-    return answer;
-};
-
-export const getAnswerTitle = (answer: ExamAnswerKey) => {
-    if (isBinaryAnswer(answer)) {
-        return getReadableAnswer(answer);
-    }
-
-    return `Wariant ${answer}`;
-};
+export const getAnswerTitle = (answer: ExamAnswerKey): string =>
+    getTheoryAnswerTitle(answer);

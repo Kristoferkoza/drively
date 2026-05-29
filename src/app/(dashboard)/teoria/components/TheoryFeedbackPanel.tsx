@@ -30,7 +30,9 @@ export const TheoryFeedbackPanel = ({
     <div
         className={cn(
             'rounded-lg border p-3 text-sm',
-            isCorrect ? 'border-green-600 bg-green-50' : 'border-red-600 bg-red-50',
+            isCorrect
+                ? 'border-green-600/30 bg-green-600/10'
+                : 'border-red-600/30 bg-red-600/10',
         )}
     >
         <div className="flex items-start gap-3">

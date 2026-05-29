@@ -25,6 +25,10 @@ import { TheoryFeedbackPanel } from '../components/TheoryFeedbackPanel';
 import { TheoryQuestionCard } from '../components/TheoryQuestionCard';
 import { TheoryQuizError } from '../components/TheoryQuizError';
 import { useTheoryQuestionFlow } from '../hooks/useTheoryQuestionFlow';
+import {
+    getTheoryQuestionAnswerLabel,
+    theoryQuestionScopeLabels,
+} from '../lib/question-format';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
 import {
     submitMistakeAnswerAction,
@@ -34,11 +38,6 @@ import {
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];
 }
-
-const scopeLabels: Record<MistakeQuestion['scope'], string> = {
-    basic: 'Pytanie podstawowe',
-    specialist: 'Pytanie specjalistyczne',
-};
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
     day: '2-digit',
@@ -55,15 +54,6 @@ const formatDate = (value?: string): string => {
     if (Number.isNaN(date.getTime())) return 'Nieznana data';
 
     return dateFormatter.format(date);
-};
-
-const getAnswerLabel = (
-    question: MistakeQuestion,
-    key: AnswerKey | null,
-): string => {
-    if (!key) return 'Brak odpowiedzi';
-
-    return question.options.find((option) => option.key === key)?.label ?? key;
 };
 
 export const MistakesQuizClient = ({
@@ -104,9 +94,12 @@ export const MistakesQuizClient = ({
         );
     }
 
-    const selectedLabel = getAnswerLabel(currentQuestion, quiz.selectedAnswer);
+    const selectedLabel = getTheoryQuestionAnswerLabel(
+        currentQuestion,
+        quiz.selectedAnswer,
+    );
     const correctLabel = quiz.result
-        ? getAnswerLabel(currentQuestion, quiz.result.correctAnswer)
+        ? getTheoryQuestionAnswerLabel(currentQuestion, quiz.result.correctAnswer)
         : null;
     const explanation = quiz.result?.explanation?.trim();
 
@@ -120,7 +113,7 @@ export const MistakesQuizClient = ({
                             {quiz.progressLabel}
                         </Badge>
                         <Badge variant="default" showIcon={false}>
-                            {scopeLabels[currentQuestion.scope]}
+                            {theoryQuestionScopeLabels[currentQuestion.scope]}
                         </Badge>
                         <Badge variant="default" showIcon={false}>
                             {currentQuestion.points} pkt

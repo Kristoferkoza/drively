@@ -19,6 +19,10 @@ import { TheoryFeedbackPanel } from '../../components/TheoryFeedbackPanel';
 import { TheoryQuestionCard } from '../../components/TheoryQuestionCard';
 import { TheoryQuizError } from '../../components/TheoryQuizError';
 import { useTheoryQuestionFlow } from '../../hooks/useTheoryQuestionFlow';
+import {
+    getTheoryQuestionAnswerLabel,
+    theoryQuestionScopeLabels,
+} from '../../lib/question-format';
 import type {
     AnswerKey,
     TheoryCategoryQuestion,
@@ -34,20 +38,6 @@ interface CategoryQuizClientProps {
     initialQuestions: TheoryCategoryQuestion[];
     loadErrorMessage?: string;
 }
-
-const scopeLabels: Record<TheoryCategoryQuestion['scope'], string> = {
-    basic: 'Pytanie podstawowe',
-    specialist: 'Pytanie specjalistyczne',
-};
-
-const getAnswerLabel = (
-    question: TheoryCategoryQuestion,
-    key: AnswerKey | null,
-): string => {
-    if (!key) return 'Brak odpowiedzi';
-
-    return question.options.find((option) => option.key === key)?.label ?? key;
-};
 
 export const CategoryQuizClient = ({
     categoryId,
@@ -114,9 +104,12 @@ export const CategoryQuizClient = ({
         );
     }
 
-    const selectedLabel = getAnswerLabel(currentQuestion, quiz.selectedAnswer);
+    const selectedLabel = getTheoryQuestionAnswerLabel(
+        currentQuestion,
+        quiz.selectedAnswer,
+    );
     const correctLabel = quiz.result
-        ? getAnswerLabel(currentQuestion, quiz.result.correctAnswer)
+        ? getTheoryQuestionAnswerLabel(currentQuestion, quiz.result.correctAnswer)
         : null;
     const explanation = quiz.result?.explanation?.trim();
 
@@ -130,7 +123,7 @@ export const CategoryQuizClient = ({
                             {quiz.progressLabel}
                         </Badge>
                         <Badge variant="default" showIcon={false}>
-                            {scopeLabels[currentQuestion.scope]}
+                            {theoryQuestionScopeLabels[currentQuestion.scope]}
                         </Badge>
                         <Badge variant="default" showIcon={false}>
                             {currentQuestion.points} pkt

@@ -72,6 +72,10 @@ URL state is preferred for filters, sorting, and pagination because it keeps pag
 
 License categories are fetched from `GET /api/v1/licensing/categories/` through the shared `getLicenseCategories()` helper in `src/lib/category/api.ts`. School-panel pages should fetch categories on the server and pass them to client filters or dialogs instead of importing static fixtures. Shared option builders in `src/lib/category/options.ts` keep labels consistent across filters and forms.
 
+## Theory learning
+
+Theory learning pages use server helpers and server actions under `src/app/(dashboard)/teoria/`. The dashboard reads `/api/v1/theory/summary/`, `/api/v1/theory/categories/` and `/api/v1/theory/exam-attempts/`. Practice modes read from `/api/v1/theory/quick-review/`, `/api/v1/theory/mistakes/` and `/api/v1/theory/categories/{categoryId}/questions/`, then submit answers to the matching `.../answer/` endpoint. Client components should not call those backend URLs directly; keep answer mutations in route-level server actions so revalidation and error handling stay consistent.
+
 ## School settings
 
 School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/`. The response is split into `data`, `organization`, and `preferences`, and each settings tab submits only its own section through a server action.
