@@ -33,6 +33,8 @@ export const QuickModeCard = ({
     const { hoverBorderClassName, iconWrapperClassName, iconClassName } =
         getAccentClasses(accent);
 
+    const shouldShowBadge = typeof badgeCount === 'number' && badgeCount > 0;
+
     return (
         <button
             type="button"
@@ -51,9 +53,9 @@ export const QuickModeCard = ({
                     iconWrapperClassName,
                 )}
             >
-                <Icon className={cn('shrink-0', 'size-5', iconClassName)} />
+                <Icon className={cn('size-5 shrink-0', iconClassName)} />
 
-                {badgeCount && badgeCount > 0 && (
+                {shouldShowBadge && (
                     <span className="bg-destructive text-destructive-foreground text-xxs absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full leading-0 font-bold">
                         {badgeCount > 99 ? '99+' : badgeCount}
                     </span>
@@ -61,7 +63,7 @@ export const QuickModeCard = ({
             </div>
 
             <div className="text-left">
-                <span className="text-foreground font-bold">{title}</span>
+                <span className="font-bold">{title}</span>
                 <p className="text-muted-foreground text-xs">{description}</p>
             </div>
         </button>
