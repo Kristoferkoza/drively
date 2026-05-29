@@ -4,6 +4,7 @@ from typing import Iterable
 from django.core.management.base import CommandError
 
 from apps.theory.constants import (
+    DEFAULT_LICENSE_CATEGORY_CODE,
     EXAM_SESSION_BLUEPRINT,
     EXAM_TOTAL_SECONDS,
     MAX_SCORE,
@@ -31,6 +32,7 @@ def pick_demo_questions() -> list[Question]:
         questions = list(
             Question.objects.filter(
                 is_active=True,
+                license_categories__code=DEFAULT_LICENSE_CATEGORY_CODE,
                 scope=entry["scope"],
                 points=entry["points"],
             )

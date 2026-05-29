@@ -34,9 +34,9 @@ Use `--license-category` only for local checks or partial development imports. P
 `--include-verification-sheet` also reads the hidden `W trakcie weryfikacji` worksheet. Keep it disabled for production imports until those questions are approved.
 
 
-## Local demo seed
+## Local demo data
 
-`python manage.py seed_theory_questions` is still a lightweight local/demo seed. It now also refreshes the license-category dictionary and links every seeded demo question to the default `B` category. Keep that behavior aligned with the test fixture so default theory endpoints and exam-blueprint tests continue to exercise the same category-filtered path as production imports.
+The project no longer ships a separate fake theory-question seed. Local demo data created by `python manage.py seed_demo_data` expects the official XLSX catalog to be imported first and then builds demo exam attempts from real active questions for the default `B` license category. Keep test-only fake questions under `tests/` so production and development seeds cannot accidentally mix synthetic questions with the official catalog.
 
 ## Spreadsheet mapping
 

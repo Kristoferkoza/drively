@@ -42,6 +42,12 @@ Run migrations:
 docker compose exec backend python manage.py migrate
 ```
 
+Import the official theory question catalog before creating demo progress:
+
+```bash
+docker compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
+```
+
 Seed demo data when needed:
 
 ```bash

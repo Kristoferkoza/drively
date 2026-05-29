@@ -1,9 +1,4 @@
-from django.core.management.base import BaseCommand
-from django.db import transaction
-
-from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
-from apps.theory.importers import ensure_license_categories
-from apps.theory.models import AnswerKey, Question, QuestionCategory, QuestionOption, QuestionScope
+from apps.theory.models import AnswerKey, QuestionCategory, QuestionScope
 
 YES_NO_OPTIONS = [
     {"key": AnswerKey.YES, "label": "Tak", "order": 0},
@@ -128,33 +123,3 @@ QUESTIONS = [
 
 
 enrich_question_categories()
-
-
-class Command(BaseCommand):
-    help = "Seed the initial theory question bank."
-
-    @transaction.atomic
-    def handle(self, *args, **options):
-        created = 0
-        updated = 0
-
-        ensure_license_categories()
-
-        for item in QUESTIONS:
-            options_data = item.pop("options")
-            question, was_created = Question.objects.update_or_create(
-                external_id=item["external_id"],
-                defaults=item,
-            )
-            question.license_categories.set([DEFAULT_LICENSE_CATEGORY_CODE])
-            question.options.all().delete()
-            QuestionOption.objects.bulk_create(
-                QuestionOption(question=question, **option_data) for option_data in options_data
-            )
-            if was_created:
-                created += 1
-            else:
-                updated += 1
-            item["options"] = options_data
-
-        self.stdout.write(self.style.SUCCESS(f"Seeded theory questions. Created: {created}, updated: {updated}."))

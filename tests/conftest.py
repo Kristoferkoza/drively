@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 
 from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
 from apps.theory.importers import ensure_license_categories
-from apps.theory.management.commands.seed_theory_questions import QUESTIONS
+from tests.theory_question_seed import QUESTIONS
 from apps.theory.models import Question, QuestionOption
 
 

@@ -18,10 +18,7 @@ from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 
 @transaction.atomic
-def seed_demo_data(*, skip_questions: bool, skip_offers: bool, with_admin: bool):
-    if not skip_questions:
-        call_command("seed_theory_questions")
-
+def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     if not skip_offers:
         call_command("seed_school_course_offers", reset=True)
 
@@ -29,8 +26,8 @@ def seed_demo_data(*, skip_questions: bool, skip_offers: bool, with_admin: bool)
     if len(questions) != TOTAL_QUESTIONS:
         raise CommandError(
             f"Expected {TOTAL_QUESTIONS} demo questions, got {len(questions)}. "
-            "Run seed_theory_questions first and make sure the blueprint can "
-            "be satisfied."
+            "Import the official theory question catalog before running "
+            "seed_demo_data and make sure the exam blueprint can be satisfied."
         )
 
     reset_demo_users()
