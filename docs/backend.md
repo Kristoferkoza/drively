@@ -84,3 +84,7 @@ require_any_school_permission(membership, ["canViewStudents", "canManageStudents
 ## Demo seed
 
 The `seed_demo_data` command is owned by `apps.common` and implemented with domain builders in `apps/common/demo_seed/`. The command should remain idempotent.
+
+## Theory question import
+
+The real theory question catalog is imported through `python manage.py import_theory_questions <xlsx_path>`. The command reads the official XLSX catalog, updates `apps.theory` questions and options, and can optionally attach a public media base URL. See [Theory question import](theory-question-import.md) for mapping rules and operational notes.

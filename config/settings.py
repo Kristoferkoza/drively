@@ -21,6 +21,7 @@ env = environ.Env(
     EMAIL_USE_TLS=(bool, True),
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
+    THEORY_MEDIA_BASE_URL=(str, ""),
 )
 
 env_file = BASE_DIR / ".env"
@@ -112,6 +113,7 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
 
 FRONTEND_APP_URL = env("FRONTEND_APP_URL")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
