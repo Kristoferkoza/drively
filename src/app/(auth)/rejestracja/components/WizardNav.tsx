@@ -29,7 +29,7 @@ export const WizardNav = ({
                     onClick={onBack}
                     disabled={pending}
                 >
-                    <ArrowLeft className="size-4" aria-hidden="true" />
+                    <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
                     {isFirst ? 'Powrót' : 'Wstecz'}
                 </Button>
 
@@ -41,7 +41,7 @@ export const WizardNav = ({
                         disabled={pending}
                     >
                         Dalej
-                        <ArrowRight className="size-4" aria-hidden="true" />
+                        <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                     </Button>
                 ) : (
                     <Button type="submit" className="flex-1" disabled={pending}>

@@ -35,7 +35,7 @@ export const FacebookButton = () => (
         href={FACEBOOK_LOGIN_URL}
         className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
     >
-        <FacebookIcon className="size-5" aria-hidden="true" />
+        <FacebookIcon className="size-5 shrink-0" aria-hidden="true" />
         Kontynuuj przy użyciu konta Facebook
     </a>
 );

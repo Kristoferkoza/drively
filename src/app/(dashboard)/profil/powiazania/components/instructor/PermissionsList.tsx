@@ -35,7 +35,6 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
                 {visible.map((p) => (
                     <Badge
                         key={p}
-                        variant="default"
                         showIcon={false}
                         className="bg-card border-border border"
                     >

@@ -94,7 +94,7 @@ export const SchoolPreferencesSettingsForm = ({
                     <div className="flex justify-end">
                         <Button type="submit" disabled={!canEdit || pending}>
                             {pending ? (
-                                <Spinner className="size-4" />
+                                <Spinner />
                             ) : (
                                 <Save className="size-4" aria-hidden="true" />
                             )}

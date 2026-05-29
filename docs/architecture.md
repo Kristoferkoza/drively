@@ -81,3 +81,5 @@ Date inputs should use the shared `DatePicker` from `src/components/date-picker/
 ## Styling
 
 The application uses Tailwind CSS utilities with shared UI primitives under `src/components/ui/`. Feature components should prefer composition of small cards, rows, and form controls over large monolithic components.
+
+Icons rendered in flex rows should include `shrink-0` either directly on the icon or through a shared wrapper such as `IconText`, `BgIcon`, `Badge` or `Spinner`. This keeps icons from collapsing when adjacent labels wrap or truncate. Do not pass `variant="default"` to shared UI primitives when the component already defines that value as its default variant; omit the prop to keep JSX focused on non-default behavior.

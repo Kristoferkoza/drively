@@ -130,7 +130,7 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                         </>
                     ) : (
                         <>
-                            <LockKeyhole className="size-5" aria-hidden="true" />
+                            <LockKeyhole className="size-5 shrink-0" aria-hidden="true" />
                             Zmień hasło
                         </>
                     )}

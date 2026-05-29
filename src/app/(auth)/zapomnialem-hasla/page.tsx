@@ -100,7 +100,7 @@ export default function ForgotPasswordPage() {
                                 ) : (
                                     <>
                                         <Mail
-                                            className="size-5"
+                                            className="size-5 shrink-0"
                                             aria-hidden="true"
                                         />
                                         Wyślij link resetujący
@@ -123,7 +123,7 @@ export default function ForgotPasswordPage() {
                     <div className="text-center">
                         <div className="bg-primary/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
                             <CheckCircle2
-                                className="text-primary size-8"
+                                className="text-primary size-8 shrink-0"
                                 aria-hidden="true"
                             />
                         </div>

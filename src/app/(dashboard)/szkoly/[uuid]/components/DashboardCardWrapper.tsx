@@ -148,7 +148,7 @@ const CardInner = ({
                                       {actionLabel ?? 'Szczegóły'}
                                   </span>
                                   <ChevronRightIcon
-                                      className="size-4"
+                                      className="size-4 shrink-0"
                                       aria-hidden="true"
                                   />
                               </span>

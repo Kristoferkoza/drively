@@ -90,7 +90,7 @@ export const VehiclesList = ({
                             </div>
                         </TableCell>
                         <TableCell>
-                            <Badge variant="default" showIcon={false}>
+                            <Badge showIcon={false}>
                                 {vehicle.licenseCategory}
                             </Badge>
                         </TableCell>

@@ -106,12 +106,12 @@ export const ExamQuestionMedia = ({
                             <div className="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full">
                                 {type === 'video' ? (
                                     <PlayCircle
-                                        className="size-7"
+                                        className="size-7 shrink-0"
                                         aria-hidden="true"
                                     />
                                 ) : (
                                     <Camera
-                                        className="size-7"
+                                        className="size-7 shrink-0"
                                         aria-hidden="true"
                                     />
                                 )}

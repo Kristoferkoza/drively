@@ -48,7 +48,7 @@ export const DrivingProgressCard = ({
                     <Button className="group mt-2">
                         Umów jazdę
                         <ArrowRight
-                            className="size-4 transition-transform group-hover:translate-x-1"
+                            className="size-4 transition-transform group-hover:translate-x-1 shrink-0"
                             aria-hidden="true"
                         />
                     </Button>

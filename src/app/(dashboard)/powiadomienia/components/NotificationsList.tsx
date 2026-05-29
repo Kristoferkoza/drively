@@ -172,7 +172,7 @@ export const NotificationsList = ({
                     onClick={markAllAsRead}
                 >
                     Oznacz wszystkie jako przeczytane
-                    {pending && <Spinner className="size-4" />}
+                    {pending && <Spinner />}
                 </Button>
             </div>
 

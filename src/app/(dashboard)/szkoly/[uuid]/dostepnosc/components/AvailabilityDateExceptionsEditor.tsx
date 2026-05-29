@@ -260,7 +260,7 @@ export const AvailabilityDateExceptionsEditor = ({
                                             aria-label="Usuń wyjątek dostępności"
                                         >
                                             <Trash2
-                                                className="size-4"
+                                                className="size-4 shrink-0"
                                                 aria-hidden="true"
                                             />
                                         </Button>
@@ -311,9 +311,9 @@ export const AvailabilityDateExceptionsEditor = ({
 
                         <Button type="submit" disabled={pending}>
                             {pending ? (
-                                <Spinner className="size-4" />
+                                <Spinner />
                             ) : (
-                                <Save className="size-4" aria-hidden="true" />
+                                <Save className="size-4 shrink-0" aria-hidden="true" />
                             )}
                             Zapisz wyjątki
                         </Button>

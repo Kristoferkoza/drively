@@ -114,7 +114,7 @@ export const AvailabilityWeeklyEditor = ({
                     <div className="flex justify-end">
                         <Button type="submit" disabled={pending}>
                             {pending ? (
-                                <Spinner className="size-4" />
+                                <Spinner />
                             ) : (
                                 <Save className="size-4" aria-hidden="true" />
                             )}

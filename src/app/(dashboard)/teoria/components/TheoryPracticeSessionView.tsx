@@ -62,7 +62,7 @@ const getNextButtonContent = <TResult,>(
         nextButtonLabel ?? (
             <>
                 Dalej
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4 shrink-0" />
             </>
         )
     );

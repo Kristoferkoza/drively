@@ -133,7 +133,7 @@ export const CourseExamsCard = ({
                     aria-label="Notatka do egzaminu WORD"
                 />
                 <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? <Spinner /> : <Save className="size-4" aria-hidden="true" />}
+                    {pending ? <Spinner /> : <Save className="size-4 shrink-0" aria-hidden="true" />}
                     Zapisz termin WORD
                 </Button>
             </form>

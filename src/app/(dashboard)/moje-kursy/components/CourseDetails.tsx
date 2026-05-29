@@ -184,7 +184,7 @@ export const CourseDetails = ({
                                 <a
                                     href={`tel:${course.instructor.phone.replace(/\s/g, '')}`}
                                 >
-                                    <Phone className="size-4" aria-hidden="true" />
+                                    <Phone className="size-4 shrink-0" aria-hidden="true" />
                                     Zadzwoń do instruktora
                                 </a>
                             </Button>
@@ -227,7 +227,7 @@ export const CourseDetails = ({
                         {course.school.email ? (
                             <Button variant="outline" className="w-full" asChild>
                                 <a href={`mailto:${course.school.email}`}>
-                                    <Mail className="size-4" aria-hidden="true" />
+                                    <Mail className="size-4 shrink-0" aria-hidden="true" />
                                     Napisz do szkoły
                                 </a>
                             </Button>
@@ -236,7 +236,7 @@ export const CourseDetails = ({
                                 <a
                                     href={`tel:${course.school.phone.replace(/\s/g, '')}`}
                                 >
-                                    <Phone className="size-4" aria-hidden="true" />
+                                    <Phone className="size-4 shrink-0" aria-hidden="true" />
                                     Zadzwoń do szkoły
                                 </a>
                             </Button>

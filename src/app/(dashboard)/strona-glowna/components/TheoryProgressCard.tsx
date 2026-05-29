@@ -17,7 +17,7 @@ export const TheoryProgressCard = ({
                 <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-2">
                         <div className="rounded-xl bg-blue-600/10 p-2">
-                            <BookOpen className="size-5 text-blue-600" aria-hidden="true" />
+                            <BookOpen className="size-5 text-blue-600 shrink-0" aria-hidden="true" />
                         </div>
                         <span className="text-sm font-bold text-gray-600">
                             Przygotowanie do egzaminu
@@ -36,7 +36,7 @@ export const TheoryProgressCard = ({
                     <Button className="group mt-2">
                         Ucz się teorii
                         <ArrowRight
-                            className="size-4 transition-transform group-hover:translate-x-1"
+                            className="size-4 transition-transform group-hover:translate-x-1 shrink-0"
                             aria-hidden="true"
                         />
                     </Button>

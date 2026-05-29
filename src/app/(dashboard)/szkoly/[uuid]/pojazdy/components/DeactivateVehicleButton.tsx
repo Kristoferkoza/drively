@@ -48,7 +48,7 @@ export const DeactivateVehicleButton = ({
             }}
         >
             Wycofaj
-            {pending && <Spinner className="size-4" />}
+            {pending && <Spinner />}
         </Button>
     );
 };

@@ -49,7 +49,7 @@ export const ProgressCard = ({
 
                 <div className="self-start sm:text-right">
                     <div className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-sm sm:text-sm">
-                        <Target className="size-3.5 sm:size-4" />
+                        <Target className="size-3.5 sm:size-4 shrink-0" />
                         <span className="tabular-nums">
                             {safeAccuracy}% skuteczność
                         </span>

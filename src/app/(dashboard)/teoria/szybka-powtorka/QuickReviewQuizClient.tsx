@@ -62,7 +62,7 @@ export const QuickReviewQuizClient = ({
                     {quiz.hasInitialQuestions && (
                         <Button onClick={quiz.handleRestart} variant="outline">
                             Uruchom tę powtórkę ponownie
-                            <RotateCcw className="size-4" />
+                            <RotateCcw className="size-4 shrink-0" />
                         </Button>
                     )}
                     <Button asChild>
@@ -81,16 +81,16 @@ export const QuickReviewQuizClient = ({
             question={currentQuestion}
             badges={
                 <>
-                    <Badge variant="default" icon={Zap}>
+                    <Badge icon={Zap}>
                         Szybka powtórka
                     </Badge>
-                    <Badge variant="default" showIcon={false}>
+                    <Badge showIcon={false}>
                         {quiz.progressLabel}
                     </Badge>
-                    <Badge variant="default" showIcon={false}>
+                    <Badge showIcon={false}>
                         {theoryQuestionScopeLabels[currentQuestion.scope]}
                     </Badge>
-                    <Badge variant="default" showIcon={false}>
+                    <Badge showIcon={false}>
                         {currentQuestion.points} pkt
                     </Badge>
                     <Badge variant="pending" showIcon={false}>

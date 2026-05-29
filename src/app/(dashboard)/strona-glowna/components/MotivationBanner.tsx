@@ -14,7 +14,7 @@ export const MotivationBanner = ({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className="rounded-xl bg-white/20 p-3">
-                        <Flame className="size-6 text-white" aria-hidden="true" />
+                        <Flame className="size-6 text-white shrink-0" aria-hidden="true" />
                     </div>
 
                     <div className="text-white">

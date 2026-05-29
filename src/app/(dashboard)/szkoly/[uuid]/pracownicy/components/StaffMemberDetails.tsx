@@ -153,7 +153,7 @@ export const StaffMemberDetails = ({ staff, schoolUuid }: StaffMemberDetailsProp
                     {staff.phoneNumber && (
                         <Button variant="outline" className="w-full" asChild>
                             <a href={`tel:${staff.phoneNumber.replace(/\s/g, '')}`}>
-                                <Phone className="size-4" aria-hidden="true" />
+                                <Phone className="size-4 shrink-0" aria-hidden="true" />
                                 Zadzwoń
                             </a>
                         </Button>

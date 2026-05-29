@@ -47,7 +47,7 @@ const ReviewPreview = ({ review }: { review: CourseReview }) => {
         <div className="space-y-3 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <Star className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+                    <Star className="size-4 fill-yellow-500 text-yellow-500 shrink-0" aria-hidden="true" />
                     <span className="text-sm font-bold">{review.rating}/5</span>
                     <span className="text-muted-foreground text-xs">
                         {formatDate(review.date, { long: true })}
@@ -134,7 +134,7 @@ export const CourseReviewCard = ({
                     </div>
 
                     <Button type="submit" size="sm" disabled={pending}>
-                        {pending ? <Spinner /> : <Save className="size-4" aria-hidden="true" />}
+                        {pending ? <Spinner /> : <Save className="size-4 shrink-0" aria-hidden="true" />}
                         Dodaj opinię
                     </Button>
                 </form>

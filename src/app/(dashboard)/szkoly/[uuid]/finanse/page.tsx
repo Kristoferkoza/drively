@@ -72,7 +72,7 @@ export default async function FinancePage({
             >
                 <Button asChild variant="outline" size="sm">
                     <Link href={buildExportHref(uuid, parsedSearchParams)}>
-                        <Download className="size-4" aria-hidden="true" />
+                        <Download className="size-4 shrink-0" aria-hidden="true" />
                         Eksport CSV
                     </Link>
                 </Button>

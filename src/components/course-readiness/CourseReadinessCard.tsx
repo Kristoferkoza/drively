@@ -40,14 +40,14 @@ interface ReadinessCheckboxProps {
 
 const ReadinessStatusIcon = ({ status }: { status: CourseReadinessItemStatus }) => {
     if (status === 'COMPLETED') {
-        return <CheckCircle2 className="size-4 text-green-600" aria-hidden="true" />;
+        return <CheckCircle2 className="size-4 text-green-600 shrink-0" aria-hidden="true" />;
     }
 
     if (status === 'NOT_REQUIRED') {
-        return <CircleDashed className="size-4 text-muted-foreground" aria-hidden="true" />;
+        return <CircleDashed className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />;
     }
 
-    return <XCircle className="size-4 text-amber-600" aria-hidden="true" />;
+    return <XCircle className="size-4 text-amber-600 shrink-0" aria-hidden="true" />;
 };
 
 const ReadinessCheckbox = ({
@@ -89,7 +89,7 @@ export const CourseReadinessCard = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <ClipboardCheck className="size-5" aria-hidden="true" />
+                        <ClipboardCheck className="size-5 shrink-0" aria-hidden="true" />
                         <CardTitle>Wymagania formalne</CardTitle>
                     </div>
                     <p className="text-muted-foreground text-sm">

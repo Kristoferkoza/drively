@@ -60,7 +60,7 @@ export default async function TheoryCategoryPage({
                 <CardContent>
                     <div className="flex flex-wrap gap-2">
                         {category.topics.map((topic) => (
-                            <Badge key={topic} variant="default">
+                            <Badge key={topic}>
                                 {topic}
                             </Badge>
                         ))}

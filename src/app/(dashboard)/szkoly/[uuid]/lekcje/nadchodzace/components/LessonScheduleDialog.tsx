@@ -114,7 +114,7 @@ export const LessonScheduleDialog = ({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm" variant={lesson ? 'outline' : 'default'}>
-                    <TriggerIcon className="size-4" aria-hidden="true" />
+                    <TriggerIcon className="size-4 shrink-0" aria-hidden="true" />
                     {lesson ? 'Zmień termin' : 'Zaplanuj jazdę'}
                 </Button>
             </DialogTrigger>
@@ -324,7 +324,7 @@ export const LessonScheduleDialog = ({
 
                     <DialogFooter>
                         <Button type="submit" disabled={pending || !canSubmit}>
-                            {pending && <Spinner className="size-4" />}
+                            {pending && <Spinner />}
                             {lesson ? 'Zmień termin' : 'Zaplanuj'}
                         </Button>
                     </DialogFooter>

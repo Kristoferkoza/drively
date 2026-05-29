@@ -200,7 +200,7 @@ export const AnnouncementCreateDialogForm = ({
 
                     <Button size="sm" type="submit" disabled={pending}>
                         Dodaj ogłoszenie
-                        {pending && <Spinner className="size-4" />}
+                        {pending && <Spinner />}
                     </Button>
                 </DialogFooter>
             </form>

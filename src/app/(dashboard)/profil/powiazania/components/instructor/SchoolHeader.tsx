@@ -9,7 +9,7 @@ export const SchoolHeader = ({
 }) => (
     <div className="flex items-center gap-3">
         <div className="bg-secondary/10 flex size-11 shrink-0 items-center justify-center rounded-xl">
-            <Building2 className="text-secondary size-5" aria-hidden="true" />
+            <Building2 className="text-secondary size-5 shrink-0" aria-hidden="true" />
         </div>
 
         <div className="min-w-0">

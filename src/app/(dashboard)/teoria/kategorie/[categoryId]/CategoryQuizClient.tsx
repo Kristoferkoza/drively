@@ -37,12 +37,12 @@ const getNextButtonLabel = (result: CategoryPracticeAnswerResult) =>
     result.isCorrect ? (
         <>
             Następne pytanie
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4 shrink-0" />
         </>
     ) : (
         <>
             Spróbuj kolejnego
-            <RotateCcw className="size-4" />
+            <RotateCcw className="size-4 shrink-0" />
         </>
     );
 
@@ -100,7 +100,7 @@ export const CategoryQuizClient = ({
                     {quiz.hasInitialQuestions && (
                         <Button onClick={quiz.handleRestart} variant="outline">
                             Przećwicz kategorię ponownie
-                            <RotateCcw className="size-4" />
+                            <RotateCcw className="size-4 shrink-0" />
                         </Button>
                     )}
                     <Button asChild>
@@ -116,14 +116,14 @@ export const CategoryQuizClient = ({
             question={currentQuestion}
             badges={
                 <>
-                    <Badge variant="default">{categoryName}</Badge>
-                    <Badge variant="default" showIcon={false}>
+                    <Badge>{categoryName}</Badge>
+                    <Badge showIcon={false}>
                         {quiz.progressLabel}
                     </Badge>
-                    <Badge variant="default" showIcon={false}>
+                    <Badge showIcon={false}>
                         {theoryQuestionScopeLabels[currentQuestion.scope]}
                     </Badge>
-                    <Badge variant="default" showIcon={false}>
+                    <Badge showIcon={false}>
                         {currentQuestion.points} pkt
                     </Badge>
                     {currentQuestion.topic && (

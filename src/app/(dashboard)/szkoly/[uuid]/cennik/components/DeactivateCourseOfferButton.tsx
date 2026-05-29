@@ -43,7 +43,7 @@ export const DeactivateCourseOfferButton = ({
             }}
         >
             Dezaktywuj
-            {pending && <Spinner className="size-4" />}
+            {pending && <Spinner />}
         </Button>
     );
 };

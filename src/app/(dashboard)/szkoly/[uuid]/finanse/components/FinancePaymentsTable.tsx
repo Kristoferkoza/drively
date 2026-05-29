@@ -61,7 +61,7 @@ export const FinancePaymentsTable = ({ payments }: FinancePaymentsTableProps) =>
                         </TableCell>
                         <TableCell>
                             <div className="flex flex-wrap items-center gap-2">
-                                <Badge variant="default" showIcon={false}>
+                                <Badge showIcon={false}>
                                     {payment.category}
                                 </Badge>
                                 <span>{payment.courseLabel}</span>

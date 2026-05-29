@@ -69,7 +69,7 @@ export const VehicleDialog = ({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm" variant={vehicle ? 'outline' : 'default'}>
-                    <TriggerIcon className="size-4" aria-hidden="true" />
+                    <TriggerIcon className="size-4 shrink-0" aria-hidden="true" />
                     {triggerLabel ?? (vehicle ? 'Edytuj' : 'Dodaj pojazd')}
                 </Button>
             </DialogTrigger>
@@ -236,7 +236,7 @@ export const VehicleDialog = ({
                     <DialogFooter>
                         <Button type="submit" disabled={pending}>
                             {vehicle ? 'Zapisz zmiany' : 'Dodaj pojazd'}
-                            {pending && <Spinner className="size-4" />}
+                            {pending && <Spinner />}
                         </Button>
                     </DialogFooter>
                 </form>

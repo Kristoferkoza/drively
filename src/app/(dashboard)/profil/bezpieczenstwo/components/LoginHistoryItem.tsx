@@ -36,7 +36,7 @@ export const LoginHistoryItem = ({ session }: { session: LoginSession }) => {
                 </p>
 
                 <div className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
-                    <Clock className="size-3" aria-hidden="true" />
+                    <Clock className="size-3 shrink-0" aria-hidden="true" />
                     {formatDateTime(session.date)}
                 </div>
             </div>

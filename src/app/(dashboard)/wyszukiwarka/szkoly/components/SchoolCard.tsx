@@ -53,7 +53,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                 <div className="absolute top-3 right-3 flex gap-2">
                     <Badge className="bg-background/90 text-foreground border-0 backdrop-blur-sm">
                         <Star
-                            className="size-3 fill-yellow-500 text-yellow-500"
+                            className="size-3 fill-yellow-500 text-yellow-500 shrink-0"
                             aria-hidden="true"
                         />
                         {school.rating.toFixed(1)}

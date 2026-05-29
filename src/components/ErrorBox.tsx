@@ -17,7 +17,7 @@ export const ErrorBox = ({ ref, className, children }: ErrorBoxProps) => (
         )}
         role="alert"
     >
-        <CircleAlertIcon className="size-6" aria-hidden="true" />
+        <CircleAlertIcon className="size-6 shrink-0" aria-hidden="true" />
         <p>{children}</p>
     </div>
 );

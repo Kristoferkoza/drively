@@ -88,7 +88,7 @@ export const CancelLessonDialog = ({
 
                     <DialogFooter>
                         <Button type="submit" variant="destructive" disabled={pending}>
-                            {pending && <Spinner className="size-4" />}
+                            {pending && <Spinner />}
                             Odwołaj jazdę
                         </Button>
                     </DialogFooter>

@@ -58,7 +58,7 @@ export const TheoryExamAttemptsSection = ({
             <Card>
                 <CardHeader className="gap-1">
                     <CardTitle className="flex items-center gap-2">
-                        <Trophy className="text-primary size-5" />
+                        <Trophy className="text-primary size-5 shrink-0" />
                         Ostatnie podejścia
                     </CardTitle>
                     <CardDescription>
@@ -72,7 +72,7 @@ export const TheoryExamAttemptsSection = ({
                         <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-start gap-3">
                                 <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
-                                    <ClipboardList className="size-5" />
+                                    <ClipboardList className="size-5 shrink-0" />
                                 </div>
 
                                 <div className="space-y-1">
@@ -101,7 +101,7 @@ export const TheoryExamAttemptsSection = ({
                                 >
                                     <div className="flex items-start gap-3">
                                         <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
-                                            <CalendarClock className="size-5" />
+                                            <CalendarClock className="size-5 shrink-0" />
                                         </div>
 
                                         <div className="space-y-1">

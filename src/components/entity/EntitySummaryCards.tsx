@@ -30,7 +30,7 @@ export const EntitySummaryCards = ({
             <Card key={label}>
                 <CardContent className="flex items-center gap-3 p-4">
                     <div className="bg-muted flex size-10 items-center justify-center rounded-full">
-                        <Icon className="size-5" aria-hidden="true" />
+                        <Icon className="size-5 shrink-0" aria-hidden="true" />
                     </div>
                     <div>
                         <p className="text-muted-foreground text-xs">{label}</p>

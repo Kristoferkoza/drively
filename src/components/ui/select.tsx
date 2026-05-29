@@ -63,7 +63,7 @@ function SelectTrigger({
             <SelectPrimitive.Icon asChild>
                 <ChevronDownIcon
                     className={cn(
-                        'opacity-75',
+                        'shrink-0 opacity-75',
                         size === 'sm' ? 'size-4' : 'size-5',
                     )}
                 />
@@ -162,7 +162,10 @@ function SelectItem({
             >
                 <SelectPrimitive.ItemIndicator>
                     <CheckIcon
-                        className={size === 'sm' ? 'size-4' : 'size-5'}
+                        className={cn(
+                            'shrink-0',
+                            size === 'sm' ? 'size-4' : 'size-5',
+                        )}
                     />
                 </SelectPrimitive.ItemIndicator>
             </span>
@@ -203,7 +206,12 @@ function SelectScrollUpButton({
             )}
             {...props}
         >
-            <ChevronUpIcon className={size === 'sm' ? 'size-3.5' : 'size-4'} />
+            <ChevronUpIcon
+                className={cn(
+                    'shrink-0',
+                    size === 'sm' ? 'size-3.5' : 'size-4',
+                )}
+            />
         </SelectPrimitive.ScrollUpButton>
     );
 }
@@ -225,7 +233,10 @@ function SelectScrollDownButton({
             {...props}
         >
             <ChevronDownIcon
-                className={size === 'sm' ? 'size-3.5' : 'size-4'}
+                className={cn(
+                    'shrink-0',
+                    size === 'sm' ? 'size-3.5' : 'size-4',
+                )}
             />
         </SelectPrimitive.ScrollDownButton>
     );

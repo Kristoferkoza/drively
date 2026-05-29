@@ -132,7 +132,7 @@ export const AnnouncementEditDialog = ({
                     </Button>
                     <Button disabled={!canSave || pending} onClick={handleSave}>
                         Zapisz zmiany
-                        {pending && <Spinner className="size-4" />}
+                        {pending && <Spinner />}
                     </Button>
                 </DialogFooter>
             </DialogContent>

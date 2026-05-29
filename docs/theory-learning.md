@@ -64,5 +64,6 @@ Practice modes show immediate backend feedback through `TheoryFeedbackPanel`. Th
 - Keep generic theory labels, answer helpers and presentation components in `teoria/lib/` and `teoria/components/`.
 - Do not duplicate question-card, answer-card or feedback layouts in route clients; extend `TheoryPracticeSessionView`, `TheoryAnswerOptions` or `AnswerOptionKey` instead.
 - Category practice should not show a static server-rendered "questions to complete" count, because the queue changes on the client as answers are submitted.
+- Mistake review should stay focused on the active question and feedback; avoid additional explanatory cards below the shared practice session.
 - Keep the trial exam question card full-width when there is no media; avoid route-local max-width constraints that make the view visually different from other theory flows.
 - Update this document when adding a new theory practice mode or changing the backend answer contract.

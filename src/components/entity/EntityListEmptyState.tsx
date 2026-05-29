@@ -27,7 +27,7 @@ export const EntityListEmptyState = ({
     <Card className={className}>
         <CardContent className="flex flex-col items-center justify-center gap-4 py-12 text-center">
             <div className="bg-muted text-muted-foreground flex size-14 items-center justify-center rounded-full">
-                <Icon className="size-7" aria-hidden="true" />
+                <Icon className="size-7 shrink-0" aria-hidden="true" />
             </div>
             <div className="space-y-1">
                 <h2 className="text-lg font-semibold">{title}</h2>

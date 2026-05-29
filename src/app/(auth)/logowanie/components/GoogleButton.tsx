@@ -35,7 +35,7 @@ export const GoogleButton = () => (
         href={GOOGLE_LOGIN_URL}
         className={cn(baseStyles, afterStyles, hoverStyles, focusStyles)}
     >
-        <GoogleIcon className="size-5" aria-hidden="true" />
+        <GoogleIcon className="size-5 shrink-0" aria-hidden="true" />
         Kontynuuj przy użyciu konta Google
     </a>
 );

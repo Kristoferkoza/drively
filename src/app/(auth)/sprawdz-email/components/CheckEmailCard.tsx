@@ -104,7 +104,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                         </>
                     ) : (
                         <>
-                            <Repeat2 className="size-4" aria-hidden="true" />
+                            <Repeat2 className="size-4 shrink-0" aria-hidden="true" />
                             Wyślij link ponownie
                         </>
                     )}

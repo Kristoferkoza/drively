@@ -40,7 +40,7 @@ export const SearchInput = ({
                         aria-label="Wyczyść wyszukiwanie"
                         onClick={onClear}
                     >
-                        <XIcon className="size-5" />
+                        <XIcon className="size-5 shrink-0" />
                     </InputGroupButton>
                 </InputGroupAddon>
             )}

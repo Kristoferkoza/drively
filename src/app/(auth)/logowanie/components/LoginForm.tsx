@@ -113,9 +113,9 @@ export const LoginForm = () => {
                 >
                     Zaloguj się
                     {pending ? (
-                        <Spinner className="size-4" />
+                        <Spinner />
                     ) : (
-                        <ArrowRightIcon className="size-4" aria-hidden="true" />
+                        <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
                     )}
                 </Button>
             </form>

@@ -257,7 +257,7 @@ export const StudentCourseDetails = ({
                     {student.phoneNumber && (
                         <Button variant="outline" className="w-full" asChild>
                             <a href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}>
-                                <Phone className="size-4" aria-hidden="true" />
+                                <Phone className="size-4 shrink-0" aria-hidden="true" />
                                 Zadzwoń do kursanta
                             </a>
                         </Button>
@@ -276,7 +276,7 @@ export const StudentCourseDetails = ({
                     {student.instructor.phone && (
                         <Button variant="outline" className="w-full" asChild>
                             <a href={`tel:${student.instructor.phone.replace(/\s/g, '')}`}>
-                                <Phone className="size-4" aria-hidden="true" />
+                                <Phone className="size-4 shrink-0" aria-hidden="true" />
                                 Zadzwoń do instruktora
                             </a>
                         </Button>

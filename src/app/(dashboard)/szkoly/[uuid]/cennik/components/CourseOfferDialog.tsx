@@ -87,7 +87,7 @@ export const CourseOfferDialog = ({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm" variant={offer ? 'outline' : 'default'}>
-                    <TriggerIcon className="size-4" aria-hidden="true" />
+                    <TriggerIcon className="size-4 shrink-0" aria-hidden="true" />
                     {triggerLabel ?? (offer ? 'Edytuj' : 'Nowa oferta')}
                 </Button>
             </DialogTrigger>
@@ -230,7 +230,7 @@ export const CourseOfferDialog = ({
                                 size="sm"
                                 onClick={() => setExtras((current) => [...current, toFormExtra()])}
                             >
-                                <Plus className="size-4" aria-hidden="true" />
+                                <Plus className="size-4 shrink-0" aria-hidden="true" />
                                 Dodatek
                             </Button>
                         </div>
@@ -304,7 +304,7 @@ export const CourseOfferDialog = ({
                                                 )
                                             }
                                         >
-                                            <Trash2 className="size-4" aria-hidden="true" />
+                                            <Trash2 className="size-4 shrink-0" aria-hidden="true" />
                                         </Button>
                                     </div>
                                 ))}
@@ -323,7 +323,7 @@ export const CourseOfferDialog = ({
                         </Button>
                         <Button type="submit" disabled={pending}>
                             {offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
-                            {pending && <Spinner className="size-4" />}
+                            {pending && <Spinner />}
                         </Button>
                     </DialogFooter>
                 </form>
