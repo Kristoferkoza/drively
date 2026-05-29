@@ -71,6 +71,25 @@ Practice modes show immediate backend feedback through `TheoryFeedbackPanel`. Th
 
 Quick review uses the secondary/purple accent across the dashboard quick-mode card, the quick-review page header icon and the "Szybka powtórka" badge inside the practice session. Keep those accents aligned when changing the mode branding so the dashboard and the nested route feel like the same feature.
 
+
+## Question media
+
+Question media URLs are provided by the backend in the `media.src` field. The frontend should treat them as remote assets and should not store official images or videos in the repository.
+
+Images are rendered with `next/image`, so any CDN or object-storage domain used for question images must be allowed in `next.config.ts`. Configure it with a comma-separated build-time environment variable:
+
+```env
+NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS=https://cdn.example.com
+```
+
+Plain hostnames are also supported and default to HTTPS:
+
+```env
+NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS=cdn.example.com,media.example.com
+```
+
+Videos are rendered through the native `<video>` element, so they do not need `next/image` remote patterns. The official catalog can contain WMV files; those files should be converted to MP4 or WebM before they are used in production.
+
 ## Refactor guidelines
 
 - Keep exam-session timing, storage and API-client logic inside `egzamin-probny/` unless it is useful for non-timed practice modes. Active exam session storage is keyed by driving license category so switching from `B` to another category starts/restores a separate session.
