@@ -23,12 +23,23 @@ Use `runMutationAction` for imperative mutations that do not receive `FormData`,
 
 ## Backend error responses
 
+Shared API error parsing lives in `src/lib/api-errors.ts`.
+
+Use:
+
+- `parseApiErrorResponse(response, fallback)` when the action needs the parsed message and raw backend payload,
+- `parseApiErrorMessage(response, fallback)` when the action only needs a user-facing message,
+- `parseApiFieldErrors(raw, fieldMap)` when backend field names or conflict fields should be mapped to local form fields,
+- `parseApiMutationResponse(response, schemaParser, fallback)` when a service should return a typed `{ success, data, error }` result instead of throwing or returning `null` for expected validation/permission errors.
+
+The parser understands common backend shapes such as `detail`, `message`, `error`, `errors`, `fields`, `nonFieldErrors`, `non_field_errors` and `conflicts`. Route modules should avoid one-off JSON parsing for these shapes unless the endpoint has intentionally unusual semantics.
+
 When a mutation works directly with a `Response`, use:
 
 - `responseSucceeded` as the `isSuccess` predicate,
-- `getApiErrorMessage(response, fallback)` in the `failure` callback.
+- `parseApiErrorMessage(response, fallback)` in the `failure` callback.
 
-Modules may still keep specialized parsers when they need extra information from the backend. Lesson scheduling does this for conflict responses because those responses are mapped to field errors shown next to individual controls.
+When a service already returns `ApiMutationResult<T>`, the action should use `result.error?.message` in `failure` and read successful payloads from `result.data`.
 
 ## Recommended action shape
 
@@ -36,6 +47,11 @@ Modules may still keep specialized parsers when they need extra information from
 export const saveEntity = createMutationAction({
     parse: getEntityInput,
     mutate: saveEntityService,
+    isSuccess: (result) => result.success && Boolean(result.data),
+    failure: ({ result }) => ({
+        success: false,
+        message: result.error?.message ?? 'Nie udało się zapisać zmian.',
+    }),
     revalidate: ({ input }) => [`/szkoly/${input.schoolUuid}`],
     success: () => ({ success: true, message: 'Zmiany zostały zapisane.' }),
     invalidMessage: 'Nieprawidłowe dane formularza.',

@@ -6,6 +6,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
@@ -116,92 +117,40 @@ const buildLessonPayload = (formData: FormData): LessonPayload | null => {
     };
 };
 
-interface LessonConflictError {
-    field: string;
-    message: string;
-}
+type LessonFieldName = keyof LessonFieldErrors;
 
-const isLessonConflictError = (value: unknown): value is LessonConflictError => {
-    if (!value || typeof value !== 'object') return false;
-
-    const maybeConflict = value as Partial<LessonConflictError>;
-    return (
-        typeof maybeConflict.field === 'string' &&
-        typeof maybeConflict.message === 'string'
-    );
-};
-
-const withLessonFieldError = (
-    fieldErrors: LessonFieldErrors,
-    field: string,
-    message: string,
-): LessonFieldErrors => {
-    switch (field) {
-        case 'enrollmentUuid':
-            return { ...fieldErrors, enrollmentUuid: message };
-        case 'instructorUuid':
-            return { ...fieldErrors, instructorUuid: message };
-        case 'vehicleUuid':
-            return { ...fieldErrors, vehicleUuid: message };
-        case 'startsAt':
-            return { ...fieldErrors, startsAt: message };
-        case 'endsAt':
-            return { ...fieldErrors, endsAt: message };
-        case 'practiceUnits':
-            return { ...fieldErrors, practiceUnits: message };
-        default:
-            return fieldErrors;
-    }
+const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
+    enrollmentUuid: 'enrollmentUuid',
+    enrollment: 'enrollmentUuid',
+    instructorUuid: 'instructorUuid',
+    instructor: 'instructorUuid',
+    vehicleUuid: 'vehicleUuid',
+    vehicle: 'vehicleUuid',
+    startsAt: 'startsAt',
+    starts_at: 'startsAt',
+    start: 'startsAt',
+    endsAt: 'endsAt',
+    ends_at: 'endsAt',
+    end: 'endsAt',
+    practiceUnits: 'practiceUnits',
+    practice_units: 'practiceUnits',
 };
 
 const getLessonErrorState = async (
     response: Response,
     fallback: string,
 ): Promise<LessonFormState> => {
-    try {
-        const raw = await response.json();
-        const detail = raw?.detail;
-        if (typeof detail === 'string') {
-            return { success: false, message: detail };
-        }
+    const error = await parseApiErrorResponse(response, fallback);
+    const fieldErrors = parseApiFieldErrors<LessonFieldName>(
+        error.raw,
+        LESSON_FIELD_MAP,
+    );
 
-        const fields = raw?.fields;
-        if (typeof fields === 'string') {
-            return { success: false, message: fields };
-        }
-
-        const conflicts = raw?.conflicts;
-        if (Array.isArray(conflicts) && conflicts.length > 0) {
-            let fieldErrors: LessonFieldErrors = {};
-            const messages: string[] = [];
-
-            for (const conflict of conflicts) {
-                if (typeof conflict === 'string') {
-                    messages.push(conflict);
-                    continue;
-                }
-
-                if (!isLessonConflictError(conflict)) continue;
-
-                fieldErrors = withLessonFieldError(
-                    fieldErrors,
-                    conflict.field,
-                    conflict.message,
-                );
-                messages.push(conflict.message);
-            }
-
-            return {
-                success: false,
-                message: messages.length ? messages.join(' ') : fallback,
-                fieldErrors,
-            };
-        }
-    } catch {
-        return { success: false, message: fallback };
-    }
-
-    return { success: false, message: fallback };
+    return {
+        success: false,
+        message: error.message,
+        ...(Object.keys(fieldErrors).length > 0 ? { fieldErrors } : {}),
+    };
 };
 
 const getCreateLessonInput = (

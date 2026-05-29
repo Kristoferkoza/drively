@@ -36,6 +36,7 @@ export const TheoryLicenseCategorySelect = ({
     return (
         <SingleSelect
             label="Kategoria prawa jazdy"
+            showLabel={false}
             options={options}
             value={selectedLicenseCategoryCode}
             onValueChange={handleChange}

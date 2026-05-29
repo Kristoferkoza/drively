@@ -1,10 +1,7 @@
 'use server';
 
-import {
-    getApiErrorMessage,
-    responseSucceeded,
-    runMutationAction,
-} from '@/lib/actions';
+import { parseApiErrorMessage } from '@/lib/api-errors';
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import {
     type DayAvailability,
     type DayOfWeek,
@@ -113,7 +110,7 @@ const updateAvailability = async ({
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,
-            message: await getApiErrorMessage(response, fallbackErrorMessage),
+            message: await parseApiErrorMessage(response, fallbackErrorMessage),
         }),
         revalidate: () => getAvailabilityPaths(schoolUuid),
         success: () => ({

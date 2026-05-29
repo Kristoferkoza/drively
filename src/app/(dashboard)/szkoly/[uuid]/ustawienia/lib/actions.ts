@@ -1,10 +1,7 @@
 'use server';
 
-import {
-    getApiErrorMessage,
-    responseSucceeded,
-    runMutationAction,
-} from '@/lib/actions';
+import { parseApiErrorMessage } from '@/lib/api-errors';
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
@@ -91,7 +88,7 @@ export const updateSchoolSettingsAction = async (
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessage(
                 response,
                 'Nie udało się zapisać ustawień szkoły.',
             ),

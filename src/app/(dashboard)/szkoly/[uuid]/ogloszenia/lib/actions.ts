@@ -89,6 +89,10 @@ const parseCreateAnnouncementInput = (
 const announcementMutationSucceeded = (result: AnnouncementMutationResult) =>
     result.success;
 
+const getAnnouncementMutationErrorMessage = (
+    result: AnnouncementMutationResult,
+): string => result.error?.message ?? UNEXPECTED_SERVER_ERROR;
+
 export const createAnnouncement = createMutationAction({
     parse: parseCreateAnnouncementInput,
     mutate: ({ schoolUuid, title, content, pinned, deadline }) =>
@@ -100,6 +104,10 @@ export const createAnnouncement = createMutationAction({
         }),
     isSuccess: announcementMutationSucceeded,
     revalidate: ({ input }) => getAnnouncementPaths(input.schoolUuid),
+    failure: ({ result }) => ({
+        success: false,
+        message: getAnnouncementMutationErrorMessage(result),
+    }),
     success: () => ({
         success: true,
         message: ANNOUNCEMENT_CREATED_MESSAGE,
@@ -152,6 +160,10 @@ export const updateAnnouncement = async (
             ),
         isSuccess: (result) => result.success && Boolean(result.announcement),
         revalidate: () => getAnnouncementPaths(validation.data.schoolUuid),
+        failure: (result) => ({
+            success: false,
+            message: getAnnouncementMutationErrorMessage(result),
+        }),
         success: (result) => ({
             success: true,
             message: CHANGES_SAVED_DESCRIPTION,
@@ -170,6 +182,10 @@ export const deleteAnnouncement = async (
         mutate: () => deleteAnnouncementService(schoolUuid, announcementUuid),
         isSuccess: announcementMutationSucceeded,
         revalidate: () => getAnnouncementPaths(schoolUuid),
+        failure: (result) => ({
+            success: false,
+            message: getAnnouncementMutationErrorMessage(result),
+        }),
         success: () => ({
             success: true,
             message: 'Ogłoszenie zostało usunięte.',

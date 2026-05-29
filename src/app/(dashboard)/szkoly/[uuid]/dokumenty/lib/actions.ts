@@ -8,7 +8,6 @@ import {
     updateSchoolCourseDocumentService,
     uploadSchoolCourseDocumentFileService,
 } from './api';
-import type { SchoolCourseDocument } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane dokumentu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -37,8 +36,13 @@ const getDocumentPaths = (
 export const updateSchoolCourseDocument = createMutationAction({
     parse: getDocumentUpdateInput,
     mutate: updateSchoolCourseDocumentService,
+    isSuccess: (result) => result.success && Boolean(result.data),
+    failure: ({ result }) => ({
+        success: false,
+        message: result.error?.message ?? UNEXPECTED_ERROR_MESSAGE,
+    }),
     revalidate: ({ input, result }) =>
-        getDocumentPaths(input.schoolUuid, result?.enrollmentUuid),
+        getDocumentPaths(input.schoolUuid, result.data?.enrollmentUuid),
     success: () => ({
         success: true,
         message: 'Status dokumentu został zaktualizowany.',
@@ -83,15 +87,17 @@ export const uploadSchoolCourseDocument = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const mutation = createMutationAction<
-        DocumentUploadInput,
-        SchoolCourseDocument | null
-    >({
+    const mutation = createMutationAction({
         parse: getDocumentUploadInput,
         mutate: ({ documentUuid, payload }) =>
             uploadSchoolCourseDocumentFileService(schoolUuid, documentUuid, payload),
+        isSuccess: (result) => result.success && Boolean(result.data),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.error?.message ?? 'Nie udało się przesłać dokumentu.',
+        }),
         revalidate: ({ result }) =>
-            getDocumentPaths(schoolUuid, result?.enrollmentUuid),
+            getDocumentPaths(schoolUuid, result.data?.enrollmentUuid),
         success: () => ({
             success: true,
             message: 'Dokument został przesłany do weryfikacji.',

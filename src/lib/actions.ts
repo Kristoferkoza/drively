@@ -2,6 +2,7 @@ import 'server-only';
 
 import { revalidatePath } from 'next/cache';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import type { FormState } from '@/types/formState';
 
 export const INVALID_FORM_DATA_MESSAGE = 'Nieprawidłowe dane formularza.';
@@ -78,38 +79,7 @@ export const revalidatePaths = (paths: string[]) => {
     paths.forEach((path) => revalidatePath(path));
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-};
-
-const collectStringMessages = (value: unknown): string[] => {
-    if (typeof value === 'string') return [value];
-    if (Array.isArray(value)) return value.flatMap(collectStringMessages);
-    if (isRecord(value)) {
-        return Object.values(value).flatMap(collectStringMessages);
-    }
-    return [];
-};
-
-export const getApiErrorMessage = async (
-    response: Response,
-    fallback: string,
-): Promise<string> => {
-    try {
-        const raw = (await response.json()) as unknown;
-        if (!isRecord(raw)) return fallback;
-
-        const detailMessages = collectStringMessages(raw.detail);
-        if (detailMessages.length > 0) return detailMessages.join(' ');
-
-        const fieldMessages = Object.values(raw).flatMap(collectStringMessages);
-        if (fieldMessages.length > 0) return fieldMessages.join(' ');
-    } catch {
-        return fallback;
-    }
-
-    return fallback;
-};
+export const getApiErrorMessage = parseApiErrorMessage;
 
 export const responseSucceeded = (response: Response): boolean => response.ok;
 

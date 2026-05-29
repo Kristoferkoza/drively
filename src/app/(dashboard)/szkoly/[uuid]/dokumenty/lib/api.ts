@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiMutationResponse, type ApiMutationResult } from '@/lib/api-errors';
 import { api, type QueryParams } from '@/server';
 
 import {
@@ -48,55 +49,49 @@ export const getSchoolCourseDocuments = async (
     return rawSchoolCourseDocumentListResponseSchema.parse(raw);
 };
 
+type SchoolCourseDocumentMutationResult = ApiMutationResult<SchoolCourseDocument>;
+
+const parseDocumentMutationResponse = (
+    response: Response,
+    fallback: string,
+): Promise<SchoolCourseDocumentMutationResult> => {
+    return parseApiMutationResponse(
+        response,
+        (raw) => rawSchoolCourseDocumentSchema.parse(raw),
+        fallback,
+    );
+};
+
 export const updateSchoolCourseDocumentService = async ({
     schoolUuid,
     documentUuid,
     status,
     documentNumber,
     note,
-}: SchoolCourseDocumentUpdateInput): Promise<SchoolCourseDocument | null> => {
+}: SchoolCourseDocumentUpdateInput): Promise<SchoolCourseDocumentMutationResult> => {
     const response = await api.patch(
         `${getDocumentsPath(schoolUuid)}${documentUuid}/`,
         { status, documentNumber, note },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return null;
-    }
-    if (!response.ok) {
-        throw new Error('SCHOOL_DOCUMENT_UPDATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolCourseDocumentSchema.parse(raw);
+    return parseDocumentMutationResponse(
+        response,
+        'Nie udało się zaktualizować dokumentu.',
+    );
 };
-
 
 export const uploadSchoolCourseDocumentFileService = async (
     schoolUuid: string,
     documentUuid: string,
     formData: FormData,
-): Promise<SchoolCourseDocument | null> => {
+): Promise<SchoolCourseDocumentMutationResult> => {
     const response = await api.postForm(
         `${getDocumentsPath(schoolUuid)}${documentUuid}/upload/`,
         formData,
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return null;
-    }
-    if (!response.ok) {
-        throw new Error('SCHOOL_DOCUMENT_UPLOAD_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolCourseDocumentSchema.parse(raw);
+    return parseDocumentMutationResponse(
+        response,
+        'Nie udało się przesłać dokumentu.',
+    );
 };

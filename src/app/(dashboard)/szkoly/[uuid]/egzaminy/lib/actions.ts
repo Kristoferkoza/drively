@@ -1,11 +1,8 @@
 'use server';
 
-import {
-    createMutationAction,
-    type ValidationResult,
-} from '@/lib/actions';
+import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
-import type { CourseExam, CourseExamWriteInput } from '@/lib/course-exams/schemas';
+import type { CourseExamWriteInput } from '@/lib/course-exams/schemas';
 
 import {
     createSchoolCourseExamService,
@@ -89,16 +86,24 @@ const getExamPaths = (schoolUuid: string, enrollmentUuid?: string): string[] => 
         : []),
 ];
 
-const schoolCourseExamSaved = (result: CourseExam | null): result is CourseExam => {
-    return result !== null;
+const schoolCourseExamSaved = <TData,>(result: { success: boolean; data?: TData }) => {
+    return result.success && Boolean(result.data);
 };
+
+const getExamMutationErrorMessage = (
+    result: { error?: { message: string } },
+): string => result.error?.message ?? UNEXPECTED_ERROR_MESSAGE;
 
 export const createSchoolCourseExam = createMutationAction({
     parse: getExamCreateInput,
     mutate: createSchoolCourseExamService,
     isSuccess: schoolCourseExamSaved,
     revalidate: ({ input, result }) =>
-        getExamPaths(input.schoolUuid, result?.enrollmentUuid),
+        getExamPaths(input.schoolUuid, result.data?.enrollmentUuid),
+    failure: ({ result }) => ({
+        success: false,
+        message: getExamMutationErrorMessage(result),
+    }),
     success: () => ({ success: true, message: 'Egzamin został dodany.' }),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
@@ -110,7 +115,11 @@ export const updateSchoolCourseExam = createMutationAction({
     mutate: updateSchoolCourseExamService,
     isSuccess: schoolCourseExamSaved,
     revalidate: ({ input, result }) =>
-        getExamPaths(input.schoolUuid, result?.enrollmentUuid),
+        getExamPaths(input.schoolUuid, result.data?.enrollmentUuid),
+    failure: ({ result }) => ({
+        success: false,
+        message: getExamMutationErrorMessage(result),
+    }),
     success: () => ({ success: true, message: 'Egzamin został zaktualizowany.' }),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_ERROR_MESSAGE,

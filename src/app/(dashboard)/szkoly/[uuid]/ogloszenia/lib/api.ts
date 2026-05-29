@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiErrorResponse } from '@/lib/api-errors';
 import { api } from '@/server';
 
 import {
@@ -30,6 +31,25 @@ export const getSchoolAnnouncements = async (
     return announcementsSchema.parse(raw);
 };
 
+const parseAnnouncementMutationResponse = async (
+    response: Response,
+    fallback: string,
+): Promise<AnnouncementMutationResult> => {
+    if (!response.ok) {
+        return {
+            success: false,
+            status: response.status,
+            error: await parseApiErrorResponse(response, fallback),
+        };
+    }
+
+    return {
+        success: true,
+        status: response.status,
+        announcement: announcementSchema.parse(await response.json()),
+    };
+};
+
 export const createAnnouncementService = async (
     schoolUuid: string,
     payload: {
@@ -40,11 +60,11 @@ export const createAnnouncementService = async (
     },
 ): Promise<AnnouncementMutationResult> => {
     const response = await api.post(getAnnouncementsPath(schoolUuid), payload);
-    const announcement = response.ok
-        ? announcementSchema.parse(await response.json())
-        : undefined;
 
-    return { success: response.ok, status: response.status, announcement };
+    return parseAnnouncementMutationResponse(
+        response,
+        'Nie udało się dodać ogłoszenia.',
+    );
 };
 
 export const updateAnnouncementService = async (
@@ -56,11 +76,11 @@ export const updateAnnouncementService = async (
         getAnnouncementPath(schoolUuid, announcementUuid),
         payload,
     );
-    const announcement = response.ok
-        ? announcementSchema.parse(await response.json())
-        : undefined;
 
-    return { success: response.ok, status: response.status, announcement };
+    return parseAnnouncementMutationResponse(
+        response,
+        'Nie udało się zaktualizować ogłoszenia.',
+    );
 };
 
 export const deleteAnnouncementService = async (
@@ -68,5 +88,17 @@ export const deleteAnnouncementService = async (
     announcementUuid: string,
 ): Promise<AnnouncementMutationResult> => {
     const response = await api.del(getAnnouncementPath(schoolUuid, announcementUuid));
-    return { success: response.ok, status: response.status };
+
+    if (!response.ok) {
+        return {
+            success: false,
+            status: response.status,
+            error: await parseApiErrorResponse(
+                response,
+                'Nie udało się usunąć ogłoszenia.',
+            ),
+        };
+    }
+
+    return { success: true, status: response.status };
 };

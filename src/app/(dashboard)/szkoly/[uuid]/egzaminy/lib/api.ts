@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiMutationResponse, type ApiMutationResult } from '@/lib/api-errors';
 import { api, type QueryParams } from '@/server';
 import {
     rawCourseExamListResponseSchema,
@@ -66,36 +67,43 @@ const toExamPayload = (input: CourseExamWriteInput): Record<string, unknown> => 
     resultNote: input.resultNote ?? '',
 });
 
+type CourseExamMutationResult = ApiMutationResult<CourseExam>;
+
+const parseCourseExamMutationResponse = (
+    response: Response,
+    fallback: string,
+): Promise<CourseExamMutationResult> => {
+    return parseApiMutationResponse(
+        response,
+        (raw) => rawCourseExamSchema.parse(raw),
+        fallback,
+    );
+};
+
 export const createSchoolCourseExamService = async (
     input: CourseExamWriteInput & { schoolUuid: string },
-): Promise<CourseExam | null> => {
+): Promise<CourseExamMutationResult> => {
     const response = await api.post(
         getExamsPath(input.schoolUuid),
         toExamPayload(input),
     );
 
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_EXAM_CREATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawCourseExamSchema.parse(raw);
+    return parseCourseExamMutationResponse(
+        response,
+        'Nie udało się dodać egzaminu.',
+    );
 };
 
 export const updateSchoolCourseExamService = async (
     input: CourseExamWriteInput & { schoolUuid: string; examUuid: string },
-): Promise<CourseExam | null> => {
+): Promise<CourseExamMutationResult> => {
     const response = await api.patch(
         `${getExamsPath(input.schoolUuid)}${input.examUuid}/`,
         toExamPayload(input),
     );
 
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_EXAM_UPDATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawCourseExamSchema.parse(raw);
+    return parseCourseExamMutationResponse(
+        response,
+        'Nie udało się zaktualizować egzaminu.',
+    );
 };
