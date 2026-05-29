@@ -70,7 +70,7 @@ export const ExamQuestionCard = ({
                         'grid gap-5 p-4 sm:p-5',
                         hasMedia
                             ? 'xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] xl:gap-6'
-                            : 'mx-auto w-full max-w-4xl',
+                            : 'w-full',
                     )}
                 >
                     {question.media && (

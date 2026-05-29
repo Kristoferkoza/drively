@@ -26,23 +26,27 @@ GET  /api/v1/theory/exam-attempts/
 
 The trial exam uses frontend route handlers under `src/app/api/theory/exam-session/`. Those handlers adapt browser requests to the backend exam-session contract and keep the active timed session isolated from generic practice flows.
 
-## Shared question flow
+## Shared practice session flow
 
-Quick review, mistakes and category practice use `useTheoryQuestionFlow()`. The hook owns the common client state machine:
+Quick review, mistakes and category practice use two shared building blocks:
 
-1. track the current question and selected answer,
-2. submit the answer through a mode-specific server action,
-3. show feedback returned by the backend,
-4. remove or requeue the question according to the mode rule,
-5. expose restart and next-question actions for the page.
+- `useTheoryQuestionFlow()` owns the client state machine: current question, selected answer, pending state, backend result, error, restart and next-question handling.
+- `TheoryPracticeSessionView` owns the repeated UI shell: question card, badges slot, answer options, error message, feedback panel and action row.
 
-Mode-specific clients should keep only copy, links and the server action wiring locally. Shared answer labels and scope labels live in `lib/question-format.ts`.
+Mode-specific clients should keep only copy, links, metadata badges and server action wiring locally. Shared answer labels and scope labels live in `lib/question-format.ts`.
+
+When adding a new non-timed practice mode, prefer this structure:
+
+1. fetch the mode-specific question queue on the server page,
+2. wire the queue to `useTheoryQuestionFlow()` in the client component,
+3. pass the current question and mode-specific labels/actions to `TheoryPracticeSessionView`,
+4. keep empty/error states local when their copy or links differ from other modes.
 
 ## Answer UI consistency
 
 Answer options should stay visually consistent across all theory flows:
 
-- use `TheoryAnswerOptions` for quick review, mistakes and category practice,
+- render quick review, mistakes and category practice through `TheoryPracticeSessionView`,
 - use the shared `AnswerOptionKey` for answer-key pills and TAK/NIE icons,
 - keep selected answers on the same primary ring/background pattern as the trial exam,
 - keep correct and wrong feedback states on the same green/red border and background pattern,
@@ -58,5 +62,7 @@ Practice modes show immediate backend feedback through `TheoryFeedbackPanel`. Th
 
 - Keep exam-session timing, storage and API-client logic inside `egzamin-probny/` unless it is useful for non-timed practice modes.
 - Keep generic theory labels, answer helpers and presentation components in `teoria/lib/` and `teoria/components/`.
-- Do not duplicate answer-card styles in route clients; extend `TheoryAnswerOptions` or `AnswerOptionKey` instead.
+- Do not duplicate question-card, answer-card or feedback layouts in route clients; extend `TheoryPracticeSessionView`, `TheoryAnswerOptions` or `AnswerOptionKey` instead.
+- Category practice should not show a static server-rendered "questions to complete" count, because the queue changes on the client as answers are submitted.
+- Keep the trial exam question card full-width when there is no media; avoid route-local max-width constraints that make the view visually different from other theory flows.
 - Update this document when adding a new theory practice mode or changing the backend answer contract.

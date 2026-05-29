@@ -10,7 +10,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { SectionHeader } from '@/components/SectionHeader';
 
 import {
     findTheoryCategoryByRouteParam,
@@ -69,21 +68,12 @@ export default async function TheoryCategoryPage({
                 </CardContent>
             </Card>
 
-            <div className="space-y-3">
-                <div className="flex items-baseline justify-between gap-3">
-                    <SectionHeader label="Quiz z kategorii" />
-                    <p className="text-muted-foreground text-sm">
-                        {questions.length} pytań do zaliczenia
-                    </p>
-                </div>
-
-                <CategoryQuizClient
-                    categoryId={category.id}
-                    categoryName={category.name}
-                    initialQuestions={questions}
-                    loadErrorMessage={questionsResult.errorMessage}
-                />
-            </div>
+            <CategoryQuizClient
+                categoryId={category.id}
+                categoryName={category.name}
+                initialQuestions={questions}
+                loadErrorMessage={questionsResult.errorMessage}
+            />
         </div>
     );
 }

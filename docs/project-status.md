@@ -21,7 +21,7 @@ The following areas have current backend integrations and should be treated as s
 - student course list, course details, readiness, course document uploads, exams, course review submission and upcoming lessons,
 - school staff memberships and school dashboard,
 - school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and read-only review visibility,
-- theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history; practice answer cards now share the same answer-key marker and selected/correct/wrong visual states as the trial exam,
+- theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history; quick review, mistakes and category practice now share a common practice-session view plus the same answer-key marker and selected/correct/wrong visual states as the trial exam,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
 
@@ -65,4 +65,4 @@ The following areas still contain mock or placeholder code and should not be use
 - Course document upload now uses multipart FormData through `api.postForm()`. Uploaded files move documents to `PENDING`; school verification still controls final readiness completion.
 - Lesson scheduling now filters instructor and vehicle choices by the selected student's license category and displays backend scheduling conflicts under the affected form controls.
 
-- Theory practice modes now share answer label formatting and answer-card presentation between quick review, mistakes and category practice. Keep future answer UI changes in the shared theory components instead of duplicating route-specific styles.
+- Theory practice modes now share answer label formatting, answer-card presentation and the `TheoryPracticeSessionView` question layout between quick review, mistakes and category practice. Keep future answer UI and practice-card changes in the shared theory components instead of duplicating route-specific styles.

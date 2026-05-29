@@ -20,15 +20,9 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { TheoryAnswerOptions } from '../components/TheoryAnswerOptions';
-import { TheoryFeedbackPanel } from '../components/TheoryFeedbackPanel';
-import { TheoryQuestionCard } from '../components/TheoryQuestionCard';
-import { TheoryQuizError } from '../components/TheoryQuizError';
+import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
 import { useTheoryQuestionFlow } from '../hooks/useTheoryQuestionFlow';
-import {
-    getTheoryQuestionAnswerLabel,
-    theoryQuestionScopeLabels,
-} from '../lib/question-format';
+import { theoryQuestionScopeLabels } from '../lib/question-format';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
 import {
     submitMistakeAnswerAction,
@@ -55,6 +49,19 @@ const formatDate = (value?: string): string => {
 
     return dateFormatter.format(date);
 };
+
+const getNextButtonLabel = (result: MistakeAnswerResult) =>
+    result.resolved ? (
+        <>
+            Następne pytanie
+            <ArrowRight className="size-4" />
+        </>
+    ) : (
+        <>
+            Spróbuj kolejnego
+            <RotateCcw className="size-4" />
+        </>
+    );
 
 export const MistakesQuizClient = ({
     initialMistakes,
@@ -94,18 +101,10 @@ export const MistakesQuizClient = ({
         );
     }
 
-    const selectedLabel = getTheoryQuestionAnswerLabel(
-        currentQuestion,
-        quiz.selectedAnswer,
-    );
-    const correctLabel = quiz.result
-        ? getTheoryQuestionAnswerLabel(currentQuestion, quiz.result.correctAnswer)
-        : null;
-    const explanation = quiz.result?.explanation?.trim();
-
     return (
         <div className="space-y-4">
-            <TheoryQuestionCard
+            <TheoryPracticeSessionView
+                question={currentQuestion}
                 badges={
                     <>
                         <Badge variant="destructive">Twoje błędy</Badge>
@@ -120,60 +119,26 @@ export const MistakesQuizClient = ({
                         </Badge>
                     </>
                 }
-                title={currentQuestion.text}
                 description={
                     <>Ostatni błąd: {formatDate(currentQuestion.lastAnsweredAt)}</>
                 }
-            >
-                <TheoryAnswerOptions
-                    options={currentQuestion.options}
-                    selectedAnswer={quiz.selectedAnswer}
-                    correctAnswer={quiz.result?.correctAnswer}
-                    disabled={!!quiz.result || quiz.isPending}
-                    onSelect={quiz.handleSelectAnswer}
-                />
-
-                {quiz.error && <TheoryQuizError message={quiz.error} />}
-
-                {quiz.result && (
-                    <TheoryFeedbackPanel
-                        isCorrect={quiz.result.isCorrect}
-                        correctTitle="Dobra odpowiedź — pytanie znika z Twoich błędów."
-                        wrongTitle="Jeszcze nie. To pytanie zostaje w Twoich błędach."
-                        selectedAnswerKey={quiz.result.selectedAnswer}
-                        selectedAnswerLabel={selectedLabel}
-                        correctAnswerKey={quiz.result.correctAnswer}
-                        correctAnswerLabel={correctLabel}
-                        explanation={explanation}
-                    />
-                )}
-
-                <div className="flex flex-wrap gap-3">
-                    {!quiz.result ? (
-                        <Button onClick={quiz.handleSubmit} disabled={quiz.isPending}>
-                            {quiz.isPending ? 'Sprawdzanie...' : 'Sprawdź odpowiedź'}
-                        </Button>
-                    ) : (
-                        <Button onClick={quiz.handleNext}>
-                            {quiz.result.resolved ? (
-                                <>
-                                    Następne pytanie
-                                    <ArrowRight className="size-4" />
-                                </>
-                            ) : (
-                                <>
-                                    Spróbuj kolejnego
-                                    <RotateCcw className="size-4" />
-                                </>
-                            )}
-                        </Button>
-                    )}
-
+                selectedAnswer={quiz.selectedAnswer}
+                result={quiz.result}
+                error={quiz.error}
+                isPending={quiz.isPending}
+                correctFeedbackTitle="Dobra odpowiedź — pytanie znika z Twoich błędów."
+                wrongFeedbackTitle="Jeszcze nie. To pytanie zostaje w Twoich błędach."
+                nextButtonLabel={getNextButtonLabel}
+                secondaryAction={
                     <Button asChild variant="outline">
                         <Link href="/teoria/egzamin-probny">Pełny egzamin próbny</Link>
                     </Button>
-                </div>
-            </TheoryQuestionCard>
+                }
+                actionsClassName="gap-3"
+                onSelectAnswer={quiz.handleSelectAnswer}
+                onSubmitAnswer={quiz.handleSubmit}
+                onNextQuestion={quiz.handleNext}
+            />
 
             <Card>
                 <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
