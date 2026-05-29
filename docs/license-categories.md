@@ -17,6 +17,4 @@ Disabled cards keep the minimum age badge, but they no longer display status lab
 
 ## Runtime data source
 
-Runtime screens should use `getLicenseCategories()` from `src/lib/category/api.ts`.
-
-The static `fallbackLicenseCategories` fixture in `src/lib/category/constants.ts` is kept only for tests, demos and isolated previews.
+Runtime screens should use `getLicenseCategories()` from `src/lib/category/api.ts`. The frontend does not keep a local license-category fixture; isolated previews should provide explicit test data next to the preview/test instead of reintroducing shared runtime mocks.

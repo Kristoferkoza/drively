@@ -44,7 +44,7 @@ export const DashboardHeader = ({
             </Link>
         )}
 
-        <div className="flex justify-between items-center gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4" {...props}>
                 <BgIcon icon={icon} color={iconColor} size="xl" />
                 <div>
@@ -57,7 +57,7 @@ export const DashboardHeader = ({
                 </div>
             </div>
 
-            {children}
+            {children && <div className="w-full sm:w-auto">{children}</div>}
         </div>
     </div>
 );

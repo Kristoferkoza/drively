@@ -25,12 +25,11 @@ The following areas have current backend integrations and should be treated as s
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
 
-## Known mocks and placeholders
+## Known placeholders
 
-The following areas still contain mock or placeholder code and should not be used as proof that backend behavior is complete:
+The following area is still intentionally unfinished and should not be used as proof that backend behavior is complete:
 
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
-- `src/lib/category/constants.ts` keeps `fallbackLicenseCategories` only for tests, demos or isolated previews; runtime pages should use `getLicenseCategories()`.
 
 ## Documentation backlog
 
@@ -57,7 +56,7 @@ The following areas still contain mock or placeholder code and should not be use
 
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
 - Shared pagination helpers normalize unsupported `pageSize` values on the frontend and cap backend `limit` values at 100.
-- School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures.
+- School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures. The frontend no longer keeps fallback license-category fixture data.
 - The category selection page uses enabled/disabled cards as the primary eligibility signal; unavailable categories explain blockers through tooltips instead of status badges.
 
 - School module API calls have been consolidated under `lib/api.ts`; duplicated `lib/service.ts` files for announcements, course offers, documents, exams, finances and vehicles have been removed.
@@ -65,6 +64,7 @@ The following areas still contain mock or placeholder code and should not be use
 - Course document upload now uses multipart FormData through `api.postForm()`. Uploaded files move documents to `PENDING`; school verification still controls final readiness completion.
 - Lesson scheduling now filters instructor and vehicle choices by the selected student's license category and displays backend scheduling conflicts under the affected form controls.
 
+- Theory dashboard and practice modes no longer keep local module/progress mocks. Category cards, counts and progress are loaded from the backend for the selected driving license category.
 - Theory practice modes now share answer label formatting, answer-card presentation and the `TheoryPracticeSessionView` question layout between quick review, mistakes and category practice. Keep future answer UI and practice-card changes in the shared theory components instead of duplicating route-specific styles.
 
 ## Theory learning category scope

@@ -47,12 +47,12 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
                 icon={BookOpen}
                 title="Nauka teorii"
                 description="Ćwicz pytania teoretyczne"
-            />
-
-            <TheoryLicenseCategorySelect
-                licenseCategories={licenseCategories}
-                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
-            />
+            >
+                <TheoryLicenseCategorySelect
+                    licenseCategories={licenseCategories}
+                    selectedLicenseCategoryCode={selectedLicenseCategoryCode}
+                />
+            </DashboardHeader>
 
             <ProgressCard
                 totalDone={summary.answeredQuestions}
@@ -65,7 +65,10 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
                 licenseCategoryCode={selectedLicenseCategoryCode}
             />
 
-            <TheoryExamAttemptsSection attempts={examAttempts} />
+            <TheoryExamAttemptsSection
+                attempts={examAttempts}
+                licenseCategoryCode={selectedLicenseCategoryCode}
+            />
 
             <TheoryCategoriesSection
                 modules={categories}

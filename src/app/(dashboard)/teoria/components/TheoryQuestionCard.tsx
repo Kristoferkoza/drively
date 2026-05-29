@@ -59,7 +59,9 @@ export const TheoryQuestionCard = ({
                     />
                 )}
 
-                <div className="space-y-5">{children}</div>
+                <div className={cn('space-y-5', hasMedia && 'xl:self-center')}>
+                    {children}
+                </div>
             </CardContent>
         </Card>
     );

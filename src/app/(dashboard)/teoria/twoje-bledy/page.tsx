@@ -5,7 +5,6 @@ import { AlertCircle } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 
-import { TheoryLicenseCategorySelect } from '../components/TheoryLicenseCategorySelect';
 import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
@@ -45,11 +44,6 @@ export default async function TheoryMistakesPage({
                 description="Rozwiąż ponownie pytania, w których ostatnio popełniłeś błąd"
                 backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
                 backLinkText="Wróć do teorii"
-            />
-
-            <TheoryLicenseCategorySelect
-                licenseCategories={licenseCategories}
-                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
             />
 
             <section className="space-y-3">

@@ -34,15 +34,13 @@ export const TheoryLicenseCategorySelect = ({
     };
 
     return (
-        <div className="border-border bg-card rounded-lg border p-4">
-            <SingleSelect
-                label="Kategoria prawa jazdy"
-                options={options}
-                value={selectedLicenseCategoryCode}
-                onValueChange={handleChange}
-                showClearOption={false}
-                containerClassName="max-w-xs"
-            />
-        </div>
+        <SingleSelect
+            label="Kategoria prawa jazdy"
+            options={options}
+            value={selectedLicenseCategoryCode}
+            onValueChange={handleChange}
+            showClearOption={false}
+            containerClassName="w-full min-w-56 sm:w-64"
+        />
     );
 };

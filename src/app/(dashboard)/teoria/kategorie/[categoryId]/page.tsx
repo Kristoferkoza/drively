@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { TheoryLicenseCategorySelect } from '../../components/TheoryLicenseCategorySelect';
 import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
@@ -69,11 +68,6 @@ export default async function TheoryCategoryPage({
                 description={category.description}
                 backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
                 backLinkText="Wróć do teorii"
-            />
-
-            <TheoryLicenseCategorySelect
-                licenseCategories={licenseCategories}
-                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
             />
 
             <Card>

@@ -12,11 +12,16 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { cn } from '@/lib/cn';
 
 import type { ExamAttempt } from '../lib/exam-attempts';
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 
 interface TheoryExamAttemptsSectionProps {
     attempts: ExamAttempt[];
+    licenseCategoryCode: string;
+    limit?: number;
+    showFullHistoryLink?: boolean;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
@@ -46,111 +51,135 @@ const formatDuration = (seconds: number | null): string => {
     return `${minutes} min ${remainingSeconds} s`;
 };
 
+const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
+    <div className="space-y-2">
+        {attempts.map((attempt) => (
+            <div
+                key={attempt.sessionId}
+                className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div className="flex items-start gap-3">
+                    <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                        <CalendarClock className="size-5 shrink-0" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-bold">
+                                {formatDate(attempt.startedAt)}
+                            </p>
+
+                            <Badge
+                                variant={
+                                    attempt.passed ? 'success' : 'destructive'
+                                }
+                            >
+                                {attempt.passed ? 'Zdany' : 'Niezdany'}
+                            </Badge>
+                        </div>
+
+                        <p className="text-muted-foreground text-sm">
+                            Czas: {formatDuration(attempt.durationSeconds)} ·
+                            poprawne odpowiedzi: {attempt.correctAnswers}/
+                            {attempt.totalAnswers}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="sm:text-right">
+                    <p className="text-2xl font-bold tabular-nums">
+                        {attempt.score}/{attempt.maxScore}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                        próg: {attempt.passScore} pkt
+                    </p>
+                </div>
+            </div>
+        ))}
+    </div>
+);
+
 export const TheoryExamAttemptsSection = ({
     attempts,
+    licenseCategoryCode,
+    limit = 3,
+    showFullHistoryLink = true,
 }: TheoryExamAttemptsSectionProps) => {
-    const latestAttempts = attempts.slice(0, 5);
+    const visibleAttempts = attempts.slice(0, limit);
+    const historyHref = getTheoryHrefWithLicenseCategory(
+        '/teoria/historia-egzaminow',
+        licenseCategoryCode,
+    );
+    const hasAttempts = visibleAttempts.length > 0;
+    const description = showFullHistoryLink
+        ? 'Na dashboardzie pokazujemy 3 ostatnie egzaminy próbne. Kliknij kartę, aby przejść do pełnej historii podejść.'
+        : 'Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy.';
+
+    const card = (
+        <Card
+            variant={hasAttempts && showFullHistoryLink ? 'interactive' : undefined}
+            className={cn(
+                hasAttempts && showFullHistoryLink && 'cursor-pointer',
+            )}
+        >
+            <CardHeader className="gap-1">
+                <CardTitle className="flex items-center gap-2">
+                    <Trophy className="text-primary size-5 shrink-0" />
+                    Ostatnie podejścia
+                </CardTitle>
+                <CardDescription>{description}</CardDescription>
+            </CardHeader>
+
+            <CardContent>
+                {!hasAttempts ? (
+                    <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-start gap-3">
+                            <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                                <ClipboardList className="size-5 shrink-0" />
+                            </div>
+
+                            <div className="space-y-1">
+                                <p className="font-bold">
+                                    Nie masz jeszcze zakończonych egzaminów.
+                                </p>
+                                <p className="text-muted-foreground text-sm">
+                                    Rozwiąż pierwszy egzamin próbny, a jego wynik
+                                    pojawi się w historii.
+                                </p>
+                            </div>
+                        </div>
+
+                        <Button asChild size="sm">
+                            <Link
+                                href={getTheoryHrefWithLicenseCategory(
+                                    '/teoria/egzamin-probny',
+                                    licenseCategoryCode,
+                                )}
+                            >
+                                Rozpocznij egzamin
+                            </Link>
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        <AttemptList attempts={visibleAttempts} />
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
 
     return (
         <section className="space-y-3">
             <SectionHeader label="Historia egzaminów" />
 
-            <Card>
-                <CardHeader className="gap-1">
-                    <CardTitle className="flex items-center gap-2">
-                        <Trophy className="text-primary size-5 shrink-0" />
-                        Ostatnie podejścia
-                    </CardTitle>
-                    <CardDescription>
-                        Wyniki pełnych egzaminów próbnych rozwiązanych na Twoim
-                        koncie.
-                    </CardDescription>
-                </CardHeader>
-
-                <CardContent>
-                    {latestAttempts.length === 0 ? (
-                        <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-start gap-3">
-                                <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
-                                    <ClipboardList className="size-5 shrink-0" />
-                                </div>
-
-                                <div className="space-y-1">
-                                    <p className="font-bold">
-                                        Nie masz jeszcze zakończonych egzaminów.
-                                    </p>
-                                    <p className="text-muted-foreground text-sm">
-                                        Rozwiąż pierwszy egzamin próbny, a jego
-                                        wynik pojawi się w historii.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <Button asChild size="sm">
-                                <Link href="/teoria/egzamin-probny">
-                                    Rozpocznij egzamin
-                                </Link>
-                            </Button>
-                        </div>
-                    ) : (
-                        <div className="space-y-2">
-                            {latestAttempts.map((attempt) => (
-                                <div
-                                    key={attempt.sessionId}
-                                    className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="flex items-start gap-3">
-                                        <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
-                                            <CalendarClock className="size-5 shrink-0" />
-                                        </div>
-
-                                        <div className="space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <p className="font-bold">
-                                                    {formatDate(
-                                                        attempt.startedAt,
-                                                    )}
-                                                </p>
-
-                                                <Badge
-                                                    variant={
-                                                        attempt.passed
-                                                            ? 'success'
-                                                            : 'destructive'
-                                                    }
-                                                >
-                                                    {attempt.passed
-                                                        ? 'Zdany'
-                                                        : 'Niezdany'}
-                                                </Badge>
-                                            </div>
-
-                                            <p className="text-muted-foreground text-sm">
-                                                Czas:{' '}
-                                                {formatDuration(
-                                                    attempt.durationSeconds,
-                                                )}{' '}
-                                                · poprawne odpowiedzi:{' '}
-                                                {attempt.correctAnswers}/
-                                                {attempt.totalAnswers}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="sm:text-right">
-                                        <p className="text-2xl font-bold tabular-nums">
-                                            {attempt.score}/{attempt.maxScore}
-                                        </p>
-                                        <p className="text-muted-foreground text-xs">
-                                            próg: {attempt.passScore} pkt
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
+            {hasAttempts && showFullHistoryLink ? (
+                <Link href={historyHref} className="block focus-ring rounded-xl">
+                    {card}
+                </Link>
+            ) : (
+                card
+            )}
         </section>
     );
 };

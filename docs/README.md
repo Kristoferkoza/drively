@@ -26,4 +26,4 @@ This directory describes the current frontend implementation. Keep these files i
 - Prefer small domain documents over one long document.
 - When a frontend feature depends on a backend endpoint, document both the page-level contract and the API contract.
 - When a manual-test bug is fixed, add or update the document that explains the affected flow.
-- Keep known mocks and WIP pages visible in [Project status](project-status.md) until they are replaced by real integrations.
+- Keep known placeholders and intentionally unfinished pages visible in [Project status](project-status.md) until they are replaced by real integrations.

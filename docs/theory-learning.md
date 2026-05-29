@@ -101,3 +101,12 @@ Videos are rendered through the native `<video>` element, so they do not need `n
 - Mistake review should stay focused on the active question and feedback; avoid additional explanatory cards below the shared practice session.
 - Keep the trial exam question card full-width when there is no media; avoid route-local max-width constraints that make the view visually different from other theory flows.
 - Update this document when adding a new theory practice mode or changing the backend answer contract.
+
+## Latest UX rules
+
+- The driving-license-category selector is only shown on `/teoria`, inside the dashboard header. Nested theory modes receive the chosen category through the URL, but users should go back to the dashboard to change it so they do not switch question banks mid-session.
+- The global learning progress uses correctly solved questions, not merely answered questions. A question stops counting as completed when the user's latest answer for that question is wrong.
+- The dashboard exam-history card shows only the 3 latest attempts. Clicking the card opens `/teoria/historia-egzaminow`, which contains the full attempt history for the selected driving license category.
+- Quick review behaves like a short untimed exam: the user answers 5 questions one by one and sees the result/review only after the last answer.
+- When question media is present on wide screens, the answer/actions column should be vertically centered against the media frame so large videos and images do not make the answers look pinned to the top.
+- Learning categories are intentionally more granular than the original MVP split. Keep the frontend category schema in sync with backend `THEORY_CATEGORY_CONFIG` whenever a category id is added or renamed.

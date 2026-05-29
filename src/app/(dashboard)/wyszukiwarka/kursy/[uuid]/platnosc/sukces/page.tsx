@@ -37,12 +37,11 @@ export default async function CoursePaymentSuccessPage({
             {paymentReference && (
                 <Card className="w-full">
                     <CardHeader>
-                        <CardTitle>Mock płatności</CardTitle>
+                        <CardTitle>Płatność testowa</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-1 pt-4">
                         <p className="text-muted-foreground text-sm">
-                            Backend zasymulował poprawną płatność i zapisał jej
-                            referencję.
+                            Backend zapisał testową referencję płatności.
                         </p>
                         <p className="text-sm font-bold">{paymentReference}</p>
                     </CardContent>

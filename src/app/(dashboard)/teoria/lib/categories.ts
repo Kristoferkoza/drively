@@ -1,6 +1,18 @@
 import 'server-only';
 
-import { Car, HeartPulse, Signpost, Wrench, type LucideIcon } from 'lucide-react';
+import {
+    BadgeCheck,
+    Car,
+    FileText,
+    Gauge,
+    HeartPulse,
+    Route,
+    ShieldCheck,
+    Signpost,
+    TrafficCone,
+    Wrench,
+    type LucideIcon,
+} from 'lucide-react';
 import { z } from 'zod';
 
 import { api } from '@/server';
@@ -10,6 +22,11 @@ import type { BgIconColor } from '@/components/BgIcon';
 import type { TheoryModule, TheoryModuleId } from './types';
 
 export const theoryModuleIdSchema = z.enum([
+    'road-signs-and-signals',
+    'right-of-way',
+    'speed-and-distance',
+    'traffic-manoeuvres',
+    'driver-obligations',
     'road-rules',
     'driving-technique',
     'vehicle-maintenance',
@@ -35,13 +52,23 @@ const theoryCategorySchema = z.object({
 const theoryCategoryListSchema = z.array(theoryCategorySchema);
 
 const CATEGORY_ICONS: Record<TheoryModuleId, LucideIcon> = {
-    'road-rules': Signpost,
+    'road-signs-and-signals': Signpost,
+    'right-of-way': ShieldCheck,
+    'speed-and-distance': Gauge,
+    'traffic-manoeuvres': Route,
+    'driver-obligations': FileText,
+    'road-rules': TrafficCone,
     'driving-technique': Car,
     'vehicle-maintenance': Wrench,
     'accident-and-first-aid': HeartPulse,
 };
 
 const CATEGORY_SLUGS: Record<TheoryModuleId, string> = {
+    'road-signs-and-signals': 'znaki-i-sygnaly-drogowe',
+    'right-of-way': 'pierwszenstwo-przejazdu',
+    'speed-and-distance': 'predkosc-i-odstep',
+    'traffic-manoeuvres': 'manewry-w-ruchu-drogowym',
+    'driver-obligations': 'obowiazki-kierowcy',
     'road-rules': 'przepisy-ruchu-drogowego',
     'driving-technique': 'technika-kierowania-pojazdem',
     'vehicle-maintenance': 'budowa-pojazdu-i-obsluga-techniczna',
@@ -69,7 +96,7 @@ const toTheoryModule = (
 ): TheoryModule => ({
     ...category,
     slug: category.slug ?? CATEGORY_SLUGS[category.id],
-    icon: CATEGORY_ICONS[category.id],
+    icon: CATEGORY_ICONS[category.id] ?? BadgeCheck,
     iconColor: category.iconColor as BgIconColor,
 });
 

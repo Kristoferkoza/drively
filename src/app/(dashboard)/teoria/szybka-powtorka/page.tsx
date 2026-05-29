@@ -5,7 +5,6 @@ import { Zap } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getTheoryCategories } from '../lib/categories';
-import { TheoryLicenseCategorySelect } from '../components/TheoryLicenseCategorySelect';
 import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
@@ -49,11 +48,6 @@ export default async function QuickReviewPage({ searchParams }: QuickReviewPageP
                 backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
                 backLinkText="Wróć do teorii"
                 iconColor="purple"
-            />
-
-            <TheoryLicenseCategorySelect
-                licenseCategories={licenseCategories}
-                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
             />
 
             <QuickReviewQuizClient

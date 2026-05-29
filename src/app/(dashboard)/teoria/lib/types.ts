@@ -23,6 +23,11 @@ export interface QuickModeCardConfig extends QuickModeCardProps {
 // THEORY MODULES
 
 export type TheoryModuleId =
+    | 'road-signs-and-signals'
+    | 'right-of-way'
+    | 'speed-and-distance'
+    | 'traffic-manoeuvres'
+    | 'driver-obligations'
     | 'road-rules'
     | 'driving-technique'
     | 'vehicle-maintenance'
@@ -40,9 +45,7 @@ export interface TheoryModule {
 
     completedQuestions: number;
     totalQuestions: number;
-    
+
     tags: string[];
     topics: string[];
 }
-
-export type TheoryProgress = Record<TheoryModuleId, number>;
