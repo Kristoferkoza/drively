@@ -4,33 +4,64 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .constants import THEORY_CATEGORY_IDS
+from .constants import (
+    DEFAULT_LICENSE_CATEGORY_CODE,
+    LICENSE_CATEGORY_CODES,
+    THEORY_CATEGORY_IDS,
+)
 from .models import ExamSession, Question
-from .serializers import QuestionListSerializer, SubmitAnswerSerializer, SubmitMistakeAnswerSerializer
+from .serializers import (
+    CreateExamSessionSerializer,
+    QuestionListSerializer,
+    SubmitAnswerSerializer,
+    SubmitMistakeAnswerSerializer,
+)
 from .services import (
     InvalidAnswerError,
     StaleQuestionError,
     create_exam_session,
     finish_exam_session,
-    get_session_for_user,
-    serialize_session_payload,
-    submit_exam_answer,
-    get_theory_summary,
-    serialize_exam_attempt_summary,
     get_category_practice_questions,
+    get_license_categories,
+    get_quick_review_questions,
+    get_session_for_user,
     get_theory_categories,
     get_theory_mistakes,
-    get_quick_review_questions,
+    get_theory_summary,
+    serialize_exam_attempt_summary,
+    serialize_session_payload,
+    submit_exam_answer,
     submit_quick_review_answer,
     submit_theory_category_answer,
     submit_theory_mistake_answer,
 )
 
 
+def get_license_category_code(request) -> str:
+    raw_value = (
+        request.query_params.get("license_category")
+        or request.query_params.get("licenseCategory")
+        or DEFAULT_LICENSE_CATEGORY_CODE
+    )
+    code = raw_value.upper()
+    if code not in LICENSE_CATEGORY_CODES:
+        raise Http404
+    return code
+
+
+class TheoryLicenseCategoryListView(APIView):
+    def get(self, request):
+        return Response(get_license_categories())
+
 
 class TheoryCategoryListView(APIView):
     def get(self, request):
-        return Response(get_theory_categories(request.user))
+        return Response(
+            get_theory_categories(
+                request.user,
+                license_category_code=get_license_category_code(request),
+            )
+        )
 
 
 class TheoryCategoryQuestionListView(generics.ListAPIView):
@@ -44,6 +75,7 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
         return get_category_practice_questions(
             self.request.user,
             category_id,
+            license_category_code=get_license_category_code(self.request),
         )
 
 
@@ -61,6 +93,7 @@ class TheoryCategoryQuestionAnswerView(APIView):
                 category_id=category_id,
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
+                license_category_code=serializer.validated_data["licenseCategory"],
             )
         except Question.DoesNotExist as exc:
             raise Http404 from exc
@@ -75,7 +108,12 @@ class TheoryCategoryQuestionAnswerView(APIView):
 
 class TheoryQuickReviewListView(APIView):
     def get(self, request):
-        return Response(get_quick_review_questions(request.user))
+        return Response(
+            get_quick_review_questions(
+                request.user,
+                license_category_code=get_license_category_code(request),
+            )
+        )
 
 
 class TheoryQuickReviewAnswerView(APIView):
@@ -88,6 +126,7 @@ class TheoryQuickReviewAnswerView(APIView):
                 user=request.user,
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
+                license_category_code=serializer.validated_data["licenseCategory"],
             )
         except Question.DoesNotExist as exc:
             raise Http404 from exc
@@ -102,13 +141,22 @@ class TheoryQuickReviewAnswerView(APIView):
 
 class TheorySummaryView(APIView):
     def get(self, request):
-        return Response(get_theory_summary(request.user))
+        return Response(
+            get_theory_summary(
+                request.user,
+                license_category_code=get_license_category_code(request),
+            )
+        )
 
 
 class TheoryMistakeListView(APIView):
     def get(self, request):
-        return Response(get_theory_mistakes(request.user))
-
+        return Response(
+            get_theory_mistakes(
+                request.user,
+                license_category_code=get_license_category_code(request),
+            )
+        )
 
 
 class TheoryMistakeAnswerView(APIView):
@@ -121,6 +169,7 @@ class TheoryMistakeAnswerView(APIView):
                 user=request.user,
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
+                license_category_code=serializer.validated_data["licenseCategory"],
             )
         except Question.DoesNotExist as exc:
             raise Http404 from exc
@@ -137,12 +186,21 @@ class QuestionListView(generics.ListAPIView):
     serializer_class = QuestionListSerializer
 
     def get_queryset(self):
-        return Question.objects.filter(is_active=True).prefetch_related("options")
+        return Question.objects.filter(
+            is_active=True,
+            license_categories__code=get_license_category_code(self.request),
+        ).distinct().prefetch_related("options")
 
 
 class ExamSessionCreateView(APIView):
     def post(self, request):
-        session = create_exam_session(request.user)
+        serializer = CreateExamSessionSerializer(data=request.data or {})
+        serializer.is_valid(raise_exception=True)
+
+        session = create_exam_session(
+            request.user,
+            license_category_code=serializer.validated_data["licenseCategory"],
+        )
         return Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
 
 
@@ -198,7 +256,10 @@ class ExamSessionFinishView(APIView):
 class ExamAttemptListView(APIView):
     def get(self, request):
         sessions = (
-            ExamSession.objects.filter(user=request.user)
+            ExamSession.objects.filter(
+                user=request.user,
+                license_category_id=get_license_category_code(request),
+            )
             .exclude(status="in-progress")
             .prefetch_related("session_questions", "answers")
             .order_by("-started_at")

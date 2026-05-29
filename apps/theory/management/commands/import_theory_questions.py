@@ -2,7 +2,6 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.theory.importers import (
-    DEFAULT_LICENSE_CATEGORY,
     DEFAULT_SHEET_NAME,
     VERIFICATION_SHEET_NAME,
     import_theory_questions,
@@ -17,18 +16,11 @@ class Command(BaseCommand):
         parser.add_argument("xlsx_path", help="Path to the XLSX question catalog.")
         parser.add_argument(
             "--license-category",
-            default=DEFAULT_LICENSE_CATEGORY,
+            default=None,
             help=(
-                "Driving license category to import from the spreadsheet Kategorie "
-                "column. Defaults to B."
-            ),
-        )
-        parser.add_argument(
-            "--all-license-categories",
-            action="store_true",
-            help=(
-                "Import rows for all driving license categories instead of "
-                "filtering by --license-category."
+                "Optional driving license category code used to import only rows "
+                "matching the spreadsheet Kategorie column. By default, all "
+                "driving license categories are imported."
             ),
         )
         parser.add_argument(
@@ -57,9 +49,7 @@ class Command(BaseCommand):
         if options["include_verification_sheet"]:
             sheet_names.append(VERIFICATION_SHEET_NAME)
 
-        license_category = (
-            None if options["all_license_categories"] else options["license_category"]
-        )
+        license_category = options["license_category"]
 
         try:
             parse_result = parse_theory_question_spreadsheet(

@@ -7,6 +7,7 @@ from apps.theory.importers import (
 )
 from apps.theory.models import (
     AnswerKey,
+    LicenseCategory,
     MediaType,
     Question,
     QuestionCategory,
@@ -44,6 +45,7 @@ def test_parse_basic_question_from_official_catalog_row():
     assert question.scope == QuestionScope.BASIC
     assert question.points == 3
     assert question.correct_answer == AnswerKey.YES
+    assert question.license_categories == ["A", "B", "C", "D"]
     assert question.options == [
         {"key": AnswerKey.YES, "label": "Tak", "order": 0},
         {"key": AnswerKey.NO, "label": "Nie", "order": 1},
@@ -76,6 +78,7 @@ def test_parse_specialist_question_from_official_catalog_row():
 
     assert question.scope == QuestionScope.SPECIALIST
     assert question.correct_answer == AnswerKey.B
+    assert question.license_categories == ["C"]
     assert [option["key"] for option in question.options] == [AnswerKey.A, AnswerKey.B, AnswerKey.C]
     assert question.category in QuestionCategory.values
 
@@ -119,6 +122,8 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert question.is_active is True
     assert question.media_type == MediaType.IMAGE
     assert question.media_url == "https://cdn.example.com/theory/IMG_4251orgbm.jpg"
+    assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == ["B"]
+    assert LicenseCategory.objects.filter(code="B", is_active=True).exists()
     assert list(question.options.order_by("order").values_list("key", "label")) == [
         (AnswerKey.YES, "Tak"),
         (AnswerKey.NO, "Nie"),
@@ -149,4 +154,5 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert question.text == "Zaktualizowana treść pytania?"
     assert question.points == 2
     assert question.correct_answer == AnswerKey.YES
+    assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == ["B"]
     assert QuestionOption.objects.filter(question=question).count() == 2

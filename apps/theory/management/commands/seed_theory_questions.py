@@ -1,6 +1,8 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
+from apps.theory.importers import ensure_license_categories
 from apps.theory.models import AnswerKey, Question, QuestionCategory, QuestionOption, QuestionScope
 
 YES_NO_OPTIONS = [
@@ -136,12 +138,15 @@ class Command(BaseCommand):
         created = 0
         updated = 0
 
+        ensure_license_categories()
+
         for item in QUESTIONS:
             options_data = item.pop("options")
             question, was_created = Question.objects.update_or_create(
                 external_id=item["external_id"],
                 defaults=item,
             )
+            question.license_categories.set([DEFAULT_LICENSE_CATEGORY_CODE])
             question.options.all().delete()
             QuestionOption.objects.bulk_create(
                 QuestionOption(question=question, **option_data) for option_data in options_data

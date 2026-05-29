@@ -9,6 +9,7 @@ from .views import (
     QuestionListView,
     TheoryCategoryListView,
     TheoryCategoryQuestionAnswerView,
+    TheoryLicenseCategoryListView,
     TheoryCategoryQuestionListView,
     TheoryMistakeAnswerView,
     TheoryMistakeListView,
@@ -19,6 +20,7 @@ from .views import (
 
 urlpatterns = [
     path("summary/", TheorySummaryView.as_view(), name="theory-summary"),
+    path("license-categories/", TheoryLicenseCategoryListView.as_view(), name="theory-license-category-list"),
     path("categories/", TheoryCategoryListView.as_view(), name="theory-category-list"),
     path(
         "categories/<slug:category_id>/questions/",

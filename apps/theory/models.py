@@ -24,6 +24,23 @@ class MediaType(models.TextChoices):
     VIDEO = "video", "Wideo"
 
 
+class LicenseCategory(models.Model):
+    code = models.CharField(max_length=10, primary_key=True)
+    name = models.CharField(max_length=80)
+    order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("order", "code")
+        verbose_name = "Driving license category"
+        verbose_name_plural = "Driving license categories"
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class QuestionCategory(models.TextChoices):
     ROAD_RULES = "road-rules", "Przepisy ruchu drogowego"
     DRIVING_TECHNIQUE = "driving-technique", "Technika kierowania pojazdem"
@@ -51,6 +68,12 @@ class Question(models.Model):
     correct_answer = models.CharField(max_length=3, choices=AnswerKey.choices)
     explanation = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    license_categories = models.ManyToManyField(
+        LicenseCategory,
+        through="QuestionLicenseCategory",
+        related_name="questions",
+        blank=True,
+    )
 
     media_type = models.CharField(max_length=20, choices=MediaType.choices, blank=True)
     media_url = models.URLField(blank=True)
@@ -72,6 +95,30 @@ class Question(models.Model):
         return f"{self.external_id} ({self.scope}, {self.points} pkt)"
 
 
+class QuestionLicenseCategory(models.Model):
+    question = models.ForeignKey(Question, related_name="license_category_links", on_delete=models.CASCADE)
+    license_category = models.ForeignKey(
+        LicenseCategory,
+        related_name="question_links",
+        on_delete=models.PROTECT,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("question", "license_category"),
+                name="unique_question_license_category",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=("license_category", "question")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.question.external_id}: {self.license_category_id}"
+
+
 class QuestionOption(models.Model):
     question = models.ForeignKey(Question, related_name="options", on_delete=models.CASCADE)
     key = models.CharField(max_length=3, choices=AnswerKey.choices)
@@ -91,6 +138,12 @@ class QuestionOption(models.Model):
 class ExamSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="theory_exam_sessions", on_delete=models.CASCADE)
+    license_category = models.ForeignKey(
+        LicenseCategory,
+        related_name="exam_sessions",
+        on_delete=models.PROTECT,
+        default="B",
+    )
     status = models.CharField(
         max_length=20,
         choices=ExamSessionStatus.choices,
@@ -112,6 +165,7 @@ class ExamSession(models.Model):
         ordering = ("-created_at",)
         indexes = [
             models.Index(fields=("user", "status")),
+            models.Index(fields=("license_category", "status")),
             models.Index(fields=("started_at",)),
         ]
 

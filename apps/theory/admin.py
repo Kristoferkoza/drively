@@ -4,7 +4,9 @@ from .models import (
     ExamAnswer,
     ExamSession,
     ExamSessionQuestion,
+    LicenseCategory,
     Question,
+    QuestionLicenseCategory,
     QuestionOption,
     TheoryPracticeAnswer,
 )
@@ -15,12 +17,25 @@ class QuestionOptionInline(admin.TabularInline):
     extra = 0
 
 
+class QuestionLicenseCategoryInline(admin.TabularInline):
+    model = QuestionLicenseCategory
+    extra = 0
+
+
+@admin.register(LicenseCategory)
+class LicenseCategoryAdmin(admin.ModelAdmin):
+    list_display = ("code", "name", "order", "is_active", "updated_at")
+    list_filter = ("is_active",)
+    search_fields = ("code", "name")
+    readonly_fields = ("created_at", "updated_at")
+
+
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ("external_id", "category", "topic", "scope", "points", "correct_answer", "is_active", "updated_at")
     list_filter = ("category", "scope", "points", "is_active")
     search_fields = ("external_id", "text", "topic")
-    inlines = (QuestionOptionInline,)
+    inlines = (QuestionLicenseCategoryInline, QuestionOptionInline)
 
 
 class ExamSessionQuestionInline(admin.TabularInline):
@@ -55,8 +70,8 @@ class ExamAnswerInline(admin.TabularInline):
 
 @admin.register(ExamSession)
 class ExamSessionAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "status", "started_at", "finished_at", "current_index")
-    list_filter = ("status", "started_at")
+    list_display = ("id", "user", "license_category", "status", "started_at", "finished_at", "current_index")
+    list_filter = ("license_category", "status", "started_at")
     search_fields = ("id", "user__email")
     readonly_fields = ("id", "created_at", "updated_at")
     inlines = (ExamSessionQuestionInline, ExamAnswerInline)

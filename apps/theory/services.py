@@ -11,6 +11,7 @@ from django.utils import timezone
 from .constants import (
     BASIC_ANSWER_SECONDS,
     BASIC_READ_SECONDS,
+    DEFAULT_LICENSE_CATEGORY_CODE,
     EXAM_SESSION_BLUEPRINT,
     EXAM_TOTAL_SECONDS,
     MAX_SCORE,
@@ -24,6 +25,7 @@ from .models import (
     ExamSession,
     ExamSessionQuestion,
     ExamSessionStatus,
+    LicenseCategory,
     Question,
     QuestionOption,
     QuestionScope,
@@ -67,24 +69,61 @@ class TheoryAnswerEvent:
     answered_at: Any
 
 
-def get_answered_question_ids_for_user(user) -> set[int]:
-    exam_question_ids = ExamAnswer.objects.filter(session__user=user).exclude(
+def normalize_license_category_code(license_category_code: str | None = None) -> str:
+    return (license_category_code or DEFAULT_LICENSE_CATEGORY_CODE).upper()
+
+
+def get_active_questions_for_license_category(license_category_code: str | None = None):
+    return Question.objects.filter(
+        is_active=True,
+        license_categories__code=normalize_license_category_code(license_category_code),
+    ).distinct()
+
+
+def get_license_categories() -> list[dict[str, Any]]:
+    return [
+        {
+            "code": category.code,
+            "name": category.name,
+            "order": category.order,
+        }
+        for category in LicenseCategory.objects.filter(is_active=True).order_by("order", "code")
+    ]
+
+
+def get_answered_question_ids_for_user(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> set[int]:
+    normalized_license_category = normalize_license_category_code(license_category_code)
+    exam_question_ids = ExamAnswer.objects.filter(
+        session__user=user,
+        session__license_category_id=normalized_license_category,
+    ).exclude(
         session__status=ExamSessionStatus.IN_PROGRESS
     ).values_list("session_question__question_id", flat=True)
-    practice_question_ids = TheoryPracticeAnswer.objects.filter(user=user).values_list(
-        "question_id",
-        flat=True,
-    )
+    practice_question_ids = TheoryPracticeAnswer.objects.filter(
+        user=user,
+        question__license_categories__code=normalized_license_category,
+    ).values_list("question_id", flat=True)
 
     return {int(question_id) for question_id in exam_question_ids if question_id is not None} | {
         int(question_id) for question_id in practice_question_ids if question_id is not None
     }
 
 
-def get_completed_question_ids_for_user(user) -> set[int]:
+def get_completed_question_ids_for_user(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> set[int]:
     latest_correctness_by_question_id: dict[int, bool] = {}
 
-    for event in get_latest_theory_answer_events(user):
+    for event in get_latest_theory_answer_events(
+        user,
+        license_category_code=license_category_code,
+    ):
         question_id = event.question.id
         if question_id in latest_correctness_by_question_id:
             continue
@@ -98,30 +137,49 @@ def get_completed_question_ids_for_user(user) -> set[int]:
     }
 
 
-def get_category_practice_questions(user, category_id: str):
-    completed_question_ids = get_completed_question_ids_for_user(user)
+def get_category_practice_questions(
+    user,
+    category_id: str,
+    *,
+    license_category_code: str | None = None,
+):
+    completed_question_ids = get_completed_question_ids_for_user(
+        user,
+        license_category_code=license_category_code,
+    )
 
     return (
-        Question.objects.filter(category=category_id, is_active=True)
+        get_active_questions_for_license_category(license_category_code)
+        .filter(category=category_id)
         .exclude(id__in=completed_question_ids)
         .prefetch_related("options")
         .order_by("scope", "-points", "external_id")
     )
 
 
-def get_theory_categories(user) -> list[dict[str, Any]]:
-    completed_question_ids = get_completed_question_ids_for_user(user)
+def get_theory_categories(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> list[dict[str, Any]]:
+    completed_question_ids = get_completed_question_ids_for_user(
+        user,
+        license_category_code=license_category_code,
+    )
+    active_questions = get_active_questions_for_license_category(license_category_code)
 
     total_by_category = dict(
-        Question.objects.filter(is_active=True)
+        active_questions
+        .order_by()
         .values("category")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("id", distinct=True))
         .values_list("category", "total")
     )
     completed_by_category = dict(
-        Question.objects.filter(is_active=True, id__in=completed_question_ids)
+        active_questions.filter(id__in=completed_question_ids)
+        .order_by()
         .values("category")
-        .annotate(total=Count("id"))
+        .annotate(total=Count("id", distinct=True))
         .values_list("category", "total")
     )
 
@@ -135,12 +193,23 @@ def get_theory_categories(user) -> list[dict[str, Any]]:
     ]
 
 
-def get_theory_summary(user) -> dict[str, Any]:
-    completed_sessions = ExamSession.objects.filter(user=user).exclude(
+def get_theory_summary(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
+    normalized_license_category = normalize_license_category_code(license_category_code)
+    completed_sessions = ExamSession.objects.filter(
+        user=user,
+        license_category_id=normalized_license_category,
+    ).exclude(
         status=ExamSessionStatus.IN_PROGRESS
     )
 
-    answer_queryset = ExamAnswer.objects.filter(session__user=user)
+    answer_queryset = ExamAnswer.objects.filter(
+        session__user=user,
+        session__license_category_id=normalized_license_category,
+    )
     total_answers = answer_queryset.count()
     correct_answers = answer_queryset.filter(is_correct=True).count()
     accuracy = round((correct_answers / total_answers) * 100) if total_answers else 0
@@ -150,30 +219,52 @@ def get_theory_summary(user) -> dict[str, Any]:
     )
     scores = list(scored_sessions.values_list("score", flat=True))
     last_session = scored_sessions.order_by("-started_at").first()
+    active_questions = get_active_questions_for_license_category(normalized_license_category)
 
     return {
-        "totalQuestions": Question.objects.filter(is_active=True).count(),
-        "answeredQuestions": answer_queryset.values(
-            "session_question__question_id"
-        ).distinct().count(),
+        "totalQuestions": active_questions.count(),
+        "answeredQuestions": len(
+            get_answered_question_ids_for_user(
+                user,
+                license_category_code=normalized_license_category,
+            )
+        ),
         "accuracy": accuracy,
-        "mistakesCount": len(get_latest_theory_mistake_events(user, limit=None)),
+        "mistakesCount": len(
+            get_latest_theory_mistake_events(
+                user,
+                limit=None,
+                license_category_code=normalized_license_category,
+            )
+        ),
         "examAttemptsCount": completed_sessions.count(),
         "bestExamScore": max(scores) if scores else None,
         "lastExamScore": last_session.score if last_session else None,
     }
 
 
-def get_latest_theory_answer_events(user) -> list[TheoryAnswerEvent]:
+def get_latest_theory_answer_events(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> list[TheoryAnswerEvent]:
+    normalized_license_category = normalize_license_category_code(license_category_code)
     exam_answers = (
-        ExamAnswer.objects.filter(session__user=user)
+        ExamAnswer.objects.filter(
+            session__user=user,
+            session__license_category_id=normalized_license_category,
+        )
         .exclude(session__status=ExamSessionStatus.IN_PROGRESS)
         .select_related("session_question", "session_question__question")
         .order_by("-answered_at", "-pk")
     )
     practice_answers = (
-        TheoryPracticeAnswer.objects.filter(user=user)
+        TheoryPracticeAnswer.objects.filter(
+            user=user,
+            question__license_categories__code=normalized_license_category,
+        )
         .select_related("question")
+        .distinct()
         .order_by("-answered_at", "-pk")
     )
 
@@ -202,11 +293,19 @@ def get_latest_theory_answer_events(user) -> list[TheoryAnswerEvent]:
     return sorted(events, key=lambda event: event.answered_at, reverse=True)
 
 
-def get_latest_theory_mistake_events(user, *, limit: int | None = 50) -> list[TheoryAnswerEvent]:
+def get_latest_theory_mistake_events(
+    user,
+    *,
+    limit: int | None = 50,
+    license_category_code: str | None = None,
+) -> list[TheoryAnswerEvent]:
     seen_source_ids: set[str] = set()
     mistakes: list[TheoryAnswerEvent] = []
 
-    for event in get_latest_theory_answer_events(user):
+    for event in get_latest_theory_answer_events(
+        user,
+        license_category_code=license_category_code,
+    ):
         if event.source_id in seen_source_ids:
             continue
 
@@ -242,26 +341,48 @@ def serialize_theory_mistake(event: TheoryAnswerEvent) -> dict[str, Any]:
     return serialize_question_from_model(event.question, last_answered_at=event.answered_at)
 
 
-def get_theory_mistakes(user, *, limit: int = 50) -> list[dict[str, Any]]:
+def get_theory_mistakes(
+    user,
+    *,
+    limit: int = 50,
+    license_category_code: str | None = None,
+) -> list[dict[str, Any]]:
     return [
         serialize_theory_mistake(event)
-        for event in get_latest_theory_mistake_events(user, limit=limit)
+        for event in get_latest_theory_mistake_events(
+            user,
+            limit=limit,
+            license_category_code=license_category_code,
+        )
     ]
 
 
-def get_quick_review_questions(user, *, limit: int = 5) -> list[dict[str, Any]]:
+def get_quick_review_questions(
+    user,
+    *,
+    limit: int = 5,
+    license_category_code: str | None = None,
+) -> list[dict[str, Any]]:
     priority_questions: list[Question] = []
     priority_ids: set[int] = set()
 
-    for event in get_latest_theory_mistake_events(user, limit=None):
+    normalized_license_category = normalize_license_category_code(license_category_code)
+    for event in get_latest_theory_mistake_events(
+        user,
+        limit=None,
+        license_category_code=normalized_license_category,
+    ):
         if not event.question.is_active or event.question.id in priority_ids:
             continue
         priority_questions.append(event.question)
         priority_ids.add(event.question.id)
 
-    answered_question_ids = get_answered_question_ids_for_user(user)
+    answered_question_ids = get_answered_question_ids_for_user(
+        user,
+        license_category_code=normalized_license_category,
+    )
     unanswered_questions = list(
-        Question.objects.filter(is_active=True)
+        get_active_questions_for_license_category(normalized_license_category)
         .exclude(id__in=answered_question_ids | priority_ids)
         .prefetch_related("options")
     )
@@ -274,7 +395,9 @@ def get_quick_review_questions(user, *, limit: int = 5) -> list[dict[str, Any]]:
 
     remaining = limit - len(selected_questions)
     if remaining > 0:
-        fallback_questions = Question.objects.filter(is_active=True).exclude(
+        fallback_questions = get_active_questions_for_license_category(
+            normalized_license_category,
+        ).exclude(
             id__in=selected_ids,
         ).prefetch_related("options").order_by("?")[:remaining]
 
@@ -283,11 +406,18 @@ def get_quick_review_questions(user, *, limit: int = 5) -> list[dict[str, Any]]:
     return [serialize_question_from_model(question) for question in selected_questions]
 
 
-def submit_quick_review_answer(*, user, question_external_id: str, selected_answer: str) -> dict[str, Any]:
+def submit_quick_review_answer(
+    *,
+    user,
+    question_external_id: str,
+    selected_answer: str,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
     return submit_theory_practice_answer(
         user=user,
         question_external_id=question_external_id,
         selected_answer=selected_answer,
+        license_category_code=license_category_code,
     )
 
 
@@ -297,15 +427,17 @@ def submit_theory_practice_answer(
     question_external_id: str,
     selected_answer: str,
     category_id: str | None = None,
+    license_category_code: str | None = None,
 ) -> dict[str, Any]:
     filters = {
         "external_id": question_external_id,
         "is_active": True,
+        "license_categories__code": normalize_license_category_code(license_category_code),
     }
     if category_id is not None:
         filters["category"] = category_id
 
-    question = Question.objects.prefetch_related("options").get(**filters)
+    question = Question.objects.prefetch_related("options").distinct().get(**filters)
     allowed_keys = {option.key for option in question.options.all()}
     if selected_answer not in allowed_keys:
         raise InvalidAnswerError("Selected answer is not valid for this question.")
@@ -329,11 +461,18 @@ def submit_theory_practice_answer(
     }
 
 
-def submit_theory_mistake_answer(*, user, question_external_id: str, selected_answer: str) -> dict[str, Any]:
+def submit_theory_mistake_answer(
+    *,
+    user,
+    question_external_id: str,
+    selected_answer: str,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
     return submit_theory_practice_answer(
         user=user,
         question_external_id=question_external_id,
         selected_answer=selected_answer,
+        license_category_code=license_category_code,
     )
 
 
@@ -343,12 +482,14 @@ def submit_theory_category_answer(
     category_id: str,
     question_external_id: str,
     selected_answer: str,
+    license_category_code: str | None = None,
 ) -> dict[str, Any]:
     return submit_theory_practice_answer(
         user=user,
         category_id=category_id,
         question_external_id=question_external_id,
         selected_answer=selected_answer,
+        license_category_code=license_category_code,
     )
 
 
@@ -373,17 +514,18 @@ def get_effective_question_deadline_at(session: ExamSession, session_question: E
     )
 
 
-def get_active_questions_for_blueprint() -> list[Question]:
+def get_active_questions_for_blueprint(license_category_code: str | None = None) -> list[Question]:
     selected: list[Question] = []
     option_prefetch = Prefetch("options", queryset=QuestionOption.objects.order_by("order", "key"))
 
     for entry in EXAM_SESSION_BLUEPRINT:
         qs = list(
-            Question.objects.filter(
-                is_active=True,
+            get_active_questions_for_license_category(license_category_code)
+            .filter(
                 scope=entry["scope"],
                 points=entry["points"],
-            ).prefetch_related(option_prefetch)
+            )
+            .prefetch_related(option_prefetch)
         )
         if len(qs) < entry["count"]:
             raise NotEnoughQuestionsError(
@@ -416,13 +558,19 @@ def build_options_snapshot(question: Question) -> list[dict[str, str]]:
     return [{"key": option.key, "label": option.label} for option in question.options.all()]
 
 
-def create_exam_session(user) -> ExamSession:
+def create_exam_session(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> ExamSession:
     now = timezone.now()
-    questions = get_active_questions_for_blueprint()
+    normalized_license_category = normalize_license_category_code(license_category_code)
+    questions = get_active_questions_for_blueprint(normalized_license_category)
 
     with transaction.atomic():
         session = ExamSession.objects.create(
             user=user,
+            license_category_id=normalized_license_category,
             started_at=now,
             current_question_started_at=now,
             total_questions=TOTAL_QUESTIONS,
@@ -627,6 +775,7 @@ def serialize_exam_attempt_summary(session: ExamSession) -> dict[str, Any]:
 
     return {
         "sessionId": str(session.id),
+        "licenseCategory": session.license_category_id,
         "status": session.status,
         "startedAt": session.started_at.isoformat(),
         "finishedAt": session.finished_at.isoformat() if session.finished_at else None,
@@ -731,6 +880,7 @@ def serialize_session_payload(session: ExamSession) -> dict[str, Any]:
 
     return {
         "sessionId": str(session.id),
+        "licenseCategory": session.license_category_id,
         "status": session.status,
         "currentIndex": session.current_index,
         "totalQuestions": session.total_questions,

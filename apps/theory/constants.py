@@ -1,3 +1,22 @@
+DEFAULT_LICENSE_CATEGORY_CODE = "B"
+
+LICENSE_CATEGORY_CONFIG = (
+    {"code": "AM", "name": "Kategoria AM", "order": 1},
+    {"code": "A1", "name": "Kategoria A1", "order": 2},
+    {"code": "A2", "name": "Kategoria A2", "order": 3},
+    {"code": "A", "name": "Kategoria A", "order": 4},
+    {"code": "B1", "name": "Kategoria B1", "order": 5},
+    {"code": "B", "name": "Kategoria B", "order": 6},
+    {"code": "C1", "name": "Kategoria C1", "order": 7},
+    {"code": "C", "name": "Kategoria C", "order": 8},
+    {"code": "D1", "name": "Kategoria D1", "order": 9},
+    {"code": "D", "name": "Kategoria D", "order": 10},
+    {"code": "T", "name": "Kategoria T", "order": 11},
+    {"code": "PT", "name": "Pozwolenie na tramwaj", "order": 12},
+)
+
+LICENSE_CATEGORY_CODES = tuple(category["code"] for category in LICENSE_CATEGORY_CONFIG)
+
 EXAM_TOTAL_SECONDS = 25 * 60
 PASS_SCORE = 68
 BASIC_READ_SECONDS = 20

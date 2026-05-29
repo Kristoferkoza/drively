@@ -11,8 +11,10 @@ import xml.etree.ElementTree as ET
 
 from django.db import transaction
 
+from apps.theory.constants import LICENSE_CATEGORY_CONFIG
 from apps.theory.models import (
     AnswerKey,
+    LicenseCategory,
     MediaType,
     Question,
     QuestionCategory,
@@ -26,7 +28,6 @@ OFFICE_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relations
 
 DEFAULT_SHEET_NAME = "katalog"
 VERIFICATION_SHEET_NAME = "W trakcie weryfikacji"
-DEFAULT_LICENSE_CATEGORY = "B"
 
 QUESTION_NUMBER_HEADER = "Numer pytania"
 QUESTION_TEXT_HEADER = "Pytanie"
@@ -38,6 +39,8 @@ MEDIA_HEADER = "Media"
 SCOPE_HEADER = "Zakres struktury"
 POINTS_HEADER = "Liczba punktów"
 LICENSE_CATEGORIES_HEADER = "Kategorie"
+
+VALID_LICENSE_CATEGORY_CODES = {category["code"] for category in LICENSE_CATEGORY_CONFIG}
 
 REQUIRED_HEADERS = (
     QUESTION_NUMBER_HEADER,
@@ -129,6 +132,7 @@ class ImportedTheoryQuestion:
     scope: str
     points: int
     category: str
+    license_categories: list[str]
     text: str
     correct_answer: str
     options: list[dict[str, str | int]]
@@ -172,12 +176,29 @@ def normalize_key(value: object) -> str:
     return "".join(char for char in text if not unicodedata.combining(char))
 
 
-def split_license_categories(value: str) -> set[str]:
-    return {
-        category.strip().upper()
-        for category in normalize_text(value).split(",")
-        if category.strip()
-    }
+def split_license_categories(value: str) -> list[str]:
+    seen_categories = []
+    for category in normalize_text(value).split(","):
+        code = category.strip().upper()
+        if not code or code in seen_categories:
+            continue
+        seen_categories.append(code)
+    return seen_categories
+
+
+def validate_license_categories(categories: Iterable[str]) -> list[str]:
+    normalized_categories = [category.upper() for category in categories]
+    unsupported_categories = [
+        category for category in normalized_categories if category not in VALID_LICENSE_CATEGORY_CODES
+    ]
+    if unsupported_categories:
+        joined_categories = ", ".join(unsupported_categories)
+        msg = f"Unsupported driving license categories: {joined_categories}."
+        raise ValueError(msg)
+    if not normalized_categories:
+        msg = "Question has no driving license categories."
+        raise ValueError(msg)
+    return normalized_categories
 
 
 def normalize_sheet_target(target: str) -> str:
@@ -376,6 +397,9 @@ def parse_question_row(
         msg = "Question number or text is empty."
         raise ValueError(msg)
 
+    license_categories = validate_license_categories(
+        split_license_categories(values.get(LICENSE_CATEGORIES_HEADER, ""))
+    )
     scope = map_scope(values.get(SCOPE_HEADER, ""))
     correct_answer = map_answer_key(values.get(CORRECT_ANSWER_HEADER, ""))
     options = build_options(values, correct_answer)
@@ -389,6 +413,7 @@ def parse_question_row(
         scope=scope,
         points=points,
         category=infer_question_category(text, option_labels),
+        license_categories=license_categories,
         text=text,
         correct_answer=correct_answer,
         options=options,
@@ -408,13 +433,16 @@ def parse_theory_question_spreadsheet(
     path: str | Path,
     *,
     sheet_names: Iterable[str] = (DEFAULT_SHEET_NAME,),
-    license_category: str | None = DEFAULT_LICENSE_CATEGORY,
+    license_category: str | None = None,
     media_base_url: str = "",
 ) -> ParseResult:
     questions = []
     issues = []
     skipped_rows = 0
     normalized_license_category = license_category.upper() if license_category else None
+    if normalized_license_category and normalized_license_category not in VALID_LICENSE_CATEGORY_CODES:
+        msg = f"Unsupported driving license category: {normalized_license_category}."
+        raise ValueError(msg)
 
     for row in iter_spreadsheet_question_rows(path, sheet_names=sheet_names):
         values = row.values
@@ -434,6 +462,18 @@ def parse_theory_question_spreadsheet(
             issues.append(ImportIssue(row.sheet_name, row.row_number, str(exc)))
 
     return ParseResult(questions=questions, skipped_rows=skipped_rows, issues=issues)
+
+
+def ensure_license_categories() -> None:
+    for category in LICENSE_CATEGORY_CONFIG:
+        LicenseCategory.objects.update_or_create(
+            code=category["code"],
+            defaults={
+                "name": category["name"],
+                "order": category["order"],
+                "is_active": True,
+            },
+        )
 
 
 def import_theory_questions(
@@ -457,6 +497,8 @@ def import_theory_questions(
     question_list = list(questions)
 
     with transaction.atomic():
+        ensure_license_categories()
+
         for imported_question in question_list:
             imported_external_ids.append(imported_question.external_id)
 
@@ -478,6 +520,7 @@ def import_theory_questions(
                     "media_alt": imported_question.media_alt,
                 },
             )
+            question.license_categories.set(imported_question.license_categories)
             question.options.all().delete()
             QuestionOption.objects.bulk_create(
                 QuestionOption(question=question, **option_data)
