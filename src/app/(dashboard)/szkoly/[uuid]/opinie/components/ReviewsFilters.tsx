@@ -1,13 +1,11 @@
 'use client';
 
-import { useState, type TransitionStartFunction } from 'react';
+import type { TransitionStartFunction } from 'react';
 
 import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
-import { FiltersSheet } from '@/components/FiltersSheet';
-import { SearchInput } from '@/components/inputs/SearchInput';
+import { EntitySearchFilters } from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
-import { Label } from '@/components/ui/label';
 
 import {
     reviewRatingOptions,
@@ -25,7 +23,6 @@ export const ReviewsFilters = ({
     summary,
     startTransition,
 }: ReviewsFiltersProps) => {
-    const [isOpen, setIsOpen] = useState(false);
     const [{ szukaj, status, ocena, kategoria, sortowanie }, setFilters] =
         useQueryStates(
             {
@@ -77,38 +74,18 @@ export const ReviewsFilters = ({
     };
 
     return (
-        <div className="space-y-3">
-            <div className="space-y-2">
-                <Label htmlFor="reviews-search" className="sr-only">
-                    Szukaj opinii
-                </Label>
-                <SearchInput
-                    id="reviews-search"
-                    placeholder="Szukaj autora lub treści opinii..."
-                    value={szukaj}
-                    onChange={(event) => setSearch(event.target.value)}
-                    onClear={() => setSearch(null)}
-                    className="w-full"
-                />
-            </div>
-
-            <div className="flex min-w-0 items-center gap-2">
-                <SingleSelect
-                    label="Sortowanie"
-                    showLabel={false}
-                    showClearOption={false}
-                    options={reviewSortOptions}
-                    value={sortowanie}
-                    onValueChange={setSortBy}
-                    containerClassName="w-44"
-                />
-
-                <FiltersSheet
-                    open={isOpen}
-                    onOpenChange={setIsOpen}
-                    activeFiltersCount={activeFiltersCount}
-                    onClear={clearSheetFilters}
-                >
+        <EntitySearchFilters
+            card={false}
+            searchId="reviews-search"
+            searchLabel="Szukaj opinii"
+            searchPlaceholder="Szukaj autora lub treści opinii..."
+            searchValue={szukaj}
+            onSearchChange={setSearch}
+            onSearchClear={() => setSearch(null)}
+            activeFiltersCount={activeFiltersCount}
+            onClearSheetFilters={clearSheetFilters}
+            sheetFilters={
+                <>
                     <SingleSelect
                         label="Status"
                         placeholder="Wybierz status"
@@ -135,8 +112,18 @@ export const ReviewsFilters = ({
                         onValueChange={setCategory}
                         containerClassName="w-full"
                     />
-                </FiltersSheet>
-            </div>
-        </div>
+                </>
+            }
+        >
+            <SingleSelect
+                label="Sortowanie"
+                showLabel={false}
+                showClearOption={false}
+                options={reviewSortOptions}
+                value={sortowanie}
+                onValueChange={setSortBy}
+                containerClassName="w-44"
+            />
+        </EntitySearchFilters>
     );
 };

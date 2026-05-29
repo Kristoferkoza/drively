@@ -4,9 +4,8 @@ import type { TransitionStartFunction } from 'react';
 
 import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
-import { SearchInput } from '@/components/inputs/SearchInput';
+import { EntitySearchFilters } from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
-import { Label } from '@/components/ui/label';
 
 import {
     getLicenseCategoryNameOptions,
@@ -55,42 +54,34 @@ export const UpcomingLessonsFilters = ({
     };
 
     return (
-        <div className="space-y-3">
-            <div className="w-full space-y-2">
-                <Label htmlFor="lesson-search" className="sr-only">
-                    Szukaj kursanta
-                </Label>
-                <SearchInput
-                    id="lesson-search"
-                    placeholder="Szukaj kursanta..."
-                    value={szukaj}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onClear={() => setSearchQuery(null)}
-                    className="w-full"
-                />
-            </div>
+        <EntitySearchFilters
+            card={false}
+            searchId="lesson-search"
+            searchLabel="Szukaj kursanta"
+            searchPlaceholder="Szukaj kursanta..."
+            searchValue={szukaj}
+            onSearchChange={setSearchQuery}
+            onSearchClear={() => setSearchQuery(null)}
+        >
+            <SingleSelect
+                label="Termin"
+                showLabel={false}
+                placeholder="Wybierz zakres"
+                options={termOptions}
+                value={termin}
+                onValueChange={setTerm}
+                containerClassName="w-full"
+            />
 
-            <div className="flex min-w-0 items-center gap-2">
-                <SingleSelect
-                    label="Termin"
-                    showLabel={false}
-                    placeholder="Wybierz zakres"
-                    options={termOptions}
-                    value={termin}
-                    onValueChange={setTerm}
-                    containerClassName="w-full"
-                />
-
-                <SingleSelect
-                    label="Kategoria"
-                    showLabel={false}
-                    placeholder="Kategoria"
-                    options={categoryOptions}
-                    value={kategoria}
-                    onValueChange={setCategory}
-                    containerClassName="w-36"
-                />
-            </div>
-        </div>
+            <SingleSelect
+                label="Kategoria"
+                showLabel={false}
+                placeholder="Kategoria"
+                options={categoryOptions}
+                value={kategoria}
+                onValueChange={setCategory}
+                containerClassName="w-36"
+            />
+        </EntitySearchFilters>
     );
 };

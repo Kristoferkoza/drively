@@ -75,7 +75,7 @@ Date inputs should use the shared `DatePicker` from `src/components/date-picker/
 
 - Server pages fetch initial data and parse URL search params.
 - Client components own transient UI state, form state, optimistic updates, and interactive controls.
-- URL-backed filters and pagination use `nuqs` and route-level loaders.
+- URL-backed filters and pagination use `nuqs` and route-level loaders. School-panel list filters should compose `EntitySearchFilters`, `FilterSheetField` and `useUrlStringFilter` from `src/components/entity/filters` instead of duplicating search input, filter-sheet, active-count and `shallow: false` wiring in every route.
 - Dashboard navigation state is fetched by the server layout and then shared through `DashboardNavStateProvider` so the sidebar and mobile bottom navigation stay synchronized.
 
 ## Styling

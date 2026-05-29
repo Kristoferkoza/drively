@@ -5,16 +5,15 @@ import type { TransitionStartFunction } from 'react';
 import { parseAsString, useQueryStates } from 'nuqs';
 
 import { DatePicker } from '@/components/date-picker';
-import { EntityFiltersCard } from '@/components/entity';
+import { EntitySearchFilters, FilterSheetField } from '@/components/entity/filters';
+import { SingleSelect } from '@/components/select';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     courseExamKindOptions,
     courseExamStatusOptions,
     courseExamTypeOptions,
 } from '@/lib/course-exams/constants';
-
-const selectClassName =
-    'border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 interface ExamFiltersProps {
     startTransition: TransitionStartFunction;
@@ -35,8 +34,8 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
         { shallow: false, startTransition },
     );
 
-    const updateSearch = (value: string) => {
-        void setFilters({ szukaj: value, offset: '0' });
+    const updateSearch = (value: string | null) => {
+        void setFilters({ szukaj: value || '', offset: '0' });
     };
 
     const updateCategory = (value: string) => {
@@ -63,66 +62,86 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
         });
     };
 
+    const activeFiltersCount = [
+        filters.rodzaj,
+        filters.typ,
+        filters.status,
+        filters.od,
+        filters.do,
+    ].filter(Boolean).length;
+
+    const clearSheetFilters = () => {
+        void setFilters({
+            rodzaj: '',
+            typ: '',
+            status: '',
+            od: '',
+            do: '',
+            offset: '0',
+        });
+    };
+
     return (
-        <EntityFiltersCard contentClassName="grid gap-2 lg:grid-cols-[1.5fr_repeat(5,minmax(0,1fr))]">
-            <Input
-                value={filters.szukaj}
-                onChange={(event) => updateSearch(event.target.value)}
-                placeholder="Szukaj kursanta"
-                aria-label="Szukaj kursanta"
-            />
-            <Input
-                value={filters.kategoria}
-                onChange={(event) => updateCategory(event.target.value)}
-                placeholder="Kat."
-                aria-label="Kategoria"
-            />
-            <select
-                value={filters.rodzaj}
-                onChange={(event) => updateKind(event.target.value)}
-                className={selectClassName}
-                aria-label="Rodzaj egzaminu"
-            >
-                <option value="">Rodzaj</option>
-                {courseExamKindOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
-            <select
-                value={filters.typ}
-                onChange={(event) => updateType(event.target.value)}
-                className={selectClassName}
-                aria-label="Typ egzaminu"
-            >
-                <option value="">Typ</option>
-                {courseExamTypeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
-            <select
-                value={filters.status}
-                onChange={(event) => updateStatus(event.target.value)}
-                className={selectClassName}
-                aria-label="Status egzaminu"
-            >
-                <option value="">Status</option>
-                {courseExamStatusOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
-            <DatePicker
-                mode="range"
-                value={{ from: filters.od, to: filters.do }}
-                onValueChange={updateDateRange}
-                placeholder="Zakres dat"
-                aria-label="Zakres dat egzaminów"
-            />
-        </EntityFiltersCard>
+        <EntitySearchFilters
+            searchId="exam-search"
+            searchLabel="Szukaj kursanta"
+            searchPlaceholder="Szukaj kursanta..."
+            searchValue={filters.szukaj}
+            onSearchChange={updateSearch}
+            onSearchClear={() => updateSearch(null)}
+            activeFiltersCount={activeFiltersCount}
+            onClearSheetFilters={clearSheetFilters}
+            sheetFilters={
+                <>
+                    <SingleSelect
+                        label="Rodzaj egzaminu"
+                        placeholder="Rodzaj"
+                        options={courseExamKindOptions}
+                        value={filters.rodzaj}
+                        onValueChange={updateKind}
+                        containerClassName="w-full"
+                    />
+                    <SingleSelect
+                        label="Typ egzaminu"
+                        placeholder="Typ"
+                        options={courseExamTypeOptions}
+                        value={filters.typ}
+                        onValueChange={updateType}
+                        containerClassName="w-full"
+                    />
+                    <SingleSelect
+                        label="Status egzaminu"
+                        placeholder="Status"
+                        options={courseExamStatusOptions}
+                        value={filters.status}
+                        onValueChange={updateStatus}
+                        containerClassName="w-full"
+                    />
+                    <FilterSheetField id="exam-date-range" label="Zakres dat">
+                        <DatePicker
+                            id="exam-date-range"
+                            mode="range"
+                            value={{ from: filters.od, to: filters.do }}
+                            onValueChange={updateDateRange}
+                            placeholder="Zakres dat"
+                            aria-label="Zakres dat egzaminów"
+                        />
+                    </FilterSheetField>
+                </>
+            }
+        >
+            <div className="min-w-0 flex-1 space-y-2">
+                <Label htmlFor="exam-category" className="sr-only">
+                    Kategoria
+                </Label>
+                <Input
+                    id="exam-category"
+                    value={filters.kategoria}
+                    onChange={(event) => updateCategory(event.target.value)}
+                    placeholder="Kat."
+                    aria-label="Kategoria"
+                />
+            </div>
+        </EntitySearchFilters>
     );
 };

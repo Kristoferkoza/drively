@@ -1,13 +1,9 @@
 'use client';
 
-import { useState, type TransitionStartFunction } from 'react';
+import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsString, useQueryState } from 'nuqs';
-
-import { FiltersSheet } from '@/components/FiltersSheet';
-import { SearchInput } from '@/components/inputs/SearchInput';
+import { EntitySearchFilters, useUrlStringFilter } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
-import { Label } from '@/components/ui/label';
 
 import {
     accessOptions,
@@ -23,44 +19,28 @@ interface StaffListFiltersProps {
 export const StaffListFilters = ({
     startTransition,
 }: StaffListFiltersProps) => {
-    const [isOpen, setIsOpen] = useState(false);
-
-    const [search, setSearch] = useQueryState(
-        'szukaj',
-        parseAsString.withDefault('').withOptions({
-            shallow: false,
-            limitUrlUpdates: debounce(200),
-            startTransition,
-        }),
-    );
-
-    const [role, setRole] = useQueryState(
-        'rola',
-        parseAsString
-            .withDefault('')
-            .withOptions({ shallow: false, startTransition }),
-    );
-
-    const [sortBy, setSortBy] = useQueryState(
-        'sortowanie',
-        parseAsString
-            .withDefault('name-asc')
-            .withOptions({ shallow: false, startTransition }),
-    );
-
-    const [status, setStatus] = useQueryState(
-        'status',
-        parseAsString
-            .withDefault('')
-            .withOptions({ shallow: false, startTransition }),
-    );
-
-    const [access, setAccess] = useQueryState(
-        'dostep',
-        parseAsString
-            .withDefault('')
-            .withOptions({ shallow: false, startTransition }),
-    );
+    const [search, setSearch] = useUrlStringFilter({
+        key: 'szukaj',
+        debounceMs: 200,
+        startTransition,
+    });
+    const [role, setRole] = useUrlStringFilter({
+        key: 'rola',
+        startTransition,
+    });
+    const [sortBy, setSortBy] = useUrlStringFilter({
+        key: 'sortowanie',
+        defaultValue: 'name-asc',
+        startTransition,
+    });
+    const [status, setStatus] = useUrlStringFilter({
+        key: 'status',
+        startTransition,
+    });
+    const [access, setAccess] = useUrlStringFilter({
+        key: 'dostep',
+        startTransition,
+    });
 
     const activeFiltersCount = [status, access].filter(Boolean).length;
 
@@ -70,49 +50,18 @@ export const StaffListFilters = ({
     };
 
     return (
-        <div className="space-y-3">
-            <div className="space-y-2">
-                <Label htmlFor="staff-search" className="sr-only">
-                    Szukaj pracownika
-                </Label>
-                <SearchInput
-                    id="staff-search"
-                    placeholder="Szukaj pracownika..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onClear={() => setSearch(null)}
-                    className="w-full"
-                />
-            </div>
-
-            <div className="flex min-w-0 items-center gap-2">
-                <SingleSelect
-                    label="Rola"
-                    placeholder="Wybierz rolę"
-                    showLabel={false}
-                    options={roleOptions}
-                    value={role}
-                    onValueChange={setRole}
-                    containerClassName="min-w-0 flex-1"
-                    triggerClassName="min-w-0 overflow-hidden"
-                />
-
-                <SingleSelect
-                    label="Sortowanie"
-                    showLabel={false}
-                    showClearOption={false}
-                    options={sortByOptions}
-                    value={sortBy}
-                    onValueChange={setSortBy}
-                    containerClassName="w-42"
-                />
-
-                <FiltersSheet
-                    open={isOpen}
-                    onOpenChange={setIsOpen}
-                    activeFiltersCount={activeFiltersCount}
-                    onClear={clearSheetFilters}
-                >
+        <EntitySearchFilters
+            card={false}
+            searchId="staff-search"
+            searchLabel="Szukaj pracownika"
+            searchPlaceholder="Szukaj pracownika..."
+            searchValue={search}
+            onSearchChange={(value) => void setSearch(value)}
+            onSearchClear={() => void setSearch(null)}
+            activeFiltersCount={activeFiltersCount}
+            onClearSheetFilters={clearSheetFilters}
+            sheetFilters={
+                <>
                     <SingleSelect
                         label="Status"
                         placeholder="Wybierz status"
@@ -130,8 +79,29 @@ export const StaffListFilters = ({
                         onValueChange={setAccess}
                         containerClassName="w-full"
                     />
-                </FiltersSheet>
-            </div>
-        </div>
+                </>
+            }
+        >
+            <SingleSelect
+                label="Rola"
+                placeholder="Wybierz rolę"
+                showLabel={false}
+                options={roleOptions}
+                value={role}
+                onValueChange={setRole}
+                containerClassName="min-w-0 flex-1"
+                triggerClassName="min-w-0 overflow-hidden"
+            />
+
+            <SingleSelect
+                label="Sortowanie"
+                showLabel={false}
+                showClearOption={false}
+                options={sortByOptions}
+                value={sortBy}
+                onValueChange={setSortBy}
+                containerClassName="w-42"
+            />
+        </EntitySearchFilters>
     );
 };
