@@ -86,6 +86,7 @@ export const TheoryQuestionMedia = ({
                     />
                 ) : media?.type === 'video' && media.src ? (
                     <video
+                        key={media.src}
                         className="size-full object-contain"
                         controls
                         playsInline
