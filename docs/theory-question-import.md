@@ -152,3 +152,39 @@ The current category set intentionally splits the broad road-rules bucket into s
 - `accident-and-first-aid`.
 
 After changing category heuristics, rerun `import_theory_questions` on the official XLSX so existing rows are reclassified. The importer updates existing questions by stable `external_id`, so this operation is safe and repeatable.
+
+### Local video conversion to MP4
+
+The official catalog contains WMV files, which are not reliably playable in browsers. For local development, convert imported question videos to MP4 after copying the media files into `MEDIA_ROOT/THEORY_MEDIA_STORAGE_PREFIX`.
+
+The backend image includes `ffmpeg` so the conversion can run inside the backend container:
+
+```bash
+python manage.py convert_theory_question_videos --dry-run
+python manage.py convert_theory_question_videos
+```
+
+Default behavior:
+
+- reads videos from `MEDIA_ROOT/THEORY_MEDIA_STORAGE_PREFIX`, for example `media/theory/questions`,
+- converts common non-web video formats such as `.wmv`, `.avi`, `.mpg`, `.mpeg` and `.mov` to `.mp4`,
+- writes MP4 files next to the original files,
+- updates all matching `Question` rows so `media_title`, `media_url` and `media_mime_type` point to the MP4 asset,
+- leaves original source files in place unless `--delete-source` is passed.
+
+Useful options:
+
+```bash
+python manage.py convert_theory_question_videos ./media/theory/questions --dry-run
+python manage.py convert_theory_question_videos --force
+python manage.py convert_theory_question_videos --delete-source
+python manage.py convert_theory_question_videos --source-extension .wmv
+```
+
+When `THEORY_MEDIA_BASE_URL` is set, converted videos keep the same URL convention as imported images, for example:
+
+```text
+http://localhost:8000/media/theory/questions/example.mp4
+```
+
+After conversion, do not rerun `import_theory_questions` unless you also rerun `convert_theory_question_videos`; the spreadsheet still references original WMV filenames, so a fresh import will restore the original media titles and URLs.
