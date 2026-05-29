@@ -1,7 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    getApiErrorMessage,
+    responseSucceeded,
+    runMutationAction,
+} from '@/lib/actions';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
@@ -14,40 +17,13 @@ const getBooleanValue = (formData: FormData, name: string): boolean => {
     return formData.get(name) === 'on';
 };
 
-const getErrorMessage = async (
-    response: Response,
-    fallback: string,
-): Promise<string> => {
-    try {
-        const raw = await response.json();
-        if (typeof raw?.detail === 'string') return raw.detail;
-        if (Array.isArray(raw?.detail)) return raw.detail.join(' ');
-
-        const nestedMessages = Object.values(raw ?? {})
-            .flatMap((value) => {
-                if (Array.isArray(value)) return value;
-                if (value && typeof value === 'object') {
-                    return Object.values(value).flat();
-                }
-                return [];
-            })
-            .filter((value): value is string => typeof value === 'string');
-
-        if (nestedMessages.length > 0) return nestedMessages.join(' ');
-    } catch {
-        return fallback;
-    }
-
-    return fallback;
-};
-
-const revalidateSettingsPages = (schoolUuid: string) => {
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/ustawienia`);
-    revalidatePath(`/szkoly/${schoolUuid}/ustawienia/dane`);
-    revalidatePath(`/szkoly/${schoolUuid}/ustawienia/organizacja`);
-    revalidatePath(`/szkoly/${schoolUuid}/ustawienia/preferencje`);
-};
+const getSettingsPaths = (schoolUuid: string) => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/ustawienia`,
+    `/szkoly/${schoolUuid}/ustawienia/dane`,
+    `/szkoly/${schoolUuid}/ustawienia/organizacja`,
+    `/szkoly/${schoolUuid}/ustawienia/preferencje`,
+];
 
 const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
     const section = getStringValue(formData, 'section');
@@ -109,32 +85,23 @@ export const updateSchoolSettingsAction = async (
         };
     }
 
-    try {
-        const response = await api.patch(
-            `/api/v1/schools/memberships/${schoolUuid}/settings/`,
-            payload,
-        );
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: await getErrorMessage(
-                    response,
-                    'Nie udało się zapisać ustawień szkoły.',
-                ),
-            };
-        }
-
-        revalidateSettingsPages(schoolUuid);
-        return {
+    return runMutationAction({
+        mutate: () =>
+            api.patch(`/api/v1/schools/memberships/${schoolUuid}/settings/`, payload),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
+            success: false,
+            message: await getApiErrorMessage(
+                response,
+                'Nie udało się zapisać ustawień szkoły.',
+            ),
+        }),
+        revalidate: () => getSettingsPaths(schoolUuid),
+        success: () => ({
             success: true,
             message: 'Ustawienia szkoły zostały zapisane.',
-        };
-    } catch (error) {
-        console.error('[updateSchoolSettingsAction] API error:', error);
-        return {
-            success: false,
-            message: 'Nie udało się zapisać ustawień szkoły.',
-        };
-    }
+        }),
+        errorMessage: 'Nie udało się zapisać ustawień szkoły.',
+        logLabel: 'updateSchoolSettingsAction',
+    });
 };

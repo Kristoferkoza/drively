@@ -7,7 +7,7 @@ import { createRequestHeaders, getRequestHeaders } from './headers';
 const API_URL = getInternalApiUrl();
 
 type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-type JsonBody = Record<string, unknown>;
+type JsonBody = object;
 type RequestBody = JsonBody | FormData;
 
 export type QueryParamValue = string | number | boolean | undefined | null;

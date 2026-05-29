@@ -1,7 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
 import { schoolCourseDocumentUpdateSchema } from './schemas';
@@ -9,6 +8,7 @@ import {
     updateSchoolCourseDocumentService,
     uploadSchoolCourseDocumentFileService,
 } from './api';
+import type { SchoolCourseDocument } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane dokumentu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -22,30 +22,31 @@ const getDocumentUpdateInput = (formData: FormData) =>
         note: String(formData.get('note') ?? ''),
     });
 
-export const updateSchoolCourseDocument = async (
-    _prev: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    const validatedFields = getDocumentUpdateInput(formData);
-    if (!validatedFields.success) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
-    }
+const getDocumentPaths = (
+    schoolUuid: string,
+    enrollmentUuid?: string,
+): string[] => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/dokumenty`,
+    `/szkoly/${schoolUuid}/kursanci`,
+    ...(enrollmentUuid
+        ? [`/szkoly/${schoolUuid}/kursanci/${enrollmentUuid}`]
+        : []),
+];
 
-    const result = await updateSchoolCourseDocumentService(validatedFields.data);
-    if (!result) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}`);
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}/dokumenty`);
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}/kursanci`);
-    revalidatePath(
-        `/szkoly/${validatedFields.data.schoolUuid}/kursanci/${result.enrollmentUuid}`,
-    );
-
-    return { success: true, message: 'Status dokumentu został zaktualizowany.' };
-};
-
+export const updateSchoolCourseDocument = createMutationAction({
+    parse: getDocumentUpdateInput,
+    mutate: updateSchoolCourseDocumentService,
+    revalidate: ({ input, result }) =>
+        getDocumentPaths(input.schoolUuid, result?.enrollmentUuid),
+    success: () => ({
+        success: true,
+        message: 'Status dokumentu został zaktualizowany.',
+    }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'updateSchoolCourseDocument',
+});
 
 const getUploadedFile = (formData: FormData): File | null => {
     const file = formData.get('file');
@@ -53,34 +54,52 @@ const getUploadedFile = (formData: FormData): File | null => {
     return file;
 };
 
-export const uploadSchoolCourseDocument = async (
-    schoolUuid: string,
-    _prev: FormState,
+interface DocumentUploadInput {
+    documentUuid: string;
+    payload: FormData;
+}
+
+const getDocumentUploadInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<DocumentUploadInput> => {
     const documentUuid = String(formData.get('documentUuid') ?? '');
     const file = getUploadedFile(formData);
 
     if (!documentUuid || !file) {
-        return { success: false, message: 'Wybierz plik dokumentu.' };
+        return { success: false };
     }
 
     const payload = new FormData();
     payload.set('file', file);
 
-    const result = await uploadSchoolCourseDocumentFileService(
-        schoolUuid,
-        documentUuid,
-        payload,
-    );
-    if (!result) {
-        return { success: false, message: 'Nie udało się przesłać dokumentu.' };
-    }
+    return {
+        success: true,
+        data: { documentUuid, payload },
+    };
+};
 
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/dokumenty`);
-    revalidatePath(`/szkoly/${schoolUuid}/kursanci`);
-    revalidatePath(`/szkoly/${schoolUuid}/kursanci/${result.enrollmentUuid}`);
+export const uploadSchoolCourseDocument = async (
+    schoolUuid: string,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction<
+        DocumentUploadInput,
+        SchoolCourseDocument | null
+    >({
+        parse: getDocumentUploadInput,
+        mutate: ({ documentUuid, payload }) =>
+            uploadSchoolCourseDocumentFileService(schoolUuid, documentUuid, payload),
+        revalidate: ({ result }) =>
+            getDocumentPaths(schoolUuid, result?.enrollmentUuid),
+        success: () => ({
+            success: true,
+            message: 'Dokument został przesłany do weryfikacji.',
+        }),
+        invalidMessage: 'Wybierz plik dokumentu.',
+        errorMessage: 'Nie udało się przesłać dokumentu.',
+        logLabel: 'uploadSchoolCourseDocument',
+    });
 
-    return { success: true, message: 'Dokument został przesłany do weryfikacji.' };
+    return mutation(_prev, formData);
 };

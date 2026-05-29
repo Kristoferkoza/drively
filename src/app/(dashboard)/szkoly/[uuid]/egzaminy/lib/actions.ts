@@ -1,9 +1,11 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    createMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
-import type { FormState } from '@/types/formState';
+import type { CourseExam, CourseExamWriteInput } from '@/lib/course-exams/schemas';
 
 import {
     createSchoolCourseExamService,
@@ -42,59 +44,75 @@ const getExamInput = (formData: FormData) =>
         resultNote: String(formData.get('resultNote') ?? ''),
     });
 
-export const createSchoolCourseExam = async (
-    _prev: FormState,
+const getExamCreateInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<CourseExamWriteInput & { schoolUuid: string }> => {
     const validatedFields = getExamInput(formData);
     if (!validatedFields.success || !validatedFields.data.schoolUuid) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
+        return { success: false };
     }
 
-    const result = await createSchoolCourseExamService(
-        validatedFields.data as typeof validatedFields.data & { schoolUuid: string },
-    );
-    if (!result) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}`);
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}/egzaminy`);
-    revalidatePath(
-        `/szkoly/${validatedFields.data.schoolUuid}/kursanci/${result.enrollmentUuid}`,
-    );
-
-    return { success: true, message: 'Egzamin został dodany.' };
+    return {
+        success: true,
+        data: validatedFields.data as CourseExamWriteInput & { schoolUuid: string },
+    };
 };
 
-export const updateSchoolCourseExam = async (
-    _prev: FormState,
+const getExamUpdateInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<
+    CourseExamWriteInput & { schoolUuid: string; examUuid: string }
+> => {
     const validatedFields = getExamInput(formData);
     if (
         !validatedFields.success ||
         !validatedFields.data.schoolUuid ||
         !validatedFields.data.examUuid
     ) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
+        return { success: false };
     }
 
-    const result = await updateSchoolCourseExamService(
-        validatedFields.data as typeof validatedFields.data & {
+    return {
+        success: true,
+        data: validatedFields.data as CourseExamWriteInput & {
             schoolUuid: string;
             examUuid: string;
         },
-    );
-    if (!result) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}`);
-    revalidatePath(`/szkoly/${validatedFields.data.schoolUuid}/egzaminy`);
-    revalidatePath(
-        `/szkoly/${validatedFields.data.schoolUuid}/kursanci/${result.enrollmentUuid}`,
-    );
-
-    return { success: true, message: 'Egzamin został zaktualizowany.' };
+    };
 };
+
+const getExamPaths = (schoolUuid: string, enrollmentUuid?: string): string[] => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/egzaminy`,
+    ...(enrollmentUuid
+        ? [`/szkoly/${schoolUuid}/kursanci/${enrollmentUuid}`]
+        : []),
+];
+
+const schoolCourseExamSaved = (result: CourseExam | null): result is CourseExam => {
+    return result !== null;
+};
+
+export const createSchoolCourseExam = createMutationAction({
+    parse: getExamCreateInput,
+    mutate: createSchoolCourseExamService,
+    isSuccess: schoolCourseExamSaved,
+    revalidate: ({ input, result }) =>
+        getExamPaths(input.schoolUuid, result?.enrollmentUuid),
+    success: () => ({ success: true, message: 'Egzamin został dodany.' }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'createSchoolCourseExam',
+});
+
+export const updateSchoolCourseExam = createMutationAction({
+    parse: getExamUpdateInput,
+    mutate: updateSchoolCourseExamService,
+    isSuccess: schoolCourseExamSaved,
+    revalidate: ({ input, result }) =>
+        getExamPaths(input.schoolUuid, result?.enrollmentUuid),
+    success: () => ({ success: true, message: 'Egzamin został zaktualizowany.' }),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    logLabel: 'updateSchoolCourseExam',
+});

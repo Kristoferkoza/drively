@@ -1,7 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    getApiErrorMessage,
+    responseSucceeded,
+    runMutationAction,
+} from '@/lib/actions';
 import {
     type DayAvailability,
     type DayOfWeek,
@@ -78,36 +81,11 @@ const buildDateExceptions = (formData: FormData): AvailabilityDateExceptionPaylo
     return exceptions;
 };
 
-const revalidateAvailabilityPages = (schoolUuid: string) => {
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/dostepnosc`);
-    revalidatePath(`/szkoly/${schoolUuid}/ustawienia/dostepnosc`);
-};
-
-const getAvailabilityErrorMessage = async (
-    response: Response,
-    fallback: string,
-): Promise<string> => {
-    try {
-        const raw = await response.json();
-        if (typeof raw?.detail === 'string') return raw.detail;
-        if (Array.isArray(raw?.detail)) return raw.detail.join(' ');
-        if (Array.isArray(raw?.conflicts)) return raw.conflicts.join(' ');
-        if (typeof raw?.weeklyAvailability === 'string') {
-            return raw.weeklyAvailability;
-        }
-        if (typeof raw?.dateExceptions === 'string') {
-            return raw.dateExceptions;
-        }
-        if (Array.isArray(raw?.dateExceptions)) {
-            return raw.dateExceptions.join(' ');
-        }
-    } catch {
-        return fallback;
-    }
-
-    return fallback;
-};
+const getAvailabilityPaths = (schoolUuid: string) => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/dostepnosc`,
+    `/szkoly/${schoolUuid}/ustawienia/dostepnosc`,
+];
 
 const updateAvailability = async ({
     endpoint,
@@ -130,31 +108,21 @@ const updateAvailability = async ({
         };
     }
 
-    try {
-        const response = await api.patch(endpoint, payload);
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: await getAvailabilityErrorMessage(
-                    response,
-                    fallbackErrorMessage,
-                ),
-            };
-        }
-
-        revalidateAvailabilityPages(schoolUuid);
-        return {
+    return runMutationAction({
+        mutate: () => api.patch(endpoint, payload),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
+            success: false,
+            message: await getApiErrorMessage(response, fallbackErrorMessage),
+        }),
+        revalidate: () => getAvailabilityPaths(schoolUuid),
+        success: () => ({
             success: true,
             message: successMessage,
-        };
-    } catch (error) {
-        console.error('[updateAvailability] API error:', error);
-        return {
-            success: false,
-            message: fallbackErrorMessage,
-        };
-    }
+        }),
+        errorMessage: fallbackErrorMessage,
+        logLabel: 'updateAvailability',
+    });
 };
 
 export const updateMyAvailabilityAction = async (

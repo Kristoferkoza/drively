@@ -1,7 +1,11 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    createMutationAction,
+    responseSucceeded,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
@@ -18,12 +22,37 @@ export interface LessonFormState extends FormState {
     fieldErrors?: LessonFieldErrors;
 }
 
-const revalidateLessonPages = (schoolUuid: string) => {
-    revalidatePath('/moje-kursy');
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/lekcje/nadchodzace`);
-    revalidatePath(`/szkoly/${schoolUuid}/lekcje/przeszle`);
-};
+interface LessonPayload {
+    enrollmentUuid: string;
+    instructorUuid: string;
+    vehicleUuid: string;
+    category: string;
+    startsAt: string;
+    endsAt: string;
+    practiceUnits: number;
+}
+
+interface LessonMutationInput {
+    schoolUuid: string;
+    payload: LessonPayload;
+}
+
+interface LessonRescheduleInput extends LessonMutationInput {
+    lessonUuid: string;
+}
+
+interface LessonCancelInput {
+    schoolUuid: string;
+    lessonUuid: string;
+    reason: string;
+}
+
+const getLessonPaths = (schoolUuid: string) => [
+    '/moje-kursy',
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/lekcje/nadchodzace`,
+    `/szkoly/${schoolUuid}/lekcje/przeszle`,
+];
 
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
@@ -50,7 +79,12 @@ const buildLessonDateTimes = (formData: FormData) => {
     const startHour = Number(hourRaw);
     const startMinute = Number(minuteRaw);
 
-    if (!lessonDate || !startTime || !Number.isFinite(startHour) || !Number.isFinite(startMinute)) {
+    if (
+        !lessonDate ||
+        !startTime ||
+        !Number.isFinite(startHour) ||
+        !Number.isFinite(startMinute)
+    ) {
         return null;
     }
 
@@ -67,7 +101,7 @@ const buildLessonDateTimes = (formData: FormData) => {
     };
 };
 
-const buildLessonPayload = (formData: FormData) => {
+const buildLessonPayload = (formData: FormData): LessonPayload | null => {
     const dateTimes = buildLessonDateTimes(formData);
     if (!dateTimes) return null;
 
@@ -170,156 +204,119 @@ const getLessonErrorState = async (
     return { success: false, message: fallback };
 };
 
-export const createLessonAction = async (
-    _state: LessonFormState,
+const getCreateLessonInput = (
     formData: FormData,
-): Promise<LessonFormState> => {
+): ValidationResult<LessonMutationInput> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     const payload = buildLessonPayload(formData);
-    if (!schoolUuid || !payload) {
-        return {
-            success: false,
-            message: 'Uzupełnij poprawnie dane lekcji.',
-        };
-    }
+    if (!schoolUuid || !payload) return { success: false };
 
-    try {
-        const response = await api.post(
-            `/api/v1/schools/memberships/${schoolUuid}/lessons/`,
-            payload,
-        );
-
-        if (!response.ok) {
-            return getLessonErrorState(
-                response,
-                'Nie udało się zaplanować lekcji.',
-            );
-        }
-
-        revalidateLessonPages(schoolUuid);
-        return {
-            success: true,
-            message: 'Lekcja została zaplanowana.',
-        };
-    } catch (error) {
-        console.error('[createLessonAction] API error:', error);
-        return {
-            success: false,
-            message: 'Nie udało się zaplanować lekcji.',
-        };
-    }
+    return { success: true, data: { schoolUuid, payload } };
 };
 
-export const rescheduleLessonAction = async (
-    _state: LessonFormState,
+const getRescheduleLessonInput = (
     formData: FormData,
-): Promise<LessonFormState> => {
+): ValidationResult<LessonRescheduleInput> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     const lessonUuid = getStringValue(formData, 'lessonUuid');
     const payload = buildLessonPayload(formData);
-    if (!schoolUuid || !lessonUuid || !payload) {
-        return {
-            success: false,
-            message: 'Uzupełnij poprawnie dane lekcji.',
-        };
-    }
+    if (!schoolUuid || !lessonUuid || !payload) return { success: false };
 
-    try {
-        const response = await api.patch(
-            `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/`,
-            payload,
-        );
-
-        if (!response.ok) {
-            return getLessonErrorState(
-                response,
-                'Nie udało się zmienić terminu lekcji.',
-            );
-        }
-
-        revalidateLessonPages(schoolUuid);
-        return {
-            success: true,
-            message: 'Termin lekcji został zmieniony.',
-        };
-    } catch (error) {
-        console.error('[rescheduleLessonAction] API error:', error);
-        return {
-            success: false,
-            message: 'Nie udało się zmienić terminu lekcji.',
-        };
-    }
+    return { success: true, data: { schoolUuid, lessonUuid, payload } };
 };
 
-export const cancelLessonAction = async (
-    _state: FormState,
+const getCancelLessonInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<LessonCancelInput> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     const lessonUuid = getStringValue(formData, 'lessonUuid');
     const reason = getStringValue(formData, 'reason');
+    if (!schoolUuid || !lessonUuid || !reason) return { success: false };
 
-    if (!schoolUuid || !lessonUuid || !reason) {
-        return {
-            success: false,
-            message: 'Podaj powód odwołania lekcji.',
-        };
-    }
+    return { success: true, data: { schoolUuid, lessonUuid, reason } };
+};
 
-    try {
-        const response = await api.post(
+export const createLessonAction = createMutationAction<
+    LessonMutationInput,
+    Response,
+    LessonFormState
+>({
+    parse: getCreateLessonInput,
+    mutate: ({ schoolUuid, payload }) =>
+        api.post(`/api/v1/schools/memberships/${schoolUuid}/lessons/`, payload),
+    isSuccess: responseSucceeded,
+    failure: ({ result }) =>
+        getLessonErrorState(result, 'Nie udało się zaplanować lekcji.'),
+    revalidate: ({ input }) => getLessonPaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: 'Lekcja została zaplanowana.',
+    }),
+    invalidMessage: 'Uzupełnij poprawnie dane lekcji.',
+    errorMessage: 'Nie udało się zaplanować lekcji.',
+    logLabel: 'createLessonAction',
+});
+
+export const rescheduleLessonAction = createMutationAction<
+    LessonRescheduleInput,
+    Response,
+    LessonFormState
+>({
+    parse: getRescheduleLessonInput,
+    mutate: ({ schoolUuid, lessonUuid, payload }) =>
+        api.patch(
+            `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/`,
+            payload,
+        ),
+    isSuccess: responseSucceeded,
+    failure: ({ result }) =>
+        getLessonErrorState(result, 'Nie udało się zmienić terminu lekcji.'),
+    revalidate: ({ input }) => getLessonPaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: 'Termin lekcji został zmieniony.',
+    }),
+    invalidMessage: 'Uzupełnij poprawnie dane lekcji.',
+    errorMessage: 'Nie udało się zmienić terminu lekcji.',
+    logLabel: 'rescheduleLessonAction',
+});
+
+export const cancelLessonAction = createMutationAction<LessonCancelInput, Response>({
+    parse: getCancelLessonInput,
+    mutate: ({ schoolUuid, lessonUuid, reason }) =>
+        api.post(
             `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/cancel/`,
             { reason },
-        );
-
-        if (!response.ok) {
-            return getLessonErrorState(
-                response,
-                'Nie udało się odwołać lekcji.',
-            );
-        }
-
-        revalidateLessonPages(schoolUuid);
-        return {
-            success: true,
-            message: 'Lekcja została odwołana.',
-        };
-    } catch (error) {
-        console.error('[cancelLessonAction] API error:', error);
-        return {
-            success: false,
-            message: 'Nie udało się odwołać lekcji.',
-        };
-    }
-};
+        ),
+    isSuccess: responseSucceeded,
+    failure: ({ result }) =>
+        getLessonErrorState(result, 'Nie udało się odwołać lekcji.'),
+    revalidate: ({ input }) => getLessonPaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: 'Lekcja została odwołana.',
+    }),
+    invalidMessage: 'Podaj powód odwołania lekcji.',
+    errorMessage: 'Nie udało się odwołać lekcji.',
+    logLabel: 'cancelLessonAction',
+});
 
 export const completeLessonAction = async (
     schoolUuid: string,
     lessonUuid: string,
 ): Promise<FormState> => {
-    try {
-        const response = await api.post(
-            `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/complete/`,
-        );
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: 'Nie udało się oznaczyć lekcji jako zakończonej.',
-            };
-        }
-
-        revalidateLessonPages(schoolUuid);
-
-        return {
+    return runMutationAction({
+        mutate: () =>
+            api.post(
+                `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/complete/`,
+            ),
+        isSuccess: responseSucceeded,
+        revalidate: () => getLessonPaths(schoolUuid),
+        success: () => ({
             success: true,
             message: 'Lekcja została oznaczona jako zakończona.',
-        };
-    } catch (error) {
-        console.error('[completeLessonAction] API error:', error);
-        return {
-            success: false,
-            message: 'Nie udało się oznaczyć lekcji jako zakończonej.',
-        };
-    }
+        }),
+        errorMessage: 'Nie udało się oznaczyć lekcji jako zakończonej.',
+        logLabel: 'completeLessonAction',
+    });
 };

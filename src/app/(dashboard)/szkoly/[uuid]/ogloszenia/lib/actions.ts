@@ -1,7 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import {
+    createMutationAction,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
 import type { FormState } from '@/types/formState';
 
@@ -16,6 +19,7 @@ import {
     deleteAnnouncementService,
     updateAnnouncementService,
 } from './api';
+import type { AnnouncementMutationResult } from './types';
 
 const INVALID_ANNOUNCEMENT_MESSAGE = 'Nieprawidłowe dane ogłoszenia.';
 const UNEXPECTED_SERVER_ERROR = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -24,6 +28,20 @@ const CHANGES_SAVED_DESCRIPTION = 'Zmiany zostały zapisane.';
 
 export interface AnnouncementActionResult extends FormState {
     announcement?: Announcement;
+}
+
+interface CreateAnnouncementInput {
+    schoolUuid: string;
+    title: string;
+    content: string;
+    pinned: boolean;
+    deadline?: string;
+}
+
+interface UpdateAnnouncementActionInput {
+    schoolUuid: string;
+    announcementUuid: string;
+    payload: UpdateAnnouncementInput;
 }
 
 const toBoolean = (v: unknown): boolean => {
@@ -43,15 +61,14 @@ const toPublishedAt = (value?: string): string | undefined => {
     return new Date(`${trimmed}T00:00:00.000Z`).toISOString();
 };
 
-const revalidateAnnouncementPaths = (schoolUuid: string) => {
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/ogloszenia`);
-};
+const getAnnouncementPaths = (schoolUuid: string) => [
+    `/szkoly/${schoolUuid}`,
+    `/szkoly/${schoolUuid}/ogloszenia`,
+];
 
-export const createAnnouncement = async (
-    _prev: FormState,
+const parseCreateAnnouncementInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<CreateAnnouncementInput> => {
     const field = createFieldGetter(formData);
 
     const validatedFields = createAnnouncementSchema.safeParse({
@@ -63,41 +80,54 @@ export const createAnnouncement = async (
     });
 
     if (!validatedFields.success) {
-        return {
-            success: false,
-            message: INVALID_ANNOUNCEMENT_MESSAGE,
-        };
+        return { success: false };
     }
 
-    try {
-        const { schoolUuid, title, content, pinned, deadline } =
-            validatedFields.data;
+    return { success: true, data: validatedFields.data };
+};
 
-        const result = await createAnnouncementService(schoolUuid, {
+const announcementMutationSucceeded = (result: AnnouncementMutationResult) =>
+    result.success;
+
+export const createAnnouncement = createMutationAction({
+    parse: parseCreateAnnouncementInput,
+    mutate: ({ schoolUuid, title, content, pinned, deadline }) =>
+        createAnnouncementService(schoolUuid, {
             title,
             content,
             pinned,
             publishedAt: toPublishedAt(deadline),
-        });
+        }),
+    isSuccess: announcementMutationSucceeded,
+    revalidate: ({ input }) => getAnnouncementPaths(input.schoolUuid),
+    success: () => ({
+        success: true,
+        message: ANNOUNCEMENT_CREATED_MESSAGE,
+        description: CHANGES_SAVED_DESCRIPTION,
+    }),
+    invalidMessage: INVALID_ANNOUNCEMENT_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
+    logLabel: 'createAnnouncement',
+});
 
-        if (!result.success) {
-            return {
-                success: false,
-                message: UNEXPECTED_SERVER_ERROR,
-            };
-        }
-
-        revalidateAnnouncementPaths(schoolUuid);
-
-        return {
-            success: true,
-            message: ANNOUNCEMENT_CREATED_MESSAGE,
-            description: CHANGES_SAVED_DESCRIPTION,
-        };
-    } catch (error) {
-        console.error('[createAnnouncement] Network error:', error);
+const getAnnouncementUpdateInput = (
+    schoolUuid: string,
+    announcementUuid: string,
+    input: UpdateAnnouncementInput,
+): ValidationResult<UpdateAnnouncementActionInput> => {
+    const validatedFields = updateAnnouncementSchema.safeParse(input);
+    if (!validatedFields.success) {
         return { success: false };
     }
+
+    return {
+        success: true,
+        data: {
+            schoolUuid,
+            announcementUuid,
+            payload: validatedFields.data,
+        },
+    };
 };
 
 export const updateAnnouncement = async (
@@ -105,63 +135,46 @@ export const updateAnnouncement = async (
     announcementUuid: string,
     input: UpdateAnnouncementInput,
 ): Promise<AnnouncementActionResult> => {
-    const validatedFields = updateAnnouncementSchema.safeParse(input);
-    if (!validatedFields.success) {
+    const validation = getAnnouncementUpdateInput(schoolUuid, announcementUuid, input);
+    if (!validation.success) {
         return {
             success: false,
             message: INVALID_ANNOUNCEMENT_MESSAGE,
         };
     }
 
-    try {
-        const result = await updateAnnouncementService(
-            schoolUuid,
-            announcementUuid,
-            validatedFields.data,
-        );
-
-        if (!result.success || !result.announcement) {
-            return {
-                success: false,
-                message: UNEXPECTED_SERVER_ERROR,
-            };
-        }
-
-        revalidateAnnouncementPaths(schoolUuid);
-
-        return {
+    return runMutationAction<AnnouncementMutationResult, AnnouncementActionResult>({
+        mutate: () =>
+            updateAnnouncementService(
+                validation.data.schoolUuid,
+                validation.data.announcementUuid,
+                validation.data.payload,
+            ),
+        isSuccess: (result) => result.success && Boolean(result.announcement),
+        revalidate: () => getAnnouncementPaths(validation.data.schoolUuid),
+        success: (result) => ({
             success: true,
             message: CHANGES_SAVED_DESCRIPTION,
-            announcement: result.announcement,
-        };
-    } catch (error) {
-        console.error('[updateAnnouncement] Network error:', error);
-        return { success: false };
-    }
+            announcement: result.announcement as Announcement,
+        }),
+        errorMessage: UNEXPECTED_SERVER_ERROR,
+        logLabel: 'updateAnnouncement',
+    });
 };
 
 export const deleteAnnouncement = async (
     schoolUuid: string,
     announcementUuid: string,
 ): Promise<FormState> => {
-    try {
-        const result = await deleteAnnouncementService(schoolUuid, announcementUuid);
-
-        if (!result.success) {
-            return {
-                success: false,
-                message: UNEXPECTED_SERVER_ERROR,
-            };
-        }
-
-        revalidateAnnouncementPaths(schoolUuid);
-
-        return {
+    return runMutationAction({
+        mutate: () => deleteAnnouncementService(schoolUuid, announcementUuid),
+        isSuccess: announcementMutationSucceeded,
+        revalidate: () => getAnnouncementPaths(schoolUuid),
+        success: () => ({
             success: true,
             message: 'Ogłoszenie zostało usunięte.',
-        };
-    } catch (error) {
-        console.error('[deleteAnnouncement] Network error:', error);
-        return { success: false };
-    }
+        }),
+        errorMessage: UNEXPECTED_SERVER_ERROR,
+        logLabel: 'deleteAnnouncement',
+    });
 };

@@ -71,6 +71,10 @@ Theory learning routes under `src/app/(dashboard)/teoria/` should share question
 
 Date inputs should use the shared `DatePicker` from `src/components/date-picker/`. It wraps the shadcn/Radix popover and `@daypicker/react`, supports both `single` and `range` modes, and keeps the trigger visually aligned with regular input fields. Do not introduce native `input type="date"` controls in forms or filters. Import the component only through `@/components/date-picker`; keep route code away from DatePicker internals such as `SingleDatePicker`, `RangeDatePicker`, `DatePickerTrigger`, formatting helpers, and shared styles. The underlying `Calendar` must stay aligned with the installed DayPicker v10 API from `@daypicker/react`, expose real ARIA state on the trigger, and keep the popover constrained to the viewport so it remains usable on mobile and desktop screens. Keep the fallback `rdp-*` class names local to `Calendar` instead of importing optional helper utilities, so minor package export changes do not break type-checking.
 
+## Local development port
+
+The frontend development and production preview scripts bind Next.js to port `3001` by default. Keep `NEXT_PUBLIC_APP_ORIGIN=http://localhost:3001` aligned with this port in `.env.local`, and keep backend `DJANGO_CORS_ALLOWED_ORIGINS` and `FRONTEND_APP_URL` aligned with the same origin.
+
 ## Rendering and state
 
 - Server pages fetch initial data and parse URL search params.
