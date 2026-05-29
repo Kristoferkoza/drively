@@ -74,9 +74,11 @@ Quick review uses the secondary/purple accent across the dashboard quick-mode ca
 
 ## Question media
 
-Question media URLs are provided by the backend in the `media.src` field. The frontend should treat them as remote assets and should not store official images or videos in the repository.
+Question media is rendered by the shared `TheoryQuestionMedia` component. Use it for the timed trial exam, quick review, mistake review and category practice so every learning mode shows the same visual context for situational questions.
 
-Images are rendered with `next/image`, so any CDN or object-storage domain used for question images must be allowed in `next.config.ts`. Configure it with a comma-separated build-time environment variable:
+The Django API returns question media as `media.url`; frontend schemas normalize that value to `media.src`. The frontend should treat official media as remote assets and should not store images or videos in the repository.
+
+Images are rendered with `next/image`, so any local backend media origin, CDN or object-storage domain used for question images must be allowed in `next.config.ts`. Configure it with a comma-separated build-time environment variable:
 
 ```env
 NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS=https://cdn.example.com

@@ -4,6 +4,8 @@ import { z } from 'zod';
 
 import { api } from '@/server';
 
+import { theoryQuestionMediaSchema } from './media';
+
 const answerKeySchema = z.enum(['TAK', 'NIE', 'A', 'B', 'C']);
 
 const mistakeQuestionSchema = z.object({
@@ -18,7 +20,7 @@ const mistakeQuestionSchema = z.object({
             label: z.string().min(1),
         }),
     ),
-    media: z.unknown().nullable().optional(),
+    media: theoryQuestionMediaSchema.nullable().optional(),
     lastAnsweredAt: z.string().min(1).optional(),
 });
 

@@ -77,6 +77,7 @@ export const ExamQuestionCard = ({
                         <ExamQuestionMedia
                             media={question.media}
                             className="lg:self-center"
+                            priority
                         />
                     )}
 

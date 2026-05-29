@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
+import type { TheoryQuestionMedia } from '../lib/media';
 import { getTheoryQuestionAnswerLabel } from '../lib/question-format';
 import {
     TheoryAnswerOptions,
@@ -19,6 +20,7 @@ import { TheoryQuizError } from './TheoryQuizError';
 interface TheoryPracticeQuestion<TAnswer extends string> {
     text: string;
     options: TheoryAnswerOption<TAnswer>[];
+    media?: TheoryQuestionMedia | null;
 }
 
 interface TheoryPracticeResult<TAnswer extends string> {
@@ -108,6 +110,7 @@ export const TheoryPracticeSessionView = <
             badges={badges}
             title={question.text}
             description={description}
+            media={question.media}
         >
             <TheoryAnswerOptions
                 options={question.options}

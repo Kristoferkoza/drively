@@ -1,24 +1,20 @@
+import type {
+    TheoryQuestionMedia,
+    TheoryQuestionMediaType,
+} from './media';
+
 export type ExamScope = 'basic' | 'specialist';
 export type ExamSessionStatus = 'in-progress' | 'finished' | 'expired';
 export type ExamQuestionPhase = 'read' | 'answer' | 'expired';
 export type ExamAnswerKey = 'TAK' | 'NIE' | 'A' | 'B' | 'C';
-export type ExamMediaType = 'image' | 'video';
+export type ExamMediaType = TheoryQuestionMediaType;
 
 export interface ExamQuestionOption {
     key: ExamAnswerKey;
     label: string;
 }
 
-export interface ExamMedia {
-    type: ExamMediaType;
-    src?: string;
-    mimeType?: string;
-    captionsSrc?: string;
-    captionsLabel?: string;
-    title: string;
-    description: string;
-    alt: string;
-}
+export type ExamMedia = TheoryQuestionMedia;
 
 export interface ExamQuestionPublic {
     id: string;
