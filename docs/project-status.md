@@ -66,3 +66,7 @@ The following areas still contain mock or placeholder code and should not be use
 - Lesson scheduling now filters instructor and vehicle choices by the selected student's license category and displays backend scheduling conflicts under the affected form controls.
 
 - Theory practice modes now share answer label formatting, answer-card presentation and the `TheoryPracticeSessionView` question layout between quick review, mistakes and category practice. Keep future answer UI and practice-card changes in the shared theory components instead of duplicating route-specific styles.
+
+## Theory learning category scope
+
+The theory module now scopes dashboard counts, quick review, mistake review, category practice and trial exam sessions by the selected driving license category. The frontend uses the `licenseCategory` query param and the backend receives it as `license_category`.

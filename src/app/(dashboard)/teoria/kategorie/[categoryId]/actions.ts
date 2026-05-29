@@ -30,16 +30,22 @@ export const submitCategoryPracticeAnswerAction = async (
     categoryId: string,
     sourceQuestionId: string,
     selectedAnswer: AnswerKey,
+    licenseCategoryCode: string,
 ): Promise<SubmitCategoryPracticeAnswerState> => {
     const categoryResult = theoryModuleIdSchema.safeParse(categoryId);
-    if (!categoryResult.success || !sourceQuestionId || !selectedAnswer) {
+    if (
+        !categoryResult.success ||
+        !sourceQuestionId ||
+        !selectedAnswer ||
+        !licenseCategoryCode
+    ) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
     try {
         const response = await api.post(
             `/api/v1/theory/categories/${categoryResult.data}/questions/${encodeURIComponent(sourceQuestionId)}/answer/`,
-            { selectedAnswer },
+            { selectedAnswer, licenseCategory: licenseCategoryCode },
         );
 
         if (!response.ok) {

@@ -26,15 +26,16 @@ export type SubmitMistakeAnswerState =
 export const submitMistakeAnswerAction = async (
     sourceQuestionId: string,
     selectedAnswer: AnswerKey,
+    licenseCategoryCode: string,
 ): Promise<SubmitMistakeAnswerState> => {
-    if (!sourceQuestionId || !selectedAnswer) {
+    if (!sourceQuestionId || !selectedAnswer || !licenseCategoryCode) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
     try {
         const response = await api.post(
             `/api/v1/theory/mistakes/${encodeURIComponent(sourceQuestionId)}/answer/`,
-            { selectedAnswer },
+            { selectedAnswer, licenseCategory: licenseCategoryCode },
         );
 
         if (!response.ok) {

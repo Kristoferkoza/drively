@@ -30,11 +30,13 @@ const quickReviewQuestionListSchema = z.array(quickReviewQuestionSchema);
 export type QuickReviewAnswerKey = z.infer<typeof answerKeySchema>;
 export type QuickReviewQuestion = z.infer<typeof quickReviewQuestionSchema>;
 
-export const getQuickReviewQuestions = async (): Promise<
-    QuickReviewQuestion[]
-> => {
+export const getQuickReviewQuestions = async (
+    licenseCategoryCode: string,
+): Promise<QuickReviewQuestion[]> => {
     try {
-        const response = await api.get('/api/v1/theory/quick-review/');
+        const response = await api.get('/api/v1/theory/quick-review/', {
+            license_category: licenseCategoryCode,
+        });
         if (!response.ok) return [];
 
         const raw = await response.json();

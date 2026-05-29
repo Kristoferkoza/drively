@@ -8,8 +8,13 @@ import { ProgressCard } from './components/ProgressCard';
 import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
 import { TheoryExamAttemptsSection } from './components/TheoryExamAttemptsSection';
 import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
+import { TheoryLicenseCategorySelect } from './components/TheoryLicenseCategorySelect';
 import { getTheoryCategories } from './lib/categories';
 import { getExamAttempts } from './lib/exam-attempts';
+import {
+    getTheoryLicenseCategories,
+    resolveTheoryLicenseCategoryCodeFromSearchParams,
+} from './lib/license-categories';
 import { getTheorySummary } from './lib/theory-summary';
 
 export const metadata: Metadata = {
@@ -17,11 +22,23 @@ export const metadata: Metadata = {
     description: 'Ćwicz pytania teoretyczne i zdaj egzamin bez problemów',
 };
 
-export default async function TheoryPage() {
+interface TheoryPageProps {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function TheoryPage({ searchParams }: TheoryPageProps) {
+    const resolvedSearchParams = await searchParams;
+    const licenseCategories = await getTheoryLicenseCategories();
+    const selectedLicenseCategoryCode =
+        resolveTheoryLicenseCategoryCodeFromSearchParams(
+            resolvedSearchParams,
+            licenseCategories,
+        );
+
     const [summary, examAttempts, categories] = await Promise.all([
-        getTheorySummary(),
-        getExamAttempts(),
-        getTheoryCategories(),
+        getTheorySummary(selectedLicenseCategoryCode),
+        getExamAttempts(selectedLicenseCategoryCode),
+        getTheoryCategories(selectedLicenseCategoryCode),
     ]);
 
     return (
@@ -32,17 +49,28 @@ export default async function TheoryPage() {
                 description="Ćwicz pytania teoretyczne"
             />
 
+            <TheoryLicenseCategorySelect
+                licenseCategories={licenseCategories}
+                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
+            />
+
             <ProgressCard
                 totalDone={summary.answeredQuestions}
                 totalQuestions={summary.totalQuestions}
                 accuracy={summary.accuracy}
             />
 
-            <TheoryQuickModesSection mistakesCount={summary.mistakesCount} />
+            <TheoryQuickModesSection
+                mistakesCount={summary.mistakesCount}
+                licenseCategoryCode={selectedLicenseCategoryCode}
+            />
 
             <TheoryExamAttemptsSection attempts={examAttempts} />
 
-            <TheoryCategoriesSection modules={categories} />
+            <TheoryCategoriesSection
+                modules={categories}
+                licenseCategoryCode={selectedLicenseCategoryCode}
+            />
         </div>
     );
 }

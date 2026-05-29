@@ -31,6 +31,7 @@ interface CategoryQuizClientProps {
     categoryName: string;
     initialQuestions: TheoryCategoryQuestion[];
     loadErrorMessage?: string;
+    licenseCategoryCode: string;
 }
 
 const getNextButtonLabel = (result: CategoryPracticeAnswerResult) =>
@@ -51,6 +52,7 @@ export const CategoryQuizClient = ({
     categoryName,
     initialQuestions,
     loadErrorMessage,
+    licenseCategoryCode,
 }: CategoryQuizClientProps) => {
     const quiz = useTheoryQuestionFlow<
         TheoryCategoryQuestion,
@@ -63,6 +65,7 @@ export const CategoryQuizClient = ({
                 categoryId,
                 question.sourceQuestionId,
                 selectedAnswer,
+                licenseCategoryCode,
             ),
         shouldRemoveQuestion: (result) => result.isCorrect,
     });
@@ -79,7 +82,9 @@ export const CategoryQuizClient = ({
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-3">
                         <Button asChild>
-                            <Link href="/teoria">Wróć do teorii</Link>
+                            <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                                Wróć do teorii
+                            </Link>
                         </Button>
                     </CardContent>
                 </Card>
@@ -104,7 +109,9 @@ export const CategoryQuizClient = ({
                         </Button>
                     )}
                     <Button asChild>
-                        <Link href="/teoria">Wróć do teorii</Link>
+                        <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                            Wróć do teorii
+                        </Link>
                     </Button>
                 </CardContent>
             </Card>
@@ -148,7 +155,9 @@ export const CategoryQuizClient = ({
             nextButtonLabel={getNextButtonLabel}
             secondaryAction={
                 <Button asChild variant="outline">
-                    <Link href="/teoria/twoje-bledy">Twoje błędy</Link>
+                    <Link href={`/teoria/twoje-bledy?licenseCategory=${licenseCategoryCode}`}>
+                        Twoje błędy
+                    </Link>
                 </Button>
             }
             actionsClassName="gap-3"

@@ -31,7 +31,7 @@ export type TheoryModuleId =
 export interface TheoryModule {
     id: TheoryModuleId;
     slug: string;
-    category: 'B';
+    category: string;
     order: number;
     name: string;
     description: string;

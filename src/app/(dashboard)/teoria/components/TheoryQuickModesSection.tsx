@@ -4,14 +4,17 @@ import { useRouter } from 'next/navigation';
 
 import { AlertCircle, ClipboardList, Zap } from 'lucide-react';
 
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';
 
 interface TheoryQuickModesSectionProps {
     mistakesCount: number;
+    licenseCategoryCode: string;
 }
 
 export const TheoryQuickModesSection = ({
     mistakesCount,
+    licenseCategoryCode,
 }: TheoryQuickModesSectionProps) => {
     const router = useRouter();
 
@@ -22,7 +25,12 @@ export const TheoryQuickModesSection = ({
                 description="32 pytania · 25 min · warunki WORD"
                 icon={ClipboardList}
                 accent="primary"
-                onClick={() => router.push('/teoria/egzamin-probny')}
+                onClick={() => router.push(
+                    getTheoryHrefWithLicenseCategory(
+                        '/teoria/egzamin-probny',
+                        licenseCategoryCode,
+                    ),
+                )}
                 className="w-full flex-1"
             />
 
@@ -32,7 +40,12 @@ export const TheoryQuickModesSection = ({
                     description="5 losowych pytań · ok. 2 minuty"
                     icon={Zap}
                     accent="secondary"
-                    onClick={() => router.push('/teoria/szybka-powtorka')}
+                    onClick={() => router.push(
+                        getTheoryHrefWithLicenseCategory(
+                            '/teoria/szybka-powtorka',
+                            licenseCategoryCode,
+                        ),
+                    )}
                     className="w-full min-w-50 flex-1"
                 />
 
@@ -45,7 +58,12 @@ export const TheoryQuickModesSection = ({
                     }
                     icon={AlertCircle}
                     accent="destructive"
-                    onClick={() => router.push('/teoria/twoje-bledy')}
+                    onClick={() => router.push(
+                        getTheoryHrefWithLicenseCategory(
+                            '/teoria/twoje-bledy',
+                            licenseCategoryCode,
+                        ),
+                    )}
                     className="w-full min-w-50 flex-1"
                     disabled={mistakesCount === 0}
                     badgeCount={mistakesCount}

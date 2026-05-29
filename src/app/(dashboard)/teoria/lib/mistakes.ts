@@ -27,9 +27,13 @@ export const mistakeQuestionListSchema = z.array(mistakeQuestionSchema);
 export type MistakeQuestion = z.infer<typeof mistakeQuestionSchema>;
 export type AnswerKey = z.infer<typeof answerKeySchema>;
 
-export const getMistakeQuestions = async (): Promise<MistakeQuestion[]> => {
+export const getMistakeQuestions = async (
+    licenseCategoryCode: string,
+): Promise<MistakeQuestion[]> => {
     try {
-        const response = await api.get('/api/v1/theory/mistakes/');
+        const response = await api.get('/api/v1/theory/mistakes/', {
+            license_category: licenseCategoryCode,
+        });
         if (!response.ok) return [];
 
         const raw = await response.json();

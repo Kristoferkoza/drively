@@ -35,9 +35,15 @@ const readExamSessionResponse = async (
     return (await response.json()) as ExamSessionPayload;
 };
 
-export const createExamSession = async () => {
+export const createExamSession = async (licenseCategoryCode: string) => {
     const response = await fetch('/api/theory/exam-session', {
         method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            licenseCategory: licenseCategoryCode,
+        }),
     });
 
     return readExamSessionResponse(

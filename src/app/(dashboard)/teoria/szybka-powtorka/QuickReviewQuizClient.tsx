@@ -29,11 +29,13 @@ import {
 interface QuickReviewQuizClientProps {
     initialQuestions: QuickReviewQuestion[];
     categoryLabels: Record<string, string>;
+    licenseCategoryCode: string;
 }
 
 export const QuickReviewQuizClient = ({
     initialQuestions,
     categoryLabels,
+    licenseCategoryCode,
 }: QuickReviewQuizClientProps) => {
     const quiz = useTheoryQuestionFlow<
         QuickReviewQuestion,
@@ -42,7 +44,11 @@ export const QuickReviewQuizClient = ({
     >({
         initialQuestions,
         submitAnswer: (question, selectedAnswer) =>
-            submitQuickReviewAnswerAction(question.sourceQuestionId, selectedAnswer),
+            submitQuickReviewAnswerAction(
+                question.sourceQuestionId,
+                selectedAnswer,
+                licenseCategoryCode,
+            ),
         shouldRemoveQuestion: (result) => result.isCorrect,
     });
 
@@ -66,7 +72,9 @@ export const QuickReviewQuizClient = ({
                         </Button>
                     )}
                     <Button asChild>
-                        <Link href="/teoria">Wróć do teorii</Link>
+                        <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                            Wróć do teorii
+                        </Link>
                     </Button>
                 </CardContent>
             </Card>

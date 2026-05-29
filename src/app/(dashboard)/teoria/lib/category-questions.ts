@@ -22,6 +22,7 @@ const categoryQuestionSchema = z.object({
             label: z.string().min(1),
         }),
     ),
+    media: z.unknown().nullable().optional(),
     is_active: z.boolean(),
 });
 
@@ -37,10 +38,12 @@ export interface TheoryCategoryQuestionsResult {
 
 export const getTheoryCategoryQuestions = async (
     categoryId: string,
+    licenseCategoryCode: string,
 ): Promise<TheoryCategoryQuestionsResult> => {
     try {
         const response = await api.get(
             `/api/v1/theory/categories/${categoryId}/questions/`,
+            { license_category: licenseCategoryCode },
         );
         if (!response.ok) {
             return {

@@ -9,7 +9,11 @@ import { ExamQuestionCard } from './ExamQuestionCard';
 import { ExamResultView } from './ExamResultView';
 import { ExamSessionHeader } from './ExamSessionHeader';
 
-export const ExamClient = () => {
+interface ExamClientProps {
+    licenseCategoryCode: string;
+}
+
+export const ExamClient = ({ licenseCategoryCode }: ExamClientProps) => {
     const router = useRouter();
 
     const {
@@ -29,7 +33,7 @@ export const ExamClient = () => {
         clearSelectedAnswer,
         startNewSession,
         submitAnswer,
-    } = useExamSession();
+    } = useExamSession({ licenseCategoryCode });
 
     if (loading) {
         return <ExamLoadingState />;
@@ -48,7 +52,7 @@ export const ExamClient = () => {
             <ExamResultView
                 session={session}
                 onRestart={startNewSession}
-                onBack={() => router.push('/teoria')}
+                onBack={() => router.push(`/teoria?licenseCategory=${licenseCategoryCode}`)}
             />
         );
     }

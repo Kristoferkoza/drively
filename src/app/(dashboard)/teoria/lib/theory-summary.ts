@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { api } from '@/server';
 
 export const theorySummarySchema = z.object({
+    licenseCategory: z.string().min(1).optional(),
     totalQuestions: z.number().int().nonnegative(),
     answeredQuestions: z.number().int().nonnegative(),
     accuracy: z.number().int().min(0).max(100),
@@ -26,9 +27,13 @@ export const EMPTY_THEORY_SUMMARY: TheorySummary = {
     lastExamScore: null,
 };
 
-export const getTheorySummary = async (): Promise<TheorySummary> => {
+export const getTheorySummary = async (
+    licenseCategoryCode: string,
+): Promise<TheorySummary> => {
     try {
-        const response = await api.get('/api/v1/theory/summary/');
+        const response = await api.get('/api/v1/theory/summary/', {
+            license_category: licenseCategoryCode,
+        });
         if (!response.ok) return EMPTY_THEORY_SUMMARY;
 
         const raw = await response.json();

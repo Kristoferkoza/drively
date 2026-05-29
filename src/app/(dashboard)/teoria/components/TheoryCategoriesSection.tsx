@@ -1,15 +1,18 @@
 import { SectionHeader } from '@/components/SectionHeader';
 
 import { getTheoryCategoryHref } from '../lib/categories';
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { TheoryModule } from '../lib/types';
 import { CategoryListItem } from './CategoryListItem';
 
 interface TheoryCategoriesSectionProps {
     modules: TheoryModule[];
+    licenseCategoryCode: string;
 }
 
 export const TheoryCategoriesSection = ({
     modules,
+    licenseCategoryCode,
 }: TheoryCategoriesSectionProps) => (
     <div className="space-y-3">
         <SectionHeader label="Kategorie pytań" />
@@ -20,7 +23,10 @@ export const TheoryCategoriesSection = ({
                     <CategoryListItem
                         key={module.id}
                         module={module}
-                        href={getTheoryCategoryHref(module)}
+                        href={getTheoryHrefWithLicenseCategory(
+                            getTheoryCategoryHref(module),
+                            licenseCategoryCode,
+                        )}
                     />
                 ))}
             </div>

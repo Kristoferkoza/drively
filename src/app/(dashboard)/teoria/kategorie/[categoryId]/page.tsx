@@ -11,6 +11,12 @@ import {
 } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { TheoryLicenseCategorySelect } from '../../components/TheoryLicenseCategorySelect';
+import {
+    getTheoryLicenseCategories,
+    resolveTheoryLicenseCategoryCodeFromSearchParams,
+} from '../../lib/license-categories';
+
 import {
     findTheoryCategoryByRouteParam,
     getTheoryCategories,
@@ -20,6 +26,7 @@ import { CategoryQuizClient } from './CategoryQuizClient';
 
 interface TheoryCategoryPageProps {
     params: Promise<{ categoryId: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export const metadata: Metadata = {
@@ -29,17 +36,28 @@ export const metadata: Metadata = {
 
 export default async function TheoryCategoryPage({
     params,
+    searchParams,
 }: TheoryCategoryPageProps) {
-    const { categoryId: categoryRouteParam } = await params;
+    const [{ categoryId: categoryRouteParam }, resolvedSearchParams] =
+        await Promise.all([params, searchParams]);
+    const licenseCategories = await getTheoryLicenseCategories();
+    const selectedLicenseCategoryCode =
+        resolveTheoryLicenseCategoryCodeFromSearchParams(
+            resolvedSearchParams,
+            licenseCategories,
+        );
 
-    const categories = await getTheoryCategories();
+    const categories = await getTheoryCategories(selectedLicenseCategoryCode);
     const category = findTheoryCategoryByRouteParam(
         categories,
         categoryRouteParam,
     );
     if (!category) notFound();
 
-    const questionsResult = await getTheoryCategoryQuestions(category.id);
+    const questionsResult = await getTheoryCategoryQuestions(
+        category.id,
+        selectedLicenseCategoryCode,
+    );
     const questions = questionsResult.questions;
 
     return (
@@ -49,8 +67,13 @@ export default async function TheoryCategoryPage({
                 iconColor={category.iconColor}
                 title={category.name}
                 description={category.description}
-                backLinkHref="/teoria"
+                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
                 backLinkText="Wróć do teorii"
+            />
+
+            <TheoryLicenseCategorySelect
+                licenseCategories={licenseCategories}
+                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
             />
 
             <Card>
@@ -69,10 +92,12 @@ export default async function TheoryCategoryPage({
             </Card>
 
             <CategoryQuizClient
+                key={selectedLicenseCategoryCode}
                 categoryId={category.id}
                 categoryName={category.name}
                 initialQuestions={questions}
                 loadErrorMessage={questionsResult.errorMessage}
+                licenseCategoryCode={selectedLicenseCategoryCode}
             />
         </div>
     );

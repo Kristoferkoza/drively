@@ -6,6 +6,7 @@ import { api } from '@/server';
 
 const examAttemptSchema = z.object({
     sessionId: z.string().uuid(),
+    licenseCategory: z.string().min(1).optional(),
     status: z.enum(['finished', 'expired']),
     startedAt: z.string().min(1),
     finishedAt: z.string().min(1).nullable(),
@@ -22,9 +23,13 @@ export const examAttemptListSchema = z.array(examAttemptSchema);
 
 export type ExamAttempt = z.infer<typeof examAttemptSchema>;
 
-export const getExamAttempts = async (): Promise<ExamAttempt[]> => {
+export const getExamAttempts = async (
+    licenseCategoryCode: string,
+): Promise<ExamAttempt[]> => {
     try {
-        const response = await api.get('/api/v1/theory/exam-attempts/');
+        const response = await api.get('/api/v1/theory/exam-attempts/', {
+            license_category: licenseCategoryCode,
+        });
         if (!response.ok) return [];
 
         const raw = await response.json();

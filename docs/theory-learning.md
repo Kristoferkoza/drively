@@ -13,18 +13,27 @@ The theory module lives under `src/app/(dashboard)/teoria/` and covers four user
 The dashboard and practice pages read data from the authenticated Django API through server helpers and server actions:
 
 ```text
-GET  /api/v1/theory/summary/
-GET  /api/v1/theory/categories/
-GET  /api/v1/theory/categories/{categoryId}/questions/
+GET  /api/v1/theory/license-categories/
+GET  /api/v1/theory/summary/?license_category=B
+GET  /api/v1/theory/categories/?license_category=B
+GET  /api/v1/theory/categories/{categoryId}/questions/?license_category=B
 POST /api/v1/theory/categories/{categoryId}/questions/{sourceQuestionId}/answer/
-GET  /api/v1/theory/quick-review/
+GET  /api/v1/theory/quick-review/?license_category=B
 POST /api/v1/theory/quick-review/{sourceQuestionId}/answer/
-GET  /api/v1/theory/mistakes/
+GET  /api/v1/theory/mistakes/?license_category=B
 POST /api/v1/theory/mistakes/{sourceQuestionId}/answer/
-GET  /api/v1/theory/exam-attempts/
+GET  /api/v1/theory/exam-attempts/?license_category=B
 ```
 
 The trial exam uses frontend route handlers under `src/app/api/theory/exam-session/`. Those handlers adapt browser requests to the backend exam-session contract and keep the active timed session isolated from generic practice flows.
+
+## Driving license category filter
+
+Theory learning is scoped by the selected driving license category. The selected code is stored in the `licenseCategory` URL query param on frontend routes and is forwarded to Django as `license_category`. The default category is `B`.
+
+The selector is rendered by `TheoryLicenseCategorySelect` and should be shown on every theory page that reads question-bank data. Links between theory routes should preserve the selected category by using `getTheoryHrefWithLicenseCategory()`.
+
+Backend data is normalized: a question can belong to multiple driving license categories, so the frontend should never assume that `Question.category` means the driving license category. In the frontend, `category` on a question still means the learning module category, for example `road-rules` or `vehicle-maintenance`.
 
 ## Shared practice session flow
 
@@ -64,7 +73,7 @@ Quick review uses the secondary/purple accent across the dashboard quick-mode ca
 
 ## Refactor guidelines
 
-- Keep exam-session timing, storage and API-client logic inside `egzamin-probny/` unless it is useful for non-timed practice modes.
+- Keep exam-session timing, storage and API-client logic inside `egzamin-probny/` unless it is useful for non-timed practice modes. Active exam session storage is keyed by driving license category so switching from `B` to another category starts/restores a separate session.
 - Keep generic theory labels, answer helpers and presentation components in `teoria/lib/` and `teoria/components/`.
 - Do not duplicate question-card, answer-card or feedback layouts in route clients; extend `TheoryPracticeSessionView`, `TheoryAnswerOptions` or `AnswerOptionKey` instead.
 - Category practice should not show a static server-rendered "questions to complete" count, because the queue changes on the client as answers are submitted.

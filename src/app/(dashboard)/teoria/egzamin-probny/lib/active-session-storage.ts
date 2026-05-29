@@ -1,4 +1,7 @@
-const ACTIVE_SESSION_STORAGE_KEY = 'active-exam-session-id';
+const ACTIVE_SESSION_STORAGE_KEY_PREFIX = 'active-exam-session-id';
+
+const getActiveSessionStorageKey = (licenseCategoryCode: string) =>
+    `${ACTIVE_SESSION_STORAGE_KEY_PREFIX}:${licenseCategoryCode}`;
 
 const getLocalStorage = () => {
     if (typeof window === 'undefined') {
@@ -8,25 +11,37 @@ const getLocalStorage = () => {
     return window.localStorage;
 };
 
-export const getActiveExamSessionId = () => {
+export const getActiveExamSessionId = (licenseCategoryCode: string) => {
     try {
-        return getLocalStorage()?.getItem(ACTIVE_SESSION_STORAGE_KEY) ?? null;
+        return (
+            getLocalStorage()?.getItem(
+                getActiveSessionStorageKey(licenseCategoryCode),
+            ) ?? null
+        );
     } catch {
         return null;
     }
 };
 
-export const setActiveExamSessionId = (sessionId: string) => {
+export const setActiveExamSessionId = (
+    licenseCategoryCode: string,
+    sessionId: string,
+) => {
     try {
-        getLocalStorage()?.setItem(ACTIVE_SESSION_STORAGE_KEY, sessionId);
+        getLocalStorage()?.setItem(
+            getActiveSessionStorageKey(licenseCategoryCode),
+            sessionId,
+        );
     } catch {
         // Keeping the session in React state is enough for the current page view.
     }
 };
 
-export const clearActiveExamSessionId = () => {
+export const clearActiveExamSessionId = (licenseCategoryCode: string) => {
     try {
-        getLocalStorage()?.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+        getLocalStorage()?.removeItem(
+            getActiveSessionStorageKey(licenseCategoryCode),
+        );
     } catch {
         // Nothing to clean up if storage is unavailable.
     }

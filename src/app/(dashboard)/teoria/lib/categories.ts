@@ -20,7 +20,7 @@ const bgIconColorSchema = z.enum(['blue', 'purple', 'yellow', 'red', 'green', 'g
 
 const theoryCategorySchema = z.object({
     id: theoryModuleIdSchema,
-    category: z.literal('B'),
+    category: z.string().min(1),
     slug: z.string().min(1).optional(),
     order: z.number().int().positive(),
     name: z.string().min(1),
@@ -73,9 +73,13 @@ const toTheoryModule = (
     iconColor: category.iconColor as BgIconColor,
 });
 
-export const getTheoryCategories = async (): Promise<TheoryModule[]> => {
+export const getTheoryCategories = async (
+    licenseCategoryCode: string,
+): Promise<TheoryModule[]> => {
     try {
-        const response = await api.get('/api/v1/theory/categories/');
+        const response = await api.get('/api/v1/theory/categories/', {
+            license_category: licenseCategoryCode,
+        });
         if (!response.ok) return [];
 
         const raw = await response.json();

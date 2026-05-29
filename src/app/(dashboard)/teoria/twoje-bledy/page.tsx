@@ -5,6 +5,12 @@ import { AlertCircle } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 
+import { TheoryLicenseCategorySelect } from '../components/TheoryLicenseCategorySelect';
+import {
+    getTheoryLicenseCategories,
+    resolveTheoryLicenseCategoryCodeFromSearchParams,
+} from '../lib/license-categories';
+
 import { getMistakeQuestions } from '../lib/mistakes';
 import { MistakesQuizClient } from './MistakesQuizClient';
 
@@ -14,8 +20,21 @@ export const metadata: Metadata = {
         'Rozwiąż ponownie pytania teoretyczne, w których ostatnio popełniłeś błąd',
 };
 
-export default async function TheoryMistakesPage() {
-    const mistakes = await getMistakeQuestions();
+interface TheoryMistakesPageProps {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function TheoryMistakesPage({
+    searchParams,
+}: TheoryMistakesPageProps) {
+    const resolvedSearchParams = await searchParams;
+    const licenseCategories = await getTheoryLicenseCategories();
+    const selectedLicenseCategoryCode =
+        resolveTheoryLicenseCategoryCodeFromSearchParams(
+            resolvedSearchParams,
+            licenseCategories,
+        );
+    const mistakes = await getMistakeQuestions(selectedLicenseCategoryCode);
 
     return (
         <div className="space-y-6">
@@ -24,8 +43,13 @@ export default async function TheoryMistakesPage() {
                 iconColor="red"
                 title="Twoje błędy"
                 description="Rozwiąż ponownie pytania, w których ostatnio popełniłeś błąd"
-                backLinkHref="/teoria"
+                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
                 backLinkText="Wróć do teorii"
+            />
+
+            <TheoryLicenseCategorySelect
+                licenseCategories={licenseCategories}
+                selectedLicenseCategoryCode={selectedLicenseCategoryCode}
             />
 
             <section className="space-y-3">
@@ -36,7 +60,11 @@ export default async function TheoryMistakesPage() {
                             : 'Quiz z błędów'
                     }
                 />
-                <MistakesQuizClient initialMistakes={mistakes} />
+                <MistakesQuizClient
+                    key={selectedLicenseCategoryCode}
+                    initialMistakes={mistakes}
+                    licenseCategoryCode={selectedLicenseCategoryCode}
+                />
             </section>
         </div>
     );

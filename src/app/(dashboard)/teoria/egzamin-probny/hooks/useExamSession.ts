@@ -24,7 +24,13 @@ interface SubmitAnswerOptions {
     forceEmptyAnswer?: boolean;
 }
 
-export const useExamSession = () => {
+interface UseExamSessionOptions {
+    licenseCategoryCode: string;
+}
+
+export const useExamSession = ({
+    licenseCategoryCode,
+}: UseExamSessionOptions) => {
     const nowMs = useNow(500);
 
     const [session, setSession] = useState<ExamSessionPayload | null>(null);
@@ -56,12 +62,12 @@ export const useExamSession = () => {
         setSession(nextSession);
 
         if (nextSession.status === 'in-progress') {
-            setActiveExamSessionId(nextSession.sessionId);
+            setActiveExamSessionId(licenseCategoryCode, nextSession.sessionId);
             return;
         }
 
-        clearActiveExamSessionId();
-    }, []);
+        clearActiveExamSessionId(licenseCategoryCode);
+    }, [licenseCategoryCode]);
 
     const startNewSession = useCallback(async () => {
         setLoading(true);
@@ -69,7 +75,7 @@ export const useExamSession = () => {
         setSelectedAnswer(null);
 
         try {
-            const nextSession = await createExamSession();
+            const nextSession = await createExamSession(licenseCategoryCode);
             applySession(nextSession);
         } catch (err) {
             setError(
@@ -78,14 +84,14 @@ export const useExamSession = () => {
         } finally {
             setLoading(false);
         }
-    }, [applySession]);
+    }, [applySession, licenseCategoryCode]);
 
     const restoreOrCreateSession = useCallback(async () => {
         setLoading(true);
         setError(null);
 
         try {
-            const storedSessionId = getActiveExamSessionId();
+            const storedSessionId = getActiveExamSessionId(licenseCategoryCode);
 
             if (storedSessionId) {
                 try {
@@ -96,7 +102,7 @@ export const useExamSession = () => {
                     setLoading(false);
                     return;
                 } catch {
-                    clearActiveExamSessionId();
+                    clearActiveExamSessionId(licenseCategoryCode);
                 }
             }
 
@@ -109,7 +115,7 @@ export const useExamSession = () => {
             );
             setLoading(false);
         }
-    }, [applySession, startNewSession]);
+    }, [applySession, licenseCategoryCode, startNewSession]);
 
     const submitAnswer = useCallback(async (options?: SubmitAnswerOptions) => {
         if (!sessionId || !currentQuestionId || submitLockRef.current) {

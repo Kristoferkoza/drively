@@ -25,6 +25,7 @@ import {
 
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];
+    licenseCategoryCode: string;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
@@ -59,6 +60,7 @@ const getNextButtonLabel = (result: MistakeAnswerResult) =>
 
 export const MistakesQuizClient = ({
     initialMistakes,
+    licenseCategoryCode,
 }: MistakesQuizClientProps) => {
     const quiz = useTheoryQuestionFlow<
         MistakeQuestion,
@@ -67,7 +69,11 @@ export const MistakesQuizClient = ({
     >({
         initialQuestions: initialMistakes,
         submitAnswer: (question, selectedAnswer) =>
-            submitMistakeAnswerAction(question.sourceQuestionId, selectedAnswer),
+            submitMistakeAnswerAction(
+                question.sourceQuestionId,
+                selectedAnswer,
+                licenseCategoryCode,
+            ),
         shouldRemoveQuestion: (result) => result.resolved,
     });
 
@@ -85,10 +91,14 @@ export const MistakesQuizClient = ({
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3">
                     <Button asChild>
-                        <Link href="/teoria/egzamin-probny">Rozpocznij egzamin</Link>
+                        <Link href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}>
+                            Rozpocznij egzamin
+                        </Link>
                     </Button>
                     <Button asChild variant="outline">
-                        <Link href="/teoria">Wróć do teorii</Link>
+                        <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                            Wróć do teorii
+                        </Link>
                     </Button>
                 </CardContent>
             </Card>
@@ -120,7 +130,9 @@ export const MistakesQuizClient = ({
             nextButtonLabel={getNextButtonLabel}
             secondaryAction={
                 <Button asChild variant="outline">
-                    <Link href="/teoria/egzamin-probny">Pełny egzamin próbny</Link>
+                    <Link href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}>
+                        Pełny egzamin próbny
+                    </Link>
                 </Button>
             }
             actionsClassName="gap-3"

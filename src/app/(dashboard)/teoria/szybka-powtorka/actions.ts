@@ -28,15 +28,16 @@ export type SubmitQuickReviewAnswerState =
 export const submitQuickReviewAnswerAction = async (
     sourceQuestionId: string,
     selectedAnswer: QuickReviewAnswerKey,
+    licenseCategoryCode: string,
 ): Promise<SubmitQuickReviewAnswerState> => {
-    if (!sourceQuestionId || !selectedAnswer) {
+    if (!sourceQuestionId || !selectedAnswer || !licenseCategoryCode) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
     try {
         const response = await api.post(
             `/api/v1/theory/quick-review/${encodeURIComponent(sourceQuestionId)}/answer/`,
-            { selectedAnswer },
+            { selectedAnswer, licenseCategory: licenseCategoryCode },
         );
 
         if (!response.ok) {
