@@ -81,7 +81,7 @@ export const QuickReviewQuizClient = ({
             question={currentQuestion}
             badges={
                 <>
-                    <Badge icon={Zap}>
+                    <Badge variant="secondary" icon={Zap}>
                         Szybka powtórka
                     </Badge>
                     <Badge showIcon={false}>

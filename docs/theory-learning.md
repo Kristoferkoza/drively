@@ -58,6 +58,10 @@ The timed trial exam still uses `ExamAnswerOption` because it needs native radio
 
 Practice modes show immediate backend feedback through `TheoryFeedbackPanel`. The answer cards already highlight the selected wrong answer and the correct answer, so the feedback panel should focus on the outcome, the selected/correct labels and the optional explanation returned by the backend.
 
+## Mode color accents
+
+Quick review uses the secondary/purple accent across the dashboard quick-mode card, the quick-review page header icon and the "Szybka powtórka" badge inside the practice session. Keep those accents aligned when changing the mode branding so the dashboard and the nested route feel like the same feature.
+
 ## Refactor guidelines
 
 - Keep exam-session timing, storage and API-client logic inside `egzamin-probny/` unless it is useful for non-timed practice modes.

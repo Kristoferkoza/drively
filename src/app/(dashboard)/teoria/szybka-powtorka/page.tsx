@@ -31,6 +31,7 @@ export default async function QuickReviewPage() {
                 description="Krótki quiz z aktywnych błędów, nowych pytań i losowych pytań z banku."
                 backLinkHref="/teoria"
                 backLinkText="Wróć do teorii"
+                iconColor="purple"
             />
 
             <QuickReviewQuizClient
