@@ -118,6 +118,66 @@ DRIVING_TECHNIQUE_KEYWORDS = (
     "zawrac",
 )
 
+ROAD_SIGNS_AND_SIGNALS_KEYWORDS = (
+    "linia",
+    "pas do jazdy",
+    "poziom",
+    "sygnal",
+    "sygnaliz",
+    "swiatlo",
+    "tablicz",
+    "znak",
+)
+
+RIGHT_OF_WAY_KEYWORDS = (
+    "kolizyj",
+    "pies",
+    "pierwszen",
+    "przejazd kolej",
+    "przejsc",
+    "rower",
+    "rondo",
+    "skrzyz",
+    "tramwaj",
+    "uprzywilej",
+    "ustap",
+)
+
+SPEED_AND_DISTANCE_KEYWORDS = (
+    "droga hamowania",
+    "km/h",
+    "odleglosc",
+    "odstep",
+    "ograniczenie predkosci",
+    "predkosc",
+    "szybkosc",
+)
+
+TRAFFIC_MANOEUVRES_KEYWORDS = (
+    "pas ruchu",
+    "omij",
+    "postoj",
+    "wymin",
+    "wyprzed",
+    "wlaczanie sie",
+    "zmiana pasa",
+    "zatrzym",
+    "zawrac",
+)
+
+DRIVER_OBLIGATIONS_KEYWORDS = (
+    "dowod",
+    "dokument",
+    "kontrola drogowa",
+    "mandat",
+    "obowiazek",
+    "odpowiedzial",
+    "policj",
+    "prawo jazdy",
+    "uprawnien",
+    "ubezpiec",
+)
+
 
 @dataclass(frozen=True)
 class SpreadsheetQuestionRow:
@@ -345,6 +405,16 @@ def infer_question_category(text: str, option_labels: Iterable[str]) -> str:
         return QuestionCategory.ACCIDENT_AND_FIRST_AID
     if any(keyword in haystack for keyword in VEHICLE_MAINTENANCE_KEYWORDS):
         return QuestionCategory.VEHICLE_MAINTENANCE
+    if any(keyword in haystack for keyword in ROAD_SIGNS_AND_SIGNALS_KEYWORDS):
+        return QuestionCategory.ROAD_SIGNS_AND_SIGNALS
+    if any(keyword in haystack for keyword in RIGHT_OF_WAY_KEYWORDS):
+        return QuestionCategory.RIGHT_OF_WAY
+    if any(keyword in haystack for keyword in SPEED_AND_DISTANCE_KEYWORDS):
+        return QuestionCategory.SPEED_AND_DISTANCE
+    if any(keyword in haystack for keyword in TRAFFIC_MANOEUVRES_KEYWORDS):
+        return QuestionCategory.TRAFFIC_MANOEUVRES
+    if any(keyword in haystack for keyword in DRIVER_OBLIGATIONS_KEYWORDS):
+        return QuestionCategory.DRIVER_OBLIGATIONS
     if any(keyword in haystack for keyword in DRIVING_TECHNIQUE_KEYWORDS):
         return QuestionCategory.DRIVING_TECHNIQUE
     return QuestionCategory.ROAD_RULES

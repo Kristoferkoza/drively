@@ -134,3 +134,21 @@ python manage.py sync_theory_question_media ./theory-question-media
 ```
 
 The catalog currently contains JPG/JPEG images and WMV videos. Browsers do not reliably play WMV files, so production video assets should be converted to MP4 or WebM. Once converted filenames differ from the source `Media` value, extend the importer or sync command with a media manifest that maps the original filename to the public web filename before running a production video import.
+
+## Learning category split
+
+The official spreadsheet contains driving-license categories but does not provide the same learning categories used in the Drively UI. The importer therefore assigns each question to an app learning category with keyword heuristics.
+
+The current category set intentionally splits the broad road-rules bucket into smaller groups:
+
+- `road-signs-and-signals`,
+- `right-of-way`,
+- `speed-and-distance`,
+- `traffic-manoeuvres`,
+- `driver-obligations`,
+- `road-rules`,
+- `driving-technique`,
+- `vehicle-maintenance`,
+- `accident-and-first-aid`.
+
+After changing category heuristics, rerun `import_theory_questions` on the official XLSX so existing rows are reclassified. The importer updates existing questions by stable `external_id`, so this operation is safe and repeatable.

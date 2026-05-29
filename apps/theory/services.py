@@ -206,12 +206,12 @@ def get_theory_summary(
         status=ExamSessionStatus.IN_PROGRESS
     )
 
-    answer_queryset = ExamAnswer.objects.filter(
-        session__user=user,
-        session__license_category_id=normalized_license_category,
+    answer_events = get_latest_theory_answer_events(
+        user,
+        license_category_code=normalized_license_category,
     )
-    total_answers = answer_queryset.count()
-    correct_answers = answer_queryset.filter(is_correct=True).count()
+    total_answers = len(answer_events)
+    correct_answers = sum(1 for event in answer_events if event.is_correct)
     accuracy = round((correct_answers / total_answers) * 100) if total_answers else 0
 
     scored_sessions = completed_sessions.annotate(
@@ -220,15 +220,14 @@ def get_theory_summary(
     scores = list(scored_sessions.values_list("score", flat=True))
     last_session = scored_sessions.order_by("-started_at").first()
     active_questions = get_active_questions_for_license_category(normalized_license_category)
+    completed_question_ids = get_completed_question_ids_for_user(
+        user,
+        license_category_code=normalized_license_category,
+    )
 
     return {
         "totalQuestions": active_questions.count(),
-        "answeredQuestions": len(
-            get_answered_question_ids_for_user(
-                user,
-                license_category_code=normalized_license_category,
-            )
-        ),
+        "answeredQuestions": len(completed_question_ids),
         "accuracy": accuracy,
         "mistakesCount": len(
             get_latest_theory_mistake_events(

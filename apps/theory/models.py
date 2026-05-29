@@ -42,7 +42,12 @@ class LicenseCategory(models.Model):
 
 
 class QuestionCategory(models.TextChoices):
-    ROAD_RULES = "road-rules", "Przepisy ruchu drogowego"
+    ROAD_SIGNS_AND_SIGNALS = "road-signs-and-signals", "Znaki i sygnały drogowe"
+    RIGHT_OF_WAY = "right-of-way", "Pierwszeństwo przejazdu"
+    SPEED_AND_DISTANCE = "speed-and-distance", "Prędkość i odstęp"
+    TRAFFIC_MANOEUVRES = "traffic-manoeuvres", "Manewry w ruchu drogowym"
+    DRIVER_OBLIGATIONS = "driver-obligations", "Obowiązki kierowcy"
+    ROAD_RULES = "road-rules", "Pozostałe przepisy ruchu drogowego"
     DRIVING_TECHNIQUE = "driving-technique", "Technika kierowania pojazdem"
     VEHICLE_MAINTENANCE = "vehicle-maintenance", "Budowa pojazdu i obsługa techniczna"
     ACCIDENT_AND_FIRST_AID = "accident-and-first-aid", "Wypadek i pierwsza pomoc"

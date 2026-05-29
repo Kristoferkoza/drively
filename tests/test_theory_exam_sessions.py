@@ -4,7 +4,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.theory.constants import MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
+from apps.theory.constants import MAX_SCORE, PASS_SCORE, THEORY_CATEGORY_CONFIG, TOTAL_QUESTIONS
 from apps.theory.models import ExamAnswer, ExamSessionStatus, TheoryPracticeAnswer
 from apps.theory.services import (
     create_exam_session,
@@ -106,16 +106,10 @@ def test_theory_categories_endpoint_returns_backend_categories(user, seeded_ques
 
     assert response.status_code == 200
     assert [category["id"] for category in response.data] == [
-        "road-rules",
-        "driving-technique",
-        "vehicle-maintenance",
-        "accident-and-first-aid",
+        category["id"] for category in THEORY_CATEGORY_CONFIG
     ]
     assert [category["slug"] for category in response.data] == [
-        "przepisy-ruchu-drogowego",
-        "technika-kierowania-pojazdem",
-        "budowa-pojazdu-i-obsluga-techniczna",
-        "wypadek-i-pierwsza-pomoc",
+        category["slug"] for category in THEORY_CATEGORY_CONFIG
     ]
     assert sum(category["totalQuestions"] for category in response.data) == len(seeded_questions)
     assert all(category["category"] == "B" for category in response.data)
@@ -233,7 +227,7 @@ def test_theory_summary_counts_finished_exam_attempt(user, seeded_questions):
     summary = get_theory_summary(user)
 
     assert summary["totalQuestions"] == len(seeded_questions)
-    assert summary["answeredQuestions"] == TOTAL_QUESTIONS
+    assert summary["answeredQuestions"] == 1
     assert summary["examAttemptsCount"] == 1
     assert summary["bestExamScore"] == first_question.snapshot_points
     assert summary["lastExamScore"] == first_question.snapshot_points
