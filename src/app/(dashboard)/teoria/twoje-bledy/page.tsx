@@ -9,7 +9,6 @@ import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
 } from '../lib/license-categories';
-
 import { getMistakeQuestions } from '../lib/mistakes';
 import { MistakesQuizClient } from './MistakesQuizClient';
 

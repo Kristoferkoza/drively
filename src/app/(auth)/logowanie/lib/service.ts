@@ -20,7 +20,9 @@ export class LoginUnexpectedError extends Error {
     }
 }
 
-const readJson = async (response: Response): Promise<Record<string, unknown>> => {
+const readJson = async (
+    response: Response,
+): Promise<Record<string, unknown>> => {
     try {
         return (await response.json()) as Record<string, unknown>;
     } catch {

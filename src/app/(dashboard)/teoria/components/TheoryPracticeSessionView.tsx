@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+
 import { cn } from '@/lib/cn';
 
 import type { TheoryQuestionMedia } from '../lib/media';
@@ -99,7 +100,10 @@ export const TheoryPracticeSessionView = <
     onNextQuestion,
 }: TheoryPracticeSessionViewProps<TAnswer, TResult>) => {
     const submittedAnswer = result?.selectedAnswer ?? selectedAnswer;
-    const selectedLabel = getTheoryQuestionAnswerLabel(question, submittedAnswer);
+    const selectedLabel = getTheoryQuestionAnswerLabel(
+        question,
+        submittedAnswer,
+    );
     const correctLabel = result
         ? getTheoryQuestionAnswerLabel(question, result.correctAnswer)
         : null;
@@ -128,11 +132,15 @@ export const TheoryPracticeSessionView = <
                     correctTitle={correctFeedbackTitle}
                     wrongTitle={wrongFeedbackTitle}
                     selectedAnswerKey={
-                        compactFeedbackAnswers ? undefined : result.selectedAnswer
+                        compactFeedbackAnswers
+                            ? undefined
+                            : result.selectedAnswer
                     }
                     selectedAnswerLabel={selectedLabel}
                     correctAnswerKey={
-                        compactFeedbackAnswers ? undefined : result.correctAnswer
+                        compactFeedbackAnswers
+                            ? undefined
+                            : result.correctAnswer
                     }
                     correctAnswerLabel={correctLabel}
                     explanation={explanation}
@@ -143,7 +151,9 @@ export const TheoryPracticeSessionView = <
             <div className={cn('flex flex-wrap', actionsClassName)}>
                 {!result ? (
                     <Button onClick={onSubmitAnswer} disabled={isPending}>
-                        {isPending ? pendingSubmitButtonLabel : submitButtonLabel}
+                        {isPending
+                            ? pendingSubmitButtonLabel
+                            : submitButtonLabel}
                     </Button>
                 ) : (
                     <Button onClick={onNextQuestion}>

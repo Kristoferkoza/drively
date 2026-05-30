@@ -13,7 +13,8 @@ export const ReportsCard = ({ schoolUuid }: { schoolUuid: string }) => {
         >
             <div className="py-2">
                 <p className="text-muted-foreground text-sm">
-                    Sprawdzaj PKK, orzeczenia lekarskie, zgody opiekunów i dokumenty wymagane dla kategorii zawodowych.
+                    Sprawdzaj PKK, orzeczenia lekarskie, zgody opiekunów i
+                    dokumenty wymagane dla kategorii zawodowych.
                 </p>
             </div>
         </DashboardCardWrapper>

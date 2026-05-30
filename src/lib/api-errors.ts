@@ -31,7 +31,8 @@ const readJsonSafely = async (response: Response): Promise<unknown> => {
 const collectStringMessages = (value: unknown): string[] => {
     if (typeof value === 'string') return [value];
     if (Array.isArray(value)) return value.flatMap(collectStringMessages);
-    if (isRecord(value)) return Object.values(value).flatMap(collectStringMessages);
+    if (isRecord(value))
+        return Object.values(value).flatMap(collectStringMessages);
 
     return [];
 };
@@ -89,7 +90,9 @@ const getMappedFieldName = <TField extends string>(
     fieldMapEntries: FieldMapEntry<TField>[],
     hasFieldMap: boolean,
 ): TField | null => {
-    const mappedEntry = fieldMapEntries.find(([sourceField]) => sourceField === rawField);
+    const mappedEntry = fieldMapEntries.find(
+        ([sourceField]) => sourceField === rawField,
+    );
     if (mappedEntry) return mappedEntry[1];
 
     if (!hasFieldMap) return rawField as TField;
@@ -103,7 +106,11 @@ const addFieldError = <TField extends string>(
     fieldMapEntries: FieldMapEntry<TField>[],
     hasFieldMap: boolean,
 ) => {
-    const fieldName = getMappedFieldName(rawField, fieldMapEntries, hasFieldMap);
+    const fieldName = getMappedFieldName(
+        rawField,
+        fieldMapEntries,
+        hasFieldMap,
+    );
     if (!fieldName) return;
 
     const message = collectStringMessages(value).join(' ');
@@ -159,9 +166,24 @@ export const parseApiFieldErrors = <TField extends string>(
     const hasFieldMap = Boolean(fieldMap);
     const fieldErrors = new Map<TField, string>();
 
-    addFieldErrorContainer(fieldErrors, raw.fields, fieldMapEntries, hasFieldMap);
-    addFieldErrorContainer(fieldErrors, raw.errors, fieldMapEntries, hasFieldMap);
-    addConflictFieldErrors(fieldErrors, raw.conflicts, fieldMapEntries, hasFieldMap);
+    addFieldErrorContainer(
+        fieldErrors,
+        raw.fields,
+        fieldMapEntries,
+        hasFieldMap,
+    );
+    addFieldErrorContainer(
+        fieldErrors,
+        raw.errors,
+        fieldMapEntries,
+        hasFieldMap,
+    );
+    addConflictFieldErrors(
+        fieldErrors,
+        raw.conflicts,
+        fieldMapEntries,
+        hasFieldMap,
+    );
 
     return Object.fromEntries(fieldErrors.entries()) as FieldErrors<TField>;
 };

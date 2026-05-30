@@ -32,7 +32,7 @@ export const TimerCard = ({
         <IconText
             icon={icon}
             iconClassName="size-4 text-current"
-            className="gap-2 items-center"
+            className="items-center gap-2"
         >
             <span className="text-xs font-bold tracking-wide uppercase">
                 {label}

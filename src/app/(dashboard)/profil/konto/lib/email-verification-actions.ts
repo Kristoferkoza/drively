@@ -11,8 +11,13 @@ interface RequestEmailVerificationResult {
 
 export async function requestEmailVerificationAction(): Promise<RequestEmailVerificationResult> {
     try {
-        const response = await api.post('/api/v1/auth/email/verification/request/');
-        const raw = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+        const response = await api.post(
+            '/api/v1/auth/email/verification/request/',
+        );
+        const raw = (await response.json().catch(() => ({}))) as Record<
+            string,
+            unknown
+        >;
 
         if (!response.ok) {
             return {

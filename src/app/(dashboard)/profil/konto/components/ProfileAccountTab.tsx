@@ -21,8 +21,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/utils/date';
 
-import type { UserAccount } from '../lib/schemas';
 import { requestEmailVerificationAction } from '../lib/email-verification-actions';
+import type { UserAccount } from '../lib/schemas';
 import { AccountInfoTile } from './AccountInfoTile';
 
 interface ProfileAccountTabProps {
@@ -78,10 +78,17 @@ export const ProfileAccountTab = ({
     initialAccount,
 }: ProfileAccountTabProps) => {
     const id = useId();
-    const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
-    const [verificationError, setVerificationError] = useState<string | null>(null);
-    const [debugVerificationUrl, setDebugVerificationUrl] = useState<string | null>(null);
-    const [isVerificationPending, startVerificationTransition] = useTransition();
+    const [verificationMessage, setVerificationMessage] = useState<
+        string | null
+    >(null);
+    const [verificationError, setVerificationError] = useState<string | null>(
+        null,
+    );
+    const [debugVerificationUrl, setDebugVerificationUrl] = useState<
+        string | null
+    >(null);
+    const [isVerificationPending, startVerificationTransition] =
+        useTransition();
     const titleId = `${id}-profile-account-title`;
     const verificationTitleId = `${id}-profile-verification-title`;
 
@@ -99,13 +106,15 @@ export const ProfileAccountTab = ({
             const result = await requestEmailVerificationAction();
             if (!result.success) {
                 setVerificationError(
-                    result.message ?? 'Nie udało się wysłać linku weryfikacyjnego.',
+                    result.message ??
+                        'Nie udało się wysłać linku weryfikacyjnego.',
                 );
                 return;
             }
 
             setVerificationMessage(
-                result.message ?? 'Wysłaliśmy link potwierdzający adres e-mail.',
+                result.message ??
+                    'Wysłaliśmy link potwierdzający adres e-mail.',
             );
             setDebugVerificationUrl(result.debugEmailVerificationUrl ?? null);
         });
@@ -276,7 +285,7 @@ export const ProfileAccountTab = ({
                                 {debugVerificationUrl ? (
                                     <a
                                         href={debugVerificationUrl}
-                                        className="text-primary block break-all text-xs underline underline-offset-4"
+                                        className="text-primary block text-xs break-all underline underline-offset-4"
                                     >
                                         Link testowy: {debugVerificationUrl}
                                     </a>

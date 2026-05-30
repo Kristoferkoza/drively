@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+
 import { WEEKDAYS, type WeeklyAvailability } from '@/lib/time';
 import { getDayLabel } from '@/lib/time/utils';
 import type { FormState } from '@/types/formState';
@@ -75,7 +76,8 @@ export const AvailabilityWeeklyEditor = ({
                                             name={`${day}.enabled`}
                                             type="checkbox"
                                             defaultChecked={
-                                                dayAvailability?.enabled ?? false
+                                                dayAvailability?.enabled ??
+                                                false
                                             }
                                             className="border-input size-4 rounded"
                                         />
@@ -88,12 +90,16 @@ export const AvailabilityWeeklyEditor = ({
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <Label htmlFor={`${day}.from`}>Od</Label>
+                                        <Label htmlFor={`${day}.from`}>
+                                            Od
+                                        </Label>
                                         <Input
                                             id={`${day}.from`}
                                             name={`${day}.from`}
                                             type="time"
-                                            defaultValue={firstRange?.from ?? '08:00'}
+                                            defaultValue={
+                                                firstRange?.from ?? '08:00'
+                                            }
                                         />
                                     </div>
 
@@ -103,7 +109,9 @@ export const AvailabilityWeeklyEditor = ({
                                             id={`${day}.to`}
                                             name={`${day}.to`}
                                             type="time"
-                                            defaultValue={firstRange?.to ?? '16:00'}
+                                            defaultValue={
+                                                firstRange?.to ?? '16:00'
+                                            }
                                         />
                                     </div>
                                 </div>

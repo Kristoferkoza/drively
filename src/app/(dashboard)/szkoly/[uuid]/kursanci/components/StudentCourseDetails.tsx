@@ -1,23 +1,35 @@
-import { Calendar, CalendarCheck, Car, CreditCard, Mail, Phone, Shield, StickyNote, User } from 'lucide-react';
+import {
+    Calendar,
+    CalendarCheck,
+    Car,
+    CreditCard,
+    Mail,
+    Phone,
+    Shield,
+    StickyNote,
+    User,
+} from 'lucide-react';
 
-import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
+import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
-import type { FormState } from '@/types/formState';
 import {
     getCourseExamKindLabel,
     getCourseExamStatusLabel,
     getCourseExamStatusVariant,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
-
-import { getLessonStatusLabel, getLessonStatusVariant } from '@/lib/status/lessons';
+import {
+    getLessonStatusLabel,
+    getLessonStatusVariant,
+} from '@/lib/status/lessons';
+import type { FormState } from '@/types/formState';
+import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -54,7 +66,8 @@ export const StudentCourseDetails = ({
                     <PaymentStatusBadge status={student.payment.status} />
                 </div>
                 <p className="text-muted-foreground text-sm">
-                    {student.courseLabel || `Kurs kategorii ${student.category}`}
+                    {student.courseLabel ||
+                        `Kurs kategorii ${student.category}`}
                 </p>
             </CardHeader>
 
@@ -74,14 +87,20 @@ export const StudentCourseDetails = ({
                         </IconText>
                         <div className="mt-2 text-sm">
                             {student.nextLessonAt ? (
-                                <DateTime date={student.nextLessonAt} format="datetime" />
+                                <DateTime
+                                    date={student.nextLessonAt}
+                                    format="datetime"
+                                />
                             ) : (
                                 'Brak zaplanowanej lekcji'
                             )}
                         </div>
                     </div>
                     <div className="rounded-xl border p-4">
-                        <IconText icon={CreditCard} className="text-sm font-bold">
+                        <IconText
+                            icon={CreditCard}
+                            className="text-sm font-bold"
+                        >
                             Wartość kursu
                         </IconText>
                         <div className="mt-2 text-sm">
@@ -92,23 +111,34 @@ export const StudentCourseDetails = ({
 
                 <div className="space-y-3 rounded-xl border p-4">
                     <h2 className="text-sm font-bold">Postęp kursu</h2>
-                    <ProgressSummary label="Teoria" value={student.progress.theory} />
+                    <ProgressSummary
+                        label="Teoria"
+                        value={student.progress.theory}
+                    />
                     <ProgressSummary
                         label="Pierwsza pomoc"
                         value={student.progress.firstAid}
                     />
-                    <ProgressSummary label="Praktyka" value={student.progress.practice} />
+                    <ProgressSummary
+                        label="Praktyka"
+                        value={student.progress.practice}
+                    />
                 </div>
 
                 <CourseReadinessCard
                     readiness={readiness}
                     editable={canManageReadiness}
-                    formAction={canManageReadiness ? updateReadinessAction : undefined}
+                    formAction={
+                        canManageReadiness ? updateReadinessAction : undefined
+                    }
                     uploadDocumentAction={uploadDocumentAction}
                 />
 
                 <div className="space-y-3 rounded-xl border p-4">
-                    <IconText icon={CalendarCheck} className="text-sm font-bold">
+                    <IconText
+                        icon={CalendarCheck}
+                        className="text-sm font-bold"
+                    >
                         Egzaminy
                     </IconText>
                     {student.exams.length > 0 ? (
@@ -116,16 +146,24 @@ export const StudentCourseDetails = ({
                             {student.exams.map((exam) => (
                                 <div
                                     key={exam.uuid}
-                                    className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                                    className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="space-y-1 text-sm">
                                         <div className="font-bold">
-                                            {getCourseExamKindLabel(exam.examKind)} ·{' '}
-                                            {getCourseExamTypeLabel(exam.examType)}
+                                            {getCourseExamKindLabel(
+                                                exam.examKind,
+                                            )}{' '}
+                                            ·{' '}
+                                            {getCourseExamTypeLabel(
+                                                exam.examType,
+                                            )}
                                         </div>
                                         <div className="text-muted-foreground text-xs">
                                             {exam.scheduledAt ? (
-                                                <DateTime date={exam.scheduledAt} format="datetime" />
+                                                <DateTime
+                                                    date={exam.scheduledAt}
+                                                    format="datetime"
+                                                />
                                             ) : (
                                                 'Bez terminu'
                                             )}
@@ -140,7 +178,9 @@ export const StudentCourseDetails = ({
                                         ) : null}
                                     </div>
                                     <Badge
-                                        variant={getCourseExamStatusVariant(exam.status)}
+                                        variant={getCourseExamStatusVariant(
+                                            exam.status,
+                                        )}
                                         showIcon={false}
                                     >
                                         {getCourseExamStatusLabel(exam.status)}
@@ -162,15 +202,25 @@ export const StudentCourseDetails = ({
                             {student.documents.map((document) => (
                                 <div
                                     key={document.uuid}
-                                    className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                                    className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="space-y-1 text-sm">
-                                        <div className="font-bold">{document.typeLabel}</div>
+                                        <div className="font-bold">
+                                            {document.typeLabel}
+                                        </div>
                                         <div className="text-muted-foreground text-xs">
-                                            {document.documentNumber || document.typeDescription}
+                                            {document.documentNumber ||
+                                                document.typeDescription}
                                         </div>
                                     </div>
-                                    <Badge variant={document.status === 'ACCEPTED' ? 'success' : 'secondary'} showIcon={false}>
+                                    <Badge
+                                        variant={
+                                            document.status === 'ACCEPTED'
+                                                ? 'success'
+                                                : 'secondary'
+                                        }
+                                        showIcon={false}
+                                    >
                                         {document.status}
                                     </Badge>
                                 </div>
@@ -190,15 +240,28 @@ export const StudentCourseDetails = ({
                             {student.payments.map((payment) => (
                                 <div
                                     key={payment.uuid}
-                                    className="flex items-center justify-between rounded-lg bg-muted p-3 text-sm"
+                                    className="bg-muted flex items-center justify-between rounded-lg p-3 text-sm"
                                 >
                                     <div>
-                                        <div className="font-bold">{formatPriceWithCurrency(payment.amount)}</div>
+                                        <div className="font-bold">
+                                            {formatPriceWithCurrency(
+                                                payment.amount,
+                                            )}
+                                        </div>
                                         <div className="text-muted-foreground text-xs">
-                                            {payment.paidAt ? <DateTime date={payment.paidAt} format="datetime" /> : 'Brak daty płatności'}
+                                            {payment.paidAt ? (
+                                                <DateTime
+                                                    date={payment.paidAt}
+                                                    format="datetime"
+                                                />
+                                            ) : (
+                                                'Brak daty płatności'
+                                            )}
                                         </div>
                                     </div>
-                                    <PaymentStatusBadge status={payment.status} />
+                                    <PaymentStatusBadge
+                                        status={payment.status}
+                                    />
                                 </div>
                             ))}
                         </div>
@@ -216,19 +279,23 @@ export const StudentCourseDetails = ({
                             {student.recentLessons.map((lesson) => (
                                 <div
                                     key={lesson.uuid}
-                                    className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                                    className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="space-y-1 text-sm">
                                         <div className="font-bold">
                                             <DateTime date={lesson.date} /> ·{' '}
-                                            {lesson.startTime.slice(0, 5)}-{lesson.endTime.slice(0, 5)}
+                                            {lesson.startTime.slice(0, 5)}-
+                                            {lesson.endTime.slice(0, 5)}
                                         </div>
                                         <div className="text-muted-foreground text-xs">
-                                            {lesson.instructorName} · {lesson.vehicleName}
+                                            {lesson.instructorName} ·{' '}
+                                            {lesson.vehicleName}
                                         </div>
                                     </div>
                                     <Badge
-                                        variant={getLessonStatusVariant(lesson.status)}
+                                        variant={getLessonStatusVariant(
+                                            lesson.status,
+                                        )}
                                         showIcon={false}
                                     >
                                         {getLessonStatusLabel(lesson.status)}
@@ -256,8 +323,13 @@ export const StudentCourseDetails = ({
                     </IconText>
                     {student.phoneNumber && (
                         <Button variant="outline" className="w-full" asChild>
-                            <a href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}>
-                                <Phone className="size-4 shrink-0" aria-hidden="true" />
+                            <a
+                                href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
+                            >
+                                <Phone
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                                 Zadzwoń do kursanta
                             </a>
                         </Button>
@@ -275,8 +347,13 @@ export const StudentCourseDetails = ({
                     </IconText>
                     {student.instructor.phone && (
                         <Button variant="outline" className="w-full" asChild>
-                            <a href={`tel:${student.instructor.phone.replace(/\s/g, '')}`}>
-                                <Phone className="size-4 shrink-0" aria-hidden="true" />
+                            <a
+                                href={`tel:${student.instructor.phone.replace(/\s/g, '')}`}
+                            >
+                                <Phone
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                                 Zadzwoń do instruktora
                             </a>
                         </Button>
@@ -290,7 +367,8 @@ export const StudentCourseDetails = ({
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
                     <IconText icon={StickyNote}>
-                        {student.schoolNotes || 'Brak notatek dla tego kursanta.'}
+                        {student.schoolNotes ||
+                            'Brak notatek dla tego kursanta.'}
                     </IconText>
                 </CardContent>
             </Card>
@@ -300,9 +378,15 @@ export const StudentCourseDetails = ({
                     <CardTitle>Podsumowanie lekcji</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                    <IconText icon={Car}>Zaplanowane: {student.lessons.scheduled}</IconText>
-                    <IconText icon={Shield}>Zakończone: {student.lessons.completed}</IconText>
-                    <IconText icon={Car}>Odwołane: {student.lessons.cancelled}</IconText>
+                    <IconText icon={Car}>
+                        Zaplanowane: {student.lessons.scheduled}
+                    </IconText>
+                    <IconText icon={Shield}>
+                        Zakończone: {student.lessons.completed}
+                    </IconText>
+                    <IconText icon={Car}>
+                        Odwołane: {student.lessons.cancelled}
+                    </IconText>
                 </CardContent>
             </Card>
         </div>

@@ -19,6 +19,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import type { FormState } from '@/types/formState';
 
 import { cancelLessonAction } from '../../lib/actions';
@@ -65,8 +66,8 @@ export const CancelLessonDialog = ({
                 <DialogHeader>
                     <DialogTitle>Odwołaj jazdę</DialogTitle>
                     <DialogDescription>
-                        Podaj powód odwołania. Kursant zobaczy go w powiadomieniu i
-                        historii lekcji.
+                        Podaj powód odwołania. Kursant zobaczy go w
+                        powiadomieniu i historii lekcji.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -75,7 +76,9 @@ export const CancelLessonDialog = ({
                     <input type="hidden" name="lessonUuid" value={lessonUuid} />
 
                     <div className="space-y-2">
-                        <Label htmlFor={`cancel-reason-${lessonUuid}`}>Powód</Label>
+                        <Label htmlFor={`cancel-reason-${lessonUuid}`}>
+                            Powód
+                        </Label>
                         <Textarea
                             id={`cancel-reason-${lessonUuid}`}
                             name="reason"
@@ -87,7 +90,11 @@ export const CancelLessonDialog = ({
                     </div>
 
                     <DialogFooter>
-                        <Button type="submit" variant="destructive" disabled={pending}>
+                        <Button
+                            type="submit"
+                            variant="destructive"
+                            disabled={pending}
+                        >
                             {pending && <Spinner />}
                             Odwołaj jazdę
                         </Button>

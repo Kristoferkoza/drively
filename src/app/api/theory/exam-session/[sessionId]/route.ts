@@ -13,8 +13,5 @@ export async function GET(
         `/api/v1/theory/exam-sessions/${sessionId}/`,
     );
 
-    return proxyExamSessionResponse(
-        response,
-        'Nie znaleziono sesji egzaminu.',
-    );
+    return proxyExamSessionResponse(response, 'Nie znaleziono sesji egzaminu.');
 }

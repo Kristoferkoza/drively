@@ -88,7 +88,10 @@ export const FinanceFilters = ({
                         containerClassName="w-full"
                     />
 
-                    <FilterSheetField id="finance-date-range" label="Zakres dat">
+                    <FilterSheetField
+                        id="finance-date-range"
+                        label="Zakres dat"
+                    >
                         <DatePicker
                             id="finance-date-range"
                             mode="range"

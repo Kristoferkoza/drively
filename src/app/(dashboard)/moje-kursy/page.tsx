@@ -8,10 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
 import { getMyCourses } from './lib/api';
-import {
-    findNearestLessonCourse,
-    toLessonDateTime,
-} from './lib/utils';
+import { findNearestLessonCourse, toLessonDateTime } from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Moje kursy',
@@ -38,7 +35,10 @@ export default async function MyCoursesPage() {
                         nextLesson,
                         nextLesson.startTime,
                     )}
-                    endDatetime={toLessonDateTime(nextLesson, nextLesson.endTime)}
+                    endDatetime={toLessonDateTime(
+                        nextLesson,
+                        nextLesson.endTime,
+                    )}
                     instructorFullName={nextLesson.instructorName}
                 />
             ) : courses.length > 0 ? (

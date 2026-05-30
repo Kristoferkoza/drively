@@ -17,7 +17,10 @@ export const ProgressSummary = ({ label, value }: ProgressSummaryProps) => {
                 <span className="text-muted-foreground">{label}</span>
                 <span className="font-bold">{formatProgressValue(value)}</span>
             </div>
-            <Progress value={percentage} aria-label={`${label}: ${percentage}%`} />
+            <Progress
+                value={percentage}
+                aria-label={`${label}: ${percentage}%`}
+            />
         </div>
     );
 };

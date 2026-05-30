@@ -3,7 +3,10 @@ import type {
     CourseDocumentType,
 } from '@/lib/course-readiness/schemas';
 
-export const documentTypeOptions: { value: CourseDocumentType; label: string }[] = [
+export const documentTypeOptions: {
+    value: CourseDocumentType;
+    label: string;
+}[] = [
     { value: 'PKK', label: 'Numer PKK' },
     { value: 'MEDICAL_CERTIFICATE', label: 'Orzeczenie lekarskie' },
     { value: 'GUARDIAN_CONSENT', label: 'Zgoda rodzica/opiekuna' },
@@ -23,4 +26,7 @@ export const documentStatusOptions: {
     { value: 'REJECTED', label: 'Odrzucony' },
 ];
 
-export { getDocumentStatusLabel, getDocumentStatusVariant } from '@/lib/status/documents';
+export {
+    getDocumentStatusLabel,
+    getDocumentStatusVariant,
+} from '@/lib/status/documents';

@@ -5,12 +5,12 @@ import { ClipboardList } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { CourseDetails } from '../components/CourseDetails';
-import { getMyCourse, getMyCourseReadiness } from '../lib/api';
 import {
     createMyCourseReviewAction,
     createMyCourseStateExamAction,
     uploadMyCourseDocumentAction,
 } from '../lib/actions';
+import { getMyCourse, getMyCourseReadiness } from '../lib/api';
 
 export default async function MyCourseDetailsPage({
     params,
@@ -41,8 +41,14 @@ export default async function MyCourseDetailsPage({
             <CourseDetails
                 course={course}
                 readiness={readiness}
-                createStateExamAction={createMyCourseStateExamAction.bind(null, uuid)}
-                uploadDocumentAction={uploadMyCourseDocumentAction.bind(null, uuid)}
+                createStateExamAction={createMyCourseStateExamAction.bind(
+                    null,
+                    uuid,
+                )}
+                uploadDocumentAction={uploadMyCourseDocumentAction.bind(
+                    null,
+                    uuid,
+                )}
                 createReviewAction={createMyCourseReviewAction.bind(null, uuid)}
             />
         </div>

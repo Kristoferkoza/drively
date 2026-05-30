@@ -10,7 +10,7 @@ export default async function ProfileLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className='space-y-6'>
+        <div className="space-y-6">
             <DashboardHeader
                 title="Mój profil"
                 description="Zarządzaj swoimi danymi i ustawieniami konta"

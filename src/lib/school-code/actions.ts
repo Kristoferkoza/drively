@@ -68,7 +68,8 @@ export const requestJoinSchoolAction = async (
                 response.status === 200
                     ? 'Prośba została już wcześniej wysłana.'
                     : 'Prośba została wysłana.',
-            description: 'Szkoła zobaczy ją na liście oczekujących pracowników.',
+            description:
+                'Szkoła zobaczy ją na liście oczekujących pracowników.',
         };
     } catch (error) {
         console.error('[requestJoinSchoolAction] API error:', error);

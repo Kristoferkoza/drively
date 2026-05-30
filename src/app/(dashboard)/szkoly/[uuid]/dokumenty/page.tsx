@@ -1,7 +1,8 @@
-import type { SearchParams } from 'nuqs/server';
 import { FileText } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';

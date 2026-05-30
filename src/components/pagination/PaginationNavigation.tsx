@@ -1,7 +1,12 @@
 import * as Toolbar from '@radix-ui/react-toolbar';
+import {
+    ChevronFirst,
+    ChevronLast,
+    ChevronLeft,
+    ChevronRight,
+} from 'lucide-react';
 
 import { PaginationButton } from './PaginationButton';
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PaginationNavigationProps {
     currentPage: number;

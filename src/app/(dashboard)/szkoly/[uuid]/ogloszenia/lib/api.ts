@@ -9,7 +9,6 @@ import {
     type Announcement,
     type UpdateAnnouncementInput,
 } from './schemas';
-
 import type { AnnouncementMutationResult } from './types';
 
 const getAnnouncementsPath = (schoolUuid: string) =>
@@ -87,7 +86,9 @@ export const deleteAnnouncementService = async (
     schoolUuid: string,
     announcementUuid: string,
 ): Promise<AnnouncementMutationResult> => {
-    const response = await api.del(getAnnouncementPath(schoolUuid, announcementUuid));
+    const response = await api.del(
+        getAnnouncementPath(schoolUuid, announcementUuid),
+    );
 
     if (!response.ok) {
         return {

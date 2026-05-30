@@ -1,6 +1,7 @@
 'use client';
 
 import { TabNav } from '@/components/tab-nav';
+
 import { tabOptions } from './lib/constants';
 
 export function ProfileTabs({ children }: { children: React.ReactNode }) {

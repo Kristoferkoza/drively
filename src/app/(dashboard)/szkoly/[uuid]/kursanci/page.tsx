@@ -1,7 +1,8 @@
-import type { SearchParams } from 'nuqs/server';
 import { Users } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -30,7 +31,9 @@ export default async function StudentsPage({
         offset,
     } = await loadSchoolStudentsSearchParams(searchParams);
 
-    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['studentView'] });
+    await getSchoolAccessOrNotFound(uuid, {
+        requireGroupsAny: ['studentView'],
+    });
 
     const [students, categories] = await Promise.all([
         getSchoolStudents(uuid, {

@@ -15,7 +15,9 @@ export async function POST(request: Request) {
     const parsedBody = createExamSessionRequestSchema.safeParse(body);
 
     const response = await api.post('/api/v1/theory/exam-sessions/', {
-        licenseCategory: parsedBody.success ? parsedBody.data.licenseCategory : 'B',
+        licenseCategory: parsedBody.success
+            ? parsedBody.data.licenseCategory
+            : 'B',
     });
 
     return proxyExamSessionResponse(

@@ -37,7 +37,9 @@ export const getCoursePaymentStatusLabel = (status: PaymentStatus): string => {
 /**
  * Returns a badge variant for a course payment status.
  */
-export const getPaymentStatusVariant = (status: PaymentStatus): BadgeVariant => {
+export const getPaymentStatusVariant = (
+    status: PaymentStatus,
+): BadgeVariant => {
     switch (status) {
         case 'SUCCEEDED':
             return 'success';

@@ -11,7 +11,7 @@ export const StepCard = ({
     description,
     icon: Icon,
 }: StepCardProps) => (
-    <div className="relative space-y-3 rounded-lg border border-gray-200 bg-white p-8 shadow-lg transition-shadow hover:shadow-xl hover:border-blue-600">
+    <div className="relative space-y-3 rounded-lg border border-gray-200 bg-white p-8 shadow-lg transition-shadow hover:border-blue-600 hover:shadow-xl">
         {/* Step Number Badge */}
         <div
             className="absolute -top-4 left-8 rounded-full bg-blue-600 px-3 py-1 text-sm font-bold text-white"

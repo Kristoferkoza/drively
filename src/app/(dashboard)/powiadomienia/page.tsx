@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import type { SearchParams } from 'nuqs/server';
 
 import { Bell } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 

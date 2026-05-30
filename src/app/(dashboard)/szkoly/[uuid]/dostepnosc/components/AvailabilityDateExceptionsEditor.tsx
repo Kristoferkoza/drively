@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { FormState } from '@/types/formState';
 import { formatIsoDate } from '@/utils/date';
@@ -307,7 +308,10 @@ export const AvailabilityDateExceptionsEditor = ({
                             {pending ? (
                                 <Spinner />
                             ) : (
-                                <Save className="size-4 shrink-0" aria-hidden="true" />
+                                <Save
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                             )}
                             Zapisz wyjątki
                         </Button>

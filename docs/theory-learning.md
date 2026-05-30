@@ -71,7 +71,6 @@ Practice modes show immediate backend feedback through `TheoryFeedbackPanel`. Th
 
 Quick review uses the secondary/purple accent across the dashboard quick-mode card, the quick-review page header icon and the "Szybka powtórka" badge inside the practice session. Keep those accents aligned when changing the mode branding so the dashboard and the nested route feel like the same feature.
 
-
 ## Question media
 
 Question media is rendered by the shared `TheoryQuestionMedia` component. Use it for the timed trial exam, quick review, mistake review and category practice so every learning mode shows the same visual context for situational questions.

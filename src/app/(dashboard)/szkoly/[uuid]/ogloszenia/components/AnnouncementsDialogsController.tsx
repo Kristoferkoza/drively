@@ -135,7 +135,10 @@ export const AnnouncementsDialogsController = ({
 
         startTransition(async () => {
             const announcementUuid = selectedAnnouncement.uuid;
-            const result = await deleteAnnouncement(schoolUuid, announcementUuid);
+            const result = await deleteAnnouncement(
+                schoolUuid,
+                announcementUuid,
+            );
 
             if (!result.success) {
                 toast.error(

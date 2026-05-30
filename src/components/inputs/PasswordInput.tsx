@@ -43,7 +43,10 @@ export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
                         onClick={() => setShowPassword((prev) => !prev)}
                         disabled={props.disabled}
                     >
-                        <ToggleIcon className="size-5 shrink-0" aria-hidden="true" />
+                        <ToggleIcon
+                            className="size-5 shrink-0"
+                            aria-hidden="true"
+                        />
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>

@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
+
 import { Building2 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { SchoolDetailsCards } from './components/SchoolDetailsCards';
-import { getSchoolDashboard } from './lib/api';
 import { getSchoolAccessOrNotFound } from './lib/access';
+import { getSchoolDashboard } from './lib/api';
 
 export default async function SchoolDetailsPage({
     params,

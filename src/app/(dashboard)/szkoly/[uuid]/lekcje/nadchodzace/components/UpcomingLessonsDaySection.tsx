@@ -1,7 +1,7 @@
 import { SectionHeader } from '@/components/SectionHeader';
-import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { cn } from '@/lib/cn';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import { formatDate, formatDay } from '@/utils/date';
 
 import type { Lesson } from '../lib/schemas';

@@ -21,7 +21,9 @@ interface ReviewVisibilityBadgeProps {
     status: SchoolReviewStatus;
 }
 
-export const ReviewVisibilityBadge = ({ status }: ReviewVisibilityBadgeProps) => {
+export const ReviewVisibilityBadge = ({
+    status,
+}: ReviewVisibilityBadgeProps) => {
     const meta = getReviewStatusMeta(status);
 
     return <StatusBadge label={meta.label} variant={meta.variant} />;

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+
 import type { FormState } from '@/types/formState';
 
 const INITIAL_STATE: FormState = { success: false };
@@ -28,7 +29,10 @@ export const CourseDocumentUploadForm = ({
     compact = false,
 }: CourseDocumentUploadFormProps) => {
     const router = useRouter();
-    const [state, formAction, pending] = useActionState(uploadAction, INITIAL_STATE);
+    const [state, formAction, pending] = useActionState(
+        uploadAction,
+        INITIAL_STATE,
+    );
     const inputId = `document-file-${documentUuid}`;
 
     useEffect(() => {
@@ -43,9 +47,18 @@ export const CourseDocumentUploadForm = ({
     }, [router, state.message, state.success]);
 
     return (
-        <form action={formAction} className={compact ? 'space-y-2' : 'space-y-3'}>
+        <form
+            action={formAction}
+            className={compact ? 'space-y-2' : 'space-y-3'}
+        >
             <input type="hidden" name="documentUuid" value={documentUuid} />
-            <div className={compact ? 'grid gap-2' : 'grid gap-2 sm:grid-cols-[1fr_auto]'}>
+            <div
+                className={
+                    compact
+                        ? 'grid gap-2'
+                        : 'grid gap-2 sm:grid-cols-[1fr_auto]'
+                }
+            >
                 <div className="space-y-1">
                     <label htmlFor={inputId} className="sr-only">
                         Plik dokumentu
@@ -60,13 +73,18 @@ export const CourseDocumentUploadForm = ({
                     />
                 </div>
                 <Button type="submit" size="sm" disabled={disabled || pending}>
-                    {pending ? <Spinner /> : <Upload className="size-4" aria-hidden="true" />}
+                    {pending ? (
+                        <Spinner />
+                    ) : (
+                        <Upload className="size-4" aria-hidden="true" />
+                    )}
                     Prześlij
                 </Button>
             </div>
             {!compact ? (
                 <p className="text-muted-foreground text-xs">
-                    Obsługiwane formaty: PDF, JPG, PNG i WEBP, maksymalnie 10 MB.
+                    Obsługiwane formaty: PDF, JPG, PNG i WEBP, maksymalnie 10
+                    MB.
                 </p>
             ) : null}
         </form>

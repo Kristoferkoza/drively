@@ -59,7 +59,9 @@ export const notificationSchema = z.object({
     schoolName: z.string().optional(),
     actionUrl: z.string().optional(),
     actionLabel: z.string().optional(),
-    deliveredChannels: z.array(notificationDeliveryChannelSchema).default(['platform']),
+    deliveredChannels: z
+        .array(notificationDeliveryChannelSchema)
+        .default(['platform']),
 });
 
 export type Notification = z.infer<typeof notificationSchema>;

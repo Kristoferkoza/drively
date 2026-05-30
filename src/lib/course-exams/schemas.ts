@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import {
-    createRawSchema,
-    dateTimeSchema,
-} from '@/lib/schemas/transforms';
+import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 export const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
 export const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
@@ -65,5 +62,7 @@ export type CourseExam = z.output<typeof courseExamSchema>;
 export type CourseExamKind = z.output<typeof courseExamKindSchema>;
 export type CourseExamType = z.output<typeof courseExamTypeSchema>;
 export type CourseExamStatus = z.output<typeof courseExamStatusSchema>;
-export type CourseExamListResponse = z.output<typeof courseExamListResponseSchema>;
+export type CourseExamListResponse = z.output<
+    typeof courseExamListResponseSchema
+>;
 export type CourseExamWriteInput = z.output<typeof courseExamWriteSchema>;

@@ -4,8 +4,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { SingleSelect } from '@/components/select';
 
-import { THEORY_LICENSE_CATEGORY_SEARCH_PARAM } from '../lib/license-category-url';
 import type { TheoryLicenseCategory } from '../lib/license-category-types';
+import { THEORY_LICENSE_CATEGORY_SEARCH_PARAM } from '../lib/license-category-url';
 
 interface TheoryLicenseCategorySelectProps {
     licenseCategories: TheoryLicenseCategory[];

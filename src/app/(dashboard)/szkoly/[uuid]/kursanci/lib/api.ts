@@ -12,7 +12,6 @@ import {
     type SchoolStudentDetail,
     type SchoolStudentsResponse,
 } from './schemas';
-
 import type { SchoolStudentsParams } from './types';
 
 const buildSchoolStudentsParams = ({
@@ -70,7 +69,6 @@ export const getSchoolStudent = async (
     const raw = await response.json();
     return rawSchoolStudentDetailSchema.parse(raw);
 };
-
 
 export const getSchoolStudentReadiness = async (
     schoolUuid: string,

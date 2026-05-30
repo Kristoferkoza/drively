@@ -5,6 +5,7 @@ import {
     CalendarClock,
     Car,
     FileBarChart2,
+    FileText,
     GraduationCap,
     HandCoins,
     MessageSquareText,
@@ -13,7 +14,6 @@ import {
     Tags,
     UserCheck,
     Users,
-    FileText,
     Wrench,
     type LucideIcon,
 } from 'lucide-react';

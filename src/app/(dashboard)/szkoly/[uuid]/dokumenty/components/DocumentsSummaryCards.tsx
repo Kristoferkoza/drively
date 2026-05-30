@@ -8,11 +8,17 @@ interface DocumentsSummaryCardsProps {
     documents: SchoolCourseDocumentListResponse;
 }
 
-export const DocumentsSummaryCards = ({ documents }: DocumentsSummaryCardsProps) => (
+export const DocumentsSummaryCards = ({
+    documents,
+}: DocumentsSummaryCardsProps) => (
     <EntitySummaryCards
         items={[
             { icon: FileText, label: 'Dokumenty', value: documents.totalCount },
-            { icon: AlertTriangle, label: 'Braki', value: documents.missingCount },
+            {
+                icon: AlertTriangle,
+                label: 'Braki',
+                value: documents.missingCount,
+            },
             {
                 icon: RefreshCw,
                 label: 'Do poprawy',

@@ -9,16 +9,16 @@ import { createFieldGetter } from '@/lib/form';
 import type { FormState } from '@/types/formState';
 
 import {
+    createAnnouncementService,
+    deleteAnnouncementService,
+    updateAnnouncementService,
+} from './api';
+import {
     createAnnouncementSchema,
     updateAnnouncementSchema,
     type Announcement,
     type UpdateAnnouncementInput,
 } from './schemas';
-import {
-    createAnnouncementService,
-    deleteAnnouncementService,
-    updateAnnouncementService,
-} from './api';
 import type { AnnouncementMutationResult } from './types';
 
 const INVALID_ANNOUNCEMENT_MESSAGE = 'Nieprawidłowe dane ogłoszenia.';
@@ -143,7 +143,11 @@ export const updateAnnouncement = async (
     announcementUuid: string,
     input: UpdateAnnouncementInput,
 ): Promise<AnnouncementActionResult> => {
-    const validation = getAnnouncementUpdateInput(schoolUuid, announcementUuid, input);
+    const validation = getAnnouncementUpdateInput(
+        schoolUuid,
+        announcementUuid,
+        input,
+    );
     if (!validation.success) {
         return {
             success: false,
@@ -151,7 +155,10 @@ export const updateAnnouncement = async (
         };
     }
 
-    return runMutationAction<AnnouncementMutationResult, AnnouncementActionResult>({
+    return runMutationAction<
+        AnnouncementMutationResult,
+        AnnouncementActionResult
+    >({
         mutate: () =>
             updateAnnouncementService(
                 validation.data.schoolUuid,

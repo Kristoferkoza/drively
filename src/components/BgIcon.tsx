@@ -77,7 +77,11 @@ export const BgIcon = ({
 }: BgIconProps) => (
     <div className={cn(bgVariants({ color, size }), className)}>
         <Icon
-            className={cn('shrink-0', bgIconVariants({ color, size }), iconClassName)}
+            className={cn(
+                'shrink-0',
+                bgIconVariants({ color, size }),
+                iconClassName,
+            )}
             aria-hidden="true"
         />
     </div>

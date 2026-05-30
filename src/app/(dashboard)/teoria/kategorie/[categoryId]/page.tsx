@@ -1,26 +1,19 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import type { Metadata } from 'next';
-
-import { Badge } from '@/components/ui/badge';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { DashboardHeader } from '@/components/DashboardHeader';
-
-import {
-    getTheoryLicenseCategories,
-    resolveTheoryLicenseCategoryCodeFromSearchParams,
-} from '../../lib/license-categories';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import {
     findTheoryCategoryByRouteParam,
     getTheoryCategories,
 } from '../../lib/categories';
 import { getTheoryCategoryQuestions } from '../../lib/category-questions';
+import {
+    getTheoryLicenseCategories,
+    resolveTheoryLicenseCategoryCodeFromSearchParams,
+} from '../../lib/license-categories';
 import { CategoryQuizClient } from './CategoryQuizClient';
 
 interface TheoryCategoryPageProps {
@@ -30,7 +23,8 @@ interface TheoryCategoryPageProps {
 
 export const metadata: Metadata = {
     title: 'Nauka z kategorii',
-    description: 'Ćwicz pytania teoretyczne z wybranej kategorii w formie quizu',
+    description:
+        'Ćwicz pytania teoretyczne z wybranej kategorii w formie quizu',
 };
 
 export default async function TheoryCategoryPage({
@@ -77,9 +71,7 @@ export default async function TheoryCategoryPage({
                 <CardContent>
                     <div className="flex flex-wrap gap-2">
                         {category.topics.map((topic) => (
-                            <Badge key={topic}>
-                                {topic}
-                            </Badge>
+                            <Badge key={topic}>{topic}</Badge>
                         ))}
                     </div>
                 </CardContent>

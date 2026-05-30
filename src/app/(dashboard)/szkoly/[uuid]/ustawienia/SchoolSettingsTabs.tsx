@@ -3,7 +3,6 @@
 import { useParams } from 'next/navigation';
 
 import { TabNav } from '@/components/tab-nav';
-
 import type { TabOption } from '@/components/tab-nav';
 
 export function SchoolSettingsTabs({

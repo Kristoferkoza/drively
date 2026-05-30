@@ -67,10 +67,17 @@ export const ReviewsFilters = ({
         void setFilters({ sortowanie: value || 'date-desc', page: 0 });
     };
 
-    const activeFiltersCount = [status, ocena, kategoria].filter(Boolean).length;
+    const activeFiltersCount = [status, ocena, kategoria].filter(
+        Boolean,
+    ).length;
 
     const clearSheetFilters = () => {
-        void setFilters({ status: null, ocena: null, kategoria: null, page: 0 });
+        void setFilters({
+            status: null,
+            ocena: null,
+            kategoria: null,
+            page: 0,
+        });
     };
 
     return (

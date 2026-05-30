@@ -1,3 +1,5 @@
+import { canAccessSchoolSection } from '@/lib/work-permissions';
+
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
 import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
@@ -10,8 +12,6 @@ import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
-import { canAccessSchoolSection } from '@/lib/work-permissions';
-
 import type { SchoolDashboardData } from '../lib/dashboard-schemas';
 import type { SchoolDetails } from '../lib/schemas';
 

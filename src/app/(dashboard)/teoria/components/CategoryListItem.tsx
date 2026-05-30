@@ -34,7 +34,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
     return (
         <Link
             href={href}
-            className="group border-border bg-card hover:border-primary hover:bg-accent/20 block w-full rounded-lg border p-4 text-left transition-all focus-ring"
+            className="group border-border bg-card hover:border-primary hover:bg-accent/20 focus-ring block w-full rounded-lg border p-4 text-left transition-all"
         >
             <div className="flex items-center gap-4">
                 <BgIcon
@@ -44,7 +44,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
                     className="rounded-xl"
                 />
 
-                <div className="space-y-2 w-full">
+                <div className="w-full space-y-2">
                     <div className="flex items-baseline justify-between gap-2">
                         <h3 className="font-bold">{name}</h3>
 

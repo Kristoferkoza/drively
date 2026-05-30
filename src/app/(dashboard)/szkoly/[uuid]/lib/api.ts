@@ -1,19 +1,18 @@
 import 'server-only';
 
-import { api, type QueryParamValue } from '@/server';
-import {
-    rawDrivingLessonListResponseSchema,
-    rawLessonSchedulingOptionsSchema,
-    type DrivingLessonListResponse,
-    type LessonSchedulingOptions,
-} from '@/lib/lesson/schemas';
-
 import {
     rawInstructorAvailabilityProfileSchema,
     rawSchoolAvailabilitySchema,
     type InstructorAvailabilityProfile,
     type SchoolAvailability,
 } from '@/lib/availability';
+import {
+    rawDrivingLessonListResponseSchema,
+    rawLessonSchedulingOptionsSchema,
+    type DrivingLessonListResponse,
+    type LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
+import { api, type QueryParamValue } from '@/server';
 
 import {
     rawSchoolDashboardSchema,
@@ -59,15 +58,16 @@ interface SchoolLessonsParams {
     offset?: number;
 }
 
-const buildLessonParams = (params: SchoolLessonsParams) => ({
-    status: params.status,
-    scope: params.scope,
-    szukaj: params.search,
-    termin: params.term,
-    kategoria: params.category,
-    limit: params.limit,
-    offset: params.offset,
-}) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
+const buildLessonParams = (params: SchoolLessonsParams) =>
+    ({
+        status: params.status,
+        scope: params.scope,
+        szukaj: params.search,
+        termin: params.term,
+        kategoria: params.category,
+        limit: params.limit,
+        offset: params.offset,
+    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
 
 export const getSchoolLessons = async (
     uuid: string,

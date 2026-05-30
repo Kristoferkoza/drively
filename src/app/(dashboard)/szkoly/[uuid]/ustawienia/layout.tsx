@@ -30,7 +30,9 @@ export default async function SchoolSettingsLayout({
                 backLinkText="Wróć do strony głównej"
             />
 
-            <SchoolSettingsTabs options={tabOptions}>{children}</SchoolSettingsTabs>
+            <SchoolSettingsTabs options={tabOptions}>
+                {children}
+            </SchoolSettingsTabs>
         </div>
     );
 }

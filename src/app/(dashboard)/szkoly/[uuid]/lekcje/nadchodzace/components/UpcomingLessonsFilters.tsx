@@ -25,7 +25,8 @@ export const UpcomingLessonsFilters = ({
     startTransition: TransitionStartFunction;
     categories: LicenseCategory[];
 }) => {
-    const categoryOptions: SelectOption[] = getLicenseCategoryNameOptions(categories);
+    const categoryOptions: SelectOption[] =
+        getLicenseCategoryNameOptions(categories);
 
     const [{ szukaj, termin, kategoria }, setFilters] = useQueryStates(
         {

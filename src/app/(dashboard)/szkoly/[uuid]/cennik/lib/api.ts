@@ -8,7 +8,6 @@ import {
     type CourseOffer,
     type CourseOfferFormInput,
 } from './schemas';
-
 import type { CourseOfferMutationResult } from './types';
 
 const getOffersPath = (schoolUuid: string) =>
@@ -45,7 +44,10 @@ export const getSchoolCourseOffers = async (
 export const createCourseOfferService = async (
     input: CourseOfferFormInput,
 ): Promise<CourseOfferMutationResult> => {
-    const response = await api.post(getOffersPath(input.schoolUuid), toPayload(input));
+    const response = await api.post(
+        getOffersPath(input.schoolUuid),
+        toPayload(input),
+    );
     const offer = response.ok
         ? courseOfferSchema.parse(await response.json())
         : undefined;

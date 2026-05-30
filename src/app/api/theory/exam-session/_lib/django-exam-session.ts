@@ -91,7 +91,9 @@ const toExamMedia = (media?: DjangoExamMedia | null): ExamMedia | undefined => {
     };
 };
 
-const toExamOptions = (options: DjangoQuestionOption[]): ExamQuestionOption[] => {
+const toExamOptions = (
+    options: DjangoQuestionOption[],
+): ExamQuestionOption[] => {
     return options.map((option) => ({
         key: option.key,
         label: option.label,
@@ -125,7 +127,9 @@ const toCurrentQuestion = (
 
 const toReviewQuestion = (question: DjangoQuestion): ExamQuestion => {
     if (!question.correctAnswer) {
-        throw new Error(`Review question ${question.id} has no correct answer.`);
+        throw new Error(
+            `Review question ${question.id} has no correct answer.`,
+        );
     }
 
     return {
@@ -155,7 +159,9 @@ export const toFrontendExamSessionPayload = (
         currentIndex: payload.currentIndex,
         totalQuestions: payload.totalQuestions,
         startedAtMs: parseDateMs(payload.startedAt),
-        serverNowMs: payload.serverNow ? parseDateMs(payload.serverNow) : undefined,
+        serverNowMs: payload.serverNow
+            ? parseDateMs(payload.serverNow)
+            : undefined,
         globalDeadlineAtMs: parseDateMs(payload.globalDeadlineAt),
         currentQuestion: toCurrentQuestion(payload.currentQuestion),
         answers: payload.answers.map(toAnswerRecord),

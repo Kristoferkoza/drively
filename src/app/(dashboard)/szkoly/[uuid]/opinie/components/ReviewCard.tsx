@@ -1,6 +1,6 @@
+import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { UserAvatar } from '@/components/UserAvatar';
 
 import { formatDate } from '@/utils/date';
 

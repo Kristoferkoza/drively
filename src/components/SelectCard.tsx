@@ -111,7 +111,7 @@ export const SelectCard = ({
             aria-disabled={isUnavailable}
             aria-label={ariaLabel}
             className={cn(
-                'w-full rounded-xl text-left focus-ring',
+                'focus-ring w-full rounded-xl text-left',
                 isUnavailable && 'cursor-not-allowed',
             )}
         >

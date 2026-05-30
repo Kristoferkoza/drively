@@ -17,16 +17,17 @@ export const TheoryProgressCard = ({
                 <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-2">
                         <div className="rounded-xl bg-blue-600/10 p-2">
-                            <BookOpen className="size-5 text-blue-600 shrink-0" aria-hidden="true" />
+                            <BookOpen
+                                className="size-5 shrink-0 text-blue-600"
+                                aria-hidden="true"
+                            />
                         </div>
                         <span className="text-sm font-bold text-gray-600">
                             Przygotowanie do egzaminu
                         </span>
                     </div>
 
-                    <h3 className="text-xl font-bold text-gray-900">
-                        Teoria
-                    </h3>
+                    <h3 className="text-xl font-bold text-gray-900">Teoria</h3>
 
                     <p className="text-sm text-gray-600">
                         {questionsCompleted} z {totalQuestions} pytań
@@ -36,7 +37,7 @@ export const TheoryProgressCard = ({
                     <Button className="group mt-2">
                         Ucz się teorii
                         <ArrowRight
-                            className="size-4 transition-transform group-hover:translate-x-1 shrink-0"
+                            className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
                             aria-hidden="true"
                         />
                     </Button>
@@ -44,4 +45,4 @@ export const TheoryProgressCard = ({
             </div>
         </div>
     );
-}
+};

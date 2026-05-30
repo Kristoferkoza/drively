@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { FiltersSheet } from '@/components/FiltersSheet';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { Label } from '@/components/ui/label';
+
 import { cn } from '@/lib/cn';
 
 import { EntityFiltersCard } from '../EntityFiltersCard';

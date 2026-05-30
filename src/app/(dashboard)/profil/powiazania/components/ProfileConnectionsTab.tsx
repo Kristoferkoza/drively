@@ -20,7 +20,10 @@ export const ProfileConnectionsTab = ({
         <Tabs defaultValue={defaultTab}>
             <TabsList>
                 <TabsTrigger value="student">
-                    <GraduationCap className="size-4 shrink-0" aria-hidden="true" />
+                    <GraduationCap
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
                     Kursant
                 </TabsTrigger>
 

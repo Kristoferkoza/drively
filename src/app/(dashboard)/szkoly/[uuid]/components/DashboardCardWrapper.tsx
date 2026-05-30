@@ -113,7 +113,9 @@ const CardInner = ({
         )}
     >
         <CardHeader
-            className={dashboardCardHeaderVariants({ variant: resolvedVariant })}
+            className={dashboardCardHeaderVariants({
+                variant: resolvedVariant,
+            })}
         >
             <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
@@ -143,7 +145,7 @@ const CardInner = ({
                     {headerRight
                         ? headerRight
                         : clickable && (
-                              <span className="text-muted-foreground group-hover:text-primary group-hover:translate-x-1 inline-flex items-center gap-1 text-sm transition-all duration-200">
+                              <span className="text-muted-foreground group-hover:text-primary inline-flex items-center gap-1 text-sm transition-all duration-200 group-hover:translate-x-1">
                                   <span className="hidden md:flex">
                                       {actionLabel ?? 'Szczegóły'}
                                   </span>

@@ -1,8 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
-
 import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
+import { Button } from '@/components/ui/button';
 
 export const CategorySelectCTA = ({
     disabled,

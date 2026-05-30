@@ -1,10 +1,13 @@
 import type { BadgeVariant } from '@/components/ui/badge';
+
 import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
 
 /**
  * Returns a user-facing label for a course document status.
  */
-export const getDocumentStatusLabel = (status: CourseDocumentStatus): string => {
+export const getDocumentStatusLabel = (
+    status: CourseDocumentStatus,
+): string => {
     switch (status) {
         case 'MISSING':
             return 'Brak';

@@ -69,12 +69,17 @@ const getPositiveNumberValue = (
     return Number.isFinite(value) && value > 0 ? value : fallback;
 };
 
-const padTimePart = (value: number): string => value.toString().padStart(2, '0');
+const padTimePart = (value: number): string =>
+    value.toString().padStart(2, '0');
 
 const buildLessonDateTimes = (formData: FormData) => {
     const lessonDate = getStringValue(formData, 'lessonDate');
     const startTime = getStringValue(formData, 'startTime');
-    const durationMinutes = getPositiveNumberValue(formData, 'durationMinutes', 90);
+    const durationMinutes = getPositiveNumberValue(
+        formData,
+        'durationMinutes',
+        90,
+    );
 
     const [hourRaw, minuteRaw] = startTime.split(':');
     const startHour = Number(hourRaw);
@@ -230,7 +235,10 @@ export const rescheduleLessonAction = createMutationAction<
     logLabel: 'rescheduleLessonAction',
 });
 
-export const cancelLessonAction = createMutationAction<LessonCancelInput, Response>({
+export const cancelLessonAction = createMutationAction<
+    LessonCancelInput,
+    Response
+>({
     parse: getCancelLessonInput,
     mutate: ({ schoolUuid, lessonUuid, reason }) =>
         api.post(

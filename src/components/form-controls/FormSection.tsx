@@ -25,7 +25,9 @@ export const FormSection = ({
                 <div>
                     {title ? <h3 className="font-bold">{title}</h3> : null}
                     {description ? (
-                        <p className="text-muted-foreground text-sm">{description}</p>
+                        <p className="text-muted-foreground text-sm">
+                            {description}
+                        </p>
                     ) : null}
                 </div>
                 {headerAction}

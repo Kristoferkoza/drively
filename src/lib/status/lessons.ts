@@ -1,4 +1,5 @@
 import type { BadgeVariant } from '@/components/ui/badge';
+
 import type { WorkLessonStatus } from '@/lib/lesson/schemas';
 
 /**
@@ -38,7 +39,9 @@ export const getCompactLessonStatusLabel = (
 /**
  * Returns a badge variant for a lesson status.
  */
-export const getLessonStatusVariant = (status: WorkLessonStatus): BadgeVariant => {
+export const getLessonStatusVariant = (
+    status: WorkLessonStatus,
+): BadgeVariant => {
     switch (status) {
         case 'scheduled':
             return 'pending';

@@ -1,14 +1,14 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { courseExamSchema } from '@/lib/course-exams/schemas';
+import { courseDocumentSchema } from '@/lib/course-readiness/schemas';
+import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
-import { courseDocumentSchema } from '@/lib/course-readiness/schemas';
-import { courseExamSchema } from '@/lib/course-exams/schemas';
-import { drivingLessonSchema } from '@/lib/lesson/schemas';
 
 const courseProgressSectionSchema = z.object({
     done: z.number().int().min(0),
@@ -90,6 +90,8 @@ export const rawSchoolStudentDetailSchema = createRawSchema(
 );
 
 export type SchoolStudent = z.infer<typeof schoolStudentSchema>;
-export type SchoolStudentsResponse = z.infer<typeof schoolStudentsResponseSchema>;
+export type SchoolStudentsResponse = z.infer<
+    typeof schoolStudentsResponseSchema
+>;
 export type SchoolStudentDetail = z.infer<typeof schoolStudentDetailSchema>;
 export type CourseProgressSection = z.infer<typeof courseProgressSectionSchema>;

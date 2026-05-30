@@ -33,24 +33,17 @@ export const registerSchema = z
             error: 'Hasło musi mieć minimum 10 znaków',
         }),
 
-        confirmData: z
-            .boolean()
-            .refine((v) => v === true, {
-                error: 'Musisz potwierdzić poprawność danych',
-            }),
+        confirmData: z.boolean().refine((v) => v === true, {
+            error: 'Musisz potwierdzić poprawność danych',
+        }),
 
-        acceptTerms: z
-            .boolean()
-            .refine((v) => v === true, {
-                error: 'Musisz zaakceptować regulamin',
-            }),
+        acceptTerms: z.boolean().refine((v) => v === true, {
+            error: 'Musisz zaakceptować regulamin',
+        }),
 
-        acceptPrivacy: z
-            .boolean()
-            .refine(
-                (v) => v === true,
-                { error: 'Musisz zaakceptować politykę prywatności' },
-            ),
+        acceptPrivacy: z.boolean().refine((v) => v === true, {
+            error: 'Musisz zaakceptować politykę prywatności',
+        }),
     })
     .refine((data) => data.password === data.confirmPassword, {
         path: ['confirmPassword'],

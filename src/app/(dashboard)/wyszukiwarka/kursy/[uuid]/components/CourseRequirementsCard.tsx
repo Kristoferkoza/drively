@@ -33,7 +33,11 @@ export const CourseRequirementsCard = ({
     const canStart = requirements.canStartCourse;
 
     return (
-        <Card className={canStart ? 'border-green-600/40' : 'border-yellow-700/40'}>
+        <Card
+            className={
+                canStart ? 'border-green-600/40' : 'border-yellow-700/40'
+            }
+        >
             <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle>Wymagania prawne</CardTitle>
@@ -55,7 +59,9 @@ export const CourseRequirementsCard = ({
                         <IconText icon={CheckCircle2} iconClassName="size-4">
                             <span>
                                 Start kursu od:{' '}
-                                {requirements.eligibleFrom.toLocaleDateString('pl-PL')}
+                                {requirements.eligibleFrom.toLocaleDateString(
+                                    'pl-PL',
+                                )}
                             </span>
                         </IconText>
                     )}
@@ -100,7 +106,8 @@ export const CourseRequirementsCard = ({
 
                 <IconText icon={FileText} iconClassName="size-4">
                     <span className="text-muted-foreground text-sm">
-                        Przed zapisem szkoła może poprosić o numer PKK i aktualne orzeczenia.
+                        Przed zapisem szkoła może poprosić o numer PKK i
+                        aktualne orzeczenia.
                     </span>
                 </IconText>
             </CardContent>

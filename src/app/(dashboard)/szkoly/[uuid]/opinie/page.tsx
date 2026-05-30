@@ -1,5 +1,5 @@
-import type { SearchParams } from 'nuqs/server';
 import { Star } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
@@ -17,15 +17,8 @@ export default async function ReviewsPage({
     searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
-    const {
-        szukaj,
-        status,
-        ocena,
-        kategoria,
-        sortowanie,
-        limit,
-        offset,
-    } = await loadReviewListSearchParams(searchParams);
+    const { szukaj, status, ocena, kategoria, sortowanie, limit, offset } =
+        await loadReviewListSearchParams(searchParams);
     await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['reviewView'],
     });

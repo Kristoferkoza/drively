@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
 import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { FinanceCategoryTotal } from '../lib/schemas';
@@ -8,7 +9,9 @@ interface FinanceCategoryTotalsProps {
     totals: FinanceCategoryTotal[];
 }
 
-export const FinanceCategoryTotals = ({ totals }: FinanceCategoryTotalsProps) => (
+export const FinanceCategoryTotals = ({
+    totals,
+}: FinanceCategoryTotalsProps) => (
     <Card>
         <CardHeader>
             <CardTitle>Przychód per kategoria</CardTitle>
@@ -37,7 +40,9 @@ export const FinanceCategoryTotals = ({ totals }: FinanceCategoryTotalsProps) =>
                                 </p>
                                 <p className="text-muted-foreground text-sm">
                                     Zaległości:{' '}
-                                    {formatPriceWithCurrency(item.outstandingAmount)}
+                                    {formatPriceWithCurrency(
+                                        item.outstandingAmount,
+                                    )}
                                 </p>
                             </div>
                         </div>

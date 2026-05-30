@@ -43,10 +43,9 @@ export const userProfileSchema = z
             .string()
             .trim()
             .max(2048, { error: 'URL avatara jest zbyt długi' })
-            .refine(
-                (v) => v === '' || z.url().safeParse(v).success,
-                { error: 'Nieprawidłowy URL avatara' },
-            ),
+            .refine((v) => v === '' || z.url().safeParse(v).success, {
+                error: 'Nieprawidłowy URL avatara',
+            }),
     })
     .transform((profile) => ({
         ...profile,

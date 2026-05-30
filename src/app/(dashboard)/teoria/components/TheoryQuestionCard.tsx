@@ -9,6 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+
 import { cn } from '@/lib/cn';
 
 import type { TheoryQuestionMedia as TheoryQuestionMediaData } from '../lib/media';
@@ -34,7 +35,9 @@ export const TheoryQuestionCard = ({
     return (
         <Card className="overflow-hidden rounded-lg shadow-sm">
             <CardHeader className="gap-4 p-4 sm:p-5">
-                <div className="flex flex-wrap items-center gap-2">{badges}</div>
+                <div className="flex flex-wrap items-center gap-2">
+                    {badges}
+                </div>
 
                 <div className="space-y-2">
                     <CardTitle className="text-xl leading-tight font-bold">

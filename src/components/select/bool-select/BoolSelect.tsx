@@ -3,8 +3,10 @@
 import { SingleSelect, type SingleSelectBaseProps } from '../single-select';
 import type { SelectOption } from '../types';
 
-export interface BoolSelectProps
-    extends Omit<SingleSelectBaseProps, 'value' | 'onValueChange' | 'options'> {
+export interface BoolSelectProps extends Omit<
+    SingleSelectBaseProps,
+    'value' | 'onValueChange' | 'options'
+> {
     value: boolean | null;
     onValueChange: (value: boolean | null) => void;
     optionLabels?: { true: string; false: string };

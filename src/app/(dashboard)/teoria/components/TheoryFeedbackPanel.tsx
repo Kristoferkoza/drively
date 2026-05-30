@@ -37,13 +37,15 @@ export const TheoryFeedbackPanel = ({
     >
         <div className="flex items-start gap-3">
             {isCorrect ? (
-                <CheckCircle2 className="mt-0.5 size-5 text-green-700 shrink-0" />
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-green-700" />
             ) : (
-                <XCircle className="mt-0.5 size-5 text-red-700 shrink-0" />
+                <XCircle className="mt-0.5 size-5 shrink-0 text-red-700" />
             )}
             <div className="space-y-2">
                 <div>
-                    <p className="font-bold">{isCorrect ? correctTitle : wrongTitle}</p>
+                    <p className="font-bold">
+                        {isCorrect ? correctTitle : wrongTitle}
+                    </p>
                     {compactAnswers ? (
                         <>
                             <p>
@@ -57,12 +59,16 @@ export const TheoryFeedbackPanel = ({
                         <>
                             <p>
                                 Twoja odpowiedź:{' '}
-                                {selectedAnswerKey ? `${selectedAnswerKey} — ` : ''}
+                                {selectedAnswerKey
+                                    ? `${selectedAnswerKey} — `
+                                    : ''}
                                 {selectedAnswerLabel}
                             </p>
                             <p>
                                 Poprawna odpowiedź:{' '}
-                                {correctAnswerKey ? `${correctAnswerKey} — ` : ''}
+                                {correctAnswerKey
+                                    ? `${correctAnswerKey} — `
+                                    : ''}
                                 {correctAnswerLabel}
                             </p>
                         </>

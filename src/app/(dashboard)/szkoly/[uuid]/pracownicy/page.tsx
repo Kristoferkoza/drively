@@ -1,5 +1,5 @@
-import type { SearchParams } from 'nuqs/server';
 import { Users } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { NoticeBox } from '@/components/NoticeBox';
@@ -17,15 +17,8 @@ export default async function StaffPage({
     searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
-    const {
-        szukaj,
-        rola,
-        sortowanie,
-        status,
-        dostep,
-        limit,
-        offset,
-    } = await loadStaffListSearchParams(searchParams);
+    const { szukaj, rola, sortowanie, status, dostep, limit, offset } =
+        await loadStaffListSearchParams(searchParams);
     const { canManageStaff } = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['staffView'],
     });

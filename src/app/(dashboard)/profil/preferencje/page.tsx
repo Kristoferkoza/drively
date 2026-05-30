@@ -4,7 +4,8 @@ import { defaultNotificationPreferences } from './lib/constants';
 
 export default async function ProfilePreferencesPage() {
     const data =
-        (await getNotificationPreferencesAction()) ?? defaultNotificationPreferences;
+        (await getNotificationPreferencesAction()) ??
+        defaultNotificationPreferences;
 
     return <ProfilePreferencesTab initialData={data} />;
 }

@@ -49,7 +49,9 @@ export const SingleSelect = <T extends readonly string[]>({
 
     const selectedLabel = useMemo(() => {
         if (!currentValue) return placeholder;
-        return options.find((o) => o.value === currentValue)?.label || placeholder;
+        return (
+            options.find((o) => o.value === currentValue)?.label || placeholder
+        );
     }, [options, currentValue, placeholder]);
 
     const handleChange = useCallback(

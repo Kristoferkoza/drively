@@ -13,4 +13,6 @@ export const notificationPreferencesSchema = z.object({
     showLearningSection: z.boolean(),
 });
 
-export type NotificationPreferences = z.infer<typeof notificationPreferencesSchema>;
+export type NotificationPreferences = z.infer<
+    typeof notificationPreferencesSchema
+>;

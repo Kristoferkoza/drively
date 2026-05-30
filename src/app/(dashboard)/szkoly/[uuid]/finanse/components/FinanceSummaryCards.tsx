@@ -1,6 +1,12 @@
-import { AlertTriangle, CheckCircle2, TrendingUp, WalletCards } from 'lucide-react';
+import {
+    AlertTriangle,
+    CheckCircle2,
+    TrendingUp,
+    WalletCards,
+} from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity';
+
 import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { FinanceOverview } from '../lib/schemas';

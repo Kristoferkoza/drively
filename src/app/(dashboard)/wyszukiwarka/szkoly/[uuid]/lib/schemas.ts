@@ -1,7 +1,11 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { createRawSchema, dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateSchema,
+    dateTimeSchema,
+} from '@/lib/schemas/transforms';
 
 export const courseSchema = z.object({
     uuid: z.uuid(),

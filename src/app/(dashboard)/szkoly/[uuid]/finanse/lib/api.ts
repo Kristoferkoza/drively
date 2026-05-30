@@ -2,11 +2,7 @@ import 'server-only';
 
 import { api, type QueryParams } from '@/server';
 
-import {
-    rawFinanceOverviewSchema,
-    type FinanceOverview,
-} from './schemas';
-
+import { rawFinanceOverviewSchema, type FinanceOverview } from './schemas';
 import type { SchoolFinanceParams } from './types';
 
 const getFinancesPath = (schoolUuid: string) =>

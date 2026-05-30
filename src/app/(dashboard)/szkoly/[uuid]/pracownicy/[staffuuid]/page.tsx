@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+
 import { User } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';

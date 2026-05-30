@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import {
     courseExamKindOptions,
     courseExamStatusOptions,
@@ -24,7 +25,6 @@ import type { SchoolStudent } from '../../kursanci/lib/schemas';
 import { createSchoolCourseExam, updateSchoolCourseExam } from '../lib/actions';
 
 const INITIAL_STATE: FormState = { success: false };
-
 
 const formatDateTimeLocal = (date: Date | null): string => {
     if (!date) return '';
@@ -54,12 +54,18 @@ export const ExamForm = ({ schoolUuid, students, exam }: ExamFormProps) => {
         }
     }, [router, state.message, state.success]);
 
-    const defaultEnrollmentUuid = exam?.enrollmentUuid ?? students[0]?.uuid ?? '';
+    const defaultEnrollmentUuid =
+        exam?.enrollmentUuid ?? students[0]?.uuid ?? '';
 
     return (
-        <form action={formAction} className="grid gap-2 xl:grid-cols-[minmax(12rem,1.5fr)_9rem_9rem_9rem_12rem_6rem_8rem_minmax(12rem,1fr)_auto]">
+        <form
+            action={formAction}
+            className="grid gap-2 xl:grid-cols-[minmax(12rem,1.5fr)_9rem_9rem_9rem_12rem_6rem_8rem_minmax(12rem,1fr)_auto]"
+        >
             <input type="hidden" name="schoolUuid" value={schoolUuid} />
-            {exam ? <input type="hidden" name="examUuid" value={exam.uuid} /> : null}
+            {exam ? (
+                <input type="hidden" name="examUuid" value={exam.uuid} />
+            ) : null}
 
             <SingleSelect
                 name="enrollmentUuid"
@@ -156,14 +162,23 @@ export const ExamForm = ({ schoolUuid, students, exam }: ExamFormProps) => {
                 className="min-h-10 resize-y xl:min-h-10"
             />
 
-            <Button type="submit" size="sm" disabled={pending || (!exam && students.length === 0)}>
-                {pending ? <Spinner /> : <Save className="size-4" aria-hidden="true" />}
+            <Button
+                type="submit"
+                size="sm"
+                disabled={pending || (!exam && students.length === 0)}
+            >
+                {pending ? (
+                    <Spinner />
+                ) : (
+                    <Save className="size-4" aria-hidden="true" />
+                )}
                 {exam ? 'Zapisz' : 'Dodaj'}
             </Button>
 
             {exam?.updatedAt ? (
-                <p className="text-muted-foreground xl:col-span-9 text-xs">
-                    Ostatnia aktualizacja: <DateTime date={exam.updatedAt} format="datetime" />
+                <p className="text-muted-foreground text-xs xl:col-span-9">
+                    Ostatnia aktualizacja:{' '}
+                    <DateTime date={exam.updatedAt} format="datetime" />
                 </p>
             ) : null}
         </form>

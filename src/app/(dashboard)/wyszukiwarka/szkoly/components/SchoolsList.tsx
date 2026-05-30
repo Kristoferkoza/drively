@@ -7,10 +7,7 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
-import {
-    CATEGORY_VALUES,
-    type LicenseCategory,
-} from '@/lib/category';
+import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
 
 import type { DrivingSchool } from '../lib/schemas';
 import { SchoolCard } from './SchoolCard';

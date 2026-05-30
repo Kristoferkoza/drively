@@ -8,15 +8,15 @@ import {
 import type { FormState } from '@/types/formState';
 
 import {
-    courseOfferFormSchema,
-    type CourseOfferFormExtra,
-    type CourseOfferFormInput,
-} from './schemas';
-import {
     createCourseOfferService,
     deactivateCourseOfferService,
     updateCourseOfferService,
 } from './api';
+import {
+    courseOfferFormSchema,
+    type CourseOfferFormExtra,
+    type CourseOfferFormInput,
+} from './schemas';
 import type { CourseOfferMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
@@ -33,7 +33,9 @@ const toBoolean = (value: FormDataEntryValue | null): boolean => {
     return ['1', 'true', 'on', 'yes'].includes(value.toLowerCase());
 };
 
-const parseExtras = (value: FormDataEntryValue | null): CourseOfferFormExtra[] => {
+const parseExtras = (
+    value: FormDataEntryValue | null,
+): CourseOfferFormExtra[] => {
     if (typeof value !== 'string' || !value.trim()) return [];
 
     try {

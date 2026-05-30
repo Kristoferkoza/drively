@@ -22,6 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+
 import type { LicenseCategory } from '@/lib/category';
 import type { FormState } from '@/types/formState';
 
@@ -37,7 +38,9 @@ interface CourseOfferDialogProps {
     categories: LicenseCategory[];
 }
 
-const toFormExtra = (extra?: CourseOffer['extras'][number]): CourseOfferFormExtra => ({
+const toFormExtra = (
+    extra?: CourseOffer['extras'][number],
+): CourseOfferFormExtra => ({
     uuid: extra?.uuid,
     name: extra?.name ?? '',
     description: extra?.description ?? '',
@@ -81,7 +84,9 @@ export const CourseOfferDialog = ({
         patch: Partial<CourseOfferFormExtra>,
     ) => {
         setExtras((current) =>
-            current.map((extra, i) => (i === index ? { ...extra, ...patch } : extra)),
+            current.map((extra, i) =>
+                i === index ? { ...extra, ...patch } : extra,
+            ),
         );
     };
 
@@ -89,7 +94,10 @@ export const CourseOfferDialog = ({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm" variant={offer ? 'outline' : 'default'}>
-                    <TriggerIcon className="size-4 shrink-0" aria-hidden="true" />
+                    <TriggerIcon
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
                     {triggerLabel ?? (offer ? 'Edytuj' : 'Nowa oferta')}
                 </Button>
             </DialogTrigger>
@@ -99,15 +107,19 @@ export const CourseOfferDialog = ({
                         {offer ? 'Edytuj ofertę kursu' : 'Dodaj ofertę kursu'}
                     </DialogTitle>
                     <DialogDescription>
-                        Uzupełnij kategorię, cenę bazową, liczbę godzin oraz dodatki
-                        widoczne w publicznej wyszukiwarce.
+                        Uzupełnij kategorię, cenę bazową, liczbę godzin oraz
+                        dodatki widoczne w publicznej wyszukiwarce.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form action={formAction} className="space-y-6">
                     <input type="hidden" name="schoolUuid" value={schoolUuid} />
                     {offer && (
-                        <input type="hidden" name="offerUuid" value={offer.uuid} />
+                        <input
+                            type="hidden"
+                            name="offerUuid"
+                            value={offer.uuid}
+                        />
                     )}
                     <input type="hidden" name="extrasJson" value={extrasJson} />
 
@@ -158,7 +170,10 @@ export const CourseOfferDialog = ({
                                     defaultValue={offer?.theoryHours ?? 30}
                                 />
                             </FormControlGroup>
-                            <FormControlGroup id="practiceHours" label="Praktyka">
+                            <FormControlGroup
+                                id="practiceHours"
+                                label="Praktyka"
+                            >
                                 <Input
                                     id="practiceHours"
                                     name="practiceHours"
@@ -176,7 +191,9 @@ export const CourseOfferDialog = ({
                             <Checkbox
                                 id="installmentsAvailable"
                                 name="installmentsAvailable"
-                                defaultChecked={offer?.installmentsAvailable ?? true}
+                                defaultChecked={
+                                    offer?.installmentsAvailable ?? true
+                                }
                             />
                             <Label
                                 htmlFor="installmentsAvailable"
@@ -189,7 +206,9 @@ export const CourseOfferDialog = ({
                             <Checkbox
                                 id="acceptsEnrollments"
                                 name="acceptsEnrollments"
-                                defaultChecked={offer?.acceptsEnrollments ?? true}
+                                defaultChecked={
+                                    offer?.acceptsEnrollments ?? true
+                                }
                             />
                             <Label
                                 htmlFor="acceptsEnrollments"
@@ -228,12 +247,14 @@ export const CourseOfferDialog = ({
                                     ])
                                 }
                             >
-                                <Plus className="size-4 shrink-0" aria-hidden="true" />
+                                <Plus
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                                 Dodatek
                             </Button>
                         }
                     >
-
                         {extras.length === 0 ? (
                             <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
                                 Brak dodatków w tej ofercie.
@@ -259,7 +280,8 @@ export const CourseOfferDialog = ({
                                             placeholder="Opis"
                                             onChange={(event) =>
                                                 updateExtra(index, {
-                                                    description: event.target.value,
+                                                    description:
+                                                        event.target.value,
                                                 })
                                             }
                                         />
@@ -271,7 +293,9 @@ export const CourseOfferDialog = ({
                                             placeholder="Cena"
                                             onChange={(event) =>
                                                 updateExtra(index, {
-                                                    price: Number(event.target.value),
+                                                    price: Number(
+                                                        event.target.value,
+                                                    ),
                                                 })
                                             }
                                         />
@@ -281,7 +305,8 @@ export const CourseOfferDialog = ({
                                                 checked={extra.isActive}
                                                 onCheckedChange={(checked) =>
                                                     updateExtra(index, {
-                                                        isActive: checked === true,
+                                                        isActive:
+                                                            checked === true,
                                                     })
                                                 }
                                             />
@@ -299,11 +324,16 @@ export const CourseOfferDialog = ({
                                             aria-label="Usuń dodatek"
                                             onClick={() =>
                                                 setExtras((current) =>
-                                                    current.filter((_, i) => i !== index),
+                                                    current.filter(
+                                                        (_, i) => i !== index,
+                                                    ),
                                                 )
                                             }
                                         >
-                                            <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                                            <Trash2
+                                                className="size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
                                         </Button>
                                     </div>
                                 ))}

@@ -74,7 +74,7 @@ export const PermissionsSummary = ({
                             aria-hidden="true"
                         />
                     </TooltipTrigger>
-                    <TooltipContent side='right' className="max-w-none">
+                    <TooltipContent side="right" className="max-w-none">
                         <ul className="ml-4 list-disc">
                             {enabledPermissions.map((permission, idx) => (
                                 <li key={idx}>{permission}</li>

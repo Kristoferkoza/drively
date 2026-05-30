@@ -6,12 +6,12 @@ export const UserAvatar = ({
     avatarUrl,
     fullName,
     className,
-    fallbackClassName
+    fallbackClassName,
 }: {
     avatarUrl?: string;
     fullName: string;
     className?: string;
-    fallbackClassName?: string
+    fallbackClassName?: string;
 }) => (
     <Avatar className={cn('size-10 shrink-0', className)}>
         <AvatarImage src={avatarUrl} alt={fullName} />

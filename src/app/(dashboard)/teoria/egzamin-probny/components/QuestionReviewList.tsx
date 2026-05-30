@@ -1,5 +1,4 @@
 import type { QuestionReviewItem } from '../lib/result-review';
-
 import { QuestionReviewListItem } from './QuestionReviewListItem';
 
 interface QuestionReviewListProps {
@@ -14,7 +13,7 @@ export const QuestionReviewList = ({
     onSelectQuestion,
 }: QuestionReviewListProps) => (
     <nav
-        className="flex gap-2 overflow-x-auto p-1 lg:px-0 lg:grid lg:max-h-160 lg:overflow-y-auto custom-scrollbar"
+        className="custom-scrollbar flex gap-2 overflow-x-auto p-1 lg:grid lg:max-h-160 lg:overflow-y-auto lg:px-0"
         aria-label="Lista pytań z egzaminu próbnego"
     >
         {items.map((item) => (

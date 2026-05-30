@@ -1,9 +1,10 @@
 import { StatusBadge } from '@/components/entity';
+
+import type { CourseExamStatus } from '@/lib/course-exams/schemas';
 import {
     getCourseExamStatusLabel,
     getCourseExamStatusVariant,
 } from '@/lib/status/exams';
-import type { CourseExamStatus } from '@/lib/course-exams/schemas';
 
 export const ExamStatusBadge = ({ status }: { status: CourseExamStatus }) => (
     <StatusBadge

@@ -1,7 +1,7 @@
 'use server';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
@@ -46,7 +46,10 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
         return {
             organization: {
                 registryNumber: getStringValue(formData, 'registryNumber'),
-                registryAuthority: getStringValue(formData, 'registryAuthority'),
+                registryAuthority: getStringValue(
+                    formData,
+                    'registryAuthority',
+                ),
             },
         };
     }
@@ -84,7 +87,10 @@ export const updateSchoolSettingsAction = async (
 
     return runMutationAction({
         mutate: () =>
-            api.patch(`/api/v1/schools/memberships/${schoolUuid}/settings/`, payload),
+            api.patch(
+                `/api/v1/schools/memberships/${schoolUuid}/settings/`,
+                payload,
+            ),
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,

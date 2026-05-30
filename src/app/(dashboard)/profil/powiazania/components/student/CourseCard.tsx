@@ -19,9 +19,9 @@ import { safeGet } from '@/utils/safeGet';
 import { COURSE_STATUS_META } from '../../lib/constants';
 import type { StudentCourse } from '../../lib/schemas';
 import { formatDateLabel, formatDateTimeLabel } from '../../lib/utils';
+import { CourseCardHeader } from './CourseCardHeader';
 import { CourseStat } from './CourseStat';
 import { ProgressRow } from './ProgressRow';
-import { CourseCardHeader } from './CourseCardHeader';
 
 export const CourseCard = ({ course }: { course: StudentCourse }) => {
     const {

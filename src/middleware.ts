@@ -4,9 +4,9 @@ import { NextResponse } from 'next/server';
 import {
     ACCESS_TOKEN_COOKIE,
     ACCESS_TOKEN_MAX_AGE_SECONDS,
-    authCookieOptions,
     REFRESH_TOKEN_COOKIE,
     REFRESH_TOKEN_MAX_AGE_SECONDS,
+    authCookieOptions,
     type AuthTokens,
 } from '@/lib/auth/cookies';
 

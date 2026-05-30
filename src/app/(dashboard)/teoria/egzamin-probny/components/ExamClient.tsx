@@ -52,7 +52,11 @@ export const ExamClient = ({ licenseCategoryCode }: ExamClientProps) => {
             <ExamResultView
                 session={session}
                 onRestart={startNewSession}
-                onBack={() => router.push(`/teoria?licenseCategory=${licenseCategoryCode}`)}
+                onBack={() =>
+                    router.push(
+                        `/teoria?licenseCategory=${licenseCategoryCode}`,
+                    )
+                }
             />
         );
     }

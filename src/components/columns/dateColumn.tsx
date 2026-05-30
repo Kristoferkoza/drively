@@ -1,7 +1,7 @@
 import type { ExtractKeys } from '@/types/helpers';
 
-import { DateTime, type DateTimeFormat } from '../time/DateTime';
 import { createColumn } from '../static-table';
+import { DateTime, type DateTimeFormat } from '../time/DateTime';
 
 export const createDateColumn = <T,>(
     accessor: ExtractKeys<T, Date | null> | ((row: T) => Date | null),

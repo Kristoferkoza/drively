@@ -1,7 +1,7 @@
 'use server';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     type DayAvailability,
     type DayOfWeek,
@@ -57,7 +57,9 @@ interface AvailabilityDateExceptionPayload {
     note: string;
 }
 
-const buildDateExceptions = (formData: FormData): AvailabilityDateExceptionPayload[] => {
+const buildDateExceptions = (
+    formData: FormData,
+): AvailabilityDateExceptionPayload[] => {
     const count = getPositiveIntegerValue(formData, 'exceptionsCount');
     const exceptions: AvailabilityDateExceptionPayload[] = [];
 
@@ -70,7 +72,8 @@ const buildDateExceptions = (formData: FormData): AvailabilityDateExceptionPaylo
             from: getTimeValue(formData, `exception.${index}.from`, '08:00'),
             to: getTimeValue(formData, `exception.${index}.to`, '16:00'),
             isAvailable:
-                getStringValue(formData, `exception.${index}.isAvailable`) === 'true',
+                getStringValue(formData, `exception.${index}.isAvailable`) ===
+                'true',
             note: getStringValue(formData, `exception.${index}.note`),
         });
     }
@@ -145,7 +148,8 @@ export const updateMyAvailabilityDateExceptionsAction = async (
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
         payload: { dateExceptions: buildDateExceptions(formData) },
         successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
-        fallbackErrorMessage: 'Nie udało się zapisać wyjątków dostępności instruktora.',
+        fallbackErrorMessage:
+            'Nie udało się zapisać wyjątków dostępności instruktora.',
         formData,
     });
 };
@@ -173,7 +177,8 @@ export const updateSchoolAvailabilityDateExceptionsAction = async (
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
         payload: { dateExceptions: buildDateExceptions(formData) },
         successMessage: 'Wyjątki dostępności szkoły zostały zapisane.',
-        fallbackErrorMessage: 'Nie udało się zapisać wyjątków dostępności szkoły.',
+        fallbackErrorMessage:
+            'Nie udało się zapisać wyjątków dostępności szkoły.',
         formData,
     });
 };

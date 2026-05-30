@@ -2,7 +2,10 @@ import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
 
-import { getSchoolLessons, getSchoolLessonSchedulingOptions } from '../../lib/api';
+import {
+    getSchoolLessonSchedulingOptions,
+    getSchoolLessons,
+} from '../../lib/api';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from './components/UpcomingLessons';
 import { groupUpcomingLessonsByDay } from './lib/utils';

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Camera, Film, ImageIcon, PlayCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+
 import { cn } from '@/lib/cn';
 
 import type {

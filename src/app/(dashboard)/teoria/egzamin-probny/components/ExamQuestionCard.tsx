@@ -81,7 +81,12 @@ export const ExamQuestionCard = ({
                         />
                     )}
 
-                    <div className={cn('space-y-5', hasMedia && 'xl:self-center')}>
+                    <div
+                        className={cn(
+                            'space-y-5',
+                            hasMedia && 'xl:self-center',
+                        )}
+                    >
                         {phase === 'read' && (
                             <NoticeBox
                                 variant="warning"

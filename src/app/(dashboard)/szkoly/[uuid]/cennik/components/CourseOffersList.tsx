@@ -14,6 +14,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+
 import type { LicenseCategory } from '@/lib/category';
 import { formatPriceWithCurrency } from '@/utils/price';
 
@@ -42,8 +43,8 @@ export const CourseOffersList = ({
                 <CardHeader>
                     <CardTitle>Brak ofert kursów</CardTitle>
                     <CardDescription>
-                        Dodaj pierwszą ofertę, żeby kursanci mogli zobaczyć cennik
-                        w publicznej wyszukiwarce.
+                        Dodaj pierwszą ofertę, żeby kursanci mogli zobaczyć
+                        cennik w publicznej wyszukiwarce.
                     </CardDescription>
                 </CardHeader>
                 {canManagePricing && (
@@ -88,7 +89,8 @@ export const CourseOffersList = ({
                                 </TableCell>
                                 <TableCell>
                                     <div className="font-bold">
-                                        {offer.name || `Kurs kategorii ${offer.category}`}
+                                        {offer.name ||
+                                            `Kurs kategorii ${offer.category}`}
                                     </div>
                                     <div className="text-muted-foreground text-xs">
                                         {offer.installmentsAvailable
@@ -96,32 +98,50 @@ export const CourseOffersList = ({
                                             : 'Płatność jednorazowa'}
                                     </div>
                                 </TableCell>
-                                <TableCell>{formatPrice(offer.basePrice)}</TableCell>
                                 <TableCell>
-                                    {offer.theoryHours}h teorii · {offer.practiceHours}h praktyki
+                                    {formatPrice(offer.basePrice)}
+                                </TableCell>
+                                <TableCell>
+                                    {offer.theoryHours}h teorii ·{' '}
+                                    {offer.practiceHours}h praktyki
                                 </TableCell>
                                 <TableCell>
                                     {offer.extras.length > 0 ? (
                                         <div className="space-y-1">
                                             {offer.extras.map((extra) => (
-                                                <div key={extra.uuid} className="text-sm">
+                                                <div
+                                                    key={extra.uuid}
+                                                    className="text-sm"
+                                                >
                                                     {extra.name}{' '}
                                                     <span className="text-muted-foreground">
-                                                        ({formatPrice(extra.price)})
+                                                        (
+                                                        {formatPrice(
+                                                            extra.price,
+                                                        )}
+                                                        )
                                                     </span>
                                                 </div>
                                             ))}
                                         </div>
                                     ) : (
-                                        <span className="text-muted-foreground">Brak</span>
+                                        <span className="text-muted-foreground">
+                                            Brak
+                                        </span>
                                     )}
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex flex-wrap gap-1">
                                         <Badge
-                                            variant={offer.isActive ? 'success' : 'default'}
+                                            variant={
+                                                offer.isActive
+                                                    ? 'success'
+                                                    : 'default'
+                                            }
                                         >
-                                            {offer.isActive ? 'Aktywna' : 'Nieaktywna'}
+                                            {offer.isActive
+                                                ? 'Aktywna'
+                                                : 'Nieaktywna'}
                                         </Badge>
                                         <Badge
                                             variant={

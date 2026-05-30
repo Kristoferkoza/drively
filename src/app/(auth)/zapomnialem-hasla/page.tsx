@@ -161,7 +161,8 @@ export default function ForgotPasswordPage() {
                                 <p className="font-bold">Tryb developerski</p>
                                 <p className="text-muted-foreground mt-1">
                                     Backend działa w trybie debug, więc możesz
-                                    użyć linku testowego bez konfiguracji poczty.
+                                    użyć linku testowego bez konfiguracji
+                                    poczty.
                                 </p>
                                 <Button
                                     asChild

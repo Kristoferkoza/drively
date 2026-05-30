@@ -2,7 +2,10 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { EntitySearchFilters, useUrlStringFilter } from '@/components/entity/filters';
+import {
+    EntitySearchFilters,
+    useUrlStringFilter,
+} from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
 import {

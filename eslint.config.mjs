@@ -38,7 +38,8 @@ const restrictedNativeFormControls = [
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']",
-        message: 'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
+        message:
+            'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
     },
 ];
 

@@ -1,7 +1,9 @@
 import 'server-only';
 
-import { parseApiMutationResponse, type ApiMutationResult } from '@/lib/api-errors';
-import { api, type QueryParams } from '@/server';
+import {
+    parseApiMutationResponse,
+    type ApiMutationResult,
+} from '@/lib/api-errors';
 import {
     rawCourseExamListResponseSchema,
     rawCourseExamSchema,
@@ -9,6 +11,7 @@ import {
     type CourseExamListResponse,
     type CourseExamWriteInput,
 } from '@/lib/course-exams/schemas';
+import { api, type QueryParams } from '@/server';
 
 import type { SchoolCourseExamsParams } from './types';
 
@@ -56,7 +59,9 @@ export const getSchoolCourseExams = async (
     return rawCourseExamListResponseSchema.parse(raw);
 };
 
-const toExamPayload = (input: CourseExamWriteInput): Record<string, unknown> => ({
+const toExamPayload = (
+    input: CourseExamWriteInput,
+): Record<string, unknown> => ({
     enrollmentUuid: input.enrollmentUuid,
     examKind: input.examKind,
     examType: input.examType,

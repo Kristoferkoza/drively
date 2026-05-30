@@ -65,7 +65,10 @@ export async function requestPublicEmailVerificationAction(
                     : undefined,
         };
     } catch (error) {
-        console.error('[requestPublicEmailVerificationAction] API error:', error);
+        console.error(
+            '[requestPublicEmailVerificationAction] API error:',
+            error,
+        );
         return { success: false, message: UNEXPECTED_SERVER_ERROR };
     }
 }

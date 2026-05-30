@@ -4,14 +4,13 @@ import { useTransition } from 'react';
 
 import { Pagination } from '@/components/pagination';
 
-import { cn } from '@/lib/cn';
-
 import type { LicenseCategory } from '@/lib/category';
+import { cn } from '@/lib/cn';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import type { LessonDayGroup } from '../lib/utils';
-import { UpcomingLessonsDaySection } from './UpcomingLessonsDaySection';
 import { LessonScheduleDialog } from './LessonScheduleDialog';
+import { UpcomingLessonsDaySection } from './UpcomingLessonsDaySection';
 import { UpcomingLessonsFilters } from './UpcomingLessonsFilters';
 
 interface UpcomingLessonsProps {
@@ -76,7 +75,9 @@ export const UpcomingLessons = ({
                         lessons={group.lessons}
                         disabled={pending}
                         schoolUuid={schoolUuid}
-                        schedulingOptions={canScheduleLessons ? schedulingOptions : null}
+                        schedulingOptions={
+                            canScheduleLessons ? schedulingOptions : null
+                        }
                     />
                 ))
             )}

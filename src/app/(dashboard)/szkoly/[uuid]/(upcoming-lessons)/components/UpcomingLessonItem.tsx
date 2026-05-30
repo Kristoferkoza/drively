@@ -1,11 +1,11 @@
 import { Car } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
 
 import type { WorkLesson } from '../lib/schemas';
 import { LessonStatusBadge } from './LessonStatusBadge';
-import { TimeRange } from '@/components/time/TimeRange';
 
 export const UpcomingLessonItem = ({ lesson }: { lesson: WorkLesson }) => (
     <div className="bg-muted/50 hover:bg-muted/80 rounded-md px-4 py-2 transition-colors">

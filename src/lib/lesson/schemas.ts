@@ -1,10 +1,15 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { createRawSchema, dateSchema, timeSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateSchema,
+    timeSchema,
+} from '@/lib/schemas/transforms';
 
 export const workLessonStatusSchema = z.preprocess(
-    (value: unknown) => (typeof value === 'string' ? value.toLowerCase() : value),
+    (value: unknown) =>
+        typeof value === 'string' ? value.toLowerCase() : value,
     z.enum(['scheduled', 'completed', 'cancelled']),
 );
 
@@ -82,4 +87,6 @@ export type DrivingLesson = z.infer<typeof drivingLessonSchema>;
 export type DrivingLessonListResponse = z.infer<
     typeof drivingLessonListResponseSchema
 >;
-export type LessonSchedulingOptions = z.infer<typeof lessonSchedulingOptionsSchema>;
+export type LessonSchedulingOptions = z.infer<
+    typeof lessonSchedulingOptionsSchema
+>;

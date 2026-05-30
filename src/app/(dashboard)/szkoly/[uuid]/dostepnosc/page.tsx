@@ -7,11 +7,11 @@ import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHou
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getMyInstructorAvailability } from '../lib/api';
 import {
     updateMyAvailabilityAction,
     updateMyAvailabilityDateExceptionsAction,
 } from '../lib/availability-actions';
-import { getMyInstructorAvailability } from '../lib/api';
 import { AvailabilityDateExceptionsEditor } from './components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from './components/AvailabilityWeeklyEditor';
 

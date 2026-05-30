@@ -3,6 +3,7 @@ import { Building2, Clock, MapPin, Phone } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Separator } from '@/components/ui/separator';
+
 import type { WeeklyAvailability } from '@/lib/time';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';

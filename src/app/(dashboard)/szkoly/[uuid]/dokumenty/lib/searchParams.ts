@@ -1,5 +1,6 @@
-import { createPaginationLoader } from '@/lib/pagination';
 import { parseAsString } from 'nuqs/server';
+
+import { createPaginationLoader } from '@/lib/pagination';
 
 export const loadSchoolDocumentsSearchParams = createPaginationLoader({
     szukaj: parseAsString.withDefault(''),

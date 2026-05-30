@@ -38,11 +38,7 @@ export const useExamClock = ({ session, nowMs }: UseExamClockParams) => {
         ? getGlobalRemainingMs(session, nowMs)
         : 0;
     const phase = getQuestionPhase(currentQuestion, nowMs);
-    const phaseRemainingMs = getPhaseRemainingMs(
-        currentQuestion,
-        phase,
-        nowMs,
-    );
+    const phaseRemainingMs = getPhaseRemainingMs(currentQuestion, phase, nowMs);
 
     return {
         currentQuestion,

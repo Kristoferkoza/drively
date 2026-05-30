@@ -26,7 +26,8 @@ export const CompleteLessonButton = ({
 
             if (result.success) {
                 toast.success(
-                    result.message ?? 'Lekcja została oznaczona jako zakończona.',
+                    result.message ??
+                        'Lekcja została oznaczona jako zakończona.',
                 );
             } else {
                 toast.error(

@@ -3,11 +3,11 @@
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
-import { schoolCourseDocumentUpdateSchema } from './schemas';
 import {
     updateSchoolCourseDocumentService,
     uploadSchoolCourseDocumentFileService,
 } from './api';
+import { schoolCourseDocumentUpdateSchema } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane dokumentu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -90,11 +90,16 @@ export const uploadSchoolCourseDocument = async (
     const mutation = createMutationAction({
         parse: getDocumentUploadInput,
         mutate: ({ documentUuid, payload }) =>
-            uploadSchoolCourseDocumentFileService(schoolUuid, documentUuid, payload),
+            uploadSchoolCourseDocumentFileService(
+                schoolUuid,
+                documentUuid,
+                payload,
+            ),
         isSuccess: (result) => result.success && Boolean(result.data),
         failure: ({ result }) => ({
             success: false,
-            message: result.error?.message ?? 'Nie udało się przesłać dokumentu.',
+            message:
+                result.error?.message ?? 'Nie udało się przesłać dokumentu.',
         }),
         revalidate: ({ result }) =>
             getDocumentPaths(schoolUuid, result.data?.enrollmentUuid),

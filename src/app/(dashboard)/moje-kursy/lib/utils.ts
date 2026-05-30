@@ -13,10 +13,7 @@ export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
         return b.startedAt.getTime() - a.startedAt.getTime();
     });
 
-export const toLessonDateTime = (
-    lesson: DrivingLesson,
-    time: string,
-): Date => {
+export const toLessonDateTime = (lesson: DrivingLesson, time: string): Date => {
     const [hours = '0', minutes = '0', seconds = '0'] = time.split(':');
     const date = new Date(lesson.date);
     date.setHours(Number(hours), Number(minutes), Number(seconds), 0);
@@ -28,7 +25,9 @@ export const getCourseNextLessonDate = (course: MyCourse): Date | null => {
     return toLessonDateTime(course.nextLesson, course.nextLesson.startTime);
 };
 
-export const findNearestLessonCourse = (courses: MyCourse[]): MyCourse | null => {
+export const findNearestLessonCourse = (
+    courses: MyCourse[],
+): MyCourse | null => {
     return courses.reduce<MyCourse | null>((nearest, course) => {
         const currentDate = getCourseNextLessonDate(course);
         if (!currentDate) return nearest;

@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
@@ -109,7 +110,10 @@ export const LessonScheduleDialog = ({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm" variant={lesson ? 'outline' : 'default'}>
-                    <TriggerIcon className="size-4 shrink-0" aria-hidden="true" />
+                    <TriggerIcon
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
                     {lesson ? 'Zmień termin' : 'Zaplanuj jazdę'}
                 </Button>
             </DialogTrigger>
@@ -180,10 +184,12 @@ export const LessonScheduleDialog = ({
                                 name="instructorUuid"
                                 label="Instruktor"
                                 showLabel={false}
-                                options={instructorOptions.map((instructor) => ({
-                                    value: instructor.uuid,
-                                    label: instructor.name,
-                                }))}
+                                options={instructorOptions.map(
+                                    (instructor) => ({
+                                        value: instructor.uuid,
+                                        label: instructor.name,
+                                    }),
+                                )}
                                 defaultValue={
                                     lesson?.instructorUuid ??
                                     instructorOptions[0]?.uuid ??

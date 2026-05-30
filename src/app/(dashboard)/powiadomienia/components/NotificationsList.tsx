@@ -1,24 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    useTransition,
+} from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import { useDashboardNavState } from '@/app/(dashboard)/components/DashboardNavStateProvider';
-
 import { EmptyState } from '@/components/EmptyState';
-import { Pagination } from '@/components/pagination';
 import { SectionHeader } from '@/components/SectionHeader';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import type { Notification, NotificationSection } from '../lib/schemas';
-import { getSectionTitle } from '../lib/utils';
+import { useDashboardNavState } from '@/app/(dashboard)/components/DashboardNavStateProvider';
+
 import {
     markAllNotificationsAsReadAction,
     markNotificationAsReadAction,
 } from '../lib/actions';
+import type { Notification, NotificationSection } from '../lib/schemas';
+import { getSectionTitle } from '../lib/utils';
 import { NotificationItem } from './NotificationItem';
 
 export const NotificationsList = ({
@@ -52,21 +58,18 @@ export const NotificationsList = ({
         [setNavState],
     );
 
-    const setNotificationRead = useCallback(
-        (uuid: string, read: boolean) => {
-            setLocalSections((prev) =>
-                prev.map((section) => ({
-                    ...section,
-                    items: section.items.map((notification) =>
-                        notification.uuid === uuid
-                            ? { ...notification, read }
-                            : notification,
-                    ),
-                })),
-            );
-        },
-        [],
-    );
+    const setNotificationRead = useCallback((uuid: string, read: boolean) => {
+        setLocalSections((prev) =>
+            prev.map((section) => ({
+                ...section,
+                items: section.items.map((notification) =>
+                    notification.uuid === uuid
+                        ? { ...notification, read }
+                        : notification,
+                ),
+            })),
+        );
+    }, []);
 
     const findNotification = useCallback(
         (uuid: string): Notification | undefined =>
@@ -122,7 +125,10 @@ export const NotificationsList = ({
 
             if (result.success && typeof result.unreadCount === 'number') {
                 updateUnreadBadge(result.unreadCount);
-                toast.success(result.message ?? 'Powiadomienia oznaczone jako przeczytane.');
+                toast.success(
+                    result.message ??
+                        'Powiadomienia oznaczone jako przeczytane.',
+                );
                 router.refresh();
                 return;
             }
@@ -159,9 +165,8 @@ export const NotificationsList = ({
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-muted-foreground text-sm">
-                    Kanał platformowy jest aktywny teraz. E-mail, SMS i push
-                    są przygotowane w kontrakcie API do późniejszego
-                    podłączenia.
+                    Kanał platformowy jest aktywny teraz. E-mail, SMS i push są
+                    przygotowane w kontrakcie API do późniejszego podłączenia.
                 </p>
 
                 <Button

@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 
-
 // TODO: make this reusable, extract somewhere
 // const notFound = async (request: NextRequest) => {
 //     const origin = new URL(request.url).origin;
@@ -20,9 +19,8 @@ import { redirect } from 'next/navigation';
 //     });
 // };
 
-export async function GET(
+export async function GET() {
     // request: NextRequest,
-) {
     // const profile = await getMyProfileBasic();
     // if (!profile) throw new Error('/zajecia/spotkanie/[uuid]/ PROFILE BASIC');
 

@@ -9,7 +9,7 @@ export const StickyCTAWrapper = ({
 }) => (
     <div
         className={cn(
-            'bg-background/80 z-20 sticky bottom-18 -mx-4 border-t px-4 py-4 backdrop-blur sm:bottom-0',
+            'bg-background/80 sticky bottom-18 z-20 -mx-4 border-t px-4 py-4 backdrop-blur sm:bottom-0',
             className,
         )}
     >

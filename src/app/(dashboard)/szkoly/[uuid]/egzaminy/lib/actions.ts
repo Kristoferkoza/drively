@@ -12,14 +12,18 @@ import {
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
-const parseOptionalNumber = (value: FormDataEntryValue | null): number | null => {
+const parseOptionalNumber = (
+    value: FormDataEntryValue | null,
+): number | null => {
     const text = String(value ?? '').trim();
     if (!text) return null;
     const numberValue = Number(text);
     return Number.isFinite(numberValue) ? numberValue : null;
 };
 
-const parseOptionalBoolean = (value: FormDataEntryValue | null): boolean | null => {
+const parseOptionalBoolean = (
+    value: FormDataEntryValue | null,
+): boolean | null => {
     const text = String(value ?? '').trim();
     if (!text) return null;
     if (text === 'true') return true;
@@ -51,7 +55,9 @@ const getExamCreateInput = (
 
     return {
         success: true,
-        data: validatedFields.data as CourseExamWriteInput & { schoolUuid: string },
+        data: validatedFields.data as CourseExamWriteInput & {
+            schoolUuid: string;
+        },
     };
 };
 
@@ -78,7 +84,10 @@ const getExamUpdateInput = (
     };
 };
 
-const getExamPaths = (schoolUuid: string, enrollmentUuid?: string): string[] => [
+const getExamPaths = (
+    schoolUuid: string,
+    enrollmentUuid?: string,
+): string[] => [
     `/szkoly/${schoolUuid}`,
     `/szkoly/${schoolUuid}/egzaminy`,
     ...(enrollmentUuid
@@ -86,13 +95,16 @@ const getExamPaths = (schoolUuid: string, enrollmentUuid?: string): string[] => 
         : []),
 ];
 
-const schoolCourseExamSaved = <TData,>(result: { success: boolean; data?: TData }) => {
+const schoolCourseExamSaved = <TData>(result: {
+    success: boolean;
+    data?: TData;
+}) => {
     return result.success && Boolean(result.data);
 };
 
-const getExamMutationErrorMessage = (
-    result: { error?: { message: string } },
-): string => result.error?.message ?? UNEXPECTED_ERROR_MESSAGE;
+const getExamMutationErrorMessage = (result: {
+    error?: { message: string };
+}): string => result.error?.message ?? UNEXPECTED_ERROR_MESSAGE;
 
 export const createSchoolCourseExam = createMutationAction({
     parse: getExamCreateInput,
@@ -120,7 +132,10 @@ export const updateSchoolCourseExam = createMutationAction({
         success: false,
         message: getExamMutationErrorMessage(result),
     }),
-    success: () => ({ success: true, message: 'Egzamin został zaktualizowany.' }),
+    success: () => ({
+        success: true,
+        message: 'Egzamin został zaktualizowany.',
+    }),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolCourseExam',

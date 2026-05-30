@@ -15,9 +15,9 @@ import {
 } from 'lucide-react';
 import { z } from 'zod';
 
-import { api } from '@/server';
-
 import type { BgIconColor } from '@/components/BgIcon';
+
+import { api } from '@/server';
 
 import type { TheoryModule, TheoryModuleId } from './types';
 
@@ -33,7 +33,14 @@ export const theoryModuleIdSchema = z.enum([
     'accident-and-first-aid',
 ]);
 
-const bgIconColorSchema = z.enum(['blue', 'purple', 'yellow', 'red', 'green', 'gray']);
+const bgIconColorSchema = z.enum([
+    'blue',
+    'purple',
+    'yellow',
+    'red',
+    'green',
+    'gray',
+]);
 
 const theoryCategorySchema = z.object({
     id: theoryModuleIdSchema,

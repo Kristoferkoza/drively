@@ -19,7 +19,7 @@ export const DrivingProgressCard = ({
         <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
             <div className="flex items-start justify-between">
                 <div className="flex-1 space-y-2">
-                    <IconText showBackground={true} icon={Car} bgColor='purple'>
+                    <IconText showBackground={true} icon={Car} bgColor="purple">
                         <span className="text-sm font-bold text-gray-950">
                             Praktyka
                         </span>
@@ -48,7 +48,7 @@ export const DrivingProgressCard = ({
                     <Button className="group mt-2">
                         Umów jazdę
                         <ArrowRight
-                            className="size-4 transition-transform group-hover:translate-x-1 shrink-0"
+                            className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
                             aria-hidden="true"
                         />
                     </Button>

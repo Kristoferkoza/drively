@@ -49,7 +49,9 @@ export const changePasswordAction = async (
     if (response.status === 204) return;
 
     if (response.status === 400) {
-        throw new ChangePasswordError(await getFirstValidationMessage(response));
+        throw new ChangePasswordError(
+            await getFirstValidationMessage(response),
+        );
     }
 
     throw new ChangePasswordError(

@@ -7,12 +7,15 @@ import {
 } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
-import { schoolVehicleFormSchema, type SchoolVehicleFormInput } from './schemas';
 import {
     createSchoolVehicleService,
     deactivateSchoolVehicleService,
     updateSchoolVehicleService,
 } from './api';
+import {
+    schoolVehicleFormSchema,
+    type SchoolVehicleFormInput,
+} from './schemas';
 import type { SchoolVehicleMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane pojazdu.';
@@ -41,8 +44,12 @@ const getVehicleFormInput = (formData: FormData) =>
         licenseCategory: formData.get('licenseCategory'),
         transmission: formData.get('transmission'),
         status: formData.get('status'),
-        inspectionValidUntil: toNullableDate(formData.get('inspectionValidUntil')),
-        insuranceValidUntil: toNullableDate(formData.get('insuranceValidUntil')),
+        inspectionValidUntil: toNullableDate(
+            formData.get('inspectionValidUntil'),
+        ),
+        insuranceValidUntil: toNullableDate(
+            formData.get('insuranceValidUntil'),
+        ),
         serviceNotes: String(formData.get('serviceNotes') ?? ''),
     });
 

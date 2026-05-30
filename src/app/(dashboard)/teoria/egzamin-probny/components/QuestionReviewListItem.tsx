@@ -33,7 +33,7 @@ export const QuestionReviewListItem = ({
                 <p className="truncate font-bold">
                     Pytanie {item.questionNumber}
                 </p>
-                <p className="truncate text-muted-foreground text-xs">
+                <p className="text-muted-foreground truncate text-xs">
                     {statusMeta.label} · {item.awardedPoints} /{' '}
                     {item.question.points} pkt
                 </p>

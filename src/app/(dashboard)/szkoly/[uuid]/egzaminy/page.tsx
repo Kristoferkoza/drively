@@ -1,14 +1,14 @@
-import type { SearchParams } from 'nuqs/server';
 import { ClipboardCheck } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolStudents } from '../kursanci/lib/api';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 import { ExamsSection } from './components/ExamsSection';
 import { ExamsSummaryCards } from './components/ExamsSummaryCards';
-import { loadSchoolExamsSearchParams } from './lib/searchParams';
 import { getSchoolCourseExams } from './lib/api';
+import { loadSchoolExamsSearchParams } from './lib/searchParams';
 
 export default async function SchoolExamsPage({
     params,
@@ -77,7 +77,9 @@ export default async function SchoolExamsPage({
                 schoolUuid={uuid}
                 exams={exams}
                 students={students.items}
-                canManageExams={access.canManageExams || access.canManageStudents}
+                canManageExams={
+                    access.canManageExams || access.canManageStudents
+                }
             />
         </div>
     );

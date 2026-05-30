@@ -38,7 +38,9 @@ interface SchoolAccessRedirectOptions extends SchoolAccessOptions {
     redirectTo: string;
 }
 
-export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
+export const buildSchoolAccess = (
+    schoolDetails: SchoolDetails,
+): SchoolAccess => {
     const permissions = schoolDetails.permissions;
 
     return {
@@ -48,7 +50,10 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
         canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
         canViewLessons: hasPermissionGroup(permissions, 'lessonView'),
         canManageLessons: hasPermissionGroup(permissions, 'lessonManage'),
-        canManageAvailability: hasPermission(permissions, 'canManageAvailability'),
+        canManageAvailability: hasPermission(
+            permissions,
+            'canManageAvailability',
+        ),
         canViewStudents: hasPermissionGroup(permissions, 'studentView'),
         canManageStudents: hasPermissionGroup(permissions, 'studentManage'),
         canViewDocuments: hasPermissionGroup(permissions, 'documentView'),
@@ -83,7 +88,10 @@ export const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess =>
             permissions,
             'schoolSettingsView',
         ),
-        canEditSchoolSettings: hasPermission(permissions, 'canEditSchoolSettings'),
+        canEditSchoolSettings: hasPermission(
+            permissions,
+            'canEditSchoolSettings',
+        ),
     };
 };
 
@@ -116,21 +124,28 @@ export const canAccessSchool = (
 
     if (
         options.requireAll?.length &&
-        !hasAllPermissions(permissions, options.requireAll as readonly PermissionKey[])
+        !hasAllPermissions(
+            permissions,
+            options.requireAll as readonly PermissionKey[],
+        )
     ) {
         return false;
     }
 
     if (
         options.requireGroupsAny?.length &&
-        !options.requireGroupsAny.some((group) => hasPermissionGroup(permissions, group))
+        !options.requireGroupsAny.some((group) =>
+            hasPermissionGroup(permissions, group),
+        )
     ) {
         return false;
     }
 
     if (
         options.requireGroupsAll?.length &&
-        !options.requireGroupsAll.every((group) => hasPermissionGroup(permissions, group))
+        !options.requireGroupsAll.every((group) =>
+            hasPermissionGroup(permissions, group),
+        )
     ) {
         return false;
     }

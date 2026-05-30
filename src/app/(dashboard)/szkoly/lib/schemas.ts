@@ -1,5 +1,6 @@
-import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
 import { z } from 'zod';
+
+import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
 
 export const schoolMembershipSchema = z.object({
     uuid: z.uuid(),

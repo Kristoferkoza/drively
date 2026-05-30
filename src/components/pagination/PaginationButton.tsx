@@ -2,8 +2,7 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-interface PaginationButtonProps
-    extends React.HTMLAttributes<HTMLButtonElement> {
+interface PaginationButtonProps extends React.HTMLAttributes<HTMLButtonElement> {
     icon: React.ComponentType<{ className?: string }>;
     label: string;
     onClick: () => void;

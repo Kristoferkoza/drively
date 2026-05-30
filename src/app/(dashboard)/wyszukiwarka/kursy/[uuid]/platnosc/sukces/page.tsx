@@ -33,7 +33,6 @@ export default async function CoursePaymentSuccessPage({
                 </p>
             </div>
 
-
             {paymentReference && (
                 <Card className="w-full">
                     <CardHeader>

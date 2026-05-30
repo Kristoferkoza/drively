@@ -12,7 +12,6 @@ export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export const coursePaymentStatusSchema = z.enum(['SUCCEEDED', 'FAILED']);
 export const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
-
 export const courseReviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),

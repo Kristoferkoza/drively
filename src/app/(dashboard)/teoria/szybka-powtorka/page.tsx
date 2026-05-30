@@ -21,7 +21,9 @@ interface QuickReviewPageProps {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function QuickReviewPage({ searchParams }: QuickReviewPageProps) {
+export default async function QuickReviewPage({
+    searchParams,
+}: QuickReviewPageProps) {
     const resolvedSearchParams = await searchParams;
     const licenseCategories = await getTheoryLicenseCategories();
     const selectedLicenseCategoryCode =

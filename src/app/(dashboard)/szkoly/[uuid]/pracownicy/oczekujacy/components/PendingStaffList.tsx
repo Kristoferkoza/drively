@@ -7,11 +7,11 @@ import { toast } from 'sonner';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Card } from '@/components/ui/card';
 
-import type { PendingStaffMember } from '../lib/schemas';
 import {
     approvePendingStaffRequestAction,
     rejectPendingStaffRequestAction,
 } from '../lib/actions';
+import type { PendingStaffMember } from '../lib/schemas';
 import { PendingRequestCard } from './PendingRequestCard';
 
 interface PendingStaffListProps {
@@ -33,9 +33,13 @@ export const PendingStaffList = ({
             );
 
             if (result.success) {
-                toast.success(result.message ?? 'Pracownik został zatwierdzony.');
+                toast.success(
+                    result.message ?? 'Pracownik został zatwierdzony.',
+                );
             } else {
-                toast.error(result.message ?? 'Nie udało się zatwierdzić zgłoszenia.');
+                toast.error(
+                    result.message ?? 'Nie udało się zatwierdzić zgłoszenia.',
+                );
             }
         });
     };
@@ -48,9 +52,13 @@ export const PendingStaffList = ({
             );
 
             if (result.success) {
-                toast.success(result.message ?? 'Zgłoszenie zostało odrzucone.');
+                toast.success(
+                    result.message ?? 'Zgłoszenie zostało odrzucone.',
+                );
             } else {
-                toast.error(result.message ?? 'Nie udało się odrzucić zgłoszenia.');
+                toast.error(
+                    result.message ?? 'Nie udało się odrzucić zgłoszenia.',
+                );
             }
         });
     };

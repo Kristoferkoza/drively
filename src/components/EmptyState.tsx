@@ -136,7 +136,8 @@ export const EmptyState = ({
     buttonHref,
     onButtonClick,
 }: EmptyStateProps) => {
-    const actionButtonSize = variant === 'compact' || variant === 'inline' ? 'sm' : 'default';
+    const actionButtonSize =
+        variant === 'compact' || variant === 'inline' ? 'sm' : 'default';
 
     return (
         <div className={cn(emptyStateVariants({ variant }), className)}>
@@ -148,7 +149,9 @@ export const EmptyState = ({
             </div>
 
             <div className="space-y-2">
-                <h2 className={emptyStateTitleVariants({ variant })}>{title}</h2>
+                <h2 className={emptyStateTitleVariants({ variant })}>
+                    {title}
+                </h2>
 
                 {description && (
                     <p className="text-muted-foreground max-w-prose text-sm text-balance">
@@ -160,7 +163,9 @@ export const EmptyState = ({
             {onButtonClick && buttonText && (
                 <Button onClick={onButtonClick} size={actionButtonSize}>
                     <span>{buttonText}</span>
-                    {Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
+                    {Icon && (
+                        <Icon className="size-5 shrink-0" aria-hidden="true" />
+                    )}
                 </Button>
             )}
 
@@ -168,7 +173,12 @@ export const EmptyState = ({
                 <Button asChild size={actionButtonSize}>
                     <Link href={buttonHref}>
                         <span>{buttonText}</span>
-                        {Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
+                        {Icon && (
+                            <Icon
+                                className="size-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                        )}
                     </Link>
                 </Button>
             )}

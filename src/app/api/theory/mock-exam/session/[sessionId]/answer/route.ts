@@ -1,1 +1,4 @@
-export { dynamic, POST } from '../../../../exam-session/[sessionId]/answer/route';
+export {
+    dynamic,
+    POST,
+} from '../../../../exam-session/[sessionId]/answer/route';

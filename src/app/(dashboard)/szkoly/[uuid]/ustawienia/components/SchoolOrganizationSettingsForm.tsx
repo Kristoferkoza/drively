@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+
 import type { FormState } from '@/types/formState';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
@@ -42,7 +43,7 @@ interface StatTileProps {
 
 const StatTile = ({ label, value, href }: StatTileProps) => {
     const content = (
-        <div className="rounded-xl border bg-muted/40 p-4 transition-colors hover:bg-muted/70">
+        <div className="bg-muted/40 hover:bg-muted/70 rounded-xl border p-4 transition-colors">
             <p className="text-muted-foreground text-sm">{label}</p>
             <p className="mt-1 text-2xl font-bold">{value}</p>
         </div>
@@ -85,14 +86,22 @@ export const SchoolOrganizationSettingsForm = ({
                 <CardHeader>
                     <CardTitle>Organizacja szkoły</CardTitle>
                     <CardDescription>
-                        Zarządzaj danymi rejestrowymi szkoły i sprawdzaj podstawowe
-                        liczniki operacyjne.
+                        Zarządzaj danymi rejestrowymi szkoły i sprawdzaj
+                        podstawowe liczniki operacyjne.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form action={formAction} className="space-y-6">
-                        <input type="hidden" name="schoolUuid" value={schoolUuid} />
-                        <input type="hidden" name="section" value="organization" />
+                        <input
+                            type="hidden"
+                            name="schoolUuid"
+                            value={schoolUuid}
+                        />
+                        <input
+                            type="hidden"
+                            name="section"
+                            value="organization"
+                        />
 
                         <SettingsFormNotice canEdit={canEdit} />
 
@@ -109,14 +118,14 @@ export const SchoolOrganizationSettingsForm = ({
                                     id="joinCode-help"
                                     className="text-muted-foreground text-xs"
                                 >
-                                    Kod służy do wysyłania próśb o dołączenie do kadry
-                                    szkoły.
+                                    Kod służy do wysyłania próśb o dołączenie do
+                                    kadry szkoły.
                                 </p>
                             </div>
 
                             <div className="space-y-2">
                                 <Label>Status rejestru</Label>
-                                <div className="flex min-h-12 items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
+                                <div className="bg-muted/40 flex min-h-12 items-center gap-2 rounded-md border px-3 py-2">
                                     <Badge
                                         variant={
                                             organization.isRegistryVerified
@@ -129,13 +138,17 @@ export const SchoolOrganizationSettingsForm = ({
                                             : 'Niezweryfikowana'}
                                     </Badge>
                                     <span className="text-muted-foreground text-sm">
-                                        {formatDateTime(organization.registryVerifiedAt)}
+                                        {formatDateTime(
+                                            organization.registryVerifiedAt,
+                                        )}
                                     </span>
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="registryNumber">Numer w rejestrze</Label>
+                                <Label htmlFor="registryNumber">
+                                    Numer w rejestrze
+                                </Label>
                                 <Input
                                     id="registryNumber"
                                     name="registryNumber"
@@ -151,18 +164,26 @@ export const SchoolOrganizationSettingsForm = ({
                                 <Input
                                     id="registryAuthority"
                                     name="registryAuthority"
-                                    defaultValue={organization.registryAuthority}
+                                    defaultValue={
+                                        organization.registryAuthority
+                                    }
                                     disabled={!canEdit || pending}
                                 />
                             </div>
                         </div>
 
                         <div className="flex justify-end">
-                            <Button type="submit" disabled={!canEdit || pending}>
+                            <Button
+                                type="submit"
+                                disabled={!canEdit || pending}
+                            >
                                 {pending ? (
                                     <Spinner />
                                 ) : (
-                                    <Save className="size-4" aria-hidden="true" />
+                                    <Save
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
                                 )}
                                 Zapisz organizację
                             </Button>

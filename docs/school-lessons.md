@@ -39,7 +39,7 @@ The dialog disables submit when the selected category has no matching instructor
 
 ```ts
 {
-  conflicts: Array<{ field: string; message: string }>;
+    conflicts: Array<{ field: string; message: string }>;
 }
 ```
 

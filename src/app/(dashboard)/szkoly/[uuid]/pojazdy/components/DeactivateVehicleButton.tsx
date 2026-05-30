@@ -37,7 +37,9 @@ export const DeactivateVehicleButton = ({
                         vehicleUuid,
                     );
                     if (result.success) {
-                        toast.success(result.message ?? 'Pojazd został wycofany.');
+                        toast.success(
+                            result.message ?? 'Pojazd został wycofany.',
+                        );
                         router.refresh();
                     } else {
                         toast.error(

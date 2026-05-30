@@ -1,6 +1,7 @@
 import { Building2, Calendar, FileText, Settings } from 'lucide-react';
 
 import type { TabOption } from '@/components/tab-nav';
+
 import {
     hasPermissionGroup,
     type WorkPermissions,
@@ -32,7 +33,6 @@ export const tabOptions: TabOption[] = [
     { value: 'organizacja', label: 'Organizacja', icon: Building2 },
     { value: 'preferencje', label: 'Preferencje', icon: Settings },
 ];
-
 
 export const getSchoolSettingsTabOptions = (
     permissions: WorkPermissions,

@@ -16,12 +16,9 @@ import {
 
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
 import { useTheoryQuestionFlow } from '../hooks/useTheoryQuestionFlow';
-import { theoryQuestionScopeLabels } from '../lib/question-format';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
-import {
-    submitMistakeAnswerAction,
-    type MistakeAnswerResult,
-} from './actions';
+import { theoryQuestionScopeLabels } from '../lib/question-format';
+import { submitMistakeAnswerAction, type MistakeAnswerResult } from './actions';
 
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];
@@ -83,20 +80,26 @@ export const MistakesQuizClient = ({
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>Nie masz aktualnych błędów do powtórzenia.</CardTitle>
+                    <CardTitle>
+                        Nie masz aktualnych błędów do powtórzenia.
+                    </CardTitle>
                     <CardDescription>
-                        Pytania znikają z tej listy, gdy odpowiesz na nie poprawnie
-                        w quizie albo w kolejnym egzaminie próbnym.
+                        Pytania znikają z tej listy, gdy odpowiesz na nie
+                        poprawnie w quizie albo w kolejnym egzaminie próbnym.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3">
                     <Button asChild>
-                        <Link href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}>
+                        <Link
+                            href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}
+                        >
                             Rozpocznij egzamin
                         </Link>
                     </Button>
                     <Button asChild variant="outline">
-                        <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                        <Link
+                            href={`/teoria?licenseCategory=${licenseCategoryCode}`}
+                        >
                             Wróć do teorii
                         </Link>
                     </Button>
@@ -130,7 +133,9 @@ export const MistakesQuizClient = ({
             nextButtonLabel={getNextButtonLabel}
             secondaryAction={
                 <Button asChild variant="outline">
-                    <Link href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}>
+                    <Link
+                        href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}
+                    >
                         Pełny egzamin próbny
                     </Link>
                 </Button>

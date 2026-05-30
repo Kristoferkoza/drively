@@ -24,7 +24,10 @@ export const getNotificationPreferencesAction =
             const raw = await response.json();
             return notificationPreferencesSchema.parse(raw);
         } catch (error) {
-            console.error('[getNotificationPreferencesAction] API error:', error);
+            console.error(
+                '[getNotificationPreferencesAction] API error:',
+                error,
+            );
             return null;
         }
     };

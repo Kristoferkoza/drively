@@ -12,7 +12,8 @@ export const ExamsCard = ({ schoolUuid }: { schoolUuid: string }) => (
     >
         <div className="py-2">
             <p className="text-muted-foreground text-sm">
-                Oznaczaj egzaminy wewnętrzne, zapisuj terminy WORD i aktualizuj wyniki kursantów.
+                Oznaczaj egzaminy wewnętrzne, zapisuj terminy WORD i aktualizuj
+                wyniki kursantów.
             </p>
         </div>
     </DashboardCardWrapper>

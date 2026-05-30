@@ -2,11 +2,7 @@ import { BookOpen } from 'lucide-react';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
-export const PricingCard = ({
-    schoolUuid,
-}: {
-    schoolUuid: string;
-}) => {
+export const PricingCard = ({ schoolUuid }: { schoolUuid: string }) => {
     return (
         <DashboardCardWrapper
             title="Cennik"

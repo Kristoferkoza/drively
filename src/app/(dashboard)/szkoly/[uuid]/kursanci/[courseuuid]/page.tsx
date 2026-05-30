@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
+
 import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
-import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
 import { getSchoolStudent, getSchoolStudentReadiness } from '../lib/api';
 

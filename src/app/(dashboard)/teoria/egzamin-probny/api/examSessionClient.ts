@@ -29,7 +29,9 @@ const readExamSessionResponse = async (
     fallbackErrorMessage: string,
 ) => {
     if (!response.ok) {
-        throw new Error(await getApiErrorMessage(response, fallbackErrorMessage));
+        throw new Error(
+            await getApiErrorMessage(response, fallbackErrorMessage),
+        );
     }
 
     return (await response.json()) as ExamSessionPayload;
@@ -46,19 +48,13 @@ export const createExamSession = async (licenseCategoryCode: string) => {
         }),
     });
 
-    return readExamSessionResponse(
-        response,
-        'Nie udało się utworzyć sesji.',
-    );
+    return readExamSessionResponse(response, 'Nie udało się utworzyć sesji.');
 };
 
 export const getExamSession = async (sessionId: string) => {
     const response = await fetch(`/api/theory/exam-session/${sessionId}`);
 
-    return readExamSessionResponse(
-        response,
-        'Nie udało się przywrócić sesji.',
-    );
+    return readExamSessionResponse(response, 'Nie udało się przywrócić sesji.');
 };
 
 export const submitExamAnswer = async ({

@@ -17,9 +17,7 @@ interface MetricProps {
 
 const Metric = ({ label, value, valueClassName }: MetricProps) => (
     <div className="flex-1 text-center">
-        <p className={cn('text-2xl font-bold', valueClassName)}>
-            {value}
-        </p>
+        <p className={cn('text-2xl font-bold', valueClassName)}>{value}</p>
         <p className="text-muted-foreground text-xs">{label}</p>
     </div>
 );
@@ -37,9 +35,7 @@ export const SchoolHeaderCard = ({
         <CardContent className="space-y-4">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-bold">
-                        {school.name}
-                    </h1>
+                    <h1 className="text-xl font-bold">{school.name}</h1>
 
                     <div className="text-muted-foreground flex items-center gap-2 text-sm">
                         <MapPin

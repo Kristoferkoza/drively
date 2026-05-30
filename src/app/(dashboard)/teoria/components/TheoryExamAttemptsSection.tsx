@@ -12,6 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+
 import { cn } from '@/lib/cn';
 
 import type { ExamAttempt } from '../lib/exam-attempts';
@@ -117,7 +118,9 @@ export const TheoryExamAttemptsSection = ({
 
     const card = (
         <Card
-            variant={hasAttempts && showFullHistoryLink ? 'interactive' : undefined}
+            variant={
+                hasAttempts && showFullHistoryLink ? 'interactive' : undefined
+            }
             className={cn(
                 hasAttempts && showFullHistoryLink && 'cursor-pointer',
             )}
@@ -143,8 +146,8 @@ export const TheoryExamAttemptsSection = ({
                                     Nie masz jeszcze zakończonych egzaminów.
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Rozwiąż pierwszy egzamin próbny, a jego wynik
-                                    pojawi się w historii.
+                                    Rozwiąż pierwszy egzamin próbny, a jego
+                                    wynik pojawi się w historii.
                                 </p>
                             </div>
                         </div>
@@ -174,7 +177,10 @@ export const TheoryExamAttemptsSection = ({
             <SectionHeader label="Historia egzaminów" />
 
             {hasAttempts && showFullHistoryLink ? (
-                <Link href={historyHref} className="block focus-ring rounded-xl">
+                <Link
+                    href={historyHref}
+                    className="focus-ring block rounded-xl"
+                >
                     {card}
                 </Link>
             ) : (

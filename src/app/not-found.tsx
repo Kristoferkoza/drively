@@ -2,9 +2,9 @@ import Link from 'next/link';
 
 import { Home } from 'lucide-react';
 
+import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
-import { Footer } from '@/components/Footer';
 
 export default function NotFound() {
     return (

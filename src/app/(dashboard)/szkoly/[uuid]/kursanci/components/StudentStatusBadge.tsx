@@ -1,4 +1,5 @@
 import { StatusBadge } from '@/components/entity';
+
 import {
     getStudentStatusLabel,
     getStudentStatusVariant,

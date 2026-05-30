@@ -3,6 +3,7 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+
 import { cn } from '@/lib/cn';
 
 import { isBinaryAnswer } from '../lib/answer-options';
@@ -34,7 +35,7 @@ export const TheoryAnswerOptionCard = ({
         <button
             type="button"
             className={cn(
-                'group w-full rounded-lg border p-0 text-left text-sm transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed',
+                'group focus-visible:ring-ring w-full rounded-lg border p-0 text-left text-sm transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed',
                 'border-border bg-card',
                 !disabled &&
                     !isSelected &&
@@ -42,7 +43,7 @@ export const TheoryAnswerOptionCard = ({
                 disabled && !hasFeedback && 'opacity-70',
                 isSelected &&
                     !hasFeedback &&
-                    'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm',
+                    'border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2',
                 isCorrect && 'border-green-600/30 bg-green-600/10',
                 isWrongSelection && 'border-red-600/30 bg-red-600/10',
             )}

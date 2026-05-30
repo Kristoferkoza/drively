@@ -10,11 +10,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+
+import type { CourseExam } from '@/lib/course-exams/schemas';
 import {
     getCourseExamKindLabel,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
-import type { CourseExam } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../kursanci/lib/schemas';
 import { ExamForm } from './ExamForm';
@@ -60,9 +61,12 @@ export const ExamsTable = ({
                     {exams.map((exam) => (
                         <TableRow key={exam.uuid}>
                             <TableCell>
-                                <div className="font-bold">{exam.studentName}</div>
+                                <div className="font-bold">
+                                    {exam.studentName}
+                                </div>
                                 <div className="text-muted-foreground text-xs">
-                                    Kat. {exam.category} · {exam.courseLabel || 'Kurs'}
+                                    Kat. {exam.category} ·{' '}
+                                    {exam.courseLabel || 'Kurs'}
                                 </div>
                             </TableCell>
                             <TableCell>
@@ -71,7 +75,10 @@ export const ExamsTable = ({
                             </TableCell>
                             <TableCell>
                                 {exam.scheduledAt ? (
-                                    <DateTime date={exam.scheduledAt} format="datetime" />
+                                    <DateTime
+                                        date={exam.scheduledAt}
+                                        format="datetime"
+                                    />
                                 ) : (
                                     'Bez terminu'
                                 )}

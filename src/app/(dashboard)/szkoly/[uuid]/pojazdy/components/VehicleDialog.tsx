@@ -22,6 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import type { LicenseCategory } from '@/lib/category';
 import type { FormState } from '@/types/formState';
 
@@ -29,7 +30,6 @@ import { createSchoolVehicle, updateSchoolVehicle } from '../lib/actions';
 import type { SchoolVehicle } from '../lib/schemas';
 
 const INITIAL_STATE: FormState = { success: false };
-
 
 interface VehicleDialogProps {
     schoolUuid: string;
@@ -68,7 +68,10 @@ export const VehicleDialog = ({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button size="sm" variant={vehicle ? 'outline' : 'default'}>
-                    <TriggerIcon className="size-4 shrink-0" aria-hidden="true" />
+                    <TriggerIcon
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
                     {triggerLabel ?? (vehicle ? 'Edytuj' : 'Dodaj pojazd')}
                 </Button>
             </DialogTrigger>
@@ -158,7 +161,10 @@ export const VehicleDialog = ({
                             />
                         </FormControlGroup>
 
-                        <FormControlGroup id="transmission" label="Skrzynia biegów">
+                        <FormControlGroup
+                            id="transmission"
+                            label="Skrzynia biegów"
+                        >
                             <SingleSelect
                                 id="transmission"
                                 name="transmission"
@@ -166,7 +172,10 @@ export const VehicleDialog = ({
                                 showLabel={false}
                                 options={[
                                     { value: 'MANUAL', label: 'Manualna' },
-                                    { value: 'AUTOMATIC', label: 'Automatyczna' },
+                                    {
+                                        value: 'AUTOMATIC',
+                                        label: 'Automatyczna',
+                                    },
                                 ]}
                                 defaultValue={vehicle?.transmission ?? 'MANUAL'}
                                 showClearOption={false}
@@ -218,7 +227,10 @@ export const VehicleDialog = ({
                         </FormControlGroup>
                     </div>
 
-                    <FormControlGroup id="serviceNotes" label="Notatki serwisowe">
+                    <FormControlGroup
+                        id="serviceNotes"
+                        label="Notatki serwisowe"
+                    >
                         <Textarea
                             id="serviceNotes"
                             name="serviceNotes"

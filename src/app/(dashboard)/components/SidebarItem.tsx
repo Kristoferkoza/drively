@@ -39,10 +39,7 @@ export const SidebarItem = ({
             <span className="flex-1">{label}</span>
 
             {badge ? (
-                <Badge
-                    variant="primary"
-                    className="rounded-full"
-                >
+                <Badge variant="primary" className="rounded-full">
                     {badge > 99 ? '99+' : badge}
                 </Badge>
             ) : null}

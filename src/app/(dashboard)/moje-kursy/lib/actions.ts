@@ -13,7 +13,9 @@ import {
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
-const normalizeOptionalDateTime = (value: FormDataEntryValue | null): string | null => {
+const normalizeOptionalDateTime = (
+    value: FormDataEntryValue | null,
+): string | null => {
     const text = String(value ?? '').trim();
     if (!text) return null;
     return text;
@@ -33,7 +35,8 @@ export const createMyCourseStateExamAction = async (
         examKind: 'STATE',
         examType,
         status: 'SCHEDULED',
-        scheduledAt: normalizeOptionalDateTime(formData.get('scheduledAt')) ?? undefined,
+        scheduledAt:
+            normalizeOptionalDateTime(formData.get('scheduledAt')) ?? undefined,
         resultNote: String(formData.get('resultNote') ?? ''),
     });
 
@@ -46,7 +49,6 @@ export const createMyCourseStateExamAction = async (
 
     return { success: true, message: 'Termin egzaminu WORD został zapisany.' };
 };
-
 
 const DOCUMENT_UPLOAD_ERROR_MESSAGE = 'Nie udało się przesłać dokumentu.';
 
@@ -70,7 +72,11 @@ export const uploadMyCourseDocumentAction = async (
     const payload = new FormData();
     payload.set('file', file);
 
-    const result = await uploadMyCourseDocumentFile(courseUuid, documentUuid, payload);
+    const result = await uploadMyCourseDocumentFile(
+        courseUuid,
+        documentUuid,
+        payload,
+    );
     if (!result) {
         return { success: false, message: DOCUMENT_UPLOAD_ERROR_MESSAGE };
     }
@@ -78,9 +84,11 @@ export const uploadMyCourseDocumentAction = async (
     revalidatePath('/moje-kursy');
     revalidatePath(`/moje-kursy/${courseUuid}`);
 
-    return { success: true, message: 'Dokument został przesłany do weryfikacji.' };
+    return {
+        success: true,
+        message: 'Dokument został przesłany do weryfikacji.',
+    };
 };
-
 
 const REVIEW_CREATE_ERROR_MESSAGE = 'Nie udało się dodać opinii.';
 

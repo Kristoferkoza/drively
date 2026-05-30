@@ -12,16 +12,16 @@ import {
     User,
 } from 'lucide-react';
 
-import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { IconText } from '@/components/IconText';
+import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
+import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { MyCourse } from '../lib/schemas';
 import {
     formatDateLabel,
@@ -72,7 +72,10 @@ export const CourseDetails = ({
                 <CardHeader className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                         <CardTitle>{title}</CardTitle>
-                        <Badge variant={statusMeta.badgeVariant} showIcon={false}>
+                        <Badge
+                            variant={statusMeta.badgeVariant}
+                            showIcon={false}
+                        >
                             {statusMeta.label}
                         </Badge>
                         {paymentMeta ? (
@@ -180,11 +183,18 @@ export const CourseDetails = ({
                         </IconText>
 
                         {course.instructor.phone ? (
-                            <Button variant="outline" className="w-full" asChild>
+                            <Button
+                                variant="outline"
+                                className="w-full"
+                                asChild
+                            >
                                 <a
                                     href={`tel:${course.instructor.phone.replace(/\s/g, '')}`}
                                 >
-                                    <Phone className="size-4 shrink-0" aria-hidden="true" />
+                                    <Phone
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
                                     Zadzwoń do instruktora
                                 </a>
                             </Button>
@@ -225,18 +235,32 @@ export const CourseDetails = ({
                         </p>
 
                         {course.school.email ? (
-                            <Button variant="outline" className="w-full" asChild>
+                            <Button
+                                variant="outline"
+                                className="w-full"
+                                asChild
+                            >
                                 <a href={`mailto:${course.school.email}`}>
-                                    <Mail className="size-4 shrink-0" aria-hidden="true" />
+                                    <Mail
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
                                     Napisz do szkoły
                                 </a>
                             </Button>
                         ) : course.school.phone ? (
-                            <Button variant="outline" className="w-full" asChild>
+                            <Button
+                                variant="outline"
+                                className="w-full"
+                                asChild
+                            >
                                 <a
                                     href={`tel:${course.school.phone.replace(/\s/g, '')}`}
                                 >
-                                    <Phone className="size-4 shrink-0" aria-hidden="true" />
+                                    <Phone
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
                                     Zadzwoń do szkoły
                                 </a>
                             </Button>

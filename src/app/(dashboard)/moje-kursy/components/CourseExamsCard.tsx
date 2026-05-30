@@ -6,25 +6,25 @@ import { useRouter } from 'next/navigation';
 import { CalendarCheck, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { DateTime } from '@/components/time/DateTime';
 import { SingleSelect } from '@/components/select';
+import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import { courseExamTypeOptions } from '@/lib/course-exams/constants';
+import type { CourseExam } from '@/lib/course-exams/schemas';
 import {
     getCourseExamKindLabel,
     getCourseExamStatusLabel,
     getCourseExamStatusVariant,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
-import type { CourseExam } from '@/lib/course-exams/schemas';
 import type { FormState } from '@/types/formState';
 
 const INITIAL_STATE: FormState = { success: false };
-
 
 interface CourseExamsCardProps {
     exams: CourseExam[];
@@ -67,7 +67,7 @@ export const CourseExamsCard = ({
                     {exams.map((exam) => (
                         <div
                             key={exam.uuid}
-                            className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div className="space-y-1 text-sm">
                                 <div className="font-bold">
@@ -76,7 +76,10 @@ export const CourseExamsCard = ({
                                 </div>
                                 <div className="text-muted-foreground text-xs">
                                     {exam.scheduledAt ? (
-                                        <DateTime date={exam.scheduledAt} format="datetime" />
+                                        <DateTime
+                                            date={exam.scheduledAt}
+                                            format="datetime"
+                                        />
                                     ) : (
                                         'Bez terminu'
                                     )}
@@ -91,7 +94,9 @@ export const CourseExamsCard = ({
                                 ) : null}
                             </div>
                             <Badge
-                                variant={getCourseExamStatusVariant(exam.status)}
+                                variant={getCourseExamStatusVariant(
+                                    exam.status,
+                                )}
                                 showIcon={false}
                             >
                                 {getCourseExamStatusLabel(exam.status)}
@@ -101,12 +106,18 @@ export const CourseExamsCard = ({
                 </div>
             ) : (
                 <p className="text-muted-foreground text-sm">
-                    Nie masz jeszcze wpisanych egzaminów wewnętrznych ani terminów WORD.
+                    Nie masz jeszcze wpisanych egzaminów wewnętrznych ani
+                    terminów WORD.
                 </p>
             )}
 
-            <form action={formAction} className="grid gap-2 rounded-lg border p-3">
-                <div className="text-sm font-bold">Dodaj termin egzaminu WORD</div>
+            <form
+                action={formAction}
+                className="grid gap-2 rounded-lg border p-3"
+            >
+                <div className="text-sm font-bold">
+                    Dodaj termin egzaminu WORD
+                </div>
                 <div className="grid gap-2 md:grid-cols-[10rem_1fr]">
                     <SingleSelect
                         name="examType"
@@ -128,7 +139,11 @@ export const CourseExamsCard = ({
                     aria-label="Notatka do egzaminu WORD"
                 />
                 <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? <Spinner /> : <Save className="size-4 shrink-0" aria-hidden="true" />}
+                    {pending ? (
+                        <Spinner />
+                    ) : (
+                        <Save className="size-4 shrink-0" aria-hidden="true" />
+                    )}
                     Zapisz termin WORD
                 </Button>
             </form>

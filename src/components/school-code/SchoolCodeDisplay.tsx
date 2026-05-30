@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { Check, Copy, UserPlus } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { IconText } from '@/components/IconText';
 
 interface SchoolCodeDisplayProps {
     schoolCode: string;

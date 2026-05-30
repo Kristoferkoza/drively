@@ -3,7 +3,5 @@
         "eslint --fix --max-warnings=0",
         "prettier --write --ignore-unknown"
     ],
-    "*.{css,html,json,md,yaml}": [
-        "prettier --write --ignore-unknown"
-    ]
+    "*.{css,html,json,md,yaml}": ["prettier --write --ignore-unknown"]
 }

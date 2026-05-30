@@ -1,18 +1,17 @@
 import 'server-only';
 
-import { api } from '@/server';
-
+import {
+    rawCourseExamSchema,
+    type CourseExam,
+    type CourseExamWriteInput,
+} from '@/lib/course-exams/schemas';
 import {
     rawCourseDocumentSchema,
     rawCourseReadinessSchema,
     type CourseDocument,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
-import {
-    rawCourseExamSchema,
-    type CourseExam,
-    type CourseExamWriteInput,
-} from '@/lib/course-exams/schemas';
+import { api } from '@/server';
 
 import {
     rawCourseReviewSchema,
@@ -39,11 +38,12 @@ export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
     return rawMyCourseSchema.parse(raw);
 };
 
-
 export const getMyCourseReadiness = async (
     uuid: string,
 ): Promise<CourseReadiness | null> => {
-    const response = await api.get(`/api/v1/schools/my-courses/${uuid}/readiness/`);
+    const response = await api.get(
+        `/api/v1/schools/my-courses/${uuid}/readiness/`,
+    );
     if (response.status === 404) return null;
     if (!response.ok) return null;
 
@@ -51,10 +51,12 @@ export const getMyCourseReadiness = async (
     return rawCourseReadinessSchema.parse(raw);
 };
 
-
 export const createMyCourseStateExam = async (
     uuid: string,
-    input: Omit<CourseExamWriteInput, 'schoolUuid' | 'examUuid' | 'enrollmentUuid'>,
+    input: Omit<
+        CourseExamWriteInput,
+        'schoolUuid' | 'examUuid' | 'enrollmentUuid'
+    >,
 ): Promise<CourseExam | null> => {
     const payload: Record<string, unknown> = {
         examKind: input.examKind,
@@ -84,7 +86,6 @@ export const createMyCourseStateExam = async (
     return rawCourseExamSchema.parse(raw);
 };
 
-
 export const uploadMyCourseDocumentFile = async (
     courseUuid: string,
     documentUuid: string,
@@ -110,7 +111,6 @@ export const uploadMyCourseDocumentFile = async (
     return rawCourseDocumentSchema.parse(raw);
 };
 
-
 export interface CourseReviewCreateInput {
     rating: number;
     comment: string;
@@ -121,7 +121,9 @@ export interface CourseReviewMutationResult {
     errorMessage?: string;
 }
 
-const extractApiErrorMessage = async (response: Response): Promise<string | undefined> => {
+const extractApiErrorMessage = async (
+    response: Response,
+): Promise<string | undefined> => {
     try {
         const payload = await response.json();
         if (typeof payload?.detail === 'string') return payload.detail;
@@ -137,10 +139,16 @@ const extractApiErrorMessage = async (response: Response): Promise<string | unde
         ) {
             return payload.non_field_errors[0];
         }
-        if (Array.isArray(payload?.rating) && typeof payload.rating[0] === 'string') {
+        if (
+            Array.isArray(payload?.rating) &&
+            typeof payload.rating[0] === 'string'
+        ) {
             return payload.rating[0];
         }
-        if (Array.isArray(payload?.comment) && typeof payload.comment[0] === 'string') {
+        if (
+            Array.isArray(payload?.comment) &&
+            typeof payload.comment[0] === 'string'
+        ) {
             return payload.comment[0];
         }
     } catch {

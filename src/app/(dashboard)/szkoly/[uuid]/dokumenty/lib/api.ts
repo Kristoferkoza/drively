@@ -1,6 +1,9 @@
 import 'server-only';
 
-import { parseApiMutationResponse, type ApiMutationResult } from '@/lib/api-errors';
+import {
+    parseApiMutationResponse,
+    type ApiMutationResult,
+} from '@/lib/api-errors';
 import { api, type QueryParams } from '@/server';
 
 import {
@@ -10,7 +13,6 @@ import {
     type SchoolCourseDocumentListResponse,
     type SchoolCourseDocumentUpdateInput,
 } from './schemas';
-
 import type { SchoolDocumentsParams } from './types';
 
 const getDocumentsPath = (schoolUuid: string) =>
@@ -49,7 +51,8 @@ export const getSchoolCourseDocuments = async (
     return rawSchoolCourseDocumentListResponseSchema.parse(raw);
 };
 
-type SchoolCourseDocumentMutationResult = ApiMutationResult<SchoolCourseDocument>;
+type SchoolCourseDocumentMutationResult =
+    ApiMutationResult<SchoolCourseDocument>;
 
 const parseDocumentMutationResponse = (
     response: Response,

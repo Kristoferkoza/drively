@@ -1,4 +1,5 @@
 import Link from 'next/link';
+
 import { ArrowRight, BookOpen, Home } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';

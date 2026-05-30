@@ -53,7 +53,9 @@ export interface CreateEnrollmentResult {
     paymentReference?: string;
 }
 
-const firstMessage = (...values: Array<string[] | undefined>): string | null => {
+const firstMessage = (
+    ...values: Array<string[] | undefined>
+): string | null => {
     for (const value of values) {
         const [message] = value ?? [];
         if (message) return message;

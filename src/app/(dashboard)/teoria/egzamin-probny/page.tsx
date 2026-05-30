@@ -8,7 +8,6 @@ import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
 } from '../lib/license-categories';
-
 import { ExamClient } from './components/ExamClient';
 
 export const metadata: Metadata = {

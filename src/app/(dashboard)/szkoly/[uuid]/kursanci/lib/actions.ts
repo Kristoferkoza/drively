@@ -31,7 +31,10 @@ export const updateStudentReadiness = async (
         theoryCompleted: getCheckboxValue(formData, 'theoryCompleted'),
         theoryPassedInWord: getCheckboxValue(formData, 'theoryPassedInWord'),
         firstAidCompleted: getCheckboxValue(formData, 'firstAidCompleted'),
-        internalExamRequired: getCheckboxValue(formData, 'internalExamRequired'),
+        internalExamRequired: getCheckboxValue(
+            formData,
+            'internalExamRequired',
+        ),
         internalTheoryExamPassed: getCheckboxValue(
             formData,
             'internalTheoryExamPassed',

@@ -21,7 +21,9 @@ export const getVehicleStatusLabel = (status: VehicleStatus): string => {
 /**
  * Returns a badge variant for a school vehicle status.
  */
-export const getVehicleStatusVariant = (status: VehicleStatus): BadgeVariant => {
+export const getVehicleStatusVariant = (
+    status: VehicleStatus,
+): BadgeVariant => {
     switch (status) {
         case 'ACTIVE':
             return 'success';

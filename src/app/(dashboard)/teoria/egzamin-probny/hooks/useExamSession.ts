@@ -34,8 +34,9 @@ export const useExamSession = ({
     const nowMs = useNow(500);
 
     const [session, setSession] = useState<ExamSessionPayload | null>(null);
-    const [selectedAnswer, setSelectedAnswer] =
-        useState<ExamAnswerKey | null>(null);
+    const [selectedAnswer, setSelectedAnswer] = useState<ExamAnswerKey | null>(
+        null,
+    );
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -58,16 +59,22 @@ export const useExamSession = ({
 
     const canAnswer = phase === 'answer' && !submitting;
 
-    const applySession = useCallback((nextSession: ExamSessionPayload) => {
-        setSession(nextSession);
+    const applySession = useCallback(
+        (nextSession: ExamSessionPayload) => {
+            setSession(nextSession);
 
-        if (nextSession.status === 'in-progress') {
-            setActiveExamSessionId(licenseCategoryCode, nextSession.sessionId);
-            return;
-        }
+            if (nextSession.status === 'in-progress') {
+                setActiveExamSessionId(
+                    licenseCategoryCode,
+                    nextSession.sessionId,
+                );
+                return;
+            }
 
-        clearActiveExamSessionId(licenseCategoryCode);
-    }, [licenseCategoryCode]);
+            clearActiveExamSessionId(licenseCategoryCode);
+        },
+        [licenseCategoryCode],
+    );
 
     const startNewSession = useCallback(async () => {
         setLoading(true);
@@ -117,40 +124,43 @@ export const useExamSession = ({
         }
     }, [applySession, licenseCategoryCode, startNewSession]);
 
-    const submitAnswer = useCallback(async (options?: SubmitAnswerOptions) => {
-        if (!sessionId || !currentQuestionId || submitLockRef.current) {
-            return;
-        }
+    const submitAnswer = useCallback(
+        async (options?: SubmitAnswerOptions) => {
+            if (!sessionId || !currentQuestionId || submitLockRef.current) {
+                return;
+            }
 
-        submitLockRef.current = true;
-        setSubmitting(true);
-        setError(null);
-
-        try {
-            const answerToSubmit = options?.forceEmptyAnswer
-                ? null
-                : selectedAnswer;
-
-            const nextSession = await submitExamAnswer({
-                sessionId,
-                questionId: currentQuestionId,
-                selectedAnswer: answerToSubmit,
-            });
-
-            applySession(nextSession);
-            setSelectedAnswer(null);
+            submitLockRef.current = true;
+            setSubmitting(true);
             setError(null);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Nie udało się zapisać odpowiedzi.',
-            );
-        } finally {
-            setSubmitting(false);
-            submitLockRef.current = false;
-        }
-    }, [applySession, currentQuestionId, selectedAnswer, sessionId]);
+
+            try {
+                const answerToSubmit = options?.forceEmptyAnswer
+                    ? null
+                    : selectedAnswer;
+
+                const nextSession = await submitExamAnswer({
+                    sessionId,
+                    questionId: currentQuestionId,
+                    selectedAnswer: answerToSubmit,
+                });
+
+                applySession(nextSession);
+                setSelectedAnswer(null);
+                setError(null);
+            } catch (err) {
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : 'Nie udało się zapisać odpowiedzi.',
+                );
+            } finally {
+                setSubmitting(false);
+                submitLockRef.current = false;
+            }
+        },
+        [applySession, currentQuestionId, selectedAnswer, sessionId],
+    );
 
     useEffect(() => {
         if (bootRef.current) {

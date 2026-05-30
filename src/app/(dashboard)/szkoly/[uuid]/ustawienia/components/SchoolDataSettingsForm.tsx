@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import type { FormState } from '@/types/formState';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
@@ -52,8 +53,8 @@ export const SchoolDataSettingsForm = ({
             <CardHeader>
                 <CardTitle>Dane szkoły</CardTitle>
                 <CardDescription>
-                    Aktualizuj dane publiczne, adresowe i kontaktowe widoczne w profilu
-                    szkoły oraz używane w panelu pracy.
+                    Aktualizuj dane publiczne, adresowe i kontaktowe widoczne w
+                    profilu szkoły oraz używane w panelu pracy.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -163,7 +164,9 @@ export const SchoolDataSettingsForm = ({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="openingHours">Godziny otwarcia</Label>
+                            <Label htmlFor="openingHours">
+                                Godziny otwarcia
+                            </Label>
                             <Input
                                 id="openingHours"
                                 name="openingHours"

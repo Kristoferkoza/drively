@@ -1,6 +1,7 @@
 import { Car } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { getLicenseCategories } from '@/lib/category/api';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';

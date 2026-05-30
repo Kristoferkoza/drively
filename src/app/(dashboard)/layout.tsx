@@ -3,12 +3,12 @@ import { redirect } from 'next/navigation';
 
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
+import { getCurrentUser } from '@/server';
+
 import { Footer } from '../../components/Footer';
 import { BottomNav } from './components/BottomNav';
 import { DashboardNavStateProvider } from './components/DashboardNavStateProvider';
 import { Sidebar } from './components/Sidebar';
-import { getCurrentUser } from '@/server';
-
 import { getDashboardNavState } from './lib/api';
 
 export const metadata: Metadata = {

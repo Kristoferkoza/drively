@@ -16,11 +16,11 @@ import {
 
 import { TheoryPracticeSessionView } from '../../components/TheoryPracticeSessionView';
 import { useTheoryQuestionFlow } from '../../hooks/useTheoryQuestionFlow';
-import { theoryQuestionScopeLabels } from '../../lib/question-format';
 import type {
     AnswerKey,
     TheoryCategoryQuestion,
 } from '../../lib/category-questions';
+import { theoryQuestionScopeLabels } from '../../lib/question-format';
 import {
     submitCategoryPracticeAnswerAction,
     type CategoryPracticeAnswerResult,
@@ -82,7 +82,9 @@ export const CategoryQuizClient = ({
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-3">
                         <Button asChild>
-                            <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                            <Link
+                                href={`/teoria?licenseCategory=${licenseCategoryCode}`}
+                            >
                                 Wróć do teorii
                             </Link>
                         </Button>
@@ -94,11 +96,14 @@ export const CategoryQuizClient = ({
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>Świetnie, nie ma już pytań do zaliczenia.</CardTitle>
+                    <CardTitle>
+                        Świetnie, nie ma już pytań do zaliczenia.
+                    </CardTitle>
                     <CardDescription>
                         W tej kategorii nie ma aktualnie pytań, które wymagają
                         powtórki. Jeśli odpowiesz błędnie w innym trybie nauki,
-                        pytanie może ponownie pojawić się w odpowiedniej kategorii.
+                        pytanie może ponownie pojawić się w odpowiedniej
+                        kategorii.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3">
@@ -109,7 +114,9 @@ export const CategoryQuizClient = ({
                         </Button>
                     )}
                     <Button asChild>
-                        <Link href={`/teoria?licenseCategory=${licenseCategoryCode}`}>
+                        <Link
+                            href={`/teoria?licenseCategory=${licenseCategoryCode}`}
+                        >
                             Wróć do teorii
                         </Link>
                     </Button>
@@ -124,15 +131,11 @@ export const CategoryQuizClient = ({
             badges={
                 <>
                     <Badge>{categoryName}</Badge>
-                    <Badge showIcon={false}>
-                        {quiz.progressLabel}
-                    </Badge>
+                    <Badge showIcon={false}>{quiz.progressLabel}</Badge>
                     <Badge showIcon={false}>
                         {theoryQuestionScopeLabels[currentQuestion.scope]}
                     </Badge>
-                    <Badge showIcon={false}>
-                        {currentQuestion.points} pkt
-                    </Badge>
+                    <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
                     {currentQuestion.topic && (
                         <Badge variant="pending" showIcon={false}>
                             {currentQuestion.topic}
@@ -155,7 +158,9 @@ export const CategoryQuizClient = ({
             nextButtonLabel={getNextButtonLabel}
             secondaryAction={
                 <Button asChild variant="outline">
-                    <Link href={`/teoria/twoje-bledy?licenseCategory=${licenseCategoryCode}`}>
+                    <Link
+                        href={`/teoria/twoje-bledy?licenseCategory=${licenseCategoryCode}`}
+                    >
                         Twoje błędy
                     </Link>
                 </Button>

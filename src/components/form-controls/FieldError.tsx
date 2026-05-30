@@ -8,7 +8,11 @@ interface FieldErrorProps extends ComponentProps<'p'> {
     message?: string;
 }
 
-export const FieldError = ({ message, className, ...props }: FieldErrorProps) => {
+export const FieldError = ({
+    message,
+    className,
+    ...props
+}: FieldErrorProps) => {
     if (!message) return null;
 
     return (

@@ -1,7 +1,10 @@
 import { StatusBadge } from '@/components/entity';
-import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
 
-import { getDocumentStatusLabel, getDocumentStatusVariant } from '@/lib/status/documents';
+import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
+import {
+    getDocumentStatusLabel,
+    getDocumentStatusVariant,
+} from '@/lib/status/documents';
 
 interface DocumentStatusBadgeProps {
     status: CourseDocumentStatus;

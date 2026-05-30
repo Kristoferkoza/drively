@@ -85,7 +85,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                 {debugUrl ? (
                     <a
                         href={debugUrl}
-                        className="text-primary block break-all text-xs underline underline-offset-4"
+                        className="text-primary block text-xs break-all underline underline-offset-4"
                     >
                         Link testowy: {debugUrl}
                     </a>
@@ -104,7 +104,10 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                         </>
                     ) : (
                         <>
-                            <Repeat2 className="size-4 shrink-0" aria-hidden="true" />
+                            <Repeat2
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                             Wyślij link ponownie
                         </>
                     )}

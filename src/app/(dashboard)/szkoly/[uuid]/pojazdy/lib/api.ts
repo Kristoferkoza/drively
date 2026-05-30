@@ -8,7 +8,6 @@ import {
     type SchoolVehicle,
     type SchoolVehicleFormInput,
 } from './schemas';
-
 import type { SchoolVehicleMutationResult } from './types';
 
 const getVehiclesPath = (schoolUuid: string) =>
@@ -46,7 +45,10 @@ export const getSchoolVehicles = async (
 export const createSchoolVehicleService = async (
     input: SchoolVehicleFormInput,
 ): Promise<SchoolVehicleMutationResult> => {
-    const response = await api.post(getVehiclesPath(input.schoolUuid), toPayload(input));
+    const response = await api.post(
+        getVehiclesPath(input.schoolUuid),
+        toPayload(input),
+    );
     const vehicle = response.ok
         ? schoolVehicleSchema.parse(await response.json())
         : undefined;

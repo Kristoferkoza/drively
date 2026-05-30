@@ -11,7 +11,9 @@ export const StudentsSummaryCards = ({
     students,
     totalCount,
 }: StudentsSummaryCardsProps) => {
-    const visibleActive = students.filter((student) => student.status === 'ACTIVE').length;
+    const visibleActive = students.filter(
+        (student) => student.status === 'ACTIVE',
+    ).length;
     const visibleUnassigned = students.filter(
         (student) => !student.instructor.assigned,
     ).length;

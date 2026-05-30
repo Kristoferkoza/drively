@@ -34,15 +34,15 @@ interface MutationActionConfig<
     mutate: (input: TInput) => Promise<TResult>;
     isSuccess?: (result: TResult) => boolean;
     revalidate?: (context: MutationContext<TInput, TResult>) => string[];
-    success: (context: MutationContext<TInput, TResult>) => MaybePromise<
-        NoInfer<TState>
-    >;
-    failure?: (context: MutationContext<TInput, TResult>) => MaybePromise<
-        NoInfer<TState>
-    >;
-    catchError?: (context: MutationErrorContext<TInput>) => MaybePromise<
-        NoInfer<TState>
-    >;
+    success: (
+        context: MutationContext<TInput, TResult>,
+    ) => MaybePromise<NoInfer<TState>>;
+    failure?: (
+        context: MutationContext<TInput, TResult>,
+    ) => MaybePromise<NoInfer<TState>>;
+    catchError?: (
+        context: MutationErrorContext<TInput>,
+    ) => MaybePromise<NoInfer<TState>>;
     invalidMessage?: string;
     errorMessage?: string;
     logLabel?: string;
@@ -121,7 +121,8 @@ export const createMutationAction = <
             return success(context);
         } catch (error) {
             console.error(`[${logLabel}] API error:`, error);
-            if (catchError) return catchError({ input: validation.data, error });
+            if (catchError)
+                return catchError({ input: validation.data, error });
             return { success: false, message: errorMessage } as TState;
         }
     };

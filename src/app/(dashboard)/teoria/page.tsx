@@ -7,8 +7,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { ProgressCard } from './components/ProgressCard';
 import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
 import { TheoryExamAttemptsSection } from './components/TheoryExamAttemptsSection';
-import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
 import { TheoryLicenseCategorySelect } from './components/TheoryLicenseCategorySelect';
+import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
 import { getTheoryCategories } from './lib/categories';
 import { getExamAttempts } from './lib/exam-attempts';
 import {

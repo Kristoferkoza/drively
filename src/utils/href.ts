@@ -15,7 +15,9 @@
  * @example
  * normalizeWebsiteHref(""); // null
  */
-export const normalizeWebsiteHref = (website?: string | null): string | null => {
+export const normalizeWebsiteHref = (
+    website?: string | null,
+): string | null => {
     const value = website?.trim();
     if (!value) return null;
 

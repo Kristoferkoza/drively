@@ -1,6 +1,7 @@
 import { GraduationCap } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { CategorySelect } from './components/CategorySelect';
 import { getLicenseCategories } from './lib/api';
 

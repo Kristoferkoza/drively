@@ -53,14 +53,19 @@ export const markAllNotificationsAsReadAction =
 
             return {
                 success: true,
-                message: 'Wszystkie powiadomienia zostały oznaczone jako przeczytane.',
+                message:
+                    'Wszystkie powiadomienia zostały oznaczone jako przeczytane.',
                 unreadCount: result.unreadCount,
             };
         } catch (error) {
-            console.error('[markAllNotificationsAsReadAction] API error:', error);
+            console.error(
+                '[markAllNotificationsAsReadAction] API error:',
+                error,
+            );
             return {
                 success: false,
-                message: 'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
+                message:
+                    'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
             };
         }
     };

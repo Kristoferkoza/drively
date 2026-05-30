@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react';
 
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
+
 import type { WeeklyAvailability } from '@/lib/time';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';

@@ -28,7 +28,11 @@ export const FormControlGroup = ({
     ...props
 }: FormControlGroupProps) => (
     <div className={cn('space-y-2', className)} {...props}>
-        <Label htmlFor={id} className={labelClassName} aria-invalid={Boolean(error)}>
+        <Label
+            htmlFor={id}
+            className={labelClassName}
+            aria-invalid={Boolean(error)}
+        >
             {label}
         </Label>
         {children}

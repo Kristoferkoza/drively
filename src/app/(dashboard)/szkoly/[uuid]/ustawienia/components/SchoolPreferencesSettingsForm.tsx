@@ -14,6 +14,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
+
 import type { FormState } from '@/types/formState';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
@@ -49,8 +50,8 @@ export const SchoolPreferencesSettingsForm = ({
             <CardHeader>
                 <CardTitle>Preferencje szkoły</CardTitle>
                 <CardDescription>
-                    Kontroluj podstawowe zachowanie profilu szkoły i widoczność w
-                    publicznych częściach aplikacji.
+                    Kontroluj podstawowe zachowanie profilu szkoły i widoczność
+                    w publicznych częściach aplikacji.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -77,18 +78,19 @@ export const SchoolPreferencesSettingsForm = ({
                                 Szkoła aktywna w systemie
                             </label>
                             <p className="text-muted-foreground mt-1 text-sm">
-                                Aktywna szkoła jest dostępna w publicznej wyszukiwarce i
-                                może obsługiwać bieżące przepływy zapisów oraz panelu pracy.
-                                Wyłączenie tej opcji ukrywa ją z publicznych wyników.
+                                Aktywna szkoła jest dostępna w publicznej
+                                wyszukiwarce i może obsługiwać bieżące przepływy
+                                zapisów oraz panelu pracy. Wyłączenie tej opcji
+                                ukrywa ją z publicznych wyników.
                             </p>
                         </div>
                     </div>
 
-                    <div className="rounded-xl border bg-muted/40 p-4 text-sm text-muted-foreground">
-                        Bardziej szczegółowe preferencje, takie jak automatyczne zapisy,
-                        domyślne reguły planowania lekcji czy polityka widoczności opinii,
-                        powinny trafić tutaj jako osobne pola po dodaniu ich do modelu
-                        backendowego.
+                    <div className="bg-muted/40 text-muted-foreground rounded-xl border p-4 text-sm">
+                        Bardziej szczegółowe preferencje, takie jak automatyczne
+                        zapisy, domyślne reguły planowania lekcji czy polityka
+                        widoczności opinii, powinny trafić tutaj jako osobne
+                        pola po dodaniu ich do modelu backendowego.
                     </div>
 
                     <div className="flex justify-end">

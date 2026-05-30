@@ -28,7 +28,8 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
                     Twoje kursy
                 </h2>
                 <p className="text-muted-foreground text-sm">
-                    Śledź postęp teorii, praktyki, płatności i najbliższe lekcje.
+                    Śledź postęp teorii, praktyki, płatności i najbliższe
+                    lekcje.
                 </p>
             </div>
 

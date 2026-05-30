@@ -1,7 +1,4 @@
-import type {
-    TheoryQuestionMedia,
-    TheoryQuestionMediaType,
-} from './media';
+import type { TheoryQuestionMedia, TheoryQuestionMediaType } from './media';
 
 export type ExamScope = 'basic' | 'specialist';
 export type ExamSessionStatus = 'in-progress' | 'finished' | 'expired';

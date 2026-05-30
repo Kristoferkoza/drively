@@ -18,14 +18,17 @@ const staffMemberBaseSchema = z.object({
     schoolUuid: z.uuid(),
 });
 
-const appendFullName = <T extends { firstName: string; lastName: string; email: string }>(
+const appendFullName = <
+    T extends { firstName: string; lastName: string; email: string },
+>(
     member: T,
 ) => ({
     ...member,
     fullName: `${member.firstName} ${member.lastName}`.trim() || member.email,
 });
 
-export const staffMemberSchema = staffMemberBaseSchema.transform(appendFullName);
+export const staffMemberSchema =
+    staffMemberBaseSchema.transform(appendFullName);
 
 const staffStudentSummarySchema = z.object({
     uuid: z.uuid(),

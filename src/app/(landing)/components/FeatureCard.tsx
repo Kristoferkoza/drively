@@ -18,7 +18,7 @@ export const FeatureCard = ({
             className="mb-4 flex size-12 items-center justify-center rounded-xl bg-blue-100 transition-colors group-hover:bg-blue-600 group-hover:text-white"
             aria-hidden="true"
         >
-            <Icon className="size-6 text-blue-600 transition-colors group-hover:text-white shrink-0" />
+            <Icon className="size-6 shrink-0 text-blue-600 transition-colors group-hover:text-white" />
         </div>
 
         {/* Title and Description */}

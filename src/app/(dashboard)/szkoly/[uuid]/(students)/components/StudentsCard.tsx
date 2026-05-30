@@ -25,7 +25,7 @@ export const StudentsCard = ({
             iconColor="purple"
             contentClassName="pt-2 space-y-4"
         >
-            <div className='space-y-1'>
+            <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
                     <span className="text-foreground text-3xl font-bold">
                         {activeStudents}

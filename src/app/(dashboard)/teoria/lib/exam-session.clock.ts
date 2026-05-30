@@ -48,7 +48,9 @@ export function getQuestionDeadlineAtMs(
     question: Pick<ExamQuestion, 'scope'>,
     startedAtMs: number,
 ): number {
-    return startedAtMs + getQuestionTiming(question).totalSeconds * SECOND_IN_MS;
+    return (
+        startedAtMs + getQuestionTiming(question).totalSeconds * SECOND_IN_MS
+    );
 }
 
 export function getReadDeadlineAtMs(

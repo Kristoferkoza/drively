@@ -28,8 +28,8 @@ Request body:
 
 ```json
 {
-  "rating": 5,
-  "comment": "Świetny instruktor i dobra organizacja."
+    "rating": 5,
+    "comment": "Świetny instruktor i dobra organizacja."
 }
 ```
 
@@ -68,8 +68,8 @@ Review objects expose the visibility status:
 
 ```json
 {
-  "status": "PUBLIC",
-  "statusLabel": "Publiczna"
+    "status": "PUBLIC",
+    "statusLabel": "Publiczna"
 }
 ```
 

@@ -1,7 +1,8 @@
 import { createDateColumn, createDetailsColumn } from '@/components/columns';
-import { DateTime } from '@/components/time/DateTime';
 import { createColumn } from '@/components/static-table';
+import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
+
 import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { SchoolStudent } from '../lib/schemas';
@@ -61,7 +62,9 @@ export const getStudentColumns = (schoolUuid: string) => [
             <div className="space-y-1">
                 <PaymentStatusBadge status={row.payment.status} />
                 <div className="text-muted-foreground text-xs">
-                    {formatPriceWithCurrency(row.payment.amount || row.totalPrice)}
+                    {formatPriceWithCurrency(
+                        row.payment.amount || row.totalPrice,
+                    )}
                 </div>
             </div>
         ),

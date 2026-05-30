@@ -8,7 +8,6 @@ import {
     type Staff,
     type StaffMemberDetails,
 } from './schemas';
-
 import type { StaffListParams } from './types';
 
 const buildStaffListParams = ({
@@ -45,7 +44,6 @@ export const getSchoolStaff = async (
     const raw = await response.json();
     return staffSchema.parse(raw);
 };
-
 
 export const getSchoolStaffMember = async (
     schoolUuid: string,

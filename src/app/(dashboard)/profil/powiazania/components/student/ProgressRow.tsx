@@ -22,7 +22,11 @@ export const ProgressRow = ({
 }: ProgressRowProps) => (
     <div className="space-y-1">
         <div className="text-muted-foreground flex items-center justify-between text-sm">
-            <IconText icon={icon} iconClassName="size-3.5" className='text-xs gap-1'>
+            <IconText
+                icon={icon}
+                iconClassName="size-3.5"
+                className="gap-1 text-xs"
+            >
                 {label}
             </IconText>
             <span className="font-bold">

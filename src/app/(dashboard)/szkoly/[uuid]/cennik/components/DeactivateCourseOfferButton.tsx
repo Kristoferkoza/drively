@@ -32,12 +32,20 @@ export const DeactivateCourseOfferButton = ({
             disabled={disabled || pending}
             onClick={() => {
                 startTransition(async () => {
-                    const result = await deactivateCourseOffer(schoolUuid, offerUuid);
+                    const result = await deactivateCourseOffer(
+                        schoolUuid,
+                        offerUuid,
+                    );
                     if (result.success) {
-                        toast.success(result.message ?? 'Oferta została dezaktywowana.');
+                        toast.success(
+                            result.message ?? 'Oferta została dezaktywowana.',
+                        );
                         router.refresh();
                     } else {
-                        toast.error(result.message ?? 'Nie udało się dezaktywować oferty.');
+                        toast.error(
+                            result.message ??
+                                'Nie udało się dezaktywować oferty.',
+                        );
                     }
                 });
             }}

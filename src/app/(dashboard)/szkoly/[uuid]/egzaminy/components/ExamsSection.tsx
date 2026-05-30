@@ -5,6 +5,7 @@ import { useTransition } from 'react';
 import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination/Pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
 import type { CourseExamListResponse } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../kursanci/lib/schemas';

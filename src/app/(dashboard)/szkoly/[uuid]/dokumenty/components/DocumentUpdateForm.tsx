@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+
 import type { FormState } from '@/types/formState';
 
 import { updateSchoolCourseDocument } from '../lib/actions';
@@ -18,7 +19,6 @@ import { documentStatusOptions } from '../lib/constants';
 import type { SchoolCourseDocument } from '../lib/schemas';
 
 const INITIAL_STATE: FormState = { success: false };
-
 
 interface DocumentUpdateFormProps {
     schoolUuid: string;
@@ -47,7 +47,10 @@ export const DocumentUpdateForm = ({
     }, [router, state.message, state.success]);
 
     return (
-        <form action={formAction} className="grid gap-2 xl:grid-cols-[10rem_10rem_1fr_auto]">
+        <form
+            action={formAction}
+            className="grid gap-2 xl:grid-cols-[10rem_10rem_1fr_auto]"
+        >
             <input type="hidden" name="schoolUuid" value={schoolUuid} />
             <input type="hidden" name="documentUuid" value={document.uuid} />
             <SingleSelect
@@ -72,7 +75,11 @@ export const DocumentUpdateForm = ({
                 className="min-h-10 resize-y xl:min-h-10"
             />
             <Button type="submit" size="sm" disabled={pending}>
-                {pending ? <Spinner /> : <Save className="size-4" aria-hidden="true" />}
+                {pending ? (
+                    <Spinner />
+                ) : (
+                    <Save className="size-4" aria-hidden="true" />
+                )}
                 Zapisz
             </Button>
         </form>

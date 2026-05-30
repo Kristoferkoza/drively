@@ -40,10 +40,7 @@ export const VehiclesCard = ({
                         many: 'aktywnych',
                     })}
                 />
-                <StatCell
-                    value={inServiceCount}
-                    label="w serwisie"
-                />
+                <StatCell value={inServiceCount} label="w serwisie" />
                 <StatCell
                     value={retiredCount}
                     label={pluralizePl(retiredCount, {

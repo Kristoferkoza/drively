@@ -12,7 +12,8 @@ export const getTheoryLicenseCategoryQuery = (
 export const getTheoryHrefWithLicenseCategory = (
     pathname: string,
     licenseCategoryCode: string,
-): string => `${pathname}?${getTheoryLicenseCategoryQuery(licenseCategoryCode)}`;
+): string =>
+    `${pathname}?${getTheoryLicenseCategoryQuery(licenseCategoryCode)}`;
 
 export const readTheoryLicenseCategoryFromSearchParams = (
     searchParams: Record<string, string | string[] | undefined>,

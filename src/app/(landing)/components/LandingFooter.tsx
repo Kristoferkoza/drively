@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export const LandingFooter = () => (
-    <footer className="bg-gray-900 py-6 px-10 lg:px-16">
+    <footer className="bg-gray-900 px-10 py-6 lg:px-16">
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
             <small className="text-white">
                 Copyright © Drively {new Date().getFullYear()}

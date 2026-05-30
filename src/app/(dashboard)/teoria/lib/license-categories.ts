@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { api } from '@/server';
 
 import type { TheoryLicenseCategory } from './license-category-types';
-
 import {
     DEFAULT_THEORY_LICENSE_CATEGORY,
     readTheoryLicenseCategoryFromSearchParams,

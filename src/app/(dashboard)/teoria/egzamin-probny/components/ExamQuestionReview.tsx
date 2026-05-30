@@ -9,10 +9,10 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
+import { buildQuestionReviewItems } from '../lib/result-review';
 import { QuestionReviewEmptyState } from './QuestionReviewEmptyState';
 import { QuestionReviewList } from './QuestionReviewList';
 import { SelectedQuestionReview } from './SelectedQuestionReview';
-import { buildQuestionReviewItems } from '../lib/result-review';
 
 interface ExamQuestionReviewProps {
     session: ExamSessionPayload;

@@ -3,10 +3,7 @@
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 
-import {
-    resetPasswordSchema,
-    type ResetPasswordPayload,
-} from './schemas';
+import { resetPasswordSchema, type ResetPasswordPayload } from './schemas';
 
 const getAuthUrl = (path: string): string => {
     return new URL(path, getInternalApiUrl()).toString();
@@ -23,7 +20,9 @@ const getFirstValidationMessage = async (
             return first.at(0) ?? null;
         }
         if (first && typeof first === 'object') {
-            const nested = Object.values(first as Record<string, unknown>).at(0);
+            const nested = Object.values(first as Record<string, unknown>).at(
+                0,
+            );
             if (Array.isArray(nested) && typeof nested.at(0) === 'string') {
                 return nested.at(0) ?? null;
             }

@@ -20,7 +20,10 @@ import { TheoryAnswerOptions } from '../components/TheoryAnswerOptions';
 import { TheoryQuestionCard } from '../components/TheoryQuestionCard';
 import { TheoryQuizError } from '../components/TheoryQuizError';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
-import { getTheoryQuestionAnswerLabel, theoryQuestionScopeLabels } from '../lib/question-format';
+import {
+    getTheoryQuestionAnswerLabel,
+    theoryQuestionScopeLabels,
+} from '../lib/question-format';
 import type {
     QuickReviewAnswerKey,
     QuickReviewQuestion,
@@ -44,7 +47,10 @@ interface QuickReviewReviewItem {
 const getResultSummary = (items: QuickReviewReviewItem[]) => {
     const correctAnswers = items.filter((item) => item.result.isCorrect).length;
     const totalAnswers = items.length;
-    const score = totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+    const score =
+        totalAnswers > 0
+            ? Math.round((correctAnswers / totalAnswers) * 100)
+            : 0;
 
     return { correctAnswers, totalAnswers, score };
 };
@@ -64,12 +70,15 @@ const QuickReviewResultView = ({
         <Card className="rounded-lg shadow-sm">
             <CardHeader className="gap-3">
                 <div className="flex items-start gap-3">
-                    <BgIcon icon={Trophy} color={score >= 80 ? 'green' : 'yellow'} />
+                    <BgIcon
+                        icon={Trophy}
+                        color={score >= 80 ? 'green' : 'yellow'}
+                    />
                     <div className="space-y-1">
                         <CardTitle>Wynik szybkiej powtórki</CardTitle>
                         <CardDescription>
-                            Sprawdź, które pytania z krótkiego zestawu były poprawne,
-                            a które wymagają ponownej powtórki.
+                            Sprawdź, które pytania z krótkiego zestawu były
+                            poprawne, a które wymagają ponownej powtórki.
                         </CardDescription>
                     </div>
                 </div>
@@ -78,14 +87,18 @@ const QuickReviewResultView = ({
             <CardContent className="space-y-5">
                 <div className="grid gap-3 sm:grid-cols-3">
                     <div className="rounded-lg border p-4">
-                        <p className="text-muted-foreground text-sm">Poprawne</p>
+                        <p className="text-muted-foreground text-sm">
+                            Poprawne
+                        </p>
                         <p className="text-2xl font-bold tabular-nums">
                             {correctAnswers}/{totalAnswers}
                         </p>
                     </div>
                     <div className="rounded-lg border p-4">
                         <p className="text-muted-foreground text-sm">Wynik</p>
-                        <p className="text-2xl font-bold tabular-nums">{score}%</p>
+                        <p className="text-2xl font-bold tabular-nums">
+                            {score}%
+                        </p>
                     </div>
                     <div className="rounded-lg border p-4">
                         <p className="text-muted-foreground text-sm">Tryb</p>
@@ -123,24 +136,33 @@ const QuickReviewResultView = ({
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <Badge
                                                     variant={
-                                                        isCorrect ? 'success' : 'destructive'
+                                                        isCorrect
+                                                            ? 'success'
+                                                            : 'destructive'
                                                     }
                                                 >
-                                                    {isCorrect ? 'Poprawna' : 'Błędna'}
+                                                    {isCorrect
+                                                        ? 'Poprawna'
+                                                        : 'Błędna'}
                                                 </Badge>
                                                 <Badge showIcon={false}>
-                                                    Pytanie {index + 1}/{totalAnswers}
+                                                    Pytanie {index + 1}/
+                                                    {totalAnswers}
                                                 </Badge>
                                             </div>
-                                            <p className="font-bold leading-snug">
+                                            <p className="leading-snug font-bold">
                                                 {item.question.text}
                                             </p>
                                             <p className="text-muted-foreground text-sm">
-                                                Twoja odpowiedź: <strong>{selectedLabel}</strong>
+                                                Twoja odpowiedź:{' '}
+                                                <strong>{selectedLabel}</strong>
                                                 {!isCorrect && (
                                                     <>
-                                                        {' '}· poprawna:{' '}
-                                                        <strong>{correctLabel}</strong>
+                                                        {' '}
+                                                        · poprawna:{' '}
+                                                        <strong>
+                                                            {correctLabel}
+                                                        </strong>
                                                     </>
                                                 )}
                                             </p>
@@ -158,7 +180,12 @@ const QuickReviewResultView = ({
                         <RotateCcw className="size-4 shrink-0" />
                     </Button>
                     <Button asChild>
-                        <Link href={getTheoryHrefWithLicenseCategory('/teoria', licenseCategoryCode)}>
+                        <Link
+                            href={getTheoryHrefWithLicenseCategory(
+                                '/teoria',
+                                licenseCategoryCode,
+                            )}
+                        >
                             Wróć do teorii
                         </Link>
                     </Button>
@@ -174,7 +201,8 @@ export const QuickReviewQuizClient = ({
     licenseCategoryCode,
 }: QuickReviewQuizClientProps) => {
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [selectedAnswer, setSelectedAnswer] = useState<QuickReviewAnswerKey | null>(null);
+    const [selectedAnswer, setSelectedAnswer] =
+        useState<QuickReviewAnswerKey | null>(null);
     const [reviewItems, setReviewItems] = useState<QuickReviewReviewItem[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
@@ -262,7 +290,12 @@ export const QuickReviewQuizClient = ({
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-3">
                     <Button asChild>
-                        <Link href={getTheoryHrefWithLicenseCategory('/teoria', licenseCategoryCode)}>
+                        <Link
+                            href={getTheoryHrefWithLicenseCategory(
+                                '/teoria',
+                                licenseCategoryCode,
+                            )}
+                        >
                             Wróć do teorii
                         </Link>
                     </Button>
@@ -274,7 +307,9 @@ export const QuickReviewQuizClient = ({
     const categoryLabel =
         categoryLabels[currentQuestion.category] ?? currentQuestion.category;
     const submitLabel =
-        currentIndex >= initialQuestions.length - 1 ? 'Zakończ powtórkę' : 'Dalej';
+        currentIndex >= initialQuestions.length - 1
+            ? 'Zakończ powtórkę'
+            : 'Dalej';
 
     return (
         <TheoryQuestionCard

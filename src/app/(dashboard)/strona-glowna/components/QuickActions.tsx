@@ -50,7 +50,7 @@ export const QuickActions = () => {
                     >
                         <div className="rounded-xl bg-blue-600/10 p-2 transition-all duration-200 group-hover:scale-105 group-hover:bg-blue-600">
                             <Icon
-                                className="size-5 text-blue-600 transition-colors group-hover:text-white shrink-0"
+                                className="size-5 shrink-0 text-blue-600 transition-colors group-hover:text-white"
                                 aria-hidden="true"
                             />
                         </div>
@@ -63,7 +63,7 @@ export const QuickActions = () => {
                         </div>
 
                         <ChevronRight
-                            className="size-4 text-gray-600 transition-all group-hover:translate-x-0.5 group-hover:text-blue-600 shrink-0"
+                            className="size-4 shrink-0 text-gray-600 transition-all group-hover:translate-x-0.5 group-hover:text-blue-600"
                             aria-hidden="true"
                         />
                     </button>

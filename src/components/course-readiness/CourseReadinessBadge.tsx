@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
-import { getReadinessStatusVariant } from '@/lib/status/readiness';
 
 import type { CourseReadinessStatus } from '@/lib/course-readiness/schemas';
+import { getReadinessStatusVariant } from '@/lib/status/readiness';
 
 interface CourseReadinessBadgeProps {
     status: CourseReadinessStatus;

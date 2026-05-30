@@ -1,4 +1,5 @@
 import type { BadgeVariant } from '@/components/ui/badge';
+
 import type {
     CourseReadinessItemStatus,
     CourseReadinessStatus,
