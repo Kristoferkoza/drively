@@ -7,10 +7,13 @@
         "dev": "next dev --turbopack -p 3001",
         "build": "next build",
         "start": "next start -p 3001",
-        "lint": "next lint",
+        "lint": "eslint src eslint.config.mjs next.config.ts --max-warnings=0",
         "format": "prettier --write .",
         "typecheck": "tsc --noEmit",
-        "test": "echo \"No tests defined yet\" && exit 0"
+        "test": "echo \"No tests defined yet\" && exit 0",
+        "lint:fix": "eslint src eslint.config.mjs next.config.ts --fix",
+        "format:check": "prettier --check .",
+        "check": "pnpm typecheck && pnpm lint && pnpm format:check"
     },
     "dependencies": {
         "@hookform/resolvers": "^5.2.2",

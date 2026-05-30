@@ -76,7 +76,7 @@ function Calendar({
                     defaultClassNames.month_caption,
                 ),
                 dropdowns: cn(
-                    'flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium',
+                    'flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-bold',
                     defaultClassNames.dropdowns,
                 ),
                 dropdown_root: cn(
@@ -120,7 +120,10 @@ function Calendar({
                     'rounded-l-md bg-accent',
                     defaultClassNames.range_start,
                 ),
-                range_middle: cn('rounded-none', defaultClassNames.range_middle),
+                range_middle: cn(
+                    'rounded-none',
+                    defaultClassNames.range_middle,
+                ),
                 range_end: cn(
                     'rounded-r-md bg-accent',
                     defaultClassNames.range_end,
@@ -209,7 +212,7 @@ function CalendarDayButton({
     modifiers,
     ...props
 }: React.ComponentProps<typeof DayButton>) {
-    const defaultClassNames = getDefaultClassNames()
+    const defaultClassNames = getDefaultClassNames();
 
     const ref = React.useRef<HTMLButtonElement>(null);
     React.useEffect(() => {
@@ -232,7 +235,7 @@ function CalendarDayButton({
             data-range-end={modifiers.range_end}
             data-range-middle={modifiers.range_middle}
             className={cn(
-                'group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal data-[selected-single=true]:font-bold data-[range-start=true]:font-bold data-[range-end=true]:font-bold group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md [&>span]:text-xs [&>span]:opacity-70',
+                'group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:font-bold data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:font-bold data-[selected-single=true]:font-bold [&>span]:text-xs [&>span]:opacity-70',
                 defaultClassNames.day,
                 className,
             )}

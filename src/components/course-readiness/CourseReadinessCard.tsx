@@ -1,4 +1,9 @@
-import { CheckCircle2, CircleDashed, ClipboardCheck, XCircle } from 'lucide-react';
+import {
+    CheckCircle2,
+    CircleDashed,
+    ClipboardCheck,
+    XCircle,
+} from 'lucide-react';
 
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
@@ -7,18 +12,21 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+
 import { cn } from '@/lib/cn';
-import type { FormState } from '@/types/formState';
 import type {
     CourseReadiness,
     CourseReadinessItemStatus,
 } from '@/lib/course-readiness/schemas';
-
-import { getDocumentStatusLabel, getDocumentStatusVariant } from '@/lib/status/documents';
+import {
+    getDocumentStatusLabel,
+    getDocumentStatusVariant,
+} from '@/lib/status/documents';
 import {
     getReadinessItemStatusLabel,
     getReadinessItemStatusVariant,
 } from '@/lib/status/readiness';
+import type { FormState } from '@/types/formState';
 
 import { CourseDocumentUploadForm } from './CourseDocumentUploadForm';
 import { CourseReadinessBadge } from './CourseReadinessBadge';
@@ -27,7 +35,10 @@ interface CourseReadinessCardProps {
     readiness: CourseReadiness;
     editable?: boolean;
     formAction?: (formData: FormData) => Promise<void>;
-    uploadDocumentAction?: (prev: FormState, formData: FormData) => Promise<FormState>;
+    uploadDocumentAction?: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
 interface ReadinessCheckboxProps {
@@ -38,16 +49,35 @@ interface ReadinessCheckboxProps {
     description?: string;
 }
 
-const ReadinessStatusIcon = ({ status }: { status: CourseReadinessItemStatus }) => {
+const ReadinessStatusIcon = ({
+    status,
+}: {
+    status: CourseReadinessItemStatus;
+}) => {
     if (status === 'COMPLETED') {
-        return <CheckCircle2 className="size-4 text-green-600 shrink-0" aria-hidden="true" />;
+        return (
+            <CheckCircle2
+                className="size-4 shrink-0 text-green-600"
+                aria-hidden="true"
+            />
+        );
     }
 
     if (status === 'NOT_REQUIRED') {
-        return <CircleDashed className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />;
+        return (
+            <CircleDashed
+                className="text-muted-foreground size-4 shrink-0"
+                aria-hidden="true"
+            />
+        );
     }
 
-    return <XCircle className="size-4 text-amber-600 shrink-0" aria-hidden="true" />;
+    return (
+        <XCircle
+            className="size-4 shrink-0 text-amber-600"
+            aria-hidden="true"
+        />
+    );
 };
 
 const ReadinessCheckbox = ({
@@ -64,14 +94,16 @@ const ReadinessCheckbox = ({
                 name={name}
                 type="checkbox"
                 defaultChecked={defaultChecked}
-                className="mt-1 size-4 rounded border-input"
+                className="border-input mt-1 size-4 rounded"
             />
             <div className="space-y-1">
                 <Label htmlFor={id} className="leading-tight">
                     {label}
                 </Label>
                 {description ? (
-                    <p className="text-muted-foreground text-xs">{description}</p>
+                    <p className="text-muted-foreground text-xs">
+                        {description}
+                    </p>
                 ) : null}
             </div>
         </div>
@@ -89,12 +121,15 @@ export const CourseReadinessCard = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <ClipboardCheck className="size-5 shrink-0" aria-hidden="true" />
+                        <ClipboardCheck
+                            className="size-5 shrink-0"
+                            aria-hidden="true"
+                        />
                         <CardTitle>Wymagania formalne</CardTitle>
                     </div>
                     <p className="text-muted-foreground text-sm">
-                        Checklistę można traktować jako praktyczny tracker gotowości
-                        kursanta do egzaminów.
+                        Checklistę można traktować jako praktyczny tracker
+                        gotowości kursanta do egzaminów.
                     </p>
                 </div>
                 <CourseReadinessBadge
@@ -104,7 +139,8 @@ export const CourseReadinessCard = ({
             </div>
             {readiness.updatedAt ? (
                 <p className="text-muted-foreground text-xs">
-                    Ostatnia aktualizacja: <DateTime date={readiness.updatedAt} format="datetime" />
+                    Ostatnia aktualizacja:{' '}
+                    <DateTime date={readiness.updatedAt} format="datetime" />
                 </p>
             ) : null}
         </CardHeader>
@@ -123,7 +159,9 @@ export const CourseReadinessCard = ({
                         <div className="flex gap-3">
                             <ReadinessStatusIcon status={item.status} />
                             <div className="space-y-1">
-                                <div className="text-sm font-bold">{item.label}</div>
+                                <div className="text-sm font-bold">
+                                    {item.label}
+                                </div>
                                 {item.description ? (
                                     <p className="text-muted-foreground text-xs">
                                         {item.description}
@@ -144,12 +182,14 @@ export const CourseReadinessCard = ({
 
             {readiness.documents.length > 0 ? (
                 <div className="space-y-3 rounded-xl border p-4">
-                    <h3 className="text-sm font-bold">Dokumenty do dostarczenia</h3>
+                    <h3 className="text-sm font-bold">
+                        Dokumenty do dostarczenia
+                    </h3>
                     <div className="space-y-2">
                         {readiness.documents.map((document) => (
                             <div
                                 key={document.uuid}
-                                className="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between"
+                                className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                             >
                                 <div className="space-y-1">
                                     <div className="text-sm font-bold">
@@ -162,28 +202,41 @@ export const CourseReadinessCard = ({
                                         <p className="text-muted-foreground text-xs">
                                             Ostatni plik:{' '}
                                             <a
-                                                href={document.latestAttachment.url}
+                                                href={
+                                                    document.latestAttachment
+                                                        .url
+                                                }
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="font-medium underline-offset-4 hover:underline"
+                                                className="font-bold underline-offset-4 hover:underline"
                                             >
-                                                {document.latestAttachment.originalFilename}
+                                                {
+                                                    document.latestAttachment
+                                                        .originalFilename
+                                                }
                                             </a>
                                         </p>
                                     ) : null}
                                     {document.note ? (
-                                        <p className="text-xs">Notatka: {document.note}</p>
+                                        <p className="text-xs">
+                                            Notatka: {document.note}
+                                        </p>
                                     ) : null}
                                 </div>
                                 <div className="space-y-2 sm:min-w-56">
                                     <Badge
-                                        variant={getDocumentStatusVariant(document.status)}
+                                        variant={getDocumentStatusVariant(
+                                            document.status,
+                                        )}
                                         showIcon={false}
                                         className="w-fit"
                                     >
-                                        {getDocumentStatusLabel(document.status)}
+                                        {getDocumentStatusLabel(
+                                            document.status,
+                                        )}
                                     </Badge>
-                                    {uploadDocumentAction && document.status !== 'ACCEPTED' ? (
+                                    {uploadDocumentAction &&
+                                    document.status !== 'ACCEPTED' ? (
                                         <CourseDocumentUploadForm
                                             documentUuid={document.uuid}
                                             uploadAction={uploadDocumentAction}
@@ -207,7 +260,10 @@ export const CourseReadinessCard = ({
             ) : null}
 
             {editable && formAction ? (
-                <form action={formAction} className="space-y-4 rounded-xl border p-4">
+                <form
+                    action={formAction}
+                    className="space-y-4 rounded-xl border p-4"
+                >
                     <div className="space-y-2">
                         <Label htmlFor="pkkNumber">Numer PKK</Label>
                         <Input
@@ -229,13 +285,17 @@ export const CourseReadinessCard = ({
                             id="medicalCertificateCompleted"
                             name="medicalCertificateCompleted"
                             label="Orzeczenie lekarskie dostarczone"
-                            defaultChecked={readiness.manual.medicalCertificateCompleted}
+                            defaultChecked={
+                                readiness.manual.medicalCertificateCompleted
+                            }
                         />
                         <ReadinessCheckbox
                             id="guardianConsentCompleted"
                             name="guardianConsentCompleted"
                             label="Zgoda rodzica/opiekuna dostarczona"
-                            defaultChecked={readiness.manual.guardianConsentCompleted}
+                            defaultChecked={
+                                readiness.manual.guardianConsentCompleted
+                            }
                             description={
                                 readiness.guardianConsentRequired
                                     ? 'Ten kursant jest niepełnoletni.'
@@ -248,7 +308,8 @@ export const CourseReadinessCard = ({
                                 name="psychologicalCertificateCompleted"
                                 label="Orzeczenie psychologiczne dostarczone"
                                 defaultChecked={
-                                    readiness.manual.psychologicalCertificateCompleted
+                                    readiness.manual
+                                        .psychologicalCertificateCompleted
                                 }
                             />
                         ) : null}
@@ -274,19 +335,25 @@ export const CourseReadinessCard = ({
                             id="internalExamRequired"
                             name="internalExamRequired"
                             label="Szkoła wymaga egzaminu wewnętrznego"
-                            defaultChecked={readiness.manual.internalExamRequired}
+                            defaultChecked={
+                                readiness.manual.internalExamRequired
+                            }
                         />
                         <ReadinessCheckbox
                             id="internalTheoryExamPassed"
                             name="internalTheoryExamPassed"
                             label="Egzamin wewnętrzny teoretyczny zdany"
-                            defaultChecked={readiness.manual.internalTheoryExamPassed}
+                            defaultChecked={
+                                readiness.manual.internalTheoryExamPassed
+                            }
                         />
                         <ReadinessCheckbox
                             id="internalPracticalExamPassed"
                             name="internalPracticalExamPassed"
                             label="Egzamin wewnętrzny praktyczny zdany"
-                            defaultChecked={readiness.manual.internalPracticalExamPassed}
+                            defaultChecked={
+                                readiness.manual.internalPracticalExamPassed
+                            }
                         />
                     </div>
 

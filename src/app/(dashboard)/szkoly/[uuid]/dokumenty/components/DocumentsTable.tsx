@@ -64,7 +64,7 @@ export const DocumentsTable = ({
                         <TableRow key={document.uuid}>
                             <TableCell>
                                 <div className="space-y-1">
-                                    <div className="font-medium">
+                                    <div className="font-bold">
                                         {document.studentName}
                                     </div>
                                     <div className="text-muted-foreground text-xs">
@@ -83,7 +83,7 @@ export const DocumentsTable = ({
                             </TableCell>
                             <TableCell>
                                 <div className="space-y-1">
-                                    <div className="font-medium">
+                                    <div className="font-bold">
                                         {document.typeLabel}
                                     </div>
                                     <p className="text-muted-foreground max-w-sm text-xs">
@@ -108,7 +108,7 @@ export const DocumentsTable = ({
                                         href={document.latestAttachment.url}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-medium underline-offset-4 hover:underline"
+                                        className="font-bold underline-offset-4 hover:underline"
                                     >
                                         {
                                             document.latestAttachment

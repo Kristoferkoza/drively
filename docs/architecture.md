@@ -73,6 +73,19 @@ Theory learning routes under `src/app/(dashboard)/teoria/` should share question
 
 Date inputs should use the shared `DatePicker` from `src/components/date-picker/`. It wraps the shadcn/Radix popover and `@daypicker/react`, supports both `single` and `range` modes, and keeps the trigger visually aligned with regular input fields. Do not introduce native `input type="date"` controls in forms or filters. Import the component only through `@/components/date-picker`; keep route code away from DatePicker internals such as `SingleDatePicker`, `RangeDatePicker`, `DatePickerTrigger`, formatting helpers, and shared styles. The underlying `Calendar` must stay aligned with the installed DayPicker v10 API from `@daypicker/react`, expose real ARIA state on the trigger, and keep the popover constrained to the viewport so it remains usable on mobile and desktop screens. Keep the fallback `rdp-*` class names local to `Calendar` instead of importing optional helper utilities, so minor package export changes do not break type-checking.
 
+## Code quality checks
+
+Use `pnpm lint` for static code-quality checks. The command runs ESLint directly instead of `next lint`, because the Next.js CLI wrapper is deprecated and will be removed in Next.js 16. It targets `src`, `eslint.config.mjs` and `next.config.ts` instead of the whole repository, so generated Next.js output such as `.next` and `next-env.d.ts` is never linted. Warnings are treated as failures through `--max-warnings=0`, so new rules should be introduced together with code cleanup when they would otherwise report existing issues.
+
+Use `pnpm check` before opening a larger pull request. It runs `pnpm typecheck`, `pnpm lint` and `pnpm format:check` in sequence, so type errors, lint violations and formatting drift are caught by one command.
+
+The lint configuration intentionally enforces a few project-specific conventions:
+
+- Tailwind font weights are limited to `font-normal` and `font-bold`; only the Google and Facebook auth buttons may keep their required brand-specific weight.
+- New form UI should not introduce native `<select>` or `input type="date"`; use `SingleSelect`, `MultiSelect`, `BoolSelect` and `DatePicker` instead.
+- Zod schemas should not use deprecated chained string formats such as `z.string().email()`, `z.string().url()` or `z.string().uuid()`.
+- `eslint-disable` comments are treated as code debt and must stay useful; unused disable directives fail lint.
+
 ## Local development port
 
 The frontend development and production preview scripts bind Next.js to port `3001` by default. Keep `NEXT_PUBLIC_APP_ORIGIN=http://localhost:3001` aligned with this port in `.env.local`, and keep backend `DJANGO_CORS_ALLOWED_ORIGINS` and `FRONTEND_APP_URL` aligned with the same origin.

@@ -1,9 +1,11 @@
-import type { SearchParams } from 'nuqs/server';
 import Link from 'next/link';
+
 import { Download, Wallet } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
+
 import { getLicenseCategories } from '@/lib/category/api';
 
 import { FinancesChart } from '../(finances)/components/FinancesChart';
@@ -44,10 +46,13 @@ export default async function FinancePage({
     searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
-    const parsedSearchParams = await loadSchoolFinancesSearchParams(searchParams);
+    const parsedSearchParams =
+        await loadSchoolFinancesSearchParams(searchParams);
     const { szukaj, kategoria, status, od, do: dateTo } = parsedSearchParams;
 
-    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['financeView'] });
+    await getSchoolAccessOrNotFound(uuid, {
+        requireGroupsAny: ['financeView'],
+    });
 
     const [finances, categories] = await Promise.all([
         getSchoolFinances(uuid, {
@@ -72,7 +77,10 @@ export default async function FinancePage({
             >
                 <Button asChild variant="outline" size="sm">
                     <Link href={buildExportHref(uuid, parsedSearchParams)}>
-                        <Download className="size-4 shrink-0" aria-hidden="true" />
+                        <Download
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
                         Eksport CSV
                     </Link>
                 </Button>
@@ -82,7 +90,7 @@ export default async function FinancePage({
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.65fr)]">
                 <div className="rounded-lg border bg-white p-4">
-                    <h2 className="text-lg font-semibold">Przychód miesięczny</h2>
+                    <h2 className="text-lg font-bold">Przychód miesięczny</h2>
                     <FinancesChart income={finances.monthlyRevenue} />
                 </div>
                 <FinanceCategoryTotals totals={finances.categoryTotals} />

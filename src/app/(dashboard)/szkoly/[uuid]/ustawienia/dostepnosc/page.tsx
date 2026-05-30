@@ -8,11 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AvailabilityDateExceptionsEditor } from '../../dostepnosc/components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from '../../dostepnosc/components/AvailabilityWeeklyEditor';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { getSchoolAvailability } from '../../lib/api';
 import {
     updateSchoolAvailabilityAction,
     updateSchoolAvailabilityDateExceptionsAction,
 } from '../../lib/availability-actions';
-import { getSchoolAvailability } from '../../lib/api';
 
 export default async function SchoolAvailabilityPage({
     params,
@@ -29,15 +29,15 @@ export default async function SchoolAvailabilityPage({
 
     return (
         <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-2xl border bg-card p-4">
+            <div className="bg-card flex items-start gap-3 rounded-2xl border p-4">
                 <div className="bg-muted flex size-10 items-center justify-center rounded-full">
                     <Building2 className="size-5" aria-hidden="true" />
                 </div>
                 <div>
-                    <h2 className="font-semibold">Dostępność szkoły</h2>
+                    <h2 className="font-bold">Dostępność szkoły</h2>
                     <p className="text-muted-foreground text-sm">
-                        Te godziny oraz zamknięcia są sprawdzane przed dostępnością
-                        instruktora przy planowaniu lekcji.
+                        Te godziny oraz zamknięcia są sprawdzane przed
+                        dostępnością instruktora przy planowaniu lekcji.
                     </p>
                 </div>
             </div>

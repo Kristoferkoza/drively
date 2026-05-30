@@ -106,8 +106,9 @@ function TabsTrigger({
             data-slot="tabs-trigger"
             className={cn(
                 tabsTriggerVariants({ variant: 'default' }),
-                'group-data-[variant=line]/tabs-list:' +
-                    tabsTriggerVariants({ variant: 'default' }),
+                `group-data-[variant=line]/tabs-list:${tabsTriggerVariants({
+                    variant: 'default',
+                })}`,
                 className,
             )}
             {...props}

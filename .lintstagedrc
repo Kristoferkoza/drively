@@ -1,5 +1,9 @@
 {
-    "*.{js, ts, jsx, tsx, css, html, json, yaml}": [
+    "*.{js,jsx,ts,tsx}": [
+        "eslint --fix --max-warnings=0",
+        "prettier --write --ignore-unknown"
+    ],
+    "*.{css,html,json,md,yaml}": [
         "prettier --write --ignore-unknown"
     ]
 }

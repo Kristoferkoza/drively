@@ -14,7 +14,59 @@ const compat = new FlatCompat({
     allConfig: js.configs.all,
 });
 
+const restrictedTailwindFontWeights = [
+    {
+        selector:
+            'Literal[value=/\\bfont-(thin|extralight|light|medium|semibold|extrabold|black)\\b/]',
+        message:
+            'Używaj tylko font-normal albo font-bold. Wyjątek: przyciski Google/Facebook.',
+    },
+    {
+        selector:
+            'TemplateElement[value.raw=/\\bfont-(thin|extralight|light|medium|semibold|extrabold|black)\\b/]',
+        message:
+            'Używaj tylko font-normal albo font-bold. Wyjątek: przyciski Google/Facebook.',
+    },
+];
+
+const restrictedNativeFormControls = [
+    {
+        selector: "JSXOpeningElement[name.name='select']",
+        message:
+            'Użyj SingleSelect, MultiSelect albo BoolSelect zamiast natywnego <select>.',
+    },
+    {
+        selector:
+            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']",
+        message: 'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
+    },
+];
+
+const restrictedZodStringFormats = [
+    {
+        selector:
+            "CallExpression[callee.property.name=/^(email|url|uuid)$/][callee.object.callee.property.name='string'][callee.object.callee.object.name='z']",
+        message:
+            'W Zod v4 użyj top-level validatora, np. z.email(), z.url() albo z.uuid().',
+    },
+];
+
 const eslintConfig = [
+    {
+        ignores: [
+            '**/.next/**',
+            '**/node_modules/**',
+            '**/out/**',
+            '**/dist/**',
+            '**/coverage/**',
+            'next-env.d.ts',
+        ],
+    },
+    {
+        linterOptions: {
+            reportUnusedDisableDirectives: 'error',
+        },
+    },
     ...compat.config({
         extends: [
             'next/core-web-vitals',
@@ -23,14 +75,51 @@ const eslintConfig = [
             'plugin:jsx-a11y/recommended',
         ],
         rules: {
+            eqeqeq: ['error', 'always', { null: 'ignore' }],
+            'no-console': ['error', { allow: ['warn', 'error'] }],
+            'no-debugger': ['error'],
+            'object-shorthand': ['error', 'always'],
             'prefer-arrow-callback': ['error'],
-            '@typescript-eslint/consistent-type-imports': ['error'],
+            'prefer-const': ['error', { destructuring: 'all' }],
+            'prefer-template': ['error'],
+            '@typescript-eslint/consistent-type-imports': [
+                'error',
+                {
+                    fixStyle: 'inline-type-imports',
+                    prefer: 'type-imports',
+                },
+            ],
+            '@typescript-eslint/no-explicit-any': ['error'],
             '@typescript-eslint/no-unused-vars': [
                 'error',
-                { argsIgnorePattern: '^_' },
+                {
+                    argsIgnorePattern: '^_',
+                    caughtErrorsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                },
+            ],
+            'no-restricted-syntax': [
+                'error',
+                ...restrictedNativeFormControls,
+                ...restrictedZodStringFormats,
             ],
         },
     }),
+    {
+        files: ['**/*.{ts,tsx}'],
+        ignores: [
+            'src/app/(auth)/logowanie/components/FacebookButton.tsx',
+            'src/app/(auth)/logowanie/components/GoogleButton.tsx',
+        ],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                ...restrictedTailwindFontWeights,
+                ...restrictedNativeFormControls,
+                ...restrictedZodStringFormats,
+            ],
+        },
+    },
     security.configs.recommended,
 ];
 

@@ -11,15 +11,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDate } from '@/utils/date';
+
 import type { FormState } from '@/types/formState';
+import { formatDate } from '@/utils/date';
 
 import { COURSE_REVIEW_STATUS_META } from '../lib/constants';
 import type { CourseReview, MyCourse } from '../lib/schemas';
 
 const INITIAL_STATE: FormState = { success: false };
 const RATING_OPTIONS = [5, 4, 3, 2, 1] as const;
-
 
 interface CourseReviewCardProps {
     course: MyCourse;
@@ -41,7 +41,10 @@ const ReviewPreview = ({ review }: { review: CourseReview }) => {
         <div className="space-y-3 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <Star className="size-4 fill-yellow-500 text-yellow-500 shrink-0" aria-hidden="true" />
+                    <Star
+                        className="size-4 shrink-0 fill-yellow-500 text-yellow-500"
+                        aria-hidden="true"
+                    />
                     <span className="text-sm font-bold">{review.rating}/5</span>
                     <span className="text-muted-foreground text-xs">
                         {formatDate(review.date, { long: true })}
@@ -91,14 +94,21 @@ export const CourseReviewCard = ({
             {course.review ? (
                 <ReviewPreview review={course.review} />
             ) : eligible ? (
-                <form action={formAction} className="grid gap-3 rounded-lg border p-3">
+                <form
+                    action={formAction}
+                    className="grid gap-3 rounded-lg border p-3"
+                >
                     <p className="text-muted-foreground text-sm">
-                        Podziel się opinią po pierwszych jazdach. Opinia zostanie
-                        opublikowana od razu i będzie widoczna na profilu szkoły.
+                        Podziel się opinią po pierwszych jazdach. Opinia
+                        zostanie opublikowana od razu i będzie widoczna na
+                        profilu szkoły.
                     </p>
 
                     <div className="grid gap-1">
-                        <label htmlFor="course-review-rating" className="text-sm font-medium">
+                        <label
+                            htmlFor="course-review-rating"
+                            className="text-sm font-bold"
+                        >
                             Ocena
                         </label>
                         <SingleSelect
@@ -116,7 +126,10 @@ export const CourseReviewCard = ({
                     </div>
 
                     <div className="grid gap-1">
-                        <label htmlFor="course-review-comment" className="text-sm font-medium">
+                        <label
+                            htmlFor="course-review-comment"
+                            className="text-sm font-bold"
+                        >
                             Komentarz
                         </label>
                         <Textarea
@@ -128,14 +141,21 @@ export const CourseReviewCard = ({
                     </div>
 
                     <Button type="submit" size="sm" disabled={pending}>
-                        {pending ? <Spinner /> : <Save className="size-4 shrink-0" aria-hidden="true" />}
+                        {pending ? (
+                            <Spinner />
+                        ) : (
+                            <Save
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        )}
                         Dodaj opinię
                     </Button>
                 </form>
             ) : (
                 <p className="text-muted-foreground rounded-lg border p-3 text-sm">
-                    Opinię będzie można dodać po pierwszej zakończonej
-                    jeździe albo po zakończeniu kursu.
+                    Opinię będzie można dodać po pierwszej zakończonej jeździe
+                    albo po zakończeniu kursu.
                 </p>
             )}
         </div>

@@ -30,8 +30,10 @@ export const EntityListEmptyState = ({
                 <Icon className="size-7 shrink-0" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-                <h2 className="text-lg font-semibold">{title}</h2>
-                <p className={cn('text-muted-foreground max-w-lg text-sm')}>{description}</p>
+                <h2 className="text-lg font-bold">{title}</h2>
+                <p className={cn('text-muted-foreground max-w-lg text-sm')}>
+                    {description}
+                </p>
             </div>
             {action ? <div>{action}</div> : null}
         </CardContent>

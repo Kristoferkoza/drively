@@ -2,9 +2,9 @@
 
 import { Mail, RefreshCcw } from 'lucide-react';
 
+import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
-import { Footer } from '@/components/Footer';
 
 export default function ErrorPage({
     error,
@@ -20,11 +20,9 @@ export default function ErrorPage({
 
     const subject = encodeURIComponent('Drively — nieoczekiwany błąd');
     const body = encodeURIComponent(
-        `Cześć,\n\nw aplikacji Drively wystąpił nieoczekiwany błąd.` +
-            (digest ? `\n\nDigest błędu: ${digest}` : '') +
-            `\n\nLink/strona, na której wystąpił błąd:\n- ...` +
-            `\n\nKroki, które do niego doprowadziły:\n1) ...\n2) ...\n3) ...` +
-            `\n\nUrządzenie/przeglądarka (opcjonalnie):\n- ...\n\nDzięki!`,
+        `Cześć,\n\nw aplikacji Drively wystąpił nieoczekiwany błąd.${
+            digest ? `\n\nDigest błędu: ${digest}` : ''
+        }\n\nLink/strona, na której wystąpił błąd:\n- ...\n\nKroki, które do niego doprowadziły:\n1) ...\n2) ...\n3) ...\n\nUrządzenie/przeglądarka (opcjonalnie):\n- ...\n\nDzięki!`,
     );
 
     return (
