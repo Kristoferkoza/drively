@@ -78,4 +78,10 @@ Server-action forms that still submit plain `FormData` may keep the lightweight 
 
 Use `Input`, `Textarea`, `DatePicker`, `SingleSelect`, `MultiSelect` and `BoolSelect` instead of copying low-level Tailwind classes such as `border-input bg-background ring-offset-background ...` in feature forms. This keeps dialog forms, inline edit forms and course/student cards visually aligned while preserving normal HTML form submission.
 
+## Form migration audit
+
+Keep [Form refactor audit](form-refactor-audit.md) aligned with the current codebase. It is the source of truth for which forms are already migrated, which ones are low-risk next steps, and which feature areas need stronger shared components before migration. When a patch migrates a form to React Hook Form, move it to the aligned section in the audit and document any new shared adapter expectations here.
+
+The profile security password-change card now follows the same pattern as password reset: `changePasswordSchema` is used through `zodResolver`, password inputs are rendered through `InputFormField` with `PasswordInput`, and the submit UI is a semantic `<form>` with `noValidate` so browser validation does not conflict with Zod messages.
+
 `pnpm lint` also enforces the most important form migration rules inside application code: do not add native `<select>` controls or `input type="date"` in feature code. Use the shared select and date-picker components so validation, keyboard behavior and ARIA wiring stay consistent across forms. Generated Next.js files are intentionally excluded from linting because they are build artifacts, not source code we can maintain.

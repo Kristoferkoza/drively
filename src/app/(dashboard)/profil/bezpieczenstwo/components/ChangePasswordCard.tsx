@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { InputFormField } from '@/components/form-fields';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +17,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
+import { Spinner } from '@/components/ui/spinner';
 
 import { changePasswordAction } from '../lib/actions';
 import { changePasswordSchema, type ChangePassword } from '../lib/schemas';
@@ -27,33 +31,32 @@ const defaultFormValues: ChangePassword = {
 
 export const ChangePasswordCard = () => {
     const [open, setOpen] = useState(false);
-    const [pending, setPending] = useState(false);
-    const [form, setForm] = useState<ChangePassword>(defaultFormValues);
 
-    const submit = async () => {
-        const parsed = changePasswordSchema.safeParse(form);
-        if (!parsed.success) {
-            const first = parsed.error.issues[0];
-            toast.error(first?.message ?? 'Niepoprawne dane');
-            return;
-        }
+    const form = useForm<ChangePassword>({
+        resolver: zodResolver(changePasswordSchema),
+        defaultValues: defaultFormValues,
+    });
 
+    const pending = form.formState.isSubmitting;
+
+    const closeForm = () => {
+        setOpen(false);
+        form.reset(defaultFormValues);
+    };
+
+    const submit = form.handleSubmit(async (values) => {
         try {
-            setPending(true);
-            await changePasswordAction(parsed.data);
+            await changePasswordAction(values);
             toast.success('Hasło zostało zmienione');
-            setForm(defaultFormValues);
-            setOpen(false);
+            closeForm();
         } catch (error) {
             if (error instanceof Error) {
                 toast.error(error.message);
             } else {
                 toast.error('Nie udało się zmienić hasła');
             }
-        } finally {
-            setPending(false);
         }
-    };
+    });
 
     return (
         <Card className="border-border shadow-sm">
@@ -71,84 +74,63 @@ export const ChangePasswordCard = () => {
                         Zmień hasło
                     </Button>
                 ) : (
-                    <div className="space-y-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="currentPassword">
-                                Obecne hasło
-                            </Label>
-                            <PasswordInput
-                                id="currentPassword"
-                                value={form.currentPassword}
-                                onChange={(e) =>
-                                    setForm((s) => ({
-                                        ...s,
-                                        currentPassword: e.target.value,
-                                    }))
-                                }
+                    <Form {...form}>
+                        <form
+                            onSubmit={submit}
+                            className="space-y-4"
+                            aria-label="Formularz zmiany hasła"
+                            noValidate
+                        >
+                            <InputFormField
+                                control={form.control}
+                                name="currentPassword"
+                                label="Obecne hasło"
+                                inputComponent={PasswordInput}
                                 disabled={pending}
                                 autoComplete="current-password"
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="newPassword">Nowe hasło</Label>
-                            <PasswordInput
-                                id="newPassword"
-                                value={form.newPassword}
-                                onChange={(e) =>
-                                    setForm((s) => ({
-                                        ...s,
-                                        newPassword: e.target.value,
-                                    }))
-                                }
+                            <InputFormField
+                                control={form.control}
+                                name="newPassword"
+                                label="Nowe hasło"
+                                inputComponent={PasswordInput}
+                                disabled={pending}
+                                autoComplete="new-password"
+                                description="Minimum 10 znaków"
+                            />
+
+                            <InputFormField
+                                control={form.control}
+                                name="confirmPassword"
+                                label="Potwierdź nowe hasło"
+                                inputComponent={PasswordInput}
                                 disabled={pending}
                                 autoComplete="new-password"
                             />
-                            <p className="text-muted-foreground text-xs">
-                                Minimum 10 znaków
-                            </p>
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">
-                                Potwierdź nowe hasło
-                            </Label>
-                            <PasswordInput
-                                id="confirmPassword"
-                                value={form.confirmPassword}
-                                onChange={(e) =>
-                                    setForm((s) => ({
-                                        ...s,
-                                        confirmPassword: e.target.value,
-                                    }))
-                                }
-                                disabled={pending}
-                                autoComplete="new-password"
-                            />
-                        </div>
+                            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={closeForm}
+                                    disabled={pending}
+                                    className="w-full sm:w-auto"
+                                >
+                                    Anuluj
+                                </Button>
 
-                        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-                            <Button
-                                variant="ghost"
-                                onClick={() => {
-                                    setOpen(false);
-                                    setForm(defaultFormValues);
-                                }}
-                                disabled={pending}
-                                className="w-full sm:w-auto"
-                            >
-                                Anuluj
-                            </Button>
-
-                            <Button
-                                onClick={submit}
-                                disabled={pending}
-                                className="w-full sm:w-auto"
-                            >
-                                Zapisz nowe hasło
-                            </Button>
-                        </div>
-                    </div>
+                                <Button
+                                    type="submit"
+                                    disabled={pending}
+                                    className="w-full sm:w-auto"
+                                >
+                                    {pending ? <Spinner /> : null}
+                                    Zapisz nowe hasło
+                                </Button>
+                            </div>
+                        </form>
+                    </Form>
                 )}
             </CardContent>
         </Card>
