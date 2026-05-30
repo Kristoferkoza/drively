@@ -16,12 +16,14 @@ export const profileSecuritySchema = z.object({
 
 export const changePasswordSchema = z
     .object({
-        currentPassword: z.string().min(1, 'Wpisz obecne hasło'),
-        newPassword: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
-        confirmPassword: z.string().min(1, 'Potwierdź hasło'),
+        currentPassword: z.string().min(1, { error: 'Wpisz obecne hasło' }),
+        newPassword: z.string().min(10, {
+            error: 'Hasło musi mieć minimum 10 znaków',
+        }),
+        confirmPassword: z.string().min(1, { error: 'Potwierdź hasło' }),
     })
     .refine((v) => v.newPassword === v.confirmPassword, {
-        message: 'Hasła nie są identyczne',
+        error: 'Hasła nie są identyczne',
         path: ['confirmPassword'],
     });
 

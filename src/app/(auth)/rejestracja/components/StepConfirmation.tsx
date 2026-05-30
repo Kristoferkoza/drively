@@ -2,13 +2,7 @@ import Link from 'next/link';
 
 import { useFormContext } from 'react-hook-form';
 
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    FormControl,
-    FormField,
-    FormItem,
-    FormMessage,
-} from '@/components/ui/form';
+import { CheckboxFormField } from '@/components/form-fields';
 
 import type { RegisterFormValues } from '../lib/schemas';
 import { StepHeader } from './StepHeader';
@@ -45,101 +39,51 @@ export const StepConfirmation = () => {
             </div>
 
             <div className="space-y-4">
-                <FormField
+                <CheckboxFormField
                     control={control}
                     name="confirmData"
-                    render={({ field }) => (
-                        <FormItem>
-                            <div className="flex items-start gap-3">
-                                <FormControl>
-                                    <Checkbox
-                                        id="confirmData"
-                                        checked={field.value}
-                                        onCheckedChange={(checked) =>
-                                            field.onChange(checked === true)
-                                        }
-                                        className="mt-0.5"
-                                    />
-                                </FormControl>
-                                <label
-                                    htmlFor="confirmData"
-                                    className="cursor-pointer text-sm leading-relaxed"
-                                >
-                                    Potwierdzam, że podane przeze mnie dane są
-                                    zgodne z prawdą
-                                </label>
-                            </div>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Potwierdzam, że podane przeze mnie dane są zgodne z prawdą"
+                    className="rounded-none border-0 p-0"
+                    labelClassName="cursor-pointer text-sm leading-relaxed"
+                    submitValue={false}
                 />
 
-                <FormField
+                <CheckboxFormField
                     control={control}
                     name="acceptTerms"
-                    render={({ field }) => (
-                        <FormItem>
-                            <div className="flex items-start gap-3">
-                                <FormControl>
-                                    <Checkbox
-                                        id="acceptTerms"
-                                        checked={field.value}
-                                        onCheckedChange={(checked) =>
-                                            field.onChange(checked === true)
-                                        }
-                                        className="mt-0.5"
-                                    />
-                                </FormControl>
-                                <label
-                                    htmlFor="acceptTerms"
-                                    className="cursor-pointer text-sm leading-relaxed"
-                                >
-                                    Akceptuję{' '}
-                                    <Link
-                                        href="/regulamin"
-                                        className="text-primary hover:underline"
-                                    >
-                                        regulamin
-                                    </Link>
-                                </label>
-                            </div>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label={
+                        <>
+                            Akceptuję{' '}
+                            <Link
+                                href="/regulamin"
+                                className="text-primary hover:underline"
+                            >
+                                regulamin
+                            </Link>
+                        </>
+                    }
+                    className="rounded-none border-0 p-0"
+                    labelClassName="cursor-pointer text-sm leading-relaxed"
+                    submitValue={false}
                 />
 
-                <FormField
+                <CheckboxFormField
                     control={control}
                     name="acceptPrivacy"
-                    render={({ field }) => (
-                        <FormItem>
-                            <div className="flex items-start gap-3">
-                                <FormControl>
-                                    <Checkbox
-                                        id="acceptPrivacy"
-                                        checked={field.value}
-                                        onCheckedChange={(checked) =>
-                                            field.onChange(checked === true)
-                                        }
-                                        className="mt-0.5"
-                                    />
-                                </FormControl>
-                                <label
-                                    htmlFor="acceptPrivacy"
-                                    className="cursor-pointer text-sm leading-relaxed"
-                                >
-                                    Akceptuję{' '}
-                                    <Link
-                                        href="/polityka-prywatnosci"
-                                        className="text-primary hover:underline"
-                                    >
-                                        politykę prywatności
-                                    </Link>
-                                </label>
-                            </div>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label={
+                        <>
+                            Akceptuję{' '}
+                            <Link
+                                href="/polityka-prywatnosci"
+                                className="text-primary hover:underline"
+                            >
+                                politykę prywatności
+                            </Link>
+                        </>
+                    }
+                    className="rounded-none border-0 p-0"
+                    labelClassName="cursor-pointer text-sm leading-relaxed"
+                    submitValue={false}
                 />
             </div>
         </div>

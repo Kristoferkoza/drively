@@ -14,7 +14,9 @@ export const dayOfWeekSchema = z.enum(WEEKDAYS);
 export const timeHHmmSchema = z
     .string()
     .trim()
-    .refine(isTimeHHmm, { message: 'Invalid time. Expected format "HH:mm".' });
+    .refine(isTimeHHmm, {
+        error: 'Invalid time. Expected format "HH:mm".',
+    });
 
 /**
  * Single time range in a day (e.g. 09:00–13:00).

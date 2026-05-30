@@ -46,7 +46,7 @@ Use files only when they are needed:
 
 - `api.ts` talks to backend endpoints from server code. Keep all route-level fetchers and mutation helpers that call the backend here, even when the exported function name ends with `Service` for compatibility with existing server actions.
 - `actions.ts` contains server actions and form mutation orchestration. Prefer `createMutationAction()` from `src/lib/actions.ts` for repeated validate -> mutate -> revalidate -> success/error response flows.
-- `schemas.ts` keeps Zod schemas for API DTOs, query params, and form values.
+- `schemas.ts` keeps Zod schemas for API DTOs, query params, and form values. Use Zod v4 conventions: top-level string format validators (`z.email()`, `z.url()`, `z.uuid()`), `{ error: '...' }` for custom validation messages, and `z.string().trim().pipe(z.email({ error: '...' }))` when form input must be normalized before email validation.
 - `types.ts` keeps local TypeScript types that are not directly inferred from schemas.
 - `constants.ts` keeps stable UI options and labels.
 - `searchParams.ts` parses URL state for server-rendered routes.
@@ -67,7 +67,7 @@ src/utils/               Generic formatting and safety helpers.
 
 Prefer shared helpers for stable, repeated concepts such as pagination, time formatting, status labels, work permissions, server-action mutation orchestration, and typed API paths. Avoid moving one-off route logic to shared directories too early.
 
-Forms should use shadcn form primitives from `src/components/ui/form` when they are managed by `react-hook-form`; repeated controlled fields should compose adapters from `src/components/form-fields` so labels, descriptions, errors and ARIA attributes are wired consistently. The `form-fields` index file is a barrel only; add or change adapter implementations in separate component files. Server-action forms that still submit plain `FormData` may keep `FormControlGroup`, `FieldError` and `FormSection` temporarily, but select controls should use the shared `SingleSelect`, `MultiSelect` or `BoolSelect` components instead of native `<select>` elements or duplicated class strings.
+Forms should use shadcn form primitives from `src/components/ui/form` when they are managed by `react-hook-form`; repeated controlled fields should compose adapters from `src/components/form-fields` so labels, descriptions, errors and ARIA attributes are wired consistently. The `form-fields` index file is a barrel only; add or change adapter implementations in separate component files. Authentication forms keep client and server validation in shared `lib/schemas.ts` files so password reset and registration rules stay aligned across UI validation and server actions. Server-action forms that still submit plain `FormData` may keep `FormControlGroup`, `FieldError` and `FormSection` temporarily, but select controls should use the shared `SingleSelect`, `MultiSelect` or `BoolSelect` components instead of native `<select>` elements or duplicated class strings.
 
 Theory learning routes under `src/app/(dashboard)/teoria/` should share question and answer presentation through `components/AnswerOptionKey.tsx`, `components/TheoryAnswerOptions.tsx`, `components/TheoryQuestionCard.tsx` and labels from `lib/question-format.ts`. Route clients for quick review, mistakes and categories should only keep mode-specific copy, links and server-action wiring locally; answer-card styling should not be duplicated per route.
 

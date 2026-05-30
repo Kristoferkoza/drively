@@ -19,7 +19,7 @@ export const drivingLessonSchema = z.object({
     endTime: timeSchema,
 
     studentName: z.string().min(1),
-    studentEmail: z.string().email().optional(),
+    studentEmail: z.email().optional(),
     instructorName: z.string().min(1),
     vehicleName: z.string().min(1),
 

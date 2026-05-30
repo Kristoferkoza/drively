@@ -62,11 +62,17 @@ export const saveEntity = createMutationAction({
 
 Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow.
 
+## Zod v4 schemas
+
+Schemas should use the Zod v4 API consistently. Prefer top-level string format validators such as `z.email()`, `z.url()` and `z.uuid()` instead of deprecated chained formats like `z.string().email()`, `z.string().url()` or `z.string().uuid()`. When form values need normalization before validation, normalize first and then pipe into the format schema, for example `z.string().trim().pipe(z.email({ error: 'Podaj poprawny adres email' }))`.
+
+Custom validation messages should use the unified `{ error: '...' }` parameter. Avoid the deprecated second-argument string form such as `.min(1, '...')` and the deprecated `{ message: '...' }` option on refinements. `ctx.addIssue({ message: '...' })` remains valid for custom issues created inside `superRefine`, because `message` is the issue payload field there rather than the schema error customization API.
+
 ## Shared form controls
 
 React Hook Form based forms should use the shadcn form primitives from `src/components/ui/form`. Repeated controlled fields should compose the adapters from `src/components/form-fields`: `InputFormField`, `TextareaFormField`, `DatePickerFormField`, `CheckboxFormField`, `SingleSelectFormField`, `MultiSelectFormField` and `BoolSelectFormField`. Keep `src/components/form-fields/index.ts` as a barrel only; component code should live in separate files so field adapters stay easy to review and extend.
 
-The adapters are responsible for connecting labels, descriptions, validation messages and `aria-describedby` through shadcn `FormControl`. Use `showLabel={false}` only when the field has a visible contextual label elsewhere; the adapter still renders a screen-reader-only label. When a React Hook Form value also has to be submitted through `new FormData(formRef.current)`, prefer an adapter that writes the needed native value for you, for example `DatePickerFormField` writes the selected date through the shared date picker and `CheckboxFormField` writes a `true`/`false` hidden input for Radix checkbox state.
+The adapters are responsible for connecting labels, descriptions, validation messages and `aria-describedby` through shadcn `FormControl`. Use `showLabel={false}` only when the field has a visible contextual label elsewhere; the adapter still renders a screen-reader-only label. `InputFormField` can receive custom input components such as `EmailInput` and `PasswordInput`, so auth forms should not duplicate local `Label` + input wiring. When a React Hook Form value also has to be submitted through `new FormData(formRef.current)`, prefer an adapter that writes the needed native value for you, for example `DatePickerFormField` writes the selected date through the shared date picker and `CheckboxFormField` writes a `true`/`false` hidden input for Radix checkbox state. Set `submitValue={false}` only when the form already submits a serialized payload instead of individual checkbox fields.
 
 Server-action forms that still submit plain `FormData` may keep the lightweight wrappers from `src/components/form-controls` for field spacing and section headers during the transition, but select-like controls should use `SingleSelect`, `MultiSelect` and `BoolSelect` from `src/components/select`. `SingleSelect` supports uncontrolled `defaultValue` and normal form submission through its `name` prop; `MultiSelect` renders repeated hidden inputs when `name` is provided.
 

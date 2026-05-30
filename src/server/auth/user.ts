@@ -7,7 +7,7 @@ import { api } from '../api';
 export const currentUserSchema = z.object({
     id: z.number(),
     uuid: z.uuid(),
-    email: z.string().email(),
+    email: z.email(),
     firstName: z.string(),
     lastName: z.string(),
     birthDate: z.string().nullable().optional(),

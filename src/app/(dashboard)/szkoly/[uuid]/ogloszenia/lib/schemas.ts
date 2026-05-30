@@ -23,13 +23,13 @@ export const createAnnouncementSchema = z.object({
     title: z
         .string()
         .trim()
-        .min(10, 'Tytuł musi mieć co najmniej 10 znaków.')
-        .max(150, 'Tytuł może mieć maksymalnie 150 znaków.'),
+        .min(10, { error: 'Tytuł musi mieć co najmniej 10 znaków.' })
+        .max(150, { error: 'Tytuł może mieć maksymalnie 150 znaków.' }),
     content: z
         .string()
         .trim()
-        .min(10, 'Treść musi mieć co najmniej 10 znaków.')
-        .max(1000, 'Treść może mieć maksymalnie 1000 znaków.'),
+        .min(10, { error: 'Treść musi mieć co najmniej 10 znaków.' })
+        .max(1000, { error: 'Treść może mieć maksymalnie 1000 znaków.' }),
     pinned: z.boolean(),
     deadline: z.string().optional(),
 });
@@ -38,14 +38,14 @@ export const updateAnnouncementSchema = z.object({
     title: z
         .string()
         .trim()
-        .min(10, 'Tytuł musi mieć co najmniej 10 znaków.')
-        .max(150, 'Tytuł może mieć maksymalnie 150 znaków.')
+        .min(10, { error: 'Tytuł musi mieć co najmniej 10 znaków.' })
+        .max(150, { error: 'Tytuł może mieć maksymalnie 150 znaków.' })
         .optional(),
     content: z
         .string()
         .trim()
-        .min(10, 'Treść musi mieć co najmniej 10 znaków.')
-        .max(1000, 'Treść może mieć maksymalnie 1000 znaków.')
+        .min(10, { error: 'Treść musi mieć co najmniej 10 znaków.' })
+        .max(1000, { error: 'Treść może mieć maksymalnie 1000 znaków.' })
         .optional(),
     pinned: z.boolean().optional(),
 });

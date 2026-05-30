@@ -3,25 +3,41 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, CheckCircle2, Mail, Repeat2 } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
+import { ErrorBox } from '@/components/ErrorBox';
 import { LogoLink } from '@/components/LogoLink';
+import { InputFormField } from '@/components/form-fields';
+import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { requestPasswordReset } from './lib/actions';
+import {
+    passwordResetRequestSchema,
+    type PasswordResetRequestFormValues,
+} from './lib/schemas';
+
+const defaultValues: PasswordResetRequestFormValues = {
+    email: '',
+};
 
 export default function ForgotPasswordPage() {
-    const [email, setEmail] = useState('');
     const [isPending, startTransition] = useTransition();
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [submittedEmail, setSubmittedEmail] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [debugResetUrl, setDebugResetUrl] = useState<string | null>(null);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const form = useForm<PasswordResetRequestFormValues>({
+        resolver: zodResolver(passwordResetRequestSchema),
+        defaultValues,
+    });
+
+    const handleSubmit = form.handleSubmit(({ email }) => {
         setError(null);
         setDebugResetUrl(null);
 
@@ -32,10 +48,12 @@ export default function ForgotPasswordPage() {
                 return;
             }
 
+            setSubmittedEmail(email);
             setDebugResetUrl(result.debugResetUrl ?? null);
             setIsSubmitted(true);
         });
-    };
+    });
+
     return (
         <div className="flex flex-1 flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
             <div className="mx-auto w-full max-w-md space-y-8">
@@ -65,49 +83,48 @@ export default function ForgotPasswordPage() {
                             </p>
                         </div>
 
-                        {error && (
-                            <div className="bg-destructive/10 border-destructive/20 text-destructive rounded-xl border p-4 text-sm">
-                                {error}
-                            </div>
-                        )}
+                        {error && <ErrorBox>{error}</ErrorBox>}
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="email" className="text-sm">
-                                    Adres email
-                                </Label>
-                                <Input
-                                    id="email"
+                        <Form {...form}>
+                            <form
+                                onSubmit={handleSubmit}
+                                className="space-y-4"
+                                aria-label="Formularz resetowania hasła"
+                                noValidate
+                            >
+                                <InputFormField
+                                    control={form.control}
+                                    name="email"
+                                    label="Adres email"
                                     type="email"
                                     placeholder="jan@example.com"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
+                                    autoComplete="email"
+                                    inputComponent={EmailInput}
                                     disabled={isPending}
                                 />
-                            </div>
 
-                            <Button
-                                type="submit"
-                                className="w-full"
-                                disabled={isPending || !email}
-                            >
-                                {isPending ? (
-                                    <>
-                                        <Spinner />
-                                        Wysyłanie...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Mail
-                                            className="size-5 shrink-0"
-                                            aria-hidden="true"
-                                        />
-                                        Wyślij link resetujący
-                                    </>
-                                )}
-                            </Button>
-                        </form>
+                                <Button
+                                    type="submit"
+                                    className="w-full"
+                                    disabled={isPending}
+                                >
+                                    {isPending ? (
+                                        <>
+                                            <Spinner />
+                                            Wysyłanie...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Mail
+                                                className="size-5 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            Wyślij link resetujący
+                                        </>
+                                    )}
+                                </Button>
+                            </form>
+                        </Form>
 
                         <p className="text-muted-foreground text-center text-sm">
                             Pamiętasz hasło?{' '}
@@ -134,7 +151,7 @@ export default function ForgotPasswordPage() {
                             Jeśli konto istnieje, wysłaliśmy link do resetowania
                             hasła na adres{' '}
                             <span className="text-foreground font-bold">
-                                {email}
+                                {submittedEmail}
                             </span>
                             .
                         </p>
@@ -146,7 +163,11 @@ export default function ForgotPasswordPage() {
                                     Backend działa w trybie debug, więc możesz
                                     użyć linku testowego bez konfiguracji poczty.
                                 </p>
-                                <Button asChild variant="link" className="mt-2 px-0">
+                                <Button
+                                    asChild
+                                    variant="link"
+                                    className="mt-2 px-0"
+                                >
                                     <Link href={debugResetUrl}>
                                         Otwórz link resetowania hasła
                                     </Link>

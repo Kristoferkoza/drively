@@ -1,23 +1,12 @@
 'use server';
 
-import { z } from 'zod';
-
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 
-const resetPasswordSchema = z
-    .object({
-        uid: z.string().min(1),
-        token: z.string().min(1),
-        newPassword: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
-        confirmPassword: z
-            .string()
-            .min(10, 'Hasło musi mieć minimum 10 znaków'),
-    })
-    .refine((data) => data.newPassword === data.confirmPassword, {
-        path: ['confirmPassword'],
-        message: 'Hasła nie są zgodne',
-    });
+import {
+    resetPasswordSchema,
+    type ResetPasswordPayload,
+} from './schemas';
 
 const getAuthUrl = (path: string): string => {
     return new URL(path, getInternalApiUrl()).toString();
@@ -47,12 +36,9 @@ const getFirstValidationMessage = async (
     return null;
 };
 
-export const resetPassword = async (payload: {
-    uid: string;
-    token: string;
-    newPassword: string;
-    confirmPassword: string;
-}): Promise<{ success: boolean; message?: string }> => {
+export const resetPassword = async (
+    payload: ResetPasswordPayload,
+): Promise<{ success: boolean; message?: string }> => {
     const validated = resetPasswordSchema.safeParse(payload);
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };

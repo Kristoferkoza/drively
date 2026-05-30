@@ -6,9 +6,13 @@ const normalizeSchoolJoinCode = (value: string) =>
 export const schoolCodeSchema = z.object({
     code: z
         .string()
-        .min(1, 'Wpisz kod szkoły')
+        .min(1, { error: 'Wpisz kod szkoły' })
         .transform(normalizeSchoolJoinCode)
-        .pipe(z.string().length(10, 'Kod szkoły powinien mieć 10 znaków')),
+        .pipe(
+            z.string().length(10, {
+                error: 'Kod szkoły powinien mieć 10 znaków',
+            }),
+        ),
 });
 
 export type SchoolCode = z.input<typeof schoolCodeSchema>;

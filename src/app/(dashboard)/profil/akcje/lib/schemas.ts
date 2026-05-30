@@ -7,7 +7,7 @@ export const deleteAccountSchema = z.object({
         .string()
         .transform((v) => v.trim())
         .refine((v) => v === DELETE_ACCOUNT_CONFIRM_PHRASE, {
-            message: `Wpisz '${DELETE_ACCOUNT_CONFIRM_PHRASE}' aby potwierdzić`,
+            error: `Wpisz '${DELETE_ACCOUNT_CONFIRM_PHRASE}' aby potwierdzić`,
         }),
 });
 

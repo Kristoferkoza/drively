@@ -3,47 +3,63 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, LockKeyhole } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
+import { ErrorBox } from '@/components/ErrorBox';
+import { InputFormField } from '@/components/form-fields';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { resetPassword } from '../../../lib/actions';
+import {
+    resetPasswordFormSchema,
+    type ResetPasswordFormValues,
+} from '../../../lib/schemas';
 
 interface ResetPasswordFormProps {
     uid: string;
     token: string;
 }
 
+const defaultValues: ResetPasswordFormValues = {
+    newPassword: '',
+    confirmPassword: '',
+};
+
 export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isPending, startTransition] = useTransition();
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    const form = useForm<ResetPasswordFormValues>({
+        resolver: zodResolver(resetPasswordFormSchema),
+        defaultValues,
+    });
+
+    const handleSubmit = form.handleSubmit((values) => {
         setError(null);
 
         startTransition(async () => {
             const result = await resetPassword({
                 uid,
                 token,
-                newPassword,
-                confirmPassword,
+                ...values,
             });
 
             if (!result.success) {
-                setError(result.message ?? 'Nie udało się ustawić nowego hasła.');
+                setError(
+                    result.message ?? 'Nie udało się ustawić nowego hasła.',
+                );
                 return;
             }
 
             setIsSubmitted(true);
         });
-    };
+    });
 
     if (isSubmitted) {
         return (
@@ -79,63 +95,57 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                 </p>
             </div>
 
-            {error && (
-                <div className="bg-destructive/10 border-destructive/20 text-destructive rounded-xl border p-4 text-sm">
-                    {error}
-                </div>
-            )}
+            {error && <ErrorBox>{error}</ErrorBox>}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="newPassword" className="text-sm">
-                        Nowe hasło
-                    </Label>
-                    <PasswordInput
-                        id="newPassword"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="Nowe hasło"
-                        disabled={isPending}
-                        required
-                    />
-                </div>
-
-                <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-sm">
-                        Powtórz nowe hasło
-                    </Label>
-                    <PasswordInput
-                        id="confirmPassword"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Powtórz nowe hasło"
-                        disabled={isPending}
-                        required
-                    />
-                </div>
-
-                <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={
-                        isPending ||
-                        newPassword.length < 10 ||
-                        confirmPassword.length < 10
-                    }
+            <Form {...form}>
+                <form
+                    onSubmit={handleSubmit}
+                    className="space-y-4"
+                    aria-label="Formularz ustawienia nowego hasła"
+                    noValidate
                 >
-                    {isPending ? (
-                        <>
-                            <Spinner />
-                            Zapisywanie...
-                        </>
-                    ) : (
-                        <>
-                            <LockKeyhole className="size-5 shrink-0" aria-hidden="true" />
-                            Zmień hasło
-                        </>
-                    )}
-                </Button>
-            </form>
+                    <InputFormField
+                        control={form.control}
+                        name="newPassword"
+                        label="Nowe hasło"
+                        placeholder="Nowe hasło"
+                        autoComplete="new-password"
+                        inputComponent={PasswordInput}
+                        disabled={isPending}
+                    />
+
+                    <InputFormField
+                        control={form.control}
+                        name="confirmPassword"
+                        label="Powtórz nowe hasło"
+                        placeholder="Powtórz nowe hasło"
+                        autoComplete="new-password"
+                        inputComponent={PasswordInput}
+                        disabled={isPending}
+                    />
+
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={isPending}
+                    >
+                        {isPending ? (
+                            <>
+                                <Spinner />
+                                Zapisywanie...
+                            </>
+                        ) : (
+                            <>
+                                <LockKeyhole
+                                    className="size-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                Zmień hasło
+                            </>
+                        )}
+                    </Button>
+                </form>
+            </Form>
         </>
     );
 };

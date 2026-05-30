@@ -6,7 +6,7 @@ import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 
 const emailVerificationRequestSchema = z.object({
-    email: z.string().email(),
+    email: z.email(),
 });
 
 interface EmailVerificationRequestResult {

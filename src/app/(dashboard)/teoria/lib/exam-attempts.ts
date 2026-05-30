@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { api } from '@/server';
 
 const examAttemptSchema = z.object({
-    sessionId: z.string().uuid(),
+    sessionId: z.uuid(),
     licenseCategory: z.string().min(1).optional(),
     status: z.enum(['finished', 'expired']),
     startedAt: z.string().min(1),

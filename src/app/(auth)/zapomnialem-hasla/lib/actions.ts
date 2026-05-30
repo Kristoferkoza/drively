@@ -5,13 +5,11 @@ import { z } from 'zod';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 
-const passwordResetRequestSchema = z.object({
-    email: z.string().trim().email('Podaj poprawny adres email'),
-});
+import { passwordResetRequestSchema } from './schemas';
 
 const passwordResetResponseSchema = z.object({
     detail: z.string().optional(),
-    debugResetUrl: z.string().url().optional(),
+    debugResetUrl: z.url().optional(),
 });
 
 const getAuthUrl = (path: string): string => {
