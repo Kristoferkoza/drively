@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { MessageSquareText, Save, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { SingleSelect } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -19,13 +20,6 @@ import type { CourseReview, MyCourse } from '../lib/schemas';
 const INITIAL_STATE: FormState = { success: false };
 const RATING_OPTIONS = [5, 4, 3, 2, 1] as const;
 
-const selectClassName = [
-    'border-input bg-background ring-offset-background',
-    'placeholder:text-muted-foreground focus-visible:ring-ring',
-    'flex h-10 w-full rounded-md border px-3 py-2 text-sm',
-    'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-    'disabled:cursor-not-allowed disabled:opacity-50',
-].join(' ');
 
 interface CourseReviewCardProps {
     course: MyCourse;
@@ -107,18 +101,18 @@ export const CourseReviewCard = ({
                         <label htmlFor="course-review-rating" className="text-sm font-medium">
                             Ocena
                         </label>
-                        <select
+                        <SingleSelect
                             id="course-review-rating"
                             name="rating"
+                            label="Ocena"
+                            showLabel={false}
+                            options={RATING_OPTIONS.map((rating) => ({
+                                value: String(rating),
+                                label: `${rating} ${rating === 1 ? 'gwiazdka' : 'gwiazdek'}`,
+                            }))}
                             defaultValue="5"
-                            className={selectClassName}
-                        >
-                            {RATING_OPTIONS.map((rating) => (
-                                <option key={rating} value={rating}>
-                                    {rating} {rating === 1 ? 'gwiazdka' : 'gwiazdek'}
-                                </option>
-                            ))}
-                        </select>
+                            showClearOption={false}
+                        />
                     </div>
 
                     <div className="grid gap-1">

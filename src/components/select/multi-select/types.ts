@@ -7,6 +7,8 @@ type TriggerProps = Omit<
 
 export interface MultiSelectBaseProps extends TriggerProps {
     label: string;
+    /** Optional form field name. Selected values are submitted as repeated hidden inputs. */
+    name?: string;
     /** Visually show the label (defaults to true) */
     showLabel?: boolean;
     placeholder?: string;

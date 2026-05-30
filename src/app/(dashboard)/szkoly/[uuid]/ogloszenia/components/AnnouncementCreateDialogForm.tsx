@@ -3,24 +3,19 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { DatePicker } from '@/components/date-picker';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import {
-    Form,
-    FormControl,
-    FormDescription,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+    CheckboxFormField,
+    DatePickerFormField,
+    InputFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
+import { Button } from '@/components/ui/button';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
@@ -31,6 +26,9 @@ interface AnnouncementCreateDialogFormProps {
     schoolUuid: string;
     setOpen(open: boolean): void;
 }
+
+const getTrimmedLength = (value: unknown) =>
+    typeof value === 'string' ? value.trim().length : 0;
 
 export const AnnouncementCreateDialogForm = ({
     schoolUuid,
@@ -53,6 +51,9 @@ export const AnnouncementCreateDialogForm = ({
                 deadline: '',
             },
         });
+
+    const title = useWatch({ control: form.control, name: 'title' });
+    const content = useWatch({ control: form.control, name: 'content' });
 
     useEffect(() => {
         if (submissionIdRef.current === 0) return;
@@ -97,98 +98,44 @@ export const AnnouncementCreateDialogForm = ({
                 }}
                 className="space-y-6"
                 aria-label="Formularz tworzenia ogłoszenia"
+                noValidate
             >
                 <input type="hidden" {...form.register('schoolUuid')} />
-                <FormField
+
+                <InputFormField
                     control={form.control}
                     name="title"
-                    render={({ field }) => (
-                        <FormItem className="gap-2">
-                            <FormLabel>Tytuł</FormLabel>
-                            <FormControl>
-                                <Input
-                                    placeholder="Tytuł ogłoszenia..."
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormDescription>
-                                {field.value.trim().length} / min. 10 - max. 150
-                                znaków
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Tytuł"
+                    placeholder="Tytuł ogłoszenia..."
+                    description={`${getTrimmedLength(title)} / min. 10 - max. 150 znaków`}
                 />
 
-                <FormField
+                <TextareaFormField
                     control={form.control}
                     name="content"
-                    render={({ field }) => (
-                        <FormItem className="gap-2">
-                            <FormLabel>Treść</FormLabel>
-                            <FormControl>
-                                <Textarea
-                                    placeholder="Treść ogłoszenia..."
-                                    className="max-h-[40vh]"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormDescription>
-                                {field.value.trim().length} / min. 10 - max.
-                                1000 znaków
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Treść"
+                    placeholder="Treść ogłoszenia..."
+                    className="gap-2"
+                    description={`${getTrimmedLength(content)} / min. 10 - max. 1000 znaków`}
+                    textareaClassName="max-h-[40vh]"
                 />
 
-                <FormField
+                <DatePickerFormField
                     control={form.control}
                     name="deadline"
-                    render={({ field }) => (
-                        <FormItem className="gap-2">
-                            <FormLabel>Termin publikacji</FormLabel>
-                            <FormControl>
-                                <DatePicker
-                                    name={field.name}
-                                    value={field.value}
-                                    onValueChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder="Wybierz termin"
-                                />
-                            </FormControl>
-                            <FormDescription>
-                                Pole opcjonalne, jeśli schema na to pozwala.
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Data publikacji"
+                    placeholder="Wybierz datę"
+                    description="Opcjonalnie ustaw dzień publikacji ogłoszenia."
                 />
 
-                <FormField
+                <CheckboxFormField
                     control={form.control}
                     name="pinned"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                            <div className="space-y-1">
-                                <FormLabel htmlFor="pinned">
-                                    Przypnij ogłoszenie
-                                </FormLabel>
-                                <FormDescription>
-                                    Przypięte ogłoszenie będzie widoczne wyżej
-                                    na liście.
-                                </FormDescription>
-                            </div>
-
-                            <FormControl>
-                                <Checkbox
-                                    id="pinned"
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
+                    label="Przypnij ogłoszenie"
+                    description="Przypięte ogłoszenie będzie widoczne wyżej na liście."
+                    className="items-center justify-between"
+                    contentClassName="flex-1"
+                    checkboxClassName="mt-0"
                 />
 
                 <DialogFooter>

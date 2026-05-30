@@ -6,6 +6,7 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { DatePicker } from '@/components/date-picker';
+import { BoolSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -220,35 +221,28 @@ export const AvailabilityDateExceptionsEditor = ({
                                             >
                                                 Typ
                                             </Label>
-                                            <select
+                                            <BoolSelect
                                                 id={`exception.${index}.isAvailable`}
                                                 name={`exception.${index}.isAvailable`}
-                                                value={
-                                                    row.isAvailable
-                                                        ? 'true'
-                                                        : 'false'
-                                                }
-                                                onChange={(event) =>
+                                                label="Typ"
+                                                showLabel={false}
+                                                value={row.isAvailable}
+                                                onValueChange={(value) =>
                                                     updateRow(
                                                         rowKey,
                                                         (currentRow) => ({
                                                             ...currentRow,
                                                             isAvailable:
-                                                                event.target
-                                                                    .value ===
-                                                                'true',
+                                                                value ?? false,
                                                         }),
                                                     )
                                                 }
-                                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                                            >
-                                                <option value="false">
-                                                    Niedostępność
-                                                </option>
-                                                <option value="true">
-                                                    Dodatkowa dostępność
-                                                </option>
-                                            </select>
+                                                optionLabels={{
+                                                    false: 'Niedostępność',
+                                                    true: 'Dodatkowa dostępność',
+                                                }}
+                                                showClearOption={false}
+                                            />
                                         </div>
 
                                         <Button

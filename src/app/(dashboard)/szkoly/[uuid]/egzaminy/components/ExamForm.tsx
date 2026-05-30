@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { SingleSelect } from '@/components/select';
 import { DateTime } from '@/components/time/DateTime';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,8 +25,6 @@ import { createSchoolCourseExam, updateSchoolCourseExam } from '../lib/actions';
 
 const INITIAL_STATE: FormState = { success: false };
 
-const selectClassName =
-    'border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 const formatDateTimeLocal = (date: Date | null): string => {
     if (!date) return '';
@@ -62,66 +61,56 @@ export const ExamForm = ({ schoolUuid, students, exam }: ExamFormProps) => {
             <input type="hidden" name="schoolUuid" value={schoolUuid} />
             {exam ? <input type="hidden" name="examUuid" value={exam.uuid} /> : null}
 
-            <select
+            <SingleSelect
                 name="enrollmentUuid"
+                label="Kursant"
+                showLabel={false}
+                options={
+                    exam
+                        ? [
+                              {
+                                  value: exam.enrollmentUuid,
+                                  label: `${exam.studentName} · Kat. ${exam.category}`,
+                              },
+                          ]
+                        : students.map((student) => ({
+                              value: student.uuid,
+                              label: `${student.fullName} · Kat. ${student.category}`,
+                          }))
+                }
                 defaultValue={defaultEnrollmentUuid}
-                className={selectClassName}
-                aria-label="Kursant"
+                placeholder="Wybierz kursanta"
                 disabled={Boolean(exam)}
                 required
-            >
-                {!exam && <option value="">Wybierz kursanta</option>}
-                {exam ? (
-                    <option value={exam.enrollmentUuid}>
-                        {exam.studentName} · Kat. {exam.category}
-                    </option>
-                ) : (
-                    students.map((student) => (
-                        <option key={student.uuid} value={student.uuid}>
-                            {student.fullName} · Kat. {student.category}
-                        </option>
-                    ))
-                )}
-            </select>
+                showClearOption={!exam}
+            />
 
-            <select
+            <SingleSelect
                 name="examKind"
+                label="Rodzaj egzaminu"
+                showLabel={false}
+                options={courseExamKindOptions}
                 defaultValue={exam?.examKind ?? 'INTERNAL'}
-                className={selectClassName}
-                aria-label="Rodzaj egzaminu"
-            >
-                {courseExamKindOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
+                showClearOption={false}
+            />
 
-            <select
+            <SingleSelect
                 name="examType"
+                label="Typ egzaminu"
+                showLabel={false}
+                options={courseExamTypeOptions}
                 defaultValue={exam?.examType ?? 'THEORY'}
-                className={selectClassName}
-                aria-label="Typ egzaminu"
-            >
-                {courseExamTypeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
+                showClearOption={false}
+            />
 
-            <select
+            <SingleSelect
                 name="status"
+                label="Status egzaminu"
+                showLabel={false}
+                options={courseExamStatusOptions}
                 defaultValue={exam?.status ?? 'SCHEDULED'}
-                className={selectClassName}
-                aria-label="Status egzaminu"
-            >
-                {courseExamStatusOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
+                showClearOption={false}
+            />
 
             <Input
                 name="scheduledAt"
@@ -140,8 +129,14 @@ export const ExamForm = ({ schoolUuid, students, exam }: ExamFormProps) => {
                 aria-label="Punkty z teorii"
             />
 
-            <select
+            <SingleSelect
                 name="practicePassed"
+                label="Wynik praktyki"
+                showLabel={false}
+                options={[
+                    { value: 'true', label: 'Zdana' },
+                    { value: 'false', label: 'Niezdana' },
+                ]}
                 defaultValue={
                     exam?.practicePassed === true
                         ? 'true'
@@ -149,13 +144,9 @@ export const ExamForm = ({ schoolUuid, students, exam }: ExamFormProps) => {
                           ? 'false'
                           : ''
                 }
-                className={selectClassName}
-                aria-label="Wynik praktyki"
-            >
-                <option value="">Praktyka</option>
-                <option value="true">Zdana</option>
-                <option value="false">Niezdana</option>
-            </select>
+                placeholder="Praktyka"
+                clearOptionText="Praktyka"
+            />
 
             <Textarea
                 name="resultNote"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useMemo } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 
 import { Label } from '@/components/ui/label';
 import {
@@ -25,6 +25,7 @@ export const SingleSelect = <T extends readonly string[]>({
     placeholder = 'Wybierz',
     options: optionsInput,
     value,
+    defaultValue = '',
     onValueChange,
     allowedValues,
     disabled,
@@ -37,28 +38,37 @@ export const SingleSelect = <T extends readonly string[]>({
 }: SingleSelectProps<T>) => {
     const uniqueId = useId();
     const selectId = id ?? uniqueId;
+    const [localValue, setLocalValue] = useState(defaultValue);
 
     const options = useMemo(
         () => normalizeOptions(optionsInput),
         [optionsInput],
     );
 
+    const currentValue = value ?? localValue;
+
     const selectedLabel = useMemo(() => {
-        if (!value) return placeholder;
-        return options.find((o) => o.value === value)?.label || placeholder;
-    }, [options, value, placeholder]);
+        if (!currentValue) return placeholder;
+        return options.find((o) => o.value === currentValue)?.label || placeholder;
+    }, [options, currentValue, placeholder]);
 
     const handleChange = useCallback(
-        (value: string) => {
-            if (disabled || !onValueChange) return;
+        (nextValue: string) => {
+            if (disabled) return;
 
-            if (allowedValues && !allowedValues.includes(value)) {
-                return onValueChange(null!);
+            const normalizedValue =
+                nextValue === CLEAR_SELECT_VALUE ? '' : nextValue;
+
+            if (allowedValues && !allowedValues.includes(normalizedValue)) {
+                if (value === undefined) setLocalValue('');
+                onValueChange?.(null!);
+                return;
             }
 
-            onValueChange(value === CLEAR_SELECT_VALUE ? '' : value);
+            if (value === undefined) setLocalValue(normalizedValue);
+            onValueChange?.(normalizedValue as never);
         },
-        [disabled, onValueChange, allowedValues],
+        [disabled, onValueChange, allowedValues, value],
     );
 
     return (
@@ -72,7 +82,7 @@ export const SingleSelect = <T extends readonly string[]>({
             </Label>
 
             <Select
-                value={value}
+                value={currentValue}
                 onValueChange={handleChange}
                 disabled={disabled}
                 {...props}

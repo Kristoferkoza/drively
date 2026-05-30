@@ -23,6 +23,7 @@ import { useRovingFocus } from './useRovingFocus';
 export const MultiSelect = <T extends readonly string[]>({
     id,
     label,
+    name,
     showLabel = true,
     placeholder = 'Wybierz',
     options: optionsInput,
@@ -100,6 +101,12 @@ export const MultiSelect = <T extends readonly string[]>({
             >
                 {label}
             </Label>
+
+            {name ? (
+                value.map((item) => (
+                    <input key={item} type="hidden" name={name} value={item} />
+                ))
+            ) : null}
 
             <Popover open={open} onOpenChange={handleOpenChange}>
                 <PopoverTrigger

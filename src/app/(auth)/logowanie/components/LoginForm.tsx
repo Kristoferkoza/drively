@@ -6,16 +6,11 @@ import Link from 'next/link';
 import { ArrowRightIcon } from 'lucide-react';
 
 import { ErrorBox } from '@/components/ErrorBox';
+import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
@@ -58,64 +53,51 @@ export const LoginForm = () => {
                 className="space-y-4"
                 ref={formRef}
                 aria-label="Formularz logowania"
+                noValidate
             >
-                <FormField
+                <InputFormField
                     control={form.control}
                     name="email"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormControl>
-                                <EmailInput
-                                    placeholder="Adres e-mail"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    label="Adres e-mail"
+                    showLabel={false}
+                    placeholder="Adres e-mail"
+                    autoComplete="email"
+                    inputComponent={EmailInput}
                 />
-                <FormField
+
+                <InputFormField
                     control={form.control}
                     name="password"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormControl>
-                                <PasswordInput
-                                    placeholder="Twoje hasło"
-                                    {...field}
-                                />
-                            </FormControl>
-
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="min-w-0 flex-1">
-                                    <FormMessage className="m-0" />
-                                </div>
-
-                                <Link
-                                    href="/zapomnialem-hasla"
-                                    className="text-primary hover:text-primary/80 text-sm whitespace-nowrap transition-colors"
-                                >
-                                    Zapomniałeś hasła?
-                                </Link>
-                            </div>
-                        </FormItem>
-                    )}
+                    label="Hasło"
+                    showLabel={false}
+                    placeholder="Twoje hasło"
+                    autoComplete="current-password"
+                    inputComponent={PasswordInput}
+                    messageClassName="m-0"
                 />
+
+                <div className="flex justify-end">
+                    <Link
+                        href="/zapomnialem-hasla"
+                        className="text-primary hover:text-primary/80 text-sm whitespace-nowrap transition-colors"
+                    >
+                        Zapomniałeś hasła?
+                    </Link>
+                </div>
 
                 {state.message && (
                     <ErrorBox ref={alertRef}>{state.message}</ErrorBox>
                 )}
 
-                <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={pending}
-                >
+                <Button type="submit" className="w-full" disabled={pending}>
                     Zaloguj się
                     {pending ? (
                         <Spinner />
                     ) : (
-                        <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
+                        <ArrowRightIcon
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
                     )}
                 </Button>
             </form>

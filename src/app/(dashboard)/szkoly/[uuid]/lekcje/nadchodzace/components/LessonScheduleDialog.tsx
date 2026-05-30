@@ -7,6 +7,8 @@ import { CalendarPlus, Edit } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { DatePicker } from '@/components/date-picker';
+import { FormControlGroup } from '@/components/form-controls';
+import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -18,7 +20,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import type {
     DrivingLesson,
@@ -42,12 +43,6 @@ interface LessonScheduleDialogProps {
 const formatDateInputValue = (date: Date): string =>
     date.toISOString().slice(0, 10);
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
-
-const FieldError = ({ message }: { message?: string }) => {
-    if (!message) return null;
-
-    return <p className="text-destructive text-xs">{message}</p>;
-};
 
 export const LessonScheduleDialog = ({
     schoolUuid,
@@ -145,118 +140,101 @@ export const LessonScheduleDialog = ({
                     />
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2 sm:col-span-2">
-                            <Label htmlFor="enrollmentUuid">Kursant</Label>
-                            <select
+                        <FormControlGroup
+                            id="enrollmentUuid"
+                            label="Kursant"
+                            error={fieldErrors.enrollmentUuid}
+                            className="sm:col-span-2"
+                        >
+                            <SingleSelect
                                 id="enrollmentUuid"
                                 name="enrollmentUuid"
+                                label="Kursant"
+                                showLabel={false}
+                                options={options.students.map((student) => ({
+                                    value: student.uuid,
+                                    label: `${student.name} · kat. ${student.category} · ${student.email}`,
+                                }))}
                                 value={selectedEnrollmentUuid}
-                                onChange={(event) =>
-                                    setSelectedEnrollmentUuid(
-                                        event.target.value,
-                                    )
-                                }
+                                onValueChange={setSelectedEnrollmentUuid}
                                 aria-invalid={Boolean(
                                     fieldErrors.enrollmentUuid,
                                 )}
-                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                            >
-                                {options.students.map((student) => (
-                                    <option
-                                        key={student.uuid}
-                                        value={student.uuid}
-                                    >
-                                        {student.name} · kat. {student.category}{' '}
-                                        · {student.email}
-                                    </option>
-                                ))}
-                            </select>
-                            <FieldError message={fieldErrors.enrollmentUuid} />
-                        </div>
+                                showClearOption={false}
+                            />
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="instructorUuid">Instruktor</Label>
-                            <select
+                        <FormControlGroup
+                            id="instructorUuid"
+                            label="Instruktor"
+                            error={
+                                fieldErrors.instructorUuid ??
+                                (!hasMatchingInstructor
+                                    ? `Dodaj instruktora z kategorią ${selectedCategory}.`
+                                    : undefined)
+                            }
+                        >
+                            <SingleSelect
                                 key={`instructor-${selectedCategory}`}
                                 id="instructorUuid"
                                 name="instructorUuid"
+                                label="Instruktor"
+                                showLabel={false}
+                                options={instructorOptions.map((instructor) => ({
+                                    value: instructor.uuid,
+                                    label: instructor.name,
+                                }))}
                                 defaultValue={
                                     lesson?.instructorUuid ??
                                     instructorOptions[0]?.uuid ??
                                     ''
                                 }
+                                placeholder={`Brak instruktora dla kat. ${selectedCategory}`}
                                 disabled={!hasMatchingInstructor}
                                 aria-invalid={Boolean(
                                     fieldErrors.instructorUuid,
                                 )}
-                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {!hasMatchingInstructor && (
-                                    <option value="">
-                                        Brak instruktora dla kat.{' '}
-                                        {selectedCategory}
-                                    </option>
-                                )}
-                                {instructorOptions.map((instructor) => (
-                                    <option
-                                        key={instructor.uuid}
-                                        value={instructor.uuid}
-                                    >
-                                        {instructor.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <FieldError
-                                message={
-                                    fieldErrors.instructorUuid ??
-                                    (!hasMatchingInstructor
-                                        ? `Dodaj instruktora z kategorią ${selectedCategory}.`
-                                        : undefined)
-                                }
+                                showClearOption={false}
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="vehicleUuid">Pojazd</Label>
-                            <select
+                        <FormControlGroup
+                            id="vehicleUuid"
+                            label="Pojazd"
+                            error={
+                                fieldErrors.vehicleUuid ??
+                                (!hasMatchingVehicle
+                                    ? `Dodaj aktywny pojazd z kategorią ${selectedCategory}.`
+                                    : undefined)
+                            }
+                        >
+                            <SingleSelect
                                 key={`vehicle-${selectedCategory}`}
                                 id="vehicleUuid"
                                 name="vehicleUuid"
+                                label="Pojazd"
+                                showLabel={false}
+                                options={vehicleOptions.map((vehicle) => ({
+                                    value: vehicle.uuid,
+                                    label: `${vehicle.name} · kat. ${vehicle.category}`,
+                                }))}
                                 defaultValue={
                                     lesson?.vehicleUuid ??
                                     vehicleOptions[0]?.uuid ??
                                     ''
                                 }
+                                placeholder={`Brak pojazdu dla kat. ${selectedCategory}`}
                                 disabled={!hasMatchingVehicle}
                                 aria-invalid={Boolean(fieldErrors.vehicleUuid)}
-                                className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {!hasMatchingVehicle && (
-                                    <option value="">
-                                        Brak pojazdu dla kat. {selectedCategory}
-                                    </option>
-                                )}
-                                {vehicleOptions.map((vehicle) => (
-                                    <option
-                                        key={vehicle.uuid}
-                                        value={vehicle.uuid}
-                                    >
-                                        {vehicle.name} · kat. {vehicle.category}
-                                    </option>
-                                ))}
-                            </select>
-                            <FieldError
-                                message={
-                                    fieldErrors.vehicleUuid ??
-                                    (!hasMatchingVehicle
-                                        ? `Dodaj aktywny pojazd z kategorią ${selectedCategory}.`
-                                        : undefined)
-                                }
+                                showClearOption={false}
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="lessonDate">Data</Label>
+                        <FormControlGroup
+                            id="lessonDate"
+                            label="Data"
+                            error={fieldErrors.startsAt}
+                        >
                             <DatePicker
                                 id="lessonDate"
                                 name="lessonDate"
@@ -265,13 +243,13 @@ export const LessonScheduleDialog = ({
                                 aria-invalid={Boolean(fieldErrors.startsAt)}
                                 required
                             />
-                            <FieldError message={fieldErrors.startsAt} />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="startTime">
-                                Godzina rozpoczęcia
-                            </Label>
+                        <FormControlGroup
+                            id="startTime"
+                            label="Godzina rozpoczęcia"
+                            error={fieldErrors.startsAt}
+                        >
                             <Input
                                 id="startTime"
                                 name="startTime"
@@ -280,13 +258,13 @@ export const LessonScheduleDialog = ({
                                 aria-invalid={Boolean(fieldErrors.startsAt)}
                                 required
                             />
-                            <FieldError message={fieldErrors.startsAt} />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="durationMinutes">
-                                Długość jazdy
-                            </Label>
+                        <FormControlGroup
+                            id="durationMinutes"
+                            label="Długość jazdy"
+                            error={fieldErrors.endsAt}
+                        >
                             <Input
                                 id="durationMinutes"
                                 name="durationMinutes"
@@ -298,13 +276,13 @@ export const LessonScheduleDialog = ({
                                 aria-invalid={Boolean(fieldErrors.endsAt)}
                                 required
                             />
-                            <FieldError message={fieldErrors.endsAt} />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="practiceUnits">
-                                Jednostki praktyki
-                            </Label>
+                        <FormControlGroup
+                            id="practiceUnits"
+                            label="Jednostki praktyki"
+                            error={fieldErrors.practiceUnits}
+                        >
                             <Input
                                 id="practiceUnits"
                                 name="practiceUnits"
@@ -318,8 +296,7 @@ export const LessonScheduleDialog = ({
                                 )}
                                 required
                             />
-                            <FieldError message={fieldErrors.practiceUnits} />
-                        </div>
+                        </FormControlGroup>
                     </div>
 
                     <DialogFooter>

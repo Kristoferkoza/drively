@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Edit, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { FormControlGroup, FormSection } from '@/components/form-controls';
+import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -110,34 +112,31 @@ export const CourseOfferDialog = ({
                     <input type="hidden" name="extrasJson" value={extrasJson} />
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="category">Kategoria</Label>
-                            <select
+                        <FormControlGroup id="category" label="Kategoria">
+                            <SingleSelect
                                 id="category"
                                 name="category"
+                                label="Kategoria"
+                                showLabel={false}
+                                options={categories.map((category) => ({
+                                    value: category.code,
+                                    label: `${category.code} · ${category.description}`,
+                                }))}
                                 defaultValue={offer?.category ?? 'B'}
-                                className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {categories.map((category) => (
-                                    <option key={category.code} value={category.code}>
-                                        {category.code} · {category.description}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                                showClearOption={false}
+                            />
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="name">Nazwa oferty</Label>
+                        <FormControlGroup id="name" label="Nazwa oferty">
                             <Input
                                 id="name"
                                 name="name"
                                 defaultValue={offer?.name ?? ''}
                                 placeholder="np. Kurs podstawowy kat. B"
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="basePrice">Cena bazowa</Label>
+                        <FormControlGroup id="basePrice" label="Cena bazowa">
                             <Input
                                 id="basePrice"
                                 name="basePrice"
@@ -146,11 +145,10 @@ export const CourseOfferDialog = ({
                                 step={1}
                                 defaultValue={offer?.basePrice ?? 0}
                             />
-                        </div>
+                        </FormControlGroup>
 
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="space-y-2">
-                                <Label htmlFor="theoryHours">Teoria</Label>
+                            <FormControlGroup id="theoryHours" label="Teoria">
                                 <Input
                                     id="theoryHours"
                                     name="theoryHours"
@@ -159,9 +157,8 @@ export const CourseOfferDialog = ({
                                     step={1}
                                     defaultValue={offer?.theoryHours ?? 30}
                                 />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="practiceHours">Praktyka</Label>
+                            </FormControlGroup>
+                            <FormControlGroup id="practiceHours" label="Praktyka">
                                 <Input
                                     id="practiceHours"
                                     name="practiceHours"
@@ -170,7 +167,7 @@ export const CourseOfferDialog = ({
                                     step={1}
                                     defaultValue={offer?.practiceHours ?? 30}
                                 />
-                            </div>
+                            </FormControlGroup>
                         </div>
                     </div>
 
@@ -216,24 +213,26 @@ export const CourseOfferDialog = ({
                         </div>
                     </div>
 
-                    <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <h3 className="font-bold">Dodatki kursu</h3>
-                                <p className="text-muted-foreground text-sm">
-                                    Dodaj jazdy dodatkowe, materiały lub pakiety rozszerzone.
-                                </p>
-                            </div>
+                    <FormSection
+                        title="Dodatki kursu"
+                        description="Dodaj jazdy dodatkowe, materiały lub pakiety rozszerzone."
+                        headerAction={
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={() => setExtras((current) => [...current, toFormExtra()])}
+                                onClick={() =>
+                                    setExtras((current) => [
+                                        ...current,
+                                        toFormExtra(),
+                                    ])
+                                }
                             >
                                 <Plus className="size-4 shrink-0" aria-hidden="true" />
                                 Dodatek
                             </Button>
-                        </div>
+                        }
+                    >
 
                         {extras.length === 0 ? (
                             <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
@@ -310,7 +309,7 @@ export const CourseOfferDialog = ({
                                 ))}
                             </div>
                         )}
-                    </div>
+                    </FormSection>
 
                     <DialogFooter>
                         <Button

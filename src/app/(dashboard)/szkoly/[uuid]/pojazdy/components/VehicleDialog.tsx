@@ -7,6 +7,8 @@ import { Edit, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { DatePicker } from '@/components/date-picker';
+import { FormControlGroup } from '@/components/form-controls';
+import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -18,7 +20,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import type { LicenseCategory } from '@/lib/category';
@@ -29,8 +30,6 @@ import type { SchoolVehicle } from '../lib/schemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
-const selectClassName =
-    'border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
 interface VehicleDialogProps {
     schoolUuid: string;
@@ -95,8 +94,7 @@ export const VehicleDialog = ({
                     )}
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="brand">Marka</Label>
+                        <FormControlGroup id="brand" label="Marka">
                             <Input
                                 id="brand"
                                 name="brand"
@@ -104,10 +102,9 @@ export const VehicleDialog = ({
                                 placeholder="np. Toyota"
                                 required
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="model">Model</Label>
+                        <FormControlGroup id="model" label="Model">
                             <Input
                                 id="model"
                                 name="model"
@@ -115,10 +112,9 @@ export const VehicleDialog = ({
                                 placeholder="np. Yaris"
                                 required
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="year">Rocznik</Label>
+                        <FormControlGroup id="year" label="Rocznik">
                             <Input
                                 id="year"
                                 name="year"
@@ -130,74 +126,73 @@ export const VehicleDialog = ({
                                 }
                                 required
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="registrationNumber">
-                                Numer rejestracyjny
-                            </Label>
+                        <FormControlGroup
+                            id="registrationNumber"
+                            label="Numer rejestracyjny"
+                        >
                             <Input
                                 id="registrationNumber"
                                 name="registrationNumber"
                                 defaultValue={vehicle?.registrationNumber ?? ''}
                                 placeholder="np. KR 123AB"
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="licenseCategory">
-                                Kategoria prawa jazdy
-                            </Label>
-                            <select
+                        <FormControlGroup
+                            id="licenseCategory"
+                            label="Kategoria prawa jazdy"
+                        >
+                            <SingleSelect
                                 id="licenseCategory"
                                 name="licenseCategory"
+                                label="Kategoria prawa jazdy"
+                                showLabel={false}
+                                options={categories.map((category) => ({
+                                    value: category.code,
+                                    label: `${category.code} · ${category.description}`,
+                                }))}
                                 defaultValue={vehicle?.licenseCategory ?? 'B'}
-                                className={selectClassName}
-                            >
-                                {categories.map((category) => (
-                                    <option
-                                        key={category.code}
-                                        value={category.code}
-                                    >
-                                        {category.code} · {category.description}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                                showClearOption={false}
+                            />
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="transmission">
-                                Skrzynia biegów
-                            </Label>
-                            <select
+                        <FormControlGroup id="transmission" label="Skrzynia biegów">
+                            <SingleSelect
                                 id="transmission"
                                 name="transmission"
+                                label="Skrzynia biegów"
+                                showLabel={false}
+                                options={[
+                                    { value: 'MANUAL', label: 'Manualna' },
+                                    { value: 'AUTOMATIC', label: 'Automatyczna' },
+                                ]}
                                 defaultValue={vehicle?.transmission ?? 'MANUAL'}
-                                className={selectClassName}
-                            >
-                                <option value="MANUAL">Manualna</option>
-                                <option value="AUTOMATIC">Automatyczna</option>
-                            </select>
-                        </div>
+                                showClearOption={false}
+                            />
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="status">Status</Label>
-                            <select
+                        <FormControlGroup id="status" label="Status">
+                            <SingleSelect
                                 id="status"
                                 name="status"
+                                label="Status"
+                                showLabel={false}
+                                options={[
+                                    { value: 'ACTIVE', label: 'Aktywny' },
+                                    { value: 'SERVICE', label: 'Serwis' },
+                                    { value: 'RETIRED', label: 'Wycofany' },
+                                ]}
                                 defaultValue={vehicle?.status ?? 'ACTIVE'}
-                                className={selectClassName}
-                            >
-                                <option value="ACTIVE">Aktywny</option>
-                                <option value="SERVICE">Serwis</option>
-                                <option value="RETIRED">Wycofany</option>
-                            </select>
-                        </div>
+                                showClearOption={false}
+                            />
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="inspectionValidUntil">
-                                Przegląd ważny do
-                            </Label>
+                        <FormControlGroup
+                            id="inspectionValidUntil"
+                            label="Przegląd ważny do"
+                        >
                             <DatePicker
                                 id="inspectionValidUntil"
                                 name="inspectionValidUntil"
@@ -206,12 +201,12 @@ export const VehicleDialog = ({
                                 }
                                 placeholder="Wybierz datę przeglądu"
                             />
-                        </div>
+                        </FormControlGroup>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="insuranceValidUntil">
-                                Ubezpieczenie ważne do
-                            </Label>
+                        <FormControlGroup
+                            id="insuranceValidUntil"
+                            label="Ubezpieczenie ważne do"
+                        >
                             <DatePicker
                                 id="insuranceValidUntil"
                                 name="insuranceValidUntil"
@@ -220,18 +215,17 @@ export const VehicleDialog = ({
                                 }
                                 placeholder="Wybierz datę ubezpieczenia"
                             />
-                        </div>
+                        </FormControlGroup>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="serviceNotes">Notatki serwisowe</Label>
+                    <FormControlGroup id="serviceNotes" label="Notatki serwisowe">
                         <Textarea
                             id="serviceNotes"
                             name="serviceNotes"
                             defaultValue={vehicle?.serviceNotes ?? ''}
                             placeholder="np. Najbliższy serwis, uwagi techniczne, historia napraw."
                         />
-                    </div>
+                    </FormControlGroup>
 
                     <DialogFooter>
                         <Button type="submit" disabled={pending}>
