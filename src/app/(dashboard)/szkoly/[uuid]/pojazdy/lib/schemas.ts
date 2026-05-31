@@ -30,7 +30,7 @@ export const schoolVehicleFormSchema = z.object({
     vehicleUuid: z.uuid().optional(),
     brand: z.string().trim().min(2).max(120),
     model: z.string().trim().min(1).max(120),
-    year: z.number().int().min(1950).max(2100),
+    year: z.coerce.number().int().min(1950).max(2100),
     registrationNumber: z.string().trim().max(32).default(''),
     licenseCategory: licenseCategoryCodeSchema,
     transmission: vehicleTransmissionSchema,

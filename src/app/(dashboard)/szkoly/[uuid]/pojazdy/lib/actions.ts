@@ -21,12 +21,6 @@ import type { SchoolVehicleMutationResult } from './types';
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane pojazdu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
-const toNumber = (value: FormDataEntryValue | null): number => {
-    if (typeof value !== 'string') return 0;
-    const parsed = Number(value.replace(',', '.'));
-    return Number.isFinite(parsed) ? parsed : 0;
-};
-
 const toNullableDate = (value: FormDataEntryValue | null): string | null => {
     if (typeof value !== 'string') return null;
     const normalized = value.trim();
@@ -39,7 +33,7 @@ const getVehicleFormInput = (formData: FormData) =>
         vehicleUuid: formData.get('vehicleUuid') || undefined,
         brand: String(formData.get('brand') ?? ''),
         model: String(formData.get('model') ?? ''),
-        year: toNumber(formData.get('year')),
+        year: formData.get('year'),
         registrationNumber: String(formData.get('registrationNumber') ?? ''),
         licenseCategory: formData.get('licenseCategory'),
         transmission: formData.get('transmission'),

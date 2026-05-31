@@ -12,25 +12,6 @@ import {
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
-const parseOptionalNumber = (
-    value: FormDataEntryValue | null,
-): number | null => {
-    const text = String(value ?? '').trim();
-    if (!text) return null;
-    const numberValue = Number(text);
-    return Number.isFinite(numberValue) ? numberValue : null;
-};
-
-const parseOptionalBoolean = (
-    value: FormDataEntryValue | null,
-): boolean | null => {
-    const text = String(value ?? '').trim();
-    if (!text) return null;
-    if (text === 'true') return true;
-    if (text === 'false') return false;
-    return null;
-};
-
 const getExamInput = (formData: FormData) =>
     courseExamWriteSchema.safeParse({
         schoolUuid: formData.get('schoolUuid'),
@@ -40,8 +21,8 @@ const getExamInput = (formData: FormData) =>
         examType: formData.get('examType'),
         status: formData.get('status'),
         scheduledAt: String(formData.get('scheduledAt') ?? ''),
-        theoryPoints: parseOptionalNumber(formData.get('theoryPoints')),
-        practicePassed: parseOptionalBoolean(formData.get('practicePassed')),
+        theoryPoints: formData.get('theoryPoints'),
+        practicePassed: formData.get('practicePassed'),
         resultNote: String(formData.get('resultNote') ?? ''),
     });
 

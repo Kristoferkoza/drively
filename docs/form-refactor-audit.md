@@ -27,6 +27,8 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/egzaminy/components/ExamForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
 
 ## Multi-step or stateful forms
 
@@ -36,13 +38,6 @@ These forms manage larger local state, conditional fields, or dynamic row collec
 - `src/app/(dashboard)/szkoly/[uuid]/cennik/components/CourseOfferDialog.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx`
-
-## Server-action forms to migrate carefully
-
-These forms currently rely on plain `FormData` and `useActionState`. They can keep the lightweight `form-controls` wrappers temporarily, but new fields should still use shared input/select/date components:
-
-- `src/app/(dashboard)/szkoly/[uuid]/egzaminy/components/ExamForm.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
 
 ## Forms that need stronger shared components first
 
@@ -57,7 +52,8 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 
 ## Recommended migration order
 
-1. Add shared compound field groups for availability, course offers, and readiness checklists.
-2. Migrate the large stateful dialogs after their missing field groups exist.
+1. Migrate the remaining stateful forms in batches when they share the same validation or field-array pattern.
+2. Add shared compound field groups for availability date exceptions and course offer extras before removing their local row state.
+3. Migrate the large stateful dialogs after their missing field groups exist.
 
 Each migration patch should update this audit, reuse `src/components/form-fields`, avoid native `<select>` and `input type="date"`, and keep Zod schemas on the v4 API.

@@ -11,6 +11,18 @@ export const courseExamStatusSchema = z.enum([
     'CANCELLED',
 ]);
 
+const optionalTheoryPointsSchema = z.preprocess((value) => {
+    if (value === null || value === undefined || value === '') return null;
+    return value;
+}, z.coerce.number().int().min(0).max(74).nullable().optional());
+
+const optionalPracticePassedSchema = z.preprocess((value) => {
+    if (value === null || value === undefined || value === '') return null;
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+}, z.boolean().nullable().optional());
+
 export const courseExamSchema = z.object({
     uuid: z.uuid(),
     enrollmentUuid: z.uuid(),
@@ -47,8 +59,8 @@ export const courseExamWriteSchema = z.object({
     examType: courseExamTypeSchema,
     status: courseExamStatusSchema,
     scheduledAt: z.string().optional(),
-    theoryPoints: z.coerce.number().int().min(0).max(74).nullable().optional(),
-    practicePassed: z.boolean().nullable().optional(),
+    theoryPoints: optionalTheoryPointsSchema,
+    practicePassed: optionalPracticePassedSchema,
     resultNote: z.string().max(1000).optional(),
 });
 
