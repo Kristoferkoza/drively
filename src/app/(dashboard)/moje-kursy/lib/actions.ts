@@ -9,16 +9,21 @@ import {
     createMyCourseStateExam,
     uploadMyCourseDocumentFile,
 } from './api';
+import {
+    createMyCourseReviewSchema,
+    createMyCourseStateExamSchema,
+} from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
-const normalizeOptionalDateTime = (
-    value: FormDataEntryValue | null,
-): string | null => {
-    const text = String(value ?? '').trim();
-    if (!text) return null;
-    return text;
+const COURSE_PATHS = (courseUuid: string) => [
+    '/moje-kursy',
+    `/moje-kursy/${courseUuid}`,
+];
+
+const revalidateCoursePaths = (courseUuid: string) => {
+    COURSE_PATHS(courseUuid).forEach((path) => revalidatePath(path));
 };
 
 export const createMyCourseStateExamAction = async (
@@ -26,26 +31,29 @@ export const createMyCourseStateExamAction = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const examType = String(formData.get('examType') ?? '');
-    if (examType !== 'THEORY' && examType !== 'PRACTICAL') {
+    const parsed = createMyCourseStateExamSchema.safeParse({
+        examType: String(formData.get('examType') ?? ''),
+        scheduledAt: String(formData.get('scheduledAt') ?? ''),
+        resultNote: String(formData.get('resultNote') ?? ''),
+    });
+
+    if (!parsed.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
     const result = await createMyCourseStateExam(courseUuid, {
         examKind: 'STATE',
-        examType,
+        examType: parsed.data.examType,
         status: 'SCHEDULED',
-        scheduledAt:
-            normalizeOptionalDateTime(formData.get('scheduledAt')) ?? undefined,
-        resultNote: String(formData.get('resultNote') ?? ''),
+        scheduledAt: parsed.data.scheduledAt,
+        resultNote: parsed.data.resultNote,
     });
 
     if (!result) {
         return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
     }
 
-    revalidatePath('/moje-kursy');
-    revalidatePath(`/moje-kursy/${courseUuid}`);
+    revalidateCoursePaths(courseUuid);
 
     return { success: true, message: 'Termin egzaminu WORD został zapisany.' };
 };
@@ -81,8 +89,7 @@ export const uploadMyCourseDocumentAction = async (
         return { success: false, message: DOCUMENT_UPLOAD_ERROR_MESSAGE };
     }
 
-    revalidatePath('/moje-kursy');
-    revalidatePath(`/moje-kursy/${courseUuid}`);
+    revalidateCoursePaths(courseUuid);
 
     return {
         success: true,
@@ -97,14 +104,16 @@ export const createMyCourseReviewAction = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const rating = Number(formData.get('rating'));
-    const comment = String(formData.get('comment') ?? '').trim();
+    const parsed = createMyCourseReviewSchema.safeParse({
+        rating: String(formData.get('rating') ?? ''),
+        comment: String(formData.get('comment') ?? ''),
+    });
 
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    if (!parsed.success) {
         return { success: false, message: 'Wybierz ocenę od 1 do 5.' };
     }
 
-    const result = await createMyCourseReview(courseUuid, { rating, comment });
+    const result = await createMyCourseReview(courseUuid, parsed.data);
     if (!result.review) {
         return {
             success: false,
@@ -112,8 +121,7 @@ export const createMyCourseReviewAction = async (
         };
     }
 
-    revalidatePath('/moje-kursy');
-    revalidatePath(`/moje-kursy/${courseUuid}`);
+    revalidateCoursePaths(courseUuid);
 
     return {
         success: true,

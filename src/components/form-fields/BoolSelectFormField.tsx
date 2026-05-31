@@ -17,12 +17,14 @@ import type { SelectFormFieldProps } from './types';
 type BoolSelectFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SelectFormFieldProps<TFieldValues, TName> &
+    TTransformedValues = TFieldValues,
+> = SelectFormFieldProps<TFieldValues, TName, TTransformedValues> &
     Omit<BoolSelectProps, 'label' | 'onValueChange' | 'value'>;
 
 export const BoolSelectFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -32,8 +34,8 @@ export const BoolSelectFormField = <
     messageClassName,
     showLabel = true,
     ...selectProps
-}: BoolSelectFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: BoolSelectFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => (

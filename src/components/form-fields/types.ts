@@ -5,8 +5,9 @@ import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 export type SharedFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 > = {
-    control: Control<TFieldValues>;
+    control: Control<TFieldValues, unknown, TTransformedValues>;
     name: TName;
     label: ReactNode;
     description?: ReactNode;
@@ -19,8 +20,9 @@ export type SharedFormFieldProps<
 export type SelectFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 > = Omit<
-    SharedFormFieldProps<TFieldValues, TName>,
+    SharedFormFieldProps<TFieldValues, TName, TTransformedValues>,
     'label' | 'labelClassName'
 > & {
     label: string;

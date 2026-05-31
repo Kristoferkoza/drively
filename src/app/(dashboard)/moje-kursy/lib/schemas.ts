@@ -38,6 +38,26 @@ export const coursePaymentSchema = z.object({
     paidAt: dateTimeSchema.nullable(),
 });
 
+const optionalTrimmedStringSchema = z
+    .string()
+    .trim()
+    .transform((value) => value || undefined);
+
+export const createMyCourseStateExamSchema = z.object({
+    examType: z.enum(['THEORY', 'PRACTICAL']),
+    scheduledAt: optionalTrimmedStringSchema,
+    resultNote: z.string().trim().max(1000).default(''),
+});
+
+export const createMyCourseReviewSchema = z.object({
+    rating: z
+        .enum(['1', '2', '3', '4', '5'], {
+            error: 'Wybierz ocenę od 1 do 5.',
+        })
+        .transform(Number),
+    comment: z.string().trim().max(2000).default(''),
+});
+
 export const myCourseSchema = z.object({
     uuid: z.uuid(),
     category: z.string().min(1),
@@ -82,6 +102,10 @@ export const rawMyCoursesSchema = createRawSchema(myCoursesSchema);
 export const rawMyCourseSchema = createRawSchema(myCourseSchema);
 export const rawCourseReviewSchema = createRawSchema(courseReviewSchema);
 
+export type CreateMyCourseStateExam = z.output<
+    typeof createMyCourseStateExamSchema
+>;
+export type CreateMyCourseReview = z.output<typeof createMyCourseReviewSchema>;
 export type CourseStatus = z.output<typeof courseStatusSchema>;
 export type CoursePaymentStatus = z.output<typeof coursePaymentStatusSchema>;
 export type CourseReviewStatus = z.output<typeof courseReviewStatusSchema>;

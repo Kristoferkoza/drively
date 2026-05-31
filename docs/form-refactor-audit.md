@@ -16,14 +16,14 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(auth)/zapomnialem-hasla/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ogloszenia/components/AnnouncementCreateDialogForm.tsx`
 - `src/app/(dashboard)/profil/bezpieczenstwo/components/ChangePasswordCard.tsx`
+- `src/app/(dashboard)/moje-kursy/components/CourseExamsCard.tsx`
+- `src/app/(dashboard)/moje-kursy/components/CourseReviewCard.tsx`
 - `src/components/school-code/SchoolCodeInput.tsx`
 
 ## Simple forms for quick migration
 
 These forms are small and should be good candidates for the next low-risk patches. They mostly need field adapters, form messages, and minor server-action wiring cleanup:
 
-- `src/app/(dashboard)/moje-kursy/components/CourseExamsCard.tsx`
-- `src/app/(dashboard)/moje-kursy/components/CourseReviewCard.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dokumenty/components/DocumentUpdateForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/CancelLessonDialog.tsx`
 - `src/components/course-readiness/CourseDocumentUploadForm.tsx`
@@ -62,7 +62,7 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 
 ## Recommended migration order
 
-1. Finish simple non-dialog forms: `SchoolCodeInput`, course review/exam forms, and document upload/update forms.
+1. Finish simple non-dialog forms: document upload/update forms and cancellation dialogs.
 2. Move school settings forms to React Hook Form while preserving server-action submission semantics.
 3. Add shared compound field groups for availability, course offers, and readiness checklists.
 4. Migrate the large stateful dialogs after their missing field groups exist.

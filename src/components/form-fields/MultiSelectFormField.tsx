@@ -28,12 +28,14 @@ const ControlledMultiSelect =
 type MultiSelectFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SelectFormFieldProps<TFieldValues, TName> &
+    TTransformedValues = TFieldValues,
+> = SelectFormFieldProps<TFieldValues, TName, TTransformedValues> &
     Omit<MultiSelectBaseProps, 'label' | 'name' | 'onValueChange' | 'value'>;
 
 export const MultiSelectFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -43,8 +45,8 @@ export const MultiSelectFormField = <
     messageClassName,
     showLabel = true,
     ...selectProps
-}: MultiSelectFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: MultiSelectFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => (

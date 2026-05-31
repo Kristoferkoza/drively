@@ -23,7 +23,8 @@ type InputValue = ComponentProps<'input'>['value'];
 type InputFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SharedFormFieldProps<TFieldValues, TName> &
+    TTransformedValues = TFieldValues,
+> = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> &
     Omit<
         ComponentProps<'input'>,
         | 'className'
@@ -42,6 +43,7 @@ type InputFormFieldProps<
 export const InputFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -55,8 +57,8 @@ export const InputFormField = <
     inputClassName,
     formatValue,
     ...inputProps
-}: InputFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: InputFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => (

@@ -22,7 +22,8 @@ import type { SharedFormFieldProps } from './types';
 type DatePickerFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SharedFormFieldProps<TFieldValues, TName> &
+    TTransformedValues = TFieldValues,
+> = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> &
     Omit<
         SingleDatePickerProps,
         'defaultValue' | 'mode' | 'name' | 'onBlur' | 'onValueChange' | 'value'
@@ -33,6 +34,7 @@ type DatePickerFormFieldProps<
 export const DatePickerFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -44,8 +46,8 @@ export const DatePickerFormField = <
     showLabel = true,
     datePickerClassName,
     ...datePickerProps
-}: DatePickerFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: DatePickerFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => (

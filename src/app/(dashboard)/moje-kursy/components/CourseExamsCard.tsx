@@ -1,19 +1,23 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { CalendarCheck, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { SingleSelect } from '@/components/select';
+import {
+    InputFormField,
+    SingleSelectFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { courseExamTypeOptions } from '@/lib/course-exams/constants';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import {
@@ -24,7 +28,7 @@ import {
 } from '@/lib/status/exams';
 import type { FormState } from '@/types/formState';
 
-const INITIAL_STATE: FormState = { success: false };
+import { createMyCourseStateExamSchema } from '../lib/schemas';
 
 interface CourseExamsCardProps {
     exams: CourseExam[];
@@ -39,21 +43,28 @@ export const CourseExamsCard = ({
     createStateExamAction,
 }: CourseExamsCardProps) => {
     const router = useRouter();
-    const [state, formAction, pending] = useActionState(
-        createStateExamAction,
-        INITIAL_STATE,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: createStateExamAction,
+            schema: createMyCourseStateExamSchema,
+            defaultFormValues: {
+                examType: 'THEORY',
+                scheduledAt: '',
+                resultNote: '',
+            },
+        });
 
     useEffect(() => {
         if (!state.message) return;
 
         if (state.success) {
             toast.success(state.message);
+            form.reset();
             router.refresh();
         } else {
             toast.error(state.message);
         }
-    }, [router, state.message, state.success]);
+    }, [form, router, state.message, state.success]);
 
     return (
         <div className="space-y-3 rounded-xl border p-4">
@@ -111,42 +122,53 @@ export const CourseExamsCard = ({
                 </p>
             )}
 
-            <form
-                action={formAction}
-                className="grid gap-2 rounded-lg border p-3"
-            >
-                <div className="text-sm font-bold">
-                    Dodaj termin egzaminu WORD
-                </div>
-                <div className="grid gap-2 md:grid-cols-[10rem_1fr]">
-                    <SingleSelect
-                        name="examType"
-                        label="Typ egzaminu WORD"
+            <Form {...form}>
+                <form
+                    ref={formRef}
+                    onSubmit={handleSubmit}
+                    className="grid gap-3 rounded-lg border p-3"
+                    noValidate
+                >
+                    <div className="text-sm font-bold">
+                        Dodaj termin egzaminu WORD
+                    </div>
+                    <div className="grid gap-2 md:grid-cols-[10rem_1fr]">
+                        <SingleSelectFormField
+                            control={form.control}
+                            name="examType"
+                            label="Typ egzaminu WORD"
+                            showLabel={false}
+                            options={courseExamTypeOptions}
+                            showClearOption={false}
+                        />
+                        <InputFormField
+                            control={form.control}
+                            name="scheduledAt"
+                            label="Termin egzaminu WORD"
+                            showLabel={false}
+                            type="datetime-local"
+                        />
+                    </div>
+                    <TextareaFormField
+                        control={form.control}
+                        name="resultNote"
+                        label="Notatka do egzaminu WORD"
                         showLabel={false}
-                        options={courseExamTypeOptions}
-                        defaultValue="THEORY"
-                        showClearOption={false}
+                        placeholder="Opcjonalna notatka, np. WORD Kraków"
                     />
-                    <Input
-                        name="scheduledAt"
-                        type="datetime-local"
-                        aria-label="Termin egzaminu WORD"
-                    />
-                </div>
-                <Textarea
-                    name="resultNote"
-                    placeholder="Opcjonalna notatka, np. WORD Kraków"
-                    aria-label="Notatka do egzaminu WORD"
-                />
-                <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <Save className="size-4 shrink-0" aria-hidden="true" />
-                    )}
-                    Zapisz termin WORD
-                </Button>
-            </form>
+                    <Button type="submit" size="sm" disabled={pending}>
+                        {pending ? (
+                            <Spinner />
+                        ) : (
+                            <Save
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        )}
+                        Zapisz termin WORD
+                    </Button>
+                </form>
+            </Form>
         </div>
     );
 };

@@ -1,25 +1,35 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { MessageSquareText, Save, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { SingleSelect } from '@/components/select';
+import {
+    SingleSelectFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { FormState } from '@/types/formState';
 import { formatDate } from '@/utils/date';
 
 import { COURSE_REVIEW_STATUS_META } from '../lib/constants';
-import type { CourseReview, MyCourse } from '../lib/schemas';
+import {
+    createMyCourseReviewSchema,
+    type CourseReview,
+    type MyCourse,
+} from '../lib/schemas';
 
-const INITIAL_STATE: FormState = { success: false };
-const RATING_OPTIONS = [5, 4, 3, 2, 1] as const;
+const RATING_OPTIONS = [5, 4, 3, 2, 1].map((rating) => ({
+    value: String(rating),
+    label: `${rating} ${rating === 1 ? 'gwiazdka' : 'gwiazdek'}`,
+}));
 
 interface CourseReviewCardProps {
     course: MyCourse;
@@ -67,10 +77,15 @@ export const CourseReviewCard = ({
     createReviewAction,
 }: CourseReviewCardProps) => {
     const router = useRouter();
-    const [state, formAction, pending] = useActionState(
-        createReviewAction,
-        INITIAL_STATE,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: createReviewAction,
+            schema: createMyCourseReviewSchema,
+            defaultFormValues: {
+                rating: '5',
+                comment: '',
+            },
+        });
     const eligible = canCreateReview(course);
 
     useEffect(() => {
@@ -78,11 +93,12 @@ export const CourseReviewCard = ({
 
         if (state.success) {
             toast.success(state.message);
+            form.reset();
             router.refresh();
         } else {
             toast.error(state.message);
         }
-    }, [router, state.message, state.success]);
+    }, [form, router, state.message, state.success]);
 
     return (
         <div className="space-y-3 rounded-xl border p-4">
@@ -94,64 +110,48 @@ export const CourseReviewCard = ({
             {course.review ? (
                 <ReviewPreview review={course.review} />
             ) : eligible ? (
-                <form
-                    action={formAction}
-                    className="grid gap-3 rounded-lg border p-3"
-                >
-                    <p className="text-muted-foreground text-sm">
-                        Podziel się opinią po pierwszych jazdach. Opinia
-                        zostanie opublikowana od razu i będzie widoczna na
-                        profilu szkoły.
-                    </p>
+                <Form {...form}>
+                    <form
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="grid gap-3 rounded-lg border p-3"
+                        noValidate
+                    >
+                        <p className="text-muted-foreground text-sm">
+                            Podziel się opinią po pierwszych jazdach. Opinia
+                            zostanie opublikowana od razu i będzie widoczna na
+                            profilu szkoły.
+                        </p>
 
-                    <div className="grid gap-1">
-                        <label
-                            htmlFor="course-review-rating"
-                            className="text-sm font-bold"
-                        >
-                            Ocena
-                        </label>
-                        <SingleSelect
-                            id="course-review-rating"
+                        <SingleSelectFormField
+                            control={form.control}
                             name="rating"
                             label="Ocena"
-                            showLabel={false}
-                            options={RATING_OPTIONS.map((rating) => ({
-                                value: String(rating),
-                                label: `${rating} ${rating === 1 ? 'gwiazdka' : 'gwiazdek'}`,
-                            }))}
-                            defaultValue="5"
+                            options={RATING_OPTIONS}
                             showClearOption={false}
                         />
-                    </div>
 
-                    <div className="grid gap-1">
-                        <label
-                            htmlFor="course-review-comment"
-                            className="text-sm font-bold"
-                        >
-                            Komentarz
-                        </label>
-                        <Textarea
-                            id="course-review-comment"
+                        <TextareaFormField
+                            control={form.control}
                             name="comment"
+                            label="Komentarz"
                             maxLength={2000}
                             placeholder="Napisz, co działa dobrze albo co warto poprawić..."
                         />
-                    </div>
 
-                    <Button type="submit" size="sm" disabled={pending}>
-                        {pending ? (
-                            <Spinner />
-                        ) : (
-                            <Save
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        )}
-                        Dodaj opinię
-                    </Button>
-                </form>
+                        <Button type="submit" size="sm" disabled={pending}>
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <Save
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            Dodaj opinię
+                        </Button>
+                    </form>
+                </Form>
             ) : (
                 <p className="text-muted-foreground rounded-lg border p-3 text-sm">
                     Opinię będzie można dodać po pierwszej zakończonej jeździe

@@ -19,7 +19,8 @@ import type { SharedFormFieldProps } from './types';
 type CheckboxFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SharedFormFieldProps<TFieldValues, TName> & {
+    TTransformedValues = TFieldValues,
+> = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> & {
     disabled?: boolean;
     checkboxClassName?: string;
     contentClassName?: string;
@@ -29,6 +30,7 @@ type CheckboxFormFieldProps<
 export const CheckboxFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -41,8 +43,8 @@ export const CheckboxFormField = <
     contentClassName,
     disabled,
     submitValue = true,
-}: CheckboxFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: CheckboxFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => {

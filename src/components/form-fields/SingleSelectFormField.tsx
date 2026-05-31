@@ -27,15 +27,17 @@ const ControlledSingleSelect =
 type SingleSelectFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SelectFormFieldProps<TFieldValues, TName> &
+    TTransformedValues = TFieldValues,
+> = SelectFormFieldProps<TFieldValues, TName, TTransformedValues> &
     Omit<
         SingleSelectBaseProps,
-        'defaultValue' | 'label' | 'onValueChange' | 'value'
+        'defaultValue' | 'label' | 'name' | 'onValueChange' | 'value'
     >;
 
 export const SingleSelectFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -45,8 +47,8 @@ export const SingleSelectFormField = <
     messageClassName,
     showLabel = true,
     ...selectProps
-}: SingleSelectFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: SingleSelectFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => (
@@ -55,6 +57,7 @@ export const SingleSelectFormField = <
                     <ControlledSingleSelect
                         {...selectProps}
                         label={label}
+                        name={field.name}
                         showLabel={showLabel}
                         value={
                             typeof field.value === 'string' ? field.value : ''

@@ -21,7 +21,8 @@ import type { SharedFormFieldProps } from './types';
 type TextareaFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
-> = SharedFormFieldProps<TFieldValues, TName> &
+    TTransformedValues = TFieldValues,
+> = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> &
     Omit<
         ComponentProps<'textarea'>,
         | 'className'
@@ -38,6 +39,7 @@ type TextareaFormFieldProps<
 export const TextareaFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
+    TTransformedValues = TFieldValues,
 >({
     control,
     name,
@@ -49,8 +51,8 @@ export const TextareaFormField = <
     showLabel = true,
     textareaClassName,
     ...textareaProps
-}: TextareaFormFieldProps<TFieldValues, TName>) => (
-    <FormField
+}: TextareaFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
+    <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
         name={name}
         render={({ field }) => (
