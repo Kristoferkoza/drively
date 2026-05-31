@@ -40,7 +40,10 @@ interface StudentCourseDetailsProps {
     student: SchoolStudentDetail;
     readiness: CourseReadiness;
     canManageReadiness: boolean;
-    updateReadinessAction: (formData: FormData) => Promise<void>;
+    updateReadinessAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
     uploadDocumentAction?: (
         prev: FormState,
         formData: FormData,

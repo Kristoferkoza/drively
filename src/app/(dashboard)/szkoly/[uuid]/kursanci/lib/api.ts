@@ -3,6 +3,7 @@ import 'server-only';
 import {
     rawCourseReadinessSchema,
     type CourseReadiness,
+    type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { api, type QueryParams } from '@/server';
 
@@ -90,7 +91,7 @@ export const getSchoolStudentReadiness = async (
 export const updateSchoolStudentReadiness = async (
     schoolUuid: string,
     courseUuid: string,
-    input: Record<string, unknown>,
+    input: CourseReadinessUpdateInput,
 ): Promise<CourseReadiness | null> => {
     const response = await api.patch(
         `/api/v1/schools/memberships/${schoolUuid}/students/${courseUuid}/readiness/`,

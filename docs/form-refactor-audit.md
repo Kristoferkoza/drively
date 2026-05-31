@@ -20,6 +20,7 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/moje-kursy/components/CourseReviewCard.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dokumenty/components/DocumentUpdateForm.tsx`
 - `src/components/course-readiness/CourseDocumentUploadForm.tsx`
+- `src/components/course-readiness/CourseReadinessForm.tsx`
 - `src/components/school-code/SchoolCodeInput.tsx`
 
 ## Simple forms for quick migration
@@ -36,7 +37,6 @@ These forms manage larger local state, conditional fields, or dynamic row collec
 - `src/app/(dashboard)/szkoly/[uuid]/cennik/components/CourseOfferDialog.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx`
-- `src/components/course-readiness/CourseReadinessCard.tsx`
 
 ## Server-action forms to migrate carefully
 
@@ -55,7 +55,7 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 
 - Availability editors need reusable time-range and date-exception field groups.
 - Course offers need a reusable dynamic extras field array and checkbox row pattern.
-- Course readiness needs a reusable checklist/checkbox field group.
+- Course readiness now uses `CheckboxFormField`; add a dedicated checklist field group only when another feature needs the same grouped layout.
 - File/document forms should use `FileFormField` with a shared Zod upload schema instead of local file input wiring.
 - Masked or normalized text fields should use `InputFormField.formatValue` before introducing one-off `FormField` render blocks.
 - Profile personal data needs a read-only display mode that can share labels, descriptions, and errors with editable React Hook Form fields.

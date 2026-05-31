@@ -90,6 +90,11 @@ export const courseReadinessManualSchema = z.object({
     internalPracticalExamPassed: z.boolean(),
 });
 
+export const courseReadinessUpdateSchema = courseReadinessManualSchema.extend({
+    pkkNumber: z.string().trim(),
+    notes: z.string().trim(),
+});
+
 export const courseReadinessSchema = z.object({
     status: courseReadinessStatusSchema,
     badgeLabel: z.string(),
@@ -109,6 +114,9 @@ export const rawCourseReadinessSchema = createRawSchema(courseReadinessSchema);
 export const rawCourseDocumentSchema = createRawSchema(courseDocumentSchema);
 
 export type CourseReadiness = z.infer<typeof courseReadinessSchema>;
+export type CourseReadinessUpdateInput = z.output<
+    typeof courseReadinessUpdateSchema
+>;
 export type CourseReadinessItemStatus = z.infer<
     typeof courseReadinessItemStatusSchema
 >;
