@@ -94,4 +94,6 @@ Lesson cancellation uses the same pattern as the smaller course forms. `CancelLe
 
 School preference settings are the first school settings form migrated to the shared bridge. `SchoolPreferencesSettingsForm` uses `schoolSettingsPreferencesUpdateSchema`, registers hidden `schoolUuid` and `section` fields through React Hook Form, and renders the active toggle with `CheckboxFormField` so the server action receives explicit `true`/`false` values instead of depending on native checkbox omission behavior.
 
+School organization settings continue the same school-settings pattern. `SchoolOrganizationSettingsForm` uses `schoolSettingsOrganizationUpdateSchema`, keeps read-only registry metadata outside RHF fields, and renders editable registry fields through `InputFormField` before the shared action builds the partial `organization` PATCH payload.
+
 `pnpm lint` also enforces the most important form migration rules inside application code: do not add native `<select>` controls or `input type="date"` in feature code. Use the shared select and date-picker components so validation, keyboard behavior and ARIA wiring stay consistent across forms. Generated Next.js files are intentionally excluded from linting because they are build artifacts, not source code we can maintain.

@@ -97,6 +97,7 @@ Current editable preference:
 
 - Pages fetch settings on the server with `getSchoolSettings()`.
 - Client forms submit through `updateSchoolSettingsAction()`.
+- Migrated preference and organization forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action.
 - The action sends a partial nested payload to the backend, based on the edited tab.
 - After successful save, the school dashboard and all settings tabs are revalidated.
 - Toasts show success or backend validation errors.

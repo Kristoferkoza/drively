@@ -35,6 +35,17 @@ export type SchoolSettingsData = SchoolSettings['data'];
 export type SchoolSettingsOrganization = SchoolSettings['organization'];
 export type SchoolSettingsPreferences = SchoolSettings['preferences'];
 
+export const schoolSettingsOrganizationUpdateSchema = z.object({
+    schoolUuid: z.uuid(),
+    section: z.literal('organization'),
+    registryNumber: z.string().trim(),
+    registryAuthority: z.string().trim(),
+});
+
+export type SchoolSettingsOrganizationUpdateInput = z.output<
+    typeof schoolSettingsOrganizationUpdateSchema
+>;
+
 export const schoolSettingsPreferencesUpdateSchema = z.object({
     schoolUuid: z.uuid(),
     section: z.literal('preferences'),

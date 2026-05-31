@@ -5,7 +5,10 @@ import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
-import { schoolSettingsPreferencesUpdateSchema } from './schemas';
+import {
+    schoolSettingsOrganizationUpdateSchema,
+    schoolSettingsPreferencesUpdateSchema,
+} from './schemas';
 
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
@@ -45,13 +48,19 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
     }
 
     if (section === 'organization') {
+        const parsed = schoolSettingsOrganizationUpdateSchema.safeParse({
+            schoolUuid: getStringValue(formData, 'schoolUuid'),
+            section,
+            registryNumber: getStringValue(formData, 'registryNumber'),
+            registryAuthority: getStringValue(formData, 'registryAuthority'),
+        });
+
+        if (!parsed.success) return {};
+
         return {
             organization: {
-                registryNumber: getStringValue(formData, 'registryNumber'),
-                registryAuthority: getStringValue(
-                    formData,
-                    'registryAuthority',
-                ),
+                registryNumber: parsed.data.registryNumber,
+                registryAuthority: parsed.data.registryAuthority,
             },
         };
     }
