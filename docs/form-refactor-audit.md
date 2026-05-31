@@ -26,6 +26,7 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
 
 ## Multi-step or stateful forms
 
@@ -40,7 +41,6 @@ These forms manage larger local state, conditional fields, or dynamic row collec
 
 These forms currently rely on plain `FormData` and `useActionState`. They can keep the lightweight `form-controls` wrappers temporarily, but new fields should still use shared input/select/date components:
 
-- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/egzaminy/components/ExamForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
 
@@ -48,7 +48,7 @@ These forms currently rely on plain `FormData` and `useActionState`. They can ke
 
 These areas should not be migrated by copy-pasting many local `FormField` blocks. Add or improve shared adapters first:
 
-- Availability editors need reusable time-range and date-exception field groups.
+- Weekly availability uses `TimeRangeFormFields`; date exceptions still need a reusable row or field-array group before their full migration.
 - Course offers need a reusable dynamic extras field array and checkbox row pattern.
 - Course readiness now uses `CheckboxFormField`; add a dedicated checklist field group only when another feature needs the same grouped layout.
 - File/document forms should use `FileFormField` with a shared Zod upload schema instead of local file input wiring.

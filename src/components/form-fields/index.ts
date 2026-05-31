@@ -6,3 +6,4 @@ export { InputFormField } from './InputFormField';
 export { MultiSelectFormField } from './MultiSelectFormField';
 export { SingleSelectFormField } from './SingleSelectFormField';
 export { TextareaFormField } from './TextareaFormField';
+export { TimeRangeFormFields } from './TimeRangeFormFields';

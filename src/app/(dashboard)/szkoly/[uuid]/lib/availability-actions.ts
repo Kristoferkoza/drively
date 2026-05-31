@@ -10,6 +10,11 @@ import {
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
+import {
+    availabilityWeeklyFormSchema,
+    type AvailabilityWeeklyFormData,
+} from './availability-schemas';
+
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
     return typeof value === 'string' ? value.trim() : '';
@@ -21,32 +26,52 @@ const getTimeValue = (
     fallback: string,
 ): string => getStringValue(formData, name) || fallback;
 
+const getBooleanValue = (formData: FormData, name: string): boolean => {
+    const value = formData.get(name);
+    return value === 'true' || value === 'on';
+};
+
 const getPositiveIntegerValue = (formData: FormData, name: string): number => {
     const value = Number.parseInt(getStringValue(formData, name), 10);
     return Number.isFinite(value) && value > 0 ? value : 0;
 };
 
-const buildDayAvailability = (
-    formData: FormData,
-    day: DayOfWeek,
-): DayAvailability => {
-    const enabled = formData.get(`${day}.enabled`) === 'on';
-    const from = getTimeValue(formData, `${day}.from`, '08:00');
-    const to = getTimeValue(formData, `${day}.to`, '16:00');
+const buildAvailabilityDayInput = (formData: FormData, day: DayOfWeek) => ({
+    enabled: getBooleanValue(formData, `${day}.enabled`),
+    from: getTimeValue(formData, `${day}.from`, '08:00'),
+    to: getTimeValue(formData, `${day}.to`, '16:00'),
+});
 
-    return enabled
+const buildWeeklyAvailabilityInput = (formData: FormData) => ({
+    schoolUuid: getStringValue(formData, 'schoolUuid'),
+    MONDAY: buildAvailabilityDayInput(formData, 'MONDAY'),
+    TUESDAY: buildAvailabilityDayInput(formData, 'TUESDAY'),
+    WEDNESDAY: buildAvailabilityDayInput(formData, 'WEDNESDAY'),
+    THURSDAY: buildAvailabilityDayInput(formData, 'THURSDAY'),
+    FRIDAY: buildAvailabilityDayInput(formData, 'FRIDAY'),
+    SATURDAY: buildAvailabilityDayInput(formData, 'SATURDAY'),
+    SUNDAY: buildAvailabilityDayInput(formData, 'SUNDAY'),
+});
+
+const toDayAvailability = ({
+    enabled,
+    from,
+    to,
+}: AvailabilityWeeklyFormData[DayOfWeek]): DayAvailability =>
+    enabled
         ? { enabled: true, ranges: [{ from, to }] }
         : { enabled: false, ranges: [] };
-};
 
-const buildWeeklyAvailability = (formData: FormData): WeeklyAvailability => ({
-    MONDAY: buildDayAvailability(formData, 'MONDAY'),
-    TUESDAY: buildDayAvailability(formData, 'TUESDAY'),
-    WEDNESDAY: buildDayAvailability(formData, 'WEDNESDAY'),
-    THURSDAY: buildDayAvailability(formData, 'THURSDAY'),
-    FRIDAY: buildDayAvailability(formData, 'FRIDAY'),
-    SATURDAY: buildDayAvailability(formData, 'SATURDAY'),
-    SUNDAY: buildDayAvailability(formData, 'SUNDAY'),
+const toWeeklyAvailability = (
+    values: AvailabilityWeeklyFormData,
+): WeeklyAvailability => ({
+    MONDAY: toDayAvailability(values.MONDAY),
+    TUESDAY: toDayAvailability(values.TUESDAY),
+    WEDNESDAY: toDayAvailability(values.WEDNESDAY),
+    THURSDAY: toDayAvailability(values.THURSDAY),
+    FRIDAY: toDayAvailability(values.FRIDAY),
+    SATURDAY: toDayAvailability(values.SATURDAY),
+    SUNDAY: toDayAvailability(values.SUNDAY),
 });
 
 interface AvailabilityDateExceptionPayload {
@@ -125,14 +150,50 @@ const updateAvailability = async ({
     });
 };
 
+const updateWeeklyAvailability = async ({
+    endpoint,
+    successMessage,
+    fallbackErrorMessage,
+    formData,
+}: {
+    endpoint: string;
+    successMessage: string;
+    fallbackErrorMessage: string;
+    formData: FormData;
+}): Promise<FormState> => {
+    const input = buildWeeklyAvailabilityInput(formData);
+    if (!input.schoolUuid) {
+        return {
+            success: false,
+            message: 'Brakuje identyfikatora szkoły.',
+        };
+    }
+
+    const parsed = availabilityWeeklyFormSchema.safeParse(input);
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy zakres dostępności.',
+        };
+    }
+
+    return updateAvailability({
+        endpoint,
+        payload: { weeklyAvailability: toWeeklyAvailability(parsed.data) },
+        successMessage,
+        fallbackErrorMessage,
+        formData,
+    });
+};
+
 export const updateMyAvailabilityAction = async (
     _state: FormState,
     formData: FormData,
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
-    return updateAvailability({
+    return updateWeeklyAvailability({
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
-        payload: { weeklyAvailability: buildWeeklyAvailability(formData) },
         successMessage: 'Dostępność instruktora została zapisana.',
         fallbackErrorMessage: 'Nie udało się zapisać dostępności instruktora.',
         formData,
@@ -159,9 +220,8 @@ export const updateSchoolAvailabilityAction = async (
     formData: FormData,
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
-    return updateAvailability({
+    return updateWeeklyAvailability({
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
-        payload: { weeklyAvailability: buildWeeklyAvailability(formData) },
         successMessage: 'Dostępność szkoły została zapisana.',
         fallbackErrorMessage: 'Nie udało się zapisać dostępności szkoły.',
         formData,
