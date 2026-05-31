@@ -14,7 +14,7 @@ import {
 } from './api';
 import {
     courseOfferFormSchema,
-    type CourseOfferFormExtra,
+    type CourseOfferFormData,
     type CourseOfferFormInput,
 } from './schemas';
 import type { CourseOfferMutationResult } from './types';
@@ -22,48 +22,78 @@ import type { CourseOfferMutationResult } from './types';
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
-const toNumber = (value: FormDataEntryValue | null): number => {
-    if (typeof value !== 'string') return 0;
-    const parsed = Number(value.replace(',', '.'));
-    return Number.isFinite(parsed) ? parsed : 0;
+const getStringValue = (formData: FormData, name: string): string => {
+    const value = formData.get(name);
+    return typeof value === 'string' ? value.trim() : '';
 };
 
-const toBoolean = (value: FormDataEntryValue | null): boolean => {
-    if (typeof value !== 'string') return false;
-    return ['1', 'true', 'on', 'yes'].includes(value.toLowerCase());
-};
+const getOptionalStringValue = (
+    formData: FormData,
+    name: string,
+): string | undefined => getStringValue(formData, name) || undefined;
 
-const parseExtras = (
-    value: FormDataEntryValue | null,
-): CourseOfferFormExtra[] => {
-    if (typeof value !== 'string' || !value.trim()) return [];
+const getFormArrayIndexes = (
+    formData: FormData,
+    fieldName: string,
+): number[] => {
+    const indexes = new Set<number>();
+    const prefix = `${fieldName}.`;
 
-    try {
-        const parsed = JSON.parse(value) as CourseOfferFormExtra[];
-        return Array.isArray(parsed) ? parsed : [];
-    } catch {
-        return [];
+    for (const key of formData.keys()) {
+        if (!key.startsWith(prefix)) continue;
+
+        const [index] = key.slice(prefix.length).split('.');
+        const numericIndex = Number(index);
+
+        if (!Number.isInteger(numericIndex) || numericIndex < 0) continue;
+
+        indexes.add(numericIndex);
     }
+
+    return [...indexes].sort((first, second) => first - second);
 };
 
-const getCourseOfferFormInput = (formData: FormData) =>
-    courseOfferFormSchema.safeParse({
-        schoolUuid: formData.get('schoolUuid'),
-        offerUuid: formData.get('offerUuid') || undefined,
-        category: formData.get('category'),
-        name: String(formData.get('name') ?? ''),
-        basePrice: toNumber(formData.get('basePrice')),
-        theoryHours: toNumber(formData.get('theoryHours')),
-        practiceHours: toNumber(formData.get('practiceHours')),
-        installmentsAvailable: toBoolean(formData.get('installmentsAvailable')),
-        isActive: toBoolean(formData.get('isActive')),
-        acceptsEnrollments: toBoolean(formData.get('acceptsEnrollments')),
-        extras: parseExtras(formData.get('extrasJson')),
+const getCourseOfferExtrasInput = (
+    formData: FormData,
+): CourseOfferFormInput['extras'] =>
+    getFormArrayIndexes(formData, 'extras').map((index) => ({
+        uuid: getOptionalStringValue(formData, `extras.${index}.uuid`),
+        name: getStringValue(formData, `extras.${index}.name`),
+        description: getStringValue(formData, `extras.${index}.description`),
+        price: getStringValue(formData, `extras.${index}.price`),
+        isActive: getStringValue(formData, `extras.${index}.isActive`),
+    }));
+
+const getCourseOfferFormInput = (
+    formData: FormData,
+): ValidationResult<CourseOfferFormData> => {
+    const validatedFields = courseOfferFormSchema.safeParse({
+        schoolUuid: getStringValue(formData, 'schoolUuid'),
+        offerUuid: getOptionalStringValue(formData, 'offerUuid'),
+        category: getStringValue(formData, 'category'),
+        name: getStringValue(formData, 'name'),
+        basePrice: getStringValue(formData, 'basePrice'),
+        theoryHours: getStringValue(formData, 'theoryHours'),
+        practiceHours: getStringValue(formData, 'practiceHours'),
+        installmentsAvailable: getStringValue(
+            formData,
+            'installmentsAvailable',
+        ),
+        isActive: getStringValue(formData, 'isActive'),
+        acceptsEnrollments: getStringValue(formData, 'acceptsEnrollments'),
+        extras: getCourseOfferExtrasInput(formData),
     });
+
+    if (!validatedFields.success) {
+        return { success: false };
+    }
+
+    return { success: true, data: validatedFields.data };
+};
 
 const getCourseOfferUpdateInput = (
     formData: FormData,
-): ValidationResult<CourseOfferFormInput & { offerUuid: string }> => {
+): ValidationResult<CourseOfferFormData & { offerUuid: string }> => {
     const validatedFields = getCourseOfferFormInput(formData);
     if (!validatedFields.success || !validatedFields.data.offerUuid) {
         return { success: false };

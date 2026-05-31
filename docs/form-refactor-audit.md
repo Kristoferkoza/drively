@@ -29,22 +29,22 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/egzaminy/components/ExamForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/cennik/components/CourseOfferDialog.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
 
 ## Multi-step or stateful forms
 
 These forms manage larger local state, conditional fields, or dynamic row collections. Migrate them after the simple forms, preferably one feature area at a time:
 
 - `src/app/(dashboard)/profil/dane/components/ProfilePersonalTab.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/cennik/components/CourseOfferDialog.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx`
 
 ## Forms that need stronger shared components first
 
 These areas should not be migrated by copy-pasting many local `FormField` blocks. Add or improve shared adapters first:
 
-- Weekly availability uses `TimeRangeFormFields`; date exceptions still need a reusable row or field-array group before their full migration.
-- Course offers need a reusable dynamic extras field array and checkbox row pattern.
+- Weekly availability uses `TimeRangeFormFields`; date exceptions now use `useFieldArray` with shared date, select, input and textarea adapters.
+- Course offers now use `useFieldArray` with shared input, select and checkbox adapters for dynamic extras.
 - Course readiness now uses `CheckboxFormField`; add a dedicated checklist field group only when another feature needs the same grouped layout.
 - File/document forms should use `FileFormField` with a shared Zod upload schema instead of local file input wiring.
 - Masked or normalized text fields should use `InputFormField.formatValue` before introducing one-off `FormField` render blocks.
@@ -53,7 +53,7 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 ## Recommended migration order
 
 1. Migrate the remaining stateful forms in batches when they share the same validation or field-array pattern.
-2. Add shared compound field groups for availability date exceptions and course offer extras before removing their local row state.
+2. Keep dynamic collections on React Hook Form field arrays instead of local row state plus JSON hidden fields.
 3. Migrate the large stateful dialogs after their missing field groups exist.
 
 Each migration patch should update this audit, reuse `src/components/form-fields`, avoid native `<select>` and `input type="date"`, and keep Zod schemas on the v4 API.

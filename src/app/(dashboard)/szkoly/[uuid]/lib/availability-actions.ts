@@ -11,7 +11,9 @@ import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
 import {
+    availabilityDateExceptionsFormSchema,
     availabilityWeeklyFormSchema,
+    type AvailabilityDateExceptionsFormData,
     type AvailabilityWeeklyFormData,
 } from './availability-schemas';
 
@@ -29,11 +31,6 @@ const getTimeValue = (
 const getBooleanValue = (formData: FormData, name: string): boolean => {
     const value = formData.get(name);
     return value === 'true' || value === 'on';
-};
-
-const getPositiveIntegerValue = (formData: FormData, name: string): number => {
-    const value = Number.parseInt(getStringValue(formData, name), 10);
-    return Number.isFinite(value) && value > 0 ? value : 0;
 };
 
 const buildAvailabilityDayInput = (formData: FormData, day: DayOfWeek) => ({
@@ -82,29 +79,55 @@ interface AvailabilityDateExceptionPayload {
     note: string;
 }
 
-const buildDateExceptions = (
+const getFormArrayIndexes = (
     formData: FormData,
-): AvailabilityDateExceptionPayload[] => {
-    const count = getPositiveIntegerValue(formData, 'exceptionsCount');
-    const exceptions: AvailabilityDateExceptionPayload[] = [];
+    fieldName: string,
+): number[] => {
+    const indexes = new Set<number>();
+    const prefix = `${fieldName}.`;
 
-    for (let index = 0; index < count; index += 1) {
-        const date = getStringValue(formData, `exception.${index}.date`);
-        if (!date) continue;
+    for (const key of formData.keys()) {
+        if (!key.startsWith(prefix)) continue;
 
-        exceptions.push({
-            date,
-            from: getTimeValue(formData, `exception.${index}.from`, '08:00'),
-            to: getTimeValue(formData, `exception.${index}.to`, '16:00'),
-            isAvailable:
-                getStringValue(formData, `exception.${index}.isAvailable`) ===
-                'true',
-            note: getStringValue(formData, `exception.${index}.note`),
-        });
+        const [index] = key.slice(prefix.length).split('.');
+        const numericIndex = Number(index);
+
+        if (!Number.isInteger(numericIndex) || numericIndex < 0) continue;
+
+        indexes.add(numericIndex);
     }
 
-    return exceptions;
+    return [...indexes].sort((first, second) => first - second);
 };
+
+const buildDateExceptionsInput = (formData: FormData) => ({
+    schoolUuid: getStringValue(formData, 'schoolUuid'),
+    exceptions: getFormArrayIndexes(formData, 'exceptions').map((index) => {
+        const uuid = getStringValue(formData, `exceptions.${index}.uuid`);
+
+        return {
+            ...(uuid ? { uuid } : {}),
+            date: getStringValue(formData, `exceptions.${index}.date`),
+            from: getTimeValue(formData, `exceptions.${index}.from`, '08:00'),
+            to: getTimeValue(formData, `exceptions.${index}.to`, '16:00'),
+            isAvailable:
+                getStringValue(formData, `exceptions.${index}.isAvailable`) ===
+                'true',
+            note: getStringValue(formData, `exceptions.${index}.note`),
+        };
+    }),
+});
+
+const toDateExceptionsPayload = (
+    values: AvailabilityDateExceptionsFormData,
+): AvailabilityDateExceptionPayload[] =>
+    values.exceptions.map(({ date, from, to, isAvailable, note }) => ({
+        date,
+        from,
+        to,
+        isAvailable,
+        note,
+    }));
 
 const getAvailabilityPaths = (schoolUuid: string) => [
     `/szkoly/${schoolUuid}`,
@@ -187,6 +210,43 @@ const updateWeeklyAvailability = async ({
     });
 };
 
+const updateDateExceptionsAvailability = async ({
+    endpoint,
+    successMessage,
+    fallbackErrorMessage,
+    formData,
+}: {
+    endpoint: string;
+    successMessage: string;
+    fallbackErrorMessage: string;
+    formData: FormData;
+}): Promise<FormState> => {
+    const input = buildDateExceptionsInput(formData);
+    if (!input.schoolUuid) {
+        return {
+            success: false,
+            message: 'Brakuje identyfikatora szkoły.',
+        };
+    }
+
+    const parsed = availabilityDateExceptionsFormSchema.safeParse(input);
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Nieprawidłowy zakres wyjątków dostępności.',
+        };
+    }
+
+    return updateAvailability({
+        endpoint,
+        payload: { dateExceptions: toDateExceptionsPayload(parsed.data) },
+        successMessage,
+        fallbackErrorMessage,
+        formData,
+    });
+};
+
 export const updateMyAvailabilityAction = async (
     _state: FormState,
     formData: FormData,
@@ -205,9 +265,8 @@ export const updateMyAvailabilityDateExceptionsAction = async (
     formData: FormData,
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
-    return updateAvailability({
+    return updateDateExceptionsAvailability({
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
-        payload: { dateExceptions: buildDateExceptions(formData) },
         successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności instruktora.',
@@ -233,9 +292,8 @@ export const updateSchoolAvailabilityDateExceptionsAction = async (
     formData: FormData,
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
-    return updateAvailability({
+    return updateDateExceptionsAvailability({
         endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
-        payload: { dateExceptions: buildDateExceptions(formData) },
         successMessage: 'Wyjątki dostępności szkoły zostały zapisane.',
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności szkoły.',

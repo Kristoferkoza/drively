@@ -1,15 +1,19 @@
 'use client';
 
-import { useActionState, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Edit, Plus, Trash2 } from 'lucide-react';
+import { useFieldArray } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { FormControlGroup, FormSection } from '@/components/form-controls';
-import { SingleSelect } from '@/components/select';
+import { FormSection } from '@/components/form-controls';
+import {
+    CheckboxFormField,
+    InputFormField,
+    SingleSelectFormField,
+} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -19,17 +23,19 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
-import type { FormState } from '@/types/formState';
 
 import { createCourseOffer, updateCourseOffer } from '../lib/actions';
-import type { CourseOffer, CourseOfferFormExtra } from '../lib/schemas';
-
-const INITIAL_STATE: FormState = { success: false };
+import {
+    courseOfferFormSchema,
+    type CourseOffer,
+    type CourseOfferFormExtra,
+    type CourseOfferFormInput,
+} from '../lib/schemas';
 
 interface CourseOfferDialogProps {
     schoolUuid: string;
@@ -48,6 +54,23 @@ const toFormExtra = (
     isActive: extra?.isActive ?? true,
 });
 
+const getDefaultFormValues = (
+    schoolUuid: string,
+    offer?: CourseOffer,
+): CourseOfferFormInput => ({
+    schoolUuid,
+    offerUuid: offer?.uuid,
+    category: offer?.category ?? 'B',
+    name: offer?.name ?? '',
+    basePrice: offer?.basePrice ?? 0,
+    theoryHours: offer?.theoryHours ?? 30,
+    practiceHours: offer?.practiceHours ?? 30,
+    installmentsAvailable: offer?.installmentsAvailable ?? true,
+    acceptsEnrollments: offer?.acceptsEnrollments ?? true,
+    isActive: offer?.isActive ?? true,
+    extras: offer?.extras.length ? offer.extras.map(toFormExtra) : [],
+});
+
 export const CourseOfferDialog = ({
     schoolUuid,
     offer,
@@ -56,16 +79,29 @@ export const CourseOfferDialog = ({
 }: CourseOfferDialogProps) => {
     const router = useRouter();
     const [open, setOpen] = useState(false);
-    const [extras, setExtras] = useState<CourseOfferFormExtra[]>(() =>
-        offer?.extras.length ? offer.extras.map(toFormExtra) : [],
-    );
-    const [state, formAction, pending] = useActionState(
-        offer ? updateCourseOffer : createCourseOffer,
-        INITIAL_STATE,
+
+    const defaultFormValues = useMemo(
+        () => getDefaultFormValues(schoolUuid, offer),
+        [offer, schoolUuid],
     );
 
-    const extrasJson = useMemo(() => JSON.stringify(extras), [extras]);
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: offer ? updateCourseOffer : createCourseOffer,
+            schema: courseOfferFormSchema,
+            defaultFormValues,
+        });
+
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: 'extras',
+    });
+
     const TriggerIcon = offer ? Edit : Plus;
+
+    useEffect(() => {
+        form.reset(defaultFormValues);
+    }, [defaultFormValues, form]);
 
     useEffect(() => {
         if (!state.message) return;
@@ -78,17 +114,6 @@ export const CourseOfferDialog = ({
             toast.error(state.message);
         }
     }, [router, state.message, state.success]);
-
-    const updateExtra = (
-        index: number,
-        patch: Partial<CourseOfferFormExtra>,
-    ) => {
-        setExtras((current) =>
-            current.map((extra, i) =>
-                i === index ? { ...extra, ...patch } : extra,
-            ),
-        );
-    };
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -112,250 +137,197 @@ export const CourseOfferDialog = ({
                     </DialogDescription>
                 </DialogHeader>
 
-                <form action={formAction} className="space-y-6">
-                    <input type="hidden" name="schoolUuid" value={schoolUuid} />
-                    {offer && (
-                        <input
-                            type="hidden"
-                            name="offerUuid"
-                            value={offer.uuid}
-                        />
-                    )}
-                    <input type="hidden" name="extrasJson" value={extrasJson} />
+                <Form {...form}>
+                    <form
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="space-y-6"
+                        noValidate
+                    >
+                        <input type="hidden" {...form.register('schoolUuid')} />
+                        {offer ? (
+                            <input
+                                type="hidden"
+                                {...form.register('offerUuid')}
+                            />
+                        ) : null}
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <FormControlGroup id="category" label="Kategoria">
-                            <SingleSelect
-                                id="category"
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <SingleSelectFormField
+                                control={form.control}
                                 name="category"
                                 label="Kategoria"
-                                showLabel={false}
                                 options={categories.map((category) => ({
                                     value: category.code,
                                     label: `${category.code} · ${category.description}`,
                                 }))}
-                                defaultValue={offer?.category ?? 'B'}
                                 showClearOption={false}
                             />
-                        </FormControlGroup>
 
-                        <FormControlGroup id="name" label="Nazwa oferty">
-                            <Input
-                                id="name"
+                            <InputFormField
+                                control={form.control}
                                 name="name"
-                                defaultValue={offer?.name ?? ''}
+                                label="Nazwa oferty"
                                 placeholder="np. Kurs podstawowy kat. B"
                             />
-                        </FormControlGroup>
 
-                        <FormControlGroup id="basePrice" label="Cena bazowa">
-                            <Input
-                                id="basePrice"
+                            <InputFormField
+                                control={form.control}
                                 name="basePrice"
+                                label="Cena bazowa"
                                 type="number"
                                 min={0}
                                 step={1}
-                                defaultValue={offer?.basePrice ?? 0}
                             />
-                        </FormControlGroup>
 
-                        <div className="grid grid-cols-2 gap-3">
-                            <FormControlGroup id="theoryHours" label="Teoria">
-                                <Input
-                                    id="theoryHours"
+                            <div className="grid grid-cols-2 gap-3">
+                                <InputFormField
+                                    control={form.control}
                                     name="theoryHours"
+                                    label="Teoria"
                                     type="number"
                                     min={0}
                                     step={1}
-                                    defaultValue={offer?.theoryHours ?? 30}
                                 />
-                            </FormControlGroup>
-                            <FormControlGroup
-                                id="practiceHours"
-                                label="Praktyka"
-                            >
-                                <Input
-                                    id="practiceHours"
+                                <InputFormField
+                                    control={form.control}
                                     name="practiceHours"
+                                    label="Praktyka"
                                     type="number"
                                     min={0}
                                     step={1}
-                                    defaultValue={offer?.practiceHours ?? 30}
                                 />
-                            </FormControlGroup>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <div className="flex items-center gap-2 rounded-lg border p-3 text-sm">
-                            <Checkbox
-                                id="installmentsAvailable"
+                        <div className="grid gap-3 sm:grid-cols-3">
+                            <CheckboxFormField
+                                control={form.control}
                                 name="installmentsAvailable"
-                                defaultChecked={
-                                    offer?.installmentsAvailable ?? true
-                                }
+                                label="Raty dostępne"
+                                className="items-center p-3"
+                                checkboxClassName="mt-0"
+                                contentClassName="space-y-0"
                             />
-                            <Label
-                                htmlFor="installmentsAvailable"
-                                className="cursor-pointer text-sm font-normal"
-                            >
-                                Raty dostępne
-                            </Label>
-                        </div>
-                        <div className="flex items-center gap-2 rounded-lg border p-3 text-sm">
-                            <Checkbox
-                                id="acceptsEnrollments"
+                            <CheckboxFormField
+                                control={form.control}
                                 name="acceptsEnrollments"
-                                defaultChecked={
-                                    offer?.acceptsEnrollments ?? true
-                                }
+                                label="Przyjmuje zapisy"
+                                className="items-center p-3"
+                                checkboxClassName="mt-0"
+                                contentClassName="space-y-0"
                             />
-                            <Label
-                                htmlFor="acceptsEnrollments"
-                                className="cursor-pointer text-sm font-normal"
-                            >
-                                Przyjmuje zapisy
-                            </Label>
-                        </div>
-                        <div className="flex items-center gap-2 rounded-lg border p-3 text-sm">
-                            <Checkbox
-                                id="isActive"
+                            <CheckboxFormField
+                                control={form.control}
                                 name="isActive"
-                                defaultChecked={offer?.isActive ?? true}
+                                label="Oferta aktywna"
+                                className="items-center p-3"
+                                checkboxClassName="mt-0"
+                                contentClassName="space-y-0"
                             />
-                            <Label
-                                htmlFor="isActive"
-                                className="cursor-pointer text-sm font-normal"
-                            >
-                                Oferta aktywna
-                            </Label>
                         </div>
-                    </div>
 
-                    <FormSection
-                        title="Dodatki kursu"
-                        description="Dodaj jazdy dodatkowe, materiały lub pakiety rozszerzone."
-                        headerAction={
+                        <FormSection
+                            title="Dodatki kursu"
+                            description="Dodaj jazdy dodatkowe, materiały lub pakiety rozszerzone."
+                            headerAction={
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => append(toFormExtra())}
+                                >
+                                    <Plus
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    Dodatek
+                                </Button>
+                            }
+                        >
+                            {fields.length === 0 ? (
+                                <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
+                                    Brak dodatków w tej ofercie.
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {fields.map((field, index) => (
+                                        <div
+                                            key={field.id}
+                                            className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_120px_100px_auto]"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                {...form.register(
+                                                    `extras.${index}.uuid`,
+                                                )}
+                                            />
+                                            <InputFormField
+                                                control={form.control}
+                                                name={`extras.${index}.name`}
+                                                label="Nazwa dodatku"
+                                                showLabel={false}
+                                                placeholder="Nazwa dodatku"
+                                            />
+                                            <InputFormField
+                                                control={form.control}
+                                                name={`extras.${index}.description`}
+                                                label="Opis dodatku"
+                                                showLabel={false}
+                                                placeholder="Opis"
+                                            />
+                                            <InputFormField
+                                                control={form.control}
+                                                name={`extras.${index}.price`}
+                                                label="Cena dodatku"
+                                                showLabel={false}
+                                                type="number"
+                                                min={0}
+                                                step={1}
+                                                placeholder="Cena"
+                                            />
+                                            <CheckboxFormField
+                                                control={form.control}
+                                                name={`extras.${index}.isActive`}
+                                                label="Aktywny"
+                                                className="items-center border-0 p-0 shadow-none"
+                                                checkboxClassName="mt-0"
+                                                contentClassName="space-y-0"
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="xs"
+                                                aria-label="Usuń dodatek"
+                                                onClick={() => remove(index)}
+                                            >
+                                                <Trash2
+                                                    className="size-4 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </FormSection>
+
+                        <DialogFooter>
                             <Button
                                 type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    setExtras((current) => [
-                                        ...current,
-                                        toFormExtra(),
-                                    ])
-                                }
+                                variant="ghost"
+                                disabled={pending}
+                                onClick={() => setOpen(false)}
                             >
-                                <Plus
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                Dodatek
+                                Anuluj
                             </Button>
-                        }
-                    >
-                        {extras.length === 0 ? (
-                            <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                                Brak dodatków w tej ofercie.
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                {extras.map((extra, index) => (
-                                    <div
-                                        key={extra.uuid ?? index}
-                                        className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_120px_100px_auto]"
-                                    >
-                                        <Input
-                                            value={extra.name}
-                                            placeholder="Nazwa dodatku"
-                                            onChange={(event) =>
-                                                updateExtra(index, {
-                                                    name: event.target.value,
-                                                })
-                                            }
-                                        />
-                                        <Input
-                                            value={extra.description}
-                                            placeholder="Opis"
-                                            onChange={(event) =>
-                                                updateExtra(index, {
-                                                    description:
-                                                        event.target.value,
-                                                })
-                                            }
-                                        />
-                                        <Input
-                                            value={extra.price}
-                                            type="number"
-                                            min={0}
-                                            step={1}
-                                            placeholder="Cena"
-                                            onChange={(event) =>
-                                                updateExtra(index, {
-                                                    price: Number(
-                                                        event.target.value,
-                                                    ),
-                                                })
-                                            }
-                                        />
-                                        <div className="flex items-center gap-2 text-sm">
-                                            <Checkbox
-                                                id={`extra-${index}-isActive`}
-                                                checked={extra.isActive}
-                                                onCheckedChange={(checked) =>
-                                                    updateExtra(index, {
-                                                        isActive:
-                                                            checked === true,
-                                                    })
-                                                }
-                                            />
-                                            <Label
-                                                htmlFor={`extra-${index}-isActive`}
-                                                className="cursor-pointer text-sm font-normal"
-                                            >
-                                                Aktywny
-                                            </Label>
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="xs"
-                                            aria-label="Usuń dodatek"
-                                            onClick={() =>
-                                                setExtras((current) =>
-                                                    current.filter(
-                                                        (_, i) => i !== index,
-                                                    ),
-                                                )
-                                            }
-                                        >
-                                            <Trash2
-                                                className="size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                        </Button>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </FormSection>
-
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            disabled={pending}
-                            onClick={() => setOpen(false)}
-                        >
-                            Anuluj
-                        </Button>
-                        <Button type="submit" disabled={pending}>
-                            {offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
-                            {pending && <Spinner />}
-                        </Button>
-                    </DialogFooter>
-                </form>
+                            <Button type="submit" disabled={pending}>
+                                {offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
+                                {pending && <Spinner />}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
             </DialogContent>
         </Dialog>
     );

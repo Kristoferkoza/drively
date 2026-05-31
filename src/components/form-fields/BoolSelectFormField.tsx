@@ -44,6 +44,7 @@ export const BoolSelectFormField = <
                     <BoolSelect
                         {...selectProps}
                         label={label}
+                        name={field.name}
                         showLabel={showLabel}
                         value={
                             field.value === true

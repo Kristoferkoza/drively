@@ -2,6 +2,13 @@ import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
 
+const booleanFormValueSchema = z.preprocess(
+    (value) => value === true || value === 'true' || value === 'on',
+    z.boolean(),
+);
+
+const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
+
 export const courseOfferExtraSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -32,8 +39,8 @@ export const courseOfferFormExtraSchema = z.object({
     uuid: z.uuid().optional(),
     name: z.string().trim().min(2).max(120),
     description: z.string().trim().max(255).default(''),
-    price: z.number().int().nonnegative(),
-    isActive: z.boolean().default(true),
+    price: nonnegativeIntegerFormValueSchema,
+    isActive: booleanFormValueSchema.default(true),
 });
 
 export const courseOfferFormSchema = z.object({
@@ -41,15 +48,16 @@ export const courseOfferFormSchema = z.object({
     offerUuid: z.uuid().optional(),
     category: licenseCategoryCodeSchema,
     name: z.string().trim().max(255).default(''),
-    basePrice: z.number().int().nonnegative(),
-    theoryHours: z.number().int().nonnegative(),
-    practiceHours: z.number().int().nonnegative(),
-    installmentsAvailable: z.boolean(),
-    isActive: z.boolean(),
-    acceptsEnrollments: z.boolean(),
+    basePrice: nonnegativeIntegerFormValueSchema,
+    theoryHours: nonnegativeIntegerFormValueSchema,
+    practiceHours: nonnegativeIntegerFormValueSchema,
+    installmentsAvailable: booleanFormValueSchema,
+    isActive: booleanFormValueSchema,
+    acceptsEnrollments: booleanFormValueSchema,
     extras: z.array(courseOfferFormExtraSchema).default([]),
 });
 
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
-export type CourseOfferFormExtra = z.infer<typeof courseOfferFormExtraSchema>;
-export type CourseOfferFormInput = z.infer<typeof courseOfferFormSchema>;
+export type CourseOfferFormExtra = z.output<typeof courseOfferFormExtraSchema>;
+export type CourseOfferFormInput = z.input<typeof courseOfferFormSchema>;
+export type CourseOfferFormData = z.output<typeof courseOfferFormSchema>;

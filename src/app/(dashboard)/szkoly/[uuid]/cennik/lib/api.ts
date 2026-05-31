@@ -6,7 +6,7 @@ import {
     courseOfferSchema,
     courseOffersSchema,
     type CourseOffer,
-    type CourseOfferFormInput,
+    type CourseOfferFormData,
 } from './schemas';
 import type { CourseOfferMutationResult } from './types';
 
@@ -16,7 +16,7 @@ const getOffersPath = (schoolUuid: string) =>
 const getOfferPath = (schoolUuid: string, offerUuid: string) =>
     `${getOffersPath(schoolUuid)}${offerUuid}/`;
 
-const toPayload = (input: CourseOfferFormInput) => ({
+const toPayload = (input: CourseOfferFormData) => ({
     category: input.category,
     name: input.name,
     basePrice: input.basePrice,
@@ -42,7 +42,7 @@ export const getSchoolCourseOffers = async (
 };
 
 export const createCourseOfferService = async (
-    input: CourseOfferFormInput,
+    input: CourseOfferFormData,
 ): Promise<CourseOfferMutationResult> => {
     const response = await api.post(
         getOffersPath(input.schoolUuid),
@@ -56,7 +56,7 @@ export const createCourseOfferService = async (
 };
 
 export const updateCourseOfferService = async (
-    input: CourseOfferFormInput & { offerUuid: string },
+    input: CourseOfferFormData & { offerUuid: string },
 ): Promise<CourseOfferMutationResult> => {
     const response = await api.patch(
         getOfferPath(input.schoolUuid, input.offerUuid),
