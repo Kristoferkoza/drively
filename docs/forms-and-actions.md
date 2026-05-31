@@ -92,4 +92,6 @@ Course readiness checklist edits are split into `CourseReadinessForm` so the rea
 
 Lesson cancellation uses the same pattern as the smaller course forms. `CancelLessonDialog` validates `cancelLessonSchema`, registers hidden route identifiers through React Hook Form, renders the reason through `TextareaFormField`, and lets `cancelLessonAction` parse the same schema before sending the trimmed reason to the backend.
 
+School preference settings are the first school settings form migrated to the shared bridge. `SchoolPreferencesSettingsForm` uses `schoolSettingsPreferencesUpdateSchema`, registers hidden `schoolUuid` and `section` fields through React Hook Form, and renders the active toggle with `CheckboxFormField` so the server action receives explicit `true`/`false` values instead of depending on native checkbox omission behavior.
+
 `pnpm lint` also enforces the most important form migration rules inside application code: do not add native `<select>` controls or `input type="date"` in feature code. Use the shared select and date-picker components so validation, keyboard behavior and ARIA wiring stay consistent across forms. Generated Next.js files are intentionally excluded from linting because they are build artifacts, not source code we can maintain.

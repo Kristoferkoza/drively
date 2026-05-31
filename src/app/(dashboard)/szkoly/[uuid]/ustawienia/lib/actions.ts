@@ -5,13 +5,15 @@ import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
+import { schoolSettingsPreferencesUpdateSchema } from './schemas';
+
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
     return typeof value === 'string' ? value.trim() : '';
 };
 
 const getBooleanValue = (formData: FormData, name: string): boolean => {
-    return formData.get(name) === 'on';
+    return formData.get(name) === 'true' || formData.get(name) === 'on';
 };
 
 const getSettingsPaths = (schoolUuid: string) => [
@@ -55,9 +57,17 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
     }
 
     if (section === 'preferences') {
+        const parsed = schoolSettingsPreferencesUpdateSchema.safeParse({
+            schoolUuid: getStringValue(formData, 'schoolUuid'),
+            section,
+            isActive: getBooleanValue(formData, 'isActive'),
+        });
+
+        if (!parsed.success) return {};
+
         return {
             preferences: {
-                isActive: getBooleanValue(formData, 'isActive'),
+                isActive: parsed.data.isActive,
             },
         };
     }

@@ -34,3 +34,13 @@ export type SchoolSettings = z.infer<typeof rawSchoolSettingsSchema>;
 export type SchoolSettingsData = SchoolSettings['data'];
 export type SchoolSettingsOrganization = SchoolSettings['organization'];
 export type SchoolSettingsPreferences = SchoolSettings['preferences'];
+
+export const schoolSettingsPreferencesUpdateSchema = z.object({
+    schoolUuid: z.uuid(),
+    section: z.literal('preferences'),
+    isActive: z.boolean(),
+});
+
+export type SchoolSettingsPreferencesUpdateInput = z.output<
+    typeof schoolSettingsPreferencesUpdateSchema
+>;

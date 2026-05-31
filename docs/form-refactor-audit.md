@@ -23,6 +23,7 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/components/course-readiness/CourseReadinessForm.tsx`
 - `src/components/school-code/SchoolCodeInput.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/CancelLessonDialog.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
 
 ## Multi-step or stateful forms
 
@@ -42,7 +43,6 @@ These forms currently rely on plain `FormData` and `useActionState`. They can ke
 - `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
 
 ## Forms that need stronger shared components first
 

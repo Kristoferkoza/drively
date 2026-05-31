@@ -83,6 +83,7 @@ The lint configuration intentionally enforces a few project-specific conventions
 
 - Tailwind font weights are limited to `font-normal` and `font-bold`; only the Google and Facebook auth buttons may keep their required brand-specific weight.
 - New form UI should not introduce native `<select>` or `input type="date"`; use `SingleSelect`, `MultiSelect`, `BoolSelect` and `DatePicker` instead.
+- Boolean fields managed by React Hook Form should use `CheckboxFormField` when they must submit through `FormData`, because it serializes explicit `true`/`false` values for server actions.
 - Zod schemas should not use deprecated chained string formats such as `z.string().email()`, `z.string().url()` or `z.string().uuid()`.
 - `eslint-disable` comments are treated as code debt and must stay useful; unused disable directives fail lint.
 
