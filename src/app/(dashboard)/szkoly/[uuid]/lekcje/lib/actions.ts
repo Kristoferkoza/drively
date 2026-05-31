@@ -10,6 +10,8 @@ import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
+import { cancelLessonSchema, type CancelLessonInput } from './schemas';
+
 interface LessonFieldErrors {
     enrollmentUuid?: string;
     instructorUuid?: string;
@@ -40,12 +42,6 @@ interface LessonMutationInput {
 
 interface LessonRescheduleInput extends LessonMutationInput {
     lessonUuid: string;
-}
-
-interface LessonCancelInput {
-    schoolUuid: string;
-    lessonUuid: string;
-    reason: string;
 }
 
 const getLessonPaths = (schoolUuid: string) => [
@@ -181,13 +177,16 @@ const getRescheduleLessonInput = (
 
 const getCancelLessonInput = (
     formData: FormData,
-): ValidationResult<LessonCancelInput> => {
-    const schoolUuid = getStringValue(formData, 'schoolUuid');
-    const lessonUuid = getStringValue(formData, 'lessonUuid');
-    const reason = getStringValue(formData, 'reason');
-    if (!schoolUuid || !lessonUuid || !reason) return { success: false };
+): ValidationResult<CancelLessonInput> => {
+    const parsed = cancelLessonSchema.safeParse({
+        schoolUuid: getStringValue(formData, 'schoolUuid'),
+        lessonUuid: getStringValue(formData, 'lessonUuid'),
+        reason: getStringValue(formData, 'reason'),
+    });
 
-    return { success: true, data: { schoolUuid, lessonUuid, reason } };
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
 };
 
 export const createLessonAction = createMutationAction<
@@ -236,7 +235,7 @@ export const rescheduleLessonAction = createMutationAction<
 });
 
 export const cancelLessonAction = createMutationAction<
-    LessonCancelInput,
+    CancelLessonInput,
     Response
 >({
     parse: getCancelLessonInput,

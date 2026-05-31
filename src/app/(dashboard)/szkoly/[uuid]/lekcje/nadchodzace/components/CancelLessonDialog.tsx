@@ -1,11 +1,12 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,15 +17,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
-import type { FormState } from '@/types/formState';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { cancelLessonAction } from '../../lib/actions';
-
-const INITIAL_STATE: FormState = { success: false };
+import { cancelLessonSchema } from '../../lib/schemas';
 
 interface CancelLessonDialogProps {
     schoolUuid: string;
@@ -37,22 +36,29 @@ export const CancelLessonDialog = ({
 }: CancelLessonDialogProps) => {
     const router = useRouter();
     const [open, setOpen] = useState(false);
-    const [state, formAction, pending] = useActionState(
-        cancelLessonAction,
-        INITIAL_STATE,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: cancelLessonAction,
+            schema: cancelLessonSchema,
+            defaultFormValues: {
+                schoolUuid,
+                lessonUuid,
+                reason: '',
+            },
+        });
 
     useEffect(() => {
         if (!state.message) return;
 
         if (state.success) {
             toast.success(state.message);
+            form.reset({ schoolUuid, lessonUuid, reason: '' });
             setOpen(false);
             router.refresh();
         } else {
             toast.error(state.message);
         }
-    }, [router, state.message, state.success]);
+    }, [form, lessonUuid, router, schoolUuid, state.message, state.success]);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -71,35 +77,45 @@ export const CancelLessonDialog = ({
                     </DialogDescription>
                 </DialogHeader>
 
-                <form action={formAction} className="space-y-4">
-                    <input type="hidden" name="schoolUuid" value={schoolUuid} />
-                    <input type="hidden" name="lessonUuid" value={lessonUuid} />
+                <Form {...form}>
+                    <form
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="space-y-4"
+                        noValidate
+                    >
+                        <input
+                            type="hidden"
+                            value={schoolUuid}
+                            {...form.register('schoolUuid')}
+                        />
+                        <input
+                            type="hidden"
+                            value={lessonUuid}
+                            {...form.register('lessonUuid')}
+                        />
 
-                    <div className="space-y-2">
-                        <Label htmlFor={`cancel-reason-${lessonUuid}`}>
-                            Powód
-                        </Label>
-                        <Textarea
-                            id={`cancel-reason-${lessonUuid}`}
+                        <TextareaFormField
+                            control={form.control}
                             name="reason"
+                            label="Powód"
                             minLength={5}
                             maxLength={255}
-                            required
                             placeholder="np. Instruktor jest niedostępny w tym terminie."
                         />
-                    </div>
 
-                    <DialogFooter>
-                        <Button
-                            type="submit"
-                            variant="destructive"
-                            disabled={pending}
-                        >
-                            {pending && <Spinner />}
-                            Odwołaj jazdę
-                        </Button>
-                    </DialogFooter>
-                </form>
+                        <DialogFooter>
+                            <Button
+                                type="submit"
+                                variant="destructive"
+                                disabled={pending}
+                            >
+                                {pending && <Spinner />}
+                                Odwołaj jazdę
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
             </DialogContent>
         </Dialog>
     );

@@ -90,4 +90,6 @@ Document upload and update forms follow the same pattern. `CourseDocumentUploadF
 
 Course readiness checklist edits are split into `CourseReadinessForm` so the read-only `CourseReadinessCard` can stay focused on presentation. The form uses `courseReadinessUpdateSchema`, `InputFormField`, `TextareaFormField` and `CheckboxFormField`; checkbox adapters submit explicit hidden `true`/`false` values so server actions can parse boolean fields from `FormData` without relying on native unchecked-checkbox omissions.
 
+Lesson cancellation uses the same pattern as the smaller course forms. `CancelLessonDialog` validates `cancelLessonSchema`, registers hidden route identifiers through React Hook Form, renders the reason through `TextareaFormField`, and lets `cancelLessonAction` parse the same schema before sending the trimmed reason to the backend.
+
 `pnpm lint` also enforces the most important form migration rules inside application code: do not add native `<select>` controls or `input type="date"` in feature code. Use the shared select and date-picker components so validation, keyboard behavior and ARIA wiring stay consistent across forms. Generated Next.js files are intentionally excluded from linting because they are build artifacts, not source code we can maintain.
