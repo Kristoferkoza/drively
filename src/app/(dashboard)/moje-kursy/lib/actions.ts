@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -60,29 +61,26 @@ export const createMyCourseStateExamAction = async (
 
 const DOCUMENT_UPLOAD_ERROR_MESSAGE = 'Nie udało się przesłać dokumentu.';
 
-const getUploadedFile = (formData: FormData): File | null => {
-    const file = formData.get('file');
-    if (!(file instanceof File) || file.size === 0) return null;
-    return file;
-};
-
 export const uploadMyCourseDocumentAction = async (
     courseUuid: string,
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const documentUuid = String(formData.get('documentUuid') ?? '');
-    const file = getUploadedFile(formData);
-    if (!documentUuid || !file) {
+    const parsed = courseDocumentUploadSchema.safeParse({
+        documentUuid: formData.get('documentUuid'),
+        file: formData.get('file'),
+    });
+
+    if (!parsed.success) {
         return { success: false, message: 'Wybierz plik dokumentu.' };
     }
 
     const payload = new FormData();
-    payload.set('file', file);
+    payload.set('file', parsed.data.file);
 
     const result = await uploadMyCourseDocumentFile(
         courseUuid,
-        documentUuid,
+        parsed.data.documentUuid,
         payload,
     );
     if (!result) {

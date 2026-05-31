@@ -18,15 +18,15 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/profil/bezpieczenstwo/components/ChangePasswordCard.tsx`
 - `src/app/(dashboard)/moje-kursy/components/CourseExamsCard.tsx`
 - `src/app/(dashboard)/moje-kursy/components/CourseReviewCard.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/dokumenty/components/DocumentUpdateForm.tsx`
+- `src/components/course-readiness/CourseDocumentUploadForm.tsx`
 - `src/components/school-code/SchoolCodeInput.tsx`
 
 ## Simple forms for quick migration
 
 These forms are small and should be good candidates for the next low-risk patches. They mostly need field adapters, form messages, and minor server-action wiring cleanup:
 
-- `src/app/(dashboard)/szkoly/[uuid]/dokumenty/components/DocumentUpdateForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/CancelLessonDialog.tsx`
-- `src/components/course-readiness/CourseDocumentUploadForm.tsx`
 
 ## Multi-step or stateful forms
 
@@ -56,13 +56,13 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 - Availability editors need reusable time-range and date-exception field groups.
 - Course offers need a reusable dynamic extras field array and checkbox row pattern.
 - Course readiness needs a reusable checklist/checkbox field group.
-- File/document forms need a shared file input adapter with consistent error, helper text, and accepted-file messaging.
+- File/document forms should use `FileFormField` with a shared Zod upload schema instead of local file input wiring.
 - Masked or normalized text fields should use `InputFormField.formatValue` before introducing one-off `FormField` render blocks.
 - Profile personal data needs a read-only display mode that can share labels, descriptions, and errors with editable React Hook Form fields.
 
 ## Recommended migration order
 
-1. Finish simple non-dialog forms: document upload/update forms and cancellation dialogs.
+1. Finish simple non-dialog forms: cancellation dialogs.
 2. Move school settings forms to React Hook Form while preserving server-action submission semantics.
 3. Add shared compound field groups for availability, course offers, and readiness checklists.
 4. Migrate the large stateful dialogs after their missing field groups exist.

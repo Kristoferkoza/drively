@@ -1,24 +1,28 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { SingleSelect } from '@/components/select';
+import {
+    InputFormField,
+    SingleSelectFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
-import type { FormState } from '@/types/formState';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { updateSchoolCourseDocument } from '../lib/actions';
 import { documentStatusOptions } from '../lib/constants';
-import type { SchoolCourseDocument } from '../lib/schemas';
-
-const INITIAL_STATE: FormState = { success: false };
+import {
+    schoolCourseDocumentUpdateSchema,
+    type SchoolCourseDocument,
+} from '../lib/schemas';
 
 interface DocumentUpdateFormProps {
     schoolUuid: string;
@@ -30,10 +34,18 @@ export const DocumentUpdateForm = ({
     document,
 }: DocumentUpdateFormProps) => {
     const router = useRouter();
-    const [state, formAction, pending] = useActionState(
-        updateSchoolCourseDocument,
-        INITIAL_STATE,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: updateSchoolCourseDocument,
+            schema: schoolCourseDocumentUpdateSchema,
+            defaultFormValues: {
+                schoolUuid,
+                documentUuid: document.uuid,
+                status: document.status,
+                documentNumber: document.documentNumber,
+                note: document.note,
+            },
+        });
 
     useEffect(() => {
         if (!state.message) return;
@@ -47,41 +59,55 @@ export const DocumentUpdateForm = ({
     }, [router, state.message, state.success]);
 
     return (
-        <form
-            action={formAction}
-            className="grid gap-2 xl:grid-cols-[10rem_10rem_1fr_auto]"
-        >
-            <input type="hidden" name="schoolUuid" value={schoolUuid} />
-            <input type="hidden" name="documentUuid" value={document.uuid} />
-            <SingleSelect
-                name="status"
-                label="Status dokumentu"
-                showLabel={false}
-                options={documentStatusOptions}
-                defaultValue={document.status}
-                showClearOption={false}
-            />
-            <Input
-                name="documentNumber"
-                defaultValue={document.documentNumber}
-                placeholder="Numer dokumentu"
-                aria-label="Numer dokumentu"
-            />
-            <Textarea
-                name="note"
-                defaultValue={document.note}
-                placeholder="Notatka dla szkoły"
-                aria-label="Notatka dla szkoły"
-                className="min-h-10 resize-y xl:min-h-10"
-            />
-            <Button type="submit" size="sm" disabled={pending}>
-                {pending ? (
-                    <Spinner />
-                ) : (
-                    <Save className="size-4" aria-hidden="true" />
-                )}
-                Zapisz
-            </Button>
-        </form>
+        <Form {...form}>
+            <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                className="grid gap-2 xl:grid-cols-[10rem_10rem_1fr_auto]"
+                noValidate
+            >
+                <input
+                    type="hidden"
+                    value={schoolUuid}
+                    {...form.register('schoolUuid')}
+                />
+                <input
+                    type="hidden"
+                    value={document.uuid}
+                    {...form.register('documentUuid')}
+                />
+                <SingleSelectFormField
+                    control={form.control}
+                    name="status"
+                    label="Status dokumentu"
+                    showLabel={false}
+                    options={documentStatusOptions}
+                    showClearOption={false}
+                />
+                <InputFormField
+                    control={form.control}
+                    name="documentNumber"
+                    label="Numer dokumentu"
+                    showLabel={false}
+                    placeholder="Numer dokumentu"
+                />
+                <TextareaFormField
+                    control={form.control}
+                    name="note"
+                    label="Notatka dla szkoły"
+                    showLabel={false}
+                    placeholder="Notatka dla szkoły"
+                    textareaClassName="min-h-10 resize-y xl:min-h-10"
+                />
+                <Button type="submit" size="sm" disabled={pending}>
+                    {pending ? (
+                        <Spinner />
+                    ) : (
+                        <Save className="size-4" aria-hidden="true" />
+                    )}
+                    Zapisz
+                </Button>
+            </form>
+        </Form>
     );
 };

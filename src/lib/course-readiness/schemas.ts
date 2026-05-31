@@ -51,6 +51,16 @@ export const courseDocumentAttachmentSchema = z.object({
     createdAt: dateTimeSchema,
 });
 
+const uploadedCourseDocumentFileSchema = z.custom<File>(
+    (value) => value instanceof File && value.size > 0,
+    { error: 'Wybierz plik dokumentu.' },
+);
+
+export const courseDocumentUploadSchema = z.object({
+    documentUuid: z.uuid(),
+    file: uploadedCourseDocumentFileSchema,
+});
+
 export const courseDocumentSchema = z.object({
     uuid: z.uuid(),
     type: courseDocumentTypeSchema,
@@ -108,5 +118,8 @@ export type CourseDocumentAttachment = z.infer<
     typeof courseDocumentAttachmentSchema
 >;
 export type CourseDocument = z.infer<typeof courseDocumentSchema>;
+export type CourseDocumentUploadInput = z.infer<
+    typeof courseDocumentUploadSchema
+>;
 export type CourseDocumentStatus = z.infer<typeof courseDocumentStatusSchema>;
 export type CourseDocumentType = z.infer<typeof courseDocumentTypeSchema>;

@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -52,12 +53,6 @@ export const updateSchoolCourseDocument = createMutationAction({
     logLabel: 'updateSchoolCourseDocument',
 });
 
-const getUploadedFile = (formData: FormData): File | null => {
-    const file = formData.get('file');
-    if (!(file instanceof File) || file.size === 0) return null;
-    return file;
-};
-
 interface DocumentUploadInput {
     documentUuid: string;
     payload: FormData;
@@ -66,19 +61,21 @@ interface DocumentUploadInput {
 const getDocumentUploadInput = (
     formData: FormData,
 ): ValidationResult<DocumentUploadInput> => {
-    const documentUuid = String(formData.get('documentUuid') ?? '');
-    const file = getUploadedFile(formData);
+    const parsed = courseDocumentUploadSchema.safeParse({
+        documentUuid: formData.get('documentUuid'),
+        file: formData.get('file'),
+    });
 
-    if (!documentUuid || !file) {
+    if (!parsed.success) {
         return { success: false };
     }
 
     const payload = new FormData();
-    payload.set('file', file);
+    payload.set('file', parsed.data.file);
 
     return {
         success: true,
-        data: { documentUuid, payload },
+        data: { documentUuid: parsed.data.documentUuid, payload },
     };
 };
 
