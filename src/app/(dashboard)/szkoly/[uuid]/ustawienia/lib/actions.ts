@@ -6,6 +6,7 @@ import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
 import {
+    schoolSettingsDataUpdateSchema,
     schoolSettingsOrganizationUpdateSchema,
     schoolSettingsPreferencesUpdateSchema,
 } from './schemas';
@@ -31,18 +32,35 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
     const section = getStringValue(formData, 'section');
 
     if (section === 'data') {
+        const parsed = schoolSettingsDataUpdateSchema.safeParse({
+            schoolUuid: getStringValue(formData, 'schoolUuid'),
+            section,
+            name: getStringValue(formData, 'name'),
+            description: getStringValue(formData, 'description'),
+            city: getStringValue(formData, 'city'),
+            street: getStringValue(formData, 'street'),
+            postalCode: getStringValue(formData, 'postalCode'),
+            phone: getStringValue(formData, 'phone'),
+            email: getStringValue(formData, 'email'),
+            website: getStringValue(formData, 'website'),
+            imageUrl: getStringValue(formData, 'imageUrl'),
+            openingHours: getStringValue(formData, 'openingHours'),
+        });
+
+        if (!parsed.success) return {};
+
         return {
             data: {
-                name: getStringValue(formData, 'name'),
-                description: getStringValue(formData, 'description'),
-                city: getStringValue(formData, 'city'),
-                street: getStringValue(formData, 'street'),
-                postalCode: getStringValue(formData, 'postalCode'),
-                phone: getStringValue(formData, 'phone'),
-                email: getStringValue(formData, 'email'),
-                website: getStringValue(formData, 'website'),
-                imageUrl: getStringValue(formData, 'imageUrl'),
-                openingHours: getStringValue(formData, 'openingHours'),
+                name: parsed.data.name,
+                description: parsed.data.description,
+                city: parsed.data.city,
+                street: parsed.data.street,
+                postalCode: parsed.data.postalCode,
+                phone: parsed.data.phone,
+                email: parsed.data.email,
+                website: parsed.data.website,
+                imageUrl: parsed.data.imageUrl,
+                openingHours: parsed.data.openingHours,
             },
         };
     }

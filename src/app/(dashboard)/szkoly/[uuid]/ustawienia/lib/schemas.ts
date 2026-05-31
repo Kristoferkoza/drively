@@ -1,5 +1,23 @@
 import { z } from 'zod';
 
+const requiredTrimmedString = (error: string) =>
+    z.string().trim().min(1, { error });
+
+const optionalEmail = z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.email().safeParse(value).success, {
+        error: 'Podaj poprawny adres e-mail.',
+    });
+
+const optionalUrl = (error: string) =>
+    z
+        .string()
+        .trim()
+        .refine((value) => value === '' || z.url().safeParse(value).success, {
+            error,
+        });
+
 export const rawSchoolSettingsSchema = z.object({
     data: z.object({
         uuid: z.uuid(),
@@ -34,6 +52,25 @@ export type SchoolSettings = z.infer<typeof rawSchoolSettingsSchema>;
 export type SchoolSettingsData = SchoolSettings['data'];
 export type SchoolSettingsOrganization = SchoolSettings['organization'];
 export type SchoolSettingsPreferences = SchoolSettings['preferences'];
+
+export const schoolSettingsDataUpdateSchema = z.object({
+    schoolUuid: z.uuid(),
+    section: z.literal('data'),
+    name: requiredTrimmedString('Nazwa szkoły jest wymagana.'),
+    description: z.string().trim(),
+    city: requiredTrimmedString('Miasto jest wymagane.'),
+    street: z.string().trim(),
+    postalCode: z.string().trim(),
+    phone: z.string().trim(),
+    email: optionalEmail,
+    website: optionalUrl('Podaj poprawny adres strony internetowej.'),
+    imageUrl: optionalUrl('Podaj poprawny adres zdjęcia.'),
+    openingHours: z.string().trim(),
+});
+
+export type SchoolSettingsDataUpdateInput = z.output<
+    typeof schoolSettingsDataUpdateSchema
+>;
 
 export const schoolSettingsOrganizationUpdateSchema = z.object({
     schoolUuid: z.uuid(),

@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useEffect } from 'react';
 
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { InputFormField, TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -13,18 +14,17 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 
-import type { FormState } from '@/types/formState';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
-import type { SchoolSettingsData } from '../lib/schemas';
+import {
+    schoolSettingsDataUpdateSchema,
+    type SchoolSettingsData,
+} from '../lib/schemas';
 import { SettingsFormNotice } from './SettingsFormNotice';
-
-const INITIAL_STATE: FormState = { success: false };
 
 interface SchoolDataSettingsFormProps {
     schoolUuid: string;
@@ -37,10 +37,25 @@ export const SchoolDataSettingsForm = ({
     settings,
     canEdit,
 }: SchoolDataSettingsFormProps) => {
-    const [state, formAction, pending] = useActionState(
-        updateSchoolSettingsAction,
-        INITIAL_STATE,
-    );
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: updateSchoolSettingsAction,
+            schema: schoolSettingsDataUpdateSchema,
+            defaultFormValues: {
+                schoolUuid,
+                section: 'data',
+                name: settings.name,
+                description: settings.description,
+                city: settings.city,
+                street: settings.street,
+                postalCode: settings.postalCode,
+                phone: settings.phone,
+                email: settings.email,
+                website: settings.website,
+                imageUrl: settings.imageUrl,
+                openingHours: settings.openingHours,
+            },
+        });
 
     useEffect(() => {
         if (!state.message) return;
@@ -58,136 +73,127 @@ export const SchoolDataSettingsForm = ({
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form action={formAction} className="space-y-6">
-                    <input type="hidden" name="schoolUuid" value={schoolUuid} />
-                    <input type="hidden" name="section" value="data" />
+                <Form {...form}>
+                    <form
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="space-y-6"
+                        noValidate
+                    >
+                        <input
+                            type="hidden"
+                            value={schoolUuid}
+                            {...form.register('schoolUuid')}
+                        />
+                        <input
+                            type="hidden"
+                            value="data"
+                            {...form.register('section')}
+                        />
 
-                    <SettingsFormNotice canEdit={canEdit} />
+                        <SettingsFormNotice canEdit={canEdit} />
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2 sm:col-span-2">
-                            <Label htmlFor="name">Nazwa szkoły</Label>
-                            <Input
-                                id="name"
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <InputFormField
+                                control={form.control}
                                 name="name"
-                                defaultValue={settings.name}
+                                label="Nazwa szkoły"
+                                className="sm:col-span-2"
                                 disabled={!canEdit || pending}
                                 required
                             />
-                        </div>
 
-                        <div className="space-y-2 sm:col-span-2">
-                            <Label htmlFor="description">Opis szkoły</Label>
-                            <Textarea
-                                id="description"
+                            <TextareaFormField
+                                control={form.control}
                                 name="description"
-                                defaultValue={settings.description}
+                                label="Opis szkoły"
+                                className="sm:col-span-2"
                                 disabled={!canEdit || pending}
                                 placeholder="Krótki opis oferty, zespołu i sposobu prowadzenia kursów."
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="city">Miasto</Label>
-                            <Input
-                                id="city"
+                            <InputFormField
+                                control={form.control}
                                 name="city"
-                                defaultValue={settings.city}
+                                label="Miasto"
                                 disabled={!canEdit || pending}
                                 required
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="street">Ulica i numer</Label>
-                            <Input
-                                id="street"
+                            <InputFormField
+                                control={form.control}
                                 name="street"
-                                defaultValue={settings.street}
+                                label="Ulica i numer"
                                 disabled={!canEdit || pending}
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="postalCode">Kod pocztowy</Label>
-                            <Input
-                                id="postalCode"
+                            <InputFormField
+                                control={form.control}
                                 name="postalCode"
-                                defaultValue={settings.postalCode}
+                                label="Kod pocztowy"
                                 disabled={!canEdit || pending}
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="phone">Telefon</Label>
-                            <Input
-                                id="phone"
+                            <InputFormField
+                                control={form.control}
                                 name="phone"
-                                defaultValue={settings.phone}
+                                label="Telefon"
                                 disabled={!canEdit || pending}
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="email">E-mail</Label>
-                            <Input
-                                id="email"
+                            <InputFormField
+                                control={form.control}
                                 name="email"
+                                label="E-mail"
                                 type="email"
-                                defaultValue={settings.email}
                                 disabled={!canEdit || pending}
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="website">Strona internetowa</Label>
-                            <Input
-                                id="website"
+                            <InputFormField
+                                control={form.control}
                                 name="website"
+                                label="Strona internetowa"
                                 type="url"
-                                defaultValue={settings.website}
                                 disabled={!canEdit || pending}
                                 placeholder="https://"
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="imageUrl">Adres zdjęcia</Label>
-                            <Input
-                                id="imageUrl"
+                            <InputFormField
+                                control={form.control}
                                 name="imageUrl"
+                                label="Adres zdjęcia"
                                 type="url"
-                                defaultValue={settings.imageUrl}
                                 disabled={!canEdit || pending}
                                 placeholder="https://"
                             />
-                        </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="openingHours">
-                                Godziny otwarcia
-                            </Label>
-                            <Input
-                                id="openingHours"
+                            <InputFormField
+                                control={form.control}
                                 name="openingHours"
-                                defaultValue={settings.openingHours}
+                                label="Godziny otwarcia"
                                 disabled={!canEdit || pending}
                                 placeholder="np. Pon-Pt 8:00-18:00"
                             />
                         </div>
-                    </div>
 
-                    <div className="flex justify-end">
-                        <Button type="submit" disabled={!canEdit || pending}>
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Save className="size-4" aria-hidden="true" />
-                            )}
-                            Zapisz dane
-                        </Button>
-                    </div>
-                </form>
+                        <div className="flex justify-end">
+                            <Button
+                                type="submit"
+                                disabled={!canEdit || pending}
+                            >
+                                {pending ? (
+                                    <Spinner />
+                                ) : (
+                                    <Save
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                Zapisz dane
+                            </Button>
+                        </div>
+                    </form>
+                </Form>
             </CardContent>
         </Card>
     );

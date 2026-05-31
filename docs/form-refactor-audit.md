@@ -25,6 +25,7 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/CancelLessonDialog.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
 
 ## Multi-step or stateful forms
 
@@ -42,7 +43,6 @@ These forms currently rely on plain `FormData` and `useActionState`. They can ke
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/egzaminy/components/ExamForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
 
 ## Forms that need stronger shared components first
 
@@ -57,8 +57,7 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 
 ## Recommended migration order
 
-1. Migrate the remaining school data settings form to React Hook Form while preserving server-action submission semantics.
-2. Add shared compound field groups for availability, course offers, and readiness checklists.
-3. Migrate the large stateful dialogs after their missing field groups exist.
+1. Add shared compound field groups for availability, course offers, and readiness checklists.
+2. Migrate the large stateful dialogs after their missing field groups exist.
 
 Each migration patch should update this audit, reuse `src/components/form-fields`, avoid native `<select>` and `input type="date"`, and keep Zod schemas on the v4 API.

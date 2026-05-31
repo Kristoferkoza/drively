@@ -96,4 +96,6 @@ School preference settings are the first school settings form migrated to the sh
 
 School organization settings continue the same school-settings pattern. `SchoolOrganizationSettingsForm` uses `schoolSettingsOrganizationUpdateSchema`, keeps read-only registry metadata outside RHF fields, and renders editable registry fields through `InputFormField` before the shared action builds the partial `organization` PATCH payload.
 
+School data settings now use the same bridge as the other settings tabs. `SchoolDataSettingsForm` uses `schoolSettingsDataUpdateSchema`, registers hidden `schoolUuid` and `section` values through React Hook Form, renders editable public/contact fields with `InputFormField` and `TextareaFormField`, and lets the action build the partial `data` PATCH payload from the parsed schema output.
+
 `pnpm lint` also enforces the most important form migration rules inside application code: do not add native `<select>` controls or `input type="date"` in feature code. Use the shared select and date-picker components so validation, keyboard behavior and ARIA wiring stay consistent across forms. Generated Next.js files are intentionally excluded from linting because they are build artifacts, not source code we can maintain.
