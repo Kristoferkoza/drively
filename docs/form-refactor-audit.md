@@ -16,6 +16,7 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(auth)/zapomnialem-hasla/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ogloszenia/components/AnnouncementCreateDialogForm.tsx`
 - `src/app/(dashboard)/profil/bezpieczenstwo/components/ChangePasswordCard.tsx`
+- `src/components/school-code/SchoolCodeInput.tsx`
 
 ## Simple forms for quick migration
 
@@ -26,7 +27,6 @@ These forms are small and should be good candidates for the next low-risk patche
 - `src/app/(dashboard)/szkoly/[uuid]/dokumenty/components/DocumentUpdateForm.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/CancelLessonDialog.tsx`
 - `src/components/course-readiness/CourseDocumentUploadForm.tsx`
-- `src/components/school-code/SchoolCodeInput.tsx`
 
 ## Multi-step or stateful forms
 
@@ -57,6 +57,7 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 - Course offers need a reusable dynamic extras field array and checkbox row pattern.
 - Course readiness needs a reusable checklist/checkbox field group.
 - File/document forms need a shared file input adapter with consistent error, helper text, and accepted-file messaging.
+- Masked or normalized text fields should use `InputFormField.formatValue` before introducing one-off `FormField` render blocks.
 - Profile personal data needs a read-only display mode that can share labels, descriptions, and errors with editable React Hook Form fields.
 
 ## Recommended migration order

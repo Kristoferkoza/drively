@@ -6,16 +6,9 @@ import { KeyRound, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { BgIcon } from '@/components/BgIcon';
+import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Form } from '@/components/ui/form';
 
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { requestJoinSchoolAction, schoolCodeSchema } from '@/lib/school-code';
@@ -60,6 +53,7 @@ export const SchoolCodeInput = () => {
                 onSubmit={handleSubmit}
                 className="bg-card border-border space-y-4 rounded-2xl border p-5"
                 aria-label="Formularz dołączenia do szkoły"
+                noValidate
             >
                 <div className="flex gap-3">
                     <BgIcon icon={KeyRound} color="purple" />
@@ -74,31 +68,16 @@ export const SchoolCodeInput = () => {
 
                 <div className="flex flex-wrap items-end gap-2">
                     <div className="flex-[999_1_14rem]">
-                        <FormField
+                        <InputFormField
                             control={form.control}
                             name="code"
-                            render={({ field }) => (
-                                <FormItem className="gap-2">
-                                    <FormLabel>Kod szkoły</FormLabel>
-                                    <FormControl>
-                                        <Input
-                                            placeholder="np. DC 94 F8 AS P3"
-                                            autoComplete="off"
-                                            maxLength={14}
-                                            className="text-center font-mono tracking-wider uppercase"
-                                            {...field}
-                                            onChange={(e) =>
-                                                field.onChange(
-                                                    formatSchoolCode(
-                                                        e.target.value,
-                                                    ),
-                                                )
-                                            }
-                                        />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
+                            label="Kod szkoły"
+                            placeholder="np. DC 94 F8 AS P3"
+                            autoComplete="off"
+                            maxLength={14}
+                            className="gap-2"
+                            inputClassName="text-center font-mono tracking-wider uppercase"
+                            formatValue={formatSchoolCode}
                         />
                     </div>
 
