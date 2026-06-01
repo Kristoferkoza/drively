@@ -13,11 +13,18 @@ Supported query params:
 - `miasto` / `city` - filters by city.
 - `latitude` and `longitude` - user location used to calculate distance to schools with saved coordinates.
 - `radiusKm` - optional maximum distance from `latitude`/`longitude`; ignored when coordinates are missing or invalid.
+- `cenaOd` / `cenaDo` - course price range. A school remains visible only when at least one active offer matches the selected range.
+- `raty=true` - keeps only schools with at least one matching offer that supports installments.
+- `minOcena` - minimum school rating, from `0` to `5`.
+- `minZdawalnosc` - minimum school pass rate, from `0` to `100`.
+- `minGodzinPraktyki` - minimum number of practical course hours on a matching offer.
+- `tylkoZweryfikowane=true` - keeps only registry-verified driving schools.
+- `dostepneTeraz=true` - keeps only offers whose license-category requirements allow the authenticated student to start the course today.
 - `sortowanie` / `sort` - `rating`, `price`, `pass_rate` or `distance`; distance sorting requires valid coordinates and defaults back to rating otherwise.
 - `limit` - number of rows returned for the current page; defaults to `10`.
 - `offset` - zero-based row offset; defaults to `0`.
 
-The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows. When coordinates are provided, schools without saved latitude/longitude are excluded from distance-based results. Each returned school includes `location` with `latitude`, `longitude` and `googleMapsUrl` when precise coordinates are available. `distanceKm` is returned only for location-based searches.
+The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows. Course-level filters narrow the prefetched `courses` array to matching offers, so cards can display the price, installment and practice-hour data that made a school match. When coordinates are provided, schools without saved latitude/longitude are excluded from distance-based results. Each returned school includes `location` with `latitude`, `longitude` and `googleMapsUrl` when precise coordinates are available. `distanceKm` is returned only for location-based searches.
 
 Public review lists use `GET /api/v1/schools/public/{school_uuid}/reviews/`. The endpoint returns only `PUBLIC` reviews, supports `rating`/`ocena`, `category`/`kategoria`, `search`/`szukaj`, `sortBy`/`sortowanie`, `limit` and `offset`, and includes rating/category summary counts for public charts.
 

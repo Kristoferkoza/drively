@@ -1,6 +1,6 @@
 from math import atan2, cos, radians, sin, sqrt
 
-from django.db.models import Avg, Count, Min, Prefetch, Q
+from django.db.models import Avg, Count, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -16,7 +16,12 @@ from ..serializers import (
     PublicCourseOfferDetailSerializer,
     PublicDrivingSchoolDetailSerializer,
     PublicReviewListResponseSerializer,
+    build_eligibility,
+    timezone,
 )
+
+
+PUBLIC_SCHOOL_SORT_VALUES = {"rating", "price", "pass_rate", "distance"}
 
 
 def parse_coordinate(value, *, minimum, maximum):
@@ -39,6 +44,43 @@ def parse_positive_float(value):
     if number <= 0:
         return None
     return number
+
+
+def parse_positive_int(value):
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+
+    if number < 0:
+        return None
+    return number
+
+
+def parse_rating(value):
+    try:
+        rating = float(value)
+    except (TypeError, ValueError):
+        return None
+
+    if rating < 0 or rating > 5:
+        return None
+    return rating
+
+
+def parse_percentage(value):
+    try:
+        percentage = int(value)
+    except (TypeError, ValueError):
+        return None
+
+    if percentage < 0 or percentage > 100:
+        return None
+    return percentage
+
+
+def parse_boolean(value):
+    return value == "true"
 
 
 def calculate_distance_km(origin_latitude, origin_longitude, school):
@@ -86,7 +128,59 @@ def get_location_filter(request):
     }
 
 
-def apply_location_filter(schools, location_filter, *, sort):
+def get_course_filters(request):
+    return {
+        "min_price": parse_positive_int(request.query_params.get("cenaOd")),
+        "max_price": parse_positive_int(request.query_params.get("cenaDo")),
+        "installments_available": parse_boolean(request.query_params.get("raty")),
+        "min_practice_hours": parse_positive_int(
+            request.query_params.get("minGodzinPraktyki")
+        ),
+        "available_now": parse_boolean(request.query_params.get("dostepneTeraz")),
+    }
+
+
+def get_school_filters(request):
+    return {
+        "min_rating": parse_rating(request.query_params.get("minOcena")),
+        "min_pass_rate": parse_percentage(request.query_params.get("minZdawalnosc")),
+        "verified_only": parse_boolean(request.query_params.get("tylkoZweryfikowane")),
+    }
+
+
+def apply_course_offer_filters(offers_queryset, course_filters):
+    if course_filters["min_price"] is not None:
+        offers_queryset = offers_queryset.filter(
+            base_price__gte=course_filters["min_price"]
+        )
+    if course_filters["max_price"] is not None:
+        offers_queryset = offers_queryset.filter(
+            base_price__lte=course_filters["max_price"]
+        )
+    if course_filters["installments_available"]:
+        offers_queryset = offers_queryset.filter(installments_available=True)
+    if course_filters["min_practice_hours"] is not None:
+        offers_queryset = offers_queryset.filter(
+            practice_hours__gte=course_filters["min_practice_hours"]
+        )
+    return offers_queryset
+
+
+def apply_school_filters(schools_queryset, school_filters):
+    if school_filters["min_rating"] is not None:
+        schools_queryset = schools_queryset.filter(
+            rating__gte=school_filters["min_rating"]
+        )
+    if school_filters["min_pass_rate"] is not None:
+        schools_queryset = schools_queryset.filter(
+            pass_rate__gte=school_filters["min_pass_rate"]
+        )
+    if school_filters["verified_only"]:
+        schools_queryset = schools_queryset.filter(is_registry_verified=True)
+    return schools_queryset
+
+
+def apply_location_filter(schools, location_filter):
     if location_filter is None:
         return list(schools)
 
@@ -110,10 +204,77 @@ def apply_location_filter(schools, location_filter, *, sort):
         school.distance_km = distance_km
         items.append(school)
 
-    if sort == "distance":
-        items.sort(key=lambda school: (school.distance_km, school.name))
-
     return items
+
+
+def get_school_course_offers(school):
+    return list(getattr(school, "prefetched_active_offers", []))
+
+
+def can_user_start_course(request, category):
+    birth_date = (
+        request.user.birth_date if request and request.user.is_authenticated else None
+    )
+    eligibility = build_eligibility(
+        category,
+        birth_date,
+        today=timezone.localdate(),
+    )
+    return eligibility["canStartCourse"]
+
+
+def apply_available_now_filter(items, request, *, enabled):
+    if not enabled:
+        return items
+
+    available_items = []
+    for school in items:
+        available_offers = [
+            offer
+            for offer in get_school_course_offers(school)
+            if can_user_start_course(request, offer.category)
+        ]
+        if not available_offers:
+            continue
+        school.prefetched_active_offers = available_offers
+        available_items.append(school)
+    return available_items
+
+
+def get_school_min_course_price(school):
+    prices = [offer.base_price for offer in get_school_course_offers(school)]
+    return min(prices) if prices else None
+
+
+def sort_public_school_items(items, sort):
+    if sort not in PUBLIC_SCHOOL_SORT_VALUES:
+        sort = "rating"
+    if sort == "distance" and not any(
+        getattr(school, "distance_km", None) is not None for school in items
+    ):
+        sort = "rating"
+
+    if sort == "price":
+        return sorted(
+            items,
+            key=lambda school: (
+                get_school_min_course_price(school) is None,
+                get_school_min_course_price(school) or 0,
+                school.name,
+            ),
+        )
+    if sort == "pass_rate":
+        return sorted(items, key=lambda school: (-school.pass_rate, school.name))
+    if sort == "distance":
+        return sorted(
+            items,
+            key=lambda school: (
+                getattr(school, "distance_km", None) is None,
+                getattr(school, "distance_km", 0) or 0,
+                school.name,
+            ),
+        )
+    return sorted(items, key=lambda school: (-float(school.rating), school.name))
 
 
 class PublicDrivingSchoolSearchView(APIView):
@@ -137,15 +298,19 @@ class PublicDrivingSchoolSearchView(APIView):
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
         location_filter = get_location_filter(request)
+        course_filters = get_course_filters(request)
+        school_filters = get_school_filters(request)
 
         offers_queryset = active_course_offers()
         if category:
             offers_queryset = offers_queryset.filter(category__code=category)
+        offers_queryset = apply_course_offer_filters(offers_queryset, course_filters)
 
         schools = DrivingSchool.objects.filter(
             is_active=True,
             course_offers__in=offers_queryset,
         ).distinct()
+        schools = apply_school_filters(schools, school_filters)
 
         if query:
             schools = schools.filter(
@@ -166,31 +331,23 @@ class PublicDrivingSchoolSearchView(APIView):
                 ),
                 to_attr="prefetched_active_offers",
             )
-        )
+        ).order_by("name")
 
-        if sort == "price":
-            schools = schools.annotate(
-                min_price=Min("course_offers__base_price")
-            ).order_by("min_price", "name")
-        elif sort == "pass_rate":
-            schools = schools.order_by("-pass_rate", "name")
-        elif sort == "distance" and location_filter is not None:
-            schools = schools.order_by("name")
-        else:
-            schools = schools.order_by("-rating", "name")
-
-        sorted_items = apply_location_filter(
-            schools,
-            location_filter,
-            sort=sort,
+        items = apply_location_filter(schools, location_filter)
+        items = apply_available_now_filter(
+            items,
+            request,
+            enabled=course_filters["available_now"],
         )
+        sorted_items = sort_public_school_items(items, sort)
         total_count = len(sorted_items)
-        items = sorted_items[offset : offset + limit]
+        page_items = sorted_items[offset : offset + limit]
         serializer = DrivingSchoolSearchResponseSerializer(
             {
-                "items": items,
+                "items": page_items,
                 "totalCount": total_count,
-            }
+            },
+            context={"request": request},
         )
         return Response(serializer.data)
 
@@ -314,7 +471,6 @@ class PublicDrivingSchoolReviewListView(APIView):
             }
         )
         return Response(serializer.data)
-
 
 
 class PublicCourseOfferDetailView(generics.RetrieveAPIView):

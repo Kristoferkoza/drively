@@ -118,8 +118,132 @@ def test_public_school_search_filters_and_sorts_by_distance():
     assert response.data["items"][0]["location"] == {
         "latitude": 52.2297,
         "longitude": 21.0132,
-        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=52.229700,21.013200",
+        "googleMapsUrl": (
+            "https://www.google.com/maps/search/?api=1&query=52.229700,21.013200"
+        ),
     }
+
+
+def test_public_school_search_supports_advanced_course_filters():
+    category_b = LicenseCategory.objects.get(code="B")
+    matching_school = DrivingSchool.objects.create(
+        name="OSK Dopasowane Filtry",
+        city="Warszawa",
+        street="ul. Dobra 1",
+        email="dopasowane@example.com",
+        phone="+48 123 123 123",
+        rating=4.7,
+        pass_rate=76,
+        is_registry_verified=True,
+    )
+    too_expensive_school = DrivingSchool.objects.create(
+        name="OSK Za Drogo",
+        city="Warszawa",
+        street="ul. Droga 1",
+        email="drogo@example.com",
+        phone="+48 123 123 123",
+        rating=4.9,
+        pass_rate=90,
+        is_registry_verified=True,
+    )
+    unverified_school = DrivingSchool.objects.create(
+        name="OSK Niezweryfikowane",
+        city="Warszawa",
+        street="ul. Robocza 1",
+        email="niezweryfikowane@example.com",
+        phone="+48 123 123 123",
+        rating=4.8,
+        pass_rate=88,
+        is_registry_verified=False,
+    )
+    SchoolCourseOffer.objects.create(
+        school=matching_school,
+        category=category_b,
+        base_price=4100,
+        practice_hours=36,
+        installments_available=True,
+    )
+    SchoolCourseOffer.objects.create(
+        school=too_expensive_school,
+        category=category_b,
+        base_price=5200,
+        practice_hours=40,
+        installments_available=True,
+    )
+    SchoolCourseOffer.objects.create(
+        school=unverified_school,
+        category=category_b,
+        base_price=3900,
+        practice_hours=38,
+        installments_available=True,
+    )
+
+    response = APIClient().get(
+        "/api/v1/schools/search/",
+        {
+            "kategoria": "B",
+            "cenaOd": "3500",
+            "cenaDo": "4500",
+            "raty": "true",
+            "minOcena": "4.5",
+            "minZdawalnosc": "70",
+            "minGodzinPraktyki": "35",
+            "tylkoZweryfikowane": "true",
+            "sortowanie": "price",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(matching_school.uuid)
+    assert response.data["items"][0]["courses"][0]["basePrice"] == 4100
+
+
+def test_public_school_search_filters_courses_available_for_current_user(
+    django_user_model,
+):
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Dostępny Kurs",
+        city="Warszawa",
+        email="dostepny@example.com",
+        phone="+48 123 123 123",
+        is_registry_verified=True,
+    )
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+    adult_user = django_user_model.objects.create_user(
+        email="adult-filter@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(1995, 1, 1).date(),
+    )
+    too_young_user = django_user_model.objects.create_user(
+        email="young-filter@example.com",
+        password="testpass123",
+        birth_date=timezone.localdate(),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=adult_user)
+    adult_response = client.get(
+        "/api/v1/schools/search/",
+        {"kategoria": "B", "dostepneTeraz": "true"},
+    )
+
+    client.force_authenticate(user=too_young_user)
+    young_response = client.get(
+        "/api/v1/schools/search/",
+        {"kategoria": "B", "dostepneTeraz": "true"},
+    )
+
+    assert adult_response.status_code == 200
+    assert adult_response.data["totalCount"] == 1
+    assert adult_response.data["items"][0]["uuid"] == str(school.uuid)
+    assert young_response.status_code == 200
+    assert young_response.data["totalCount"] == 0
 
 
 def test_public_school_detail_marks_unavailable_course_offers_for_user(
