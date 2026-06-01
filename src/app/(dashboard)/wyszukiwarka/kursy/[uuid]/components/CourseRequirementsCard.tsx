@@ -34,9 +34,7 @@ export const CourseRequirementsCard = ({
 
     return (
         <Card
-            className={
-                canStart ? 'border-green-600/40' : 'border-yellow-700'
-            }
+            className={canStart ? 'border-green-600/40' : 'border-yellow-700'}
         >
             <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">

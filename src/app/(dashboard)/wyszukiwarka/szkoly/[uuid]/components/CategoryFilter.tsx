@@ -18,7 +18,9 @@ import { safeGet } from '@/utils/safeGet';
 interface CategoryFilterProps {
     groupId: string;
     categories: LicenseCategoryCode[];
-    categoryRequirements: Partial<Record<LicenseCategoryCode, LicenseEligibility>>;
+    categoryRequirements: Partial<
+        Record<LicenseCategoryCode, LicenseEligibility>
+    >;
     selectedCategory: LicenseCategoryCode | null;
     onChangeCategory: (category: LicenseCategoryCode | null) => void;
 }

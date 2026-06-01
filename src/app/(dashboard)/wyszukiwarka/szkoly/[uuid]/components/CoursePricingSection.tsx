@@ -50,13 +50,12 @@ export const CoursePricingSection = ({
     );
 
     const categoryRequirements = useMemo(() => {
-        return courses.reduce<Partial<Record<LicenseCategoryCode, Course['requirements']>>>(
-            (acc, course) => {
-                acc[course.category] = course.requirements;
-                return acc;
-            },
-            {},
-        );
+        return courses.reduce<
+            Partial<Record<LicenseCategoryCode, Course['requirements']>>
+        >((acc, course) => {
+            acc[course.category] = course.requirements;
+            return acc;
+        }, {});
     }, [courses]);
 
     useEffect(() => {

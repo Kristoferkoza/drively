@@ -45,7 +45,7 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                     ? 'border-primary bg-primary/5 shadow-sm'
                     : 'border-border bg-card hover:border-primary hover:shadow-sm',
                 disabled &&
-                    'cursor-not-allowed opacity-60 hover:border-border hover:shadow-none',
+                    'hover:border-border cursor-not-allowed opacity-60 hover:shadow-none',
             )}
         >
             <div className="flex items-start justify-between gap-3">
