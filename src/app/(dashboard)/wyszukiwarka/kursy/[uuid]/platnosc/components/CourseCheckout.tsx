@@ -3,12 +3,17 @@
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
+
+import { Form } from '@/components/ui/form';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
 import { createCourseEnrollmentAction } from '../lib/actions';
+import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
@@ -27,12 +32,23 @@ export const CourseCheckout = ({
     selectedInstructorUuid,
     selectedExtraUuids,
 }: CourseCheckoutProps) => {
-    const [acceptedTerms, setAcceptedTerms] = useState(false);
-    const [acceptedPolicy, setAcceptedPolicy] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [, startTransition] = useTransition();
 
     const router = useRouter();
+
+    const form = useForm<CourseCheckoutInput>({
+        resolver: zodResolver(courseCheckoutSchema),
+        defaultValues: {
+            acceptedTerms: false,
+            acceptedPolicy: false,
+        },
+    });
+
+    const [acceptedTerms, acceptedPolicy] = useWatch({
+        control: form.control,
+        name: ['acceptedTerms', 'acceptedPolicy'],
+    });
 
     const extrasByUuid = useMemo(() => {
         return new Map(course.courseExtras.map((e) => [e.uuid, e]));
@@ -57,10 +73,10 @@ export const CourseCheckout = ({
         return course.price + extrasTotal;
     }, [course.price, selectedExtras]);
 
-    const canProceed = acceptedTerms && acceptedPolicy;
+    const canProceed = acceptedTerms === true && acceptedPolicy === true;
 
-    const handleEnrollment = () => {
-        if (!canProceed || isProcessing) return;
+    const handleEnrollment = (values: CourseCheckoutInput) => {
+        if (isProcessing) return;
 
         setIsProcessing(true);
 
@@ -69,8 +85,7 @@ export const CourseCheckout = ({
                 courseUuid: course.uuid,
                 selectedInstructorUuid,
                 selectedExtraUuids,
-                acceptedTerms,
-                acceptedPolicy,
+                ...values,
             });
 
             if (!result.success) {
@@ -99,35 +114,35 @@ export const CourseCheckout = ({
     };
 
     return (
-        <div className="mx-auto w-full space-y-6 px-4">
-            <CheckoutHeader
-                courseUuid={course.uuid}
-                category={category}
-                selectedInstructorUuid={selectedInstructorUuid}
-                selectedExtraUuids={selectedExtraUuids}
-            />
+        <Form {...form}>
+            <form
+                className="mx-auto w-full space-y-6 px-4"
+                noValidate
+                onSubmit={form.handleSubmit(handleEnrollment)}
+            >
+                <CheckoutHeader
+                    courseUuid={course.uuid}
+                    category={category}
+                    selectedInstructorUuid={selectedInstructorUuid}
+                    selectedExtraUuids={selectedExtraUuids}
+                />
 
-            <OrderSummaryCard
-                course={course}
-                category={category}
-                selectedExtras={selectedExtras}
-                selectedInstructorName={selectedInstructorName}
-                totalPrice={totalPrice}
-            />
+                <OrderSummaryCard
+                    course={course}
+                    category={category}
+                    selectedExtras={selectedExtras}
+                    selectedInstructorName={selectedInstructorName}
+                    totalPrice={totalPrice}
+                />
 
-            <TermsCard
-                acceptedTerms={acceptedTerms}
-                setAcceptedTerms={setAcceptedTerms}
-                acceptedPolicy={acceptedPolicy}
-                setAcceptedPolicy={setAcceptedPolicy}
-            />
+                <TermsCard control={form.control} />
 
-            <PayCTA
-                totalPrice={totalPrice}
-                canProceed={canProceed}
-                isProcessing={isProcessing}
-                onPay={handleEnrollment}
-            />
-        </div>
+                <PayCTA
+                    totalPrice={totalPrice}
+                    canProceed={canProceed}
+                    isProcessing={isProcessing}
+                />
+            </form>
+        </Form>
     );
 };

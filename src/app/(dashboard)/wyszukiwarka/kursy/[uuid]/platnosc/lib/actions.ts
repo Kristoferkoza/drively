@@ -5,16 +5,7 @@ import { z } from 'zod';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
 
-const paymentScenarioSchema = z.enum(['success', 'failure']);
-
-const createEnrollmentInputSchema = z.object({
-    courseUuid: z.uuid(),
-    selectedInstructorUuid: z.uuid().nullable(),
-    selectedExtraUuids: z.array(z.uuid()),
-    acceptedTerms: z.boolean(),
-    acceptedPolicy: z.boolean(),
-    paymentScenario: paymentScenarioSchema.optional(),
-});
+import { createEnrollmentInputSchema } from './schemas';
 
 const enrollmentResponseSchema = z.object({
     enrollment: z.object({

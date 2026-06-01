@@ -1,23 +1,18 @@
 import Link from 'next/link';
 
 import { FileText } from 'lucide-react';
+import type { Control } from 'react-hook-form';
 
+import { CheckboxFormField } from '@/components/form-fields';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
+
+import type { CourseCheckoutInput } from '../lib/schemas';
 
 interface TermsCardProps {
-    acceptedTerms: boolean;
-    setAcceptedTerms: (v: boolean) => void;
-    acceptedPolicy: boolean;
-    setAcceptedPolicy: (v: boolean) => void;
+    control: Control<CourseCheckoutInput>;
 }
 
-export const TermsCard = ({
-    acceptedTerms,
-    setAcceptedTerms,
-    acceptedPolicy,
-    setAcceptedPolicy,
-}: TermsCardProps) => (
+export const TermsCard = ({ control }: TermsCardProps) => (
     <Card>
         <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -27,51 +22,41 @@ export const TermsCard = ({
         </CardHeader>
 
         <CardContent className="space-y-4">
-            <div className="flex items-center gap-3">
-                <Checkbox
-                    id="terms"
-                    checked={acceptedTerms}
-                    onCheckedChange={(checked) =>
-                        setAcceptedTerms(checked === true)
-                    }
-                />
-                <label
-                    htmlFor="terms"
-                    className="text-muted-foreground cursor-pointer text-sm"
-                >
-                    Akceptuję{' '}
-                    <Link
-                        href="/regulamin"
-                        className="focus-ring text-primary rounded-md underline underline-offset-4"
-                    >
-                        regulamin serwisu
-                    </Link>{' '}
-                    oraz{' '}
-                    <Link
-                        href="/warunki-kursu"
-                        className="focus-ring text-primary rounded-md underline underline-offset-4"
-                    >
-                        warunki uczestnictwa w kursie
-                    </Link>
-                    .
-                </label>
-            </div>
+            <CheckboxFormField
+                control={control}
+                name="acceptedTerms"
+                className="border-0 p-0"
+                contentClassName="space-y-0"
+                labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
+                label={
+                    <>
+                        Akceptuję{' '}
+                        <Link
+                            href="/regulamin"
+                            className="focus-ring text-primary rounded-md underline underline-offset-4"
+                        >
+                            regulamin serwisu
+                        </Link>{' '}
+                        oraz{' '}
+                        <Link
+                            href="/warunki-kursu"
+                            className="focus-ring text-primary rounded-md underline underline-offset-4"
+                        >
+                            warunki uczestnictwa w kursie
+                        </Link>
+                        .
+                    </>
+                }
+            />
 
-            <div className="flex items-center gap-3">
-                <Checkbox
-                    id="policy"
-                    checked={acceptedPolicy}
-                    onCheckedChange={(checked) =>
-                        setAcceptedPolicy(checked === true)
-                    }
-                />
-                <label
-                    htmlFor="policy"
-                    className="text-muted-foreground cursor-pointer text-sm"
-                >
-                    Zapoznałem się z polityką zwrotów i rezygnacji.
-                </label>
-            </div>
+            <CheckboxFormField
+                control={control}
+                name="acceptedPolicy"
+                className="border-0 p-0"
+                contentClassName="space-y-0"
+                labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
+                label="Zapoznałem się z polityką zwrotów i rezygnacji."
+            />
         </CardContent>
     </Card>
 );

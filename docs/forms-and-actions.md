@@ -86,6 +86,8 @@ Imperative dialogs that do not submit `FormData` should still prefer React Hook 
 
 Announcement editing, email-verification resend and account deactivation now follow this imperative RHF pattern. Announcement editing uses `announcementEditFormSchema`, `InputFormField`, `TextareaFormField` and `SwitchFormField`; the resend flow uses `emailVerificationRequestSchema` with `InputFormField` and `EmailInput`; account deactivation uses `deleteAccountSchema` with `InputFormField` inside the destructive confirmation dialog.
 
+Payment checkout follows the same imperative RHF pattern. `CourseCheckout` wraps the checkout page in a semantic `Form`, validates `courseCheckoutSchema`, renders terms acceptance through `TermsCard` and `CheckboxFormField`, and calls `createCourseEnrollmentAction` from `form.handleSubmit` with the validated acceptance values. The server action reuses `createEnrollmentInputSchema` so client and server validation agree that both acceptance fields must be true.
+
 ## Form migration audit
 
 Keep [Form refactor audit](form-refactor-audit.md) aligned with the current codebase. It is the source of truth for which forms are already migrated, which ones are low-risk next steps, and which feature areas need stronger shared components before migration. When a patch migrates a form to React Hook Form, move it to the aligned section in the audit and document any new shared adapter expectations here.

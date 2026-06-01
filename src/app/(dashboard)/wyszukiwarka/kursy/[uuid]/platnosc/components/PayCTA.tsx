@@ -9,19 +9,17 @@ interface PayCTAProps {
     totalPrice: number;
     canProceed: boolean;
     isProcessing: boolean;
-    onPay: () => void;
 }
 
 export const PayCTA = ({
     totalPrice,
     canProceed,
     isProcessing,
-    onPay,
 }: PayCTAProps) => (
     <div className="bg-background/80 sticky bottom-0 -mx-4 border-t px-4 py-4 backdrop-blur">
         <Button
+            type="submit"
             className="w-full"
-            onClick={onPay}
             disabled={!canProceed || isProcessing}
         >
             {isProcessing ? (
