@@ -9,6 +9,13 @@ Supported page params:
 - `miasto` - city filter.
 - `latitude` and `longitude` - current user location captured only after clicking the location button.
 - `radiusKm` - distance radius selected in the filters sheet.
+- `cenaOd` / `cenaDo` - course price range.
+- `raty` - set to `true` when the user wants only offers with installments.
+- `minOcena` - minimum school rating.
+- `minZdawalnosc` - minimum school pass rate.
+- `minGodzinPraktyki` - minimum number of practical course hours.
+- `tylkoZweryfikowane` - set to `true` when only registry-verified schools should be shown.
+- `dostepneTeraz` - set to `true` when only offers available for the current student's license-category eligibility should be shown.
 - `sortowanie` - `rating`, `price`, `pass_rate` or `distance`; distance sorting is shown only when user location is active.
 - `page` - one-based page number stored by the shared pagination component.
 - `pageSize` - number of rows per page stored by the shared pagination component.
@@ -19,6 +26,10 @@ The route loader converts `page` and `pageSize` to backend API params:
 - `offset = pageSize * zeroBasedPage`
 
 Filter changes reset `page` to the first page. Without this reset, narrowing results while being on a later page can produce an empty-looking list even when matching schools exist on earlier pages.
+
+The filter sheet contains decision filters for price range, installments, rating, pass rate, practice hours, verified-school status and courses available for the current student today. Active filters are rendered as removable chips below the primary search controls, and `Wyczyść wszystkie filtry` removes the whole search state including name, category and location.
+
+School cards display matching offer details that are important for those filters: price, installment availability and practical-hour count.
 
 ## Location filtering
 

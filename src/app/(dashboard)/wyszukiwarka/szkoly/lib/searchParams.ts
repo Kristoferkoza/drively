@@ -9,5 +9,13 @@ export const loadDrivingSchoolsSearchParams = createPaginationLoader({
     latitude: parseAsString.withDefault(''),
     longitude: parseAsString.withDefault(''),
     radiusKm: parseAsString.withDefault(''),
+    cenaOd: parseAsString.withDefault(''),
+    cenaDo: parseAsString.withDefault(''),
+    raty: parseAsString.withDefault(''),
+    minOcena: parseAsString.withDefault(''),
+    minZdawalnosc: parseAsString.withDefault(''),
+    minGodzinPraktyki: parseAsString.withDefault(''),
+    tylkoZweryfikowane: parseAsString.withDefault(''),
+    dostepneTeraz: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('rating'),
 });

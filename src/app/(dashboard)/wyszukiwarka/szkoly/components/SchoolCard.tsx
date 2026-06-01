@@ -108,9 +108,19 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                         categories={school.categories}
                         selectedCategory={selectedCategory}
                     />
-                    {school.isRegistryVerified && (
-                        <Badge variant="success">Zweryfikowany OSK</Badge>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                        {school.isRegistryVerified && (
+                            <Badge variant="success">Zweryfikowany OSK</Badge>
+                        )}
+                        {course?.installmentsAvailable && (
+                            <Badge showIcon={false}>Raty dostępne</Badge>
+                        )}
+                        {typeof course?.practiceHours === 'number' && (
+                            <Badge showIcon={false}>
+                                {course.practiceHours} h praktyki
+                            </Badge>
+                        )}
+                    </div>
                 </div>
 
                 <div className="border-border flex items-center justify-between border-t pt-3">

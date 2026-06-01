@@ -8,6 +8,7 @@ This document tracks the frontend state that is important for manual testing and
 - Legacy school-module mock fixtures were removed after the school dashboard and detail modules moved to backend-backed data.
 - Dashboard sessions now refresh the short-lived access token through middleware and a one-time API retry path before redirecting to `/logowanie`.
 - Public school search pagination now stores `page` and `pageSize` in the URL and sends `limit` and `offset` to the backend.
+- Public school search now supports advanced course-decision filters, removable active-filter chips and a full filter reset action.
 - Changing `showLearningSection` in profile preferences updates the dashboard sidebar and mobile bottom navigation immediately through `DashboardNavStateProvider`.
 
 ## Real backend integrations
