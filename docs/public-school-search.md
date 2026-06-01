@@ -21,3 +21,21 @@ Filter changes reset `page` to the first page. Without this reset, narrowing res
 ## School details hero image
 
 The school details page renders a full-width hero image from `imageUrl`. Blank or missing image URLs are treated as unavailable and replaced with the shared fallback photo before rendering `next/image`, because passing an empty string to `Image.src` triggers a browser warning and can cause the current page to be requested as an image.
+
+## Public school reviews
+
+School detail pages show only a short public review preview. The full review list is available at:
+
+```text
+/wyszukiwarka/szkoly/[uuid]/opinie
+```
+
+The page calls `GET /api/v1/schools/public/{school_uuid}/reviews/` and supports:
+
+- `ocena` / `rating` - filters by 1-5 stars,
+- `kategoria` / `category` - filters by license category code,
+- `szukaj` / `search` - searches by author or review text,
+- `sortowanie` / `sortBy` - `date-desc`, `date-asc`, `rating-desc` or `rating-asc`,
+- `limit` and `offset` - pagination.
+
+The response includes a stable `summary.ratingCounts` array for the 5-1 star chart. Clicking a chart row sets the matching `ocena` URL filter and resets pagination.

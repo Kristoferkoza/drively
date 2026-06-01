@@ -8,7 +8,7 @@ The page `/wyszukiwarka/wybierz-kategorie` shows one card per license category.
 
 A category is selectable when `eligibility.canStartCourse` is `true`. Selectable cards do not show a separate eligibility badge because the enabled card state is enough to communicate that the user can continue to the school search.
 
-Disabled cards keep the minimum age badge, but they no longer display status labels such as `od 01.01.2030`. Instead, the card exposes a tooltip with the reason why the category cannot be selected. The tooltip reason is derived from the backend eligibility payload:
+Disabled cards keep the minimum age badge, but they no longer display status labels such as `od 01.01.2030`. Instead, the card stays focusable with `aria-disabled` and exposes a tooltip with the reason why the category cannot be selected. The tooltip reason is derived from the backend eligibility payload:
 
 - missing birth date asks the user to complete profile data,
 - missing prerequisite license explains which previous category is required,

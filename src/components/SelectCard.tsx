@@ -1,4 +1,8 @@
-import type { ReactNode } from 'react';
+import {
+    forwardRef,
+    type ComponentPropsWithoutRef,
+    type ReactNode,
+} from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
@@ -9,7 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
-interface SelectCardProps {
+interface SelectCardOwnProps {
     selected: boolean;
     accent: BgIconColor;
     title: string;
@@ -25,6 +29,17 @@ interface SelectCardProps {
     ariaLabel?: string;
     titleSuffix?: ReactNode;
 }
+
+type SelectCardProps = SelectCardOwnProps &
+    Omit<
+        ComponentPropsWithoutRef<'button'>,
+        | 'aria-label'
+        | 'aria-pressed'
+        | 'children'
+        | 'disabled'
+        | 'onClick'
+        | 'type'
+    >;
 
 const accentStyles: Record<
     BgIconColor,
@@ -79,74 +94,88 @@ const accentStyles: Record<
     },
 };
 
-export const SelectCard = ({
-    selected,
-    accent,
-    title,
-    description,
-    icon,
-    onSelect,
-    disabled = false,
-    focusableDisabled = false,
-    ariaLabel,
-    titleSuffix,
-}: SelectCardProps) => {
-    const styles = safeGet(accentStyles, accent);
-    if (!styles) return null;
+export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
+    (
+        {
+            selected,
+            accent,
+            title,
+            description,
+            icon,
+            onSelect,
+            disabled = false,
+            focusableDisabled = false,
+            ariaLabel,
+            titleSuffix,
+            className,
+            ...props
+        },
+        ref,
+    ) => {
+        const styles = safeGet(accentStyles, accent);
+        if (!styles) return null;
 
-    const isUnavailable = disabled || focusableDisabled;
+        const isUnavailable = disabled || focusableDisabled;
 
-    const iconClassName = isUnavailable
-        ? 'bg-muted text-muted-foreground'
-        : selected
-          ? styles.iconSelected
-          : styles.iconDefault;
+        const iconClassName = isUnavailable
+            ? 'bg-muted text-muted-foreground'
+            : selected
+              ? styles.iconSelected
+              : styles.iconDefault;
 
-    return (
-        <button
-            type="button"
-            disabled={disabled && !focusableDisabled}
-            onClick={isUnavailable ? undefined : onSelect}
-            aria-pressed={isUnavailable ? undefined : selected}
-            aria-disabled={isUnavailable}
-            aria-label={ariaLabel}
-            className={cn(
-                'focus-ring w-full rounded-xl text-left',
-                isUnavailable && 'cursor-not-allowed',
-            )}
-        >
-            <Card
+        return (
+            <button
+                ref={ref}
+                type="button"
+                disabled={disabled && !focusableDisabled}
+                onClick={isUnavailable ? undefined : onSelect}
+                aria-pressed={isUnavailable ? undefined : selected}
+                aria-disabled={isUnavailable}
+                aria-label={ariaLabel}
                 className={cn(
-                    'transition-all',
-                    isUnavailable
-                        ? 'opacity-60'
-                        : selected
-                          ? `${styles.ring} shadow-md ring-2`
-                          : `${styles.hover} hover:shadow-md`,
+                    'focus-ring w-full rounded-xl text-left',
+                    isUnavailable && 'cursor-not-allowed',
+                    className,
                 )}
+                {...props}
             >
-                <CardContent className="pt-6">
-                    <div className="flex items-start gap-4">
-                        <BgIcon
-                            icon={icon}
-                            size="xl"
-                            className={iconClassName}
-                            iconClassName="text-current"
-                        />
+                <Card
+                    className={cn(
+                        'transition-all',
+                        isUnavailable
+                            ? 'opacity-60'
+                            : selected
+                              ? `${styles.ring} shadow-md ring-2`
+                              : `${styles.hover} hover:shadow-md`,
+                    )}
+                >
+                    <CardContent className="pt-6">
+                        <div className="flex items-start gap-4">
+                            <BgIcon
+                                icon={icon}
+                                size="xl"
+                                className={iconClassName}
+                                iconClassName="text-current"
+                            />
 
-                        <div className="flex-1 space-y-1">
-                            <div className="flex items-center gap-2">
-                                <h3 className="text-lg font-bold">{title}</h3>
-                                {titleSuffix}
+                            <div className="flex-1 space-y-1">
+                                <div className="flex items-center gap-2">
+                                    <h3 className="text-lg font-bold">
+                                        {title}
+                                    </h3>
+                                    {titleSuffix}
+                                </div>
+
+                                <p className="text-muted-foreground text-sm">
+                                    {description}
+                                </p>
                             </div>
-
-                            <p className="text-muted-foreground text-sm">
-                                {description}
-                            </p>
                         </div>
-                    </div>
-                </CardContent>
-            </Card>
-        </button>
-    );
-};
+                    </CardContent>
+                </Card>
+            </button>
+        );
+    },
+);
+
+SelectCard.displayName = 'SelectCard';

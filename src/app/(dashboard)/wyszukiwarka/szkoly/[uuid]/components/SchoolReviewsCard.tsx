@@ -1,28 +1,45 @@
+import Link from 'next/link';
+
 import { ChevronRight, Star } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import type { LicenseCategoryCode } from '@/lib/category';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { Review } from '../lib/schemas';
 import { ReviewCard } from './ReviewCard';
 
 interface SchoolReviewsCardProps {
+    schoolUuid: string;
     reviewCount: number;
     reviews: Review[];
-    onShowAll?: () => void;
+    selectedCategory: LicenseCategoryCode | null;
 }
 
 const PREVIEW_COUNT = 3;
 
+const getReviewsHref = (
+    schoolUuid: string,
+    selectedCategory: LicenseCategoryCode | null,
+) => {
+    const params = new URLSearchParams();
+    if (selectedCategory) params.set('kategoria', selectedCategory);
+
+    const query = params.toString();
+    return `/wyszukiwarka/szkoly/${schoolUuid}/opinie${query ? `?${query}` : ''}`;
+};
+
 export const SchoolReviewsCard = ({
+    schoolUuid,
     reviewCount,
     reviews,
-    onShowAll,
+    selectedCategory,
 }: SchoolReviewsCardProps) => {
     const preview = reviews.slice(0, PREVIEW_COUNT);
-    const canShowAll = reviews.length > PREVIEW_COUNT && Boolean(onShowAll);
+    const canShowAll = reviewCount > preview.length;
+    const reviewsHref = getReviewsHref(schoolUuid, selectedCategory);
 
     return (
         <Card>
@@ -50,16 +67,14 @@ export const SchoolReviewsCard = ({
                 )}
 
                 {canShowAll && (
-                    <Button
-                        variant="ghost"
-                        className="w-full"
-                        onClick={onShowAll}
-                    >
-                        Zobacz wszystkie opinie
-                        <ChevronRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
+                    <Button asChild variant="ghost" className="w-full">
+                        <Link href={reviewsHref}>
+                            Zobacz wszystkie opinie
+                            <ChevronRight
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
                     </Button>
                 )}
             </CardContent>

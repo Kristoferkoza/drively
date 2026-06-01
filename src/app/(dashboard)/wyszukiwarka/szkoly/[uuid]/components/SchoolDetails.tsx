@@ -37,8 +37,10 @@ export const SchoolDetails = ({
             <SchoolVehiclesCard vehicles={school.vehicles} />
 
             <SchoolReviewsCard
+                schoolUuid={school.uuid}
                 reviewCount={school.reviewCount}
                 reviews={school.reviews}
+                selectedCategory={selectedCategory}
             />
 
             <CoursePricingSection

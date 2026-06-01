@@ -38,9 +38,34 @@ export const reviewSchema = z.object({
     authorName: z.string(),
     authorAvatarUrl: z.string().nullable(),
     category: licenseCategoryCodeSchema,
-    rating: z.number().int().min(0).max(5),
+    categoryName: z.string().optional().default(''),
+    rating: z.number().int().min(1).max(5),
     date: dateSchema,
     comment: z.string(),
+});
+
+export const publicReviewRatingCountSchema = z.object({
+    rating: z.number().int().min(1).max(5),
+    count: z.number().int(),
+});
+
+export const publicReviewCategoryCountSchema = z.object({
+    code: licenseCategoryCodeSchema,
+    name: z.string(),
+    count: z.number().int(),
+});
+
+export const publicReviewsSummarySchema = z.object({
+    averageRating: z.number(),
+    publicCount: z.number().int(),
+    ratingCounts: z.array(publicReviewRatingCountSchema),
+    categoryCounts: z.array(publicReviewCategoryCountSchema),
+});
+
+export const publicReviewsResponseSchema = z.object({
+    items: z.array(reviewSchema),
+    totalCount: z.number().int(),
+    summary: publicReviewsSummarySchema,
 });
 
 export const drivingSchoolDetailsSchema = z.object({
@@ -76,4 +101,6 @@ export type DrivingSchoolDetails = z.infer<typeof drivingSchoolDetailsSchema>;
 export type Course = z.infer<typeof courseSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type Review = z.infer<typeof reviewSchema>;
+export type PublicReviewsSummary = z.infer<typeof publicReviewsSummarySchema>;
+export type PublicReviewsResponse = z.infer<typeof publicReviewsResponseSchema>;
 export type Instructor = z.infer<typeof instructorSchema>;
