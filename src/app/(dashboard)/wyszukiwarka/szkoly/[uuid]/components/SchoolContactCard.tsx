@@ -1,4 +1,4 @@
-import { Clock, Globe, Mail, Phone } from 'lucide-react';
+import { Clock, Globe, Mail, MapPin, Phone } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,6 +48,19 @@ export const SchoolContactCard = ({
                             className="text-primary text-sm"
                         >
                             {school.website}
+                        </a>
+                    </IconText>
+                )}
+
+                {school.location && (
+                    <IconText icon={MapPin} iconClassName="size-4">
+                        <a
+                            href={school.location.googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary text-sm"
+                        >
+                            Pokaż dokładną lokalizację w Google Maps
                         </a>
                     </IconText>
                 )}

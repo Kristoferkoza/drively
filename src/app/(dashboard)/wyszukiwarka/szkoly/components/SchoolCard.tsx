@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-import { CheckCircle, MapPin, Star } from 'lucide-react';
+import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,6 +20,7 @@ interface SchoolCardProps {
 export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
     const router = useRouter();
     const course = pickCourse(school.courses, selectedCategory);
+    const hasDistance = school.distanceKm !== null;
 
     const imageSrc =
         school.imageUrl ||
@@ -75,6 +76,30 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                         <span className="truncate">
                             {school.address}, {school.city}
                         </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        {hasDistance && (
+                            <span className="text-muted-foreground">
+                                {school.distanceKm} km od Ciebie
+                            </span>
+                        )}
+
+                        {school.location && (
+                            <a
+                                href={school.location.googleMapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary inline-flex items-center gap-1 text-sm font-bold"
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                Google Maps
+                                <ExternalLink
+                                    className="size-3"
+                                    aria-hidden="true"
+                                />
+                            </a>
+                        )}
                     </div>
                 </div>
 

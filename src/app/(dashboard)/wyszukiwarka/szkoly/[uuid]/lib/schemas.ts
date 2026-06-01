@@ -37,6 +37,12 @@ export const vehicleSchema = z.object({
     licenseCategory: licenseCategoryCodeSchema,
 });
 
+export const schoolLocationSchema = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    googleMapsUrl: z.url(),
+});
+
 export const reviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),
@@ -87,6 +93,7 @@ export const drivingSchoolDetailsSchema = z.object({
     email: z.email(),
     website: z.string().nullable(),
     openingHours: z.string(),
+    location: schoolLocationSchema.nullable(),
     instructors: z.array(instructorSchema),
     vehicles: z.array(vehicleSchema),
     reviews: z.array(reviewSchema),
@@ -102,6 +109,7 @@ export const rawDrivingSchoolDetailsSchema = createRawSchema(
 );
 
 export type DrivingSchoolDetails = z.infer<typeof drivingSchoolDetailsSchema>;
+export type SchoolLocation = z.infer<typeof schoolLocationSchema>;
 export type Course = z.infer<typeof courseSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type Review = z.infer<typeof reviewSchema>;

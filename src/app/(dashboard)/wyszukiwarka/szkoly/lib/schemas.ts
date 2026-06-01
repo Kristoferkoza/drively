@@ -12,6 +12,12 @@ export const courseSchema = z.object({
     installmentsAvailable: z.boolean().optional(),
 });
 
+export const schoolLocationSchema = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    googleMapsUrl: z.url(),
+});
+
 export const schoolSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
@@ -22,6 +28,8 @@ export const schoolSchema = z.object({
     city: z.string(),
     categories: z.array(licenseCategoryCodeSchema),
     courses: z.array(courseSchema),
+    location: schoolLocationSchema.nullable(),
+    distanceKm: z.number().nullable().optional().default(null),
     isRegistryVerified: z.boolean().optional().default(false),
 });
 
@@ -33,5 +41,6 @@ export const schoolsSchema = z.object({
 export const rawSchoolsSchema = createRawSchema(schoolsSchema);
 
 export type Course = z.infer<typeof courseSchema>;
+export type SchoolLocation = z.infer<typeof schoolLocationSchema>;
 export type DrivingSchool = z.infer<typeof schoolSchema>;
 export type DrivingSchools = z.infer<typeof schoolsSchema>;

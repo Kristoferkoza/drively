@@ -20,6 +20,10 @@ const getBooleanValue = (formData: FormData, name: string): boolean => {
     return formData.get(name) === 'true' || formData.get(name) === 'on';
 };
 
+const getCoordinateValue = (value: string): number | null => {
+    return value === '' ? null : Number(value);
+};
+
 const getSettingsPaths = (schoolUuid: string) => [
     `/szkoly/${schoolUuid}`,
     `/szkoly/${schoolUuid}/ustawienia`,
@@ -40,6 +44,8 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
             city: getStringValue(formData, 'city'),
             street: getStringValue(formData, 'street'),
             postalCode: getStringValue(formData, 'postalCode'),
+            latitude: getStringValue(formData, 'latitude'),
+            longitude: getStringValue(formData, 'longitude'),
             phone: getStringValue(formData, 'phone'),
             email: getStringValue(formData, 'email'),
             website: getStringValue(formData, 'website'),
@@ -56,6 +62,8 @@ const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
                 city: parsed.data.city,
                 street: parsed.data.street,
                 postalCode: parsed.data.postalCode,
+                latitude: getCoordinateValue(parsed.data.latitude),
+                longitude: getCoordinateValue(parsed.data.longitude),
                 phone: parsed.data.phone,
                 email: parsed.data.email,
                 website: parsed.data.website,

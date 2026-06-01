@@ -10,6 +10,19 @@ const optionalEmail = z
         error: 'Podaj poprawny adres e-mail.',
     });
 
+const optionalCoordinate = (label: string, min: number, max: number) =>
+    z
+        .string()
+        .trim()
+        .refine((value) => value === '' || Number.isFinite(Number(value)), {
+            error: `${label} musi być liczbą.`,
+        })
+        .refine(
+            (value) =>
+                value === '' || (Number(value) >= min && Number(value) <= max),
+            { error: `${label} jest poza dozwolonym zakresem.` },
+        );
+
 const optionalUrl = (error: string) =>
     z
         .string()
@@ -26,6 +39,8 @@ export const rawSchoolSettingsSchema = z.object({
         city: z.string(),
         street: z.string(),
         postalCode: z.string(),
+        latitude: z.number().nullable(),
+        longitude: z.number().nullable(),
         phone: z.string(),
         email: z.string(),
         website: z.string(),
@@ -53,20 +68,32 @@ export type SchoolSettingsData = SchoolSettings['data'];
 export type SchoolSettingsOrganization = SchoolSettings['organization'];
 export type SchoolSettingsPreferences = SchoolSettings['preferences'];
 
-export const schoolSettingsDataUpdateSchema = z.object({
-    schoolUuid: z.uuid(),
-    section: z.literal('data'),
-    name: requiredTrimmedString('Nazwa szkoły jest wymagana.'),
-    description: z.string().trim(),
-    city: requiredTrimmedString('Miasto jest wymagane.'),
-    street: z.string().trim(),
-    postalCode: z.string().trim(),
-    phone: z.string().trim(),
-    email: optionalEmail,
-    website: optionalUrl('Podaj poprawny adres strony internetowej.'),
-    imageUrl: optionalUrl('Podaj poprawny adres zdjęcia.'),
-    openingHours: z.string().trim(),
-});
+export const schoolSettingsDataUpdateSchema = z
+    .object({
+        schoolUuid: z.uuid(),
+        section: z.literal('data'),
+        name: requiredTrimmedString('Nazwa szkoły jest wymagana.'),
+        description: z.string().trim(),
+        city: requiredTrimmedString('Miasto jest wymagane.'),
+        street: z.string().trim(),
+        postalCode: z.string().trim(),
+        latitude: optionalCoordinate('Szerokość geograficzna', -90, 90),
+        longitude: optionalCoordinate('Długość geograficzna', -180, 180),
+        phone: z.string().trim(),
+        email: optionalEmail,
+        website: optionalUrl('Podaj poprawny adres strony internetowej.'),
+        imageUrl: optionalUrl('Podaj poprawny adres zdjęcia.'),
+        openingHours: z.string().trim(),
+    })
+    .refine(
+        (value) =>
+            (value.latitude === '' && value.longitude === '') ||
+            (value.latitude !== '' && value.longitude !== ''),
+        {
+            error: 'Szerokość i długość geograficzna muszą być uzupełnione razem.',
+            path: ['latitude'],
+        },
+    );
 
 export type SchoolSettingsDataUpdateInput = z.output<
     typeof schoolSettingsDataUpdateSchema

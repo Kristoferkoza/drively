@@ -13,8 +13,17 @@ export default async function SchoolsPage({
 }: {
     searchParams: Promise<SearchParams>;
 }) {
-    const { kategoria, nazwa, miasto, sortowanie, limit, offset } =
-        await loadDrivingSchoolsSearchParams(searchParams);
+    const {
+        kategoria,
+        nazwa,
+        miasto,
+        latitude,
+        longitude,
+        radiusKm,
+        sortowanie,
+        limit,
+        offset,
+    } = await loadDrivingSchoolsSearchParams(searchParams);
 
     const [categories, schools] = await Promise.all([
         getLicenseCategories(),
@@ -22,6 +31,9 @@ export default async function SchoolsPage({
             kategoria,
             nazwa,
             miasto,
+            latitude,
+            longitude,
+            radiusKm,
             sortowanie,
             limit,
             offset,

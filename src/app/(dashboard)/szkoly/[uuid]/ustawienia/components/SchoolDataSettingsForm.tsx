@@ -49,6 +49,8 @@ export const SchoolDataSettingsForm = ({
                 city: settings.city,
                 street: settings.street,
                 postalCode: settings.postalCode,
+                latitude: settings.latitude?.toString() ?? '',
+                longitude: settings.longitude?.toString() ?? '',
                 phone: settings.phone,
                 email: settings.email,
                 website: settings.website,
@@ -132,6 +134,30 @@ export const SchoolDataSettingsForm = ({
                                 name="postalCode"
                                 label="Kod pocztowy"
                                 disabled={!canEdit || pending}
+                            />
+
+                            <InputFormField
+                                control={form.control}
+                                name="latitude"
+                                label="Szerokość geograficzna"
+                                type="number"
+                                step="0.000001"
+                                inputMode="decimal"
+                                disabled={!canEdit || pending}
+                                placeholder="np. 52.229700"
+                                description="Uzupełnij razem z długością, aby pokazać link Google Maps i filtrować szkoły po odległości."
+                            />
+
+                            <InputFormField
+                                control={form.control}
+                                name="longitude"
+                                label="Długość geograficzna"
+                                type="number"
+                                step="0.000001"
+                                inputMode="decimal"
+                                disabled={!canEdit || pending}
+                                placeholder="np. 21.013200"
+                                description="Wartość możesz skopiować z dokładnej lokalizacji szkoły w Google Maps."
                             />
 
                             <InputFormField
