@@ -53,6 +53,7 @@ The following area is still intentionally unfinished and should not be used as p
 
 - Notifications no longer use a local mock file. The page reads platform inbox data from `/api/v1/auth/notifications/`, while the backend contract already exposes delivery-channel metadata for future e-mail, SMS and push support.
 - Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.
+- `LogoLink` now reuses the generated favicon asset instead of rendering a separate temporary lucide icon.
 
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
 - Shared pagination helpers normalize unsupported `pageSize` values on the frontend and cap backend `limit` values at 100.
