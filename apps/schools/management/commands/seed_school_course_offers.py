@@ -135,26 +135,46 @@ REVIEW_TEMPLATES = [
         "author_name": "Piotr R.",
         "rating": 5,
         "date": date(2026, 3, 22),
-        "comment": "Samochody zadbane, a jazdy odbywały się punktualnie.",
+        "comment": "",
     },
     {
         "author_name": "Aleksandra M.",
-        "rating": 4,
+        "rating": 3,
         "date": date(2026, 3, 3),
-        "comment": "Dobry kontakt z instruktorem i jasne informacje o kosztach dodatków.",
+        "comment": "Jazdy były merytoryczne, ale kilka razy musiałam przekładać termin.",
     },
     {
         "author_name": "Tomasz B.",
-        "rating": 5,
+        "rating": 2,
         "date": date(2026, 2, 14),
-        "comment": "Polecam osobom, które chcą ćwiczyć w ruchu miejskim i podmiejskim.",
+        "comment": "Kontakt z biurem mógłby być szybszy, szczególnie przed egzaminem.",
     },
     {
         "author_name": "Julia P.",
-        "rating": 5,
+        "rating": 1,
         "date": date(2026, 1, 30),
-        "comment": "Duży wybór instruktorów i samochodów ułatwił dopasowanie terminów.",
+        "comment": "Nie udało mi się dopasować terminów jazd do pracy zmianowej.",
     },
+]
+
+POSITIVE_REVIEW_COMMENTS = [
+    "Instruktor spokojnie tłumaczył manewry i dawał konkretne wskazówki.",
+    "Duży plus za możliwość wyboru terminów wieczornych i weekendowych.",
+    "Plac manewrowy był dobrze przygotowany, a samochody czyste i sprawne.",
+    "Po każdej jeździe wiedziałem, co poprawić przed kolejnym spotkaniem.",
+    "Materiały online pomogły mi szybko wrócić do trudniejszych pytań z teorii.",
+]
+
+NEUTRAL_REVIEW_COMMENTS = [
+    "Kurs ogólnie w porządku, ale czasem trzeba było poczekać na wolny termin.",
+    "Instruktorzy pomocni, choć organizacja dokumentów mogłaby być czytelniejsza.",
+    "Dobre przygotowanie do miasta, mniej jazd poza głównymi trasami egzaminacyjnymi.",
+]
+
+NEGATIVE_REVIEW_COMMENTS = [
+    "Kilka jazd zostało przełożonych w ostatniej chwili.",
+    "Trudno było dodzwonić się do biura w godzinach popołudniowych.",
+    "Oczekiwałem dokładniejszego omówienia błędów po jazdach próbnych.",
 ]
 
 
@@ -991,28 +1011,61 @@ def build_review_seed_data(
             "category": offer_categories[index % len(offer_categories)],
         }
 
-    template = REVIEW_TEMPLATES[index % len(REVIEW_TEMPLATES)]
     author_number = index + 1
+    rating = get_generated_review_rating(index, school_rating)
     return {
         "author_name": f"Kursant Drively {author_number:03d}",
         "category": offer_categories[index % len(offer_categories)],
-        "rating": get_generated_review_rating(index, school_rating),
+        "rating": rating,
         "date": date(2026, 1, 29) - timedelta(days=index - len(REVIEW_TEMPLATES)),
-        "comment": template["comment"],
+        "comment": get_generated_review_comment(index, rating),
     }
 
 
 def get_generated_review_rating(index: int, school_rating: str) -> int:
     rating_value = float(school_rating)
     if rating_value >= 4.8:
-        pattern = (5, 5, 5, 5, 5, 5, 5, 5, 5, 4)
+        pattern = (
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            4,
+            5,
+            5,
+            4,
+            5,
+            3,
+            5,
+            4,
+            5,
+            2,
+            5,
+            1,
+        )
     elif rating_value >= 4.6:
-        pattern = (5, 5, 5, 5, 4, 5, 4, 5, 4, 3)
+        pattern = (5, 5, 5, 4, 5, 4, 5, 3, 5, 4, 2, 5, 4, 1)
     elif rating_value >= 4.3:
-        pattern = (5, 5, 4, 5, 4, 4, 5, 3, 4, 5)
+        pattern = (5, 4, 5, 4, 3, 5, 4, 2, 5, 4, 3, 1)
     else:
-        pattern = (5, 4, 4, 5, 3, 4, 5, 3, 4, 2)
+        pattern = (5, 4, 3, 4, 2, 5, 3, 4, 1, 3, 2, 4)
     return pattern[index % len(pattern)]
+
+
+def get_generated_review_comment(index: int, rating: int) -> str:
+    if index % 9 == 0:
+        return ""
+    if rating >= 4:
+        return POSITIVE_REVIEW_COMMENTS[index % len(POSITIVE_REVIEW_COMMENTS)]
+    if rating == 3:
+        return NEUTRAL_REVIEW_COMMENTS[index % len(NEUTRAL_REVIEW_COMMENTS)]
+    return NEGATIVE_REVIEW_COMMENTS[index % len(NEGATIVE_REVIEW_COMMENTS)]
 
 
 def create_inactive_offer_variant(

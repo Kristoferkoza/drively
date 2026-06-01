@@ -74,6 +74,18 @@ def test_seed_school_course_offers_creates_warsaw_region_dataset():
         school.reviews.filter(status="PUBLIC").count() == school.review_count
         for school in active_schools
     )
+    assert SchoolReview.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        school__is_active=True,
+        status="PUBLIC",
+        rating__lte=2,
+    ).exists()
+    assert SchoolReview.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        school__is_active=True,
+        status="PUBLIC",
+        comment="",
+    ).exists()
     assert SchoolCourseExtra.objects.filter(
         course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         is_active=False,

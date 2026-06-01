@@ -43,3 +43,5 @@ Run it locally with:
 ```powershell
 podman compose exec backend python manage.py seed_school_course_offers --reset
 ```
+
+Demo reviews include enough rows to exercise pagination, filters and rating distribution charts. The generated dataset intentionally contains positive, neutral and negative ratings plus star-only reviews with blank comments, so public review UIs must not assume every opinion has text.
