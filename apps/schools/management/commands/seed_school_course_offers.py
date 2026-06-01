@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError
@@ -16,6 +16,8 @@ from apps.schools.models import (
     SchoolReview,
     SchoolReviewStatus,
     SchoolVehicle,
+    SchoolVehicleStatus,
+    VehicleTransmission,
 )
 
 SEED_REGISTRY_PREFIX = "DRIVELY-SEED"
@@ -24,17 +26,58 @@ COMMON_EXTRAS = [
     {
         "name": "Dodatkowa godzina jazdy",
         "description": "Jedna dodatkowa godzina praktyki z instruktorem.",
-        "price": 180,
+        "price": 190,
     },
     {
         "name": "Pakiet egzaminacyjny",
-        "description": "Powtórka manewrów i trasa próbna przed egzaminem.",
-        "price": 420,
+        "description": "Powtórka manewrów i przejazd po trasach WORD.",
+        "price": 450,
     },
     {
-        "name": "Materiały online",
-        "description": "Dostęp do dodatkowych materiałów i testów przez 60 dni.",
-        "price": 99,
+        "name": "Materiały online premium",
+        "description": "Dostęp do testów, fiszek i nagrań z wykładów przez 90 dni.",
+        "price": 129,
+    },
+    {
+        "name": "Konsultacja instruktorska",
+        "description": "Indywidualne omówienie planu kursu i najczęstszych błędów.",
+        "price": 160,
+    },
+]
+
+CAR_EXTRAS = [
+    {
+        "name": "Jazdy po zmroku",
+        "description": "Pakiet trzech jazd wieczornych w ruchu miejskim.",
+        "price": 520,
+    },
+    {
+        "name": "Jazdy po trasach ekspresowych",
+        "description": "Dodatkowa jazda poza miastem i na trasach szybkiego ruchu.",
+        "price": 360,
+    },
+    {
+        "name": "Automat zamiast manuala",
+        "description": "Realizacja części jazd pojazdem z automatyczną skrzynią biegów.",
+        "price": 300,
+    },
+]
+
+MOTORCYCLE_EXTRAS = [
+    {
+        "name": "Plac manewrowy premium",
+        "description": "Dodatkowa sesja manewrów z instruktorem motocyklowym.",
+        "price": 280,
+    },
+    {
+        "name": "Kask i interkom na kurs",
+        "description": "Wypożyczenie kasku z interkomem na cały kurs.",
+        "price": 180,
+    },
+    {
+        "name": "Jazda defensywna motocyklem",
+        "description": "Ćwiczenia hamowania awaryjnego i obserwacji ruchu.",
+        "price": 420,
     },
 ]
 
@@ -42,25 +85,17 @@ PROFESSIONAL_EXTRAS = [
     {
         "name": "Jazda z ładunkiem",
         "description": "Dodatkowe ćwiczenia z masą i gabarytami pojazdu.",
-        "price": 650,
+        "price": 720,
     },
     {
         "name": "Przygotowanie do kwalifikacji",
         "description": "Konsultacja organizacyjna przed kwalifikacją zawodową.",
-        "price": 350,
-    },
-]
-
-MOTORCYCLE_EXTRAS = [
-    {
-        "name": "Jazda po placu premium",
-        "description": "Dodatkowa sesja manewrów na placu.",
-        "price": 220,
+        "price": 390,
     },
     {
-        "name": "Kask i interkom",
-        "description": "Wypożyczenie kasku z interkomem na cały kurs.",
-        "price": 160,
+        "name": "Manewry na placu zawodowym",
+        "description": "Dodatkowy blok placu dla pojazdów ciężkich lub autobusów.",
+        "price": 640,
     },
 ]
 
@@ -68,353 +103,616 @@ TRAM_EXTRAS = [
     {
         "name": "Symulator tramwaju",
         "description": "Dodatkowa sesja na symulatorze sytuacji awaryjnych.",
-        "price": 500,
+        "price": 540,
+    },
+    {
+        "name": "Praktyka na pętli",
+        "description": "Dodatkowy blok manewrów i procedur na pętli tramwajowej.",
+        "price": 620,
     },
 ]
 
+REVIEW_TEMPLATES = [
+    {
+        "author_name": "Karolina W.",
+        "rating": 5,
+        "date": date(2026, 5, 12),
+        "comment": "Dużo terminów jazd i bardzo konkretne przygotowanie do egzaminu.",
+    },
+    {
+        "author_name": "Michał K.",
+        "rating": 5,
+        "date": date(2026, 4, 28),
+        "comment": "Instruktorzy cierpliwi, a biuro szybko odpowiada na pytania o dokumenty.",
+    },
+    {
+        "author_name": "Natalia S.",
+        "rating": 4,
+        "date": date(2026, 4, 9),
+        "comment": "Bardzo dobre materiały online i sensowny harmonogram jazd.",
+    },
+    {
+        "author_name": "Piotr R.",
+        "rating": 5,
+        "date": date(2026, 3, 22),
+        "comment": "Samochody zadbane, a jazdy odbywały się punktualnie.",
+    },
+    {
+        "author_name": "Aleksandra M.",
+        "rating": 4,
+        "date": date(2026, 3, 3),
+        "comment": "Dobry kontakt z instruktorem i jasne informacje o kosztach dodatków.",
+    },
+    {
+        "author_name": "Tomasz B.",
+        "rating": 5,
+        "date": date(2026, 2, 14),
+        "comment": "Polecam osobom, które chcą ćwiczyć w ruchu miejskim i podmiejskim.",
+    },
+    {
+        "author_name": "Julia P.",
+        "rating": 5,
+        "date": date(2026, 1, 30),
+        "comment": "Duży wybór instruktorów i samochodów ułatwił dopasowanie terminów.",
+    },
+]
+
+
+def offer(
+    category: str,
+    name: str,
+    base_price: int,
+    *,
+    theory_hours: int = 30,
+    practice_hours: int = 30,
+    installments_available: bool = True,
+) -> dict[str, Any]:
+    return {
+        "category": category,
+        "name": name,
+        "base_price": base_price,
+        "theory_hours": theory_hours,
+        "practice_hours": practice_hours,
+        "installments_available": installments_available,
+    }
+
+
+def fleet(
+    category: str,
+    brand: str,
+    model: str,
+    year: int,
+    count: int,
+    *,
+    transmission: str = VehicleTransmission.MANUAL,
+) -> dict[str, Any]:
+    return {
+        "category": category,
+        "brand": brand,
+        "model": model,
+        "year": year,
+        "count": count,
+        "transmission": transmission,
+    }
+
+
+def instructor(
+    name: str,
+    rating: str,
+    experience_years: int,
+    categories: list[str],
+) -> dict[str, Any]:
+    return {
+        "name": name,
+        "rating": rating,
+        "experience_years": experience_years,
+        "categories": categories,
+    }
+
+
 SCHOOLS: list[dict[str, Any]] = [
     {
-        "key": "warszawa-legalny-start",
-        "name": "OSK Legalny Start",
+        "key": "warszawa-centrum-drive",
+        "name": "Centrum Drive Warszawa",
         "description": (
-            "Duży ośrodek w centrum Warszawy z kursami dla kierowców osobowych "
-            "i motocyklowych. Dobry zestaw danych do testowania sortowania po cenie."
+            "Duża warszawska szkoła z flotą samochodów osobowych, motocyklami "
+            "i przyczepami. Dane pokazują pełny publiczny profil szkoły."
         ),
         "city": "Warszawa",
-        "street": "ul. Testowa 12",
-        "postal_code": "00-001",
-        "phone": "+48 22 100 10 10",
-        "email": "kontakt@legalny-start.test",
-        "website": "https://legalny-start.test",
+        "street": "ul. Marszałkowska 87",
+        "postal_code": "00-683",
+        "phone": "+48 22 456 78 90",
+        "email": "kontakt@centrum-drive.test",
+        "website": "https://centrum-drive.test",
         "image_url": "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d",
-        "opening_hours": "Pon.-Pt. 8:00-20:00, Sob. 9:00-14:00",
-        "rating": "4.80",
-        "review_count": 124,
-        "pass_rate": 78,
-        "registry_authority": "Prezydent m.st. Warszawy",
-        "is_registry_verified": True,
-        "is_active": True,
-        "offers": [
-            {"category": "B", "base_price": 3900, "theory_hours": 30, "practice_hours": 30},
-            {"category": "B+E", "base_price": 2700, "theory_hours": 0, "practice_hours": 15},
-            {"category": "A2", "base_price": 3400, "theory_hours": 30, "practice_hours": 20},
-        ],
-        "instructors": [
-            {"name": "Anna Legalna", "rating": "4.90", "experience_years": 9, "categories": ["B", "B+E"]},
-            {"name": "Marek Motocyklowy", "rating": "4.70", "experience_years": 6, "categories": ["A2"]},
-        ],
-        "vehicles": [
-            {"category": "B", "brand": "Toyota", "model": "Yaris", "year": 2025},
-            {"category": "B+E", "brand": "Skoda", "model": "Octavia z przyczepą", "year": 2023},
-            {"category": "A2", "brand": "Yamaha", "model": "MT-03", "year": 2024},
-        ],
-    },
-    {
-        "key": "warszawa-moto-akademia",
-        "name": "Moto Akademia Centrum",
-        "description": "Ośrodek motocyklowy z pełną ścieżką AM/A1/A2/A.",
-        "city": "Warszawa",
-        "street": "ul. Motocyklowa 8",
-        "postal_code": "01-222",
-        "phone": "+48 22 200 20 20",
-        "email": "biuro@moto-akademia.test",
-        "website": "https://moto-akademia.test",
-        "image_url": "https://images.unsplash.com/photo-1558981806-ec527fa84c39",
-        "opening_hours": "Pon.-Pt. 10:00-19:00",
-        "rating": "4.65",
-        "review_count": 88,
-        "pass_rate": 74,
-        "registry_authority": "Prezydent m.st. Warszawy",
-        "is_registry_verified": True,
-        "is_active": True,
-        "offers": [
-            {"category": "AM", "base_price": 1700, "theory_hours": 10, "practice_hours": 10},
-            {"category": "A1", "base_price": 3000, "theory_hours": 30, "practice_hours": 20},
-            {"category": "A2", "base_price": 3450, "theory_hours": 30, "practice_hours": 20},
-            {"category": "A", "base_price": 3800, "theory_hours": 30, "practice_hours": 20},
-        ],
-        "instructors": [
-            {"name": "Karolina Moto", "rating": "4.80", "experience_years": 8, "categories": ["AM", "A1", "A2", "A"]},
-            {"name": "Tomasz Zakręt", "rating": "4.60", "experience_years": 5, "categories": ["A1", "A2"]},
-        ],
-        "vehicles": [
-            {"category": "AM", "brand": "Romet", "model": "ZK 50", "year": 2022},
-            {"category": "A1", "brand": "Honda", "model": "CB125R", "year": 2024},
-            {"category": "A2", "brand": "Kawasaki", "model": "Z400", "year": 2023},
-            {"category": "A", "brand": "Yamaha", "model": "MT-07", "year": 2024},
-        ],
-    },
-    {
-        "key": "krakow-autostart-pro",
-        "name": "AutoStart Pro Kraków",
-        "description": "Szkoła z kursami osobowymi i ciężarowymi, przydatna do testów kategorii zawodowych.",
-        "city": "Kraków",
-        "street": "ul. Karmelicka 12",
-        "postal_code": "31-128",
-        "phone": "+48 12 300 30 30",
-        "email": "kontakt@autostart-pro.test",
-        "website": "https://autostart-pro.test",
-        "image_url": "https://images.unsplash.com/photo-1511919884226-fd3cad34687c",
-        "opening_hours": "Pon.-Pt. 7:30-19:00",
-        "rating": "4.72",
-        "review_count": 156,
-        "pass_rate": 81,
-        "registry_authority": "Prezydent Miasta Krakowa",
-        "is_registry_verified": True,
-        "is_active": True,
-        "offers": [
-            {"category": "B", "base_price": 3700, "theory_hours": 30, "practice_hours": 30},
-            {"category": "C", "base_price": 6200, "theory_hours": 20, "practice_hours": 30},
-            {"category": "C+E", "base_price": 7100, "theory_hours": 20, "practice_hours": 25},
-        ],
-        "instructors": [
-            {"name": "Adam Pro", "rating": "4.90", "experience_years": 12, "categories": ["B", "C", "C+E"]},
-            {"name": "Ewa Ciężarowa", "rating": "4.75", "experience_years": 10, "categories": ["C", "C+E"]},
-        ],
-        "vehicles": [
-            {"category": "B", "brand": "Hyundai", "model": "i20", "year": 2024},
-            {"category": "C", "brand": "MAN", "model": "TGL", "year": 2021},
-            {"category": "C+E", "brand": "DAF", "model": "XF z naczepą", "year": 2020},
-        ],
-    },
-    {
-        "key": "wroclaw-bezpieczna-jazda",
-        "name": "Bezpieczna Jazda Wrocław",
-        "description": "Ośrodek z kursami B, B1 i T oraz niską ceną bazową do testów sortowania.",
-        "city": "Wrocław",
-        "street": "ul. Szkoleniowa 4",
-        "postal_code": "50-100",
-        "phone": "+48 71 400 40 40",
-        "email": "kontakt@bezpieczna-jazda.test",
-        "website": "https://bezpieczna-jazda.test",
-        "image_url": "https://images.unsplash.com/photo-1503376780353-7e6692767b70",
-        "opening_hours": "Pon.-Sob. 8:00-18:00",
-        "rating": "4.42",
-        "review_count": 73,
-        "pass_rate": 69,
-        "registry_authority": "Prezydent Wrocławia",
-        "is_registry_verified": True,
-        "is_active": True,
-        "offers": [
-            {"category": "B", "base_price": 3450, "theory_hours": 30, "practice_hours": 30},
-            {"category": "B1", "base_price": 3200, "theory_hours": 30, "practice_hours": 30},
-            {"category": "T", "base_price": 2900, "theory_hours": 30, "practice_hours": 20},
-        ],
-        "instructors": [
-            {"name": "Piotr Spokojny", "rating": "4.55", "experience_years": 7, "categories": ["B", "B1"]},
-            {"name": "Wojciech Rolniczy", "rating": "4.35", "experience_years": 11, "categories": ["T"]},
-        ],
-        "vehicles": [
-            {"category": "B", "brand": "Kia", "model": "Rio", "year": 2023},
-            {"category": "B1", "brand": "Aixam", "model": "City", "year": 2022},
-            {"category": "T", "brand": "Ursus", "model": "C-380", "year": 2020},
-        ],
-    },
-    {
-        "key": "gdansk-nadmorska",
-        "name": "Akademia Nadmorska Gdańsk",
-        "description": "Szkoła z ofertami B, B+E, C1 i C1+E do testowania kategorii pośrednich.",
-        "city": "Gdańsk",
-        "street": "ul. Portowa 19",
-        "postal_code": "80-001",
-        "phone": "+48 58 500 50 50",
-        "email": "kontakt@akademia-nadmorska.test",
-        "website": "https://akademia-nadmorska.test",
-        "image_url": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7",
-        "opening_hours": "Pon.-Pt. 8:00-17:00",
-        "rating": "4.58",
-        "review_count": 64,
-        "pass_rate": 71,
-        "registry_authority": "Prezydent Miasta Gdańska",
-        "is_registry_verified": True,
-        "is_active": True,
-        "offers": [
-            {"category": "B", "base_price": 3650, "theory_hours": 30, "practice_hours": 30},
-            {"category": "B+E", "base_price": 2600, "theory_hours": 0, "practice_hours": 15},
-            {"category": "C1", "base_price": 5100, "theory_hours": 20, "practice_hours": 20},
-            {"category": "C1+E", "base_price": 5600, "theory_hours": 20, "practice_hours": 20},
-        ],
-        "instructors": [
-            {"name": "Natalia Nadmorska", "rating": "4.70", "experience_years": 8, "categories": ["B", "B+E", "C1"]},
-            {"name": "Michał Przyczepa", "rating": "4.50", "experience_years": 9, "categories": ["B+E", "C1+E"]},
-        ],
-        "vehicles": [
-            {"category": "B", "brand": "Renault", "model": "Clio", "year": 2024},
-            {"category": "B+E", "brand": "Volkswagen", "model": "Golf z przyczepą", "year": 2022},
-            {"category": "C1", "brand": "Iveco", "model": "Daily", "year": 2021},
-            {"category": "C1+E", "brand": "Iveco", "model": "Daily z przyczepą", "year": 2021},
-        ],
-    },
-    {
-        "key": "poznan-profi-bus-truck",
-        "name": "Profi Bus & Truck Poznań",
-        "description": "Zawodowy ośrodek dla C, C+E, D, D+E, D1 i D1+E.",
-        "city": "Poznań",
-        "street": "ul. Transportowa 31",
-        "postal_code": "60-001",
-        "phone": "+48 61 600 60 60",
-        "email": "biuro@profi-bus-truck.test",
-        "website": "https://profi-bus-truck.test",
-        "image_url": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957",
-        "opening_hours": "Pon.-Pt. 6:00-18:00",
+        "opening_hours": "Pon.-Pt. 7:00-20:00, Sob. 9:00-15:00",
         "rating": "4.86",
-        "review_count": 102,
+        "review_count": 214,
         "pass_rate": 83,
-        "registry_authority": "Prezydent Miasta Poznania",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
+        "plate_prefix": "WX",
         "offers": [
-            {"category": "C", "base_price": 6400, "theory_hours": 20, "practice_hours": 30},
-            {"category": "C+E", "base_price": 7600, "theory_hours": 20, "practice_hours": 25},
-            {"category": "D1", "base_price": 6900, "theory_hours": 20, "practice_hours": 30},
-            {"category": "D1+E", "base_price": 7300, "theory_hours": 20, "practice_hours": 25},
-            {"category": "D", "base_price": 8900, "theory_hours": 20, "practice_hours": 40},
-            {"category": "D+E", "base_price": 9400, "theory_hours": 20, "practice_hours": 25},
+            offer("B", "Kurs B Warszawa Standard", 4090),
+            offer("B+E", "Kurs B+E z przyczepą", 2850, theory_hours=0, practice_hours=15),
+            offer("AM", "Kurs AM miejski", 1850, theory_hours=10, practice_hours=10),
+            offer("A1", "Kurs A1 od podstaw", 3190, practice_hours=20),
+            offer("A2", "Kurs A2 z placem premium", 3590, practice_hours=20),
+            offer("A", "Kurs A bez ograniczeń", 3990, practice_hours=20),
         ],
         "instructors": [
-            {"name": "Robert Truck", "rating": "4.95", "experience_years": 16, "categories": ["C", "C+E"]},
-            {"name": "Magdalena Bus", "rating": "4.85", "experience_years": 14, "categories": ["D1", "D1+E", "D", "D+E"]},
+            instructor("Anna Skowrońska", "4.95", 12, ["B", "B+E"]),
+            instructor("Marek Wolski", "4.89", 10, ["B"]),
+            instructor("Katarzyna Biel", "4.82", 7, ["B", "AM"]),
+            instructor("Tomasz Radwan", "4.78", 9, ["A1", "A2", "A"]),
+            instructor("Paweł Rondo", "4.72", 6, ["A2", "A"]),
+            instructor("Ewa Parkuj", "4.84", 8, ["B", "B+E"]),
         ],
-        "vehicles": [
-            {"category": "C", "brand": "Mercedes-Benz", "model": "Atego", "year": 2022},
-            {"category": "C+E", "brand": "Volvo", "model": "FH z naczepą", "year": 2021},
-            {"category": "D1", "brand": "Mercedes-Benz", "model": "Sprinter", "year": 2023},
-            {"category": "D", "brand": "Solaris", "model": "Urbino", "year": 2020},
+        "fleet": [
+            fleet("B", "Toyota", "Yaris", 2025, 7),
+            fleet("B", "Hyundai", "i20", 2024, 4, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Skoda", "Octavia z przyczepą", 2023, 2),
+            fleet("AM", "Romet", "ZK 50", 2023, 1),
+            fleet("A1", "Honda", "CB125R", 2024, 1),
+            fleet("A2", "Yamaha", "MT-03", 2024, 1),
+            fleet("A", "Yamaha", "MT-07", 2024, 1),
         ],
     },
     {
-        "key": "lodz-eko-drive",
-        "name": "Eko Drive Łódź",
-        "description": "Aktywny, ale niezweryfikowany ośrodek do testowania badge weryfikacji.",
-        "city": "Łódź",
-        "street": "ul. Zielona 18",
-        "postal_code": "90-001",
-        "phone": "+48 42 700 70 70",
-        "email": "kontakt@eko-drive.test",
-        "website": "https://eko-drive.test",
+        "key": "warszawa-mokotow-pro",
+        "name": "Mokotów Pro Nauka Jazdy",
+        "description": (
+            "Ośrodek nastawiony na intensywne kursy w południowej Warszawie, "
+            "z ofertami osobowymi, motocyklowymi i ciężarowymi."
+        ),
+        "city": "Warszawa",
+        "street": "ul. Puławska 145",
+        "postal_code": "02-715",
+        "phone": "+48 22 612 30 30",
+        "email": "biuro@mokotow-pro.test",
+        "website": "https://mokotow-pro.test",
+        "image_url": "https://images.unsplash.com/photo-1503376780353-7e6692767b70",
+        "opening_hours": "Pon.-Pt. 6:30-21:00, Sob. 8:00-16:00",
+        "rating": "4.78",
+        "review_count": 178,
+        "pass_rate": 80,
+        "registry_authority": "Prezydent m.st. Warszawy",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WM",
+        "offers": [
+            offer("B", "Kurs B Intensywny", 4290),
+            offer("B+E", "Kurs B+E weekendowy", 2950, theory_hours=0, practice_hours=15),
+            offer("A2", "Kurs A2 szybki start", 3690, practice_hours=20),
+            offer("A", "Kurs A premium", 4090, practice_hours=20),
+            offer("C", "Kurs C zawodowy", 6790, theory_hours=20, practice_hours=30),
+            offer("C+E", "Kurs C+E z naczepą", 7990, theory_hours=20, practice_hours=25),
+        ],
+        "instructors": [
+            instructor("Robert Wilanowski", "4.88", 14, ["B", "B+E"]),
+            instructor("Magdalena Dolna", "4.80", 9, ["B"]),
+            instructor("Patryk Moto", "4.74", 7, ["A2", "A"]),
+            instructor("Grzegorz Truck", "4.86", 15, ["C", "C+E"]),
+            instructor("Joanna Manewr", "4.79", 8, ["B", "B+E"]),
+        ],
+        "fleet": [
+            fleet("B", "Kia", "Rio", 2025, 7),
+            fleet("B", "Toyota", "Corolla", 2024, 3, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Volkswagen", "Golf z przyczepą", 2023, 2),
+            fleet("A2", "Kawasaki", "Z400", 2024, 2),
+            fleet("A", "Honda", "CB650R", 2024, 1),
+            fleet("C", "MAN", "TGL", 2022, 2),
+            fleet("C+E", "DAF", "XF z naczepą", 2021, 1),
+        ],
+    },
+    {
+        "key": "warszawa-bialoleka-auto",
+        "name": "Białołęka Auto Akademia",
+        "description": (
+            "Szkoła dla północnej Warszawy z dużą dostępnością terminów i "
+            "różnymi wariantami kategorii B oraz motocykli."
+        ),
+        "city": "Warszawa",
+        "street": "ul. Modlińska 201",
+        "postal_code": "03-122",
+        "phone": "+48 22 390 40 40",
+        "email": "kontakt@bialoleka-auto.test",
+        "website": "https://bialoleka-auto.test",
+        "image_url": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7",
+        "opening_hours": "Pon.-Pt. 8:00-20:00, Sob. 8:00-14:00",
+        "rating": "4.71",
+        "review_count": 132,
+        "pass_rate": 77,
+        "registry_authority": "Prezydent m.st. Warszawy",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WB",
+        "offers": [
+            offer("B", "Kurs B elastyczny", 3890),
+            offer("B1", "Kurs B1 dla młodszych kursantów", 3490),
+            offer("B+E", "Kurs B+E z manewrami", 2750, theory_hours=0, practice_hours=15),
+            offer("AM", "Kurs AM", 1750, theory_hours=10, practice_hours=10),
+            offer("A1", "Kurs A1", 3050, practice_hours=20),
+            offer("A2", "Kurs A2", 3490, practice_hours=20),
+        ],
+        "instructors": [
+            instructor("Łukasz Biały", "4.73", 8, ["B", "B1"]),
+            instructor("Paulina Tarchomin", "4.79", 6, ["B", "AM"]),
+            instructor("Sebastian Most", "4.68", 9, ["B+E"]),
+            instructor("Klaudia Moto", "4.77", 5, ["A1", "A2"]),
+        ],
+        "fleet": [
+            fleet("B", "Renault", "Clio", 2025, 6),
+            fleet("B", "Opel", "Corsa", 2024, 3, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B1", "Aixam", "City", 2023, 1),
+            fleet("B+E", "Skoda", "Scala z przyczepą", 2023, 2),
+            fleet("AM", "Junak", "905", 2022, 1),
+            fleet("A1", "Suzuki", "GSX-S125", 2023, 1),
+            fleet("A2", "Honda", "CB500F", 2024, 1),
+        ],
+    },
+    {
+        "key": "piaseczno-park-drive",
+        "name": "Piaseczno Park Drive",
+        "description": (
+            "Podwarszawska szkoła z dużą flotą samochodów i ofertą dla "
+            "kursantów z Piaseczna, Konstancina i południa Warszawy."
+        ),
+        "city": "Piaseczno",
+        "street": "ul. Puławska 34",
+        "postal_code": "05-500",
+        "phone": "+48 22 701 10 10",
+        "email": "kontakt@piaseczno-park-drive.test",
+        "website": "https://piaseczno-park-drive.test",
         "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98",
-        "opening_hours": "Pon.-Pt. 9:00-17:00",
-        "rating": "4.10",
-        "review_count": 18,
-        "pass_rate": 62,
-        "registry_authority": "Prezydent Miasta Łodzi",
-        "is_registry_verified": False,
-        "is_active": True,
-        "offers": [
-            {"category": "B", "base_price": 3350, "theory_hours": 30, "practice_hours": 30},
-            {"category": "AM", "base_price": 1600, "theory_hours": 10, "practice_hours": 10},
-        ],
-        "instructors": [
-            {"name": "Olga Eko", "rating": "4.20", "experience_years": 4, "categories": ["B", "AM"]},
-        ],
-        "vehicles": [
-            {"category": "B", "brand": "Toyota", "model": "Aygo X", "year": 2024},
-            {"category": "AM", "brand": "Junak", "model": "905", "year": 2021},
-        ],
-    },
-    {
-        "key": "lublin-tram-auto",
-        "name": "Szkoła Tram i Auto Lublin",
-        "description": "Dane do testowania niszowej kategorii tramwaj i zwykłej kategorii B.",
-        "city": "Lublin",
-        "street": "ul. Torowa 2",
-        "postal_code": "20-001",
-        "phone": "+48 81 800 80 80",
-        "email": "kontakt@tram-auto.test",
-        "website": "https://tram-auto.test",
-        "image_url": "https://images.unsplash.com/photo-1556122071-e404eaedb77f",
-        "opening_hours": "Pon.-Pt. 7:00-15:00",
-        "rating": "4.33",
-        "review_count": 31,
-        "pass_rate": 67,
-        "registry_authority": "Prezydent Miasta Lublin",
+        "opening_hours": "Pon.-Pt. 7:30-19:30, Sob. 9:00-15:00",
+        "rating": "4.69",
+        "review_count": 96,
+        "pass_rate": 75,
+        "registry_authority": "Starosta Piaseczyński",
         "is_registry_verified": True,
         "is_active": True,
+        "plate_prefix": "WPI",
         "offers": [
-            {"category": "TRAM", "base_price": 5200, "theory_hours": 30, "practice_hours": 30},
-            {"category": "B", "base_price": 3550, "theory_hours": 30, "practice_hours": 30},
+            offer("B", "Kurs B Piaseczno", 3790),
+            offer("B+E", "Kurs B+E", 2650, theory_hours=0, practice_hours=15),
+            offer("A1", "Kurs A1", 2990, practice_hours=20),
+            offer("A2", "Kurs A2", 3390, practice_hours=20),
+            offer("T", "Kurs T podwarszawski", 3190, practice_hours=20),
         ],
         "instructors": [
-            {"name": "Iwona Tramwaj", "rating": "4.50", "experience_years": 13, "categories": ["TRAM"]},
-            {"name": "Kamil Auto", "rating": "4.30", "experience_years": 6, "categories": ["B"]},
+            instructor("Agnieszka Piasecka", "4.76", 9, ["B"]),
+            instructor("Marcin Park", "4.71", 7, ["B", "B+E"]),
+            instructor("Rafał Konstancin", "4.65", 11, ["T"]),
+            instructor("Dorota Moto", "4.70", 6, ["A1", "A2"]),
         ],
-        "vehicles": [
-            {"category": "TRAM", "brand": "Pesa", "model": "Swing", "year": 2019},
-            {"category": "B", "brand": "Opel", "model": "Corsa", "year": 2023},
+        "fleet": [
+            fleet("B", "Toyota", "Yaris", 2025, 6),
+            fleet("B", "Hyundai", "i20", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Volkswagen", "Golf z przyczepą", 2022, 2),
+            fleet("A1", "Honda", "CB125R", 2023, 1),
+            fleet("A2", "Yamaha", "MT-03", 2023, 1),
+            fleet("T", "New Holland", "T4", 2020, 1),
         ],
     },
     {
-        "key": "katowice-kierowca-plus",
-        "name": "Kierowca+ Katowice",
-        "description": "Śląski ośrodek z B, C1 i A1, dobry do testów filtrowania po mieście.",
-        "city": "Katowice",
-        "street": "ul. Górnicza 7",
-        "postal_code": "40-001",
-        "phone": "+48 32 900 90 90",
-        "email": "kontakt@kierowca-plus.test",
-        "website": "https://kierowca-plus.test",
+        "key": "pruszkow-start-plus",
+        "name": "Start Plus Pruszków",
+        "description": (
+            "Duży ośrodek w zachodniej aglomeracji warszawskiej, z kursami "
+            "osobowymi oraz zawodowymi dla samochodów ciężarowych i autobusów."
+        ),
+        "city": "Pruszków",
+        "street": "ul. Prusa 18",
+        "postal_code": "05-800",
+        "phone": "+48 22 728 20 20",
+        "email": "biuro@start-plus-pruszkow.test",
+        "website": "https://start-plus-pruszkow.test",
+        "image_url": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957",
+        "opening_hours": "Pon.-Pt. 6:00-20:00, Sob. 8:00-16:00",
+        "rating": "4.91",
+        "review_count": 188,
+        "pass_rate": 86,
+        "registry_authority": "Starosta Pruszkowski",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WPR",
+        "offers": [
+            offer("B", "Kurs B Pruszków", 3990),
+            offer("B+E", "Kurs B+E", 2850, theory_hours=0, practice_hours=15),
+            offer("C", "Kurs C zawodowy", 6490, theory_hours=20, practice_hours=30),
+            offer("C+E", "Kurs C+E", 7790, theory_hours=20, practice_hours=25),
+            offer("D", "Kurs D autobus", 8990, theory_hours=20, practice_hours=40),
+            offer("D+E", "Kurs D+E", 9490, theory_hours=20, practice_hours=25),
+        ],
+        "instructors": [
+            instructor("Wojciech Start", "4.94", 16, ["B", "B+E"]),
+            instructor("Iwona Zachodnia", "4.86", 10, ["B"]),
+            instructor("Daniel Truck", "4.92", 18, ["C", "C+E"]),
+            instructor("Magdalena Bus", "4.89", 15, ["D", "D+E"]),
+            instructor("Bartosz Plac", "4.80", 9, ["B+E", "C"]),
+        ],
+        "fleet": [
+            fleet("B", "Kia", "Rio", 2025, 6),
+            fleet("B", "Toyota", "Corolla", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Skoda", "Octavia z przyczepą", 2023, 2),
+            fleet("C", "Mercedes-Benz", "Atego", 2022, 3),
+            fleet("C+E", "Volvo", "FH z naczepą", 2021, 2),
+            fleet("D", "Solaris", "Urbino", 2020, 2),
+            fleet("D+E", "Mercedes-Benz", "Tourismo z przyczepą", 2020, 1),
+        ],
+    },
+    {
+        "key": "marki-trasa",
+        "name": "Trasa Marki Szkoła Jazdy",
+        "description": (
+            "Szkoła dla północno-wschodnich miejscowości pod Warszawą. "
+            "Dane dobrze testują wyszukiwarkę po miastach obok Warszawy."
+        ),
+        "city": "Marki",
+        "street": "ul. Piłsudskiego 42",
+        "postal_code": "05-270",
+        "phone": "+48 22 771 31 31",
+        "email": "kontakt@trasa-marki.test",
+        "website": "https://trasa-marki.test",
         "image_url": "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023",
-        "opening_hours": "Pon.-Pt. 8:00-18:30",
-        "rating": "4.49",
-        "review_count": 47,
-        "pass_rate": 70,
-        "registry_authority": "Prezydent Miasta Katowice",
+        "opening_hours": "Pon.-Pt. 8:00-19:00, Sob. 8:00-13:00",
+        "rating": "4.57",
+        "review_count": 74,
+        "pass_rate": 72,
+        "registry_authority": "Starosta Wołomiński",
         "is_registry_verified": True,
         "is_active": True,
+        "plate_prefix": "WWL",
         "offers": [
-            {"category": "B", "base_price": 3600, "theory_hours": 30, "practice_hours": 30},
-            {"category": "C1", "base_price": 5000, "theory_hours": 20, "practice_hours": 20},
-            {"category": "A1", "base_price": 2950, "theory_hours": 30, "practice_hours": 20},
+            offer("B", "Kurs B Marki", 3690),
+            offer("B+E", "Kurs B+E", 2590, theory_hours=0, practice_hours=15),
+            offer("AM", "Kurs AM", 1690, theory_hours=10, practice_hours=10),
+            offer("A1", "Kurs A1", 2950, practice_hours=20),
+            offer("A2", "Kurs A2", 3350, practice_hours=20),
         ],
         "instructors": [
-            {"name": "Bartosz Plus", "rating": "4.45", "experience_years": 6, "categories": ["B", "C1"]},
-            {"name": "Monika A1", "rating": "4.55", "experience_years": 5, "categories": ["A1"]},
+            instructor("Kamil Markowski", "4.61", 7, ["B"]),
+            instructor("Olga Zielonka", "4.64", 6, ["B", "B+E"]),
+            instructor("Mateusz Moto", "4.58", 5, ["AM", "A1", "A2"]),
+            instructor("Natalia Trasa", "4.66", 8, ["B"]),
         ],
-        "vehicles": [
-            {"category": "B", "brand": "Fiat", "model": "Tipo", "year": 2023},
-            {"category": "C1", "brand": "Renault", "model": "Master", "year": 2020},
-            {"category": "A1", "brand": "Suzuki", "model": "GSX-S125", "year": 2022},
+        "fleet": [
+            fleet("B", "Opel", "Corsa", 2024, 6),
+            fleet("B", "Toyota", "Yaris", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Ford", "Focus z przyczepą", 2022, 2),
+            fleet("AM", "Romet", "ZK 50", 2021, 1),
+            fleet("A1", "Suzuki", "GSX-S125", 2022, 1),
+            fleet("A2", "Honda", "CB500F", 2023, 1),
         ],
     },
     {
-        "key": "rzeszow-rural-drive",
-        "name": "Rural Drive Rzeszów",
-        "description": "Ośrodek do testowania kategorii T i B1.",
-        "city": "Rzeszów",
-        "street": "ul. Rolnicza 16",
-        "postal_code": "35-001",
-        "phone": "+48 17 111 11 11",
-        "email": "kontakt@rural-drive.test",
-        "website": "https://rural-drive.test",
+        "key": "legionowo-akademia",
+        "name": "Akademia Kierowcy Legionowo",
+        "description": (
+            "Regionalna akademia z kursami osobowymi, przyczepami i kategoriami "
+            "zawodowymi dla północnej części aglomeracji."
+        ),
+        "city": "Legionowo",
+        "street": "ul. Jagiellońska 21",
+        "postal_code": "05-120",
+        "phone": "+48 22 774 44 44",
+        "email": "biuro@akademia-legionowo.test",
+        "website": "https://akademia-legionowo.test",
+        "image_url": "https://images.unsplash.com/photo-1511919884226-fd3cad34687c",
+        "opening_hours": "Pon.-Pt. 7:00-19:00, Sob. 9:00-14:00",
+        "rating": "4.63",
+        "review_count": 110,
+        "pass_rate": 79,
+        "registry_authority": "Starosta Legionowski",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WL",
+        "offers": [
+            offer("B", "Kurs B Legionowo", 3790),
+            offer("B+E", "Kurs B+E", 2690, theory_hours=0, practice_hours=15),
+            offer("C1", "Kurs C1", 5290, theory_hours=20, practice_hours=20),
+            offer("C1+E", "Kurs C1+E", 5790, theory_hours=20, practice_hours=20),
+            offer("D1", "Kurs D1", 6990, theory_hours=20, practice_hours=30),
+        ],
+        "instructors": [
+            instructor("Radosław Legion", "4.72", 11, ["B", "B+E"]),
+            instructor("Alicja Północ", "4.68", 8, ["B"]),
+            instructor("Mariusz C1", "4.70", 13, ["C1", "C1+E"]),
+            instructor("Beata Bus", "4.66", 10, ["D1"]),
+        ],
+        "fleet": [
+            fleet("B", "Hyundai", "i20", 2025, 6),
+            fleet("B", "Renault", "Clio", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Volkswagen", "Golf z przyczepą", 2023, 2),
+            fleet("C1", "Iveco", "Daily", 2022, 2),
+            fleet("C1+E", "Iveco", "Daily z przyczepą", 2021, 1),
+            fleet("D1", "Mercedes-Benz", "Sprinter", 2022, 2),
+        ],
+    },
+    {
+        "key": "otwock-bezpieczny",
+        "name": "Bezpieczny Otwock",
+        "description": (
+            "Szkoła z południowo-wschodniej części aglomeracji, nastawiona na "
+            "spokojne tempo nauki i jazdy podmiejskie."
+        ),
+        "city": "Otwock",
+        "street": "ul. Andriollego 9",
+        "postal_code": "05-400",
+        "phone": "+48 22 779 50 50",
+        "email": "kontakt@bezpieczny-otwock.test",
+        "website": "https://bezpieczny-otwock.test",
         "image_url": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-        "opening_hours": "Pon.-Pt. 8:00-16:00",
-        "rating": "4.25",
-        "review_count": 26,
-        "pass_rate": 65,
-        "registry_authority": "Prezydent Miasta Rzeszowa",
+        "opening_hours": "Pon.-Pt. 8:00-18:00",
+        "rating": "4.52",
+        "review_count": 68,
+        "pass_rate": 70,
+        "registry_authority": "Starosta Otwocki",
         "is_registry_verified": True,
         "is_active": True,
+        "plate_prefix": "WOT",
         "offers": [
-            {"category": "T", "base_price": 2800, "theory_hours": 30, "practice_hours": 20},
-            {"category": "B1", "base_price": 3150, "theory_hours": 30, "practice_hours": 30},
+            offer("B", "Kurs B Otwock", 3590),
+            offer("B+E", "Kurs B+E", 2490, theory_hours=0, practice_hours=15),
+            offer("AM", "Kurs AM", 1590, theory_hours=10, practice_hours=10),
+            offer("A2", "Kurs A2", 3290, practice_hours=20),
+            offer("T", "Kurs T", 2990, practice_hours=20),
         ],
         "instructors": [
-            {"name": "Jacek Rural", "rating": "4.35", "experience_years": 12, "categories": ["T", "B1"]},
+            instructor("Ewelina Otwocka", "4.58", 7, ["B"]),
+            instructor("Jacek Świder", "4.49", 9, ["B", "B+E"]),
+            instructor("Maciej Moto", "4.54", 6, ["AM", "A2"]),
+            instructor("Henryk Rolniczy", "4.42", 14, ["T"]),
         ],
-        "vehicles": [
-            {"category": "T", "brand": "John Deere", "model": "5050E", "year": 2019},
-            {"category": "B1", "brand": "Ligier", "model": "JS50", "year": 2022},
+        "fleet": [
+            fleet("B", "Fiat", "Tipo", 2024, 6),
+            fleet("B", "Toyota", "Yaris", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Skoda", "Fabia z przyczepą", 2022, 1),
+            fleet("AM", "Junak", "905", 2022, 1),
+            fleet("A2", "Yamaha", "MT-03", 2023, 1),
+            fleet("T", "Ursus", "C-380", 2019, 1),
         ],
     },
     {
-        "key": "archiwalny-osk",
-        "name": "Archiwalny OSK Testowy",
-        "description": "Nieaktywny ośrodek do testowania, czy API go ukrywa.",
+        "key": "lomianki-drive",
+        "name": "Drive Łomianki",
+        "description": (
+            "Szkoła obsługująca Łomianki, Bielany i okolice Kampinosu. "
+            "W seeddzie ma rozbudowaną flotę osobową oraz kursy przyczepowe."
+        ),
+        "city": "Łomianki",
+        "street": "ul. Warszawska 55",
+        "postal_code": "05-092",
+        "phone": "+48 22 751 60 60",
+        "email": "kontakt@drive-lomianki.test",
+        "website": "https://drive-lomianki.test",
+        "image_url": "https://images.unsplash.com/photo-1558981806-ec527fa84c39",
+        "opening_hours": "Pon.-Pt. 8:30-19:30, Sob. 9:00-13:00",
+        "rating": "4.60",
+        "review_count": 82,
+        "pass_rate": 73,
+        "registry_authority": "Starosta Warszawski Zachodni",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WZ",
+        "offers": [
+            offer("B", "Kurs B Łomianki", 3690),
+            offer("B+E", "Kurs B+E", 2590, theory_hours=0, practice_hours=15),
+            offer("A1", "Kurs A1", 2990, practice_hours=20),
+            offer("A2", "Kurs A2", 3390, practice_hours=20),
+            offer("C1", "Kurs C1", 5190, theory_hours=20, practice_hours=20),
+        ],
+        "instructors": [
+            instructor("Justyna Łomianki", "4.66", 8, ["B"]),
+            instructor("Tadeusz Zachodni", "4.58", 12, ["B", "B+E"]),
+            instructor("Szymon Kampinos", "4.57", 6, ["A1", "A2"]),
+            instructor("Marta C1", "4.62", 10, ["C1"]),
+        ],
+        "fleet": [
+            fleet("B", "Toyota", "Yaris", 2025, 6),
+            fleet("B", "Kia", "Rio", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Ford", "Focus z przyczepą", 2023, 2),
+            fleet("A1", "Honda", "CB125R", 2023, 1),
+            fleet("A2", "Kawasaki", "Z400", 2023, 1),
+            fleet("C1", "Renault", "Master", 2021, 1),
+        ],
+    },
+    {
+        "key": "zabki-miejska-jazda",
+        "name": "Miejska Jazda Ząbki",
+        "description": (
+            "Kompaktowa, ale produkcyjnie wyglądająca szkoła z Ząbek. "
+            "Ma kilkanaście pojazdów i kilka wariantów kursów miejskich."
+        ),
+        "city": "Ząbki",
+        "street": "ul. Powstańców 27",
+        "postal_code": "05-091",
+        "phone": "+48 22 762 70 70",
+        "email": "kontakt@miejska-jazda-zabki.test",
+        "website": "https://miejska-jazda-zabki.test",
+        "image_url": "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d",
+        "opening_hours": "Pon.-Pt. 9:00-19:00, Sob. 9:00-14:00",
+        "rating": "4.48",
+        "review_count": 59,
+        "pass_rate": 69,
+        "registry_authority": "Starosta Wołomiński",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WZB",
+        "offers": [
+            offer("B", "Kurs B Ząbki", 3490),
+            offer("B+E", "Kurs B+E", 2490, theory_hours=0, practice_hours=15),
+            offer("AM", "Kurs AM", 1550, theory_hours=10, practice_hours=10),
+            offer("A1", "Kurs A1", 2890, practice_hours=20),
+        ],
+        "instructors": [
+            instructor("Patrycja Ząbki", "4.52", 6, ["B"]),
+            instructor("Rafał Miejski", "4.47", 8, ["B", "B+E"]),
+            instructor("Daria Skuter", "4.44", 5, ["AM", "A1"]),
+            instructor("Michał Parkowanie", "4.50", 7, ["B"]),
+        ],
+        "fleet": [
+            fleet("B", "Hyundai", "i20", 2024, 6),
+            fleet("B", "Toyota", "Yaris", 2023, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("B+E", "Skoda", "Fabia z przyczepą", 2022, 1),
+            fleet("AM", "Romet", "ZK 50", 2021, 1),
+            fleet("A1", "Suzuki", "GSX-S125", 2022, 1),
+        ],
+    },
+    {
+        "key": "warszawa-tram-auto",
+        "name": "Tram & Auto Warszawa",
+        "description": (
+            "Specjalistyczny ośrodek dla kategorii tramwajowej oraz miejskich "
+            "kursów B. Pomaga testować niszowe kategorie w wyszukiwarce."
+        ),
+        "city": "Warszawa",
+        "street": "ul. Torowa 4",
+        "postal_code": "01-217",
+        "phone": "+48 22 500 80 80",
+        "email": "kontakt@tram-auto-warszawa.test",
+        "website": "https://tram-auto-warszawa.test",
+        "image_url": "https://images.unsplash.com/photo-1556122071-e404eaedb77f",
+        "opening_hours": "Pon.-Pt. 7:00-17:00",
+        "rating": "4.74",
+        "review_count": 91,
+        "pass_rate": 81,
+        "registry_authority": "Prezydent m.st. Warszawy",
+        "is_registry_verified": True,
+        "is_active": True,
+        "plate_prefix": "WT",
+        "offers": [
+            offer("B", "Kurs B miejski", 3890),
+            offer("TRAM", "Kurs motorniczy TRAM", 5490, practice_hours=30),
+            offer("AM", "Kurs AM", 1690, theory_hours=10, practice_hours=10),
+            offer("B+E", "Kurs B+E", 2690, theory_hours=0, practice_hours=15),
+        ],
+        "instructors": [
+            instructor("Iwona Tramwaj", "4.83", 14, ["TRAM"]),
+            instructor("Mariusz Pętla", "4.77", 12, ["TRAM"]),
+            instructor("Kamil Auto", "4.70", 7, ["B", "B+E"]),
+            instructor("Eliza Miasto", "4.72", 8, ["B", "AM"]),
+        ],
+        "fleet": [
+            fleet("B", "Opel", "Corsa", 2024, 5),
+            fleet("B", "Toyota", "Yaris", 2024, 2, transmission=VehicleTransmission.AUTOMATIC),
+            fleet("TRAM", "Pesa", "Swing", 2019, 2),
+            fleet("TRAM", "Hyundai Rotem", "Warsolino", 2021, 1),
+            fleet("AM", "Junak", "905", 2022, 1),
+            fleet("B+E", "Ford", "Focus z przyczepą", 2022, 1),
+        ],
+    },
+    {
+        "key": "archiwalny-osk-warszawa",
+        "name": "Archiwalny OSK Warszawa",
+        "description": "Nieaktywny ośrodek do testowania ukrywania wyników w API.",
         "city": "Warszawa",
         "street": "ul. Zamknięta 1",
         "postal_code": "00-999",
         "phone": "+48 22 999 99 99",
-        "email": "archiwum@osk.test",
+        "email": "archiwum@osk-warszawa.test",
         "website": "",
         "image_url": "",
         "opening_hours": "Zamknięte",
@@ -424,26 +722,22 @@ SCHOOLS: list[dict[str, Any]] = [
         "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": False,
         "is_active": False,
+        "plate_prefix": "WA",
         "offers": [
-            {"category": "B", "base_price": 2999, "theory_hours": 30, "practice_hours": 30},
+            offer("B", "Archiwalny kurs B", 2999),
         ],
         "instructors": [
-            {"name": "Nieaktywny Instruktor", "rating": "3.00", "experience_years": 1, "categories": ["B"]},
+            instructor("Nieaktywny Instruktor", "3.00", 1, ["B"]),
         ],
-        "vehicles": [
-            {"category": "B", "brand": "Old", "model": "Car", "year": 2001},
+        "fleet": [
+            fleet("B", "Old", "Car", 2001, 1),
         ],
     },
 ]
 
-REVIEWS = [
-    {"author_name": "Jan Testowy", "rating": 5, "date": date(2026, 4, 12), "comment": "Sprawna organizacja kursu i jasne informacje o wymaganiach."},
-    {"author_name": "Anna Kursantka", "rating": 4, "date": date(2026, 3, 5), "comment": "Dobry kontakt z instruktorem i dużo terminów jazd."},
-]
-
 
 class Command(BaseCommand):
-    help = "Seed a broad local driving school course offer dataset for search testing."
+    help = "Seed a Warsaw-region driving school dataset for public search testing."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -484,16 +778,26 @@ def load_categories() -> dict[str, LicenseCategory]:
     categories = {category.code: category for category in LicenseCategory.objects.all()}
     missing_codes = sorted(
         {
-            offer["category"]
-            for school in SCHOOLS
-            for offer in school["offers"]
-            if offer["category"] not in categories
+            offer_data["category"]
+            for school_data in SCHOOLS
+            for offer_data in school_data["offers"]
+            if offer_data["category"] not in categories
         }
+    )
+    missing_codes.extend(
+        sorted(
+            {
+                fleet_data["category"]
+                for school_data in SCHOOLS
+                for fleet_data in school_data["fleet"]
+                if fleet_data["category"] not in categories
+            }
+        )
     )
     if missing_codes:
         raise CommandError(
             "Missing license categories: "
-            f"{', '.join(missing_codes)}. Run migrations before seeding offers."
+            f"{', '.join(sorted(set(missing_codes)))}. Run migrations before seeding offers."
         )
     return categories
 
@@ -534,11 +838,11 @@ def upsert_school_assets(
     offers_count = 0
     for offer_data in school_data["offers"]:
         category = categories[offer_data["category"]]
-        offer, _ = SchoolCourseOffer.objects.update_or_create(
+        offer_object, _ = SchoolCourseOffer.objects.update_or_create(
             school=school,
             category=category,
             defaults={
-                "name": f"Kurs kategorii {category.code}",
+                "name": offer_data["name"],
                 "base_price": offer_data["base_price"],
                 "theory_hours": offer_data["theory_hours"],
                 "practice_hours": offer_data["practice_hours"],
@@ -548,21 +852,20 @@ def upsert_school_assets(
             },
         )
         offers_count += 1
-        upsert_extras(offer, category.code)
+        upsert_extras(offer_object, category.code)
 
     upsert_instructors(school, school_data["instructors"])
-    upsert_vehicles(school, school_data["vehicles"], categories)
+    upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
     upsert_reviews(school, school_data["offers"], categories)
     create_inactive_offer_variant(school, categories)
     create_inactive_instructor_variant(school)
     return offers_count
 
 
-def upsert_extras(offer: SchoolCourseOffer, category_code: str) -> None:
-    extras = extras_for_category(category_code)
-    for extra_data in extras:
+def upsert_extras(offer_object: SchoolCourseOffer, category_code: str) -> None:
+    for extra_data in extras_for_category(category_code):
         SchoolCourseExtra.objects.update_or_create(
-            course_offer=offer,
+            course_offer=offer_object,
             name=extra_data["name"],
             defaults={
                 "description": extra_data["description"],
@@ -571,7 +874,7 @@ def upsert_extras(offer: SchoolCourseOffer, category_code: str) -> None:
             },
         )
     SchoolCourseExtra.objects.update_or_create(
-        course_offer=offer,
+        course_offer=offer_object,
         name="Archiwalny dodatek testowy",
         defaults={
             "description": "Nieaktywny dodatek do sprawdzenia filtrowania w API.",
@@ -583,12 +886,12 @@ def upsert_extras(offer: SchoolCourseOffer, category_code: str) -> None:
 
 def extras_for_category(category_code: str) -> list[dict[str, Any]]:
     if category_code in {"AM", "A1", "A2", "A"}:
-        return [*COMMON_EXTRAS[:2], *MOTORCYCLE_EXTRAS]
+        return [*COMMON_EXTRAS, *MOTORCYCLE_EXTRAS]
     if category_code in {"C1", "C1+E", "C", "C+E", "D1", "D1+E", "D", "D+E"}:
-        return [*COMMON_EXTRAS[:2], *PROFESSIONAL_EXTRAS]
+        return [*COMMON_EXTRAS, *PROFESSIONAL_EXTRAS]
     if category_code == "TRAM":
-        return [*COMMON_EXTRAS[:2], *TRAM_EXTRAS]
-    return COMMON_EXTRAS
+        return [*COMMON_EXTRAS, *TRAM_EXTRAS]
+    return [*COMMON_EXTRAS, *CAR_EXTRAS]
 
 
 def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]]) -> None:
@@ -607,21 +910,31 @@ def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]])
 
 def upsert_vehicles(
     school: DrivingSchool,
-    vehicles: list[dict[str, Any]],
+    fleet_specs: list[dict[str, Any]],
     categories: dict[str, LicenseCategory],
+    plate_prefix: str,
 ) -> None:
-    for vehicle_data in vehicles:
-        category = categories[vehicle_data["category"]]
-        SchoolVehicle.objects.update_or_create(
-            school=school,
-            license_category=category,
-            brand=vehicle_data["brand"],
-            model=vehicle_data["model"],
-            defaults={
-                "year": vehicle_data["year"],
-                "is_active": True,
-            },
-        )
+    vehicle_number = 1
+    for fleet_data in fleet_specs:
+        category = categories[fleet_data["category"]]
+        for fleet_index in range(fleet_data["count"]):
+            registration_number = f"{plate_prefix} {vehicle_number:04d}"
+            SchoolVehicle.objects.update_or_create(
+                school=school,
+                registration_number=registration_number,
+                defaults={
+                    "license_category": category,
+                    "brand": fleet_data["brand"],
+                    "model": fleet_data["model"],
+                    "year": fleet_data["year"] - (fleet_index % 4),
+                    "transmission": fleet_data["transmission"],
+                    "status": SchoolVehicleStatus.ACTIVE,
+                    "inspection_valid_until": date(2027, 12, 31) - timedelta(days=fleet_index * 7),
+                    "insurance_valid_until": date(2027, 11, 30) - timedelta(days=fleet_index * 5),
+                    "service_notes": "Pojazd testowy z publicznego seedu Drively.",
+                },
+            )
+            vehicle_number += 1
 
 
 def upsert_reviews(
@@ -629,12 +942,12 @@ def upsert_reviews(
     offers: list[dict[str, Any]],
     categories: dict[str, LicenseCategory],
 ) -> None:
-    first_category = categories[offers[0]["category"]]
-    for review_data in REVIEWS:
+    offer_categories = [categories[offer_data["category"]] for offer_data in offers]
+    for index, review_data in enumerate(REVIEW_TEMPLATES):
         SchoolReview.objects.update_or_create(
             school=school,
             author_name=review_data["author_name"],
-            category=first_category,
+            category=offer_categories[index % len(offer_categories)],
             date=review_data["date"],
             defaults={
                 "rating": review_data["rating"],
@@ -642,21 +955,56 @@ def upsert_reviews(
                 "status": SchoolReviewStatus.PUBLIC,
             },
         )
+    SchoolReview.objects.update_or_create(
+        school=school,
+        author_name="Ukryta Opinia Testowa",
+        category=offer_categories[0],
+        date=date(2026, 1, 1),
+        defaults={
+            "rating": 1,
+            "comment": "Ta opinia nie powinna być widoczna publicznie.",
+            "status": SchoolReviewStatus.HIDDEN,
+        },
+    )
 
 
 def create_inactive_offer_variant(
     school: DrivingSchool,
     categories: dict[str, LicenseCategory],
 ) -> None:
-    if school.city != "Warszawa":
+    if not school.is_active:
         return
 
-    category = categories["C"]
-    offer, _ = SchoolCourseOffer.objects.update_or_create(
+    existing_inactive_offer = (
+        school.course_offers.filter(
+            is_active=False,
+            name__startswith="Nieaktywna oferta kategorii ",
+        )
+        .select_related("category")
+        .first()
+    )
+    if existing_inactive_offer is not None:
+        inactive_category = existing_inactive_offer.category
+    else:
+        existing_category_codes = set(
+            school.course_offers.values_list("category__code", flat=True)
+        )
+        inactive_category = next(
+            (
+                categories[category_code]
+                for category_code in ("D+E", "TRAM", "T")
+                if category_code in categories and category_code not in existing_category_codes
+            ),
+            None,
+        )
+        if inactive_category is None:
+            return
+
+    inactive_offer, _ = SchoolCourseOffer.objects.update_or_create(
         school=school,
-        category=category,
+        category=inactive_category,
         defaults={
-            "name": "Nieaktywna oferta kategorii C",
+            "name": f"Nieaktywna oferta kategorii {inactive_category.code}",
             "base_price": 9999,
             "theory_hours": 20,
             "practice_hours": 30,
@@ -666,8 +1014,8 @@ def create_inactive_offer_variant(
         },
     )
     SchoolCourseExtra.objects.update_or_create(
-        course_offer=offer,
-        name="Nieaktywny pakiet C",
+        course_offer=inactive_offer,
+        name="Nieaktywny pakiet testowy",
         defaults={
             "description": "Oferta nie powinna być widoczna w publicznej wyszukiwarce.",
             "price": 1,

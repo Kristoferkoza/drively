@@ -22,3 +22,21 @@ The response keeps `totalCount` as the number of all matching schools before pag
 The school search page stores pagination in the URL as `page` and `pageSize`. Server-side search params are converted to backend-friendly `limit` and `offset` before calling `/api/v1/schools/search/`.
 
 Changing filters resets `page` to the first page so the user does not stay on an out-of-range page after narrowing the result set.
+
+## Demo search seed
+
+The `seed_school_course_offers` command seeds a Warsaw-region public search
+dataset. The data is intentionally fictional, but it uses real nearby locations
+so the first launch can be tested around Warsaw and surrounding towns such as
+Piaseczno, Pruszków, Marki, Legionowo, Otwock, Łomianki and Ząbki.
+
+Each active seeded school has multiple instructors, several active course offers
+with extras, a production-like fleet of roughly 10-20 vehicles and public
+reviews. The seed also keeps one inactive Warsaw school plus inactive offers,
+extras and instructors so public API filtering can be tested.
+
+Run it locally with:
+
+```powershell
+podman compose exec backend python manage.py seed_school_course_offers --reset
+```

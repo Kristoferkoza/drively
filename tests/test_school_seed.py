@@ -5,29 +5,70 @@ from rest_framework.test import APIClient
 from apps.schools.management.commands.seed_school_course_offers import (
     SEED_REGISTRY_PREFIX,
 )
-from apps.schools.models import DrivingSchool, SchoolCourseExtra, SchoolCourseOffer
+from apps.schools.models import (
+    DrivingSchool,
+    SchoolCourseExtra,
+    SchoolCourseOffer,
+    SchoolInstructor,
+    SchoolReview,
+    SchoolVehicle,
+)
 
 pytestmark = pytest.mark.django_db
 
 
-def test_seed_school_course_offers_creates_broad_search_dataset():
-    call_command("seed_school_course_offers", verbosity=0)
-
-    seed_schools = DrivingSchool.objects.filter(
+def seeded_schools():
+    return DrivingSchool.objects.filter(
         registry_number__startswith=SEED_REGISTRY_PREFIX,
     )
-    active_offers = SchoolCourseOffer.objects.filter(
+
+
+def active_seed_offers():
+    return SchoolCourseOffer.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         school__is_active=True,
         is_active=True,
         accepts_enrollments=True,
     )
 
-    assert seed_schools.count() == 11
-    assert active_offers.count() >= 30
-    assert active_offers.filter(category__code="B").count() >= 6
+
+def test_seed_school_course_offers_creates_warsaw_region_dataset():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    active_schools = seeded_schools().filter(is_active=True)
+    active_offers = active_seed_offers()
+
+    assert seeded_schools().count() == 12
+    assert active_schools.count() == 11
+    assert set(active_schools.values_list("city", flat=True)) == {
+        "Warszawa",
+        "Piaseczno",
+        "Pruszków",
+        "Marki",
+        "Legionowo",
+        "Otwock",
+        "Łomianki",
+        "Ząbki",
+    }
+    assert active_offers.count() >= 50
+    assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
     assert active_offers.filter(category__code="TRAM").exists()
+    assert SchoolInstructor.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        school__is_active=True,
+        is_active=True,
+    ).count() >= 40
+    assert SchoolVehicle.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        school__is_active=True,
+        is_active=True,
+    ).count() >= 120
+    assert SchoolReview.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        school__is_active=True,
+        status="PUBLIC",
+    ).count() >= 70
     assert SchoolCourseExtra.objects.filter(
         course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         is_active=False,
@@ -36,26 +77,28 @@ def test_seed_school_course_offers_creates_broad_search_dataset():
 
 def test_seed_school_course_offers_is_idempotent():
     call_command("seed_school_course_offers", verbosity=0)
-    first_school_count = DrivingSchool.objects.filter(
-        registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).count()
+    first_school_count = seeded_schools().count()
     first_offer_count = SchoolCourseOffer.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+    ).count()
+    first_vehicle_count = SchoolVehicle.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
     ).count()
 
     call_command("seed_school_course_offers", verbosity=0)
 
-    assert (
-        DrivingSchool.objects.filter(
-            registry_number__startswith=SEED_REGISTRY_PREFIX,
-        ).count()
-        == first_school_count
-    )
+    assert seeded_schools().count() == first_school_count
     assert (
         SchoolCourseOffer.objects.filter(
             school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         ).count()
         == first_offer_count
+    )
+    assert (
+        SchoolVehicle.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        ).count()
+        == first_vehicle_count
     )
 
 
@@ -67,9 +110,17 @@ def test_seed_school_course_offers_supports_public_search_variants():
         "/api/v1/schools/search/",
         {"kategoria": "B", "miasto": "Warszawa", "sortowanie": "price"},
     )
+    nearby_response = client.get(
+        "/api/v1/schools/search/",
+        {"kategoria": "B", "miasto": "Pruszków"},
+    )
     professional_response = client.get(
         "/api/v1/schools/search/",
         {"kategoria": "D", "sortowanie": "pass_rate"},
+    )
+    tram_response = client.get(
+        "/api/v1/schools/search/",
+        {"kategoria": "TRAM", "miasto": "Warszawa"},
     )
     inactive_response = client.get(
         "/api/v1/schools/search/",
@@ -77,15 +128,23 @@ def test_seed_school_course_offers_supports_public_search_variants():
     )
 
     assert warsaw_response.status_code == 200
-    assert warsaw_response.data["totalCount"] >= 1
+    assert warsaw_response.data["totalCount"] >= 4
     assert all(
         "B" in item["categories"] and item["city"] == "Warszawa"
         for item in warsaw_response.data["items"]
     )
 
+    assert nearby_response.status_code == 200
+    assert nearby_response.data["totalCount"] == 1
+    assert nearby_response.data["items"][0]["city"] == "Pruszków"
+
     assert professional_response.status_code == 200
     assert professional_response.data["totalCount"] == 1
-    assert professional_response.data["items"][0]["city"] == "Poznań"
+    assert professional_response.data["items"][0]["city"] == "Pruszków"
+
+    assert tram_response.status_code == 200
+    assert tram_response.data["totalCount"] == 1
+    assert tram_response.data["items"][0]["city"] == "Warszawa"
 
     assert inactive_response.status_code == 200
     assert inactive_response.data["totalCount"] == 0
