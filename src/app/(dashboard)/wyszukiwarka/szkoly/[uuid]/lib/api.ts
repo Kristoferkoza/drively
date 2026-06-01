@@ -2,13 +2,13 @@ import 'server-only';
 
 import { query, type QueryParams } from '@/server';
 
+import type { PublicSchoolReviewsParams } from '../opinie/lib/types';
 import {
     publicReviewsResponseSchema,
     rawDrivingSchoolDetailsSchema,
     type DrivingSchoolDetails,
     type PublicReviewsResponse,
 } from './schemas';
-import type { PublicSchoolReviewsParams } from '../opinie/lib/types';
 
 export const getSchoolDetails = async (
     uuid: string,

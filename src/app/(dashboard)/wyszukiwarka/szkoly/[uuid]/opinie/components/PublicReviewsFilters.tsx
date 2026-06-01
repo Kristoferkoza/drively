@@ -7,8 +7,8 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 import { EntitySearchFilters } from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
-import { publicReviewSortOptions } from '../lib/constants';
 import type { PublicReviewsSummary } from '../../lib/schemas';
+import { publicReviewSortOptions } from '../lib/constants';
 import { PublicReviewsRatingStarsFilter } from './PublicReviewsRatingStarsFilter';
 
 interface PublicReviewsFiltersProps {

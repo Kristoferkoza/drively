@@ -4,8 +4,8 @@ import { useTransition } from 'react';
 
 import { Pagination } from '@/components/pagination';
 
-import type { PublicReviewsSummary, Review } from '../../lib/schemas';
 import { ReviewCard } from '../../components/ReviewCard';
+import type { PublicReviewsSummary, Review } from '../../lib/schemas';
 import { PublicReviewsFilters } from './PublicReviewsFilters';
 import { PublicReviewsRatingChart } from './PublicReviewsRatingChart';
 

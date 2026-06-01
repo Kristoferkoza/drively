@@ -75,16 +75,16 @@ export const PublicReviewsRatingChart = ({
                             onClick={() => handleRatingClick(rating)}
                             aria-pressed={isActive}
                         >
-                            <span className="w-10 sm:w-20 shrink-0 text-sm font-bold">
+                            <span className="w-10 shrink-0 text-sm font-bold sm:w-20">
                                 {rating} ★
                             </span>
-                            <span className="bg-gray-100 h-3 min-w-0 flex-1 overflow-hidden rounded-full">
+                            <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-100">
                                 <span
-                                    className="bg-yellow-500 block h-full rounded-full"
+                                    className="block h-full rounded-full bg-yellow-500"
                                     style={{ width: `${percent}%` }}
                                 />
                             </span>
-                            <span className="w-8 sm:w-16 shrink-0 text-right text-sm">
+                            <span className="w-8 shrink-0 text-right text-sm sm:w-16">
                                 {count}
                             </span>
                         </Button>

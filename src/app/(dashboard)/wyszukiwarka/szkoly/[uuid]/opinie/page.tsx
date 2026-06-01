@@ -5,8 +5,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
 
 import { getPublicSchoolReviews, getSchoolDetails } from '../lib/api';
-import { loadPublicReviewListSearchParams } from './lib/search-params';
 import { PublicReviewsSection } from './components/PublicReviewsSection';
+import { loadPublicReviewListSearchParams } from './lib/search-params';
 
 interface PublicSchoolReviewsPageProps {
     params: Promise<{ uuid: string }>;

@@ -41,7 +41,7 @@ export const reviewSchema = z.object({
     categoryName: z.string().optional().default(''),
     rating: z.number().int().min(1).max(5),
     date: dateSchema,
-    comment: z.string(),
+    comment: z.string().default(''),
 });
 
 export const publicReviewRatingCountSchema = z.object({
