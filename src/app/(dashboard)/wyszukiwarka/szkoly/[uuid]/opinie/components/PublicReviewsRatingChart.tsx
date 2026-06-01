@@ -69,22 +69,22 @@ export const PublicReviewsRatingChart = ({
                             type="button"
                             variant="ghost"
                             className={cn(
-                                'h-auto w-full justify-start rounded-xl p-3 text-left',
-                                isActive && 'bg-blue-100 text-blue-600',
+                                'h-auto w-full justify-start rounded-md text-left max-sm:px-4 max-sm:py-2',
+                                isActive && 'bg-yellow-100',
                             )}
                             onClick={() => handleRatingClick(rating)}
                             aria-pressed={isActive}
                         >
-                            <span className="w-20 shrink-0 text-sm font-bold">
+                            <span className="w-10 sm:w-20 shrink-0 text-sm font-bold">
                                 {rating} ★
                             </span>
-                            <span className="bg-muted h-3 min-w-0 flex-1 overflow-hidden rounded-full">
+                            <span className="bg-gray-100 h-3 min-w-0 flex-1 overflow-hidden rounded-full">
                                 <span
                                     className="bg-yellow-500 block h-full rounded-full"
                                     style={{ width: `${percent}%` }}
                                 />
                             </span>
-                            <span className="text-muted-foreground w-16 shrink-0 text-right text-sm">
+                            <span className="w-8 sm:w-16 shrink-0 text-right text-sm">
                                 {count}
                             </span>
                         </Button>
