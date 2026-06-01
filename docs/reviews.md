@@ -22,6 +22,16 @@ Review visibility uses the `status` field:
 - `HIDDEN` - hidden from public pages after administrator moderation,
 - `PENDING` - reserved for a future administrator review queue.
 
+## Public review endpoint
+
+Base path:
+
+```text
+/api/v1/schools/public/{school_uuid}/reviews/
+```
+
+`GET` is public and returns only `PUBLIC` reviews for an active school. Supported query params: `rating` / `ocena`, `category` / `kategoria`, `search` / `szukaj`, `sortBy` / `sortowanie`, `limit` and `offset`. The response includes `summary.ratingCounts` for the public rating chart and `summary.categoryCounts` for category filters.
+
 ## Student endpoint
 
 Base path:

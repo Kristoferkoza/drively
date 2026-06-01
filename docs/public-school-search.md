@@ -17,6 +17,8 @@ Supported query params:
 
 The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows.
 
+Public review lists use `GET /api/v1/schools/public/{school_uuid}/reviews/`. The endpoint returns only `PUBLIC` reviews, supports `rating`/`ocena`, `category`/`kategoria`, `search`/`szukaj`, `sortBy`/`sortowanie`, `limit` and `offset`, and includes rating/category summary counts for public charts.
+
 ## Frontend contract
 
 The school search page stores pagination in the URL as `page` and `pageSize`. Server-side search params are converted to backend-friendly `limit` and `offset` before calling `/api/v1/schools/search/`.

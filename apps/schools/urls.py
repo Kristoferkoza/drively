@@ -56,6 +56,7 @@ from .api.pricing import (
 from .api.public_search import (
     PublicCourseOfferDetailView,
     PublicDrivingSchoolDetailView,
+    PublicDrivingSchoolReviewListView,
     PublicDrivingSchoolSearchView,
 )
 from .api.reviews import MyCourseReviewCreateView, SchoolReviewListView
@@ -302,6 +303,11 @@ urlpatterns = [
         "public/<uuid:school_uuid>/",
         PublicDrivingSchoolDetailView.as_view(),
         name="public-school-detail",
+    ),
+    path(
+        "public/<uuid:school_uuid>/reviews/",
+        PublicDrivingSchoolReviewListView.as_view(),
+        name="public-school-review-list",
     ),
     path(
         "course-offers/<uuid:course_uuid>/",
