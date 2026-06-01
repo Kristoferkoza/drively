@@ -1,13 +1,24 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
-import type { LicenseCategoryCode } from '@/lib/category';
+import {
+    getLicenseEligibilityUnavailableReason,
+    type LicenseCategoryCode,
+    type LicenseEligibility,
+} from '@/lib/category';
 import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safeGet';
 
 interface CategoryFilterProps {
     groupId: string;
     categories: LicenseCategoryCode[];
+    categoryRequirements: Partial<Record<LicenseCategoryCode, LicenseEligibility>>;
     selectedCategory: LicenseCategoryCode | null;
     onChangeCategory: (category: LicenseCategoryCode | null) => void;
 }
@@ -15,6 +26,7 @@ interface CategoryFilterProps {
 export const CategoryFilter = ({
     groupId,
     categories,
+    categoryRequirements,
     selectedCategory,
     onChangeCategory,
 }: CategoryFilterProps) => (
@@ -40,20 +52,47 @@ export const CategoryFilter = ({
             </Button>
 
             {categories.map((cat) => {
+                const requirements = safeGet(categoryRequirements, cat);
                 const isActive = selectedCategory === cat;
+                const disabled = requirements
+                    ? !requirements.canStartCourse
+                    : false;
 
-                return (
+                const button = (
                     <Button
                         key={cat}
                         type="button"
                         variant={isActive ? 'default' : 'outline'}
                         size="xs"
                         aria-pressed={isActive}
-                        onClick={() => onChangeCategory(cat)}
-                        className={cn(isActive && 'font-bold')}
+                        aria-disabled={disabled}
+                        onClick={() => {
+                            if (disabled) return;
+                            onChangeCategory(cat);
+                        }}
+                        className={cn(
+                            isActive && 'font-bold',
+                            disabled && 'cursor-not-allowed opacity-60',
+                        )}
                     >
                         Kat. {cat}
                     </Button>
+                );
+
+                if (!disabled || !requirements) return button;
+
+                return (
+                    <Tooltip key={cat}>
+                        <TooltipTrigger asChild>{button}</TooltipTrigger>
+
+                        <TooltipContent className="max-w-xs">
+                            <p>
+                                {getLicenseEligibilityUnavailableReason(
+                                    requirements,
+                                )}
+                            </p>
+                        </TooltipContent>
+                    </Tooltip>
                 );
             })}
         </div>

@@ -1,9 +1,15 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
+import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import { formatPriceWithCurrency } from '@/utils/price';
 
@@ -18,18 +24,28 @@ interface CourseRowProps {
 export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
     const metaId = `course-meta-${course.uuid}`;
     const priceLabel = formatPriceWithCurrency(course.basePrice);
+    const disabled = !course.requirements.canStartCourse;
+    const unavailableReason = disabled
+        ? getLicenseEligibilityUnavailableReason(course.requirements)
+        : null;
 
-    return (
+    const row = (
         <button
             type="button"
             aria-pressed={isSelected}
             aria-describedby={metaId}
-            onClick={onSelect}
+            aria-disabled={disabled}
+            onClick={() => {
+                if (disabled) return;
+                onSelect();
+            }}
             className={cn(
                 'focus-ring w-full rounded-xl border-2 p-4 text-left transition',
                 isSelected
                     ? 'border-primary bg-primary/5 shadow-sm'
                     : 'border-border bg-card hover:border-primary hover:shadow-sm',
+                disabled &&
+                    'cursor-not-allowed opacity-60 hover:border-border hover:shadow-none',
             )}
         >
             <div className="flex items-start justify-between gap-3">
@@ -49,6 +65,12 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                         {course.installmentsAvailable && (
                             <Badge variant="success">Raty dostępne</Badge>
                         )}
+
+                        {disabled && (
+                            <Badge variant="warning" icon={Lock}>
+                                Niedostępny
+                            </Badge>
+                        )}
                     </div>
 
                     <div
@@ -58,6 +80,12 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                         <span>{course.theoryHours}h teorii</span>
                         <span>{course.practiceHours}h praktyki</span>
                     </div>
+
+                    {unavailableReason && (
+                        <p className="text-muted-foreground text-xs">
+                            {unavailableReason}
+                        </p>
+                    )}
                 </div>
 
                 <div className="shrink-0 text-right">
@@ -77,5 +105,17 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                 </div>
             </div>
         </button>
+    );
+
+    if (!disabled || !unavailableReason) return row;
+
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{row}</TooltipTrigger>
+
+            <TooltipContent className="max-w-xs">
+                <p>{unavailableReason}</p>
+            </TooltipContent>
+        </Tooltip>
     );
 };

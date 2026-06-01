@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { parseAsString, useQueryStates } from 'nuqs';
 
+import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { parseCsvUnique } from '@/utils/csv';
 
 import type { CourseExtra, Instructor, SchoolCourse } from '../lib/schemas';
@@ -97,6 +98,10 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
         });
     }, [course.uuid, course.category, instructor, extras]);
 
+    const unavailableReason = course.requirements.canStartCourse
+        ? null
+        : getLicenseEligibilityUnavailableReason(course.requirements);
+
     return (
         <div className="mx-auto w-full space-y-6 px-4">
             <CourseEnrollmentHeader
@@ -135,7 +140,11 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 totalPrice={totalPrice}
             />
 
-            <EnrollmentCTA href={checkoutHref} />
+            <EnrollmentCTA
+                href={checkoutHref}
+                disabled={Boolean(unavailableReason)}
+                disabledReason={unavailableReason}
+            />
         </div>
     );
 };

@@ -35,7 +35,7 @@ export const CourseRequirementsCard = ({
     return (
         <Card
             className={
-                canStart ? 'border-green-600/40' : 'border-yellow-700/40'
+                canStart ? 'border-green-600/40' : 'border-yellow-700'
             }
         >
             <CardHeader>

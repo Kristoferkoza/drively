@@ -1,6 +1,9 @@
 import z from 'zod';
 
-import { licenseCategoryCodeSchema } from '@/lib/category';
+import {
+    licenseCategoryCodeSchema,
+    licenseEligibilitySchema,
+} from '@/lib/category';
 import {
     createRawSchema,
     dateSchema,
@@ -14,6 +17,7 @@ export const courseSchema = z.object({
     theoryHours: z.number().int(),
     practiceHours: z.number().int(),
     installmentsAvailable: z.boolean(),
+    requirements: licenseEligibilitySchema,
 });
 
 export const instructorSchema = z.object({

@@ -49,6 +49,16 @@ export const CoursePricingSection = ({
         null,
     );
 
+    const categoryRequirements = useMemo(() => {
+        return courses.reduce<Partial<Record<LicenseCategoryCode, Course['requirements']>>>(
+            (acc, course) => {
+                acc[course.category] = course.requirements;
+                return acc;
+            },
+            {},
+        );
+    }, [courses]);
+
     useEffect(() => {
         setSelectedCategory(resolvedInitialCategory);
         setSelectedCourseUuid(null);
@@ -84,6 +94,7 @@ export const CoursePricingSection = ({
                     <CategoryFilter
                         groupId={categoryGroupId}
                         categories={categories}
+                        categoryRequirements={categoryRequirements}
                         selectedCategory={selectedCategory}
                         onChangeCategory={(cat) => {
                             setSelectedCategory(cat);

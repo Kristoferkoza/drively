@@ -1,3 +1,4 @@
+export { getLicenseEligibilityUnavailableReason } from './eligibility';
 export { LICENSE_CATEGORY_ICONS } from './constants';
 export {
     getLicenseCategoryCodeOptions,
