@@ -42,6 +42,9 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="pl">
+            <head>
+                <meta name="apple-mobile-web-app-title" content="Drively" />
+            </head>
             <body
                 className={`${manrope.variable} ${roboto.variable} antialiased`}
             >
