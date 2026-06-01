@@ -7,11 +7,9 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 import { EntitySearchFilters } from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
-import {
-    publicReviewRatingOptions,
-    publicReviewSortOptions,
-} from '../lib/constants';
+import { publicReviewSortOptions } from '../lib/constants';
 import type { PublicReviewsSummary } from '../../lib/schemas';
+import { PublicReviewsRatingStarsFilter } from './PublicReviewsRatingStarsFilter';
 
 interface PublicReviewsFiltersProps {
     summary: PublicReviewsSummary;
@@ -41,7 +39,7 @@ export const PublicReviewsFilters = ({
     const categoryOptions: SelectOption[] = summary.categoryCounts.map(
         (category) => ({
             value: category.code,
-            label: `${category.code} - ${category.name} (${category.count})`,
+            label: `${category.code} (${category.count})`,
         }),
     );
 
@@ -61,16 +59,6 @@ export const PublicReviewsFilters = ({
         void setFilters({ sortowanie: value || 'date-desc', page: 0 });
     };
 
-    const activeFiltersCount = [ocena, kategoria].filter(Boolean).length;
-
-    const clearSheetFilters = () => {
-        void setFilters({
-            ocena: null,
-            kategoria: null,
-            page: 0,
-        });
-    };
-
     return (
         <EntitySearchFilters
             searchId="public-reviews-search"
@@ -79,38 +67,29 @@ export const PublicReviewsFilters = ({
             searchValue={szukaj}
             onSearchChange={setSearch}
             onSearchClear={() => setSearch(null)}
-            activeFiltersCount={activeFiltersCount}
-            onClearSheetFilters={clearSheetFilters}
-            sheetFilters={
-                <>
-                    <SingleSelect
-                        label="Ocena"
-                        placeholder="Wybierz ocenę"
-                        options={publicReviewRatingOptions}
-                        value={ocena}
-                        onValueChange={setRating}
-                        containerClassName="w-full"
-                    />
-
-                    <SingleSelect
-                        label="Kategoria"
-                        placeholder="Wybierz kategorię"
-                        options={categoryOptions}
-                        value={kategoria}
-                        onValueChange={setCategory}
-                        containerClassName="w-full"
-                    />
-                </>
-            }
+            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-end"
         >
+            <PublicReviewsRatingStarsFilter
+                value={ocena}
+                onValueChange={setRating}
+            />
+
+            <SingleSelect
+                label="Kategoria"
+                placeholder="Wybierz kategorię"
+                options={categoryOptions}
+                value={kategoria}
+                onValueChange={setCategory}
+                containerClassName="w-full sm:w-72"
+            />
+
             <SingleSelect
                 label="Sortowanie"
-                showLabel={false}
                 showClearOption={false}
                 options={publicReviewSortOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="w-44"
+                containerClassName="w-full sm:w-44"
             />
         </EntitySearchFilters>
     );
