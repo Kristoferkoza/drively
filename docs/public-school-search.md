@@ -17,3 +17,7 @@ The route loader converts `page` and `pageSize` to backend API params:
 - `offset = pageSize * zeroBasedPage`
 
 Filter changes reset `page` to the first page. Without this reset, narrowing results while being on a later page can produce an empty-looking list even when matching schools exist on earlier pages.
+
+## School details hero image
+
+The school details page renders a full-width hero image from `imageUrl`. Blank or missing image URLs are treated as unavailable and replaced with the shared fallback photo before rendering `next/image`, because passing an empty string to `Image.src` triggers a browser warning and can cause the current page to be requested as an image.

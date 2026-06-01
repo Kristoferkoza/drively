@@ -13,8 +13,14 @@ interface SchoolImageProps {
     imageUrl?: string;
 }
 
+const getImageSrc = (imageUrl?: string) => {
+    const normalizedImageUrl = imageUrl?.trim();
+
+    return normalizedImageUrl || FALLBACK_IMAGE;
+};
+
 export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
-    const imageSrc = imageUrl ?? FALLBACK_IMAGE;
+    const imageSrc = getImageSrc(imageUrl);
 
     return (
         <div className="relative h-48 overflow-hidden md:h-64">
