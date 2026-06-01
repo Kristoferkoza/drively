@@ -4,7 +4,7 @@ This audit tracks form code that still needs to be moved toward shared shadcn + 
 
 ## Current source coverage
 
-The current source tree contains 23 semantic `<form>` elements. Most remaining forms submit to server actions through `FormData`; those should be migrated gradually so each patch stays small and easy to verify with `pnpm typecheck` and `pnpm lint`.
+The current source tree contains 23 semantic `<form>` elements. The known semantic forms are now aligned with React Hook Form, shadcn `Form`, Zod schemas and shared field adapters, including forms that still submit to server actions through native `FormData`.
 
 ## Already aligned with React Hook Form
 
@@ -31,13 +31,12 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/cennik/components/CourseOfferDialog.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
+- `src/app/(dashboard)/profil/dane/components/ProfilePersonalTab.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx`
 
 ## Multi-step or stateful forms
 
-These forms manage larger local state, conditional fields, or dynamic row collections. Migrate them after the simple forms, preferably one feature area at a time:
-
-- `src/app/(dashboard)/profil/dane/components/ProfilePersonalTab.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx`
+No known remaining semantic forms currently use the legacy server-action or manually controlled pattern. Reopen this section when new stateful forms are added or discovered.
 
 ## Forms that need stronger shared components first
 
@@ -48,12 +47,12 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 - Course readiness now uses `CheckboxFormField`; add a dedicated checklist field group only when another feature needs the same grouped layout.
 - File/document forms should use `FileFormField` with a shared Zod upload schema instead of local file input wiring.
 - Masked or normalized text fields should use `InputFormField.formatValue` before introducing one-off `FormField` render blocks.
-- Profile personal data needs a read-only display mode that can share labels, descriptions, and errors with editable React Hook Form fields.
+- Profile personal data now uses React Hook Form for edit mode and a local read-only display wrapper for non-editable rows. Extract that read-only wrapper to `src/components/form-fields` only after another feature needs the same pattern.
 
 ## Recommended migration order
 
-1. Migrate the remaining stateful forms in batches when they share the same validation or field-array pattern.
+1. Keep new forms on React Hook Form, shadcn `Form`, Zod schemas and shared adapters from the start.
 2. Keep dynamic collections on React Hook Form field arrays instead of local row state plus JSON hidden fields.
-3. Migrate the large stateful dialogs after their missing field groups exist.
+3. Reopen the multi-step/stateful list above whenever a form cannot yet use existing shared adapters cleanly.
 
 Each migration patch should update this audit, reuse `src/components/form-fields`, avoid native `<select>` and `input type="date"`, and keep Zod schemas on the v4 API.

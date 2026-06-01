@@ -10,7 +10,13 @@ import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
 import { api } from '@/server';
 import type { FormState } from '@/types/formState';
 
-import { cancelLessonSchema, type CancelLessonInput } from './schemas';
+import {
+    buildLessonDateTimeRange,
+    cancelLessonSchema,
+    lessonScheduleSchema,
+    type CancelLessonInput,
+    type LessonScheduleFormData,
+} from './schemas';
 
 interface LessonFieldErrors {
     enrollmentUuid?: string;
@@ -56,68 +62,6 @@ const getStringValue = (formData: FormData, name: string): string => {
     return typeof value === 'string' ? value.trim() : '';
 };
 
-const getPositiveNumberValue = (
-    formData: FormData,
-    name: string,
-    fallback: number,
-): number => {
-    const value = Number(getStringValue(formData, name));
-    return Number.isFinite(value) && value > 0 ? value : fallback;
-};
-
-const padTimePart = (value: number): string =>
-    value.toString().padStart(2, '0');
-
-const buildLessonDateTimes = (formData: FormData) => {
-    const lessonDate = getStringValue(formData, 'lessonDate');
-    const startTime = getStringValue(formData, 'startTime');
-    const durationMinutes = getPositiveNumberValue(
-        formData,
-        'durationMinutes',
-        90,
-    );
-
-    const [hourRaw, minuteRaw] = startTime.split(':');
-    const startHour = Number(hourRaw);
-    const startMinute = Number(minuteRaw);
-
-    if (
-        !lessonDate ||
-        !startTime ||
-        !Number.isFinite(startHour) ||
-        !Number.isFinite(startMinute)
-    ) {
-        return null;
-    }
-
-    const startTotalMinutes = startHour * 60 + startMinute;
-    const endTotalMinutes = startTotalMinutes + durationMinutes;
-    if (endTotalMinutes >= 24 * 60) return null;
-
-    const endHour = Math.floor(endTotalMinutes / 60);
-    const endMinute = endTotalMinutes % 60;
-
-    return {
-        startsAt: `${lessonDate}T${padTimePart(startHour)}:${padTimePart(startMinute)}:00`,
-        endsAt: `${lessonDate}T${padTimePart(endHour)}:${padTimePart(endMinute)}:00`,
-    };
-};
-
-const buildLessonPayload = (formData: FormData): LessonPayload | null => {
-    const dateTimes = buildLessonDateTimes(formData);
-    if (!dateTimes) return null;
-
-    return {
-        enrollmentUuid: getStringValue(formData, 'enrollmentUuid'),
-        instructorUuid: getStringValue(formData, 'instructorUuid'),
-        vehicleUuid: getStringValue(formData, 'vehicleUuid'),
-        category: getStringValue(formData, 'category'),
-        startsAt: dateTimes.startsAt,
-        endsAt: dateTimes.endsAt,
-        practiceUnits: getPositiveNumberValue(formData, 'practiceUnits', 1),
-    };
-};
-
 type LessonFieldName = keyof LessonFieldErrors;
 
 const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
@@ -154,25 +98,76 @@ const getLessonErrorState = async (
     };
 };
 
+const getLessonScheduleFormInput = (formData: FormData) => {
+    const lessonUuid = getStringValue(formData, 'lessonUuid');
+
+    return {
+        schoolUuid: getStringValue(formData, 'schoolUuid'),
+        ...(lessonUuid ? { lessonUuid } : {}),
+        enrollmentUuid: getStringValue(formData, 'enrollmentUuid'),
+        instructorUuid: getStringValue(formData, 'instructorUuid'),
+        vehicleUuid: getStringValue(formData, 'vehicleUuid'),
+        category: getStringValue(formData, 'category'),
+        lessonDate: getStringValue(formData, 'lessonDate'),
+        startTime: getStringValue(formData, 'startTime'),
+        durationMinutes: getStringValue(formData, 'durationMinutes'),
+        practiceUnits: getStringValue(formData, 'practiceUnits'),
+    };
+};
+
+const buildLessonPayload = (
+    input: LessonScheduleFormData,
+): LessonPayload | null => {
+    const dateTimes = buildLessonDateTimeRange(input);
+    if (!dateTimes) return null;
+
+    return {
+        enrollmentUuid: input.enrollmentUuid,
+        instructorUuid: input.instructorUuid,
+        vehicleUuid: input.vehicleUuid,
+        category: input.category,
+        startsAt: dateTimes.startsAt,
+        endsAt: dateTimes.endsAt,
+        practiceUnits: input.practiceUnits,
+    };
+};
+
 const getCreateLessonInput = (
     formData: FormData,
 ): ValidationResult<LessonMutationInput> => {
-    const schoolUuid = getStringValue(formData, 'schoolUuid');
-    const payload = buildLessonPayload(formData);
-    if (!schoolUuid || !payload) return { success: false };
+    const parsed = lessonScheduleSchema.safeParse(
+        getLessonScheduleFormInput(formData),
+    );
+    if (!parsed.success) return { success: false };
 
-    return { success: true, data: { schoolUuid, payload } };
+    const payload = buildLessonPayload(parsed.data);
+    if (!payload) return { success: false };
+
+    return {
+        success: true,
+        data: { schoolUuid: parsed.data.schoolUuid, payload },
+    };
 };
 
 const getRescheduleLessonInput = (
     formData: FormData,
 ): ValidationResult<LessonRescheduleInput> => {
-    const schoolUuid = getStringValue(formData, 'schoolUuid');
-    const lessonUuid = getStringValue(formData, 'lessonUuid');
-    const payload = buildLessonPayload(formData);
-    if (!schoolUuid || !lessonUuid || !payload) return { success: false };
+    const parsed = lessonScheduleSchema.safeParse(
+        getLessonScheduleFormInput(formData),
+    );
+    if (!parsed.success || !parsed.data.lessonUuid) return { success: false };
 
-    return { success: true, data: { schoolUuid, lessonUuid, payload } };
+    const payload = buildLessonPayload(parsed.data);
+    if (!payload) return { success: false };
+
+    return {
+        success: true,
+        data: {
+            schoolUuid: parsed.data.schoolUuid,
+            lessonUuid: parsed.data.lessonUuid,
+            payload,
+        },
+    };
 };
 
 const getCancelLessonInput = (

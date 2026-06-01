@@ -78,6 +78,10 @@ Server-action forms that still submit plain `FormData` may keep the lightweight 
 
 Use `Input`, `Textarea`, `DatePicker`, `SingleSelect`, `MultiSelect` and `BoolSelect` instead of copying low-level Tailwind classes such as `border-input bg-background ring-offset-background ...` in feature forms. This keeps dialog forms, inline edit forms and course/student cards visually aligned while preserving normal HTML form submission.
 
+Lesson scheduling now uses the same `useHookFormActionState` bridge as the smaller lesson forms. `LessonScheduleDialog` validates `lessonScheduleSchema`, registers route identifiers and the derived category through React Hook Form, renders student/instructor/vehicle/date/time/number fields through shared adapters, and lets the action build backend `startsAt` / `endsAt` values from the validated date, time and duration fields.
+
+Profile personal data is a React Hook Form form even though it saves through an imperative `onSave` callback instead of a `FormData` server action. The edit mode uses `userProfileFormSchema`, `InputFormField`, `DatePickerFormField` and `CheckboxFormField`; read-only rows stay presentational so the profile tab does not keep a parallel local draft object.
+
 ## Form migration audit
 
 Keep [Form refactor audit](form-refactor-audit.md) aligned with the current codebase. It is the source of truth for which forms are already migrated, which ones are low-risk next steps, and which feature areas need stronger shared components before migration. When a patch migrates a form to React Hook Form, move it to the aligned section in the audit and document any new shared adapter expectations here.

@@ -17,19 +17,28 @@ const initialState: FormState = {
 
 type FormSchema = z.ZodType<unknown, FieldValues>;
 
-interface Props<S extends FormSchema> {
-    action: (_prevState: FormState, data: FormData) => Promise<FormState>;
+interface Props<S extends FormSchema, TState extends FormState> {
+    action: (
+        _prevState: Awaited<TState>,
+        data: FormData,
+    ) => TState | Promise<TState>;
     schema: S;
     defaultFormValues: DefaultValues<z.input<S>>;
 }
 
-export const useHookFormActionState = <S extends FormSchema>({
+export const useHookFormActionState = <
+    S extends FormSchema,
+    TState extends FormState = FormState,
+>({
     action,
     schema,
     defaultFormValues,
-}: Props<S>) => {
+}: Props<S, TState>) => {
     const formRef = useRef<HTMLFormElement>(null);
-    const [state, formAction, pending] = useActionState(action, initialState);
+    const [state, formAction, pending] = useActionState<TState, FormData>(
+        action,
+        initialState as Awaited<TState>,
+    );
 
     const form = useForm<z.input<S>, unknown, z.output<S>>({
         resolver: zodResolver(schema),

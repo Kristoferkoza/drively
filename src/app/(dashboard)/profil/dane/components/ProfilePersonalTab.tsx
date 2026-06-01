@@ -2,22 +2,28 @@
 
 import { useId, useState, useTransition } from 'react';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import type z from 'zod';
 
-import { DatePicker } from '@/components/date-picker';
-import { Checkbox } from '@/components/ui/checkbox';
+import {
+    CheckboxFormField,
+    DatePickerFormField,
+    InputFormField,
+} from '@/components/form-fields';
+import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
-import { userProfileSchema } from '../lib/schemas';
-import type { UserProfile } from '../lib/schemas';
-import { EditableTextField } from './EditableTextField';
+import {
+    userProfileFormSchema,
+    type UserProfile,
+    type UserProfileFormInput,
+    type UserProfileInput,
+} from '../lib/schemas';
 import { ProfileAvatarSection } from './ProfileAvatarSection';
 import { ProfilePersonalHeader } from './ProfilePersonalHeader';
-
-type UserProfileInput = z.input<typeof userProfileSchema>;
 
 interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
@@ -25,15 +31,68 @@ interface ProfilePersonalTabProps {
     onAvatarChange?: () => Promise<string>;
 }
 
-const toDraft = (p: UserProfile): UserProfileInput => ({
-    uuid: p.uuid,
-    firstName: p.firstName,
-    lastName: p.lastName,
-    email: p.email,
-    birthDate: p.birthDate,
-    phone: p.phone,
-    avatarUrl: p.avatarUrl,
+interface ReadOnlyProfileFieldProps {
+    id: string;
+    label: string;
+    value: string;
+    emptyValueText?: string;
+    helpText?: string;
+    displayClassName?: string;
+}
+
+const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
+    uuid: profile.uuid,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    email: profile.email,
+    birthDate: profile.birthDate,
+    phone: profile.phone,
+    avatarUrl: profile.avatarUrl,
+    confirmAccuracy: false,
 });
+
+const toProfileInput = (profile: UserProfile): UserProfileInput => ({
+    uuid: profile.uuid,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    email: profile.email,
+    birthDate: profile.birthDate,
+    phone: profile.phone,
+    avatarUrl: profile.avatarUrl,
+});
+
+const ReadOnlyProfileField = ({
+    id,
+    label,
+    value,
+    emptyValueText = '—',
+    helpText,
+    displayClassName,
+}: ReadOnlyProfileFieldProps) => {
+    const describedBy = helpText ? `${id}-help` : undefined;
+
+    return (
+        <div className="space-y-2">
+            <Label htmlFor={id}>{label}</Label>
+            <div
+                id={id}
+                aria-describedby={describedBy}
+                className={cn(
+                    'bg-muted text-foreground rounded-md px-4 py-3',
+                    !value && 'text-muted-foreground',
+                    displayClassName,
+                )}
+            >
+                {value || emptyValueText}
+            </div>
+            {helpText ? (
+                <p id={describedBy} className="text-muted-foreground text-xs">
+                    {helpText}
+                </p>
+            ) : null}
+        </div>
+    );
+};
 
 export const ProfilePersonalTab = ({
     initialProfile,
@@ -44,59 +103,41 @@ export const ProfilePersonalTab = ({
 
     const [isEditing, setIsEditing] = useState(false);
     const [isPending, startTransition] = useTransition();
-
     const [profile, setProfile] = useState<UserProfile>(initialProfile);
-    const [draft, setDraft] = useState<UserProfileInput>(
-        toDraft(initialProfile),
-    );
-    const [confirmAccuracy, setConfirmAccuracy] = useState(false);
+
+    const form = useForm<UserProfileFormInput, unknown, UserProfile>({
+        resolver: zodResolver(userProfileFormSchema),
+        defaultValues: toFormValues(initialProfile),
+    });
 
     const titleId = `${id}-profile-personal-title`;
     const formId = `${id}-profile-form`;
-
     const disabled = isPending;
 
     const beginEdit = () => {
-        setDraft(toDraft(profile));
-        setConfirmAccuracy(false);
+        form.reset(toFormValues(profile));
         setIsEditing(true);
     };
 
     const cancelEdit = () => {
-        setDraft(toDraft(profile));
-        setConfirmAccuracy(false);
+        form.reset(toFormValues(profile));
         setIsEditing(false);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!confirmAccuracy) {
-            toast.error('Musisz potwierdzić prawdziwość danych');
-            return;
-        }
-
-        // uuid is immutable...
-        const payload: UserProfileInput = { ...draft, uuid: profile.uuid };
-
-        const parsed = userProfileSchema.safeParse(payload);
-        if (!parsed.success) {
-            toast.error('Popraw błędy w formularzu');
-            return;
-        }
+    const handleSubmit = form.handleSubmit((values) => {
+        const payload = toProfileInput({ ...values, uuid: profile.uuid });
 
         startTransition(() => {
             onSave(payload)
                 .then((saved) => {
                     setProfile(saved);
-                    setDraft(toDraft(saved));
+                    form.reset(toFormValues(saved));
                     setIsEditing(false);
-                    setConfirmAccuracy(false);
                     toast.success('Dane zostały zapisane');
                 })
                 .catch(() => toast.error('Nie udało się zapisać danych'));
         });
-    };
+    });
 
     const handleAvatarClick = () => {
         if (!onAvatarChange) return;
@@ -104,14 +145,10 @@ export const ProfilePersonalTab = ({
         startTransition(() => {
             onAvatarChange()
                 .then((newUrl) => {
-                    // Keep draft in sync during edit mode.
-                    setDraft((p) => ({
-                        ...p,
-                        avatarUrl: newUrl,
-                        uuid: profile.uuid,
-                    }));
-
-                    // Update profile while preserving computed fullName.
+                    form.setValue('avatarUrl', newUrl, {
+                        shouldDirty: true,
+                        shouldValidate: isEditing,
+                    });
                     setProfile((p) => ({ ...p, avatarUrl: newUrl }));
 
                     toast.success('Zaktualizowano zdjęcie profilowe');
@@ -142,123 +179,104 @@ export const ProfilePersonalTab = ({
                 onAvatarChange={onAvatarChange ? handleAvatarClick : undefined}
             />
 
-            <form
-                id={`${id}-profile-form`}
-                onSubmit={handleSubmit}
-                className="space-y-6"
-                aria-busy={disabled}
-            >
-                <fieldset
-                    disabled={disabled}
-                    className="grid gap-4 sm:grid-cols-2"
+            <Form {...form}>
+                <form
+                    id={formId}
+                    onSubmit={handleSubmit}
+                    className="space-y-6"
+                    aria-busy={disabled}
+                    noValidate
                 >
-                    <EditableTextField
-                        id={`${id}-firstName`}
-                        label="Imię"
-                        isEditing={isEditing}
-                        value={draft.firstName}
-                        displayValue={profile.firstName}
-                        onValueChange={(next) =>
-                            setDraft((p) => ({ ...p, firstName: next }))
-                        }
-                        autoComplete="given-name"
-                    />
+                    <input type="hidden" {...form.register('uuid')} />
+                    <input type="hidden" {...form.register('email')} />
+                    <input type="hidden" {...form.register('avatarUrl')} />
 
-                    <EditableTextField
-                        id={`${id}-lastName`}
-                        label="Nazwisko"
-                        isEditing={isEditing}
-                        value={draft.lastName}
-                        displayValue={profile.lastName}
-                        onValueChange={(next) =>
-                            setDraft((p) => ({ ...p, lastName: next }))
-                        }
-                        autoComplete="family-name"
-                    />
-
-                    <EditableTextField
-                        id={`${id}-email`}
-                        label="Adres e-mail"
-                        isEditing={false}
-                        value={draft.email}
-                        displayValue={profile.email}
-                        onValueChange={(next) =>
-                            setDraft((p) => ({ ...p, email: next }))
-                        }
-                        autoComplete="email"
-                        inputMode="email"
-                        helpText="Zmiana adresu e-mail będzie dostępna po dodaniu weryfikacji"
-                        displayClassName="text-muted-foreground"
-                    />
-
-                    <div className="space-y-2">
-                        <Label htmlFor={`${id}-birthDate`}>
-                            Data urodzenia
-                        </Label>
+                    <fieldset
+                        disabled={disabled}
+                        className="grid gap-4 sm:grid-cols-2"
+                    >
+                        {isEditing ? (
+                            <InputFormField
+                                control={form.control}
+                                name="firstName"
+                                label="Imię"
+                                autoComplete="given-name"
+                            />
+                        ) : (
+                            <ReadOnlyProfileField
+                                id={`${id}-firstName`}
+                                label="Imię"
+                                value={profile.firstName}
+                            />
+                        )}
 
                         {isEditing ? (
-                            <DatePicker
-                                id={`${id}-birthDate`}
-                                value={draft.birthDate}
-                                onValueChange={(next) =>
-                                    setDraft((p) => ({ ...p, birthDate: next }))
-                                }
+                            <InputFormField
+                                control={form.control}
+                                name="lastName"
+                                label="Nazwisko"
+                                autoComplete="family-name"
+                            />
+                        ) : (
+                            <ReadOnlyProfileField
+                                id={`${id}-lastName`}
+                                label="Nazwisko"
+                                value={profile.lastName}
+                            />
+                        )}
+
+                        <ReadOnlyProfileField
+                            id={`${id}-email`}
+                            label="Adres e-mail"
+                            value={profile.email}
+                            helpText="Zmiana adresu e-mail będzie dostępna po dodaniu weryfikacji"
+                            displayClassName="text-muted-foreground"
+                        />
+
+                        {isEditing ? (
+                            <DatePickerFormField
+                                control={form.control}
+                                name="birthDate"
+                                label="Data urodzenia"
                                 placeholder="Wybierz datę urodzenia"
                             />
                         ) : (
-                            <div
-                                className={cn(
-                                    'bg-muted text-foreground rounded-md px-4 py-3',
-                                    !profile.birthDate &&
-                                        'text-muted-foreground',
-                                )}
-                            >
-                                {profile.birthDate || '—'}
-                            </div>
-                        )}
-                    </div>
-
-                    <EditableTextField
-                        id={`${id}-phone`}
-                        label="Numer telefonu"
-                        isEditing={isEditing}
-                        value={draft.phone}
-                        displayValue={profile.phone}
-                        onValueChange={(next) =>
-                            setDraft((p) => ({ ...p, phone: next }))
-                        }
-                        autoComplete="tel"
-                        inputMode="tel"
-                    />
-                </fieldset>
-                {isEditing && (
-                    <div className="space-y-2">
-                        <div className="flex items-center gap-3">
-                            <Checkbox
-                                id={`${id}-confirm-accuracy`}
-                                checked={confirmAccuracy}
-                                onCheckedChange={(v) =>
-                                    setConfirmAccuracy(v === true)
-                                }
-                                disabled={disabled}
+                            <ReadOnlyProfileField
+                                id={`${id}-birthDate`}
+                                label="Data urodzenia"
+                                value={profile.birthDate}
                             />
-                            <div>
-                                <label
-                                    htmlFor={`${id}-confirm-accuracy`}
-                                    className="text-sm font-bold"
-                                >
-                                    Potwierdzam, że podane informacje są
-                                    prawdziwe i aktualne.
-                                </label>
-                                <p className="text-muted-foreground text-xs">
-                                    Bez tego potwierdzenia nie można zapisać
-                                    zmian.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </form>
+                        )}
+
+                        {isEditing ? (
+                            <InputFormField
+                                control={form.control}
+                                name="phone"
+                                label="Numer telefonu"
+                                autoComplete="tel"
+                                inputMode="tel"
+                            />
+                        ) : (
+                            <ReadOnlyProfileField
+                                id={`${id}-phone`}
+                                label="Numer telefonu"
+                                value={profile.phone}
+                            />
+                        )}
+                    </fieldset>
+
+                    {isEditing ? (
+                        <CheckboxFormField
+                            control={form.control}
+                            name="confirmAccuracy"
+                            label="Potwierdzam, że podane informacje są prawdziwe i aktualne."
+                            description="Bez tego potwierdzenia nie można zapisać zmian."
+                            disabled={disabled}
+                            submitValue={false}
+                        />
+                    ) : null}
+                </form>
+            </Form>
         </section>
     );
 };

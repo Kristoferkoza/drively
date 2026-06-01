@@ -1,13 +1,11 @@
 'use server';
 
-import type z from 'zod';
+import type { z } from 'zod';
 
 import { api, currentUserSchema, getCurrentUser } from '@/server';
 
 import { userProfileSchema } from './schemas';
-import type { UserProfile } from './schemas';
-
-type UserProfileInput = z.input<typeof userProfileSchema>;
+import type { UserProfile, UserProfileInput } from './schemas';
 
 type CurrentUser = z.infer<typeof currentUserSchema>;
 

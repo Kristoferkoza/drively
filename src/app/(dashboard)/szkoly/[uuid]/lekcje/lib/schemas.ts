@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { licenseCategoryCodeSchema } from '@/lib/category';
+
 export const cancelLessonSchema = z.object({
     schoolUuid: z.uuid(),
     lessonUuid: z.uuid(),
@@ -10,4 +12,90 @@ export const cancelLessonSchema = z.object({
         .max(255, { error: 'Powód może mieć maksymalnie 255 znaków.' }),
 });
 
+const timeInputSchema = z
+    .string()
+    .trim()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+        error: 'Podaj poprawną godzinę rozpoczęcia.',
+    });
+
+const lessonDateSchema = z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, {
+        error: 'Wybierz poprawną datę lekcji.',
+    });
+
+const durationMinutesSchema = z.coerce
+    .number()
+    .int({ error: 'Długość jazdy musi być pełną liczbą minut.' })
+    .min(30, { error: 'Jazda musi trwać przynajmniej 30 minut.' })
+    .max(240, { error: 'Jazda może trwać maksymalnie 240 minut.' });
+
+const practiceUnitsSchema = z.coerce
+    .number()
+    .int({ error: 'Liczba jednostek musi być liczbą całkowitą.' })
+    .min(1, { error: 'Podaj przynajmniej jedną jednostkę praktyki.' })
+    .max(10, { error: 'Jedna lekcja może mieć maksymalnie 10 jednostek.' });
+
+const padTimePart = (value: number): string =>
+    value.toString().padStart(2, '0');
+
+interface LessonDateTimeInput {
+    lessonDate: string;
+    startTime: string;
+    durationMinutes: number;
+}
+
+export const buildLessonDateTimeRange = ({
+    lessonDate,
+    startTime,
+    durationMinutes,
+}: LessonDateTimeInput) => {
+    const [hourRaw, minuteRaw] = startTime.split(':');
+    const startHour = Number(hourRaw);
+    const startMinute = Number(minuteRaw);
+
+    if (!Number.isFinite(startHour) || !Number.isFinite(startMinute)) {
+        return null;
+    }
+
+    const startTotalMinutes = startHour * 60 + startMinute;
+    const endTotalMinutes = startTotalMinutes + durationMinutes;
+    if (endTotalMinutes >= 24 * 60) return null;
+
+    const endHour = Math.floor(endTotalMinutes / 60);
+    const endMinute = endTotalMinutes % 60;
+
+    return {
+        startsAt: `${lessonDate}T${padTimePart(startHour)}:${padTimePart(startMinute)}:00`,
+        endsAt: `${lessonDate}T${padTimePart(endHour)}:${padTimePart(endMinute)}:00`,
+    };
+};
+
+export const lessonScheduleSchema = z
+    .object({
+        schoolUuid: z.uuid(),
+        lessonUuid: z.uuid().optional(),
+        enrollmentUuid: z.uuid({ error: 'Wybierz kursanta.' }),
+        instructorUuid: z.uuid({ error: 'Wybierz instruktora.' }),
+        vehicleUuid: z.uuid({ error: 'Wybierz pojazd.' }),
+        category: licenseCategoryCodeSchema,
+        lessonDate: lessonDateSchema,
+        startTime: timeInputSchema,
+        durationMinutes: durationMinutesSchema,
+        practiceUnits: practiceUnitsSchema,
+    })
+    .superRefine((value, ctx) => {
+        if (buildLessonDateTimeRange(value)) return;
+
+        ctx.addIssue({
+            code: 'custom',
+            path: ['durationMinutes'],
+            message: 'Lekcja musi zakończyć się tego samego dnia.',
+        });
+    });
+
 export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
+export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
+export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;
