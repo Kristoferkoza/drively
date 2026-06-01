@@ -55,6 +55,39 @@ def test_public_school_search_returns_only_active_offers_for_requested_category(
     assert response.data["items"][0]["isRegistryVerified"] is True
 
 
+def test_public_school_detail_marks_unavailable_course_offers_for_user(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="too-young-detail@example.com",
+        password="testpass123",
+        birth_date=timezone.localdate(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Niedostępne Kategorie",
+        city="Warszawa",
+        email="niedostepne@example.com",
+        phone="+48 123 123 123",
+        is_registry_verified=True,
+    )
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get(f"/api/v1/schools/public/{school.uuid}/")
+
+    assert response.status_code == 200
+    course = response.data["courses"][0]
+    assert course["category"] == "B"
+    assert course["requirements"]["canStartCourse"] is False
+    assert course["requirements"]["eligibleFrom"] is not None
+
+
 def test_public_school_search_paginates_results_without_losing_total_count():
     category_b = LicenseCategory.objects.get(code="B")
     school_names = ["OSK Alfa", "OSK Bravo", "OSK Charlie"]
@@ -359,6 +392,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
     )
 
     assert response.status_code == 400
+    assert "najwcześniej" in str(response.data["non_field_errors"][0])
     assert CourseEnrollment.objects.filter(user=user).count() == 0
 
 

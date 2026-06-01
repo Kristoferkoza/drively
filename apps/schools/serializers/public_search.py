@@ -19,6 +19,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     theoryHours = serializers.IntegerField(source="theory_hours")
     practiceHours = serializers.IntegerField(source="practice_hours")
     installmentsAvailable = serializers.BooleanField(source="installments_available")
+    requirements = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -29,6 +30,20 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "theoryHours",
             "practiceHours",
             "installmentsAvailable",
+            "requirements",
+        )
+
+    def get_requirements(self, offer):
+        request = self.context.get("request")
+        birth_date = (
+            request.user.birth_date
+            if request and request.user.is_authenticated
+            else None
+        )
+        return build_eligibility(
+            offer.category,
+            birth_date,
+            today=timezone.localdate(),
         )
 
 
@@ -74,7 +89,9 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
 
     def get_courses(self, school):
         return PublicCourseOfferPreviewSerializer(
-            self._active_offers(school), many=True
+            self._active_offers(school),
+            many=True,
+            context=self.context,
         ).data
 
 
@@ -244,7 +261,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
 
     def get_courses(self, school):
         return PublicCourseOfferPreviewSerializer(
-            self._active_offers(school), many=True
+            self._active_offers(school),
+            many=True,
+            context=self.context,
         ).data
 
 

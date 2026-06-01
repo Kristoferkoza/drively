@@ -22,6 +22,30 @@ from .lessons import DrivingLessonSerializer
 from .reviews import SchoolReviewSerializer
 
 
+def format_enrollment_eligibility_error(eligibility):
+    if eligibility["status"] == "MISSING_BIRTH_DATE":
+        return "Uzupełnij datę urodzenia w profilu, aby zapisać się na ten kurs."
+
+    if eligibility["status"] == "REQUIRES_EXISTING_LICENSE":
+        required_category = eligibility["requiresExistingLicenseCategory"]
+        if required_category:
+            return (
+                "Ta kategoria wymaga wcześniejszego posiadania prawa jazdy "
+                f"kat. {required_category}."
+            )
+
+        return "Nie spełniasz wymagań dotyczących wcześniejszych uprawnień."
+
+    eligible_from = eligibility["eligibleFrom"]
+    if eligible_from:
+        return (
+            "Możesz rozpocząć tę kategorię najwcześniej "
+            f"{eligible_from.strftime('%d.%m.%Y')}."
+        )
+
+    return "Nie spełniasz jeszcze wymagań formalnych dla tej kategorii prawa jazdy."
+
+
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
     courseLabel = serializers.CharField(source="course_label", allow_blank=True)
     courseOfferUuid = serializers.UUIDField(source="course_offer.uuid", allow_null=True)
@@ -190,7 +214,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             today=timezone.localdate(),
         )
         if not eligibility["canStartCourse"]:
-            raise serializers.ValidationError(self.error_messages["not_eligible"])
+            raise serializers.ValidationError(
+                format_enrollment_eligibility_error(eligibility)
+            )
 
         selected_instructor_uuid = attrs.get("selectedInstructorUuid")
         instructor = None
