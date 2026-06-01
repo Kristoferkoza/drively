@@ -856,7 +856,7 @@ def upsert_school_assets(
 
     upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
-    upsert_reviews(school, school_data["offers"], categories)
+    upsert_reviews(school, school_data, categories)
     create_inactive_offer_variant(school, categories)
     create_inactive_instructor_variant(school)
     return offers_count
@@ -939,15 +939,25 @@ def upsert_vehicles(
 
 def upsert_reviews(
     school: DrivingSchool,
-    offers: list[dict[str, Any]],
+    school_data: dict[str, Any],
     categories: dict[str, LicenseCategory],
 ) -> None:
-    offer_categories = [categories[offer_data["category"]] for offer_data in offers]
-    for index, review_data in enumerate(REVIEW_TEMPLATES):
+    offer_categories = [
+        categories[offer_data["category"]] for offer_data in school_data["offers"]
+    ]
+    expected_public_reviews = []
+    target_review_count = school_data["review_count"]
+
+    for index in range(target_review_count):
+        expected_public_reviews.append(
+            build_review_seed_data(index, offer_categories, school_data["rating"])
+        )
+
+    for review_data in expected_public_reviews:
         SchoolReview.objects.update_or_create(
             school=school,
             author_name=review_data["author_name"],
-            category=offer_categories[index % len(offer_categories)],
+            category=review_data["category"],
             date=review_data["date"],
             defaults={
                 "rating": review_data["rating"],
@@ -955,6 +965,7 @@ def upsert_reviews(
                 "status": SchoolReviewStatus.PUBLIC,
             },
         )
+
     SchoolReview.objects.update_or_create(
         school=school,
         author_name="Ukryta Opinia Testowa",
@@ -966,6 +977,42 @@ def upsert_reviews(
             "status": SchoolReviewStatus.HIDDEN,
         },
     )
+
+
+def build_review_seed_data(
+    index: int,
+    offer_categories: list[LicenseCategory],
+    school_rating: str,
+) -> dict[str, Any]:
+    if index < len(REVIEW_TEMPLATES):
+        template = REVIEW_TEMPLATES[index]
+        return {
+            **template,
+            "category": offer_categories[index % len(offer_categories)],
+        }
+
+    template = REVIEW_TEMPLATES[index % len(REVIEW_TEMPLATES)]
+    author_number = index + 1
+    return {
+        "author_name": f"Kursant Drively {author_number:03d}",
+        "category": offer_categories[index % len(offer_categories)],
+        "rating": get_generated_review_rating(index, school_rating),
+        "date": date(2026, 1, 29) - timedelta(days=index - len(REVIEW_TEMPLATES)),
+        "comment": template["comment"],
+    }
+
+
+def get_generated_review_rating(index: int, school_rating: str) -> int:
+    rating_value = float(school_rating)
+    if rating_value >= 4.8:
+        pattern = (5, 5, 5, 5, 5, 5, 5, 5, 5, 4)
+    elif rating_value >= 4.6:
+        pattern = (5, 5, 5, 5, 4, 5, 4, 5, 4, 3)
+    elif rating_value >= 4.3:
+        pattern = (5, 5, 4, 5, 4, 4, 5, 3, 4, 5)
+    else:
+        pattern = (5, 4, 4, 5, 3, 4, 5, 3, 4, 2)
+    return pattern[index % len(pattern)]
 
 
 def create_inactive_offer_variant(

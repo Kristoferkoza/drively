@@ -64,11 +64,16 @@ def test_seed_school_course_offers_creates_warsaw_region_dataset():
         school__is_active=True,
         is_active=True,
     ).count() >= 120
-    assert SchoolReview.objects.filter(
+    public_review_count = SchoolReview.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         school__is_active=True,
         status="PUBLIC",
-    ).count() >= 70
+    ).count()
+    assert public_review_count >= 1000
+    assert all(
+        school.reviews.filter(status="PUBLIC").count() == school.review_count
+        for school in active_schools
+    )
     assert SchoolCourseExtra.objects.filter(
         course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         is_active=False,
@@ -83,6 +88,10 @@ def test_seed_school_course_offers_is_idempotent():
     ).count()
     first_vehicle_count = SchoolVehicle.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+    ).count()
+    first_review_count = SchoolReview.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        status="PUBLIC",
     ).count()
 
     call_command("seed_school_course_offers", verbosity=0)
@@ -99,6 +108,13 @@ def test_seed_school_course_offers_is_idempotent():
             school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         ).count()
         == first_vehicle_count
+    )
+    assert (
+        SchoolReview.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+            status="PUBLIC",
+        ).count()
+        == first_review_count
     )
 
 

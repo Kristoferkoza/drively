@@ -33,8 +33,9 @@ so the first launch can be tested around Warsaw and surrounding towns such as
 Piaseczno, Pruszków, Marki, Legionowo, Otwock, Łomianki and Ząbki.
 
 Each active seeded school has multiple instructors, several active course offers
-with extras, a production-like fleet of roughly 10-20 vehicles and public
-reviews. The seed also keeps one inactive Warsaw school plus inactive offers,
+with extras, a production-like fleet of roughly 10-20 vehicles and a generated
+public review list whose size matches the public `reviewCount` shown on school
+cards. The seed also keeps one inactive Warsaw school plus inactive offers,
 extras and instructors so public API filtering can be tested.
 
 Run it locally with:
