@@ -28,6 +28,8 @@ The endpoint returns one settings payload split into three sections:
     "city": "Kraków",
     "street": "ul. Karmelicka 12",
     "postalCode": "31-128",
+    "latitude": 50.06465,
+    "longitude": 19.94498,
     "phone": "+48 12 345 67 89",
     "email": "kontakt@example.com",
     "website": "https://example.com",
@@ -53,7 +55,7 @@ The endpoint returns one settings payload split into three sections:
 
 ## Updates
 
-`PATCH` accepts a partial nested payload. Missing sections and fields are left unchanged.
+`PATCH` accepts a partial nested payload. Missing sections and fields are left unchanged. Precise coordinates are optional, but `data.latitude` and `data.longitude` must be saved together. Setting both to `null` removes the public map link and excludes the school from distance-based search results.
 
 Example:
 
@@ -61,7 +63,9 @@ Example:
 {
   "data": {
     "name": "OSK AutoStart Plus",
-    "city": "Warszawa"
+    "city": "Warszawa",
+    "latitude": 52.2297,
+    "longitude": 21.0132
   },
   "organization": {
     "registryNumber": "12345",
@@ -80,6 +84,8 @@ Editable fields:
 - `data.city`
 - `data.street`
 - `data.postalCode`
+- `data.latitude`
+- `data.longitude`
 - `data.phone`
 - `data.email`
 - `data.website`
@@ -101,9 +107,9 @@ Read-only fields:
 
 The frontend settings area maps the same payload into tabs:
 
-- `Dane` edits the public profile and contact details.
+- `Dane` edits the public profile, address, precise coordinates and contact details.
 - `Organizacja` edits registry metadata and shows join code plus operational counters.
 - `Preferencje` edits the school active/public visibility flag.
 - `Godziny pracy` remains backed by the availability endpoint, not the settings endpoint.
 
-When a settings form is saved, the frontend revalidates the school dashboard and settings pages so the header, cards and public-search visibility state stay consistent.
+When a settings form is saved, the frontend revalidates the school dashboard and settings pages so the header, cards, Google Maps link and public-search visibility state stay consistent.

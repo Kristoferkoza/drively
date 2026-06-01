@@ -24,6 +24,8 @@ def test_school_settings_can_be_read_by_settings_viewer():
 
     assert response.status_code == 200
     assert response.data["data"]["name"] == "OSK Ustawienia"
+    assert response.data["data"]["latitude"] is None
+    assert response.data["data"]["longitude"] is None
     assert response.data["organization"]["joinCode"] == school.join_code
     assert response.data["preferences"]["isActive"] is True
 
@@ -73,6 +75,8 @@ def test_school_settings_can_be_updated_by_settings_manager():
                 "website": "https://example.com",
                 "imageUrl": "https://example.com/school.jpg",
                 "openingHours": "Pon-Pt 8:00-18:00",
+                "latitude": 52.2297,
+                "longitude": 21.0132,
             },
             "organization": {
                 "registryNumber": "12345",
@@ -85,11 +89,15 @@ def test_school_settings_can_be_updated_by_settings_manager():
 
     assert response.status_code == 200
     assert response.data["data"]["name"] == "OSK Po zmianie"
+    assert response.data["data"]["latitude"] == 52.2297
+    assert response.data["data"]["longitude"] == 21.0132
     assert response.data["organization"]["registryNumber"] == "12345"
     assert response.data["preferences"]["isActive"] is False
 
     school.refresh_from_db()
     assert school.name == "OSK Po zmianie"
     assert school.city == "Warszawa"
+    assert float(school.latitude) == 52.2297
+    assert float(school.longitude) == 21.0132
     assert school.registry_number == "12345"
     assert school.is_active is False

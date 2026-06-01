@@ -11,11 +11,13 @@ Supported query params:
 - `kategoria` / `category` - filters schools to active offers for a license category code.
 - `nazwa` / `query` / `q` - searches by school name, description, city or street.
 - `miasto` / `city` - filters by city.
-- `sortowanie` / `sort` - `rating`, `price` or `pass_rate`; defaults to `rating`.
+- `latitude` and `longitude` - user location used to calculate distance to schools with saved coordinates.
+- `radiusKm` - optional maximum distance from `latitude`/`longitude`; ignored when coordinates are missing or invalid.
+- `sortowanie` / `sort` - `rating`, `price`, `pass_rate` or `distance`; distance sorting requires valid coordinates and defaults back to rating otherwise.
 - `limit` - number of rows returned for the current page; defaults to `10`.
 - `offset` - zero-based row offset; defaults to `0`.
 
-The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows.
+The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows. When coordinates are provided, schools without saved latitude/longitude are excluded from distance-based results. Each returned school includes `location` with `latitude`, `longitude` and `googleMapsUrl` when precise coordinates are available. `distanceKm` is returned only for location-based searches.
 
 Public review lists use `GET /api/v1/schools/public/{school_uuid}/reviews/`. The endpoint returns only `PUBLIC` reviews, supports `rating`/`ocena`, `category`/`kategoria`, `search`/`szukaj`, `sortBy`/`sortowanie`, `limit` and `offset`, and includes rating/category summary counts for public charts.
 
@@ -36,7 +38,7 @@ dataset. The data is intentionally fictional, but it uses real nearby locations
 so the first launch can be tested around Warsaw and surrounding towns such as
 Piaseczno, Pruszków, Marki, Legionowo, Otwock, Łomianki and Ząbki.
 
-Each active seeded school has multiple instructors, several active course offers
+Each active seeded school has a precise latitude/longitude pair for testing Google Maps links and radius filters. It also has multiple instructors, several active course offers
 with extras, a production-like fleet of roughly 10-20 vehicles and a generated
 public review list whose size matches the public `reviewCount` shown on school
 cards. The seed also keeps one inactive Warsaw school plus inactive offers,

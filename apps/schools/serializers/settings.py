@@ -5,6 +5,8 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
     postalCode = serializers.CharField(source="postal_code")
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
+    latitude = serializers.FloatField(allow_null=True)
+    longitude = serializers.FloatField(allow_null=True)
 
     class Meta:
         model = DrivingSchool
@@ -15,6 +17,8 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
             "city",
             "street",
             "postalCode",
+            "latitude",
+            "longitude",
             "phone",
             "email",
             "website",
@@ -95,11 +99,47 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
     website = serializers.URLField(required=False, allow_blank=True)
     imageUrl = serializers.URLField(required=False, allow_blank=True)
     openingHours = serializers.CharField(required=False, max_length=255, allow_blank=True)
+    latitude = serializers.FloatField(
+        required=False,
+        allow_null=True,
+        min_value=-90,
+        max_value=90,
+    )
+    longitude = serializers.FloatField(
+        required=False,
+        allow_null=True,
+        min_value=-180,
+        max_value=180,
+    )
+
+    def validate(self, attrs):
+        latitude_present = "latitude" in attrs
+        longitude_present = "longitude" in attrs
+        if latitude_present != longitude_present:
+            raise serializers.ValidationError(
+                "Szerokość i długość geograficzna muszą być zapisane razem."
+            )
+        if latitude_present and longitude_present:
+            latitude_is_empty = attrs["latitude"] is None
+            longitude_is_empty = attrs["longitude"] is None
+            if latitude_is_empty != longitude_is_empty:
+                raise serializers.ValidationError(
+                    "Szerokość i długość geograficzna muszą być zapisane razem."
+                )
+        return attrs
 
 
 class SchoolSettingsOrganizationWriteSerializer(serializers.Serializer):
-    registryNumber = serializers.CharField(required=False, max_length=120, allow_blank=True)
-    registryAuthority = serializers.CharField(required=False, max_length=255, allow_blank=True)
+    registryNumber = serializers.CharField(
+        required=False,
+        max_length=120,
+        allow_blank=True,
+    )
+    registryAuthority = serializers.CharField(
+        required=False,
+        max_length=255,
+        allow_blank=True,
+    )
 
 
 class SchoolSettingsPreferencesWriteSerializer(serializers.Serializer):
@@ -132,6 +172,8 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
             "website": "website",
             "imageUrl": "image_url",
             "openingHours": "opening_hours",
+            "latitude": "latitude",
+            "longitude": "longitude",
             "registryNumber": "registry_number",
             "registryAuthority": "registry_authority",
             "isActive": "is_active",

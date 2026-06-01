@@ -13,6 +13,24 @@ from .common import (
 )
 
 
+def build_public_school_location(school):
+    if not school.has_location:
+        return None
+
+    return {
+        "latitude": float(school.latitude),
+        "longitude": float(school.longitude),
+        "googleMapsUrl": school.google_maps_url,
+    }
+
+
+def build_public_school_distance(school):
+    distance_km = getattr(school, "distance_km", None)
+    if distance_km is None:
+        return None
+    return round(distance_km, 1)
+
+
 class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.code")
     basePrice = serializers.IntegerField(source="base_price")
@@ -54,6 +72,8 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     address = serializers.SerializerMethodField()
     categories = serializers.SerializerMethodField()
     courses = serializers.SerializerMethodField()
+    location = serializers.SerializerMethodField()
+    distanceKm = serializers.SerializerMethodField()
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
 
     class Meta:
@@ -68,6 +88,8 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             "city",
             "categories",
             "courses",
+            "location",
+            "distanceKm",
             "isRegistryVerified",
         )
 
@@ -93,6 +115,12 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             many=True,
             context=self.context,
         ).data
+
+    def get_location(self, school):
+        return build_public_school_location(school)
+
+    def get_distanceKm(self, school):
+        return build_public_school_distance(school)
 
 
 class DrivingSchoolSearchResponseSerializer(serializers.Serializer):
@@ -186,6 +214,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     website = serializers.SerializerMethodField()
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
     categories = serializers.SerializerMethodField()
+    location = serializers.SerializerMethodField()
     instructors = serializers.SerializerMethodField()
     vehicles = serializers.SerializerMethodField()
     reviews = serializers.SerializerMethodField()
@@ -216,6 +245,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "email",
             "website",
             "openingHours",
+            "location",
             "instructors",
             "vehicles",
             "reviews",
@@ -241,6 +271,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
 
     def get_categories(self, school):
         return [offer.category.code for offer in self._active_offers(school)]
+
+    def get_location(self, school):
+        return build_public_school_location(school)
 
     def get_instructors(self, school):
         instructors = school.instructors.filter(is_active=True)

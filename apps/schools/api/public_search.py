@@ -1,3 +1,5 @@
+from math import atan2, cos, radians, sin, sqrt
+
 from django.db.models import Avg, Count, Min, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
@@ -15,6 +17,103 @@ from ..serializers import (
     PublicDrivingSchoolDetailSerializer,
     PublicReviewListResponseSerializer,
 )
+
+
+def parse_coordinate(value, *, minimum, maximum):
+    try:
+        coordinate = float(value)
+    except (TypeError, ValueError):
+        return None
+
+    if coordinate < minimum or coordinate > maximum:
+        return None
+    return coordinate
+
+
+def parse_positive_float(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+
+    if number <= 0:
+        return None
+    return number
+
+
+def calculate_distance_km(origin_latitude, origin_longitude, school):
+    if not school.has_location:
+        return None
+
+    earth_radius_km = 6371
+    school_latitude = float(school.latitude)
+    school_longitude = float(school.longitude)
+    latitude_delta = radians(school_latitude - origin_latitude)
+    longitude_delta = radians(school_longitude - origin_longitude)
+    origin_latitude_rad = radians(origin_latitude)
+    school_latitude_rad = radians(school_latitude)
+
+    haversine = (
+        sin(latitude_delta / 2) ** 2
+        + cos(origin_latitude_rad)
+        * cos(school_latitude_rad)
+        * sin(longitude_delta / 2) ** 2
+    )
+    haversine = min(1, max(0, haversine))
+    central_angle = 2 * atan2(sqrt(haversine), sqrt(1 - haversine))
+    return earth_radius_km * central_angle
+
+
+def get_location_filter(request):
+    latitude = parse_coordinate(
+        request.query_params.get("latitude"),
+        minimum=-90,
+        maximum=90,
+    )
+    longitude = parse_coordinate(
+        request.query_params.get("longitude"),
+        minimum=-180,
+        maximum=180,
+    )
+
+    if latitude is None or longitude is None:
+        return None
+
+    return {
+        "latitude": latitude,
+        "longitude": longitude,
+        "radius_km": parse_positive_float(request.query_params.get("radiusKm")),
+    }
+
+
+def apply_location_filter(schools, location_filter, *, sort):
+    if location_filter is None:
+        return list(schools)
+
+    schools_with_location = schools.exclude(latitude__isnull=True).exclude(
+        longitude__isnull=True,
+    )
+    items = []
+    for school in schools_with_location:
+        distance_km = calculate_distance_km(
+            location_filter["latitude"],
+            location_filter["longitude"],
+            school,
+        )
+        if distance_km is None:
+            continue
+        if (
+            location_filter["radius_km"] is not None
+            and distance_km > location_filter["radius_km"]
+        ):
+            continue
+        school.distance_km = distance_km
+        items.append(school)
+
+    if sort == "distance":
+        items.sort(key=lambda school: (school.distance_km, school.name))
+
+    return items
 
 
 class PublicDrivingSchoolSearchView(APIView):
@@ -37,6 +136,7 @@ class PublicDrivingSchoolSearchView(APIView):
         )
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
+        location_filter = get_location_filter(request)
 
         offers_queryset = active_course_offers()
         if category:
@@ -74,11 +174,18 @@ class PublicDrivingSchoolSearchView(APIView):
             ).order_by("min_price", "name")
         elif sort == "pass_rate":
             schools = schools.order_by("-pass_rate", "name")
+        elif sort == "distance" and location_filter is not None:
+            schools = schools.order_by("name")
         else:
             schools = schools.order_by("-rating", "name")
 
-        total_count = schools.count()
-        items = list(schools[offset : offset + limit])
+        sorted_items = apply_location_filter(
+            schools,
+            location_filter,
+            sort=sort,
+        )
+        total_count = len(sorted_items)
+        items = sorted_items[offset : offset + limit]
         serializer = DrivingSchoolSearchResponseSerializer(
             {
                 "items": items,

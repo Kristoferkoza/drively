@@ -52,7 +52,74 @@ def test_public_school_search_returns_only_active_offers_for_requested_category(
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["categories"] == ["B"]
+    assert response.data["items"][0]["location"] is None
+    assert response.data["items"][0]["distanceKm"] is None
     assert response.data["items"][0]["isRegistryVerified"] is True
+
+
+def test_public_school_search_filters_and_sorts_by_distance():
+    category_b = LicenseCategory.objects.get(code="B")
+    nearby_school = DrivingSchool.objects.create(
+        name="OSK Blisko",
+        city="Warszawa",
+        street="ul. Bliska 1",
+        email="blisko@example.com",
+        phone="+48 123 123 123",
+        latitude="52.229700",
+        longitude="21.013200",
+        rating=4.6,
+        pass_rate=72,
+        is_registry_verified=True,
+    )
+    far_school = DrivingSchool.objects.create(
+        name="OSK Daleko",
+        city="Warszawa",
+        street="ul. Daleka 1",
+        email="daleko@example.com",
+        phone="+48 123 123 123",
+        latitude="52.400600",
+        longitude="20.926200",
+        rating=4.9,
+        pass_rate=80,
+        is_registry_verified=True,
+    )
+    no_location_school = DrivingSchool.objects.create(
+        name="OSK Bez lokalizacji",
+        city="Warszawa",
+        street="ul. Nieznana 1",
+        email="bez-lokalizacji@example.com",
+        phone="+48 123 123 123",
+        rating=5.0,
+        pass_rate=90,
+        is_registry_verified=True,
+    )
+    for school in [nearby_school, far_school, no_location_school]:
+        SchoolCourseOffer.objects.create(
+            school=school,
+            category=category_b,
+            base_price=3900,
+        )
+
+    response = APIClient().get(
+        "/api/v1/schools/search/",
+        {
+            "kategoria": "B",
+            "latitude": "52.229700",
+            "longitude": "21.013200",
+            "radiusKm": "10",
+            "sortowanie": "distance",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(nearby_school.uuid)
+    assert response.data["items"][0]["distanceKm"] == 0
+    assert response.data["items"][0]["location"] == {
+        "latitude": 52.2297,
+        "longitude": 21.0132,
+        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=52.229700,21.013200",
+    }
 
 
 def test_public_school_detail_marks_unavailable_course_offers_for_user(

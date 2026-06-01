@@ -5,6 +5,9 @@ from django.db import models
 from .utils import SCHOOL_JOIN_CODE_LENGTH, generate_school_join_code
 
 
+GOOGLE_MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query="
+
+
 class DrivingSchool(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     join_code = models.CharField(
@@ -18,6 +21,18 @@ class DrivingSchool(models.Model):
     city = models.CharField(max_length=120)
     street = models.CharField(max_length=255, blank=True)
     postal_code = models.CharField(max_length=16, blank=True)
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+    )
     phone = models.CharField(max_length=32, blank=True)
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
@@ -43,6 +58,10 @@ class DrivingSchool(models.Model):
             models.Index(fields=("join_code",), name="schools_ds_join_code_idx"),
             models.Index(fields=("is_active", "city")),
             models.Index(fields=("is_active", "is_registry_verified")),
+            models.Index(
+                fields=("is_active", "latitude", "longitude"),
+                name="schools_ds_active_loc_idx",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -51,3 +70,13 @@ class DrivingSchool(models.Model):
     @property
     def address(self) -> str:
         return ", ".join(part for part in [self.street, self.postal_code] if part)
+
+    @property
+    def has_location(self) -> bool:
+        return self.latitude is not None and self.longitude is not None
+
+    @property
+    def google_maps_url(self) -> str | None:
+        if not self.has_location:
+            return None
+        return f"{GOOGLE_MAPS_SEARCH_URL}{self.latitude},{self.longitude}"

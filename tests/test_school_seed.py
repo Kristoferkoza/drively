@@ -51,6 +51,7 @@ def test_seed_school_course_offers_creates_warsaw_region_dataset():
         "Ząbki",
     }
     assert active_offers.count() >= 50
+    assert active_schools.filter(latitude__isnull=False, longitude__isnull=False).count() == 11
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
     assert active_offers.filter(category__code="TRAM").exists()
@@ -150,6 +151,16 @@ def test_seed_school_course_offers_supports_public_search_variants():
         "/api/v1/schools/search/",
         {"kategoria": "TRAM", "miasto": "Warszawa"},
     )
+    distance_response = client.get(
+        "/api/v1/schools/search/",
+        {
+            "kategoria": "B",
+            "latitude": "52.229700",
+            "longitude": "21.013200",
+            "radiusKm": "10",
+            "sortowanie": "distance",
+        },
+    )
     inactive_response = client.get(
         "/api/v1/schools/search/",
         {"nazwa": "Archiwalny"},
@@ -173,6 +184,11 @@ def test_seed_school_course_offers_supports_public_search_variants():
     assert tram_response.status_code == 200
     assert tram_response.data["totalCount"] == 1
     assert tram_response.data["items"][0]["city"] == "Warszawa"
+
+    assert distance_response.status_code == 200
+    assert distance_response.data["totalCount"] >= 1
+    assert distance_response.data["items"][0]["distanceKm"] == 0
+    assert distance_response.data["items"][0]["location"]["googleMapsUrl"]
 
     assert inactive_response.status_code == 200
     assert inactive_response.data["totalCount"] == 0

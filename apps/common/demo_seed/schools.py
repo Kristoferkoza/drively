@@ -38,6 +38,8 @@ def create_demo_school_data(
         defaults={
             "street": "ul. Karmelicka 12",
             "postal_code": "31-128",
+            "latitude": "50.064650",
+            "longitude": "19.944980",
             "phone": "+48 12 345 67 89",
             "email": "kontakt@osk-autostart.pl",
             "description": "Demo szkoła do testowania panelu pracy szkoły.",
@@ -56,6 +58,8 @@ def create_demo_school_data(
         defaults={
             "street": "ul. Marszałkowska 87",
             "postal_code": "00-683",
+            "latitude": "52.229700",
+            "longitude": "21.013200",
             "phone": "+48 22 456 78 90",
             "email": "biuro@osk-vmax.pl",
             "description": "Demo szkoła z pełnymi uprawnieniami managera.",
