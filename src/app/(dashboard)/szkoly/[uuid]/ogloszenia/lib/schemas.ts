@@ -34,19 +34,34 @@ export const createAnnouncementSchema = z.object({
     deadline: z.string().optional(),
 });
 
+const announcementTitleSchema = z
+    .string()
+    .trim()
+    .min(10, { error: 'Tytuł musi mieć co najmniej 10 znaków.' })
+    .max(150, { error: 'Tytuł może mieć maksymalnie 150 znaków.' });
+
+const announcementContentSchema = z
+    .string()
+    .trim()
+    .min(10, { error: 'Treść musi mieć co najmniej 10 znaków.' })
+    .max(1000, { error: 'Treść może mieć maksymalnie 1000 znaków.' });
+
+export const announcementEditFormSchema = z.object({
+    title: announcementTitleSchema,
+    content: announcementContentSchema,
+    pinned: z.boolean(),
+});
+
+export type AnnouncementEditFormInput = z.input<
+    typeof announcementEditFormSchema
+>;
+export type AnnouncementEditFormData = z.output<
+    typeof announcementEditFormSchema
+>;
+
 export const updateAnnouncementSchema = z.object({
-    title: z
-        .string()
-        .trim()
-        .min(10, { error: 'Tytuł musi mieć co najmniej 10 znaków.' })
-        .max(150, { error: 'Tytuł może mieć maksymalnie 150 znaków.' })
-        .optional(),
-    content: z
-        .string()
-        .trim()
-        .min(10, { error: 'Treść musi mieć co najmniej 10 znaków.' })
-        .max(1000, { error: 'Treść może mieć maksymalnie 1000 znaków.' })
-        .optional(),
+    title: announcementTitleSchema.optional(),
+    content: announcementContentSchema.optional(),
     pinned: z.boolean().optional(),
 });
 

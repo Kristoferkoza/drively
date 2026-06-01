@@ -1,13 +1,9 @@
 'use server';
 
-import { z } from 'zod';
-
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 
-const emailVerificationRequestSchema = z.object({
-    email: z.email(),
-});
+import { emailVerificationRequestSchema } from './schemas';
 
 interface EmailVerificationRequestResult {
     success: boolean;

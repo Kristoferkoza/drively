@@ -34,6 +34,14 @@ These forms already use React Hook Form and the shared adapters from `src/compon
 - `src/app/(dashboard)/profil/dane/components/ProfilePersonalTab.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx`
 
+## Form-like interactive controls aligned with React Hook Form
+
+These components are not all counted as semantic app `<form>` entries from the original audit, but they collect user input and should follow the same field-adapter rules:
+
+- `src/app/(dashboard)/szkoly/[uuid]/ogloszenia/components/AnnouncementEditDialog.tsx`
+- `src/app/(auth)/sprawdz-email/components/CheckEmailCard.tsx`
+- `src/app/(dashboard)/profil/akcje/components/DeleteAccountCard.tsx`
+
 ## Multi-step or stateful forms
 
 No known remaining semantic forms currently use the legacy server-action or manually controlled pattern. Reopen this section when new stateful forms are added or discovered.
@@ -48,6 +56,7 @@ These areas should not be migrated by copy-pasting many local `FormField` blocks
 - File/document forms should use `FileFormField` with a shared Zod upload schema instead of local file input wiring.
 - Masked or normalized text fields should use `InputFormField.formatValue` before introducing one-off `FormField` render blocks.
 - Profile personal data now uses React Hook Form for edit mode and a local read-only display wrapper for non-editable rows. Extract that read-only wrapper to `src/components/form-fields` only after another feature needs the same pattern.
+- Toggle-style boolean fields that should look like switches should use `SwitchFormField`; use `CheckboxFormField` when native `FormData` needs explicit `true`/`false` serialization.
 
 ## Recommended migration order
 

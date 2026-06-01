@@ -11,4 +11,5 @@ export const deleteAccountSchema = z.object({
         }),
 });
 
-export type DeleteAccountPayload = z.infer<typeof deleteAccountSchema>;
+export type DeleteAccountFormInput = z.input<typeof deleteAccountSchema>;
+export type DeleteAccountPayload = z.output<typeof deleteAccountSchema>;

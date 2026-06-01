@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Trash2 } from 'lucide-react';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { InputFormField } from '@/components/form-fields';
 import {
     AlertDialog,
-    AlertDialogAction,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -25,34 +27,41 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form } from '@/components/ui/form';
 
 import { deleteAccountAction } from '../lib/actions';
 import { DELETE_ACCOUNT_CONFIRM_PHRASE } from '../lib/constants';
-import { deleteAccountSchema } from '../lib/schemas';
+import {
+    deleteAccountSchema,
+    type DeleteAccountFormInput,
+    type DeleteAccountPayload,
+} from '../lib/schemas';
 
 export const DeleteAccountCard = () => {
     const router = useRouter();
 
     const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(false);
-    const [confirmation, setConfirmation] = useState('');
 
-    const reset = () => setConfirmation('');
+    const form = useForm<DeleteAccountFormInput, unknown, DeleteAccountPayload>(
+        {
+            resolver: zodResolver(deleteAccountSchema),
+            defaultValues: { confirmation: '' },
+        },
+    );
 
-    const handleDeleteAccount = async (e: React.MouseEvent) => {
-        const parsed = deleteAccountSchema.safeParse({ confirmation });
-        if (!parsed.success) {
-            e.preventDefault();
-            toast.error(parsed.error.issues[0]?.message ?? 'Niepoprawne dane');
-            return;
-        }
+    const confirmation = useWatch({
+        control: form.control,
+        name: 'confirmation',
+    });
 
+    const reset = () => form.reset({ confirmation: '' });
+
+    const handleDeleteAccount = form.handleSubmit(async (payload) => {
         try {
             setPending(true);
 
-            await deleteAccountAction(parsed.data);
+            await deleteAccountAction(payload);
 
             toast.success('Konto zostało dezaktywowane');
             setOpen(false);
@@ -69,7 +78,7 @@ export const DeleteAccountCard = () => {
         } finally {
             setPending(false);
         }
-    };
+    });
 
     return (
         <Card className="border-destructive/30 shadow-sm">
@@ -118,43 +127,57 @@ export const DeleteAccountCard = () => {
                             </AlertDialogDescription>
                         </AlertDialogHeader>
 
-                        <div className="space-y-2 py-4">
-                            <Label htmlFor="delete-confirmation">
-                                Wpisz <b>{DELETE_ACCOUNT_CONFIRM_PHRASE}</b> aby
-                                potwierdzić
-                            </Label>
-
-                            <Input
-                                id="delete-confirmation"
-                                placeholder={DELETE_ACCOUNT_CONFIRM_PHRASE}
-                                value={confirmation}
-                                onChange={(e) =>
-                                    setConfirmation(e.target.value)
-                                }
-                                disabled={pending}
-                                autoComplete="off"
-                            />
-                        </div>
-
-                        <AlertDialogFooter>
-                            <AlertDialogCancel
-                                className="w-full sm:w-auto"
-                                disabled={pending}
+                        <Form {...form}>
+                            <form
+                                onSubmit={handleDeleteAccount}
+                                className="space-y-4 py-4"
+                                aria-label="Formularz dezaktywacji konta"
+                                noValidate
                             >
-                                Anuluj
-                            </AlertDialogCancel>
+                                <InputFormField
+                                    control={form.control}
+                                    name="confirmation"
+                                    label={
+                                        <>
+                                            Wpisz{' '}
+                                            <b>
+                                                {DELETE_ACCOUNT_CONFIRM_PHRASE}
+                                            </b>{' '}
+                                            aby potwierdzić
+                                        </>
+                                    }
+                                    placeholder={DELETE_ACCOUNT_CONFIRM_PHRASE}
+                                    disabled={pending}
+                                    autoComplete="off"
+                                />
 
-                            <AlertDialogAction
-                                onClick={handleDeleteAccount}
-                                variant="destructive"
-                                className="w-full sm:w-auto"
-                                disabled={pending}
-                            >
-                                {pending
-                                    ? 'Dezaktywowanie...'
-                                    : 'Dezaktywuj konto'}
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel
+                                        type="button"
+                                        className="w-full sm:w-auto"
+                                        disabled={pending}
+                                    >
+                                        Anuluj
+                                    </AlertDialogCancel>
+
+                                    <Button
+                                        type="submit"
+                                        variant="destructive"
+                                        size="sm"
+                                        className="w-full sm:w-auto"
+                                        disabled={
+                                            pending ||
+                                            confirmation !==
+                                                DELETE_ACCOUNT_CONFIRM_PHRASE
+                                        }
+                                    >
+                                        {pending
+                                            ? 'Dezaktywowanie...'
+                                            : 'Dezaktywuj konto'}
+                                    </Button>
+                                </AlertDialogFooter>
+                            </form>
+                        </Form>
                     </AlertDialogContent>
                 </AlertDialog>
 
