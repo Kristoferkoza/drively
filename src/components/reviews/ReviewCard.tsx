@@ -8,8 +8,6 @@ import { formatDate } from '@/utils/date';
 
 import { ReviewStars } from './ReviewStars';
 
-const DEFAULT_EMPTY_COMMENT_LABEL = 'Opinia bez komentarza';
-
 export interface ReviewCardData {
     authorName: string;
     authorAvatarUrl: string | null;
@@ -25,8 +23,6 @@ interface ReviewCardProps<TReview extends ReviewCardData> {
     variant?: 'default' | 'compact';
     statusSlot?: ReactNode;
     className?: string;
-    emptyCommentLabel?: string;
-    showEmptyComment?: boolean;
 }
 
 const getCategoryLabel = (review: ReviewCardData) => {
@@ -40,11 +36,8 @@ export const ReviewCard = <TReview extends ReviewCardData>({
     variant = 'default',
     statusSlot,
     className,
-    emptyCommentLabel = DEFAULT_EMPTY_COMMENT_LABEL,
-    showEmptyComment = true,
 }: ReviewCardProps<TReview>) => {
     const comment = review.comment?.trim() ?? '';
-    const shouldShowComment = Boolean(comment) || showEmptyComment;
 
     return (
         <div
@@ -101,9 +94,9 @@ export const ReviewCard = <TReview extends ReviewCardData>({
                     </div>
                 </div>
 
-                {shouldShowComment && (
+                {comment && (
                     <p className="text-muted-foreground text-sm leading-relaxed">
-                        {comment || emptyCommentLabel}
+                        {comment}
                     </p>
                 )}
             </div>

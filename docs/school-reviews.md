@@ -104,7 +104,7 @@ src/components/reviews/RatingDistributionChart.tsx
 
 - Keep student submission and administrator-only moderation as separate flows.
 - Keep filters URL-backed so the staff page can be shared and refreshed without losing state.
-- Keep public and staff review rows on the shared `ReviewCard` and `ReviewStars`; route-specific wrappers should only provide schema-specific props such as staff visibility status.
+- Keep public and staff review rows on the shared `ReviewCard` and `ReviewStars`; route-specific wrappers should only provide schema-specific props such as staff visibility status. Empty comments should not render a placeholder paragraph in either context.
 - Keep public and staff rating charts on the shared `RatingDistributionChart`; route-specific wrappers should only handle URL state and copy.
 - Keep the school work-panel review page read-only; do not add school-managed publish/hide controls.
 - Add a new backend field, frontend schema field and documentation entry before adding official school replies to reviews.
