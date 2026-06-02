@@ -88,7 +88,10 @@ export const SchoolDetailsCards = ({
             )}
 
             {showCoursesAndPricing && (
-                <PricingCard schoolUuid={schoolDetails.uuid} />
+                <PricingCard
+                    schoolUuid={schoolDetails.uuid}
+                    stats={dashboard.pricing}
+                />
             )}
 
             {showExams && <ExamsCard schoolUuid={schoolDetails.uuid} />}

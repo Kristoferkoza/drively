@@ -1,19 +1,81 @@
 import { BookOpen } from 'lucide-react';
 
-import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
+import { Badge } from '@/components/ui/badge';
 
-export const PricingCard = ({ schoolUuid }: { schoolUuid: string }) => {
+import { pluralizePl } from '@/utils/pluralizePl';
+import { formatPriceWithCurrency } from '@/utils/price';
+
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
+import type { PricingStats } from '../../lib/dashboard-schemas';
+import { PricingMetricTile } from './PricingMetricTile';
+
+interface PricingCardProps {
+    schoolUuid: string;
+    stats: PricingStats;
+}
+
+const getLowestPriceLabel = (lowestPrice: number | null) => {
+    if (lowestPrice === null) return '—';
+
+    return formatPriceWithCurrency(lowestPrice);
+};
+
+const getOffersDescription = (activeOffersCount: number) =>
+    `${activeOffersCount} ${pluralizePl(activeOffersCount, {
+        one: 'aktywna oferta',
+        few: 'aktywne oferty',
+        many: 'aktywnych ofert',
+    })}`;
+
+export const PricingCard = ({ schoolUuid, stats }: PricingCardProps) => {
+    const hasActiveOffers = stats.activeOffersCount > 0;
+
     return (
         <DashboardCardWrapper
             title="Cennik"
             schoolUuid={schoolUuid}
             href="cennik"
             icon={BookOpen}
+            iconColor="purple"
+            description={getOffersDescription(stats.activeOffersCount)}
         >
-            <div className="py-2">
-                <p className="text-muted-foreground text-sm">
-                    Zawartość tej sekcji zostanie uzupełniona wkrótce.
-                </p>
+            <div className="space-y-4 py-2">
+                <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                    <PricingMetricTile
+                        value={stats.activeOffersCount}
+                        label="aktywne oferty"
+                    />
+                    <PricingMetricTile
+                        value={stats.activeCategoriesCount}
+                        label="kategorie"
+                    />
+                    <PricingMetricTile
+                        value={getLowestPriceLabel(stats.lowestPrice)}
+                        label="najniższa cena"
+                    />
+                    <PricingMetricTile
+                        value={stats.acceptingEnrollmentsCount}
+                        label="przyjmują zapisy"
+                    />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={hasActiveOffers ? 'success' : 'secondary'}>
+                        {stats.totalOffersCount}{' '}
+                        {pluralizePl(stats.totalOffersCount, {
+                            one: 'oferta w cenniku',
+                            few: 'oferty w cenniku',
+                            many: 'ofert w cenniku',
+                        })}
+                    </Badge>
+
+                    {!hasActiveOffers && (
+                        <p className="text-muted-foreground text-sm">
+                            Dodaj aktywną ofertę, żeby kursanci widzieli cennik
+                            w publicznej wyszukiwarce.
+                        </p>
+                    )}
+                </div>
             </div>
         </DashboardCardWrapper>
     );
