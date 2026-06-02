@@ -13,6 +13,7 @@ from apps.schools.models import (
     SchoolAnnouncement,
     SchoolCourseOffer,
     SchoolReview,
+    SchoolReviewStatus,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
 )
@@ -71,6 +72,7 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
     assert response.data["schools"] == [
         {"uuid": str(school.uuid), "name": "OSK AutoStart"}
     ]
+
 
 def test_school_dashboard_returns_card_data_for_manager():
     manager = create_user("dashboard-manager@example.com")
@@ -131,6 +133,25 @@ def test_school_dashboard_returns_card_data_for_manager():
         rating=5,
         date=timezone.localdate(),
         comment="Bardzo dobra szkoła jazdy.",
+        status=SchoolReviewStatus.PUBLIC,
+    )
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant oczekujący",
+        category=category,
+        rating=1,
+        date=timezone.localdate(),
+        comment="Opinia czeka na weryfikację.",
+        status=SchoolReviewStatus.PENDING,
+    )
+    SchoolReview.objects.create(
+        school=school,
+        author_name="Kursant ukryty",
+        category=category,
+        rating=2,
+        date=timezone.localdate(),
+        comment="Opinia ukryta w panelu szkoły.",
+        status=SchoolReviewStatus.HIDDEN,
     )
     SchoolCourseOffer.objects.create(
         school=school,
@@ -167,7 +188,20 @@ def test_school_dashboard_returns_card_data_for_manager():
         "inServiceCount": 0,
         "retiredCount": 0,
     }
-    assert response.data["reviews"]["reviewCount"] == 1
+    assert response.data["reviews"]["averageRating"] == 5.0
+    assert response.data["reviews"]["allCount"] == 3
+    assert response.data["reviews"]["publicCount"] == 1
+    assert response.data["reviews"]["pendingCount"] == 1
+    assert response.data["reviews"]["hiddenCount"] == 1
+    assert len(response.data["reviews"]["latestReviews"]) == 3
+    assert (
+        response.data["reviews"]["latestReviews"][0]["status"]
+        == SchoolReviewStatus.HIDDEN
+    )
+    assert (
+        response.data["reviews"]["latestReviews"][0]["categoryName"]
+        == category.name
+    )
     assert response.data["pricing"] == {
         "totalOffersCount": 2,
         "activeOffersCount": 2,
@@ -178,6 +212,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
     assert response.data["announcements"] == {"items": []}
     assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
 
 def test_school_dashboard_requires_school_membership():
     user = create_user("dashboard-outside@example.com")

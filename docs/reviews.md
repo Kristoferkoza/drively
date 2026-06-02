@@ -90,6 +90,8 @@ Staff review endpoints are scoped by a school membership:
 /api/v1/schools/memberships/{school_uuid}/reviews/
 ```
 
+The school dashboard endpoint also returns a lightweight `reviews` object for the overview card. It uses real `SchoolReview` rows instead of cached `DrivingSchool.rating` / `review_count` values, exposes all/public/pending/hidden counters, calculates `averageRating` from public reviews only and serializes the latest reviews with the same object shape as the staff list endpoint.
+
 ## Permissions
 
 `GET` requires `canViewReviews` or an equivalent manager preset containing that permission. School work-panel users can inspect feedback and rating trends, but they cannot change review visibility.

@@ -1,6 +1,6 @@
 """Dashboard payload selectors for the school panel."""
 
-from django.db.models import Avg, Min, Q, Sum
+from django.db.models import Avg, Count, Min, Q, Sum
 from django.utils import timezone
 
 from ..models import (
@@ -35,6 +35,7 @@ from ..permissions import (
 )
 from ..serializers import (
     SchoolAnnouncementSerializer,
+    SchoolReviewSerializer,
     build_weekly_availability,
     empty_weekly_availability,
 )
@@ -221,31 +222,51 @@ def get_school_dashboard_pricing(school, permissions):
     }
 
 
+def empty_school_dashboard_reviews():
+    return {
+        "averageRating": 0,
+        "allCount": 0,
+        "publicCount": 0,
+        "pendingCount": 0,
+        "hiddenCount": 0,
+        "latestReviews": [],
+    }
+
+
 def get_school_dashboard_reviews(school, permissions):
     if not has_any_work_permission(permissions, REVIEW_VIEW_PERMISSION_KEYS):
-        return {"averageRating": 0, "reviewCount": 0, "latestReviews": []}
+        return empty_school_dashboard_reviews()
 
-    reviews = SchoolReview.objects.filter(
-        school=school,
-        status=SchoolReviewStatus.PUBLIC,
-    ).order_by(
-        "-date",
-        "-id",
+    reviews = (
+        SchoolReview.objects.filter(school=school)
+        .select_related("author", "category")
+        .order_by("-date", "-id")
     )
-    aggregate = reviews.aggregate(average=Avg("rating"))
+    public_reviews = reviews.filter(status=SchoolReviewStatus.PUBLIC)
+    average = public_reviews.aggregate(average=Avg("rating"))["average"] or 0
+    counts = reviews.aggregate(
+        all_count=Count("id"),
+        public_count=Count(
+            "id",
+            filter=Q(status=SchoolReviewStatus.PUBLIC),
+        ),
+        pending_count=Count(
+            "id",
+            filter=Q(status=SchoolReviewStatus.PENDING),
+        ),
+        hidden_count=Count(
+            "id",
+            filter=Q(status=SchoolReviewStatus.HIDDEN),
+        ),
+    )
+
     return {
-        "averageRating": float(aggregate["average"] or school.rating or 0),
-        "reviewCount": reviews.count() or school.review_count,
-        "latestReviews": [
-            {
-                "uuid": str(review.uuid),
-                "authorName": review.author_name,
-                "rating": review.rating,
-                "date": review.date.isoformat(),
-                "preview": review.comment[:160],
-            }
-            for review in reviews[:3]
-        ],
+        "averageRating": round(float(average), 2),
+        "allCount": counts["all_count"],
+        "publicCount": counts["public_count"],
+        "pendingCount": counts["pending_count"],
+        "hiddenCount": counts["hidden_count"],
+        "latestReviews": SchoolReviewSerializer(reviews[:3], many=True).data,
     }
 
 
