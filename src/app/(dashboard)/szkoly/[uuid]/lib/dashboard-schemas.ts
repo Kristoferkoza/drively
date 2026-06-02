@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { drivingLessonsSchema } from '@/lib/lesson/schemas';
-import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
+import { createRawSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 
 import { announcementsPreviewSchema } from '../(announcement)/lib/schemas';
@@ -9,19 +9,15 @@ import { monthlyIncomeSchema } from '../(finances)/lib/schemas';
 import { staffStatsSchema } from '../(staff)/lib/schemas';
 import { studentsCardStatsSchema } from '../(students)/lib/schemas';
 import { vehiclesPreviewStatsSchema } from '../(vehicles)/lib/schemas';
-
-export const reviewPreviewSchema = z.object({
-    uuid: z.uuid(),
-    authorName: z.string(),
-    rating: z.int().min(1).max(5),
-    date: dateSchema,
-    preview: z.string(),
-});
+import { schoolReviewSchema } from '../opinie/lib/schemas';
 
 export const reviewsStatsSchema = z.object({
     averageRating: z.number(),
-    reviewCount: z.int(),
-    latestReviews: z.array(reviewPreviewSchema),
+    allCount: z.int().nonnegative(),
+    publicCount: z.int().nonnegative(),
+    pendingCount: z.int().nonnegative(),
+    hiddenCount: z.int().nonnegative(),
+    latestReviews: z.array(schoolReviewSchema),
 });
 
 export const pricingStatsSchema = z.object({
@@ -47,7 +43,6 @@ export const schoolDashboardSchema = z.object({
 
 export const rawSchoolDashboardSchema = createRawSchema(schoolDashboardSchema);
 
-export type ReviewPreview = z.infer<typeof reviewPreviewSchema>;
 export type ReviewsStats = z.infer<typeof reviewsStatsSchema>;
 export type PricingStats = z.infer<typeof pricingStatsSchema>;
 export type SchoolDashboardData = z.infer<typeof schoolDashboardSchema>;

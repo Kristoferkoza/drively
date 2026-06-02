@@ -45,6 +45,8 @@ School staff view reviews under:
 
 The page is available to staff memberships with the `reviewView` permission group. It is intentionally read-only: schools cannot publish or hide reviews.
 
+The school dashboard also includes an “Opinie kursantów” preview card. It uses the dashboard `reviews` summary for all/public/pending/hidden counters, calculates the average from public reviews only and renders latest review previews with the same row component as the full staff reviews page.
+
 ## Backend contract
 
 The staff page reads reviews from:

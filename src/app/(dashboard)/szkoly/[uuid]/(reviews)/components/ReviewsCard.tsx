@@ -1,9 +1,42 @@
 import { Star } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { ReviewsStats } from '../../lib/dashboard-schemas';
+import { ReviewCard } from '../../opinie/components/ReviewCard';
+
+const formatAverageRating = (rating: number): string =>
+    rating > 0 ? rating.toFixed(1).replace('.', ',') : '—';
+
+const reviewCountItems = (stats: ReviewsStats) => [
+    {
+        label: 'Wszystkie',
+        value: stats.allCount,
+    },
+    {
+        label: 'Publiczne',
+        value: stats.publicCount,
+    },
+    {
+        label: 'Oczekujące',
+        value: stats.pendingCount,
+    },
+    {
+        label: 'Ukryte',
+        value: stats.hiddenCount,
+    },
+];
+
+interface ReviewsCountTileProps {
+    label: string;
+    value: number;
+}
+
+const ReviewsCountTile = ({ label, value }: ReviewsCountTileProps) => (
+    <div className="rounded-lg border px-3 py-2">
+        <p className="text-lg font-bold tabular-nums">{value}</p>
+        <p className="text-muted-foreground text-xs">{label}</p>
+    </div>
+);
 
 export const ReviewsCard = ({
     schoolUuid,
@@ -11,60 +44,53 @@ export const ReviewsCard = ({
 }: {
     schoolUuid: string;
     stats: ReviewsStats;
-}) => {
-    const formattedRating = stats.averageRating.toFixed(1);
-
-    return (
-        <DashboardCardWrapper
-            title="Opinie i zdawalność"
-            schoolUuid={schoolUuid}
-            href="opinie"
-            icon={Star}
-            iconColor="yellow"
-        >
-            <div className="space-y-3 py-2">
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <p className="text-3xl font-bold tabular-nums">
-                            {formattedRating}
-                        </p>
-                        <p className="text-muted-foreground text-sm">
-                            średnia ocen
-                        </p>
-                    </div>
-
-                    <Badge variant="secondary">
-                        {stats.reviewCount} opinii
-                    </Badge>
+}) => (
+    <DashboardCardWrapper
+        title="Opinie kursantów"
+        schoolUuid={schoolUuid}
+        href="opinie"
+        icon={Star}
+        iconColor="yellow"
+        description="Średnia liczona z publicznych opinii"
+    >
+        <div className="space-y-4 py-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p className="text-3xl font-bold tabular-nums">
+                        {formatAverageRating(stats.averageRating)}
+                    </p>
+                    <p className="text-muted-foreground text-sm">
+                        średnia ocena
+                    </p>
                 </div>
 
-                {stats.latestReviews.length > 0 ? (
-                    <div className="space-y-2">
-                        {stats.latestReviews.slice(0, 2).map((review) => (
-                            <div
-                                key={review.uuid}
-                                className="rounded-lg border px-3 py-2 text-sm"
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <strong>{review.authorName}</strong>
-                                    <span className="text-muted-foreground text-xs">
-                                        {review.rating}/5
-                                    </span>
-                                </div>
-                                {review.preview && (
-                                    <p className="text-muted-foreground mt-1 line-clamp-2">
-                                        {review.preview}
-                                    </p>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-muted-foreground text-sm">
-                        Brak opinii do wyświetlenia.
-                    </p>
-                )}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {reviewCountItems(stats).map((item) => (
+                        <ReviewsCountTile
+                            key={item.label}
+                            label={item.label}
+                            value={item.value}
+                        />
+                    ))}
+                </div>
             </div>
-        </DashboardCardWrapper>
-    );
-};
+
+            {stats.latestReviews.length > 0 ? (
+                <div className="space-y-2">
+                    <p className="text-sm font-bold">Ostatnie opinie</p>
+                    {stats.latestReviews.slice(0, 3).map((review) => (
+                        <ReviewCard
+                            key={review.uuid}
+                            review={review}
+                            variant="compact"
+                        />
+                    ))}
+                </div>
+            ) : (
+                <p className="text-muted-foreground text-sm">
+                    Brak opinii do wyświetlenia.
+                </p>
+            )}
+        </div>
+    </DashboardCardWrapper>
+);

@@ -32,7 +32,7 @@ export const SchoolDetailsCards = ({
     const showExams = canAccessSchoolSection(p, 'exams');
     const showFinances = canAccessSchoolSection(p, 'finances');
     const showCoursesAndPricing = canAccessSchoolSection(p, 'pricing');
-    const showReviewsAndPassRate = canAccessSchoolSection(p, 'reviews');
+    const showReviews = canAccessSchoolSection(p, 'reviews');
     const showReports = canAccessSchoolSection(p, 'reports');
 
     return (
@@ -80,7 +80,7 @@ export const SchoolDetailsCards = ({
                 />
             )}
 
-            {showReviewsAndPassRate && (
+            {showReviews && (
                 <ReviewsCard
                     schoolUuid={schoolDetails.uuid}
                     stats={dashboard.reviews}
