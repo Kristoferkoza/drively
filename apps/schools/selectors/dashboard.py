@@ -1,6 +1,6 @@
 """Dashboard payload selectors for the school panel."""
 
-from django.db.models import Avg, Q, Sum
+from django.db.models import Avg, Min, Q, Sum
 from django.utils import timezone
 
 from ..models import (
@@ -12,6 +12,7 @@ from ..models import (
     DrivingLessonStatus,
     SchoolAnnouncement,
     SchoolAnnouncementVisibility,
+    SchoolCourseOffer,
     SchoolReview,
     SchoolReviewStatus,
     SchoolStaffJoinRequest,
@@ -23,6 +24,7 @@ from ..models import (
 from ..permissions import (
     FINANCE_VIEW_PERMISSION_KEYS,
     LESSON_VIEW_PERMISSION_KEYS,
+    PRICING_VIEW_PERMISSION_KEYS,
     REVIEW_VIEW_PERMISSION_KEYS,
     STAFF_MANAGE_PERMISSION_KEYS,
     STAFF_VIEW_PERMISSION_KEYS,
@@ -195,6 +197,30 @@ def get_school_dashboard_finances(school, permissions):
     ]
 
 
+def get_school_dashboard_pricing(school, permissions):
+    if not has_any_work_permission(permissions, PRICING_VIEW_PERMISSION_KEYS):
+        return {
+            "totalOffersCount": 0,
+            "activeOffersCount": 0,
+            "activeCategoriesCount": 0,
+            "acceptingEnrollmentsCount": 0,
+            "lowestPrice": None,
+        }
+
+    offers = SchoolCourseOffer.objects.filter(school=school)
+    active_offers = offers.filter(is_active=True, category__is_active=True)
+
+    return {
+        "totalOffersCount": offers.count(),
+        "activeOffersCount": active_offers.count(),
+        "activeCategoriesCount": active_offers.values("category_id").distinct().count(),
+        "acceptingEnrollmentsCount": active_offers.filter(
+            accepts_enrollments=True,
+        ).count(),
+        "lowestPrice": active_offers.aggregate(lowest=Min("base_price"))["lowest"],
+    }
+
+
 def get_school_dashboard_reviews(school, permissions):
     if not has_any_work_permission(permissions, REVIEW_VIEW_PERMISSION_KEYS):
         return {"averageRating": 0, "reviewCount": 0, "latestReviews": []}
@@ -234,6 +260,7 @@ def build_school_dashboard_payload(membership):
         "vehicles": get_school_dashboard_vehicles(school, permissions),
         "finances": get_school_dashboard_finances(school, permissions),
         "reviews": get_school_dashboard_reviews(school, permissions),
+        "pricing": get_school_dashboard_pricing(school, permissions),
         "myAvailability": (
             build_weekly_availability(list(get_availability_slots(school, membership)))
             if has_work_permission(permissions, "canTeachLessons")

@@ -34,6 +34,14 @@ GET /api/v1/schools/memberships/{school_uuid}/
 
 It returns membership permissions plus public-profile school data used by the staff-facing overview: description, contact fields, website, image URL, opening-hours label, rating, review count, pass rate, active public course categories, precise Google Maps location and registry verification metadata. Keep this endpoint aligned with school settings and public discovery fields so staff members can verify how their school profile is presented without opening separate modules.
 
+The dashboard endpoint also includes a lightweight `pricing` summary for the overview card:
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/dashboard/
+```
+
+The summary is permission-gated by pricing view permissions and contains only counters used by the overview: total offers, active offers, active categories, offers accepting enrollments and the lowest active base price. The full `/course-offers/` endpoint remains the source of truth for detailed course-offer rows, extras and management actions.
+
 ## Access model
 
 Access depends on an active `SchoolStaffMembership` and work permissions. Pages should resolve access once using frontend helpers and pass the resulting `school`, `membership`, and `permissions` data down to components.

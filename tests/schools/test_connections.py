@@ -163,6 +163,7 @@ def test_school_membership_detail_includes_public_profile_data():
     school.registry_verified_at = timezone.now()
     school.is_registry_verified = True
     school.save()
+    school.refresh_from_db()
     category = get_category("B")
     SchoolCourseOffer.objects.create(school=school, category=category)
     SchoolStaffMembership.objects.create(

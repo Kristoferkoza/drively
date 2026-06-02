@@ -11,6 +11,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     SchoolAnnouncement,
+    SchoolCourseOffer,
     SchoolReview,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
@@ -78,6 +79,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     school = create_school("OSK Dashboard")
     create_weekly_availability(school)
     category = get_category("B")
+    category_a = get_category("A")
     membership = SchoolStaffMembership.objects.create(
         user=manager,
         school=school,
@@ -130,6 +132,20 @@ def test_school_dashboard_returns_card_data_for_manager():
         date=timezone.localdate(),
         comment="Bardzo dobra szkoła jazdy.",
     )
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs standardowy B",
+        base_price=3200,
+        accepts_enrollments=True,
+    )
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_a,
+        name="Kurs ekspresowy A",
+        base_price=2600,
+        accepts_enrollments=False,
+    )
 
     client = APIClient()
     client.force_authenticate(user=manager)
@@ -152,6 +168,13 @@ def test_school_dashboard_returns_card_data_for_manager():
         "retiredCount": 0,
     }
     assert response.data["reviews"]["reviewCount"] == 1
+    assert response.data["pricing"] == {
+        "totalOffersCount": 2,
+        "activeOffersCount": 2,
+        "activeCategoriesCount": 2,
+        "acceptingEnrollmentsCount": 1,
+        "lowestPrice": 2600,
+    }
     assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
     assert response.data["announcements"] == {"items": []}
     assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True

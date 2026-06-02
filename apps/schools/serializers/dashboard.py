@@ -10,5 +10,6 @@ class SchoolDashboardSerializer(serializers.Serializer):
     vehicles = serializers.DictField()
     finances = serializers.ListField(child=serializers.DictField())
     reviews = serializers.DictField()
+    pricing = serializers.DictField()
     myAvailability = serializers.DictField()
     schoolAvailability = serializers.DictField()
