@@ -1,0 +1,45 @@
+'use client';
+
+import type { TransitionStartFunction } from 'react';
+
+import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+
+import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
+
+import type { SchoolReviewsSummary } from '../lib/schemas';
+
+interface ReviewsRatingChartProps {
+    summary: SchoolReviewsSummary;
+    startTransition: TransitionStartFunction;
+}
+
+export const ReviewsRatingChart = ({
+    summary,
+    startTransition,
+}: ReviewsRatingChartProps) => {
+    const [{ ocena }, setFilters] = useQueryStates(
+        {
+            ocena: parseAsString.withDefault(''),
+            page: parseAsIndex.withDefault(0),
+        },
+        {
+            shallow: false,
+            startTransition,
+        },
+    );
+
+    const handleRatingClick = (rating: number) => {
+        const nextRating = ocena === String(rating) ? null : String(rating);
+        void setFilters({ ocena: nextRating, page: 0 });
+    };
+
+    return (
+        <RatingDistributionChart
+            ratingCounts={summary.ratingCounts}
+            activeRating={ocena}
+            description="Wykres obejmuje wszystkie opinie szkoły: publiczne, oczekujące i ukryte."
+            summaryLabel={`Średnia publicznych ${summary.averageRating.toFixed(2)} z ${summary.publicCount} opinii`}
+            onRatingClick={handleRatingClick}
+        />
+    );
+};

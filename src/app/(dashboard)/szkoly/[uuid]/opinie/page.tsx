@@ -35,7 +35,7 @@ export default async function ReviewsPage({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                title="Opinie i zdawalność"
+                title="Opinie kursantów"
                 icon={Star}
                 iconColor="yellow"
                 backLinkHref={`/szkoly/${uuid}`}

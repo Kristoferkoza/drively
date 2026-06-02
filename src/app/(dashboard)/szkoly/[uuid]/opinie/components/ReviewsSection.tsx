@@ -7,6 +7,7 @@ import { Pagination } from '@/components/pagination';
 import type { SchoolReview, SchoolReviewsSummary } from '../lib/schemas';
 import { ReviewCard } from './ReviewCard';
 import { ReviewsFilters } from './ReviewsFilters';
+import { ReviewsRatingChart } from './ReviewsRatingChart';
 
 interface ReviewsSectionProps {
     reviews: SchoolReview[];
@@ -22,7 +23,12 @@ export const ReviewsSection = ({
     const [pending, startTransition] = useTransition();
 
     return (
-        <section className="space-y-4">
+        <section className="space-y-6">
+            <ReviewsRatingChart
+                summary={summary}
+                startTransition={startTransition}
+            />
+
             <ReviewsFilters
                 summary={summary}
                 startTransition={startTransition}

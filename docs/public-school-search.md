@@ -57,7 +57,7 @@ The page calls `GET /api/v1/schools/public/{school_uuid}/reviews/` and supports:
 - `sortowanie` / `sortBy` - `date-desc`, `date-asc`, `rating-desc` or `rating-asc`,
 - `limit` and `offset` - pagination.
 
-The response includes a stable `summary.ratingCounts` array for the 5-1 star chart. Clicking a chart row sets the matching `ocena` URL filter and resets pagination. The primary review filters stay visible above the list: category is a standard select, while rating uses a five-star control that fills stars up to the selected value and writes the exact `ocena` filter.
+The response includes a stable `summary.ratingCounts` array for the 5-1 star chart. The public chart uses the shared `RatingDistributionChart` presentation component; its route wrapper only handles the public review `ocena` URL filter. Clicking a chart row sets the matching `ocena` URL filter and resets pagination. The primary review filters stay visible above the list: category is a standard select, while rating uses a five-star control that fills stars up to the selected value and writes the exact `ocena` filter.
 
 Star-only reviews with blank comments are rendered with an explicit "Opinia bez komentarza" placeholder instead of an empty paragraph.
 
