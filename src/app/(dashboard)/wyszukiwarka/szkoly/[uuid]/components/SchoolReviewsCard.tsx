@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ChevronRight, Star } from 'lucide-react';
 
+import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -9,7 +10,6 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { Review } from '../lib/schemas';
-import { ReviewCard } from './ReviewCard';
 
 interface SchoolReviewsCardProps {
     schoolUuid: string;

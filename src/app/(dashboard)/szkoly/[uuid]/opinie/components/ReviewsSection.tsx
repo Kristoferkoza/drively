@@ -3,9 +3,10 @@
 import { useTransition } from 'react';
 
 import { Pagination } from '@/components/pagination';
+import { ReviewCard } from '@/components/reviews/ReviewCard';
 
 import type { SchoolReview, SchoolReviewsSummary } from '../lib/schemas';
-import { ReviewCard } from './ReviewCard';
+import { ReviewVisibilityBadge } from './ReviewVisibilityBadge';
 import { ReviewsFilters } from './ReviewsFilters';
 import { ReviewsRatingChart } from './ReviewsRatingChart';
 
@@ -42,7 +43,15 @@ export const ReviewsSection = ({
                 <div className="space-y-3">
                     {reviews.length > 0 ? (
                         reviews.map((review) => (
-                            <ReviewCard key={review.uuid} review={review} />
+                            <ReviewCard
+                                key={review.uuid}
+                                review={review}
+                                statusSlot={
+                                    <ReviewVisibilityBadge
+                                        status={review.status}
+                                    />
+                                }
+                            />
                         ))
                     ) : (
                         <div className="border-border text-muted-foreground rounded-xl border p-6 text-center text-sm">

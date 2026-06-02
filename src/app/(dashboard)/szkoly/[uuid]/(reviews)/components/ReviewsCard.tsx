@@ -1,8 +1,10 @@
 import { Star } from 'lucide-react';
 
+import { ReviewCard } from '@/components/reviews/ReviewCard';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { ReviewsStats } from '../../lib/dashboard-schemas';
-import { ReviewCard } from '../../opinie/components/ReviewCard';
+import { ReviewVisibilityBadge } from '../../opinie/components/ReviewVisibilityBadge';
 
 const formatAverageRating = (rating: number): string =>
     rating > 0 ? rating.toFixed(1).replace('.', ',') : '—';
@@ -83,6 +85,9 @@ export const ReviewsCard = ({
                             key={review.uuid}
                             review={review}
                             variant="compact"
+                            statusSlot={
+                                <ReviewVisibilityBadge status={review.status} />
+                            }
                         />
                     ))}
                 </div>
