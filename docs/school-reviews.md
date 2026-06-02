@@ -45,7 +45,7 @@ School staff view reviews under:
 
 The page is available to staff memberships with the `reviewView` permission group. It is intentionally read-only: schools cannot publish or hide reviews.
 
-The school dashboard also includes an “Opinie kursantów” preview card. It uses the dashboard `reviews` summary for all/public/pending/hidden counters, calculates the average from public reviews only and renders latest review previews with the same row component as the full staff reviews page.
+The school dashboard also includes an “Opinie kursantów” preview card. It uses the dashboard `reviews` summary for all/public/pending/hidden counters, calculates the average from public reviews only and renders latest review previews with the same shared review card presentation as the full staff reviews page.
 
 The full staff reviews page shows a rating distribution chart above the filters. The chart uses the stable `summary.ratingCounts` data and includes all school reviews visible to staff, including `PUBLIC`, `PENDING` and `HIDDEN`. The average displayed next to the chart is still calculated from public reviews only. Clicking a chart row sets the `ocena` URL filter and resets pagination.
 
@@ -94,6 +94,9 @@ src/app/(dashboard)/szkoly/[uuid]/opinie/lib/searchParams.ts
 src/app/(dashboard)/szkoly/[uuid]/opinie/components/ReviewsSection.tsx
 src/app/(dashboard)/szkoly/[uuid]/opinie/components/ReviewsRatingChart.tsx
 src/app/(dashboard)/szkoly/[uuid]/opinie/components/ReviewCard.tsx
+src/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/components/ReviewCard.tsx
+src/components/reviews/ReviewCard.tsx
+src/components/reviews/ReviewStars.tsx
 src/components/reviews/RatingDistributionChart.tsx
 ```
 
@@ -101,6 +104,7 @@ src/components/reviews/RatingDistributionChart.tsx
 
 - Keep student submission and administrator-only moderation as separate flows.
 - Keep filters URL-backed so the staff page can be shared and refreshed without losing state.
+- Keep public and staff review rows on the shared `ReviewCard` and `ReviewStars`; route-specific wrappers should only provide schema-specific props such as staff visibility status.
 - Keep public and staff rating charts on the shared `RatingDistributionChart`; route-specific wrappers should only handle URL state and copy.
 - Keep the school work-panel review page read-only; do not add school-managed publish/hide controls.
 - Add a new backend field, frontend schema field and documentation entry before adding official school replies to reviews.
