@@ -112,4 +112,4 @@ The frontend settings area maps the same payload into tabs:
 - `Preferencje` edits the school active/public visibility flag.
 - `Godziny pracy` remains backed by the availability endpoint, not the settings endpoint.
 
-When a settings form is saved, the frontend revalidates the school dashboard and settings pages so the header, cards, Google Maps link and public-search visibility state stay consistent.
+When a settings form is saved, the frontend revalidates the school dashboard and settings pages so the overview card, header, Google Maps link and public-search visibility state stay consistent. The school overview reads those profile fields from the membership detail endpoint, while editing remains centralized in this settings endpoint.

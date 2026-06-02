@@ -24,6 +24,16 @@ Base path:
 - Ustawienia — school settings.
 - Opinie — review list, rating counters and visibility moderation.
 
+## School overview data
+
+The membership detail endpoint backs the main school overview header/card:
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/
+```
+
+It returns membership permissions plus public-profile school data used by the staff-facing overview: description, contact fields, website, image URL, opening-hours label, rating, review count, pass rate, active public course categories, precise Google Maps location and registry verification metadata. Keep this endpoint aligned with school settings and public discovery fields so staff members can verify how their school profile is presented without opening separate modules.
+
 ## Access model
 
 Access depends on an active `SchoolStaffMembership` and work permissions. Pages should resolve access once using frontend helpers and pass the resulting `school`, `membership`, and `permissions` data down to components.
