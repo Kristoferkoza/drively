@@ -1,30 +1,7 @@
-import { XIcon } from 'lucide-react';
-
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-export interface ActiveFilterChip {
-    key: string;
-    label: string;
-    onRemove: () => void;
-}
-
-const ActiveFilterBadge = ({
-    label,
-    onRemove,
-}: Omit<ActiveFilterChip, 'key'>) => (
-    <Badge className="gap-1 pr-1" showIcon={false}>
-        <span>{label}</span>
-        <button
-            type="button"
-            className="hover:bg-background/80 rounded-sm p-0.5"
-            onClick={onRemove}
-            aria-label={`Usuń filtr: ${label}`}
-        >
-            <XIcon className="size-3" aria-hidden="true" />
-        </button>
-    </Badge>
-);
+import type { ActiveFilterChip } from '../lib/filterTypes';
+import { ActiveFilterBadge } from './ActiveFilterBadge';
 
 interface SchoolActiveFiltersProps {
     activeFilters: ActiveFilterChip[];
@@ -38,19 +15,22 @@ export const SchoolActiveFilters = ({
     if (activeFilters.length === 0) return null;
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
-            {activeFilters.map(({ key, ...filter }) => (
-                <ActiveFilterBadge key={key} {...filter} />
-            ))}
+        <div className="border-primary/15 bg-primary/5 rounded-md border px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2">
+                {activeFilters.map(({ key, ...filter }) => (
+                    <ActiveFilterBadge key={key} {...filter} />
+                ))}
 
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onClearAll}
-            >
-                Wyczyść wszystkie filtry
-            </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-primary hover:bg-primary/10 hover:text-primary"
+                    onClick={onClearAll}
+                >
+                    Wyczyść wszystkie filtry
+                </Button>
+            </div>
         </div>
     );
 };

@@ -1,12 +1,24 @@
 import { LocateFixed, MapPinOff } from 'lucide-react';
 
 import { SearchInput } from '@/components/inputs/SearchInput';
-import { SingleSelect, type SelectOption } from '@/components/select';
+import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+
+import {
+    LOCATION_RADIUS_OPTIONS,
+    MIN_PASS_RATE_OPTIONS,
+    MIN_PRACTICE_HOURS_OPTIONS,
+    MIN_RATING_OPTIONS,
+} from '../lib/filterOptions';
+import type {
+    SchoolSearchActions,
+    SchoolSearchFilters,
+    SchoolSearchFlags,
+} from '../lib/filterTypes';
 
 interface PriceRangeFiltersProps {
     cenaOd: string;
@@ -23,65 +35,21 @@ interface CheckboxFilterOptionProps {
 }
 
 interface BooleanFiltersProps {
-    hasAvailableNowFilter: boolean;
-    hasInstallmentsFilter: boolean;
-    hasVerifiedFilter: boolean;
-    onAvailableNowChange: (checked: boolean) => void;
-    onInstallmentsChange: (checked: boolean) => void;
-    onVerifiedOnlyChange: (checked: boolean) => void;
+    actions: SchoolSearchActions;
+    flags: SchoolSearchFlags;
 }
 
 interface LocationFilterSectionProps {
-    hasLocationFilter: boolean;
-    isLocating: boolean;
-    locationError: string;
-    radiusKm: string;
-    onClearLocation: () => void;
-    onRadiusChange: (value: string | null) => void;
-    onRequestLocation: () => void;
+    actions: SchoolSearchActions;
+    filters: SchoolSearchFilters;
+    flags: SchoolSearchFlags;
 }
 
-interface SchoolAdvancedFiltersProps
-    extends
-        PriceRangeFiltersProps,
-        BooleanFiltersProps,
-        LocationFilterSectionProps {
-    minGodzinPraktyki: string;
-    minOcena: string;
-    minZdawalnosc: string;
-    miasto: string;
-    onCityChange: (value: string | null) => void;
-    onMinPassRateChange: (value: string | null) => void;
-    onMinPracticeHoursChange: (value: string | null) => void;
-    onMinRatingChange: (value: string | null) => void;
+interface SchoolAdvancedFiltersProps {
+    actions: SchoolSearchActions;
+    filters: SchoolSearchFilters;
+    flags: SchoolSearchFlags;
 }
-
-const LOCATION_RADIUS_OPTIONS: SelectOption[] = [
-    { label: 'do 5 km', value: '5' },
-    { label: 'do 10 km', value: '10' },
-    { label: 'do 25 km', value: '25' },
-    { label: 'do 50 km', value: '50' },
-];
-
-const MIN_RATING_OPTIONS: SelectOption[] = [
-    { label: 'min. 4,0', value: '4' },
-    { label: 'min. 4,5', value: '4.5' },
-    { label: 'min. 4,8', value: '4.8' },
-];
-
-const MIN_PASS_RATE_OPTIONS: SelectOption[] = [
-    { label: 'min. 50%', value: '50' },
-    { label: 'min. 60%', value: '60' },
-    { label: 'min. 70%', value: '70' },
-    { label: 'min. 80%', value: '80' },
-];
-
-const MIN_PRACTICE_HOURS_OPTIONS: SelectOption[] = [
-    { label: 'min. 20 godzin', value: '20' },
-    { label: 'min. 30 godzin', value: '30' },
-    { label: 'min. 40 godzin', value: '40' },
-    { label: 'min. 50 godzin', value: '50' },
-];
 
 const PriceRangeFilters = ({
     cenaOd,
@@ -138,46 +106,35 @@ const CheckboxFilterOption = ({
     </div>
 );
 
-const BooleanFilters = ({
-    hasAvailableNowFilter,
-    hasInstallmentsFilter,
-    hasVerifiedFilter,
-    onAvailableNowChange,
-    onInstallmentsChange,
-    onVerifiedOnlyChange,
-}: BooleanFiltersProps) => (
+const BooleanFilters = ({ actions, flags }: BooleanFiltersProps) => (
     <div className="space-y-3 rounded-lg border p-3">
         <CheckboxFilterOption
             id="installments-filter"
-            checked={hasInstallmentsFilter}
+            checked={flags.hasInstallmentsFilter}
             label="Pokazuj tylko kursy z dostępnymi ratami"
-            onCheckedChange={onInstallmentsChange}
+            onCheckedChange={actions.setInstallments}
         />
 
         <CheckboxFilterOption
             id="verified-school-filter"
-            checked={hasVerifiedFilter}
+            checked={flags.hasVerifiedFilter}
             label="Pokazuj tylko zweryfikowane OSK"
-            onCheckedChange={onVerifiedOnlyChange}
+            onCheckedChange={actions.setVerifiedOnly}
         />
 
         <CheckboxFilterOption
             id="available-now-filter"
-            checked={hasAvailableNowFilter}
+            checked={flags.hasAvailableNowFilter}
             label="Pokazuj tylko kursy, które możesz rozpocząć teraz"
-            onCheckedChange={onAvailableNowChange}
+            onCheckedChange={actions.setAvailableNow}
         />
     </div>
 );
 
 const LocationFilterSection = ({
-    hasLocationFilter,
-    isLocating,
-    locationError,
-    radiusKm,
-    onClearLocation,
-    onRadiusChange,
-    onRequestLocation,
+    actions,
+    filters,
+    flags,
 }: LocationFilterSectionProps) => (
     <div className="space-y-3 rounded-lg border p-3">
         <div className="space-y-1">
@@ -192,10 +149,10 @@ const LocationFilterSection = ({
             type="button"
             variant="outline"
             className="w-full"
-            onClick={onRequestLocation}
-            disabled={isLocating}
+            onClick={actions.requestLocation}
+            disabled={flags.isLocating}
         >
-            {isLocating ? (
+            {flags.isLocating ? (
                 <Spinner />
             ) : (
                 <LocateFixed className="size-4" aria-hidden="true" />
@@ -203,13 +160,13 @@ const LocationFilterSection = ({
             Użyj mojej lokalizacji
         </Button>
 
-        {hasLocationFilter && (
+        {flags.hasLocationFilter && (
             <div className="space-y-3">
                 <SingleSelect
                     label="Promień wyszukiwania"
                     options={LOCATION_RADIUS_OPTIONS}
-                    value={radiusKm || '10'}
-                    onValueChange={onRadiusChange}
+                    value={filters.radiusKm || '10'}
+                    onValueChange={actions.setRadius}
                     showClearOption={false}
                 />
 
@@ -218,7 +175,7 @@ const LocationFilterSection = ({
                     variant="ghost"
                     size="sm"
                     className="w-full"
-                    onClick={onClearLocation}
+                    onClick={actions.clearLocationFilter}
                 >
                     <MapPinOff className="size-4" aria-hidden="true" />
                     Wyczyść lokalizację
@@ -226,38 +183,16 @@ const LocationFilterSection = ({
             </div>
         )}
 
-        {locationError && (
-            <p className="text-destructive text-xs">{locationError}</p>
+        {flags.locationError && (
+            <p className="text-destructive text-xs">{flags.locationError}</p>
         )}
     </div>
 );
 
 export const SchoolAdvancedFilters = ({
-    cenaOd,
-    cenaDo,
-    hasAvailableNowFilter,
-    hasInstallmentsFilter,
-    hasLocationFilter,
-    hasVerifiedFilter,
-    isLocating,
-    locationError,
-    minGodzinPraktyki,
-    minOcena,
-    minZdawalnosc,
-    miasto,
-    radiusKm,
-    onAvailableNowChange,
-    onCityChange,
-    onClearLocation,
-    onInstallmentsChange,
-    onMinPassRateChange,
-    onMinPracticeHoursChange,
-    onMinRatingChange,
-    onPriceFromChange,
-    onPriceToChange,
-    onRadiusChange,
-    onRequestLocation,
-    onVerifiedOnlyChange,
+    actions,
+    filters,
+    flags,
 }: SchoolAdvancedFiltersProps) => (
     <div className="space-y-4">
         <div className="space-y-2">
@@ -267,61 +202,50 @@ export const SchoolAdvancedFilters = ({
             <SearchInput
                 id="city"
                 placeholder="Wpisz miasto"
-                value={miasto}
-                onChange={(event) => onCityChange(event.target.value)}
-                onClear={() => onCityChange(null)}
+                value={filters.miasto}
+                onChange={(event) => actions.setCity(event.target.value)}
+                onClear={() => actions.setCity(null)}
                 className="w-full max-w-90 min-w-50"
             />
         </div>
 
         <PriceRangeFilters
-            cenaOd={cenaOd}
-            cenaDo={cenaDo}
-            onPriceFromChange={onPriceFromChange}
-            onPriceToChange={onPriceToChange}
+            cenaOd={filters.cenaOd}
+            cenaDo={filters.cenaDo}
+            onPriceFromChange={actions.setPriceFrom}
+            onPriceToChange={actions.setPriceTo}
         />
 
         <SingleSelect
             label="Minimalna ocena"
             placeholder="Dowolna ocena"
             options={MIN_RATING_OPTIONS}
-            value={minOcena}
-            onValueChange={onMinRatingChange}
+            value={filters.minOcena}
+            onValueChange={actions.setMinRating}
         />
 
         <SingleSelect
             label="Minimalna zdawalność"
             placeholder="Dowolna zdawalność"
             options={MIN_PASS_RATE_OPTIONS}
-            value={minZdawalnosc}
-            onValueChange={onMinPassRateChange}
+            value={filters.minZdawalnosc}
+            onValueChange={actions.setMinPassRate}
         />
 
         <SingleSelect
             label="Liczba godzin praktyki"
             placeholder="Dowolna liczba godzin"
             options={MIN_PRACTICE_HOURS_OPTIONS}
-            value={minGodzinPraktyki}
-            onValueChange={onMinPracticeHoursChange}
+            value={filters.minGodzinPraktyki}
+            onValueChange={actions.setMinPracticeHours}
         />
 
-        <BooleanFilters
-            hasAvailableNowFilter={hasAvailableNowFilter}
-            hasInstallmentsFilter={hasInstallmentsFilter}
-            hasVerifiedFilter={hasVerifiedFilter}
-            onAvailableNowChange={onAvailableNowChange}
-            onInstallmentsChange={onInstallmentsChange}
-            onVerifiedOnlyChange={onVerifiedOnlyChange}
-        />
+        <BooleanFilters actions={actions} flags={flags} />
 
         <LocationFilterSection
-            hasLocationFilter={hasLocationFilter}
-            isLocating={isLocating}
-            locationError={locationError}
-            radiusKm={radiusKm}
-            onClearLocation={onClearLocation}
-            onRadiusChange={onRadiusChange}
-            onRequestLocation={onRequestLocation}
+            actions={actions}
+            filters={filters}
+            flags={flags}
         />
     </div>
 );
