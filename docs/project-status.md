@@ -46,7 +46,7 @@ The following area is still intentionally unfinished and should not be used as p
 - The old global `src/lib/profile` service has been removed because it targeted the deprecated `/api/v1/me/profile` endpoint and had no active consumers.
 
 - School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
-- School dashboard cards no longer keep local `lib/mock.ts` fixtures. The school overview reads membership details and dashboard summaries from backend-backed server helpers.
+- School dashboard cards no longer keep local `lib/mock.ts` fixtures. The school overview reads membership details and dashboard summaries from backend-backed server helpers. The membership details payload also powers the staff-facing public-profile summary card with description, image, contact, website, Google Maps location, categories, rating, pass rate and registry verification metadata. The summary card is split into focused profile, contact and availability subcomponents so future profile-field changes stay localized.
 - School reviews now use real backend data through `/api/v1/schools/memberships/{school_uuid}/reviews/` and no longer render a WIP placeholder.
 - Course details now include a student review card. New reviews are published immediately; schools can review feedback but cannot hide negative opinions.
 

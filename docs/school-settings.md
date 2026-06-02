@@ -96,16 +96,18 @@ Current editable preference:
 
 ## Client/server flow
 
+- The settings layout filters available tabs on the server and passes only serializable tab values to `SchoolSettingsTabs`; the client component maps those values back to local tab metadata and icons.
 - Pages fetch settings on the server with `getSchoolSettings()`.
 - Client forms submit through `updateSchoolSettingsAction()`.
 - Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action.
 - The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together.
 - The action sends a partial nested payload to the backend, based on the edited tab.
-- After successful save, the school dashboard, public Google Maps links and all settings tabs are revalidated.
+- After successful save, the school dashboard, public Google Maps links and all settings tabs are revalidated. The main school overview card reads the same public-profile fields from the membership detail endpoint, so changes to profile data are visible without duplicating settings state in the UI.
 - Toasts show success or backend validation errors.
 
 ## Important files
 
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/SchoolSettingsTabs.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/api.ts`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/actions.ts`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/schemas.ts`

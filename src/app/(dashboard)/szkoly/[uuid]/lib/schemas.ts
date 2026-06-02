@@ -1,18 +1,40 @@
 import z from 'zod';
 
+import { licenseCategoryCodeSchema } from '@/lib/category';
+import { dateTimeSchema } from '@/lib/schemas/transforms';
 import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
+
+export const schoolLocationSchema = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    googleMapsUrl: z.url(),
+});
 
 export const schoolDetails = z.object({
     uuid: z.uuid(),
     schoolName: z.string(),
+    description: z.string(),
     city: z.string(),
     street: z.string(),
     postalCode: z.string(),
     phone: z.string(),
     email: z.email(),
+    website: z.string().nullable(),
+    imageUrl: z.string(),
+    openingHours: z.string(),
+    rating: z.number().min(0).max(5),
+    reviewCount: z.number().int().min(0),
+    passRate: z.number().int().min(0).max(100),
+    categories: z.array(licenseCategoryCodeSchema),
+    location: schoolLocationSchema.nullable(),
+    registryNumber: z.string(),
+    registryAuthority: z.string(),
+    registryVerifiedAt: dateTimeSchema.nullable(),
+    isRegistryVerified: z.boolean(),
     joinCode: z.string(),
 
     permissions: workPermissionsSchema,
 });
 
 export type SchoolDetails = z.infer<typeof schoolDetails>;
+export type SchoolLocation = z.infer<typeof schoolLocationSchema>;

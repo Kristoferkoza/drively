@@ -4,7 +4,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolSettingsTabs } from './SchoolSettingsTabs';
-import { getSchoolSettingsTabOptions } from './lib/constants';
+import { getSchoolSettingsTabValues } from './lib/constants';
 
 export default async function SchoolSettingsLayout({
     children,
@@ -17,7 +17,7 @@ export default async function SchoolSettingsLayout({
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['schoolSettingsView', 'schoolAvailabilityManage'],
     });
-    const tabOptions = getSchoolSettingsTabOptions(access.permissions);
+    const tabValues = getSchoolSettingsTabValues(access.permissions);
 
     return (
         <div className="space-y-6">
@@ -30,7 +30,7 @@ export default async function SchoolSettingsLayout({
                 backLinkText="Wróć do strony głównej"
             />
 
-            <SchoolSettingsTabs options={tabOptions}>
+            <SchoolSettingsTabs tabValues={tabValues}>
                 {children}
             </SchoolSettingsTabs>
         </div>

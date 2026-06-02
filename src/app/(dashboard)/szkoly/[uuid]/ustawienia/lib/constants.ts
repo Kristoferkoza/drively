@@ -7,6 +7,16 @@ import {
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
+export type SchoolSettingsTabValue =
+    | 'dane'
+    | 'dostepnosc'
+    | 'organizacja'
+    | 'preferencje';
+
+interface SchoolSettingsTabOption extends TabOption {
+    value: SchoolSettingsTabValue;
+}
+
 /**
  * Available tabs for the school settings view.
  *
@@ -27,7 +37,7 @@ import {
  *   Contains configurable school-level preferences, such as default behaviors,
  *   visibility settings, and other internal configuration options.
  */
-export const tabOptions: TabOption[] = [
+export const tabOptions: SchoolSettingsTabOption[] = [
     { value: 'dane', label: 'Dane', icon: FileText },
     { value: 'dostepnosc', label: 'Godziny pracy', icon: Calendar },
     { value: 'organizacja', label: 'Organizacja', icon: Building2 },
@@ -36,7 +46,7 @@ export const tabOptions: TabOption[] = [
 
 export const getSchoolSettingsTabOptions = (
     permissions: WorkPermissions,
-): TabOption[] =>
+): SchoolSettingsTabOption[] =>
     tabOptions.filter((option) => {
         if (option.value === 'dostepnosc') {
             return hasPermissionGroup(permissions, 'schoolAvailabilityManage');
@@ -44,3 +54,16 @@ export const getSchoolSettingsTabOptions = (
 
         return hasPermissionGroup(permissions, 'schoolSettingsView');
     });
+
+export const getSchoolSettingsTabValues = (
+    permissions: WorkPermissions,
+): SchoolSettingsTabValue[] =>
+    getSchoolSettingsTabOptions(permissions).map((option) => option.value);
+
+export const getSchoolSettingsTabOptionsByValues = (
+    tabValues: readonly SchoolSettingsTabValue[],
+): SchoolSettingsTabOption[] => {
+    const allowedValues = new Set(tabValues);
+
+    return tabOptions.filter((option) => allowedValues.has(option.value));
+};
