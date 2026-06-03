@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
+import { TimeInput } from '@/components/inputs/TimeInput';
+
 import { cn } from '@/lib/cn';
 
 import { InputFormField } from './InputFormField';
@@ -44,7 +46,7 @@ export const TimeRangeFormFields = <
             control={control}
             name={fromName}
             label={fromLabel}
-            type="time"
+            inputComponent={TimeInput}
             className={fieldClassName}
             inputClassName={inputClassName}
         />
@@ -56,7 +58,7 @@ export const TimeRangeFormFields = <
             control={control}
             name={toName}
             label={toLabel}
-            type="time"
+            inputComponent={TimeInput}
             className={fieldClassName}
             inputClassName={inputClassName}
         />

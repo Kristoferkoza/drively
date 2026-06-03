@@ -12,6 +12,7 @@ import {
     InputFormField,
     SingleSelectFormField,
 } from '@/components/form-fields';
+import { TimeInput } from '@/components/inputs/TimeInput';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -370,7 +371,7 @@ export const LessonScheduleDialog = ({
                                 control={form.control}
                                 name="startTime"
                                 label="Godzina rozpoczęcia"
-                                type="time"
+                                inputComponent={TimeInput}
                                 required
                             />
 

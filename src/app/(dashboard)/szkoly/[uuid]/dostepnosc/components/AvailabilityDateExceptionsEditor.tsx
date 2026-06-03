@@ -12,6 +12,7 @@ import {
     InputFormField,
     TextareaFormField,
 } from '@/components/form-fields';
+import { TimeInput } from '@/components/inputs/TimeInput';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -167,7 +168,7 @@ export const AvailabilityDateExceptionsEditor = ({
                                             control={form.control}
                                             name={`exceptions.${index}.from`}
                                             label="Od"
-                                            type="time"
+                                            inputComponent={TimeInput}
                                             required
                                         />
 
@@ -175,7 +176,7 @@ export const AvailabilityDateExceptionsEditor = ({
                                             control={form.control}
                                             name={`exceptions.${index}.to`}
                                             label="Do"
-                                            type="time"
+                                            inputComponent={TimeInput}
                                             required
                                         />
 

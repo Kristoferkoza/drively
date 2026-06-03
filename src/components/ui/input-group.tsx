@@ -149,12 +149,12 @@ function InputGroupInput({
 }: React.ComponentProps<'input'>) {
     return (
         <Input
+            {...props}
             data-slot="input-group-control"
             className={cn(
                 'flex-1 rounded-none border-0 bg-white shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
-            {...props}
         />
     );
 }
@@ -165,12 +165,12 @@ function InputGroupTextarea({
 }: React.ComponentProps<'textarea'>) {
     return (
         <Textarea
+            {...props}
             data-slot="input-group-control"
             className={cn(
                 'flex-1 resize-none rounded-none border-0 bg-white py-3 shadow-none focus-visible:border-transparent focus-visible:ring-0',
                 className,
             )}
-            {...props}
         />
     );
 }
