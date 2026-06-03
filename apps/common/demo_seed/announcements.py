@@ -9,7 +9,7 @@ def create_demo_announcements(*, auto_start, v_max, author, now):
             "school": auto_start,
             "title": "Zmiana godzin pracy biura w tym tygodniu",
             "content": (
-                "Biuro OSK AutoStart będzie czynne od 8:00 do 17:00. "
+                "Biuro OSK AutoStart Warszawa będzie czynne od 8:00 do 17:00. "
                 "W sprawach pilnych prosimy o kontakt telefoniczny."
             ),
             "pinned": True,

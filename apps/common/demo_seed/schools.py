@@ -21,6 +21,16 @@ from .offers import create_demo_course_offers
 from .payments import create_demo_payments
 
 
+DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
+    {"name": "OSK AutoStart", "city": "Kraków"},
+)
+
+
+def delete_deprecated_demo_schools() -> None:
+    for lookup in DEPRECATED_DEMO_SCHOOL_LOOKUPS:
+        DrivingSchool.objects.filter(**lookup).delete()
+
+
 def create_demo_school_data(
     *,
     student,
@@ -32,17 +42,19 @@ def create_demo_school_data(
     candidate,
     now,
 ):
+    delete_deprecated_demo_schools()
+
     auto_start, _ = DrivingSchool.objects.update_or_create(
-        name="OSK AutoStart",
-        city="Kraków",
+        name="OSK AutoStart Warszawa",
+        city="Warszawa",
         defaults={
-            "street": "ul. Karmelicka 12",
-            "postal_code": "31-128",
-            "latitude": "50.064650",
-            "longitude": "19.944980",
-            "phone": "+48 12 345 67 89",
-            "email": "kontakt@osk-autostart.pl",
-            "description": "Demo szkoła do testowania panelu pracy szkoły.",
+            "street": "ul. Grójecka 12",
+            "postal_code": "02-301",
+            "latitude": "52.214600",
+            "longitude": "20.979700",
+            "phone": "+48 22 345 67 89",
+            "email": "kontakt@osk-autostart-warszawa.pl",
+            "description": "Warszawska demo szkoła do testowania panelu pracy szkoły.",
             "opening_hours": "Pon.-Pt. 8:00-18:00, Sob. 9:00-13:00",
             "rating": "4.82",
             "review_count": 48,

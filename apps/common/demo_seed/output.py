@@ -16,7 +16,7 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     stdout.write("\nDemo users:")
     stdout.write(
         f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
-        "statystyki i aktywne błędy"
+        "statystyki, aktywne błędy i warszawskie szkoły"
     )
     stdout.write(
         f"- {FRESH_USER_EMAIL} / {DEMO_PASSWORD} - puste konto do testów "

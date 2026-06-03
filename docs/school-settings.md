@@ -23,14 +23,14 @@ The endpoint returns one settings payload split into three sections:
 {
   "data": {
     "uuid": "...",
-    "name": "OSK AutoStart",
+    "name": "OSK AutoStart Warszawa",
     "description": "...",
-    "city": "Kraków",
-    "street": "ul. Karmelicka 12",
-    "postalCode": "31-128",
-    "latitude": 50.06465,
-    "longitude": 19.94498,
-    "phone": "+48 12 345 67 89",
+    "city": "Warszawa",
+    "street": "ul. Grójecka 12",
+    "postalCode": "02-301",
+    "latitude": 52.2146,
+    "longitude": 20.9797,
+    "phone": "+48 22 345 67 89",
     "email": "kontakt@example.com",
     "website": "https://example.com",
     "imageUrl": "https://example.com/school.jpg",
@@ -62,7 +62,7 @@ Example:
 ```json
 {
   "data": {
-    "name": "OSK AutoStart Plus",
+    "name": "OSK AutoStart Warszawa Plus",
     "city": "Warszawa",
     "latitude": 52.2297,
     "longitude": 21.0132

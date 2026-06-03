@@ -386,40 +386,40 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "piaseczno-park-drive",
-        "name": "Piaseczno Park Drive",
+        "key": "warszawa-ursynow-park-drive",
+        "name": "Ursynów Park Drive",
         "description": (
-            "Podwarszawska szkoła z dużą flotą samochodów i ofertą dla "
-            "kursantów z Piaseczna, Konstancina i południa Warszawy."
+            "Warszawska szkoła z Ursynowa z dużą flotą samochodów i ofertą "
+            "dla kursantów z południowych dzielnic miasta."
         ),
-        "city": "Piaseczno",
-        "street": "ul. Puławska 34",
-        "postal_code": "05-500",
-        "latitude": "52.081300",
-        "longitude": "21.024100",
+        "city": "Warszawa",
+        "street": "ul. Puławska 427",
+        "postal_code": "02-801",
+        "latitude": "52.141900",
+        "longitude": "21.056600",
         "phone": "+48 22 701 10 10",
-        "email": "kontakt@piaseczno-park-drive.test",
-        "website": "https://piaseczno-park-drive.test",
+        "email": "kontakt@ursynow-park-drive.test",
+        "website": "https://ursynow-park-drive.test",
         "image_url": "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98",
         "opening_hours": "Pon.-Pt. 7:30-19:30, Sob. 9:00-15:00",
         "rating": "4.69",
         "review_count": 96,
         "pass_rate": 75,
-        "registry_authority": "Starosta Piaseczyński",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WPI",
+        "plate_prefix": "WU",
         "offers": [
-            offer("B", "Kurs B Piaseczno", 3790),
+            offer("B", "Kurs B Ursynów", 3790),
             offer("B+E", "Kurs B+E", 2650, theory_hours=0, practice_hours=15),
             offer("A1", "Kurs A1", 2990, practice_hours=20),
             offer("A2", "Kurs A2", 3390, practice_hours=20),
-            offer("T", "Kurs T podwarszawski", 3190, practice_hours=20),
+            offer("T", "Kurs T Ursynów", 3190, practice_hours=20),
         ],
         "instructors": [
-            instructor("Agnieszka Piasecka", "4.76", 9, ["B"]),
-            instructor("Marcin Park", "4.71", 7, ["B", "B+E"]),
-            instructor("Rafał Konstancin", "4.65", 11, ["T"]),
+            instructor("Agnieszka Ursynowska", "4.76", 9, ["B"]),
+            instructor("Marcin Parkowy", "4.71", 7, ["B", "B+E"]),
+            instructor("Rafał Kabacki", "4.65", 11, ["T"]),
             instructor("Dorota Moto", "4.70", 6, ["A1", "A2"]),
         ],
         "fleet": [
@@ -432,31 +432,31 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "pruszkow-start-plus",
-        "name": "Start Plus Pruszków",
+        "key": "warszawa-ursus-start-plus",
+        "name": "Ursus Start Plus",
         "description": (
-            "Duży ośrodek w zachodniej aglomeracji warszawskiej, z kursami "
-            "osobowymi oraz zawodowymi dla samochodów ciężarowych i autobusów."
+            "Duży ośrodek w warszawskim Ursusie z kursami osobowymi oraz "
+            "zawodowymi dla samochodów ciężarowych i autobusów."
         ),
-        "city": "Pruszków",
-        "street": "ul. Prusa 18",
-        "postal_code": "05-800",
-        "latitude": "52.168300",
-        "longitude": "20.805400",
+        "city": "Warszawa",
+        "street": "ul. Cierlicka 18",
+        "postal_code": "02-495",
+        "latitude": "52.195500",
+        "longitude": "20.884900",
         "phone": "+48 22 728 20 20",
-        "email": "biuro@start-plus-pruszkow.test",
-        "website": "https://start-plus-pruszkow.test",
+        "email": "biuro@ursus-start-plus.test",
+        "website": "https://ursus-start-plus.test",
         "image_url": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957",
         "opening_hours": "Pon.-Pt. 6:00-20:00, Sob. 8:00-16:00",
         "rating": "4.91",
         "review_count": 188,
         "pass_rate": 86,
-        "registry_authority": "Starosta Pruszkowski",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WPR",
+        "plate_prefix": "WU",
         "offers": [
-            offer("B", "Kurs B Pruszków", 3990),
+            offer("B", "Kurs B Ursus", 3990),
             offer("B+E", "Kurs B+E", 2850, theory_hours=0, practice_hours=15),
             offer("C", "Kurs C zawodowy", 6490, theory_hours=20, practice_hours=30),
             offer("C+E", "Kurs C+E", 7790, theory_hours=20, practice_hours=25),
@@ -464,7 +464,7 @@ SCHOOLS: list[dict[str, Any]] = [
             offer("D+E", "Kurs D+E", 9490, theory_hours=20, practice_hours=25),
         ],
         "instructors": [
-            instructor("Wojciech Start", "4.94", 16, ["B", "B+E"]),
+            instructor("Wojciech Ursus", "4.94", 16, ["B", "B+E"]),
             instructor("Iwona Zachodnia", "4.86", 10, ["B"]),
             instructor("Daniel Truck", "4.92", 18, ["C", "C+E"]),
             instructor("Magdalena Bus", "4.89", 15, ["D", "D+E"]),
@@ -481,39 +481,39 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "marki-trasa",
-        "name": "Trasa Marki Szkoła Jazdy",
+        "key": "warszawa-targowek-trasa",
+        "name": "Targówek Trasa Szkoła Jazdy",
         "description": (
-            "Szkoła dla północno-wschodnich miejscowości pod Warszawą. "
-            "Dane dobrze testują wyszukiwarkę po miastach obok Warszawy."
+            "Szkoła dla północno-wschodniej Warszawy z ofertą dla Targówka, "
+            "Bródna i Zacisza."
         ),
-        "city": "Marki",
-        "street": "ul. Piłsudskiego 42",
-        "postal_code": "05-270",
-        "latitude": "52.320800",
-        "longitude": "21.104500",
+        "city": "Warszawa",
+        "street": "ul. Radzymińska 151",
+        "postal_code": "03-576",
+        "latitude": "52.283900",
+        "longitude": "21.052900",
         "phone": "+48 22 771 31 31",
-        "email": "kontakt@trasa-marki.test",
-        "website": "https://trasa-marki.test",
+        "email": "kontakt@targowek-trasa.test",
+        "website": "https://targowek-trasa.test",
         "image_url": "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023",
         "opening_hours": "Pon.-Pt. 8:00-19:00, Sob. 8:00-13:00",
         "rating": "4.57",
         "review_count": 74,
         "pass_rate": 72,
-        "registry_authority": "Starosta Wołomiński",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WWL",
+        "plate_prefix": "WTG",
         "offers": [
-            offer("B", "Kurs B Marki", 3690),
+            offer("B", "Kurs B Targówek", 3690),
             offer("B+E", "Kurs B+E", 2590, theory_hours=0, practice_hours=15),
             offer("AM", "Kurs AM", 1690, theory_hours=10, practice_hours=10),
             offer("A1", "Kurs A1", 2950, practice_hours=20),
             offer("A2", "Kurs A2", 3350, practice_hours=20),
         ],
         "instructors": [
-            instructor("Kamil Markowski", "4.61", 7, ["B"]),
-            instructor("Olga Zielonka", "4.64", 6, ["B", "B+E"]),
+            instructor("Kamil Targowski", "4.61", 7, ["B"]),
+            instructor("Olga Zacisze", "4.64", 6, ["B", "B+E"]),
             instructor("Mateusz Moto", "4.58", 5, ["AM", "A1", "A2"]),
             instructor("Natalia Trasa", "4.66", 8, ["B"]),
         ],
@@ -527,38 +527,38 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "legionowo-akademia",
-        "name": "Akademia Kierowcy Legionowo",
+        "key": "warszawa-bielany-akademia",
+        "name": "Akademia Kierowcy Bielany",
         "description": (
-            "Regionalna akademia z kursami osobowymi, przyczepami i kategoriami "
-            "zawodowymi dla północnej części aglomeracji."
+            "Warszawska akademia z kursami osobowymi, przyczepami i kategoriami "
+            "zawodowymi dla północnych dzielnic miasta."
         ),
-        "city": "Legionowo",
-        "street": "ul. Jagiellońska 21",
-        "postal_code": "05-120",
-        "latitude": "52.400600",
-        "longitude": "20.926200",
+        "city": "Warszawa",
+        "street": "ul. Kasprowicza 21",
+        "postal_code": "01-871",
+        "latitude": "52.285700",
+        "longitude": "20.944600",
         "phone": "+48 22 774 44 44",
-        "email": "biuro@akademia-legionowo.test",
-        "website": "https://akademia-legionowo.test",
+        "email": "biuro@akademia-bielany.test",
+        "website": "https://akademia-bielany.test",
         "image_url": "https://images.unsplash.com/photo-1511919884226-fd3cad34687c",
         "opening_hours": "Pon.-Pt. 7:00-19:00, Sob. 9:00-14:00",
         "rating": "4.63",
         "review_count": 110,
         "pass_rate": 79,
-        "registry_authority": "Starosta Legionowski",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WL",
+        "plate_prefix": "WB",
         "offers": [
-            offer("B", "Kurs B Legionowo", 3790),
+            offer("B", "Kurs B Bielany", 3790),
             offer("B+E", "Kurs B+E", 2690, theory_hours=0, practice_hours=15),
             offer("C1", "Kurs C1", 5290, theory_hours=20, practice_hours=20),
             offer("C1+E", "Kurs C1+E", 5790, theory_hours=20, practice_hours=20),
             offer("D1", "Kurs D1", 6990, theory_hours=20, practice_hours=30),
         ],
         "instructors": [
-            instructor("Radosław Legion", "4.72", 11, ["B", "B+E"]),
+            instructor("Radosław Bielany", "4.72", 11, ["B", "B+E"]),
             instructor("Alicja Północ", "4.68", 8, ["B"]),
             instructor("Mariusz C1", "4.70", 13, ["C1", "C1+E"]),
             instructor("Beata Bus", "4.66", 10, ["D1"]),
@@ -573,39 +573,39 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "otwock-bezpieczny",
-        "name": "Bezpieczny Otwock",
+        "key": "warszawa-wawer-bezpieczny",
+        "name": "Bezpieczny Wawer",
         "description": (
-            "Szkoła z południowo-wschodniej części aglomeracji, nastawiona na "
-            "spokojne tempo nauki i jazdy podmiejskie."
+            "Szkoła z południowo-wschodniej Warszawy, nastawiona na spokojne "
+            "tempo nauki i jazdy po Wawrze oraz trasach miejskich."
         ),
-        "city": "Otwock",
-        "street": "ul. Andriollego 9",
-        "postal_code": "05-400",
-        "latitude": "52.107200",
-        "longitude": "21.264500",
+        "city": "Warszawa",
+        "street": "ul. Patriotów 119",
+        "postal_code": "04-950",
+        "latitude": "52.204500",
+        "longitude": "21.183200",
         "phone": "+48 22 779 50 50",
-        "email": "kontakt@bezpieczny-otwock.test",
-        "website": "https://bezpieczny-otwock.test",
+        "email": "kontakt@bezpieczny-wawer.test",
+        "website": "https://bezpieczny-wawer.test",
         "image_url": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
         "opening_hours": "Pon.-Pt. 8:00-18:00",
         "rating": "4.52",
         "review_count": 68,
         "pass_rate": 70,
-        "registry_authority": "Starosta Otwocki",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WOT",
+        "plate_prefix": "WWA",
         "offers": [
-            offer("B", "Kurs B Otwock", 3590),
+            offer("B", "Kurs B Wawer", 3590),
             offer("B+E", "Kurs B+E", 2490, theory_hours=0, practice_hours=15),
             offer("AM", "Kurs AM", 1590, theory_hours=10, practice_hours=10),
             offer("A2", "Kurs A2", 3290, practice_hours=20),
             offer("T", "Kurs T", 2990, practice_hours=20),
         ],
         "instructors": [
-            instructor("Ewelina Otwocka", "4.58", 7, ["B"]),
-            instructor("Jacek Świder", "4.49", 9, ["B", "B+E"]),
+            instructor("Ewelina Wawer", "4.58", 7, ["B"]),
+            instructor("Jacek Falenica", "4.49", 9, ["B", "B+E"]),
             instructor("Maciej Moto", "4.54", 6, ["AM", "A2"]),
             instructor("Henryk Rolniczy", "4.42", 14, ["T"]),
         ],
@@ -619,40 +619,40 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "lomianki-drive",
-        "name": "Drive Łomianki",
+        "key": "warszawa-bielany-drive",
+        "name": "Bielany Drive",
         "description": (
-            "Szkoła obsługująca Łomianki, Bielany i okolice Kampinosu. "
-            "W seeddzie ma rozbudowaną flotę osobową oraz kursy przyczepowe."
+            "Szkoła obsługująca Bielany i północną Warszawę. W seedzie ma "
+            "rozbudowaną flotę osobową oraz kursy przyczepowe."
         ),
-        "city": "Łomianki",
-        "street": "ul. Warszawska 55",
-        "postal_code": "05-092",
-        "latitude": "52.336600",
-        "longitude": "20.889300",
+        "city": "Warszawa",
+        "street": "ul. Marymoncka 55",
+        "postal_code": "01-868",
+        "latitude": "52.292200",
+        "longitude": "20.949300",
         "phone": "+48 22 751 60 60",
-        "email": "kontakt@drive-lomianki.test",
-        "website": "https://drive-lomianki.test",
+        "email": "kontakt@bielany-drive.test",
+        "website": "https://bielany-drive.test",
         "image_url": "https://images.unsplash.com/photo-1558981806-ec527fa84c39",
         "opening_hours": "Pon.-Pt. 8:30-19:30, Sob. 9:00-13:00",
         "rating": "4.60",
         "review_count": 82,
         "pass_rate": 73,
-        "registry_authority": "Starosta Warszawski Zachodni",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WZ",
+        "plate_prefix": "WBI",
         "offers": [
-            offer("B", "Kurs B Łomianki", 3690),
+            offer("B", "Kurs B Bielany", 3690),
             offer("B+E", "Kurs B+E", 2590, theory_hours=0, practice_hours=15),
             offer("A1", "Kurs A1", 2990, practice_hours=20),
             offer("A2", "Kurs A2", 3390, practice_hours=20),
             offer("C1", "Kurs C1", 5190, theory_hours=20, practice_hours=20),
         ],
         "instructors": [
-            instructor("Justyna Łomianki", "4.66", 8, ["B"]),
-            instructor("Tadeusz Zachodni", "4.58", 12, ["B", "B+E"]),
-            instructor("Szymon Kampinos", "4.57", 6, ["A1", "A2"]),
+            instructor("Justyna Bielany", "4.66", 8, ["B"]),
+            instructor("Tadeusz Marymont", "4.58", 12, ["B", "B+E"]),
+            instructor("Szymon Młociny", "4.57", 6, ["A1", "A2"]),
             instructor("Marta C1", "4.62", 10, ["C1"]),
         ],
         "fleet": [
@@ -665,37 +665,37 @@ SCHOOLS: list[dict[str, Any]] = [
         ],
     },
     {
-        "key": "zabki-miejska-jazda",
-        "name": "Miejska Jazda Ząbki",
+        "key": "warszawa-praga-miejska-jazda",
+        "name": "Praga Miejska Jazda",
         "description": (
-            "Kompaktowa, ale produkcyjnie wyglądająca szkoła z Ząbek. "
+            "Kompaktowa, ale produkcyjnie wyglądająca szkoła z Pragi. "
             "Ma kilkanaście pojazdów i kilka wariantów kursów miejskich."
         ),
-        "city": "Ząbki",
-        "street": "ul. Powstańców 27",
-        "postal_code": "05-091",
-        "latitude": "52.292400",
-        "longitude": "21.118700",
+        "city": "Warszawa",
+        "street": "ul. Targowa 27",
+        "postal_code": "03-728",
+        "latitude": "52.253400",
+        "longitude": "21.039200",
         "phone": "+48 22 762 70 70",
-        "email": "kontakt@miejska-jazda-zabki.test",
-        "website": "https://miejska-jazda-zabki.test",
+        "email": "kontakt@praga-miejska-jazda.test",
+        "website": "https://praga-miejska-jazda.test",
         "image_url": "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d",
         "opening_hours": "Pon.-Pt. 9:00-19:00, Sob. 9:00-14:00",
         "rating": "4.48",
         "review_count": 59,
         "pass_rate": 69,
-        "registry_authority": "Starosta Wołomiński",
+        "registry_authority": "Prezydent m.st. Warszawy",
         "is_registry_verified": True,
         "is_active": True,
-        "plate_prefix": "WZB",
+        "plate_prefix": "WPR",
         "offers": [
-            offer("B", "Kurs B Ząbki", 3490),
+            offer("B", "Kurs B Praga", 3490),
             offer("B+E", "Kurs B+E", 2490, theory_hours=0, practice_hours=15),
             offer("AM", "Kurs AM", 1550, theory_hours=10, practice_hours=10),
             offer("A1", "Kurs A1", 2890, practice_hours=20),
         ],
         "instructors": [
-            instructor("Patrycja Ząbki", "4.52", 6, ["B"]),
+            instructor("Patrycja Praga", "4.52", 6, ["B"]),
             instructor("Rafał Miejski", "4.47", 8, ["B", "B+E"]),
             instructor("Daria Skuter", "4.44", 5, ["AM", "A1"]),
             instructor("Michał Parkowanie", "4.50", 7, ["B"]),
@@ -787,8 +787,25 @@ SCHOOLS: list[dict[str, Any]] = [
 ]
 
 
+def get_seed_registry_number(school_key: str) -> str:
+    return f"{SEED_REGISTRY_PREFIX}-{school_key.upper()}"
+
+
+def get_current_seed_registry_numbers() -> set[str]:
+    return {get_seed_registry_number(school_data["key"]) for school_data in SCHOOLS}
+
+
+def delete_deprecated_seed_schools() -> int:
+    deleted, _ = (
+        DrivingSchool.objects.filter(registry_number__startswith=SEED_REGISTRY_PREFIX)
+        .exclude(registry_number__in=get_current_seed_registry_numbers())
+        .delete()
+    )
+    return deleted
+
+
 class Command(BaseCommand):
-    help = "Seed a Warsaw-region driving school dataset for public search testing."
+    help = "Seed a Warsaw-only driving school dataset for public search testing."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -804,6 +821,10 @@ class Command(BaseCommand):
                 registry_number__startswith=SEED_REGISTRY_PREFIX,
             ).delete()
             self.stdout.write(f"Deleted {deleted} previously seeded records.")
+        else:
+            deleted = delete_deprecated_seed_schools()
+            if deleted:
+                self.stdout.write(f"Deleted {deleted} deprecated seeded records.")
 
         categories = load_categories()
         now = timezone.now()
@@ -854,7 +875,7 @@ def load_categories() -> dict[str, LicenseCategory]:
 
 
 def upsert_school(school_data: dict[str, Any], *, now):
-    registry_number = f"{SEED_REGISTRY_PREFIX}-{school_data['key'].upper()}"
+    registry_number = get_seed_registry_number(school_data["key"])
     school, _ = DrivingSchool.objects.update_or_create(
         registry_number=registry_number,
         defaults={

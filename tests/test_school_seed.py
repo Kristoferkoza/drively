@@ -36,7 +36,7 @@ def active_seed_offers():
     )
 
 
-def test_seed_school_course_offers_creates_warsaw_region_dataset():
+def test_seed_school_course_offers_creates_warsaw_city_dataset():
     call_command("seed_school_course_offers", verbosity=0)
 
     active_schools = seeded_schools().filter(is_active=True)
@@ -44,16 +44,13 @@ def test_seed_school_course_offers_creates_warsaw_region_dataset():
 
     assert seeded_schools().count() == 12
     assert active_schools.count() == 11
-    assert set(active_schools.values_list("city", flat=True)) == {
-        "Warszawa",
-        "Piaseczno",
-        "Pruszków",
-        "Marki",
-        "Legionowo",
-        "Otwock",
-        "Łomianki",
-        "Ząbki",
-    }
+    assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
+    assert (
+        active_schools.filter(
+            registry_authority="Prezydent m.st. Warszawy",
+        ).count()
+        == 11
+    )
     assert active_offers.count() >= 50
     assert active_schools.filter(latitude__isnull=False, longitude__isnull=False).count() == 11
     assert active_offers.filter(category__code="B").count() >= 10
@@ -106,6 +103,22 @@ def test_seed_school_course_offers_creates_warsaw_region_dataset():
     assert practical_attempts.filter(status=CourseExamStatus.PASSED).exists()
     assert practical_attempts.filter(status=CourseExamStatus.FAILED).exists()
     assert practical_attempts.filter(status=CourseExamStatus.SCHEDULED).exists()
+
+
+def test_seed_school_course_offers_deletes_deprecated_seed_schools():
+    DrivingSchool.objects.create(
+        name="Deprecated regional seed",
+        city="Pruszków",
+        registry_number=f"{SEED_REGISTRY_PREFIX}-PRUSZKOW-START-PLUS",
+        registry_authority="Starosta Pruszkowski",
+    )
+
+    call_command("seed_school_course_offers", verbosity=0)
+
+    assert not DrivingSchool.objects.filter(city="Pruszków").exists()
+    assert set(
+        seeded_schools().filter(is_active=True).values_list("city", flat=True)
+    ) == {"Warszawa"}
 
 
 def test_seed_school_course_offers_is_idempotent():
@@ -167,9 +180,9 @@ def test_seed_school_course_offers_supports_public_search_variants():
         "/api/v1/schools/search/",
         {"kategoria": "B", "miasto": "Warszawa", "sortowanie": "price"},
     )
-    nearby_response = client.get(
+    district_response = client.get(
         "/api/v1/schools/search/",
-        {"kategoria": "B", "miasto": "Pruszków"},
+        {"kategoria": "B", "nazwa": "Ursus"},
     )
     professional_response = client.get(
         "/api/v1/schools/search/",
@@ -201,13 +214,14 @@ def test_seed_school_course_offers_supports_public_search_variants():
         for item in warsaw_response.data["items"]
     )
 
-    assert nearby_response.status_code == 200
-    assert nearby_response.data["totalCount"] == 1
-    assert nearby_response.data["items"][0]["city"] == "Pruszków"
+    assert district_response.status_code == 200
+    assert district_response.data["totalCount"] == 1
+    assert district_response.data["items"][0]["city"] == "Warszawa"
+    assert "Ursus" in district_response.data["items"][0]["name"]
 
     assert professional_response.status_code == 200
     assert professional_response.data["totalCount"] == 1
-    assert professional_response.data["items"][0]["city"] == "Pruszków"
+    assert professional_response.data["items"][0]["city"] == "Warszawa"
 
     assert tram_response.status_code == 200
     assert tram_response.data["totalCount"] == 1
