@@ -29,7 +29,7 @@ WORK_PERMISSION_LABELS = {
     "canViewPricing": "Cennik",
     "canManagePricing": "Edycja cennika",
     "canManageCourseCatalog": "Katalog kursów",
-    "canViewReviews": "Opinie i oceny",
+    "canViewReviews": "Opinie i zdawalność",
     "canManageReviews": "Zarządzanie opiniami",
     "canViewReports": "Raporty",
     "canExportReports": "Eksport raportów",

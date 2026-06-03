@@ -22,7 +22,7 @@ Base path:
 - Cennik — school course offers.
 - Ogloszenia — school announcements.
 - Ustawienia — school settings.
-- Opinie — review list, rating counters and visibility moderation.
+- Opinie i zdawalność — review list, rating counters and practical WORD pass-rate statistics.
 
 ## School overview data
 
@@ -32,7 +32,7 @@ The membership detail endpoint backs the main school overview header/card:
 GET /api/v1/schools/memberships/{school_uuid}/
 ```
 
-It returns membership permissions plus public-profile school data used by the staff-facing overview: description, contact fields, website, image URL, opening-hours label, rating, review count, pass rate, active public course categories, precise Google Maps location and registry verification metadata. Keep this endpoint aligned with school settings and public discovery fields so staff members can verify how their school profile is presented without opening separate modules.
+It returns membership permissions plus public-profile school data used by the staff-facing overview: description, contact fields, website, image URL, opening-hours label, rating, review count, computed practical WORD pass rate, active public course categories, precise Google Maps location and registry verification metadata. Keep this endpoint aligned with school settings and public discovery fields so staff members can verify how their school profile is presented without opening separate modules.
 
 The dashboard endpoint also includes lightweight `pricing` and `reviews` summaries for overview cards:
 
@@ -42,7 +42,7 @@ GET /api/v1/schools/memberships/{school_uuid}/dashboard/
 
 The pricing summary is permission-gated by pricing view permissions and contains only counters used by the overview: total offers, active offers, active categories, offers accepting enrollments and the lowest active base price. The full `/course-offers/` endpoint remains the source of truth for detailed course-offer rows, extras and management actions.
 
-The reviews summary is permission-gated by review view permissions and uses real `SchoolReview` rows, not cached school-level review counters. It returns the public-review average rating, all/public/pending/hidden counters and the latest review previews serialized with the same shape as the full reviews list. The full `/reviews/` endpoint remains the source of truth for filtering, sorting and paginating staff-facing review rows.
+The reviews summary is permission-gated by review view permissions and uses real `SchoolReview` rows, not cached school-level review counters. It returns the public-review average rating, computed practical WORD pass rate, all/public/pending/hidden counters and the latest review previews serialized with the same shape as the full reviews list. The full `/reviews/` endpoint remains the source of truth for filtering, sorting and paginating staff-facing review rows. The `/practical-exam-attempts/` endpoint remains the read-only source for the staff-facing list of practical WORD attempts and pass-rate counters.
 
 ## Access model
 

@@ -1,3 +1,5 @@
+from ..selectors.pass_rate import get_school_practical_exam_pass_rate
+
 from .common import (
     DrivingSchool,
     SchoolCourseExtra,
@@ -68,7 +70,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
 class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
     rating = serializers.FloatField()
-    passRate = serializers.IntegerField(source="pass_rate")
+    passRate = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
     categories = serializers.SerializerMethodField()
     courses = serializers.SerializerMethodField()
@@ -102,6 +104,9 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
             accepts_enrollments=True,
             category__is_active=True,
         ).select_related("category")
+
+    def get_passRate(self, school):
+        return get_school_practical_exam_pass_rate(school)
 
     def get_address(self, school):
         return school.address or school.street
@@ -204,12 +209,11 @@ class PublicReviewListResponseSerializer(serializers.Serializer):
     summary = PublicReviewSummarySerializer()
 
 
-
 class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
     rating = serializers.FloatField()
     reviewCount = serializers.IntegerField(source="review_count")
-    passRate = serializers.IntegerField(source="pass_rate")
+    passRate = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
     website = serializers.SerializerMethodField()
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
@@ -262,6 +266,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             accepts_enrollments=True,
             category__is_active=True,
         ).select_related("category")
+
+    def get_passRate(self, school):
+        return get_school_practical_exam_pass_rate(school)
 
     def get_address(self, school):
         return school.address or school.street

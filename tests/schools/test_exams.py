@@ -126,3 +126,119 @@ def test_student_can_add_state_exam_date_to_own_course():
     )
 
     assert forbidden_response.status_code == 400
+
+
+def test_practical_exam_attempts_summary_uses_state_practical_results_only():
+    manager = create_user("attempt-manager@example.com")
+    student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")
+    school = create_school("OSK Zdawalnosc")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.PASSED,
+        practice_passed=True,
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.FAILED,
+        practice_passed=False,
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.PASSED,
+        practice_passed=True,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/practical-exam-attempts/",
+    )
+
+    assert response.status_code == 200
+    assert response.data["summary"] == {
+        "passRate": 50,
+        "totalAttempts": 3,
+        "countedAttempts": 2,
+        "passedAttempts": 1,
+        "failedAttempts": 1,
+        "scheduledAttempts": 1,
+        "cancelledAttempts": 0,
+    }
+    assert response.data["items"][0]["examKind"] == CourseExamKind.STATE
+    assert response.data["items"][0]["examType"] == CourseExamType.PRACTICAL
+
+
+def test_state_practical_exam_result_can_not_be_set_through_school_or_student_api():
+    manager = create_user("word-result-manager@example.com")
+    student = create_user("word-result-student@example.com")
+    school = create_school("OSK Wynik WORD")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    school_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": CourseExamKind.STATE,
+            "examType": CourseExamType.PRACTICAL,
+            "status": CourseExamStatus.PASSED,
+        },
+        format="json",
+    )
+
+    client.force_authenticate(user=student)
+    student_response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {
+            "examType": CourseExamType.PRACTICAL,
+            "status": CourseExamStatus.FAILED,
+        },
+        format="json",
+    )
+
+    assert school_response.status_code == 400
+    assert student_response.status_code == 400
+    assert CourseExam.objects.filter(enrollment=enrollment).count() == 0

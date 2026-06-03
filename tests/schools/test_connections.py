@@ -7,6 +7,10 @@ from rest_framework.test import APIClient
 from apps.schools.constants import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.models import (
     CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -166,6 +170,27 @@ def test_school_membership_detail_includes_public_profile_data():
     school.refresh_from_db()
     category = get_category("B")
     SchoolCourseOffer.objects.create(school=school, category=category)
+    for index, status in enumerate(
+        [CourseExamStatus.PASSED] * 9 + [CourseExamStatus.FAILED] * 2,
+        start=1,
+    ):
+        exam_student = create_user(f"membership-profile-result-{index}@example.com")
+        enrollment = CourseEnrollment.objects.create(
+            user=exam_student,
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="INACTIVE",
+            started_at=date(2026, 1, 10),
+        )
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.STATE,
+            type=CourseExamType.PRACTICAL,
+            status=status,
+            practice_passed=status == CourseExamStatus.PASSED,
+        )
     SchoolStaffMembership.objects.create(
         user=user,
         school=school,

@@ -41,6 +41,7 @@ from ..serializers import (
 )
 from .availability import get_availability_slots
 from .lessons import get_driving_lesson_queryset
+from .pass_rate import get_school_practical_exam_pass_rate
 
 MONTH_LABELS = [
     ("Sty", "Styczeń"),
@@ -225,6 +226,7 @@ def get_school_dashboard_pricing(school, permissions):
 def empty_school_dashboard_reviews():
     return {
         "averageRating": 0,
+        "passRate": 0,
         "allCount": 0,
         "publicCount": 0,
         "pendingCount": 0,
@@ -262,6 +264,7 @@ def get_school_dashboard_reviews(school, permissions):
 
     return {
         "averageRating": round(float(average), 2),
+        "passRate": get_school_practical_exam_pass_rate(school),
         "allCount": counts["all_count"],
         "publicCount": counts["public_count"],
         "pendingCount": counts["pending_count"],

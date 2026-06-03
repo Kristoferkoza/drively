@@ -11,6 +11,10 @@ from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import DrivingSchool, SchoolReviewStatus
 from ..selectors.course_offers import active_course_offers
+from ..selectors.pass_rate import (
+    annotate_practical_exam_pass_rate,
+    get_school_practical_exam_pass_rate,
+)
 from ..serializers import (
     DrivingSchoolSearchResponseSerializer,
     PublicCourseOfferDetailSerializer,
@@ -171,10 +175,6 @@ def apply_school_filters(schools_queryset, school_filters):
         schools_queryset = schools_queryset.filter(
             rating__gte=school_filters["min_rating"]
         )
-    if school_filters["min_pass_rate"] is not None:
-        schools_queryset = schools_queryset.filter(
-            pass_rate__gte=school_filters["min_pass_rate"]
-        )
     if school_filters["verified_only"]:
         schools_queryset = schools_queryset.filter(is_registry_verified=True)
     return schools_queryset
@@ -246,6 +246,16 @@ def get_school_min_course_price(school):
     return min(prices) if prices else None
 
 
+def apply_min_pass_rate_filter(items, min_pass_rate):
+    if min_pass_rate is None:
+        return items
+    return [
+        school
+        for school in items
+        if get_school_practical_exam_pass_rate(school) >= min_pass_rate
+    ]
+
+
 def sort_public_school_items(items, sort):
     if sort not in PUBLIC_SCHOOL_SORT_VALUES:
         sort = "rating"
@@ -264,7 +274,13 @@ def sort_public_school_items(items, sort):
             ),
         )
     if sort == "pass_rate":
-        return sorted(items, key=lambda school: (-school.pass_rate, school.name))
+        return sorted(
+            items,
+            key=lambda school: (
+                -get_school_practical_exam_pass_rate(school),
+                school.name,
+            ),
+        )
     if sort == "distance":
         return sorted(
             items,
@@ -306,10 +322,12 @@ class PublicDrivingSchoolSearchView(APIView):
             offers_queryset = offers_queryset.filter(category__code=category)
         offers_queryset = apply_course_offer_filters(offers_queryset, course_filters)
 
-        schools = DrivingSchool.objects.filter(
-            is_active=True,
-            course_offers__in=offers_queryset,
-        ).distinct()
+        schools = annotate_practical_exam_pass_rate(
+            DrivingSchool.objects.filter(
+                is_active=True,
+                course_offers__in=offers_queryset,
+            ).distinct()
+        )
         schools = apply_school_filters(schools, school_filters)
 
         if query:
@@ -339,6 +357,10 @@ class PublicDrivingSchoolSearchView(APIView):
             request,
             enabled=course_filters["available_now"],
         )
+        items = apply_min_pass_rate_filter(
+            items,
+            school_filters["min_pass_rate"],
+        )
         sorted_items = sort_public_school_items(items, sort)
         total_count = len(sorted_items)
         page_items = sorted_items[offset : offset + limit]
@@ -359,7 +381,9 @@ class PublicDrivingSchoolDetailView(generics.RetrieveAPIView):
     lookup_url_kwarg = "school_uuid"
 
     def get_queryset(self):
-        return DrivingSchool.objects.filter(is_active=True).prefetch_related(
+        return annotate_practical_exam_pass_rate(
+            DrivingSchool.objects.filter(is_active=True)
+        ).prefetch_related(
             "course_offers__category",
             "instructors",
             "vehicles__license_category",

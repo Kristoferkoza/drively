@@ -1,3 +1,5 @@
+from ..selectors.pass_rate import get_school_practical_exam_pass_rate
+
 from .common import (
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,
@@ -66,7 +68,7 @@ class SchoolMembershipDetailSerializer(
     )
     rating = serializers.FloatField(source="school.rating")
     reviewCount = serializers.IntegerField(source="school.review_count")
-    passRate = serializers.IntegerField(source="school.pass_rate")
+    passRate = serializers.SerializerMethodField()
     categories = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
     registryNumber = serializers.CharField(
@@ -109,6 +111,9 @@ class SchoolMembershipDetailSerializer(
             "joinCode",
             "permissions",
         )
+
+    def get_passRate(self, membership):
+        return get_school_practical_exam_pass_rate(membership.school)
 
     def get_website(self, membership):
         return membership.school.website or None

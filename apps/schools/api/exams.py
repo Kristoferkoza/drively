@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import CourseEnrollment, CourseExamKind
+from ..permissions import REVIEW_VIEW_PERMISSION_KEYS
 from ..selectors.exams import (
     apply_school_exam_filters,
     get_course_exam_counts,
@@ -16,15 +17,54 @@ from ..selectors.exams import (
     get_school_course_exam_queryset,
     order_course_exams,
 )
+from ..selectors.pass_rate import (
+    build_practical_exam_attempt_summary,
+    get_practical_exam_attempt_queryset,
+)
 from ..selectors.students import get_user_course_enrollments
 from ..serializers import (
     CourseExamListResponseSerializer,
+    PracticalExamAttemptListResponseSerializer,
     CourseExamSerializer,
     CourseExamUpdateSerializer,
     CourseExamWriteSerializer,
 )
 from ..services.exams import create_exam_notification
-from .memberships import get_school_exam_management_membership, get_school_exam_membership
+from .memberships import (
+    get_school_exam_management_membership,
+    get_school_exam_membership,
+    get_staff_membership_with_permissions,
+)
+
+
+def get_school_quality_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        REVIEW_VIEW_PERMISSION_KEYS,
+        "Nie masz uprawnień do przeglądania opinii i zdawalności tej szkoły.",
+    )
+
+
+class SchoolPracticalExamAttemptListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_quality_membership(request.user, school_uuid)
+        base_queryset = get_practical_exam_attempt_queryset(membership.school)
+        total_count = base_queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=20)
+        items = list(base_queryset[offset : offset + limit])
+
+        serializer = PracticalExamAttemptListResponseSerializer(
+            {
+                "items": items,
+                "totalCount": total_count,
+                "summary": build_practical_exam_attempt_summary(base_queryset),
+            }
+        )
+        return Response(serializer.data)
 
 
 class SchoolCourseExamListCreateView(APIView):

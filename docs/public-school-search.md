@@ -16,7 +16,7 @@ Supported query params:
 - `cenaOd` / `cenaDo` - course price range. A school remains visible only when at least one active offer matches the selected range.
 - `raty=true` - keeps only schools with at least one matching offer that supports installments.
 - `minOcena` - minimum school rating, from `0` to `5`.
-- `minZdawalnosc` - minimum school pass rate, from `0` to `100`.
+- `minZdawalnosc` - minimum computed practical WORD pass rate, from `0` to `100`.
 - `minGodzinPraktyki` - minimum number of practical course hours on a matching offer.
 - `tylkoZweryfikowane=true` - keeps only registry-verified driving schools.
 - `dostepneTeraz=true` - keeps only offers whose license-category requirements allow the authenticated student to start the course today.
@@ -58,3 +58,8 @@ podman compose exec backend python manage.py seed_school_course_offers --reset
 ```
 
 Demo reviews include enough rows to exercise pagination, filters and rating distribution charts. The generated dataset intentionally contains positive, neutral and negative ratings plus star-only reviews with blank comments, so public review UIs must not assume every opinion has text.
+
+
+## Practical WORD pass rate
+
+Public school search and detail responses expose only the computed pass-rate percentage. The public API never exposes individual course exam attempts. The percentage is calculated from practical WORD `CourseExam` rows with final `PASSED` / `FAILED` statuses; scheduled and cancelled terms are excluded.

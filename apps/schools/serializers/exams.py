@@ -64,6 +64,22 @@ class CourseExamListResponseSerializer(serializers.Serializer):
     upcomingCount = serializers.IntegerField(min_value=0)
 
 
+class PracticalExamAttemptSummarySerializer(serializers.Serializer):
+    passRate = serializers.IntegerField(min_value=0, max_value=100)
+    totalAttempts = serializers.IntegerField(min_value=0)
+    countedAttempts = serializers.IntegerField(min_value=0)
+    passedAttempts = serializers.IntegerField(min_value=0)
+    failedAttempts = serializers.IntegerField(min_value=0)
+    scheduledAttempts = serializers.IntegerField(min_value=0)
+    cancelledAttempts = serializers.IntegerField(min_value=0)
+
+
+class PracticalExamAttemptListResponseSerializer(serializers.Serializer):
+    items = CourseExamSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+    summary = PracticalExamAttemptSummarySerializer()
+
+
 class CourseExamWriteSerializer(serializers.Serializer):
     enrollmentUuid = serializers.UUIDField(required=False)
     examKind = serializers.ChoiceField(choices=CourseExamKind.values)
@@ -80,6 +96,10 @@ class CourseExamWriteSerializer(serializers.Serializer):
         "theory_points_only": "Punkty można uzupełnić tylko dla egzaminu teoretycznego.",
         "practice_result_only": "Wynik praktyczny można uzupełnić tylko dla egzaminu praktycznego.",
         "school_mismatch": "Ten kurs nie należy do wybranej szkoły.",
+        "state_practical_result_admin_only": (
+            "Wynik egzaminu praktycznego WORD może być uzupełniony tylko "
+            "w panelu administratora."
+        ),
     }
 
     def validate(self, attrs):
@@ -89,8 +109,28 @@ class CourseExamWriteSerializer(serializers.Serializer):
         if exam_type == CourseExamType.THEORY and attrs.get("practicePassed") is not None:
             raise serializers.ValidationError({"practicePassed": self.error_messages["practice_result_only"]})
 
+        exam_kind = attrs.get("examKind")
         status = attrs.get("status")
-        if exam_type == CourseExamType.PRACTICAL and status in (CourseExamStatus.PASSED, CourseExamStatus.FAILED):
+        status_was_submitted = "status" in self.initial_data
+        practice_result_was_submitted = "practicePassed" in self.initial_data
+        state_practical_result_was_submitted = (
+            exam_kind == CourseExamKind.STATE
+            and exam_type == CourseExamType.PRACTICAL
+            and (
+                practice_result_was_submitted
+                or (
+                    status_was_submitted
+                    and status in (CourseExamStatus.PASSED, CourseExamStatus.FAILED)
+                )
+            )
+        )
+        if state_practical_result_was_submitted:
+            self.fail("state_practical_result_admin_only")
+
+        if exam_type == CourseExamType.PRACTICAL and status in (
+            CourseExamStatus.PASSED,
+            CourseExamStatus.FAILED,
+        ):
             attrs["practicePassed"] = status == CourseExamStatus.PASSED
 
         return attrs

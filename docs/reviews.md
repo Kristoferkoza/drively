@@ -3,7 +3,7 @@
 School reviews support two flows:
 
 - students can create one review for their own course from the student course area,
-- school staff can list and filter reviews from the school work panel.
+- school staff can list and filter reviews from the school work panel and inspect real practical WORD exam pass-rate statistics.
 
 Student-created reviews are published immediately. Schools cannot publish or hide reviews; hiding is reserved for a future administrator-only moderation/reporting flow.
 
@@ -84,17 +84,17 @@ The `GET /api/v1/schools/my-courses/` and `GET /api/v1/schools/my-courses/{cours
 
 ## Staff endpoints
 
-Staff review endpoints are scoped by a school membership:
+Staff review and pass-rate endpoints are scoped by a school membership:
 
 ```text
 /api/v1/schools/memberships/{school_uuid}/reviews/
 ```
 
-The school dashboard endpoint also returns a lightweight `reviews` object for the overview card. It uses real `SchoolReview` rows instead of cached `DrivingSchool.rating` / `review_count` values, exposes all/public/pending/hidden counters, calculates `averageRating` from public reviews only and serializes the latest reviews with the same object shape as the staff list endpoint.
+The school dashboard endpoint also returns a lightweight `reviews` object for the overview card. It uses real `SchoolReview` rows instead of cached `DrivingSchool.rating` / `review_count` values, exposes all/public/pending/hidden counters, calculates `averageRating` from public reviews only, returns real `passRate` from practical WORD exam results and serializes the latest reviews with the same object shape as the staff list endpoint.
 
 ## Permissions
 
-`GET` requires `canViewReviews` or an equivalent manager preset containing that permission. School work-panel users can inspect feedback and rating trends, but they cannot change review visibility.
+`GET` requires `canViewReviews` or an equivalent manager preset containing that permission. School work-panel users can inspect feedback, rating trends and practical WORD pass-rate summaries, but they cannot change review visibility or enter WORD practical exam results.
 
 ## List endpoint
 
@@ -145,6 +145,24 @@ The response contains the filtered page and an unfiltered summary for the whole 
 
 `totalCount` is calculated after filters and before pagination. `summary` is calculated for all school reviews so the panel can show stable counters while filters change the list.
 
+## Practical WORD pass rate
+
+The public school search and public school detail payloads expose `passRate` as a computed statistic, not as the legacy cached `DrivingSchool.pass_rate` field. The calculation uses only `CourseExam` rows with:
+
+- `kind = STATE`,
+- `type = PRACTICAL`,
+- `status` equal to `PASSED` or `FAILED`.
+
+Scheduled and cancelled terms are listed in the staff panel but are excluded from the percentage denominator. Schools with no finished practical WORD attempts return `0`.
+
+The staff quality endpoint is:
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/practical-exam-attempts/
+```
+
+It returns the latest practical WORD attempts plus a summary containing `passRate`, total attempts, counted attempts, passed, failed, scheduled and cancelled counters. This endpoint is read-only. Until an examiner WORD panel exists, `PASSED` / `FAILED` for practical WORD exams can be set only from Django admin. Student and school APIs may create or update scheduled practical WORD terms, but they reject practical WORD result submission.
+
 ## Visibility moderation
 
 The school membership API is read-only for reviews. There is intentionally no school endpoint for publishing or hiding reviews, because school-managed visibility would allow negative reviews to be suppressed. Hidden reviews are kept in the data model for a future administrator-only moderation/reporting flow.
@@ -163,12 +181,13 @@ The school work-panel route is:
 /szkoly/[uuid]/opinie
 ```
 
-The page shows summary cards, URL-backed filters and a paginated read-only review list. Staff can inspect pending/public/hidden statuses, but cannot change them from the school work panel.
+The page shows pass-rate summary cards, the latest practical WORD attempts, review summary cards, URL-backed filters and a paginated read-only review list. Staff can inspect pending/public/hidden review statuses and WORD attempt history, but cannot change review visibility or practical WORD results from the school work panel.
 
 ## Maintenance rules
 
 - Keep student review creation separate from administrator-only moderation.
 - Keep `SchoolReview.status` as the source of truth.
 - Do not add school-managed publish/hide actions. Visibility moderation belongs to an administrator/reporting flow.
+- Keep practical WORD result updates administrator-only until a dedicated WORD examiner panel exists.
 - Keep `summary` independent from active list filters unless the UI explicitly asks for filtered analytics.
 - Add a migration and update this document before adding official school responses to reviews.

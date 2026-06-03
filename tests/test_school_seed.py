@@ -6,6 +6,10 @@ from apps.schools.management.commands.seed_school_course_offers import (
     SEED_REGISTRY_PREFIX,
 )
 from apps.schools.models import (
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
     DrivingSchool,
     SchoolCourseExtra,
     SchoolCourseOffer,
@@ -92,6 +96,17 @@ def test_seed_school_course_offers_creates_warsaw_region_dataset():
         is_active=False,
     ).exists()
 
+    practical_attempts = CourseExam.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        school__is_active=True,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+    )
+    assert practical_attempts.count() >= 700
+    assert practical_attempts.filter(status=CourseExamStatus.PASSED).exists()
+    assert practical_attempts.filter(status=CourseExamStatus.FAILED).exists()
+    assert practical_attempts.filter(status=CourseExamStatus.SCHEDULED).exists()
+
 
 def test_seed_school_course_offers_is_idempotent():
     call_command("seed_school_course_offers", verbosity=0)
@@ -105,6 +120,11 @@ def test_seed_school_course_offers_is_idempotent():
     first_review_count = SchoolReview.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         status="PUBLIC",
+    ).count()
+    first_practical_attempt_count = CourseExam.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
     ).count()
 
     call_command("seed_school_course_offers", verbosity=0)
@@ -128,6 +148,14 @@ def test_seed_school_course_offers_is_idempotent():
             status="PUBLIC",
         ).count()
         == first_review_count
+    )
+    assert (
+        CourseExam.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+            kind=CourseExamKind.STATE,
+            type=CourseExamType.PRACTICAL,
+        ).count()
+        == first_practical_attempt_count
     )
 
 

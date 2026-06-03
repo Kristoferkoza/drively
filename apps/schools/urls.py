@@ -31,6 +31,7 @@ from .api.exams import (
     MyCourseExamDetailView,
     MyCourseExamListCreateView,
     SchoolCourseExamDetailView,
+    SchoolPracticalExamAttemptListView,
     SchoolCourseExamListCreateView,
 )
 from .api.finances import SchoolFinanceExportView, SchoolFinanceOverviewView
@@ -109,6 +110,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/reviews/",
         SchoolReviewListView.as_view(),
         name="school-review-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/practical-exam-attempts/",
+        SchoolPracticalExamAttemptListView.as_view(),
+        name="school-practical-exam-attempt-list",
     ),
     path(
         "memberships/<uuid:school_uuid>/availability/me/",
