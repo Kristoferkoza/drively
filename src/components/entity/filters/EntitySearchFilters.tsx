@@ -65,7 +65,7 @@ export const EntitySearchFilters = ({
                 />
             </div>
 
-            {hasInlineControls ? (
+            {hasInlineControls && (
                 <div
                     className={cn(
                         'flex min-w-0 items-center gap-2',
@@ -74,7 +74,7 @@ export const EntitySearchFilters = ({
                 >
                     {children}
 
-                    {sheetFilters && onClearSheetFilters ? (
+                    {sheetFilters && onClearSheetFilters && (
                         <FiltersSheet
                             open={isOpen}
                             onOpenChange={setIsOpen}
@@ -83,9 +83,9 @@ export const EntitySearchFilters = ({
                         >
                             {sheetFilters}
                         </FiltersSheet>
-                    ) : null}
+                    )}
                 </div>
-            ) : null}
+            )}
         </div>
     );
 

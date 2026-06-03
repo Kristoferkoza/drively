@@ -57,14 +57,14 @@ export const CheckboxFormField = <
                         className,
                     )}
                 >
-                    {submitValue ? (
+                    {submitValue && (
                         <input
                             type="hidden"
                             name={field.name}
                             value={String(checked)}
                             disabled={disabled}
                         />
-                    ) : null}
+                    )}
                     <FormControl>
                         <Checkbox
                             checked={checked}
@@ -87,9 +87,9 @@ export const CheckboxFormField = <
                         >
                             {label}
                         </FormLabel>
-                        {description ? (
+                        {description && (
                             <FormDescription>{description}</FormDescription>
-                        ) : null}
+                        )}
                         <FormMessage className={messageClassName} />
                     </div>
                 </FormItem>

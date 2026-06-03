@@ -111,11 +111,11 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             </Link>
                         </Button>
 
-                        {contactHref ? (
+                        {contactHref && (
                             <Button size="xs" variant="ghost" asChild>
                                 <a href={contactHref}>Skontaktuj się</a>
                             </Button>
-                        ) : null}
+                        )}
                     </div>
                 </div>
 
@@ -128,7 +128,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                         {course.instructor.name}
                     </IconText>
 
-                    {course.instructor.phone ? (
+                    {course.instructor.phone && (
                         <IconText
                             icon={Phone}
                             className="gap-1 whitespace-nowrap"
@@ -136,9 +136,9 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                         >
                             {course.instructor.phone}
                         </IconText>
-                    ) : null}
+                    )}
 
-                    {course.payment ? (
+                    {course.payment && (
                         <IconText
                             icon={CreditCard}
                             className="gap-1 whitespace-nowrap"
@@ -146,7 +146,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                         >
                             {formatMoney(course.payment.amount)}
                         </IconText>
-                    ) : null}
+                    )}
                 </div>
 
                 <div className="grid gap-3 text-sm md:grid-cols-4">

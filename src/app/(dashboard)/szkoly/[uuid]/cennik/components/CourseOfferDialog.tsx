@@ -145,12 +145,12 @@ export const CourseOfferDialog = ({
                         noValidate
                     >
                         <input type="hidden" {...form.register('schoolUuid')} />
-                        {offer ? (
+                        {offer && (
                             <input
                                 type="hidden"
                                 {...form.register('offerUuid')}
                             />
-                        ) : null}
+                        )}
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <SingleSelectFormField

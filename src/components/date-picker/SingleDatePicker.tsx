@@ -52,7 +52,7 @@ export const SingleDatePicker = ({
 
     return (
         <div className={className}>
-            {name ? (
+            {name && (
                 <input
                     type="hidden"
                     name={name}
@@ -60,7 +60,7 @@ export const SingleDatePicker = ({
                     required={required}
                     disabled={disabled}
                 />
-            ) : null}
+            )}
             <Popover open={open} onOpenChange={setOpen}>
                 <DatePickerTrigger
                     id={id}

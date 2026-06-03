@@ -115,13 +115,13 @@ export const VehicleDialog = ({
                             value={schoolUuid}
                             {...form.register('schoolUuid')}
                         />
-                        {vehicle ? (
+                        {vehicle && (
                             <input
                                 type="hidden"
                                 value={vehicle.uuid}
                                 {...form.register('vehicleUuid')}
                             />
-                        ) : null}
+                        )}
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <InputFormField

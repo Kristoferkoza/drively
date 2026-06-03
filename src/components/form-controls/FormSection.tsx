@@ -23,12 +23,12 @@ export const FormSection = ({
         {(title || description || headerAction) && (
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    {title ? <h3 className="font-bold">{title}</h3> : null}
-                    {description ? (
+                    {title && <h3 className="font-bold">{title}</h3>}
+                    {description && (
                         <p className="text-muted-foreground text-sm">
                             {description}
                         </p>
-                    ) : null}
+                    )}
                 </div>
                 {headerAction}
             </div>

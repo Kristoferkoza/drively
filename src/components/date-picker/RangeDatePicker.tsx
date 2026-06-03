@@ -74,7 +74,7 @@ export const RangeDatePicker = ({
 
     return (
         <div className={className}>
-            {names?.from ? (
+            {names?.from && (
                 <input
                     type="hidden"
                     name={names.from}
@@ -82,8 +82,8 @@ export const RangeDatePicker = ({
                     required={required}
                     disabled={disabled}
                 />
-            ) : null}
-            {names?.to ? (
+            )}
+            {names?.to && (
                 <input
                     type="hidden"
                     name={names.to}
@@ -91,7 +91,7 @@ export const RangeDatePicker = ({
                     required={required}
                     disabled={disabled}
                 />
-            ) : null}
+            )}
             <Popover open={open} onOpenChange={handleOpenChange}>
                 <DatePickerTrigger
                     id={id}

@@ -298,12 +298,12 @@ export const LessonScheduleDialog = ({
                         noValidate
                     >
                         <input type="hidden" {...form.register('schoolUuid')} />
-                        {lesson ? (
+                        {lesson && (
                             <input
                                 type="hidden"
                                 {...form.register('lessonUuid')}
                             />
-                        ) : null}
+                        )}
                         <input type="hidden" {...form.register('category')} />
 
                         <div className="grid gap-4 sm:grid-cols-2">

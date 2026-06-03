@@ -150,7 +150,7 @@ export const CourseDetails = ({
                         createReviewAction={createReviewAction}
                     />
 
-                    {course.nextLesson ? (
+                    {course.nextLesson && (
                         <div className="rounded-xl border p-4">
                             <h2 className="text-sm font-bold">
                                 Najbliższa lekcja
@@ -168,7 +168,7 @@ export const CourseDetails = ({
                                 />
                             </div>
                         </div>
-                    ) : null}
+                    )}
                 </CardContent>
             </Card>
 
@@ -182,7 +182,7 @@ export const CourseDetails = ({
                             {course.instructor.name}
                         </IconText>
 
-                        {course.instructor.phone ? (
+                        {course.instructor.phone && (
                             <Button
                                 variant="outline"
                                 className="w-full"
@@ -198,7 +198,7 @@ export const CourseDetails = ({
                                     Zadzwoń do instruktora
                                 </a>
                             </Button>
-                        ) : null}
+                        )}
                     </CardContent>
                 </Card>
 

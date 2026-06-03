@@ -51,11 +51,11 @@ export const getDocumentColumns = ({
                 <p className="text-muted-foreground max-w-sm text-xs">
                     {document.typeDescription}
                 </p>
-                {!document.required ? (
+                {!document.required && (
                     <Badge variant="secondary" showIcon={false}>
                         Opcjonalny
                     </Badge>
-                ) : null}
+                )}
             </div>
         ),
     }),

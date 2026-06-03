@@ -85,11 +85,11 @@ const ReadOnlyProfileField = ({
             >
                 {value || emptyValueText}
             </div>
-            {helpText ? (
+            {helpText && (
                 <p id={describedBy} className="text-muted-foreground text-xs">
                     {helpText}
                 </p>
-            ) : null}
+            )}
         </div>
     );
 };
@@ -265,7 +265,7 @@ export const ProfilePersonalTab = ({
                         )}
                     </fieldset>
 
-                    {isEditing ? (
+                    {isEditing && (
                         <CheckboxFormField
                             control={form.control}
                             name="confirmAccuracy"
@@ -274,7 +274,7 @@ export const ProfilePersonalTab = ({
                             disabled={disabled}
                             submitValue={false}
                         />
-                    ) : null}
+                    )}
                 </form>
             </Form>
         </section>

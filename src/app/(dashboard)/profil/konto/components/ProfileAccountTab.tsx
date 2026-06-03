@@ -203,11 +203,11 @@ export const ProfileAccountTab = ({
                             </span>
                         </p>
 
-                        {lastPasswordChangeLabel ? (
+                        {lastPasswordChangeLabel && (
                             <p className="text-muted-foreground text-xs">
                                 Ostatnia zmiana hasła: {lastPasswordChangeLabel}
                             </p>
-                        ) : null}
+                        )}
                     </div>
                 </AccountInfoTile>
             </div>
@@ -245,14 +245,14 @@ export const ProfileAccountTab = ({
                             {verification.description}
                         </p>
 
-                        {initialAccount.emailVerifiedAt ? (
+                        {initialAccount.emailVerifiedAt && (
                             <p className="text-muted-foreground mt-2 text-xs">
                                 Potwierdzono:{' '}
                                 {formatDateTime(initialAccount.emailVerifiedAt)}
                             </p>
-                        ) : null}
+                        )}
 
-                        {initialAccount.verificationStatus !== 'VERIFIED' ? (
+                        {initialAccount.verificationStatus !== 'VERIFIED' && (
                             <div className="mt-4 space-y-3">
                                 <Button
                                     type="button"
@@ -270,28 +270,28 @@ export const ProfileAccountTab = ({
                                     )}
                                 </Button>
 
-                                {verificationMessage ? (
+                                {verificationMessage && (
                                     <p className="text-sm text-green-700">
                                         {verificationMessage}
                                     </p>
-                                ) : null}
+                                )}
 
-                                {verificationError ? (
+                                {verificationError && (
                                     <p className="text-destructive text-sm">
                                         {verificationError}
                                     </p>
-                                ) : null}
+                                )}
 
-                                {debugVerificationUrl ? (
+                                {debugVerificationUrl && (
                                     <a
                                         href={debugVerificationUrl}
                                         className="text-primary block text-xs break-all underline underline-offset-4"
                                     >
                                         Link testowy: {debugVerificationUrl}
                                     </a>
-                                ) : null}
+                                )}
                             </div>
-                        ) : null}
+                        )}
                     </div>
                 </div>
             </div>

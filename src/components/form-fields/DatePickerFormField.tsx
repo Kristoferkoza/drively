@@ -70,9 +70,9 @@ export const DatePickerFormField = <
                         className={datePickerClassName}
                     />
                 </FormControl>
-                {description ? (
+                {description && (
                     <FormDescription>{description}</FormDescription>
-                ) : null}
+                )}
                 <FormMessage className={messageClassName} />
             </FormItem>
         )}

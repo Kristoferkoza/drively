@@ -85,11 +85,11 @@ export const EditableTextField = ({
                 </div>
             )}
 
-            {helpText ? (
+            {helpText && (
                 <p id={describedBy} className="text-muted-foreground text-xs">
                     {helpText}
                 </p>
-            ) : null}
+            )}
         </div>
     );
 };

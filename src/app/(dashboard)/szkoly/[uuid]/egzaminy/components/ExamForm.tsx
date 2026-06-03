@@ -144,9 +144,9 @@ export const ExamForm = ({
             >
                 <input type="hidden" {...form.register('schoolUuid')} />
                 <input type="hidden" {...form.register('examKind')} />
-                {exam ? (
+                {exam && (
                     <input type="hidden" {...form.register('examUuid')} />
-                ) : null}
+                )}
 
                 <NoticeBox
                     size="sm"
@@ -204,7 +204,7 @@ export const ExamForm = ({
                         showClearOption={false}
                     />
 
-                    {isTheoryExam ? (
+                    {isTheoryExam && (
                         <InputFormField
                             control={form.control}
                             name="theoryPoints"
@@ -215,7 +215,7 @@ export const ExamForm = ({
                             placeholder="np. 72"
                             description="Uzupełnij po egzaminie teoretycznym."
                         />
-                    ) : null}
+                    )}
                 </div>
 
                 <TextareaFormField
@@ -226,12 +226,12 @@ export const ExamForm = ({
                     textareaClassName="min-h-28 resize-y"
                 />
 
-                {exam?.updatedAt ? (
+                {exam?.updatedAt && (
                     <p className="text-muted-foreground text-xs">
                         Ostatnia aktualizacja:{' '}
                         <DateTime date={exam.updatedAt} format="datetime" />
                     </p>
-                ) : null}
+                )}
 
                 <DialogFooter>
                     <Button

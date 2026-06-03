@@ -94,22 +94,22 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                         inputComponent={EmailInput}
                     />
 
-                    {error ? <ErrorBox>{error}</ErrorBox> : null}
+                    {error && <ErrorBox>{error}</ErrorBox>}
 
-                    {message ? (
+                    {message && (
                         <div className="rounded-xl border border-green-600/20 bg-green-600/5 p-4 text-sm text-green-700">
                             {message}
                         </div>
-                    ) : null}
+                    )}
 
-                    {debugUrl ? (
+                    {debugUrl && (
                         <a
                             href={debugUrl}
                             className="text-primary block text-xs break-all underline underline-offset-4"
                         >
                             Link testowy: {debugUrl}
                         </a>
-                    ) : null}
+                    )}
 
                     <Button type="submit" className="w-full" disabled={pending}>
                         {pending ? (

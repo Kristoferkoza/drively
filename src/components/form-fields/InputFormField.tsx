@@ -84,9 +84,9 @@ export const InputFormField = <
                         }}
                     />
                 </FormControl>
-                {description ? (
+                {description && (
                     <FormDescription>{description}</FormDescription>
-                ) : null}
+                )}
                 <FormMessage className={messageClassName} />
             </FormItem>
         )}

@@ -76,9 +76,9 @@ export const FileFormField = <
                         }}
                     />
                 </FormControl>
-                {description ? (
+                {description && (
                     <FormDescription>{description}</FormDescription>
-                ) : null}
+                )}
                 <FormMessage className={messageClassName} />
             </FormItem>
         )}

@@ -70,9 +70,9 @@ export const TextareaFormField = <
                         className={textareaClassName}
                     />
                 </FormControl>
-                {description ? (
+                {description && (
                     <FormDescription>{description}</FormDescription>
-                ) : null}
+                )}
                 <FormMessage className={messageClassName} />
             </FormItem>
         )}

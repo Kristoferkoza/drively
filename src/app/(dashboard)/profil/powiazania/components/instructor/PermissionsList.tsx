@@ -42,7 +42,7 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
                     </Badge>
                 ))}
 
-                {!expanded && hiddenCount > 0 ? (
+                {!expanded && hiddenCount > 0 && (
                     <button
                         type="button"
                         onClick={() => setExpanded(true)}
@@ -57,7 +57,7 @@ export const PermissionsList = ({ permissions }: PermissionsListProps) => {
                             aria-hidden="true"
                         />
                     </button>
-                ) : null}
+                )}
             </div>
         </div>
     );

@@ -35,7 +35,7 @@ export const BottomNavItem = ({
                 )}
                 aria-hidden="true"
             />
-            {badge ? (
+            {badge && (
                 <Badge
                     variant="primary"
                     showIcon={false}
@@ -43,7 +43,7 @@ export const BottomNavItem = ({
                 >
                     {badge > 99 ? '99+' : badge}
                 </Badge>
-            ) : null}
+            )}
         </div>
 
         <span className="max-w-20 min-w-0 truncate text-center text-xs font-bold">

@@ -68,9 +68,9 @@ export const SwitchFormField = <
                         <FormLabel className={cn('text-sm', labelClassName)}>
                             {label}
                         </FormLabel>
-                        {description ? (
+                        {description && (
                             <FormDescription>{description}</FormDescription>
-                        ) : null}
+                        )}
                         <FormMessage className={messageClassName} />
                     </div>
                 </FormItem>

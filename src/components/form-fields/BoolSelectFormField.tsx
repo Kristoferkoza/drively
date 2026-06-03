@@ -56,9 +56,9 @@ export const BoolSelectFormField = <
                         onValueChange={field.onChange}
                     />
                 </FormControl>
-                {description ? (
+                {description && (
                     <FormDescription>{description}</FormDescription>
-                ) : null}
+                )}
                 <FormMessage className={messageClassName} />
             </FormItem>
         )}

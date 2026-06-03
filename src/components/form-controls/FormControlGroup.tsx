@@ -36,9 +36,9 @@ export const FormControlGroup = ({
             {label}
         </Label>
         {children}
-        {description ? (
+        {description && (
             <p className="text-muted-foreground text-xs">{description}</p>
-        ) : null}
+        )}
         <FieldError message={error} />
     </div>
 );

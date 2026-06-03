@@ -35,7 +35,7 @@ export const EntityListEmptyState = ({
                     {description}
                 </p>
             </div>
-            {action ? <div>{action}</div> : null}
+            {action && <div>{action}</div>}
         </CardContent>
     </Card>
 );

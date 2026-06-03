@@ -74,7 +74,7 @@ const ExamsMobileCards = ({
                         </div>
                     </dl>
 
-                    {canManageExams && canEditExam(exam) ? (
+                    {canManageExams && canEditExam(exam) && (
                         <div className="flex justify-end">
                             <ExamDialog
                                 schoolUuid={schoolUuid}
@@ -82,7 +82,7 @@ const ExamsMobileCards = ({
                                 exam={exam}
                             />
                         </div>
-                    ) : null}
+                    )}
                 </CardContent>
             </Card>
         ))}

@@ -61,9 +61,9 @@ export const MultiSelectFormField = <
                         onValueChange={field.onChange}
                     />
                 </FormControl>
-                {description ? (
+                {description && (
                     <FormDescription>{description}</FormDescription>
-                ) : null}
+                )}
                 <FormMessage className={messageClassName} />
             </FormItem>
         )}

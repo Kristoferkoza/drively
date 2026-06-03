@@ -29,14 +29,14 @@ export const EntityFiltersCard = ({
     contentClassName,
 }: EntityFiltersCardProps) => (
     <Card className={className}>
-        {title || description ? (
+        {(title || description) && (
             <CardHeader className="pb-2">
-                {title ? <CardTitle>{title}</CardTitle> : null}
-                {description ? (
+                {title && <CardTitle>{title}</CardTitle>}
+                {description && (
                     <CardDescription>{description}</CardDescription>
-                ) : null}
+                )}
             </CardHeader>
-        ) : null}
+        )}
         <CardContent
             className={cn(
                 title || description ? 'pt-2' : 'p-4',

@@ -138,7 +138,7 @@ export const TheoryQuestionMedia = ({
             {hasMediaSource && (
                 <figcaption className="sr-only">
                     {media?.title ?? 'Materiał do pytania'}
-                    {media?.description ? `: ${media.description}` : null}
+                    {media?.description && `: ${media.description}`}
                 </figcaption>
             )}
         </figure>

@@ -108,14 +108,14 @@ export const CourseReadinessForm = ({
                         }
                         className="p-3"
                     />
-                    {readiness.psychologicalCertificateRequired ? (
+                    {readiness.psychologicalCertificateRequired && (
                         <CheckboxFormField
                             control={form.control}
                             name="psychologicalCertificateCompleted"
                             label="Orzeczenie psychologiczne dostarczone"
                             className="p-3"
                         />
-                    ) : null}
+                    )}
                     <CheckboxFormField
                         control={form.control}
                         name="theoryCompleted"

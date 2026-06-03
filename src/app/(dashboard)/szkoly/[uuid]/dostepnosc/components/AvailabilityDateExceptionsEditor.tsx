@@ -137,11 +137,11 @@ export const AvailabilityDateExceptionsEditor = ({
                         <input type="hidden" {...form.register('schoolUuid')} />
 
                         <div className="space-y-3">
-                            {fields.length === 0 ? (
+                            {fields.length === 0 && (
                                 <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
                                     {emptyMessage}
                                 </div>
-                            ) : null}
+                            )}
 
                             {fields.map((field, index) => (
                                 <div

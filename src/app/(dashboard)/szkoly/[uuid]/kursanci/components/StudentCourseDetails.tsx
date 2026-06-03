@@ -174,11 +174,11 @@ export const StudentCourseDetails = ({
                                                 ? ` · ${exam.theoryPoints}/74 pkt`
                                                 : ''}
                                         </div>
-                                        {exam.resultNote ? (
+                                        {exam.resultNote && (
                                             <div className="text-muted-foreground text-xs">
                                                 {exam.resultNote}
                                             </div>
-                                        ) : null}
+                                        )}
                                     </div>
                                     <Badge
                                         variant={getCourseExamStatusVariant(

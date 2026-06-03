@@ -96,12 +96,12 @@ export const CourseReadinessCard = ({
                     label={readiness.badgeLabel}
                 />
             </div>
-            {readiness.updatedAt ? (
+            {readiness.updatedAt && (
                 <p className="text-muted-foreground text-xs">
                     Ostatnia aktualizacja:{' '}
                     <DateTime date={readiness.updatedAt} format="datetime" />
                 </p>
-            ) : null}
+            )}
         </CardHeader>
 
         <CardContent className="space-y-5">
@@ -121,11 +121,11 @@ export const CourseReadinessCard = ({
                                 <div className="text-sm font-bold">
                                     {item.label}
                                 </div>
-                                {item.description ? (
+                                {item.description && (
                                     <p className="text-muted-foreground text-xs">
                                         {item.description}
                                     </p>
-                                ) : null}
+                                )}
                             </div>
                         </div>
                         <Badge
@@ -139,7 +139,7 @@ export const CourseReadinessCard = ({
                 ))}
             </div>
 
-            {readiness.documents.length > 0 ? (
+            {readiness.documents.length > 0 && (
                 <div className="space-y-3 rounded-xl border p-4">
                     <h3 className="text-sm font-bold">
                         Dokumenty do dostarczenia
@@ -157,7 +157,7 @@ export const CourseReadinessCard = ({
                                     <p className="text-muted-foreground text-xs">
                                         {document.typeDescription}
                                     </p>
-                                    {document.latestAttachment ? (
+                                    {document.latestAttachment && (
                                         <p className="text-muted-foreground text-xs">
                                             Ostatni plik:{' '}
                                             <a
@@ -175,12 +175,12 @@ export const CourseReadinessCard = ({
                                                 }
                                             </a>
                                         </p>
-                                    ) : null}
-                                    {document.note ? (
+                                    )}
+                                    {document.note && (
                                         <p className="text-xs">
                                             Notatka: {document.note}
                                         </p>
-                                    ) : null}
+                                    )}
                                 </div>
                                 <div className="space-y-2 sm:min-w-56">
                                     <Badge
@@ -195,35 +195,35 @@ export const CourseReadinessCard = ({
                                         )}
                                     </Badge>
                                     {uploadDocumentAction &&
-                                    document.status !== 'ACCEPTED' ? (
+                                    document.status !== 'ACCEPTED' && (
                                         <CourseDocumentUploadForm
                                             documentUuid={document.uuid}
                                             uploadAction={uploadDocumentAction}
                                             compact
                                         />
-                                    ) : null}
+                                    )}
                                 </div>
                             </div>
                         ))}
                     </div>
                 </div>
-            ) : null}
+            )}
 
-            {readiness.notes ? (
+            {readiness.notes && (
                 <div className="rounded-xl border p-4">
                     <h3 className="text-sm font-bold">Notatka szkoły</h3>
                     <p className="text-muted-foreground mt-2 text-sm">
                         {readiness.notes}
                     </p>
                 </div>
-            ) : null}
+            )}
 
-            {editable && formAction ? (
+            {editable && formAction && (
                 <CourseReadinessForm
                     readiness={readiness}
                     action={formAction}
                 />
-            ) : null}
+            )}
         </CardContent>
     </Card>
 );

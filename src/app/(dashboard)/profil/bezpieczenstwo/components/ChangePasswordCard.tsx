@@ -125,7 +125,7 @@ export const ChangePasswordCard = () => {
                                     disabled={pending}
                                     className="w-full sm:w-auto"
                                 >
-                                    {pending ? <Spinner /> : null}
+                                    {pending && <Spinner />}
                                     Zapisz nowe hasło
                                 </Button>
                             </div>
