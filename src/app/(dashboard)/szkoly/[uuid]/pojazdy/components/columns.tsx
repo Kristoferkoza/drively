@@ -1,0 +1,110 @@
+import { Wrench } from 'lucide-react';
+
+import { createColumn } from '@/components/static-table';
+import { Badge } from '@/components/ui/badge';
+
+import type { LicenseCategory } from '@/lib/category';
+
+import type { SchoolVehicle, VehicleTransmission } from '../lib/schemas';
+import { DeactivateVehicleButton } from './DeactivateVehicleButton';
+import { VehicleDialog } from './VehicleDialog';
+import { VehicleStatusBadge } from './VehicleStatusBadge';
+
+interface VehicleColumnsParams {
+    schoolUuid: string;
+    canManageVehicles: boolean;
+    categories: LicenseCategory[];
+}
+
+const transmissionLabels: Record<VehicleTransmission, string> = {
+    MANUAL: 'Manualna',
+    AUTOMATIC: 'Automatyczna',
+};
+
+const formatDate = (value: string | null) => value ?? '—';
+
+const getVehicleName = (vehicle: SchoolVehicle) =>
+    `${vehicle.brand} ${vehicle.model}`.trim();
+
+export const getVehicleColumns = ({
+    schoolUuid,
+    canManageVehicles,
+    categories,
+}: VehicleColumnsParams) => [
+    createColumn<SchoolVehicle>({
+        header: 'Pojazd',
+        cell: (vehicle) => (
+            <div className="space-y-1">
+                <div className="font-bold">
+                    {getVehicleName(vehicle)} · {vehicle.year}
+                </div>
+                <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
+                    <span>{vehicle.registrationNumber || 'Brak numeru rej.'}</span>
+                    <span>•</span>
+                    <span>{transmissionLabels[vehicle.transmission]}</span>
+                </div>
+            </div>
+        ),
+    }),
+    createColumn<SchoolVehicle>({
+        header: 'Kategoria',
+        cell: (vehicle) => (
+            <Badge showIcon={false}>{vehicle.licenseCategory}</Badge>
+        ),
+        width: 'fit',
+    }),
+    createColumn<SchoolVehicle>({
+        header: 'Status',
+        cell: (vehicle) => <VehicleStatusBadge status={vehicle.status} />,
+    }),
+    createColumn<SchoolVehicle>({
+        header: 'Badania i OC',
+        cell: (vehicle) => (
+            <div className="space-y-1 text-sm">
+                <div>
+                    Przegląd: {formatDate(vehicle.inspectionValidUntil)}
+                </div>
+                <div>OC: {formatDate(vehicle.insuranceValidUntil)}</div>
+                {vehicle.serviceNotes && (
+                    <div className="text-muted-foreground flex items-start gap-1 text-xs">
+                        <Wrench className="mt-0.5 size-3 shrink-0" />
+                        <span>{vehicle.serviceNotes}</span>
+                    </div>
+                )}
+            </div>
+        ),
+    }),
+    createColumn<SchoolVehicle>({
+        header: 'Lekcje',
+        cell: (vehicle) => (
+            <div className="space-y-1 text-sm">
+                <div>Zaplanowane: {vehicle.scheduledLessonsCount}</div>
+                <div className="text-muted-foreground">
+                    Zakończone: {vehicle.completedLessonsCount}
+                </div>
+            </div>
+        ),
+    }),
+    ...(canManageVehicles
+        ? [
+              createColumn<SchoolVehicle>({
+                  header: 'Akcje',
+                  cell: (vehicle) => (
+                      <div className="flex flex-wrap gap-2">
+                          <VehicleDialog
+                              schoolUuid={schoolUuid}
+                              vehicle={vehicle}
+                              categories={categories}
+                          />
+                          <DeactivateVehicleButton
+                              schoolUuid={schoolUuid}
+                              vehicleUuid={vehicle.uuid}
+                              disabled={vehicle.status === 'RETIRED'}
+                          />
+                      </div>
+                  ),
+                  width: 'fit',
+              }),
+          ]
+        : []),
+];

@@ -1,26 +1,21 @@
 import { ClipboardCheck } from 'lucide-react';
 
-import { EntityListEmptyState, EntityTable } from '@/components/entity';
-import { DateTime } from '@/components/time/DateTime';
+import { EntityListEmptyState } from '@/components/entity';
+import { StaticTable } from '@/components/static-table';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
-import {
-    getCourseExamKindLabel,
-    getCourseExamTypeLabel,
-} from '@/lib/status/exams';
 
 import type { SchoolStudent } from '../../kursanci/lib/schemas';
 import { ExamDialog } from './ExamDialog';
 import { ExamStatusBadge } from './ExamStatusBadge';
+import {
+    canEditExam,
+    ExamKindAndType,
+    ExamResult,
+    ExamTerm,
+    getExamColumns,
+} from './columns';
 
 interface ExamsTableProps {
     schoolUuid: string;
@@ -28,40 +23,6 @@ interface ExamsTableProps {
     students: SchoolStudent[];
     canManageExams: boolean;
 }
-
-const getExamResultLabel = (exam: CourseExam) => {
-    if (exam.theoryPoints !== null) return `${exam.theoryPoints}/74 pkt`;
-    if (exam.practicePassed === true) return 'Praktyka zdana';
-    if (exam.practicePassed === false) return 'Praktyka niezdana';
-    return '—';
-};
-
-const canEditExam = (exam: CourseExam) => exam.examKind === 'INTERNAL';
-
-const ExamResult = ({ exam }: { exam: CourseExam }) => (
-    <div className="space-y-1">
-        <div className="text-sm">{getExamResultLabel(exam)}</div>
-        {exam.resultNote ? (
-            <div className="text-muted-foreground max-w-80 text-xs leading-relaxed">
-                {exam.resultNote}
-            </div>
-        ) : null}
-    </div>
-);
-
-const ExamTerm = ({ exam }: { exam: CourseExam }) =>
-    exam.scheduledAt ? (
-        <DateTime date={exam.scheduledAt} format="datetime" />
-    ) : (
-        <span className="text-muted-foreground">Bez terminu</span>
-    );
-
-const ExamKindAndType = ({ exam }: { exam: CourseExam }) => (
-    <span>
-        {getCourseExamKindLabel(exam.examKind)} ·{' '}
-        {getCourseExamTypeLabel(exam.examType)}
-    </span>
-);
 
 const ExamsMobileCards = ({
     schoolUuid,
@@ -153,62 +114,17 @@ export const ExamsTable = ({
                 canManageExams={canManageExams}
             />
 
-            <EntityTable className="hidden md:block">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Kursant</TableHead>
-                            <TableHead>Egzamin</TableHead>
-                            <TableHead>Termin</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Wynik</TableHead>
-                            {canManageExams ? (
-                                <TableHead className="w-0 text-right">
-                                    Akcje
-                                </TableHead>
-                            ) : null}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {exams.map((exam) => (
-                            <TableRow key={exam.uuid}>
-                                <TableCell>
-                                    <div className="font-bold">
-                                        {exam.studentName}
-                                    </div>
-                                    <div className="text-muted-foreground text-xs">
-                                        Kat. {exam.category} ·{' '}
-                                        {exam.courseLabel || 'Kurs'}
-                                    </div>
-                                </TableCell>
-                                <TableCell>
-                                    <ExamKindAndType exam={exam} />
-                                </TableCell>
-                                <TableCell>
-                                    <ExamTerm exam={exam} />
-                                </TableCell>
-                                <TableCell>
-                                    <ExamStatusBadge status={exam.status} />
-                                </TableCell>
-                                <TableCell>
-                                    <ExamResult exam={exam} />
-                                </TableCell>
-                                {canManageExams ? (
-                                    <TableCell className="text-right">
-                                        {canEditExam(exam) ? (
-                                            <ExamDialog
-                                                schoolUuid={schoolUuid}
-                                                students={students}
-                                                exam={exam}
-                                            />
-                                        ) : null}
-                                    </TableCell>
-                                ) : null}
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </EntityTable>
+            <div className="hidden md:block">
+                <StaticTable
+                    data={exams}
+                    columns={getExamColumns({
+                        schoolUuid,
+                        students,
+                        canManageExams,
+                    })}
+                    getRowKey={(exam) => exam.uuid}
+                />
+            </div>
         </>
     );
 };

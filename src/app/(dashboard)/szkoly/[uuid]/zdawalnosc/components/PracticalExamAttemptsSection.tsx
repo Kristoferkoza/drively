@@ -1,21 +1,13 @@
 import { ClipboardCheck } from 'lucide-react';
 
-import { EntityListEmptyState, EntityTable } from '@/components/entity';
-import { DateTime } from '@/components/time/DateTime';
+import { EntityListEmptyState } from '@/components/entity';
+import { StaticTable } from '@/components/static-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
-import { ExamStatusBadge } from '../../egzaminy/components/ExamStatusBadge';
 import type { PracticalExamAttemptSummary } from '../lib/schemas';
+import { practicalExamAttemptColumns } from './columns';
 
 interface PracticalExamAttemptsSectionProps {
     attempts: CourseExam[];
@@ -44,52 +36,11 @@ export const PracticalExamAttemptsSection = ({
             </p>
 
             {attempts.length > 0 ? (
-                <EntityTable>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Kursant</TableHead>
-                                <TableHead>Kategoria</TableHead>
-                                <TableHead>Termin</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Uwagi</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {attempts.map((attempt) => (
-                                <TableRow key={attempt.uuid}>
-                                    <TableCell>
-                                        <div className="font-bold">
-                                            {attempt.studentName}
-                                        </div>
-                                        <div className="text-muted-foreground text-xs">
-                                            {attempt.courseLabel || 'Kurs'}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>Kat. {attempt.category}</TableCell>
-                                    <TableCell>
-                                        {attempt.scheduledAt ? (
-                                            <DateTime
-                                                date={attempt.scheduledAt}
-                                                format="datetime"
-                                            />
-                                        ) : (
-                                            'Bez terminu'
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
-                                        <ExamStatusBadge
-                                            status={attempt.status}
-                                        />
-                                    </TableCell>
-                                    <TableCell className="text-muted-foreground max-w-64 text-sm">
-                                        {attempt.resultNote || '—'}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </EntityTable>
+                <StaticTable
+                    data={attempts}
+                    columns={practicalExamAttemptColumns}
+                    getRowKey={(attempt) => attempt.uuid}
+                />
             ) : (
                 <EntityListEmptyState
                     icon={ClipboardCheck}
