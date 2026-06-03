@@ -3,14 +3,27 @@ from apps.schools.models import SchoolCourseExtra, SchoolCourseOffer
 
 
 def create_demo_course_offers(*, auto_start, v_max):
-    category_b = LicenseCategory.objects.get(code="B")
-    category_a = LicenseCategory.objects.get(code="A")
-    category_c = LicenseCategory.objects.get(code="C")
+    categories = LicenseCategory.objects.in_bulk(
+        ["A", "A1", "A2", "B", "B+E", "C", "C+E"],
+        field_name="code",
+    )
 
     offer_specs = {
+        "auto_a1": {
+            "school": auto_start,
+            "category": categories["A1"],
+            "name": "Kurs A1 Miejski",
+            "base_price": 3400,
+            "theory_hours": 30,
+            "practice_hours": 20,
+            "extras": [
+                ("Dodatkowy plac manewrowy", "Sesja manewrów motocyklem 125 cm³.", 240, True),
+                ("Kask i interkom", "Wypożyczenie sprzętu na czas kursu.", 160, True),
+            ],
+        },
         "auto_b": {
             "school": auto_start,
-            "category": category_b,
+            "category": categories["B"],
             "name": "Kurs B Standard",
             "base_price": 3900,
             "theory_hours": 30,
@@ -18,22 +31,48 @@ def create_demo_course_offers(*, auto_start, v_max):
             "extras": [
                 ("Dodatkowa godzina jazdy", "Jedna dodatkowa godzina praktyki.", 180, True),
                 ("Pakiet egzaminacyjny", "Trasa próbna i powtórka manewrów.", 420, True),
+                ("Jazdy po zmroku", "Trzy jazdy wieczorne w ruchu miejskim.", 360, True),
+            ],
+        },
+        "auto_be": {
+            "school": auto_start,
+            "category": categories["B+E"],
+            "name": "Kurs B+E z przyczepą",
+            "base_price": 3200,
+            "theory_hours": 0,
+            "practice_hours": 15,
+            "extras": [
+                ("Dodatkowe manewry z przyczepą", "Powtórka cofania i parkowania zestawem.", 320, True),
+                ("Egzamin próbny B+E", "Przejazd kontrolny z omówieniem błędów.", 280, True),
             ],
         },
         "vmax_a": {
             "school": v_max,
-            "category": category_a,
+            "category": categories["A"],
             "name": "Kurs A Intensywny",
             "base_price": 3800,
             "theory_hours": 30,
             "practice_hours": 20,
             "extras": [
                 ("Dodatkowy plac manewrowy", "Sesja manewrów na motocyklu.", 260, True),
+                ("Jazda defensywna motocyklem", "Ćwiczenia hamowania i obserwacji ruchu.", 420, True),
+            ],
+        },
+        "vmax_a2": {
+            "school": v_max,
+            "category": categories["A2"],
+            "name": "Kurs A2 Dynamiczny",
+            "base_price": 3600,
+            "theory_hours": 30,
+            "practice_hours": 20,
+            "extras": [
+                ("Dodatkowa jazda w ruchu miejskim", "Jedna godzina jazdy motocyklem A2.", 240, True),
+                ("Pakiet sprzętu ochronnego", "Kask, ochraniacze i interkom na czas kursu.", 220, True),
             ],
         },
         "vmax_b": {
             "school": v_max,
-            "category": category_b,
+            "category": categories["B"],
             "name": "Kurs B Premium",
             "base_price": 4300,
             "theory_hours": 30,
@@ -41,17 +80,42 @@ def create_demo_course_offers(*, auto_start, v_max):
             "extras": [
                 ("Jazdy wieczorne", "Pakiet pięciu jazd po zmroku.", 350, True),
                 ("Materiały online", "Dostęp do materiałów premium.", 250, True),
+                ("Automat do jazd doszkalających", "Dwie jazdy autem z automatyczną skrzynią.", 320, True),
+            ],
+        },
+        "vmax_be": {
+            "school": v_max,
+            "category": categories["B+E"],
+            "name": "Kurs B+E Weekendowy",
+            "base_price": 3500,
+            "theory_hours": 0,
+            "practice_hours": 15,
+            "extras": [
+                ("Manewry z przyczepą", "Dodatkowy blok placu manewrowego.", 340, True),
             ],
         },
         "vmax_c": {
             "school": v_max,
-            "category": category_c,
+            "category": categories["C"],
             "name": "Kurs C Zawodowy",
             "base_price": 6500,
             "theory_hours": 20,
             "practice_hours": 30,
             "extras": [
                 ("Jazda z ładunkiem", "Ćwiczenia z masą i gabarytami.", 650, True),
+                ("Konsultacja kwalifikacji zawodowej", "Omówienie wymagań zawodowych.", 390, True),
+            ],
+        },
+        "vmax_ce": {
+            "school": v_max,
+            "category": categories["C+E"],
+            "name": "Kurs C+E Zestaw",
+            "base_price": 7200,
+            "theory_hours": 20,
+            "practice_hours": 25,
+            "extras": [
+                ("Plac zestawem C+E", "Dodatkowy blok manewrów z naczepą.", 620, True),
+                ("Trasa ekspresowa", "Jazda zestawem poza miastem.", 540, True),
             ],
         },
     }

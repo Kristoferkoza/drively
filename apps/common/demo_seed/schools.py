@@ -13,12 +13,16 @@ from apps.schools.models import (
 )
 
 from .announcements import create_demo_announcements
+from .availability import create_demo_availability
 from .documents import create_demo_readiness
 from .enrollments import create_demo_enrollments
+from .exams import create_demo_practical_exams
 from .lessons import create_demo_lessons
 from .notifications import create_demo_notifications
 from .offers import create_demo_course_offers
 from .payments import create_demo_payments
+from .reviews import create_demo_reviews
+from .vehicles import create_demo_fleet
 
 
 DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
@@ -54,11 +58,18 @@ def create_demo_school_data(
             "longitude": "20.979700",
             "phone": "+48 22 345 67 89",
             "email": "kontakt@osk-autostart-warszawa.pl",
-            "description": "Warszawska demo szkoła do testowania panelu pracy szkoły.",
-            "opening_hours": "Pon.-Pt. 8:00-18:00, Sob. 9:00-13:00",
-            "rating": "4.82",
-            "review_count": 48,
-            "pass_rate": 76,
+            "website": "https://autostart-warszawa.test",
+            "image_url": "https://images.unsplash.com/photo-1503376780353-7e6692767b70",
+            "description": (
+                "Warszawska demo szkoła do testowania panelu pracy szkoły: "
+                "ma rozbudowany cennik, flotę, opinie, dostępność i historię WORD."
+            ),
+            "opening_hours": "Pon.-Czw. 8:00-18:00, Pt. 8:00-17:00, Sob. 9:00-13:00",
+            "registry_number": "DEMO-WAW-AUTOSTART",
+            "registry_authority": "Prezydent m.st. Warszawy",
+            "rating": "0.00",
+            "review_count": 0,
+            "pass_rate": 0,
             "is_registry_verified": True,
             "registry_verified_at": now,
             "is_active": True,
@@ -74,11 +85,18 @@ def create_demo_school_data(
             "longitude": "21.013200",
             "phone": "+48 22 456 78 90",
             "email": "biuro@osk-vmax.pl",
-            "description": "Demo szkoła z pełnymi uprawnieniami managera.",
-            "opening_hours": "Pon.-Pt. 7:00-20:00",
-            "rating": "4.74",
-            "review_count": 92,
-            "pass_rate": 81,
+            "website": "https://vmax-warszawa.test",
+            "image_url": "https://images.unsplash.com/photo-1511919884226-fd3cad34687c",
+            "description": (
+                "Demo szkoła z pełnymi uprawnieniami managera, szeroką ofertą kategorii "
+                "motocyklowych, osobowych i zawodowych oraz bogatą historią zdawalności."
+            ),
+            "opening_hours": "Pon.-Czw. 7:00-20:00, Pt. 7:00-19:00, Sob. 8:00-15:00",
+            "registry_number": "DEMO-WAW-VMAX",
+            "registry_authority": "Prezydent m.st. Warszawy",
+            "rating": "0.00",
+            "review_count": 0,
+            "pass_rate": 0,
             "is_registry_verified": True,
             "registry_verified_at": now,
             "is_active": True,
@@ -117,6 +135,11 @@ def create_demo_school_data(
         author=manager,
         now=now,
     )
+    create_demo_reviews(
+        auto_start=auto_start,
+        v_max=v_max,
+        now=now,
+    )
     create_demo_join_requests(
         candidate=candidate,
         perfect=perfect,
@@ -140,6 +163,12 @@ def create_demo_school_data(
         manager=manager,
         now=now,
     )
+    create_demo_availability(
+        auto_start=auto_start,
+        v_max=v_max,
+        memberships=memberships,
+        now=now,
+    )
 
     create_demo_lessons(
         student_auto_enrollment=student_auto_enrollment,
@@ -150,6 +179,16 @@ def create_demo_school_data(
         student_vmax_membership=memberships["student_vmax"],
         manager_vmax_membership=memberships["manager_vmax"],
         instructor_auto_membership=memberships["instructor_auto"],
+        now=now,
+    )
+    create_demo_fleet(auto_start=auto_start, v_max=v_max, now=now)
+    create_demo_practical_exams(
+        student_auto_enrollment=student_auto_enrollment,
+        student_vmax_enrollment=student_vmax_enrollment,
+        fresh_auto_enrollment=fresh_auto_enrollment,
+        perfect_vmax_enrollment=perfect_vmax_enrollment,
+        auto_start=auto_start,
+        v_max=v_max,
         now=now,
     )
     create_demo_notifications(

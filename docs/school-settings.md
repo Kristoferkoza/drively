@@ -43,8 +43,8 @@ The endpoint returns one settings payload split into three sections:
     "isRegistryVerified": false,
     "registryVerifiedAt": null,
     "activeStaffCount": 3,
-    "activeVehiclesCount": 2,
-    "activeCourseOffersCount": 1,
+    "activeVehiclesCount": 7,
+    "activeCourseOffersCount": 3,
     "activeStudentsCount": 12
   },
   "preferences": {
@@ -113,3 +113,7 @@ The frontend settings area maps the same payload into tabs:
 - `Godziny pracy` remains backed by the availability endpoint, not the settings endpoint.
 
 When a settings form is saved, the frontend revalidates the school dashboard and settings pages so the overview card, header, Google Maps link and public-search visibility state stay consistent. The school overview reads those profile fields from the membership detail endpoint, while editing remains centralized in this settings endpoint.
+
+## Demo data
+
+`seed_demo_data` keeps the two local staff schools connected to `student@drively.local` production-like enough for manual UI checks. `OSK AutoStart Warszawa` has three active course offers, a registered fleet for A1/B/B+E, weekly school and instructor availability, public/pending/hidden reviews and practical WORD attempts. `Ośrodek Szkolenia Kierowców V-Max` has six active offers across motorcycle, car and professional categories, a larger registered fleet and a separate WORD pass-rate history.

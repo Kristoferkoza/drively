@@ -1,7 +1,13 @@
 from datetime import timedelta
 
 from apps.licensing.models import LicenseCategory
-from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicle
+from apps.schools.models import (
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolVehicle,
+    SchoolVehicleStatus,
+    VehicleTransmission,
+)
 
 
 def create_demo_lessons(
@@ -21,31 +27,55 @@ def create_demo_lessons(
 
     auto_vehicle, _ = SchoolVehicle.objects.update_or_create(
         school=student_auto_enrollment.school,
-        license_category=category_b,
-        brand="Toyota",
-        model="Yaris",
-        defaults={"year": 2025, "is_active": True},
+        registration_number="WA 1001D",
+        defaults={
+            "license_category": category_b,
+            "brand": "Toyota",
+            "model": "Yaris",
+            "year": 2025,
+            "transmission": VehicleTransmission.MANUAL,
+            "status": SchoolVehicleStatus.ACTIVE,
+            "is_active": True,
+        },
     )
     auto_backup_vehicle, _ = SchoolVehicle.objects.update_or_create(
         school=student_auto_enrollment.school,
-        license_category=category_b,
-        brand="Hyundai",
-        model="i20",
-        defaults={"year": 2024, "is_active": True},
+        registration_number="WA 1002D",
+        defaults={
+            "license_category": category_b,
+            "brand": "Hyundai",
+            "model": "i20",
+            "year": 2024,
+            "transmission": VehicleTransmission.MANUAL,
+            "status": SchoolVehicleStatus.ACTIVE,
+            "is_active": True,
+        },
     )
     vmax_vehicle, _ = SchoolVehicle.objects.update_or_create(
         school=student_vmax_enrollment.school,
-        license_category=category_a,
-        brand="Yamaha",
-        model="MT-07",
-        defaults={"year": 2024, "is_active": True},
+        registration_number="WV 2001D",
+        defaults={
+            "license_category": category_a,
+            "brand": "Yamaha",
+            "model": "MT-07",
+            "year": 2024,
+            "transmission": VehicleTransmission.MANUAL,
+            "status": SchoolVehicleStatus.ACTIVE,
+            "is_active": True,
+        },
     )
     vmax_car, _ = SchoolVehicle.objects.update_or_create(
         school=perfect_vmax_enrollment.school,
-        license_category=category_b,
-        brand="Kia",
-        model="Ceed",
-        defaults={"year": 2025, "is_active": True},
+        registration_number="WV 2201D",
+        defaults={
+            "license_category": category_b,
+            "brand": "Kia",
+            "model": "Ceed",
+            "year": 2025,
+            "transmission": VehicleTransmission.MANUAL,
+            "status": SchoolVehicleStatus.ACTIVE,
+            "is_active": True,
+        },
     )
 
     demo_lessons = [

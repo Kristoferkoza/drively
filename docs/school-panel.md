@@ -71,3 +71,7 @@ Each section should own its route-local UI and data module, while shared concept
 - Missing session should redirect to login.
 - Missing optional data should render an empty state, not throw a runtime error.
 - Module access should be denied consistently through permission helpers.
+
+## Demo school panel data
+
+`seed_demo_data` creates two Warsaw schools attached to `student@drively.local`: `OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`. They are intentionally richer than minimal unit-test fixtures. The seed includes multiple active offers, registered vehicles, school/instructor availability, review status variants and practical WORD attempts so dashboard cards, fleet, pricing, availability, reviews and pass-rate screens can be checked from one local account.
