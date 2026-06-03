@@ -11,10 +11,6 @@ const formatAverageRating = (rating: number): string =>
 
 const reviewCountItems = (stats: ReviewsStats) => [
     {
-        label: 'Zdawalność',
-        value: `${stats.passRate}%`,
-    },
-    {
         label: 'Wszystkie',
         value: stats.allCount,
     },
@@ -52,12 +48,12 @@ export const ReviewsCard = ({
     stats: ReviewsStats;
 }) => (
     <DashboardCardWrapper
-        title="Opinie i zdawalność"
+        title="Opinie kursantów"
         schoolUuid={schoolUuid}
         href="opinie"
         icon={Star}
         iconColor="yellow"
-        description="Opinie kursantów i zdawalność praktyczna WORD"
+        description="Średnia liczona z publicznych opinii"
     >
         <div className="space-y-4 py-2">
             <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
@@ -70,7 +66,7 @@ export const ReviewsCard = ({
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
                     {reviewCountItems(stats).map((item) => (
                         <ReviewsCountTile
                             key={item.label}
@@ -84,7 +80,7 @@ export const ReviewsCard = ({
             {stats.latestReviews.length > 0 ? (
                 <div className="space-y-2">
                     <p className="text-sm font-bold">Ostatnie opinie</p>
-                    {stats.latestReviews.slice(0, 3).map((review) => (
+                    {stats.latestReviews.slice(0, 2).map((review) => (
                         <ReviewCard
                             key={review.uuid}
                             review={review}

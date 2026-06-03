@@ -4,6 +4,7 @@ import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCar
 import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
+import { PassRateCard } from '../(pass-rate)/components/PassRateCard';
 import { PricingCard } from '../(pricing)/components/PricingCard';
 import { ReportsCard } from '../(reports)/components/ReportsCard';
 import { ReviewsCard } from '../(reviews)/components/ReviewsCard';
@@ -81,10 +82,16 @@ export const SchoolDetailsCards = ({
             )}
 
             {showReviews && (
-                <ReviewsCard
-                    schoolUuid={schoolDetails.uuid}
-                    stats={dashboard.reviews}
-                />
+                <div className="grid gap-4 xl:grid-cols-2">
+                    <ReviewsCard
+                        schoolUuid={schoolDetails.uuid}
+                        stats={dashboard.reviews}
+                    />
+                    <PassRateCard
+                        schoolUuid={schoolDetails.uuid}
+                        stats={dashboard.reviews}
+                    />
+                </div>
             )}
 
             {showCoursesAndPricing && (
