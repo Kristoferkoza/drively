@@ -38,14 +38,14 @@ export const coursePaymentSchema = z.object({
     paidAt: dateTimeSchema.nullable(),
 });
 
-const optionalTrimmedStringSchema = z
-    .string()
-    .trim()
-    .transform((value) => value || undefined);
+const scheduledAtFormSchema = z.preprocess(
+    (value) => (value === null || value === undefined ? '' : value),
+    z.string().trim(),
+);
 
 export const createMyCourseStateExamSchema = z.object({
     examType: z.enum(['THEORY', 'PRACTICAL']),
-    scheduledAt: optionalTrimmedStringSchema,
+    scheduledAt: scheduledAtFormSchema,
     resultNote: z.string().trim().max(1000).default(''),
 });
 
