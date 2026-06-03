@@ -6,10 +6,10 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EntitySearchFilters } from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
+import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
 
 import type { PublicReviewsSummary } from '../../lib/schemas';
 import { publicReviewSortOptions } from '../lib/constants';
-import { PublicReviewsRatingStarsFilter } from './PublicReviewsRatingStarsFilter';
 
 interface PublicReviewsFiltersProps {
     summary: PublicReviewsSummary;
@@ -69,10 +69,7 @@ export const PublicReviewsFilters = ({
             onSearchClear={() => setSearch(null)}
             inlineControlsClassName="flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-end"
         >
-            <PublicReviewsRatingStarsFilter
-                value={ocena}
-                onValueChange={setRating}
-            />
+            <RatingStarsFilter value={ocena} onValueChange={setRating} />
 
             <SingleSelect
                 label="Kategoria"

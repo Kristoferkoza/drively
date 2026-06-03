@@ -56,6 +56,8 @@ The school dashboard keeps these areas as two separate preview cards:
 
 The staff reviews page shows a rating distribution chart above the filters. The chart uses the stable `summary.ratingCounts` data and includes all school reviews visible to staff, including `PUBLIC`, `PENDING` and `HIDDEN`. The average displayed next to the chart is still calculated from public reviews only. Clicking a chart row sets the `ocena` URL filter and resets pagination.
 
+The staff reviews page also exposes rating filtering in the main view through the shared `RatingStarsFilter`. Selecting a star rating updates the `ocena` URL parameter and resets pagination to the first page. Selecting the active rating again clears the filter. The advanced filters intentionally do not duplicate the rating select.
+
 ## Backend contract
 
 The reviews page reads reviews from:

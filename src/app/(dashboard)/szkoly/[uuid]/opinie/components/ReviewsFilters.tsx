@@ -6,9 +6,9 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EntitySearchFilters } from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
+import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
 
 import {
-    reviewRatingOptions,
     reviewSortOptions,
     reviewStatusOptions,
 } from '../lib/constants';
@@ -67,14 +67,11 @@ export const ReviewsFilters = ({
         void setFilters({ sortowanie: value || 'date-desc', page: 0 });
     };
 
-    const activeFiltersCount = [status, ocena, kategoria].filter(
-        Boolean,
-    ).length;
+    const activeFiltersCount = [status, kategoria].filter(Boolean).length;
 
     const clearSheetFilters = () => {
         void setFilters({
             status: null,
-            ocena: null,
             kategoria: null,
             page: 0,
         });
@@ -91,6 +88,7 @@ export const ReviewsFilters = ({
             onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
+            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-end"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -99,15 +97,6 @@ export const ReviewsFilters = ({
                         options={reviewStatusOptions}
                         value={status}
                         onValueChange={setStatus}
-                        containerClassName="w-full"
-                    />
-
-                    <SingleSelect
-                        label="Ocena"
-                        placeholder="Wybierz ocenę"
-                        options={reviewRatingOptions}
-                        value={ocena}
-                        onValueChange={setRating}
                         containerClassName="w-full"
                     />
 
@@ -122,14 +111,15 @@ export const ReviewsFilters = ({
                 </>
             }
         >
+            <RatingStarsFilter value={ocena} onValueChange={setRating} />
+
             <SingleSelect
                 label="Sortowanie"
-                showLabel={false}
                 showClearOption={false}
                 options={reviewSortOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="w-44"
+                containerClassName="w-full sm:w-44"
             />
         </EntitySearchFilters>
     );

@@ -10,15 +10,19 @@ import { cn } from '@/lib/cn';
 
 const RATING_VALUES = [1, 2, 3, 4, 5] as const;
 
-interface PublicReviewsRatingStarsFilterProps {
+interface RatingStarsFilterProps {
     value: string;
     onValueChange(value: string | null): void;
+    label?: string;
+    className?: string;
 }
 
-export const PublicReviewsRatingStarsFilter = ({
+export const RatingStarsFilter = ({
     value,
     onValueChange,
-}: PublicReviewsRatingStarsFilterProps) => {
+    label = 'Ocena',
+    className,
+}: RatingStarsFilterProps) => {
     const labelId = useId();
     const selectedRating = Number(value) || 0;
 
@@ -27,9 +31,9 @@ export const PublicReviewsRatingStarsFilter = ({
     };
 
     return (
-        <div className="w-full space-y-2 sm:w-40">
+        <div className={cn('w-full space-y-2 sm:w-40', className)}>
             <Label id={labelId} className="whitespace-nowrap">
-                Ocena
+                {label}
             </Label>
 
             <div
