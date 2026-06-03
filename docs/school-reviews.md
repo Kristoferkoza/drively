@@ -37,21 +37,21 @@ Successful submissions are returned as `PUBLIC` reviews. The page is then revali
 
 ## School work-panel page
 
-School staff view reviews under:
+School staff use the tabbed `Opinie i zdawalność` module under:
 
 ```text
 /szkoly/[uuid]/opinie
 ```
 
-The page is available to staff memberships with the `reviewView` permission group. It is intentionally read-only: schools cannot publish or hide reviews.
+The index route redirects to `/szkoly/[uuid]/opinie/lista`. The `lista` tab is available to staff memberships with the `reviewView` permission group and is intentionally read-only: schools cannot publish or hide reviews. The `zdawalnosc` tab uses the same permission group and shows practical WORD pass-rate data separately from review filters.
 
-The school dashboard also includes an “Opinie kursantów” preview card. It uses the dashboard `reviews` summary for all/public/pending/hidden counters, calculates the average from public reviews only and renders latest review previews with the shared `ReviewCard` from `src/components/reviews`.
+The school dashboard also includes an “Opinie i zdawalność” preview card. It uses the dashboard `reviews` summary for all/public/pending/hidden counters, calculates the average from public reviews only, shows the practical WORD pass-rate percentage and renders latest review previews with the shared `ReviewCard` from `src/components/reviews`.
 
-The full staff reviews page shows a rating distribution chart above the filters. The chart uses the stable `summary.ratingCounts` data and includes all school reviews visible to staff, including `PUBLIC`, `PENDING` and `HIDDEN`. The average displayed next to the chart is still calculated from public reviews only. Clicking a chart row sets the `ocena` URL filter and resets pagination.
+The staff reviews tab shows a rating distribution chart above the filters. The chart uses the stable `summary.ratingCounts` data and includes all school reviews visible to staff, including `PUBLIC`, `PENDING` and `HIDDEN`. The average displayed next to the chart is still calculated from public reviews only. Clicking a chart row sets the `ocena` URL filter and resets pagination.
 
 ## Backend contract
 
-The staff page reads reviews from:
+The `lista` tab reads reviews from:
 
 ```text
 GET /api/v1/schools/memberships/{school_uuid}/reviews/
@@ -66,7 +66,7 @@ Supported URL/API filters:
 - `sortowanie` / `sortBy` - `date-desc`, `date-asc`, `rating-desc`, or `rating-asc`,
 - `page` and `pageSize` - frontend pagination state converted to `limit` and `offset`.
 
-The response contains `items`, `totalCount`, and `summary`. The list is filtered and paginated. Summary counters are calculated for all school reviews so cards and filter option counts remain stable while list filters change.
+The response contains `items`, `totalCount`, and `summary`. The list is filtered and paginated. Summary counters are calculated for all school reviews so cards and filter option counts remain stable while list filters change. The `zdawalnosc` tab reads practical WORD attempts from `/api/v1/schools/memberships/{school_uuid}/practical-exam-attempts/` and does not reuse review query parameters.
 
 Review objects expose the visibility status:
 
@@ -88,7 +88,10 @@ src/app/(dashboard)/moje-kursy/components/CourseReviewCard.tsx
 src/app/(dashboard)/moje-kursy/lib/actions.ts
 src/app/(dashboard)/moje-kursy/lib/api.ts
 src/app/(dashboard)/moje-kursy/lib/schemas.ts
+src/app/(dashboard)/szkoly/[uuid]/opinie/layout.tsx
 src/app/(dashboard)/szkoly/[uuid]/opinie/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/opinie/lista/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/opinie/zdawalnosc/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/opinie/lib/api.ts
 src/app/(dashboard)/szkoly/[uuid]/opinie/lib/searchParams.ts
 src/app/(dashboard)/szkoly/[uuid]/opinie/components/ReviewsSection.tsx
@@ -101,7 +104,7 @@ src/components/reviews/RatingDistributionChart.tsx
 ## Maintenance rules
 
 - Keep student submission and administrator-only moderation as separate flows.
-- Keep filters URL-backed so the staff page can be shared and refreshed without losing state.
+- Keep review filters URL-backed on the `lista` tab so the staff page can be shared and refreshed without losing state. Do not reuse review filters on the `zdawalnosc` tab.
 - Import the shared `ReviewCard` and `ReviewStars` from `src/components/reviews` directly. Staff-only visibility status should be passed through `statusSlot`, without creating route-local wrapper components. Empty comments should not render a placeholder paragraph in either context.
 - Keep public and staff rating charts on the shared `RatingDistributionChart`; route-specific wrappers should only handle URL state and copy.
 - Keep the school work-panel review page read-only; do not add school-managed publish/hide controls.
