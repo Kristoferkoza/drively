@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
@@ -13,6 +13,7 @@ import {
 } from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -42,183 +43,186 @@ const formatPracticePassed = (practicePassed: boolean | null): string => {
     return '';
 };
 
+const getDefaultFormValues = (
+    schoolUuid: string,
+    students: SchoolStudent[],
+    exam?: CourseExam,
+) => ({
+    schoolUuid,
+    examUuid: exam?.uuid,
+    enrollmentUuid: exam?.enrollmentUuid ?? students[0]?.uuid ?? '',
+    examKind: exam?.examKind ?? 'INTERNAL',
+    examType: exam?.examType ?? 'THEORY',
+    status: exam?.status ?? 'SCHEDULED',
+    scheduledAt: formatDateTimeLocal(exam?.scheduledAt ?? null),
+    theoryPoints: exam?.theoryPoints ?? '',
+    practicePassed: formatPracticePassed(exam?.practicePassed ?? null),
+    resultNote: exam?.resultNote ?? '',
+});
+
 interface ExamFormProps {
     schoolUuid: string;
     students: SchoolStudent[];
     exam?: CourseExam;
+    onSuccess?: () => void;
 }
 
-export const ExamForm = ({ schoolUuid, students, exam }: ExamFormProps) => {
+export const ExamForm = ({
+    schoolUuid,
+    students,
+    exam,
+    onSuccess,
+}: ExamFormProps) => {
     const router = useRouter();
-    const action = exam ? updateSchoolCourseExam : createSchoolCourseExam;
-    const defaultEnrollmentUuid =
-        exam?.enrollmentUuid ?? students[0]?.uuid ?? '';
+    const defaultFormValues = useMemo(
+        () => getDefaultFormValues(schoolUuid, students, exam),
+        [exam, schoolUuid, students],
+    );
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
-            action,
+            action: exam ? updateSchoolCourseExam : createSchoolCourseExam,
             schema: courseExamWriteSchema,
-            defaultFormValues: {
-                schoolUuid,
-                examUuid: exam?.uuid,
-                enrollmentUuid: defaultEnrollmentUuid,
-                examKind: exam?.examKind ?? 'INTERNAL',
-                examType: exam?.examType ?? 'THEORY',
-                status: exam?.status ?? 'SCHEDULED',
-                scheduledAt: formatDateTimeLocal(exam?.scheduledAt ?? null),
-                theoryPoints: exam?.theoryPoints ?? '',
-                practicePassed: formatPracticePassed(
-                    exam?.practicePassed ?? null,
-                ),
-                resultNote: exam?.resultNote ?? '',
-            },
+            defaultFormValues,
         });
+
+    useEffect(() => {
+        form.reset(defaultFormValues);
+    }, [defaultFormValues, form]);
 
     useEffect(() => {
         if (!state.message) return;
 
         if (state.success) {
             toast.success(state.message);
+            onSuccess?.();
             router.refresh();
         } else {
             toast.error(state.message);
         }
-    }, [router, state.message, state.success]);
+    }, [onSuccess, router, state.message, state.success]);
+
+    const studentOptions = exam
+        ? [
+              {
+                  value: exam.enrollmentUuid,
+                  label: `${exam.studentName} · Kat. ${exam.category}`,
+              },
+          ]
+        : students.map((student) => ({
+              value: student.uuid,
+              label: `${student.fullName} · Kat. ${student.category}`,
+          }));
 
     return (
         <Form {...form}>
             <form
                 ref={formRef}
                 onSubmit={handleSubmit}
-                className="grid gap-2 xl:grid-cols-[minmax(12rem,1.5fr)_9rem_9rem_9rem_12rem_6rem_8rem_minmax(12rem,1fr)_auto]"
+                className="space-y-5"
                 noValidate
             >
-                <input
-                    type="hidden"
-                    value={schoolUuid}
-                    {...form.register('schoolUuid')}
-                />
+                <input type="hidden" {...form.register('schoolUuid')} />
                 {exam ? (
-                    <input
-                        type="hidden"
-                        value={exam.uuid}
-                        {...form.register('examUuid')}
-                    />
+                    <input type="hidden" {...form.register('examUuid')} />
                 ) : null}
 
-                <SingleSelectFormField
-                    control={form.control}
-                    name="enrollmentUuid"
-                    label="Kursant"
-                    showLabel={false}
-                    options={
-                        exam
-                            ? [
-                                  {
-                                      value: exam.enrollmentUuid,
-                                      label: `${exam.studentName} · Kat. ${exam.category}`,
-                                  },
-                              ]
-                            : students.map((student) => ({
-                                  value: student.uuid,
-                                  label: `${student.fullName} · Kat. ${student.category}`,
-                              }))
-                    }
-                    placeholder="Wybierz kursanta"
-                    disabled={Boolean(exam)}
-                    required
-                    showClearOption={!exam}
-                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <SingleSelectFormField
+                        control={form.control}
+                        name="enrollmentUuid"
+                        label="Kursant"
+                        options={studentOptions}
+                        placeholder="Wybierz kursanta"
+                        disabled={Boolean(exam)}
+                        required
+                        showClearOption={!exam}
+                    />
 
-                <SingleSelectFormField
-                    control={form.control}
-                    name="examKind"
-                    label="Rodzaj egzaminu"
-                    showLabel={false}
-                    options={courseExamKindOptions}
-                    showClearOption={false}
-                />
+                    <InputFormField
+                        control={form.control}
+                        name="scheduledAt"
+                        label="Termin egzaminu"
+                        type="datetime-local"
+                    />
 
-                <SingleSelectFormField
-                    control={form.control}
-                    name="examType"
-                    label="Typ egzaminu"
-                    showLabel={false}
-                    options={courseExamTypeOptions}
-                    showClearOption={false}
-                />
+                    <SingleSelectFormField
+                        control={form.control}
+                        name="examKind"
+                        label="Rodzaj egzaminu"
+                        options={courseExamKindOptions}
+                        showClearOption={false}
+                    />
 
-                <SingleSelectFormField
-                    control={form.control}
-                    name="status"
-                    label="Status egzaminu"
-                    showLabel={false}
-                    options={courseExamStatusOptions}
-                    showClearOption={false}
-                />
+                    <SingleSelectFormField
+                        control={form.control}
+                        name="examType"
+                        label="Typ egzaminu"
+                        options={courseExamTypeOptions}
+                        showClearOption={false}
+                    />
 
-                <InputFormField
-                    control={form.control}
-                    name="scheduledAt"
-                    label="Termin egzaminu"
-                    showLabel={false}
-                    type="datetime-local"
-                    aria-label="Termin egzaminu"
-                />
+                    <SingleSelectFormField
+                        control={form.control}
+                        name="status"
+                        label="Status egzaminu"
+                        options={courseExamStatusOptions}
+                        showClearOption={false}
+                    />
 
-                <InputFormField
-                    control={form.control}
-                    name="theoryPoints"
-                    label="Punkty z teorii"
-                    showLabel={false}
-                    type="number"
-                    min={0}
-                    max={74}
-                    placeholder="Pkt"
-                    aria-label="Punkty z teorii"
-                />
+                    <InputFormField
+                        control={form.control}
+                        name="theoryPoints"
+                        label="Punkty z teorii"
+                        type="number"
+                        min={0}
+                        max={74}
+                        placeholder="np. 72"
+                    />
 
-                <SingleSelectFormField
-                    control={form.control}
-                    name="practicePassed"
-                    label="Wynik praktyki"
-                    showLabel={false}
-                    options={[
-                        { value: 'true', label: 'Zdana' },
-                        { value: 'false', label: 'Niezdana' },
-                    ]}
-                    placeholder="Praktyka"
-                    clearOptionText="Praktyka"
-                />
+                    <SingleSelectFormField
+                        control={form.control}
+                        name="practicePassed"
+                        label="Wynik praktyki"
+                        options={[
+                            { value: 'true', label: 'Zdana' },
+                            { value: 'false', label: 'Niezdana' },
+                        ]}
+                        placeholder="Nie uzupełniono"
+                        clearOptionText="Nie uzupełniono"
+                    />
+                </div>
 
                 <TextareaFormField
                     control={form.control}
                     name="resultNote"
                     label="Notatka do egzaminu"
-                    showLabel={false}
-                    placeholder="Powód/notatka"
-                    aria-label="Notatka do egzaminu"
-                    textareaClassName="min-h-10 resize-y xl:min-h-10"
+                    placeholder="Dodaj informację o wyniku, terminie albo przyczynie odwołania."
+                    textareaClassName="min-h-28 resize-y"
                 />
 
-                <Button
-                    type="submit"
-                    size="sm"
-                    disabled={pending || (!exam && students.length === 0)}
-                >
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <Save className="size-4" aria-hidden="true" />
-                    )}
-                    {exam ? 'Zapisz' : 'Dodaj'}
-                </Button>
-
                 {exam?.updatedAt ? (
-                    <p className="text-muted-foreground text-xs xl:col-span-9">
+                    <p className="text-muted-foreground text-xs">
                         Ostatnia aktualizacja:{' '}
                         <DateTime date={exam.updatedAt} format="datetime" />
                     </p>
                 ) : null}
+
+                <DialogFooter>
+                    <Button
+                        type="submit"
+                        disabled={pending || (!exam && students.length === 0)}
+                    >
+                        {pending ? (
+                            <Spinner />
+                        ) : (
+                            <Save
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        )}
+                        {exam ? 'Zapisz zmiany' : 'Dodaj egzamin'}
+                    </Button>
+                </DialogFooter>
             </form>
         </Form>
     );

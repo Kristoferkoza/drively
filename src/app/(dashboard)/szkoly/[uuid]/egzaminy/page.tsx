@@ -3,8 +3,11 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getLicenseCategories } from '@/lib/category/api';
+
 import { getSchoolStudents } from '../kursanci/lib/api';
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { ExamDialog } from './components/ExamDialog';
 import { ExamsSection } from './components/ExamsSection';
 import { ExamsSummaryCards } from './components/ExamsSummaryCards';
 import { getSchoolCourseExams } from './lib/api';
@@ -35,7 +38,7 @@ export default async function SchoolExamsPage({
         requireGroupsAny: ['examView'],
     });
 
-    const [exams, students] = await Promise.all([
+    const [exams, students, categories] = await Promise.all([
         getSchoolCourseExams(uuid, {
             search: szukaj,
             category: kategoria,
@@ -59,6 +62,7 @@ export default async function SchoolExamsPage({
             limit: 200,
             offset: 0,
         }),
+        getLicenseCategories(),
     ]);
 
     return (
@@ -70,13 +74,18 @@ export default async function SchoolExamsPage({
                 iconColor="blue"
                 backLinkHref={`/szkoly/${uuid}`}
                 backLinkText="Wróć do strony głównej"
-            />
+            >
+                {(access.canManageExams || access.canManageStudents) && (
+                    <ExamDialog schoolUuid={uuid} students={students.items} />
+                )}
+            </DashboardHeader>
 
             <ExamsSummaryCards exams={exams} />
             <ExamsSection
                 schoolUuid={uuid}
                 exams={exams}
                 students={students.items}
+                categories={categories}
                 canManageExams={
                     access.canManageExams || access.canManageStudents
                 }

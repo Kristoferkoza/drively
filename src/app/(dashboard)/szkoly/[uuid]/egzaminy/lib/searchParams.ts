@@ -1,6 +1,8 @@
-import { createLoader, parseAsInteger, parseAsString } from 'nuqs/server';
+import { parseAsString } from 'nuqs/server';
 
-export const loadSchoolExamsSearchParams = createLoader({
+import { createPaginationLoader } from '@/lib/pagination';
+
+export const loadSchoolExamsSearchParams = createPaginationLoader({
     szukaj: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
     rodzaj: parseAsString.withDefault(''),
@@ -9,6 +11,4 @@ export const loadSchoolExamsSearchParams = createLoader({
     od: parseAsString.withDefault(''),
     do: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('date-asc'),
-    limit: parseAsInteger.withDefault(20),
-    offset: parseAsInteger.withDefault(0),
 });

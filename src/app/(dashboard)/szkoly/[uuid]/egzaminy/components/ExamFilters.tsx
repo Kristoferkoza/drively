@@ -2,7 +2,7 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { parseAsString, useQueryStates } from 'nuqs';
+import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { DatePicker } from '@/components/date-picker';
 import {
@@ -10,20 +10,33 @@ import {
     FilterSheetField,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
+import {
+    getLicenseCategoryShortOptions,
+    type LicenseCategory,
+} from '@/lib/category';
 import {
     courseExamKindOptions,
     courseExamStatusOptions,
     courseExamTypeOptions,
 } from '@/lib/course-exams/constants';
 
+const examSortOptions = [
+    { value: 'date-asc', label: 'Termin rosnąco' },
+    { value: 'date-desc', label: 'Termin malejąco' },
+    { value: 'student', label: 'Kursant A-Z' },
+];
+
 interface ExamFiltersProps {
     startTransition: TransitionStartFunction;
+    categories: LicenseCategory[];
 }
 
-export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
+export const ExamFilters = ({
+    startTransition,
+    categories,
+}: ExamFiltersProps) => {
+    const categoryOptions = getLicenseCategoryShortOptions(categories);
     const [filters, setFilters] = useQueryStates(
         {
             szukaj: parseAsString.withDefault(''),
@@ -33,36 +46,41 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
             status: parseAsString.withDefault(''),
             od: parseAsString.withDefault(''),
             do: parseAsString.withDefault(''),
-            offset: parseAsString.withDefault('0'),
+            sortowanie: parseAsString.withDefault('date-asc'),
+            page: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition },
     );
 
     const updateSearch = (value: string | null) => {
-        void setFilters({ szukaj: value || '', offset: '0' });
+        void setFilters({ szukaj: value || '', page: 0 });
     };
 
     const updateCategory = (value: string) => {
-        void setFilters({ kategoria: value, offset: '0' });
+        void setFilters({ kategoria: value, page: 0 });
     };
 
     const updateKind = (value: string) => {
-        void setFilters({ rodzaj: value, offset: '0' });
+        void setFilters({ rodzaj: value, page: 0 });
     };
 
     const updateType = (value: string) => {
-        void setFilters({ typ: value, offset: '0' });
+        void setFilters({ typ: value, page: 0 });
     };
 
     const updateStatus = (value: string) => {
-        void setFilters({ status: value, offset: '0' });
+        void setFilters({ status: value, page: 0 });
+    };
+
+    const updateSort = (value: string) => {
+        void setFilters({ sortowanie: value || 'date-asc', page: 0 });
     };
 
     const updateDateRange = (value: { from?: string; to?: string }) => {
         void setFilters({
             od: value.from ?? '',
             do: value.to ?? '',
-            offset: '0',
+            page: 0,
         });
     };
 
@@ -81,7 +99,7 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
             status: '',
             od: '',
             do: '',
-            offset: '0',
+            page: 0,
         });
     };
 
@@ -95,6 +113,7 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
             onSearchClear={() => updateSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
+            inlineControlsClassName="flex-col sm:flex-row"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -134,18 +153,26 @@ export const ExamFilters = ({ startTransition }: ExamFiltersProps) => {
                 </>
             }
         >
-            <div className="min-w-0 flex-1 space-y-2">
-                <Label htmlFor="exam-category" className="sr-only">
-                    Kategoria
-                </Label>
-                <Input
-                    id="exam-category"
-                    value={filters.kategoria}
-                    onChange={(event) => updateCategory(event.target.value)}
-                    placeholder="Kat."
-                    aria-label="Kategoria"
-                />
-            </div>
+            <SingleSelect
+                label="Kategoria"
+                placeholder="Kategoria"
+                showLabel={false}
+                options={categoryOptions}
+                value={filters.kategoria}
+                onValueChange={updateCategory}
+                containerClassName="min-w-0 flex-1"
+                triggerClassName="min-w-0 overflow-hidden"
+            />
+
+            <SingleSelect
+                label="Sortowanie"
+                showLabel={false}
+                showClearOption={false}
+                options={examSortOptions}
+                value={filters.sortowanie}
+                onValueChange={updateSort}
+                containerClassName="w-full sm:w-48"
+            />
         </EntitySearchFilters>
     );
 };

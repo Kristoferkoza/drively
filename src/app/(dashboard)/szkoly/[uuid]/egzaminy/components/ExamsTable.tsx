@@ -2,6 +2,7 @@ import { ClipboardCheck } from 'lucide-react';
 
 import { EntityListEmptyState, EntityTable } from '@/components/entity';
 import { DateTime } from '@/components/time/DateTime';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -18,7 +19,7 @@ import {
 } from '@/lib/status/exams';
 
 import type { SchoolStudent } from '../../kursanci/lib/schemas';
-import { ExamForm } from './ExamForm';
+import { ExamDialog } from './ExamDialog';
 import { ExamStatusBadge } from './ExamStatusBadge';
 
 interface ExamsTableProps {
@@ -27,6 +28,103 @@ interface ExamsTableProps {
     students: SchoolStudent[];
     canManageExams: boolean;
 }
+
+const getExamResultLabel = (exam: CourseExam) => {
+    if (exam.theoryPoints !== null) return `${exam.theoryPoints}/74 pkt`;
+    if (exam.practicePassed === true) return 'Praktyka zdana';
+    if (exam.practicePassed === false) return 'Praktyka niezdana';
+    return '—';
+};
+
+const ExamResult = ({ exam }: { exam: CourseExam }) => (
+    <div className="space-y-1">
+        <div className="text-sm">{getExamResultLabel(exam)}</div>
+        {exam.resultNote ? (
+            <div className="text-muted-foreground max-w-80 text-xs leading-relaxed">
+                {exam.resultNote}
+            </div>
+        ) : null}
+    </div>
+);
+
+const ExamTerm = ({ exam }: { exam: CourseExam }) =>
+    exam.scheduledAt ? (
+        <DateTime date={exam.scheduledAt} format="datetime" />
+    ) : (
+        <span className="text-muted-foreground">Bez terminu</span>
+    );
+
+const ExamKindAndType = ({ exam }: { exam: CourseExam }) => (
+    <span>
+        {getCourseExamKindLabel(exam.examKind)} ·{' '}
+        {getCourseExamTypeLabel(exam.examType)}
+    </span>
+);
+
+const ExamsMobileCards = ({
+    schoolUuid,
+    exams,
+    students,
+    canManageExams,
+}: ExamsTableProps) => (
+    <div className="space-y-3 md:hidden">
+        {exams.map((exam) => (
+            <Card key={exam.uuid}>
+                <CardContent className="space-y-4 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                            <h2 className="truncate font-bold">
+                                {exam.studentName}
+                            </h2>
+                            <p className="text-muted-foreground text-xs">
+                                Kat. {exam.category} ·{' '}
+                                {exam.courseLabel || 'Kurs'}
+                            </p>
+                        </div>
+                        <ExamStatusBadge status={exam.status} />
+                    </div>
+
+                    <dl className="grid gap-3 text-sm">
+                        <div className="grid gap-1">
+                            <dt className="text-muted-foreground text-xs">
+                                Egzamin
+                            </dt>
+                            <dd>
+                                <ExamKindAndType exam={exam} />
+                            </dd>
+                        </div>
+                        <div className="grid gap-1">
+                            <dt className="text-muted-foreground text-xs">
+                                Termin
+                            </dt>
+                            <dd>
+                                <ExamTerm exam={exam} />
+                            </dd>
+                        </div>
+                        <div className="grid gap-1">
+                            <dt className="text-muted-foreground text-xs">
+                                Wynik
+                            </dt>
+                            <dd>
+                                <ExamResult exam={exam} />
+                            </dd>
+                        </div>
+                    </dl>
+
+                    {canManageExams ? (
+                        <div className="flex justify-end">
+                            <ExamDialog
+                                schoolUuid={schoolUuid}
+                                students={students}
+                                exam={exam}
+                            />
+                        </div>
+                    ) : null}
+                </CardContent>
+            </Card>
+        ))}
+    </div>
+);
 
 export const ExamsTable = ({
     schoolUuid,
@@ -45,76 +143,68 @@ export const ExamsTable = ({
     }
 
     return (
-        <EntityTable>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Kursant</TableHead>
-                        <TableHead>Egzamin</TableHead>
-                        <TableHead>Termin</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Wynik</TableHead>
-                        {canManageExams ? <TableHead>Edycja</TableHead> : null}
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {exams.map((exam) => (
-                        <TableRow key={exam.uuid}>
-                            <TableCell>
-                                <div className="font-bold">
-                                    {exam.studentName}
-                                </div>
-                                <div className="text-muted-foreground text-xs">
-                                    Kat. {exam.category} ·{' '}
-                                    {exam.courseLabel || 'Kurs'}
-                                </div>
-                            </TableCell>
-                            <TableCell>
-                                {getCourseExamKindLabel(exam.examKind)} ·{' '}
-                                {getCourseExamTypeLabel(exam.examType)}
-                            </TableCell>
-                            <TableCell>
-                                {exam.scheduledAt ? (
-                                    <DateTime
-                                        date={exam.scheduledAt}
-                                        format="datetime"
-                                    />
-                                ) : (
-                                    'Bez terminu'
-                                )}
-                            </TableCell>
-                            <TableCell>
-                                <ExamStatusBadge status={exam.status} />
-                            </TableCell>
-                            <TableCell>
-                                <div className="text-sm">
-                                    {exam.theoryPoints !== null
-                                        ? `${exam.theoryPoints}/74 pkt`
-                                        : exam.practicePassed === true
-                                          ? 'Praktyka zdana'
-                                          : exam.practicePassed === false
-                                            ? 'Praktyka niezdana'
-                                            : '—'}
-                                </div>
-                                {exam.resultNote ? (
-                                    <div className="text-muted-foreground max-w-64 text-xs">
-                                        {exam.resultNote}
-                                    </div>
-                                ) : null}
-                            </TableCell>
+        <>
+            <ExamsMobileCards
+                schoolUuid={schoolUuid}
+                exams={exams}
+                students={students}
+                canManageExams={canManageExams}
+            />
+
+            <EntityTable className="hidden md:block">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Kursant</TableHead>
+                            <TableHead>Egzamin</TableHead>
+                            <TableHead>Termin</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Wynik</TableHead>
                             {canManageExams ? (
-                                <TableCell className="min-w-3xl">
-                                    <ExamForm
-                                        schoolUuid={schoolUuid}
-                                        students={students}
-                                        exam={exam}
-                                    />
-                                </TableCell>
+                                <TableHead className="w-0 text-right">
+                                    Akcje
+                                </TableHead>
                             ) : null}
                         </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </EntityTable>
+                    </TableHeader>
+                    <TableBody>
+                        {exams.map((exam) => (
+                            <TableRow key={exam.uuid}>
+                                <TableCell>
+                                    <div className="font-bold">
+                                        {exam.studentName}
+                                    </div>
+                                    <div className="text-muted-foreground text-xs">
+                                        Kat. {exam.category} ·{' '}
+                                        {exam.courseLabel || 'Kurs'}
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <ExamKindAndType exam={exam} />
+                                </TableCell>
+                                <TableCell>
+                                    <ExamTerm exam={exam} />
+                                </TableCell>
+                                <TableCell>
+                                    <ExamStatusBadge status={exam.status} />
+                                </TableCell>
+                                <TableCell>
+                                    <ExamResult exam={exam} />
+                                </TableCell>
+                                {canManageExams ? (
+                                    <TableCell className="text-right">
+                                        <ExamDialog
+                                            schoolUuid={schoolUuid}
+                                            students={students}
+                                            exam={exam}
+                                        />
+                                    </TableCell>
+                                ) : null}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </EntityTable>
+        </>
     );
 };

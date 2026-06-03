@@ -59,6 +59,7 @@ The following area is still intentionally unfinished and should not be used as p
 - School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures. The frontend no longer keeps fallback license-category fixture data.
 - The category selection page uses enabled/disabled cards as the primary eligibility signal; unavailable categories explain blockers through tooltips instead of status badges.
 - School module API calls have been consolidated under `lib/api.ts`; duplicated `lib/service.ts` files for announcements, course offers, documents, exams, finances and vehicles have been removed.
+- The school exams page now keeps create/edit forms in dialogs instead of inline table rows. The page uses shared `page`/`pageSize` pagination, a category select backed by license categories and an explicit sorting select, while mobile screens render exam cards instead of a wide editable table.
 - Course document upload now uses multipart FormData through `api.postForm()`. Uploaded files move documents to `PENDING`; school verification still controls final readiness completion.
 - Lesson scheduling now filters instructor and vehicle choices by the selected student's license category and displays backend scheduling conflicts under the affected form controls.
 - Theory dashboard and practice modes no longer keep local module/progress mocks. Category cards, counts and progress are loaded from the backend for the selected driving license category.
