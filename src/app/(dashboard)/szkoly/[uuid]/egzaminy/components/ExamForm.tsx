@@ -6,11 +6,14 @@ import { useRouter } from 'next/navigation';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import {
+    DatePickerFormField,
     InputFormField,
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
+import { TimeInput } from '@/components/inputs/TimeInput';
 import { DateTime } from '@/components/time/DateTime';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
@@ -19,7 +22,6 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import {
-    courseExamKindOptions,
     courseExamStatusOptions,
     courseExamTypeOptions,
 } from '@/lib/course-exams/constants';
@@ -37,6 +39,12 @@ const formatDateTimeLocal = (date: Date | null): string => {
     return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
+const getScheduledDate = (date: Date | null): string =>
+    formatDateTimeLocal(date).slice(0, 10);
+
+const getScheduledTime = (date: Date | null): string =>
+    formatDateTimeLocal(date).slice(11, 16);
+
 const formatPracticePassed = (practicePassed: boolean | null): string => {
     if (practicePassed === true) return 'true';
     if (practicePassed === false) return 'false';
@@ -51,10 +59,11 @@ const getDefaultFormValues = (
     schoolUuid,
     examUuid: exam?.uuid,
     enrollmentUuid: exam?.enrollmentUuid ?? students[0]?.uuid ?? '',
-    examKind: exam?.examKind ?? 'INTERNAL',
+    examKind: 'INTERNAL' as const,
     examType: exam?.examType ?? 'THEORY',
     status: exam?.status ?? 'SCHEDULED',
-    scheduledAt: formatDateTimeLocal(exam?.scheduledAt ?? null),
+    scheduledDate: getScheduledDate(exam?.scheduledAt ?? null),
+    scheduledTime: getScheduledTime(exam?.scheduledAt ?? null),
     theoryPoints: exam?.theoryPoints ?? '',
     practicePassed: formatPracticePassed(exam?.practicePassed ?? null),
     resultNote: exam?.resultNote ?? '',
@@ -84,10 +93,22 @@ export const ExamForm = ({
             schema: courseExamWriteSchema,
             defaultFormValues,
         });
+    const examType = form.watch('examType');
+    const isTheoryExam = examType === 'THEORY';
+    const isPracticalExam = examType === 'PRACTICAL';
 
     useEffect(() => {
         form.reset(defaultFormValues);
     }, [defaultFormValues, form]);
+
+    useEffect(() => {
+        if (isTheoryExam) {
+            form.setValue('practicePassed', '', { shouldValidate: false });
+            return;
+        }
+
+        form.setValue('theoryPoints', '', { shouldValidate: false });
+    }, [form, isTheoryExam]);
 
     useEffect(() => {
         if (!state.message) return;
@@ -122,9 +143,16 @@ export const ExamForm = ({
                 noValidate
             >
                 <input type="hidden" {...form.register('schoolUuid')} />
+                <input type="hidden" {...form.register('examKind')} />
                 {exam ? (
                     <input type="hidden" {...form.register('examUuid')} />
                 ) : null}
+
+                <NoticeBox
+                    size="sm"
+                    title="Tylko egzamin wewnętrzny"
+                    description="Panel szkoły służy do planowania i rozliczania egzaminów wewnętrznych. Terminy WORD pozostają danymi odczytywanymi z kont kursantów, a docelowo z integracji z systemem państwowym."
+                />
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <SingleSelectFormField
@@ -138,58 +166,56 @@ export const ExamForm = ({
                         showClearOption={!exam}
                     />
 
-                    <InputFormField
-                        control={form.control}
-                        name="scheduledAt"
-                        label="Termin egzaminu"
-                        type="datetime-local"
-                    />
-
-                    <SingleSelectFormField
-                        control={form.control}
-                        name="examKind"
-                        label="Rodzaj egzaminu"
-                        options={courseExamKindOptions}
-                        showClearOption={false}
-                    />
-
                     <SingleSelectFormField
                         control={form.control}
                         name="examType"
-                        label="Typ egzaminu"
+                        label="Typ egzaminu wewnętrznego"
                         options={courseExamTypeOptions}
                         showClearOption={false}
                     />
+                </div>
 
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <DatePickerFormField
+                        control={form.control}
+                        name="scheduledDate"
+                        label="Data egzaminu"
+                    />
+
+                    <InputFormField
+                        control={form.control}
+                        name="scheduledTime"
+                        label="Godzina egzaminu"
+                        inputComponent={TimeInput}
+                    />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
                     <SingleSelectFormField
                         control={form.control}
                         name="status"
                         label="Status egzaminu"
                         options={courseExamStatusOptions}
+                        description={
+                            isPracticalExam
+                                ? 'Dla praktyki status „Zdany” albo „Niezdany” zapisuje wynik egzaminu.'
+                                : undefined
+                        }
                         showClearOption={false}
                     />
 
-                    <InputFormField
-                        control={form.control}
-                        name="theoryPoints"
-                        label="Punkty z teorii"
-                        type="number"
-                        min={0}
-                        max={74}
-                        placeholder="np. 72"
-                    />
-
-                    <SingleSelectFormField
-                        control={form.control}
-                        name="practicePassed"
-                        label="Wynik praktyki"
-                        options={[
-                            { value: 'true', label: 'Zdana' },
-                            { value: 'false', label: 'Niezdana' },
-                        ]}
-                        placeholder="Nie uzupełniono"
-                        clearOptionText="Nie uzupełniono"
-                    />
+                    {isTheoryExam ? (
+                        <InputFormField
+                            control={form.control}
+                            name="theoryPoints"
+                            label="Punkty z teorii"
+                            type="number"
+                            min={0}
+                            max={74}
+                            placeholder="np. 72"
+                            description="Uzupełnij po egzaminie teoretycznym."
+                        />
+                    ) : null}
                 </div>
 
                 <TextareaFormField

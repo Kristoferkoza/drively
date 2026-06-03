@@ -48,12 +48,14 @@ export const ExamDialog = ({
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
                 <DialogHeader>
                     <DialogTitle>
-                        {exam ? 'Edytuj egzamin' : 'Dodaj egzamin'}
+                        {exam
+                            ? 'Edytuj egzamin wewnętrzny'
+                            : 'Dodaj egzamin wewnętrzny'}
                     </DialogTitle>
                     <DialogDescription>
                         {exam
-                            ? 'Zaktualizuj termin, status, wynik albo notatkę egzaminu kursanta.'
-                            : 'Dodaj egzamin wewnętrzny albo termin WORD dla wybranego kursanta.'}
+                            ? 'Zaktualizuj termin, status, wynik albo notatkę egzaminu wewnętrznego kursanta.'
+                            : 'Dodaj egzamin wewnętrzny dla wybranego kursanta. Terminy WORD pozostają poza edycją pracowników szkoły.'}
                     </DialogDescription>
                 </DialogHeader>
 

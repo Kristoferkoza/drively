@@ -15,13 +15,14 @@ This directory describes the current frontend implementation. Keep these files i
 9. [School availability](school-availability.md)
 10. [School reviews](school-reviews.md)
 11. [School lessons](school-lessons.md)
-12. [Notifications](notifications.md)
-13. [Payments](payments.md)
-14. [License categories](license-categories.md)
-15. [Course documents](course-documents.md)
-16. [Theory learning](theory-learning.md)
-17. [Form refactor audit](form-refactor-audit.md)
-18. [Project status](project-status.md)
+12. [School exams](school-exams.md)
+13. [Notifications](notifications.md)
+14. [Payments](payments.md)
+15. [License categories](license-categories.md)
+16. [Course documents](course-documents.md)
+17. [Theory learning](theory-learning.md)
+18. [Form refactor audit](form-refactor-audit.md)
+19. [Project status](project-status.md)
 
 ## Documentation rules
 

@@ -36,6 +36,8 @@ const getExamResultLabel = (exam: CourseExam) => {
     return '—';
 };
 
+const canEditExam = (exam: CourseExam) => exam.examKind === 'INTERNAL';
+
 const ExamResult = ({ exam }: { exam: CourseExam }) => (
     <div className="space-y-1">
         <div className="text-sm">{getExamResultLabel(exam)}</div>
@@ -111,7 +113,7 @@ const ExamsMobileCards = ({
                         </div>
                     </dl>
 
-                    {canManageExams ? (
+                    {canManageExams && canEditExam(exam) ? (
                         <div className="flex justify-end">
                             <ExamDialog
                                 schoolUuid={schoolUuid}
@@ -137,7 +139,7 @@ export const ExamsTable = ({
             <EntityListEmptyState
                 icon={ClipboardCheck}
                 title="Brak egzaminów"
-                description="Po dodaniu egzaminu wewnętrznego lub terminu WORD pojawi się tutaj."
+                description="Po dodaniu egzaminu wewnętrznego pojawi się tutaj. Terminy WORD będą widoczne, gdy zostaną zapisane poza panelem szkoły."
             />
         );
     }
@@ -193,11 +195,13 @@ export const ExamsTable = ({
                                 </TableCell>
                                 {canManageExams ? (
                                     <TableCell className="text-right">
-                                        <ExamDialog
-                                            schoolUuid={schoolUuid}
-                                            students={students}
-                                            exam={exam}
-                                        />
+                                        {canEditExam(exam) ? (
+                                            <ExamDialog
+                                                schoolUuid={schoolUuid}
+                                                students={students}
+                                                exam={exam}
+                                            />
+                                        ) : null}
                                     </TableCell>
                                 ) : null}
                             </TableRow>
