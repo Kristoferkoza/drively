@@ -13,6 +13,7 @@ import { schoolReviewSchema } from '../opinie/lib/schemas';
 
 export const reviewsStatsSchema = z.object({
     averageRating: z.number(),
+    passRate: z.int().min(0).max(100),
     allCount: z.int().nonnegative(),
     publicCount: z.int().nonnegative(),
     pendingCount: z.int().nonnegative(),

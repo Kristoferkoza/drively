@@ -73,7 +73,7 @@ export const PERMISSION_AREAS: PermissionArea[] = [
     },
     {
         key: 'reviews',
-        label: 'Opinie',
+        label: 'Opinie i zdawalność',
         enabled: (p) => p.canViewReviews || p.canManageReviews,
     },
     {

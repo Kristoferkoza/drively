@@ -12,7 +12,7 @@ Supported page params:
 - `cenaOd` / `cenaDo` - course price range.
 - `raty` - set to `true` when the user wants only offers with installments.
 - `minOcena` - minimum school rating.
-- `minZdawalnosc` - minimum school pass rate.
+- `minZdawalnosc` - minimum computed practical WORD pass rate.
 - `minGodzinPraktyki` - minimum number of practical course hours.
 - `tylkoZweryfikowane` - set to `true` when only registry-verified schools should be shown.
 - `dostepneTeraz` - set to `true` when only offers available for the current student's license-category eligibility should be shown.
@@ -27,9 +27,9 @@ The route loader converts `page` and `pageSize` to backend API params:
 
 Filter changes reset `page` to the first page. Without this reset, narrowing results while being on a later page can produce an empty-looking list even when matching schools exist on earlier pages.
 
-The filter sheet contains decision filters for price range, installments, rating, pass rate, practice hours, verified-school status and courses available for the current student today. Active filters are rendered as removable chips below the primary search controls, and `Wyczyść wszystkie filtry` removes the whole search state including name, category and location.
+The filter sheet contains decision filters for price range, installments, rating, computed practical WORD pass rate, practice hours, verified-school status and courses available for the current student today. Active filters are rendered as removable chips below the primary search controls, and `Wyczyść wszystkie filtry` removes the whole search state including name, category and location.
 
-School cards display matching offer details that are important for those filters: price, installment availability and practical-hour count.
+School cards display matching offer details that are important for those filters: price, installment availability, practical-hour count and the computed practical WORD pass-rate percentage. Public search and school details expose only the percentage, not the list of concrete exam attempts.
 
 ## Location filtering
 

@@ -121,7 +121,7 @@ export const PERMISSION_META = {
 
     // Reviews & quality metrics
     canViewReviews: {
-        label: 'Opinie i oceny',
+        label: 'Opinie i zdawalność',
         icon: MessageSquareText,
     },
     canManageReviews: {

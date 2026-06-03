@@ -11,6 +11,10 @@ const formatAverageRating = (rating: number): string =>
 
 const reviewCountItems = (stats: ReviewsStats) => [
     {
+        label: 'Zdawalność',
+        value: `${stats.passRate}%`,
+    },
+    {
         label: 'Wszystkie',
         value: stats.allCount,
     },
@@ -30,7 +34,7 @@ const reviewCountItems = (stats: ReviewsStats) => [
 
 interface ReviewsCountTileProps {
     label: string;
-    value: number;
+    value: number | string;
 }
 
 const ReviewsCountTile = ({ label, value }: ReviewsCountTileProps) => (
@@ -48,15 +52,15 @@ export const ReviewsCard = ({
     stats: ReviewsStats;
 }) => (
     <DashboardCardWrapper
-        title="Opinie kursantów"
+        title="Opinie i zdawalność"
         schoolUuid={schoolUuid}
         href="opinie"
         icon={Star}
         iconColor="yellow"
-        description="Średnia liczona z publicznych opinii"
+        description="Opinie kursantów i zdawalność praktyczna WORD"
     >
         <div className="space-y-4 py-2">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
                 <div>
                     <p className="text-3xl font-bold tabular-nums">
                         {formatAverageRating(stats.averageRating)}
@@ -66,7 +70,7 @@ export const ReviewsCard = ({
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
                     {reviewCountItems(stats).map((item) => (
                         <ReviewsCountTile
                             key={item.label}
