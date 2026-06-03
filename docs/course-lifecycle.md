@@ -69,7 +69,9 @@ The school can track internal theory and practical exams. Passed internal exams 
 
 ## Step 7: WORD exams
 
-Students can manually enter planned WORD exam dates. Schools and students can track status manually:
+Students can manually enter planned WORD exam dates for their own courses. Schools can track WORD entries in read-only lists, but they do not create or update WORD exams from the school panel. Until a dedicated integration or examiner panel exists, finished practical WORD results come from Django admin or future official integrations.
+
+Supported statuses remain:
 
 - scheduled,
 - passed,

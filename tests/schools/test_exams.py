@@ -77,6 +77,62 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     assert list_response.data["passedCount"] == 1
     assert list_response.data["items"][0]["studentName"] == "Jan Egzamin"
 
+
+def test_school_staff_can_not_manage_state_exams():
+    manager = create_user("word-school-manager@example.com")
+    student = create_user("word-school-student@example.com")
+    school = create_school("OSK Bez WORD")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    create_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": CourseExamKind.STATE,
+            "examType": CourseExamType.PRACTICAL,
+            "status": CourseExamStatus.SCHEDULED,
+            "scheduledAt": "2026-07-01T10:30:00Z",
+        },
+        format="json",
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+    )
+    update_response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {"status": CourseExamStatus.CANCELLED},
+        format="json",
+    )
+
+    assert create_response.status_code == 400
+    assert update_response.status_code == 400
+    assert CourseExam.objects.filter(
+        enrollment=enrollment,
+        kind=CourseExamKind.STATE,
+    ).count() == 1
+    exam.refresh_from_db()
+    assert exam.status == CourseExamStatus.SCHEDULED
+
+
 def test_student_can_add_state_exam_date_to_own_course():
     student = create_user("word-student@example.com")
     school = create_school("OSK WORD")

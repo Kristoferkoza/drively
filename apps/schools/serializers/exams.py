@@ -93,6 +93,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
     default_error_messages = {
         "enrollment_required": "Wybierz kursanta, którego dotyczy egzamin.",
         "state_only": "Kursant może samodzielnie dodać tylko termin egzaminu WORD.",
+        "internal_only": "Pracownik szkoły może zarządzać tylko egzaminami wewnętrznymi.",
         "theory_points_only": "Punkty można uzupełnić tylko dla egzaminu teoretycznego.",
         "practice_result_only": "Wynik praktyczny można uzupełnić tylko dla egzaminu praktycznego.",
         "school_mismatch": "Ten kurs nie należy do wybranej szkoły.",
@@ -149,9 +150,20 @@ class CourseExamWriteSerializer(serializers.Serializer):
         except CourseEnrollment.DoesNotExist:
             self.fail("school_mismatch")
 
-    def save(self, *, user, school=None, enrollment=None, instance=None, allow_internal=True):
+    def save(
+        self,
+        *,
+        user,
+        school=None,
+        enrollment=None,
+        instance=None,
+        allow_internal=True,
+        allow_state=True,
+    ):
         if not allow_internal and self.validated_data["examKind"] != CourseExamKind.STATE:
             self.fail("state_only")
+        if not allow_state and self.validated_data["examKind"] == CourseExamKind.STATE:
+            self.fail("internal_only")
 
         enrollment = self.get_enrollment(school=school, enrollment=enrollment)
         if school is not None and enrollment.school_id != school.id:

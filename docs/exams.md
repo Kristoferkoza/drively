@@ -1,6 +1,6 @@
 # Course exams
 
-The exams module tracks internal school exams and manual WORD/state exam dates and results. There is no integration with WORD yet.
+The exams module tracks internal school exams and WORD/state exam dates and results. There is no integration with WORD yet, so school staff manage only internal exams from school membership endpoints.
 
 ## Model
 
@@ -9,7 +9,7 @@ Exams are represented by `CourseExam` and belong to a `CourseEnrollment`.
 ## Exam kinds
 
 - `INTERNAL` — internal school exam.
-- `STATE` — WORD/state exam entered manually.
+- `STATE` — WORD/state exam entered by the student, Django admin or a future WORD integration.
 
 ## Exam types
 
@@ -33,7 +33,7 @@ Students can add and update their own WORD/state exam dates for their courses. T
 
 ## School permissions
 
-School staff with exam permissions can manage exams for school enrollments.
+School staff with exam permissions can manage internal exams for school enrollments. WORD/state exams remain visible in school lists, but school membership endpoints do not create or update them.
 
 Relevant permissions:
 

@@ -99,7 +99,11 @@ class SchoolCourseExamListCreateView(APIView):
         membership = get_school_exam_management_membership(request.user, school_uuid)
         serializer = CourseExamWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        exam = serializer.save(user=request.user, school=membership.school)
+        exam = serializer.save(
+            user=request.user,
+            school=membership.school,
+            allow_state=False,
+        )
         create_exam_notification(exam, created=True)
         response_serializer = CourseExamSerializer(exam)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
@@ -122,7 +126,12 @@ class SchoolCourseExamDetailView(APIView):
             context={"instance": exam},
         )
         serializer.is_valid(raise_exception=True)
-        exam = serializer.save(user=request.user, school=membership.school, instance=exam)
+        exam = serializer.save(
+            user=request.user,
+            school=membership.school,
+            instance=exam,
+            allow_state=False,
+        )
         if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
             create_exam_notification(exam, created=False)
         response_serializer = CourseExamSerializer(exam)

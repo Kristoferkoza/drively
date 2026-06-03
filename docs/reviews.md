@@ -161,7 +161,7 @@ The staff quality endpoint is:
 GET /api/v1/schools/memberships/{school_uuid}/practical-exam-attempts/
 ```
 
-It returns the latest practical WORD attempts plus a summary containing `passRate`, total attempts, counted attempts, passed, failed, scheduled and cancelled counters. This endpoint is read-only. Until an examiner WORD panel exists, `PASSED` / `FAILED` for practical WORD exams can be set only from Django admin. Student and school APIs may create or update scheduled practical WORD terms, but they reject practical WORD result submission.
+It returns the latest practical WORD attempts plus a summary containing `passRate`, total attempts, counted attempts, passed, failed, scheduled and cancelled counters. This endpoint is read-only. Until an examiner WORD panel exists, `PASSED` / `FAILED` for practical WORD exams can be set only from Django admin. Students may create or update their own scheduled practical WORD terms; school membership endpoints keep WORD attempts read-only.
 
 ## Visibility moderation
 
@@ -188,6 +188,6 @@ The page shows pass-rate summary cards, the latest practical WORD attempts, revi
 - Keep student review creation separate from administrator-only moderation.
 - Keep `SchoolReview.status` as the source of truth.
 - Do not add school-managed publish/hide actions. Visibility moderation belongs to an administrator/reporting flow.
-- Keep practical WORD result updates administrator-only until a dedicated WORD examiner panel exists.
+- Keep practical WORD attempts read-only for school membership endpoints until a dedicated WORD integration or examiner panel exists.
 - Keep `summary` independent from active list filters unless the UI explicitly asks for filtered analytics.
 - Add a migration and update this document before adding official school responses to reviews.
