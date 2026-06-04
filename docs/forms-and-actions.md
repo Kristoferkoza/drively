@@ -68,6 +68,30 @@ Schemas should use the Zod v4 API consistently. Prefer top-level string format v
 
 Custom validation messages should use the unified `{ error: '...' }` parameter. Avoid the deprecated second-argument string form such as `.min(1, '...')` and the deprecated `{ message: '...' }` option on refinements. `ctx.addIssue({ message: '...' })` remains valid for custom issues created inside `superRefine`, because `message` is the issue payload field there rather than the schema error customization API.
 
+## FormState toast handling
+
+Client forms that submit through `useHookFormActionState` should use `useFormStateToast(state, options)` from `src/hooks/useFormStateToast.tsx` instead of repeating a local `useEffect` that checks `state.message`, calls `toast.success` / `toast.error`, refreshes the router, resets the form or closes a dialog. Keep the server action responsible for returning a clear `FormState`; keep post-submit UI effects declarative through the hook.
+
+Use the hook without options when the form only needs standard success/error toasts:
+
+```ts
+useFormStateToast(state);
+```
+
+Pass `onSuccess` for local side effects such as closing a dialog, refreshing route data or resetting a form:
+
+```ts
+useFormStateToast(state, {
+    onSuccess: () => {
+        form.reset(defaultValues);
+        setOpen(false);
+        router.refresh();
+    },
+});
+```
+
+Prefer a local `useEffect` only when the form has intentionally unusual behavior, for example it must coordinate pending state with a submission id, focus an inline alert for screen readers, or show a non-standard toast description.
+
 ## Shared form controls
 
 React Hook Form based forms should use the shadcn form primitives from `src/components/ui/form`. Repeated controlled fields should compose the adapters from `src/components/form-fields`: `InputFormField`, `TextareaFormField`, `DatePickerFormField`, `CheckboxFormField`, `SwitchFormField`, `SingleSelectFormField`, `MultiSelectFormField`, `BoolSelectFormField` and compound groups such as `TimeRangeFormFields`. Time-of-day fields should use `TimeInput` through `InputFormField`, while repeated from/to pairs should use `TimeRangeFormFields`. Keep `src/components/form-fields/index.ts` as a barrel only; component code should live in separate files so field adapters stay easy to review and extend.

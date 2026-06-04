@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
-import { toast } from 'sonner';
 
 import {
     InputFormField,
@@ -15,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { updateSchoolCourseDocument } from '../lib/actions';
@@ -47,16 +46,11 @@ export const DocumentUpdateForm = ({
             },
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [router, state.message, state.success]);
+        },
+    });
 
     return (
         <Form {...form}>

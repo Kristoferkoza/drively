@@ -1,15 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
-
 import { KeyRound, Send } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { BgIcon } from '@/components/BgIcon';
 import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { requestJoinSchoolAction, schoolCodeSchema } from '@/lib/school-code';
 
@@ -34,17 +32,14 @@ export const SchoolCodeInput = () => {
             },
         });
 
-    useEffect(() => {
-        if (!state.success) return;
-
-        toast.success(state.message, {
-            description: state.description,
-        });
-
-        form.reset({
-            code: '',
-        });
-    }, [state.success, state.message, state.description, form]);
+    useFormStateToast(state, {
+        showErrorToast: false,
+        onSuccess: () => {
+            form.reset({
+                code: '',
+            });
+        },
+    });
 
     return (
         <Form {...form}>

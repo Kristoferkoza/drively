@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { MessageSquareText, Save, Star } from 'lucide-react';
-import { toast } from 'sonner';
 
 import {
     SingleSelectFormField,
@@ -15,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { FormState } from '@/types/formState';
 import { formatDate } from '@/utils/date';
@@ -88,17 +87,12 @@ export const CourseReviewCard = ({
         });
     const eligible = canCreateReview(course);
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             form.reset();
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [form, router, state.message, state.success]);
+        },
+    });
 
     return (
         <div className="space-y-3 rounded-xl border p-4">

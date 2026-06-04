@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 
 import { Edit, Plus, Trash2 } from 'lucide-react';
 import { useFieldArray } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormSection } from '@/components/form-controls';
 import {
@@ -26,6 +25,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
 
@@ -103,17 +103,12 @@ export const CourseOfferDialog = ({
         form.reset(defaultFormValues);
     }, [defaultFormValues, form]);
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             setOpen(false);
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [router, state.message, state.success]);
+        },
+    });
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

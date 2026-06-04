@@ -1,16 +1,15 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Upload } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { FileFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
@@ -42,17 +41,12 @@ export const CourseDocumentUploadForm = ({
             },
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             form.reset({ documentUuid });
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [documentUuid, form, router, state.message, state.success]);
+        },
+    });
 
     return (
         <Form {...form}>

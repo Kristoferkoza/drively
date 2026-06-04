@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
 
 import { Save } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { InputFormField } from '@/components/form-fields';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
@@ -84,11 +83,7 @@ export const SchoolOrganizationSettingsForm = ({
             },
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-        if (state.success) toast.success(state.message);
-        else toast.error(state.message);
-    }, [state.message, state.success]);
+    useFormStateToast(state);
 
     return (
         <div className="space-y-4">

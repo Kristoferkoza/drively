@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react';
 
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useFieldArray } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import {
     BoolSelectFormField,
@@ -18,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { FormState } from '@/types/formState';
@@ -110,15 +110,7 @@ export const AvailabilityDateExceptionsEditor = ({
         form.reset(defaultFormValues);
     }, [defaultFormValues, form]);
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
-        } else {
-            toast.error(state.message);
-        }
-    }, [state.message, state.success]);
+    useFormStateToast(state);
 
     return (
         <Card>

@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { XCircle } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
@@ -20,6 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { cancelLessonAction } from '../../lib/actions';
@@ -47,18 +47,13 @@ export const CancelLessonDialog = ({
             },
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             form.reset({ schoolUuid, lessonUuid, reason: '' });
             setOpen(false);
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [form, lessonUuid, router, schoolUuid, state.message, state.success]);
+        },
+    });
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

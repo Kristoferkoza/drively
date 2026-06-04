@@ -1,9 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-
 import { Save } from 'lucide-react';
-import { toast } from 'sonner';
 
 import {
     CheckboxFormField,
@@ -14,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import {
     WEEKDAYS,
@@ -82,15 +80,7 @@ export const AvailabilityWeeklyEditor = ({
             defaultFormValues: getDefaultValues(schoolUuid, availability),
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
-        } else {
-            toast.error(state.message);
-        }
-    }, [state.message, state.success]);
+    useFormStateToast(state);
 
     return (
         <Card>

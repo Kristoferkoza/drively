@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { NoticeBox } from '@/components/NoticeBox';
 import {
@@ -20,6 +19,7 @@ import { DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import {
     courseExamStatusOptions,
@@ -110,17 +110,12 @@ export const ExamForm = ({
         form.setValue('theoryPoints', '', { shouldValidate: false });
     }, [form, isTheoryExam]);
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             onSuccess?.();
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [onSuccess, router, state.message, state.success]);
+        },
+    });
 
     const studentOptions = exam
         ? [
@@ -144,9 +139,7 @@ export const ExamForm = ({
             >
                 <input type="hidden" {...form.register('schoolUuid')} />
                 <input type="hidden" {...form.register('examKind')} />
-                {exam && (
-                    <input type="hidden" {...form.register('examUuid')} />
-                )}
+                {exam && <input type="hidden" {...form.register('examUuid')} />}
 
                 <NoticeBox
                     size="sm"

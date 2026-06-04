@@ -1,9 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-
 import { Save } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { CheckboxFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
@@ -17,6 +14,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
@@ -48,11 +46,7 @@ export const SchoolPreferencesSettingsForm = ({
             },
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-        if (state.success) toast.success(state.message);
-        else toast.error(state.message);
-    }, [state.message, state.success]);
+    useFormStateToast(state);
 
     return (
         <Card>

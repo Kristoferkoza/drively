@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 
 import { CalendarPlus, Edit } from 'lucide-react';
 import { useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import {
     DatePickerFormField,
@@ -26,6 +25,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategoryCode } from '@/lib/category';
 import type {
@@ -256,17 +256,12 @@ export const LessonScheduleDialog = ({
         }
     }, [form, state.fieldErrors]);
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             setOpen(false);
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [router, state.message, state.success]);
+        },
+    });
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

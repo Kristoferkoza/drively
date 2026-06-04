@@ -41,6 +41,7 @@ The following area is still intentionally unfinished and should not be used as p
 ## Cleanup notes
 
 - Server actions can use `src/lib/actions.ts` to share mutation boilerplate: validation, API mutation calls, success checks, path revalidation and standard `FormState` responses. Course offers and vehicles are the first school modules migrated to this helper.
+- Client forms now share standard `FormState` notification handling through `useFormStateToast`, so repeated local effects for success/error toasts, router refreshes, dialog closing and form resets should not be reintroduced in regular server-action forms.
 - Profile personal data, account overview and connections no longer keep local `mock-api.ts` modules. These tabs use backend-backed server actions/API calls only.
 - Dashboard navigation no longer keeps local mock navigation states or the deprecated `/api/v1/nav-state` service. Use `src/app/(dashboard)/lib/api.ts` and `/api/v1/dashboard/nav/` as the source of truth.
 - The old global `src/lib/profile` service has been removed because it targeted the deprecated `/api/v1/me/profile` endpoint and had no active consumers.

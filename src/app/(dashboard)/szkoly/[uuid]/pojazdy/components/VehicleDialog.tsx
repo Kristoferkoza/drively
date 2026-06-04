@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Edit, Plus } from 'lucide-react';
-import { toast } from 'sonner';
 
 import {
     DatePickerFormField,
@@ -25,6 +24,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
 
@@ -69,17 +69,12 @@ export const VehicleDialog = ({
         });
     const TriggerIcon = vehicle ? Edit : Plus;
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             setOpen(false);
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [router, state.message, state.success]);
+        },
+    });
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

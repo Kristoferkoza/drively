@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { CalendarCheck, Save } from 'lucide-react';
-import { toast } from 'sonner';
 
 import {
     DatePickerFormField,
@@ -19,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { courseExamTypeOptions } from '@/lib/course-exams/constants';
 import type { CourseExam } from '@/lib/course-exams/schemas';
@@ -57,17 +56,12 @@ export const CourseExamsCard = ({
             },
         });
 
-    useEffect(() => {
-        if (!state.message) return;
-
-        if (state.success) {
-            toast.success(state.message);
+    useFormStateToast(state, {
+        onSuccess: () => {
             form.reset();
             router.refresh();
-        } else {
-            toast.error(state.message);
-        }
-    }, [form, router, state.message, state.success]);
+        },
+    });
 
     return (
         <div className="space-y-3 rounded-xl border p-4">
