@@ -93,3 +93,15 @@ The real theory question catalog is imported through `python manage.py import_th
 ## Theory question license categories
 
 The theory question bank stores driving license categories separately from learning module categories. `LicenseCategory` contains stable codes from the official XLSX catalog, while `QuestionLicenseCategory` links each question to every code from the spreadsheet `Kategorie` column. API consumers should pass `license_category` when reading summaries, practice queues, mistakes, category questions, exam attempts and when creating a mock exam session.
+
+## Theory service structure
+
+Theory domain logic is split into focused modules under `apps/theory/services/`:
+
+- `question_selection.py` keeps license-category normalization, active-question queries, exam blueprint selection and question snapshot helpers,
+- `answer_evaluation.py` validates practice answers and builds answer or mistake event history,
+- `exam_sessions.py` owns mock exam session lifecycle, timing, scoring and session payload serialization,
+- `progress.py` owns dashboard summary, category progress and quick-review question selection,
+- `common.py` keeps shared service exceptions and DTO dataclasses used across the theory service modules.
+
+Import service functions from `apps.theory.services` in views, tests and demo seed code. Treat concrete modules inside `apps/theory/services/` as implementation details unless a new theory service needs to collaborate with a specific responsibility.

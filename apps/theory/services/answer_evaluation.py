@@ -1,0 +1,197 @@
+from typing import Any
+
+from apps.theory.models import (
+    ExamAnswer,
+    ExamSessionStatus,
+    Question,
+    TheoryPracticeAnswer,
+)
+from apps.theory.services.common import InvalidAnswerError, TheoryAnswerEvent
+from apps.theory.services.question_selection import (
+    normalize_license_category_code,
+    serialize_question_from_model,
+)
+
+
+def get_latest_theory_answer_events(
+    user,
+    *,
+    license_category_code: str | None = None,
+) -> list[TheoryAnswerEvent]:
+    normalized_license_category = normalize_license_category_code(license_category_code)
+    exam_answers = (
+        ExamAnswer.objects.filter(
+            session__user=user,
+            session__license_category_id=normalized_license_category,
+        )
+        .exclude(session__status=ExamSessionStatus.IN_PROGRESS)
+        .select_related("session_question", "session_question__question")
+        .order_by("-answered_at", "-pk")
+    )
+    practice_answers = (
+        TheoryPracticeAnswer.objects.filter(
+            user=user,
+            question__license_categories__code=normalized_license_category,
+        )
+        .select_related("question")
+        .distinct()
+        .order_by("-answered_at", "-pk")
+    )
+
+    events: list[TheoryAnswerEvent] = [
+        TheoryAnswerEvent(
+            source_id=answer.session_question.snapshot_external_id,
+            question=answer.session_question.question,
+            selected_answer=answer.selected_answer,
+            is_correct=answer.is_correct,
+            timed_out=answer.timed_out,
+            answered_at=answer.answered_at,
+        )
+        for answer in exam_answers
+    ]
+    events.extend(
+        TheoryAnswerEvent(
+            source_id=answer.question.external_id,
+            question=answer.question,
+            selected_answer=answer.selected_answer,
+            is_correct=answer.is_correct,
+            timed_out=False,
+            answered_at=answer.answered_at,
+        )
+        for answer in practice_answers
+    )
+    return sorted(events, key=lambda event: event.answered_at, reverse=True)
+
+
+def get_latest_theory_mistake_events(
+    user,
+    *,
+    limit: int | None = 50,
+    license_category_code: str | None = None,
+) -> list[TheoryAnswerEvent]:
+    seen_source_ids: set[str] = set()
+    mistakes: list[TheoryAnswerEvent] = []
+
+    for event in get_latest_theory_answer_events(
+        user,
+        license_category_code=license_category_code,
+    ):
+        if event.source_id in seen_source_ids:
+            continue
+
+        seen_source_ids.add(event.source_id)
+        if event.is_correct:
+            continue
+
+        mistakes.append(event)
+        if limit is not None and len(mistakes) >= limit:
+            break
+
+    return mistakes
+
+
+def serialize_theory_mistake(event: TheoryAnswerEvent) -> dict[str, Any]:
+    return serialize_question_from_model(event.question, last_answered_at=event.answered_at)
+
+
+def get_theory_mistakes(
+    user,
+    *,
+    limit: int = 50,
+    license_category_code: str | None = None,
+) -> list[dict[str, Any]]:
+    return [
+        serialize_theory_mistake(event)
+        for event in get_latest_theory_mistake_events(
+            user,
+            limit=limit,
+            license_category_code=license_category_code,
+        )
+    ]
+
+
+def submit_theory_practice_answer(
+    *,
+    user,
+    question_external_id: str,
+    selected_answer: str,
+    category_id: str | None = None,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
+    filters = {
+        "external_id": question_external_id,
+        "is_active": True,
+        "license_categories__code": normalize_license_category_code(license_category_code),
+    }
+    if category_id is not None:
+        filters["category"] = category_id
+
+    question = Question.objects.prefetch_related("options").distinct().get(**filters)
+    allowed_keys = {option.key for option in question.options.all()}
+    if selected_answer not in allowed_keys:
+        raise InvalidAnswerError("Selected answer is not valid for this question.")
+
+    is_correct = selected_answer == question.correct_answer
+    answer = TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=question,
+        selected_answer=selected_answer,
+        is_correct=is_correct,
+    )
+
+    return {
+        "sourceQuestionId": question.external_id,
+        "selectedAnswer": answer.selected_answer,
+        "isCorrect": answer.is_correct,
+        "correctAnswer": question.correct_answer,
+        "explanation": question.explanation or None,
+        "answeredAt": answer.answered_at.isoformat(),
+        "resolved": answer.is_correct,
+    }
+
+
+def submit_quick_review_answer(
+    *,
+    user,
+    question_external_id: str,
+    selected_answer: str,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
+    return submit_theory_practice_answer(
+        user=user,
+        question_external_id=question_external_id,
+        selected_answer=selected_answer,
+        license_category_code=license_category_code,
+    )
+
+
+def submit_theory_mistake_answer(
+    *,
+    user,
+    question_external_id: str,
+    selected_answer: str,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
+    return submit_theory_practice_answer(
+        user=user,
+        question_external_id=question_external_id,
+        selected_answer=selected_answer,
+        license_category_code=license_category_code,
+    )
+
+
+def submit_theory_category_answer(
+    *,
+    user,
+    category_id: str,
+    question_external_id: str,
+    selected_answer: str,
+    license_category_code: str | None = None,
+) -> dict[str, Any]:
+    return submit_theory_practice_answer(
+        user=user,
+        category_id=category_id,
+        question_external_id=question_external_id,
+        selected_answer=selected_answer,
+        license_category_code=license_category_code,
+    )
