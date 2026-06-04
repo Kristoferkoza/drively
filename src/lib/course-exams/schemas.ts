@@ -2,6 +2,13 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
+import {
+    addScheduledAtPartIssues,
+    buildScheduledAt,
+    optionalExamDateSchema,
+    optionalExamTimeSchema,
+} from './scheduledAtParts';
+
 export const courseExamKindSchema = z.enum(['INTERNAL', 'STATE']);
 export const courseExamTypeSchema = z.enum(['THEORY', 'PRACTICAL']);
 export const courseExamStatusSchema = z.enum([
@@ -22,42 +29,6 @@ const optionalPracticePassedSchema = z.preprocess((value) => {
     if (value === 'false') return false;
     return value;
 }, z.boolean().nullable().optional());
-
-const DATE_PART_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_PART_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-const isDatePartValid = (value: string): boolean => {
-    if (!DATE_PART_PATTERN.test(value)) return false;
-
-    const [year, month, day] = value.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-
-    return (
-        date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day
-    );
-};
-
-const optionalExamDateSchema = z.preprocess(
-    (value) => (value === null || value === undefined ? '' : value),
-    z
-        .string()
-        .trim()
-        .refine((value) => value === '' || isDatePartValid(value), {
-            error: 'Podaj poprawną datę egzaminu.',
-        }),
-);
-
-const optionalExamTimeSchema = z.preprocess(
-    (value) => (value === null || value === undefined ? '' : value),
-    z
-        .string()
-        .trim()
-        .refine((value) => value === '' || TIME_PART_PATTERN.test(value), {
-            error: 'Podaj poprawną godzinę egzaminu.',
-        }),
-);
 
 export const courseExamSchema = z.object({
     uuid: z.uuid(),
@@ -104,21 +75,7 @@ export const courseExamWriteSchema = z
         resultNote: z.string().max(1000).optional(),
     })
     .superRefine((value, ctx) => {
-        if (value.scheduledDate && !value.scheduledTime) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ['scheduledTime'],
-                message: 'Podaj godzinę egzaminu.',
-            });
-        }
-
-        if (!value.scheduledDate && value.scheduledTime) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ['scheduledDate'],
-                message: 'Podaj datę egzaminu.',
-            });
-        }
+        addScheduledAtPartIssues(value, ctx);
 
         if (
             value.examType === 'PRACTICAL' &&
@@ -146,10 +103,7 @@ export const courseExamWriteSchema = z
     })
     .transform(({ scheduledDate, scheduledTime, ...value }) => ({
         ...value,
-        scheduledAt:
-            scheduledDate && scheduledTime
-                ? `${scheduledDate}T${scheduledTime}`
-                : '',
+        scheduledAt: buildScheduledAt(scheduledDate, scheduledTime),
     }));
 
 export const rawCourseExamSchema = createRawSchema(courseExamSchema);

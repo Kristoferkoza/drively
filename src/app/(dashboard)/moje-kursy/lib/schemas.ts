@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+import {
+    addScheduledAtPartIssues,
+    buildScheduledAt,
+    optionalExamDateSchema,
+    optionalExamTimeSchema,
+} from '@/lib/course-exams/scheduledAtParts';
 import { courseExamSchema } from '@/lib/course-exams/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
@@ -38,16 +44,18 @@ export const coursePaymentSchema = z.object({
     paidAt: dateTimeSchema.nullable(),
 });
 
-const scheduledAtFormSchema = z.preprocess(
-    (value) => (value === null || value === undefined ? '' : value),
-    z.string().trim(),
-);
-
-export const createMyCourseStateExamSchema = z.object({
-    examType: z.enum(['THEORY', 'PRACTICAL']),
-    scheduledAt: scheduledAtFormSchema,
-    resultNote: z.string().trim().max(1000).default(''),
-});
+export const createMyCourseStateExamSchema = z
+    .object({
+        examType: z.enum(['THEORY', 'PRACTICAL']),
+        scheduledDate: optionalExamDateSchema,
+        scheduledTime: optionalExamTimeSchema,
+        resultNote: z.string().trim().max(1000).default(''),
+    })
+    .superRefine(addScheduledAtPartIssues)
+    .transform(({ scheduledDate, scheduledTime, ...value }) => ({
+        ...value,
+        scheduledAt: buildScheduledAt(scheduledDate, scheduledTime),
+    }));
 
 export const createMyCourseReviewSchema = z.object({
     rating: z

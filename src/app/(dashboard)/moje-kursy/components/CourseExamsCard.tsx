@@ -7,10 +7,12 @@ import { CalendarCheck, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
+    DatePickerFormField,
     InputFormField,
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
+import { TimeInput } from '@/components/inputs/TimeInput';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,7 +51,8 @@ export const CourseExamsCard = ({
             schema: createMyCourseStateExamSchema,
             defaultFormValues: {
                 examType: 'THEORY',
-                scheduledAt: '',
+                scheduledDate: '',
+                scheduledTime: '',
                 resultNote: '',
             },
         });
@@ -132,7 +135,7 @@ export const CourseExamsCard = ({
                     <div className="text-sm font-bold">
                         Dodaj termin egzaminu WORD
                     </div>
-                    <div className="grid gap-2 md:grid-cols-[10rem_1fr]">
+                    <div className="grid gap-2 md:grid-cols-[10rem_1fr_9rem]">
                         <SingleSelectFormField
                             control={form.control}
                             name="examType"
@@ -141,12 +144,20 @@ export const CourseExamsCard = ({
                             options={courseExamTypeOptions}
                             showClearOption={false}
                         />
+                        <DatePickerFormField
+                            control={form.control}
+                            name="scheduledDate"
+                            label="Data egzaminu WORD"
+                            showLabel={false}
+                            placeholder="Data egzaminu"
+                        />
                         <InputFormField
                             control={form.control}
-                            name="scheduledAt"
-                            label="Termin egzaminu WORD"
+                            name="scheduledTime"
+                            label="Godzina egzaminu WORD"
                             showLabel={false}
-                            type="datetime-local"
+                            inputComponent={TimeInput}
+                            aria-label="Godzina egzaminu WORD"
                         />
                     </div>
                     <TextareaFormField

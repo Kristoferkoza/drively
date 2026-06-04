@@ -1,6 +1,6 @@
 # Date picker
 
-Use the shared `DatePicker` from `src/components/date-picker/` for date inputs instead of native `input type="date"` controls. The component keeps visual styling aligned with the rest of the UI and supports both `single` and `range` modes.
+Use the shared `DatePicker` from `src/components/date-picker/` for date inputs instead of native `input type="date"` controls. The component keeps visual styling aligned with the rest of the UI and supports both `single` and `range` modes. When a form needs a date and time, render separate `DatePicker` and `TimeInput` fields instead of `input type="datetime-local"` so each control keeps the same accessibility and styling rules as the rest of the app.
 
 ## Public API
 

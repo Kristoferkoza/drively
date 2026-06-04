@@ -42,4 +42,4 @@ The clock icon is decorative and hidden from assistive technologies. Labels shou
 
 ## Usage rules
 
-Do not duplicate low-level Tailwind input classes in feature forms for time fields. Use `TimeInput` for single time inputs and `TimeRangeFormFields` for repeated from/to pairs. Keep time parsing and backend payload conversion in schema or action layers; the component is only responsible for accessible input rendering and visual consistency.
+Do not duplicate low-level Tailwind input classes in feature forms for time fields. Use `TimeInput` for single time inputs and `TimeRangeFormFields` for repeated from/to pairs. Forms that need both date and time should submit separate date/time fields and merge them in a schema or action layer; do not use native `input type="datetime-local"` in route code. `pnpm lint` blocks feature-code usage of native `input type="time"` and `input type="datetime-local"`; the direct native time input is allowed only inside this shared component. Keep time parsing and backend payload conversion in schema or action layers; the component is only responsible for accessible input rendering and visual consistency.

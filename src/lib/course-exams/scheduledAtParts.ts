@@ -1,0 +1,67 @@
+import { z } from 'zod';
+
+const DATE_PART_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PART_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const normalizeOptionalTextValue = (value: unknown) =>
+    value === null || value === undefined ? '' : value;
+
+const isDatePartValid = (value: string): boolean => {
+    if (!DATE_PART_PATTERN.test(value)) return false;
+
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+
+    return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+    );
+};
+
+export const optionalExamDateSchema = z.preprocess(
+    normalizeOptionalTextValue,
+    z
+        .string()
+        .trim()
+        .refine((value) => value === '' || isDatePartValid(value), {
+            error: 'Podaj poprawną datę egzaminu.',
+        }),
+);
+
+export const optionalExamTimeSchema = z.preprocess(
+    normalizeOptionalTextValue,
+    z
+        .string()
+        .trim()
+        .refine((value) => value === '' || TIME_PART_PATTERN.test(value), {
+            error: 'Podaj poprawną godzinę egzaminu.',
+        }),
+);
+
+export const addScheduledAtPartIssues = (
+    value: { scheduledDate: string; scheduledTime: string },
+    ctx: z.RefinementCtx,
+) => {
+    if (value.scheduledDate && !value.scheduledTime) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['scheduledTime'],
+            message: 'Podaj godzinę egzaminu.',
+        });
+    }
+
+    if (!value.scheduledDate && value.scheduledTime) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['scheduledDate'],
+            message: 'Podaj datę egzaminu.',
+        });
+    }
+};
+
+export const buildScheduledAt = (
+    scheduledDate: string,
+    scheduledTime: string,
+): string =>
+    scheduledDate && scheduledTime ? `${scheduledDate}T${scheduledTime}` : '';

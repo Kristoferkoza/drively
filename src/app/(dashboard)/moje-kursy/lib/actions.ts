@@ -34,7 +34,8 @@ export const createMyCourseStateExamAction = async (
 ): Promise<FormState> => {
     const parsed = createMyCourseStateExamSchema.safeParse({
         examType: String(formData.get('examType') ?? ''),
-        scheduledAt: String(formData.get('scheduledAt') ?? ''),
+        scheduledDate: String(formData.get('scheduledDate') ?? ''),
+        scheduledTime: String(formData.get('scheduledTime') ?? ''),
         resultNote: String(formData.get('resultNote') ?? ''),
     });
 

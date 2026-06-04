@@ -84,7 +84,7 @@ Use `pnpm check` before opening a larger pull request. It runs `pnpm typecheck`,
 The lint configuration intentionally enforces a few project-specific conventions:
 
 - Tailwind font weights are limited to `font-normal` and `font-bold`; only the Google and Facebook auth buttons may keep their required brand-specific weight.
-- New form UI should not introduce native `<select>` or `input type="date"`; use `SingleSelect`, `MultiSelect`, `BoolSelect` and `DatePicker` instead. Time-of-day fields should use the shared `TimeInput` wrapper instead of duplicating native time inputs in feature components.
+- New form UI should not introduce native `<select>`, `input type="date"`, `input type="time"` or `input type="datetime-local"`; use `SingleSelect`, `MultiSelect`, `BoolSelect`, `DatePicker` and `TimeInput` instead. Date-time values should be modeled as separate date/time form fields and merged in schema or action code. Time-of-day fields should use the shared `TimeInput` wrapper instead of duplicating native time inputs in feature components.
 - Boolean fields managed by React Hook Form should use `CheckboxFormField` when they must submit through `FormData`, because it serializes explicit `true`/`false` values for server actions.
 - Dynamic form rows should use React Hook Form field arrays and dotted `FormData` names, not separate local collections serialized into JSON hidden inputs. Server actions should rebuild the array shape and validate it with the same Zod schema.
 - Zod schemas should not use deprecated chained string formats such as `z.string().email()`, `z.string().url()` or `z.string().uuid()`.

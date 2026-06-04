@@ -29,17 +29,32 @@ const restrictedTailwindFontWeights = [
     },
 ];
 
-const restrictedNativeFormControls = [
+const restrictedNativeSelectControls = [
     {
         selector: "JSXOpeningElement[name.name='select']",
         message:
             'Użyj SingleSelect, MultiSelect albo BoolSelect zamiast natywnego <select>.',
     },
+];
+
+const restrictedNativeDateTimeInputs = [
     {
         selector:
             "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']",
         message:
             'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
+    },
+    {
+        selector:
+            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='time']",
+        message:
+            'Użyj wspólnego TimeInput zamiast natywnego input type="time".',
+    },
+    {
+        selector:
+            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='datetime-local']",
+        message:
+            'Rozdziel datę i godzinę na DatePicker oraz TimeInput zamiast natywnego input type="datetime-local".',
     },
 ];
 
@@ -101,7 +116,7 @@ const eslintConfig = [
             ],
             'no-restricted-syntax': [
                 'error',
-                ...restrictedNativeFormControls,
+                ...restrictedNativeSelectControls,
                 ...restrictedZodStringFormats,
             ],
         },
@@ -111,12 +126,14 @@ const eslintConfig = [
         ignores: [
             'src/app/(auth)/logowanie/components/FacebookButton.tsx',
             'src/app/(auth)/logowanie/components/GoogleButton.tsx',
+            'src/components/inputs/TimeInput.tsx',
         ],
         rules: {
             'no-restricted-syntax': [
                 'error',
                 ...restrictedTailwindFontWeights,
-                ...restrictedNativeFormControls,
+                ...restrictedNativeSelectControls,
+                ...restrictedNativeDateTimeInputs,
                 ...restrictedZodStringFormats,
             ],
         },
