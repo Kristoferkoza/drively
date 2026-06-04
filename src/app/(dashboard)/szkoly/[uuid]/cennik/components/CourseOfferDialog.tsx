@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
 
 import { Edit, Plus, Trash2 } from 'lucide-react';
 import { useFieldArray } from 'react-hook-form';
@@ -25,6 +24,8 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
@@ -77,7 +78,6 @@ export const CourseOfferDialog = ({
     triggerLabel,
     categories,
 }: CourseOfferDialogProps) => {
-    const router = useRouter();
     const [open, setOpen] = useState(false);
 
     const defaultFormValues = useMemo(
@@ -99,15 +99,12 @@ export const CourseOfferDialog = ({
 
     const TriggerIcon = offer ? Edit : Plus;
 
-    useEffect(() => {
-        form.reset(defaultFormValues);
-    }, [defaultFormValues, form]);
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
+
+    useDialogFormReset({ form, open, values: defaultFormValues });
 
     useFormStateToast(state, {
-        onSuccess: () => {
-            setOpen(false);
-            router.refresh();
-        },
+        onSuccess: closeDialogOnSuccess,
     });
 
     return (

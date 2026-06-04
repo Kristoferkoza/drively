@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
 
@@ -10,6 +9,8 @@ import { DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import {
@@ -35,7 +36,6 @@ export const ExamForm = ({
     exam,
     onSuccess,
 }: ExamFormProps) => {
-    const router = useRouter();
     const defaultFormValues = useMemo(
         () => getExamDefaultFormValues(schoolUuid, students, exam),
         [exam, schoolUuid, students],
@@ -50,9 +50,7 @@ export const ExamForm = ({
     const isTheoryExam = examType === 'THEORY';
     const isPracticalExam = examType === 'PRACTICAL';
 
-    useEffect(() => {
-        form.reset(defaultFormValues);
-    }, [defaultFormValues, form]);
+    useDialogFormReset({ form, values: defaultFormValues });
 
     useEffect(() => {
         if (isTheoryExam) {
@@ -63,11 +61,10 @@ export const ExamForm = ({
         form.setValue('theoryPoints', '', { shouldValidate: false });
     }, [form, isTheoryExam]);
 
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({ onSuccess });
+
     useFormStateToast(state, {
-        onSuccess: () => {
-            onSuccess?.();
-            router.refresh();
-        },
+        onSuccess: closeDialogOnSuccess,
     });
 
     return (

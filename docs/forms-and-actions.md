@@ -78,19 +78,21 @@ Use the hook without options when the form only needs standard success/error toa
 useFormStateToast(state);
 ```
 
-Pass `onSuccess` for local side effects such as closing a dialog, refreshing route data or resetting a form:
+Pass `onSuccess` for local side effects. Dialog forms should usually compose the smaller dialog hooks instead of repeating inline close/reset/refresh effects:
 
 ```ts
+const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
+
+useDialogFormReset({ form, open, values: defaultValues });
+
 useFormStateToast(state, {
-    onSuccess: () => {
-        form.reset(defaultValues);
-        setOpen(false);
-        router.refresh();
-    },
+    onSuccess: closeDialogOnSuccess,
 });
 ```
 
-Prefer a local `useEffect` only when the form has intentionally unusual behavior, for example it must coordinate pending state with a submission id, focus an inline alert for screen readers, or show a non-standard toast description.
+Use `useDialogFormReset` when a dialog form should discard dirty local values and return to current defaults after opening, especially in create/edit dialogs that stay mounted. Use `useCloseDialogOnSuccess` when successful submission should close the dialog and refresh route data. Pass `onSuccess` to that hook only for additional local work such as `form.reset()` or parent state updates.
+
+Prefer a local `useEffect` only when the form has intentionally unusual behavior, for example it must derive dependent fields, apply backend field errors, focus an inline alert for screen readers, or show a non-standard toast description.
 
 ## Backend field error mapping
 

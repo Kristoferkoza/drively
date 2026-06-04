@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useTransition } from 'react';
+import { useMemo, useTransition } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
+
+import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 
 import { updateAnnouncement } from '../lib/actions';
 import {
@@ -45,6 +47,14 @@ export const AnnouncementEditDialog = ({
     onSuccess(updatedAnnouncement: Announcement): void;
 }) => {
     const [pending, startTransition] = useTransition();
+    const defaultFormValues = useMemo(
+        () => ({
+            title: item.title,
+            content: item.content,
+            pinned: item.pinned,
+        }),
+        [item.content, item.pinned, item.title],
+    );
 
     const form = useForm<
         AnnouncementEditFormInput,
@@ -52,25 +62,13 @@ export const AnnouncementEditDialog = ({
         AnnouncementEditFormData
     >({
         resolver: zodResolver(announcementEditFormSchema),
-        defaultValues: {
-            title: item.title,
-            content: item.content,
-            pinned: item.pinned,
-        },
+        defaultValues: defaultFormValues,
     });
 
     const title = useWatch({ control: form.control, name: 'title' });
     const content = useWatch({ control: form.control, name: 'content' });
 
-    useEffect(() => {
-        if (!open) return;
-
-        form.reset({
-            title: item.title,
-            content: item.content,
-            pinned: item.pinned,
-        });
-    }, [form, item, open]);
+    useDialogFormReset({ form, open, values: defaultFormValues });
 
     const canSave =
         title.trim().length >= 10 &&

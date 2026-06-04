@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { CalendarPlus, Edit } from 'lucide-react';
 import { useWatch } from 'react-hook-form';
@@ -25,6 +24,8 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategoryCode } from '@/lib/category';
@@ -136,7 +137,6 @@ export const LessonScheduleDialog = ({
     options,
     lesson,
 }: LessonScheduleDialogProps) => {
-    const router = useRouter();
     const [open, setOpen] = useState(false);
     const action = lesson ? rescheduleLessonAction : createLessonAction;
     const defaultFormValues = useMemo(
@@ -182,11 +182,7 @@ export const LessonScheduleDialog = ({
     const canSubmit = hasMatchingInstructor && hasMatchingVehicle;
     const TriggerIcon = lesson ? Edit : CalendarPlus;
 
-    useEffect(() => {
-        if (!open) return;
-
-        form.reset(defaultFormValues);
-    }, [defaultFormValues, form, open]);
+    useDialogFormReset({ form, open, values: defaultFormValues });
 
     useEffect(() => {
         form.setValue('category', selectedCategory);
@@ -225,11 +221,10 @@ export const LessonScheduleDialog = ({
         });
     }, [form, state.fieldErrors]);
 
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
+
     useFormStateToast(state, {
-        onSuccess: () => {
-            setOpen(false);
-            router.refresh();
-        },
+        onSuccess: closeDialogOnSuccess,
     });
 
     return (

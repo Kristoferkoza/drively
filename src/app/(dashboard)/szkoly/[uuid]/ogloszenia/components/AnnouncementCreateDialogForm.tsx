@@ -1,10 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-
 import { useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import {
     CheckboxFormField,
@@ -17,6 +13,8 @@ import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { createAnnouncement } from '../lib/actions';
@@ -34,11 +32,6 @@ export const AnnouncementCreateDialogForm = ({
     schoolUuid,
     setOpen,
 }: AnnouncementCreateDialogFormProps) => {
-    const router = useRouter();
-
-    const submissionIdRef = useRef(0);
-    const handledSubmissionIdRef = useRef(0);
-
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createAnnouncement,
@@ -54,48 +47,20 @@ export const AnnouncementCreateDialogForm = ({
 
     const title = useWatch({ control: form.control, name: 'title' });
     const content = useWatch({ control: form.control, name: 'content' });
-
-    useEffect(() => {
-        if (submissionIdRef.current === 0) return;
-        if (pending) return;
-        if (handledSubmissionIdRef.current === submissionIdRef.current) return;
-
-        handledSubmissionIdRef.current = submissionIdRef.current;
-
-        if (!state.success) {
-            toast.error(state.message ?? 'Wystąpił niespodziewany błąd.', {
-                description:
-                    state.description ??
-                    'Spróbuj ponownie za chwilę. Jeśli błąd nie zniknie, zgłoś nam ten błąd.',
-            });
-            return;
-        }
-
-        toast.success(state.message ?? 'Ogłoszenie zostało dodane.', {
-            description: state.description,
-        });
-
-        form.reset();
-        setOpen(false);
-        router.refresh();
-    }, [
-        pending,
-        state.success,
-        state.message,
-        state.description,
-        form,
-        router,
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({
         setOpen,
-    ]);
+        onSuccess: () => form.reset(),
+    });
+
+    useFormStateToast(state, {
+        onSuccess: closeDialogOnSuccess,
+    });
 
     return (
         <Form {...form}>
             <form
                 ref={formRef}
-                onSubmit={(event) => {
-                    submissionIdRef.current += 1;
-                    handleSubmit(event);
-                }}
+                onSubmit={handleSubmit}
                 className="space-y-6"
                 aria-label="Formularz tworzenia ogłoszenia"
                 noValidate

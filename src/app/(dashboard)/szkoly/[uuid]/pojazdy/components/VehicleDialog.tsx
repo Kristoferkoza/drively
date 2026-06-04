@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
 
 import { Edit, Plus } from 'lucide-react';
 
@@ -24,12 +23,18 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
 
 import { createSchoolVehicle, updateSchoolVehicle } from '../lib/actions';
-import { schoolVehicleFormSchema, type SchoolVehicle } from '../lib/schemas';
+import {
+    schoolVehicleFormSchema,
+    type SchoolVehicle,
+    type SchoolVehicleFormInput,
+} from '../lib/schemas';
 
 interface VehicleDialogProps {
     schoolUuid: string;
@@ -40,40 +45,49 @@ interface VehicleDialogProps {
 
 const getCurrentYear = () => new Date().getFullYear();
 
+const getDefaultFormValues = (
+    schoolUuid: string,
+    vehicle?: SchoolVehicle,
+): SchoolVehicleFormInput => ({
+    schoolUuid,
+    vehicleUuid: vehicle?.uuid,
+    brand: vehicle?.brand ?? '',
+    model: vehicle?.model ?? '',
+    year: vehicle?.year ?? getCurrentYear(),
+    registrationNumber: vehicle?.registrationNumber ?? '',
+    licenseCategory: vehicle?.licenseCategory ?? 'B',
+    transmission: vehicle?.transmission ?? 'MANUAL',
+    status: vehicle?.status ?? 'ACTIVE',
+    inspectionValidUntil: vehicle?.inspectionValidUntil ?? '',
+    insuranceValidUntil: vehicle?.insuranceValidUntil ?? '',
+    serviceNotes: vehicle?.serviceNotes ?? '',
+});
+
 export const VehicleDialog = ({
     schoolUuid,
     vehicle,
     triggerLabel,
     categories,
 }: VehicleDialogProps) => {
-    const router = useRouter();
     const [open, setOpen] = useState(false);
+    const defaultFormValues = useMemo(
+        () => getDefaultFormValues(schoolUuid, vehicle),
+        [schoolUuid, vehicle],
+    );
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: vehicle ? updateSchoolVehicle : createSchoolVehicle,
             schema: schoolVehicleFormSchema,
-            defaultFormValues: {
-                schoolUuid,
-                vehicleUuid: vehicle?.uuid,
-                brand: vehicle?.brand ?? '',
-                model: vehicle?.model ?? '',
-                year: vehicle?.year ?? getCurrentYear(),
-                registrationNumber: vehicle?.registrationNumber ?? '',
-                licenseCategory: vehicle?.licenseCategory ?? 'B',
-                transmission: vehicle?.transmission ?? 'MANUAL',
-                status: vehicle?.status ?? 'ACTIVE',
-                inspectionValidUntil: vehicle?.inspectionValidUntil ?? '',
-                insuranceValidUntil: vehicle?.insuranceValidUntil ?? '',
-                serviceNotes: vehicle?.serviceNotes ?? '',
-            },
+            defaultFormValues,
         });
     const TriggerIcon = vehicle ? Edit : Plus;
 
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
+
+    useDialogFormReset({ form, open, values: defaultFormValues });
+
     useFormStateToast(state, {
-        onSuccess: () => {
-            setOpen(false);
-            router.refresh();
-        },
+        onSuccess: closeDialogOnSuccess,
     });
 
     return (
