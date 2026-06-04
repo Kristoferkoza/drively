@@ -25,7 +25,7 @@ The route loader converts `page` and `pageSize` to backend API params:
 - `limit = pageSize`
 - `offset = pageSize * zeroBasedPage`
 
-Filter changes reset `page` to the first page. Without this reset, narrowing results while being on a later page can produce an empty-looking list even when matching schools exist on earlier pages.
+Filter changes reset `page` to the first page. Without this reset, narrowing results while being on a later page can produce an empty-looking list even when matching schools exist on earlier pages. Client-side URL state for this page is split across focused helpers in `src/app/(dashboard)/wyszukiwarka/szkoly/lib/`: `school-search-query-state.ts` owns query parsers, default sorting and generic value setters, `school-search-location.ts` owns browser geolocation state, and `school-search-reset.ts` owns reset patches. New school-search filters should extend those helpers instead of adding another one-off setter directly inside `useSchoolSearchFilters`.
 
 The filter sheet contains decision filters for price range, installments, rating, computed practical WORD pass rate, practice hours, verified-school status and courses available for the current student today. Active filters are rendered as removable chips below the primary search controls, and `Wyczyść wszystkie filtry` removes the whole search state including name, category and location.
 

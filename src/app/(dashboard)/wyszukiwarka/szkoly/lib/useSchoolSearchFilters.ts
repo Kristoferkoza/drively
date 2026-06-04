@@ -1,6 +1,6 @@
-import { useState, type TransitionStartFunction } from 'react';
+import { type TransitionStartFunction } from 'react';
 
-import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { debounce, useQueryStates } from 'nuqs';
 
 import type { LicenseCategory } from '@/lib/category';
 
@@ -8,10 +8,22 @@ import { getSortByOptions } from './filterOptions';
 import type {
     SchoolSearchActions,
     SchoolSearchFilterState,
-    SchoolSearchFilters,
     SchoolSearchFlags,
 } from './filterTypes';
 import { getActiveSchoolFilters } from './getActiveSchoolFilters';
+import { useSchoolSearchLocation } from './school-search-location';
+import {
+    DEFAULT_SCHOOL_SEARCH_SORTING,
+    createBooleanFilterSetter,
+    createStringFilterSetter,
+    getSchoolSearchFilters,
+    schoolSearchQueryParsers,
+} from './school-search-query-state';
+import {
+    getAllSchoolFiltersResetPatch,
+    getLocationFilterResetPatch,
+    getSheetFiltersResetPatch,
+} from './school-search-reset';
 
 interface UseSchoolSearchFiltersParams {
     categories: LicenseCategory[];
@@ -22,71 +34,32 @@ export const useSchoolSearchFilters = ({
     categories,
     startTransition,
 }: UseSchoolSearchFiltersParams): SchoolSearchFilterState => {
-    const [isLocating, setIsLocating] = useState(false);
-    const [locationError, setLocationError] = useState('');
+    const [queryState, setFilters] = useQueryStates(schoolSearchQueryParsers, {
+        shallow: false,
+        limitUrlUpdates: debounce(200),
+        startTransition,
+    });
 
-    const [
-        {
-            nazwa,
-            kategoria,
-            sortowanie,
-            miasto,
-            latitude,
-            longitude,
-            radiusKm,
-            cenaOd,
-            cenaDo,
-            raty,
-            minOcena,
-            minZdawalnosc,
-            minGodzinPraktyki,
-            tylkoZweryfikowane,
-            dostepneTeraz,
-        },
-        setFilters,
-    ] = useQueryStates(
-        {
-            nazwa: parseAsString.withDefault(''),
-            kategoria: parseAsString.withDefault(''),
-            sortowanie: parseAsString.withDefault('rating'),
-            miasto: parseAsString.withDefault(''),
-            latitude: parseAsString.withDefault(''),
-            longitude: parseAsString.withDefault(''),
-            radiusKm: parseAsString.withDefault(''),
-            cenaOd: parseAsString.withDefault(''),
-            cenaDo: parseAsString.withDefault(''),
-            raty: parseAsString.withDefault(''),
-            minOcena: parseAsString.withDefault(''),
-            minZdawalnosc: parseAsString.withDefault(''),
-            minGodzinPraktyki: parseAsString.withDefault(''),
-            tylkoZweryfikowane: parseAsString.withDefault(''),
-            dostepneTeraz: parseAsString.withDefault(''),
-            page: parseAsIndex.withDefault(0),
-        },
-        {
-            shallow: false,
-            limitUrlUpdates: debounce(200),
-            startTransition,
-        },
-    );
-
-    const filters: SchoolSearchFilters = {
-        nazwa,
+    const filters = getSchoolSearchFilters(queryState);
+    const {
+        cenaDo,
+        cenaOd,
+        dostepneTeraz,
         kategoria,
-        sortowanie,
-        miasto,
         latitude,
         longitude,
-        radiusKm,
-        cenaOd,
-        cenaDo,
-        raty,
+        miasto,
+        minGodzinPraktyki,
         minOcena,
         minZdawalnosc,
-        minGodzinPraktyki,
+        radiusKm,
+        raty,
+        sortowanie,
         tylkoZweryfikowane,
-        dostepneTeraz,
-    };
+    } = filters;
+
+    const { clearLocationError, isLocating, locationError, requestLocation } =
+        useSchoolSearchLocation({ radiusKm, setFilters });
 
     const flags: SchoolSearchFlags = {
         hasAvailableNowFilter: dostepneTeraz === 'true',
@@ -97,145 +70,19 @@ export const useSchoolSearchFilters = ({
         locationError,
     };
 
-    const setNameQuery = (value: string | null) => {
-        void setFilters({ nazwa: value || null, page: 0 });
-    };
-
-    const setCategoryName = (value: string | null) => {
-        void setFilters({ kategoria: value || null, page: 0 });
-    };
-
-    const setSortBy = (value: string | null) => {
-        void setFilters({ sortowanie: value || 'rating', page: 0 });
-    };
-
-    const setCity = (value: string | null) => {
-        void setFilters({ miasto: value || null, page: 0 });
-    };
-
-    const setRadius = (value: string | null) => {
-        void setFilters({ radiusKm: value || null, page: 0 });
-    };
-
-    const setPriceFrom = (value: string | null) => {
-        void setFilters({ cenaOd: value || null, page: 0 });
-    };
-
-    const setPriceTo = (value: string | null) => {
-        void setFilters({ cenaDo: value || null, page: 0 });
-    };
-
-    const setInstallments = (checked: boolean) => {
-        void setFilters({ raty: checked ? 'true' : null, page: 0 });
-    };
-
-    const setMinRating = (value: string | null) => {
-        void setFilters({ minOcena: value || null, page: 0 });
-    };
-
-    const setMinPassRate = (value: string | null) => {
-        void setFilters({ minZdawalnosc: value || null, page: 0 });
-    };
-
-    const setMinPracticeHours = (value: string | null) => {
-        void setFilters({ minGodzinPraktyki: value || null, page: 0 });
-    };
-
-    const setVerifiedOnly = (checked: boolean) => {
-        void setFilters({
-            tylkoZweryfikowane: checked ? 'true' : null,
-            page: 0,
-        });
-    };
-
-    const setAvailableNow = (checked: boolean) => {
-        void setFilters({
-            dostepneTeraz: checked ? 'true' : null,
-            page: 0,
-        });
-    };
-
     const clearLocationFilter = () => {
-        void setFilters({
-            latitude: null,
-            longitude: null,
-            radiusKm: null,
-            sortowanie: sortowanie === 'distance' ? 'rating' : sortowanie,
-            page: 0,
-        });
-        setLocationError('');
+        void setFilters(getLocationFilterResetPatch(sortowanie));
+        clearLocationError();
     };
 
     const clearSheetFilters = () => {
-        void setFilters({
-            miasto: null,
-            latitude: null,
-            longitude: null,
-            radiusKm: null,
-            cenaOd: null,
-            cenaDo: null,
-            raty: null,
-            minOcena: null,
-            minZdawalnosc: null,
-            minGodzinPraktyki: null,
-            tylkoZweryfikowane: null,
-            dostepneTeraz: null,
-            sortowanie: sortowanie === 'distance' ? 'rating' : sortowanie,
-            page: 0,
-        });
-        setLocationError('');
+        void setFilters(getSheetFiltersResetPatch(sortowanie));
+        clearLocationError();
     };
 
     const clearAllFilters = () => {
-        void setFilters({
-            nazwa: null,
-            kategoria: null,
-            sortowanie: 'rating',
-            miasto: null,
-            latitude: null,
-            longitude: null,
-            radiusKm: null,
-            cenaOd: null,
-            cenaDo: null,
-            raty: null,
-            minOcena: null,
-            minZdawalnosc: null,
-            minGodzinPraktyki: null,
-            tylkoZweryfikowane: null,
-            dostepneTeraz: null,
-            page: 0,
-        });
-        setLocationError('');
-    };
-
-    const requestLocation = () => {
-        setLocationError('');
-
-        if (!navigator.geolocation) {
-            setLocationError('Twoja przeglądarka nie udostępnia lokalizacji.');
-            return;
-        }
-
-        setIsLocating(true);
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                void setFilters({
-                    latitude: position.coords.latitude.toFixed(6),
-                    longitude: position.coords.longitude.toFixed(6),
-                    radiusKm: radiusKm || '10',
-                    sortowanie: 'distance',
-                    page: 0,
-                });
-                setIsLocating(false);
-            },
-            () => {
-                setLocationError(
-                    'Nie udało się pobrać lokalizacji. Sprawdź uprawnienia przeglądarki.',
-                );
-                setIsLocating(false);
-            },
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-        );
+        void setFilters(getAllSchoolFiltersResetPatch());
+        clearLocationError();
     };
 
     const actions: SchoolSearchActions = {
@@ -243,19 +90,29 @@ export const useSchoolSearchFilters = ({
         clearLocationFilter,
         clearSheetFilters,
         requestLocation,
-        setAvailableNow,
-        setCategoryName,
-        setCity,
-        setInstallments,
-        setMinPassRate,
-        setMinPracticeHours,
-        setMinRating,
-        setNameQuery,
-        setPriceFrom,
-        setPriceTo,
-        setRadius,
-        setSortBy,
-        setVerifiedOnly,
+        setAvailableNow: createBooleanFilterSetter(setFilters, 'dostepneTeraz'),
+        setCategoryName: createStringFilterSetter(setFilters, 'kategoria'),
+        setCity: createStringFilterSetter(setFilters, 'miasto'),
+        setInstallments: createBooleanFilterSetter(setFilters, 'raty'),
+        setMinPassRate: createStringFilterSetter(setFilters, 'minZdawalnosc'),
+        setMinPracticeHours: createStringFilterSetter(
+            setFilters,
+            'minGodzinPraktyki',
+        ),
+        setMinRating: createStringFilterSetter(setFilters, 'minOcena'),
+        setNameQuery: createStringFilterSetter(setFilters, 'nazwa'),
+        setPriceFrom: createStringFilterSetter(setFilters, 'cenaOd'),
+        setPriceTo: createStringFilterSetter(setFilters, 'cenaDo'),
+        setRadius: createStringFilterSetter(setFilters, 'radiusKm'),
+        setSortBy: createStringFilterSetter(
+            setFilters,
+            'sortowanie',
+            DEFAULT_SCHOOL_SEARCH_SORTING,
+        ),
+        setVerifiedOnly: createBooleanFilterSetter(
+            setFilters,
+            'tylkoZweryfikowane',
+        ),
     };
 
     const selectedCategoryLabel = categories.find(
