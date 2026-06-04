@@ -69,6 +69,16 @@ Serializers should validate external input and expose stable API DTOs. Use expli
 
 Avoid passing camelCase fields directly into Django models. A previous example was `licenseCategory`, which must be converted to `license_category` before saving a `SchoolVehicle`.
 
+Public search serializers are split into `apps/schools/serializers/public_search/`:
+
+- `list.py` keeps search result rows and paginated search response serializers,
+- `detail.py` keeps school detail, instructor and vehicle serializers,
+- `reviews.py` keeps public review item, summary and list response serializers,
+- `course_offers.py` keeps public course detail serializers,
+- `common.py` keeps shared public search representation helpers.
+
+Keep public search filtering and sorting in `apps/schools/api/public_search.py` or future selectors; serializer modules should only shape payloads.
+
 ## Permissions
 
 School work panel permissions are centralized in `apps/schools/permissions.py`. Use helper functions instead of reading `membership.permissions` directly in new code.
