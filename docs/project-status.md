@@ -40,6 +40,7 @@ The following area is still intentionally unfinished and should not be used as p
 
 ## Cleanup notes
 
+- Stale commented-out route guards and TODO notes that are no longer actionable should be moved to an issue or backlog note instead of staying inline in route handlers or shared schema helpers.
 - Server actions can use `src/lib/actions.ts` to share mutation boilerplate: validation, API mutation calls, success checks, path revalidation and standard `FormState` responses. Course offers and vehicles are the first school modules migrated to this helper.
 - Client forms now share standard `FormState` notification handling through `useFormStateToast`, so repeated local effects for success/error toasts, router refreshes, dialog closing and form resets should not be reintroduced in regular server-action forms.
 - Create/edit dialog forms now share the common reset and close-on-success behavior through `useDialogFormReset` and `useCloseDialogOnSuccess`; new dialog forms should compose those small hooks before adding route-specific effects.

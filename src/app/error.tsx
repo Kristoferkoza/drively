@@ -15,7 +15,6 @@ export default function ErrorPage({
 }) {
     const digest = error?.digest;
 
-    // TODO: podmień na docelowy mail supportu
     const supportEmail = 'support@drively.pl';
 
     const subject = encodeURIComponent('Drively — nieoczekiwany błąd');

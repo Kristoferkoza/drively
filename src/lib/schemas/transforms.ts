@@ -1,7 +1,6 @@
 import camelcaseKeys from 'camelcase-keys';
 import { z } from 'zod';
 
-// TODO: validate time ISO string with timezone offset
 export const timeSchema = z.string();
 
 export const dateSchema = z.iso.date().transform((date) => new Date(date));
