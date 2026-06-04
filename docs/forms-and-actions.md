@@ -92,6 +92,21 @@ useFormStateToast(state, {
 
 Prefer a local `useEffect` only when the form has intentionally unusual behavior, for example it must coordinate pending state with a submission id, focus an inline alert for screen readers, or show a non-standard toast description.
 
+## Backend field error mapping
+
+When a server action returns backend field errors for a React Hook Form form, map them with `applyFieldErrors` from `src/lib/forms/applyFieldErrors.ts` instead of repeating one `form.setError(...)` block per field in the component. Keep backend-to-form field name differences explicit at the call site:
+
+```ts
+applyFieldErrors(form, state.fieldErrors, {
+    enrollmentUuid: 'enrollmentUuid',
+    instructorUuid: 'instructorUuid',
+    startsAt: 'lessonDate',
+    endsAt: 'durationMinutes',
+});
+```
+
+The action layer should still parse and normalize backend payloads with `parseApiFieldErrors(raw, fieldMap)`. The client helper is only responsible for applying the already-normalized messages to the relevant RHF controls, so feature components stay focused on form flow instead of repetitive error plumbing.
+
 ## Shared form controls
 
 React Hook Form based forms should use the shadcn form primitives from `src/components/ui/form`. Repeated controlled fields should compose the adapters from `src/components/form-fields`: `InputFormField`, `TextareaFormField`, `DatePickerFormField`, `CheckboxFormField`, `SwitchFormField`, `SingleSelectFormField`, `MultiSelectFormField`, `BoolSelectFormField` and compound groups such as `TimeRangeFormFields`. Time-of-day fields should use `TimeInput` through `InputFormField`, while repeated from/to pairs should use `TimeRangeFormFields`. Keep `src/components/form-fields/index.ts` as a barrel only; component code should live in separate files so field adapters stay easy to review and extend.

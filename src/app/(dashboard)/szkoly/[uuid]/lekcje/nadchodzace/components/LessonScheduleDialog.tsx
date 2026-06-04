@@ -28,6 +28,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategoryCode } from '@/lib/category';
+import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
@@ -215,45 +216,14 @@ export const LessonScheduleDialog = ({
     }, [form, instructorOptions, selectedCategory, vehicleOptions]);
 
     useEffect(() => {
-        const fieldErrors = state.fieldErrors;
-        if (!fieldErrors) return;
-
-        if (fieldErrors.enrollmentUuid) {
-            form.setError('enrollmentUuid', {
-                type: 'server',
-                message: fieldErrors.enrollmentUuid,
-            });
-        }
-        if (fieldErrors.instructorUuid) {
-            form.setError('instructorUuid', {
-                type: 'server',
-                message: fieldErrors.instructorUuid,
-            });
-        }
-        if (fieldErrors.vehicleUuid) {
-            form.setError('vehicleUuid', {
-                type: 'server',
-                message: fieldErrors.vehicleUuid,
-            });
-        }
-        if (fieldErrors.startsAt) {
-            form.setError('lessonDate', {
-                type: 'server',
-                message: fieldErrors.startsAt,
-            });
-        }
-        if (fieldErrors.endsAt) {
-            form.setError('durationMinutes', {
-                type: 'server',
-                message: fieldErrors.endsAt,
-            });
-        }
-        if (fieldErrors.practiceUnits) {
-            form.setError('practiceUnits', {
-                type: 'server',
-                message: fieldErrors.practiceUnits,
-            });
-        }
+        applyFieldErrors(form, state.fieldErrors, {
+            enrollmentUuid: 'enrollmentUuid',
+            instructorUuid: 'instructorUuid',
+            vehicleUuid: 'vehicleUuid',
+            startsAt: 'lessonDate',
+            endsAt: 'durationMinutes',
+            practiceUnits: 'practiceUnits',
+        });
     }, [form, state.fieldErrors]);
 
     useFormStateToast(state, {
