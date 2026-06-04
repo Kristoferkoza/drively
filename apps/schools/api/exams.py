@@ -116,7 +116,7 @@ class SchoolCourseExamDetailView(APIView):
     def patch(self, request, school_uuid, exam_uuid):
         membership = get_school_exam_management_membership(request.user, school_uuid)
         exam = get_object_or_404(
-            get_school_course_exam_queryset(membership.school).select_for_update(),
+            get_school_course_exam_queryset(membership.school).select_for_update(of=("self",)),
             uuid=exam_uuid,
         )
         old_status = exam.status
@@ -184,7 +184,7 @@ class MyCourseExamDetailView(APIView):
             uuid=course_uuid,
         )
         exam = get_object_or_404(
-            get_course_exam_queryset().select_for_update().filter(
+            get_course_exam_queryset().select_for_update(of=("self",)).filter(
                 enrollment=enrollment,
                 kind=CourseExamKind.STATE,
             ),

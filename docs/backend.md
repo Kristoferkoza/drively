@@ -46,6 +46,7 @@ Good selector responsibilities:
 
 - list school students with query filters,
 - list course exams by category/status/date,
+- lock mutable exam rows with `select_for_update(of=("self",))` when reusing querysets that also `select_related()` nullable audit fields,
 - list vehicle fleet rows,
 - list finance enrollment rows,
 - fetch availability slots for a school or instructor.
@@ -78,6 +79,15 @@ Public search serializers are split into `apps/schools/serializers/public_search
 - `common.py` keeps shared public search representation helpers.
 
 Keep public search filtering and sorting in `apps/schools/api/public_search.py` or future selectors; serializer modules should only shape payloads.
+
+Enrollment serializers are split into `apps/schools/serializers/enrollments/`:
+
+- `read.py` keeps course enrollment response DTOs, including nested lesson, payment, exam and review data,
+- `create.py` keeps the public course enrollment write payload, eligibility checks and payment bootstrap representation,
+- `connections.py` keeps student course and instructor affiliation connection DTOs,
+- `common.py` keeps small shared enrollment serializer helpers.
+
+Keep enrollment read DTOs, write payloads and user connection DTOs separate so future course lifecycle changes do not grow a single serializer module again.
 
 ## Permissions
 
