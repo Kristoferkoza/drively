@@ -121,7 +121,7 @@ Use `Input`, `TimeInput`, `Textarea`, `DatePicker`, `SingleSelect`, `MultiSelect
 
 Lesson scheduling now uses the same `useHookFormActionState` bridge as the smaller lesson forms. `LessonScheduleDialog` validates `lessonScheduleSchema`, registers route identifiers and the derived category through React Hook Form, renders student/instructor/vehicle/date/time/number fields through shared adapters, and lets the action build backend `startsAt` / `endsAt` values from the validated date, time and duration fields.
 
-Profile personal data is a React Hook Form form even though it saves through an imperative `onSave` callback instead of a `FormData` server action. The edit mode uses `userProfileFormSchema`, `InputFormField`, `DatePickerFormField` and `CheckboxFormField`; read-only rows stay presentational so the profile tab does not keep a parallel local draft object.
+Profile personal data is a React Hook Form form even though it saves through an imperative `onSave` callback instead of a `FormData` server action. The edit mode uses `userProfileFormSchema`, `InputFormField`, `DatePickerFormField` and `CheckboxFormField`; read-only rows stay presentational through `ProfileReadOnlyFields` and `ReadOnlyProfileField` so the profile tab does not keep a parallel local draft object.
 
 Imperative dialogs that do not submit `FormData` should still prefer React Hook Form when they collect user input. Use `useForm` with a shared Zod schema and the same `form-fields` adapters, then call the imperative action from `form.handleSubmit`. This keeps edit dialogs, confirmation dialogs and auth utility flows aligned with the rest of the form system without forcing every mutation through `useActionState`.
 

@@ -6,15 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-    CheckboxFormField,
-    DatePickerFormField,
-    InputFormField,
-} from '@/components/form-fields';
+import { CheckboxFormField } from '@/components/form-fields';
 import { Form } from '@/components/ui/form';
-import { Label } from '@/components/ui/label';
-
-import { cn } from '@/lib/cn';
 
 import {
     userProfileFormSchema,
@@ -23,21 +16,14 @@ import {
     type UserProfileInput,
 } from '../lib/schemas';
 import { ProfileAvatarSection } from './ProfileAvatarSection';
+import { ProfileEditableFields } from './ProfileEditableFields';
 import { ProfilePersonalHeader } from './ProfilePersonalHeader';
+import { ProfileReadOnlyFields } from './ProfileReadOnlyFields';
 
 interface ProfilePersonalTabProps {
     initialProfile: UserProfile;
     onSave: (next: UserProfileInput) => Promise<UserProfile>;
     onAvatarChange?: () => Promise<string>;
-}
-
-interface ReadOnlyProfileFieldProps {
-    id: string;
-    label: string;
-    value: string;
-    emptyValueText?: string;
-    helpText?: string;
-    displayClassName?: string;
 }
 
 const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
@@ -60,39 +46,6 @@ const toProfileInput = (profile: UserProfile): UserProfileInput => ({
     phone: profile.phone,
     avatarUrl: profile.avatarUrl,
 });
-
-const ReadOnlyProfileField = ({
-    id,
-    label,
-    value,
-    emptyValueText = '—',
-    helpText,
-    displayClassName,
-}: ReadOnlyProfileFieldProps) => {
-    const describedBy = helpText ? `${id}-help` : undefined;
-
-    return (
-        <div className="space-y-2">
-            <Label htmlFor={id}>{label}</Label>
-            <div
-                id={id}
-                aria-describedby={describedBy}
-                className={cn(
-                    'bg-muted text-foreground rounded-md px-4 py-3',
-                    !value && 'text-muted-foreground',
-                    displayClassName,
-                )}
-            >
-                {value || emptyValueText}
-            </div>
-            {helpText && (
-                <p id={describedBy} className="text-muted-foreground text-xs">
-                    {helpText}
-                </p>
-            )}
-        </div>
-    );
-};
 
 export const ProfilePersonalTab = ({
     initialProfile,
@@ -196,71 +149,15 @@ export const ProfilePersonalTab = ({
                         className="grid gap-4 sm:grid-cols-2"
                     >
                         {isEditing ? (
-                            <InputFormField
+                            <ProfileEditableFields
                                 control={form.control}
-                                name="firstName"
-                                label="Imię"
-                                autoComplete="given-name"
+                                idPrefix={id}
+                                email={profile.email}
                             />
                         ) : (
-                            <ReadOnlyProfileField
-                                id={`${id}-firstName`}
-                                label="Imię"
-                                value={profile.firstName}
-                            />
-                        )}
-
-                        {isEditing ? (
-                            <InputFormField
-                                control={form.control}
-                                name="lastName"
-                                label="Nazwisko"
-                                autoComplete="family-name"
-                            />
-                        ) : (
-                            <ReadOnlyProfileField
-                                id={`${id}-lastName`}
-                                label="Nazwisko"
-                                value={profile.lastName}
-                            />
-                        )}
-
-                        <ReadOnlyProfileField
-                            id={`${id}-email`}
-                            label="Adres e-mail"
-                            value={profile.email}
-                            helpText="Zmiana adresu e-mail będzie dostępna po dodaniu weryfikacji"
-                            displayClassName="text-muted-foreground"
-                        />
-
-                        {isEditing ? (
-                            <DatePickerFormField
-                                control={form.control}
-                                name="birthDate"
-                                label="Data urodzenia"
-                                placeholder="Wybierz datę urodzenia"
-                            />
-                        ) : (
-                            <ReadOnlyProfileField
-                                id={`${id}-birthDate`}
-                                label="Data urodzenia"
-                                value={profile.birthDate}
-                            />
-                        )}
-
-                        {isEditing ? (
-                            <InputFormField
-                                control={form.control}
-                                name="phone"
-                                label="Numer telefonu"
-                                autoComplete="tel"
-                                inputMode="tel"
-                            />
-                        ) : (
-                            <ReadOnlyProfileField
-                                id={`${id}-phone`}
-                                label="Numer telefonu"
-                                value={profile.phone}
+                            <ProfileReadOnlyFields
+                                idPrefix={id}
+                                profile={profile}
                             />
                         )}
                     </fieldset>

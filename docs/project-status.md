@@ -44,7 +44,7 @@ The following area is still intentionally unfinished and should not be used as p
 - Client forms now share standard `FormState` notification handling through `useFormStateToast`, so repeated local effects for success/error toasts, router refreshes, dialog closing and form resets should not be reintroduced in regular server-action forms.
 - Create/edit dialog forms now share the common reset and close-on-success behavior through `useDialogFormReset` and `useCloseDialogOnSuccess`; new dialog forms should compose those small hooks before adding route-specific effects.
 - Backend field errors returned from server actions should be applied with `applyFieldErrors`, so form components do not duplicate one `form.setError` block per backend field.
-- Profile personal data, account overview and connections no longer keep local `mock-api.ts` modules. These tabs use backend-backed server actions/API calls only.
+- Profile personal data, account overview and connections no longer keep local `mock-api.ts` modules. These tabs use backend-backed server actions/API calls only. Profile account and personal-data views are split into focused tile and field-group components so the route tabs stay small orchestration components.
 - Dashboard navigation no longer keeps local mock navigation states or the deprecated `/api/v1/nav-state` service. Use `src/app/(dashboard)/lib/api.ts` and `/api/v1/dashboard/nav/` as the source of truth.
 - The old global `src/lib/profile` service has been removed because it targeted the deprecated `/api/v1/me/profile` endpoint and had no active consumers.
 - School settings now use real backend data through `/api/v1/schools/memberships/{school_uuid}/settings/` and no longer render WIP placeholders.
