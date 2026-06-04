@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import Any
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import SchoolVehicle, SchoolVehicleStatus, VehicleTransmission
@@ -73,3 +74,24 @@ def create_demo_fleet(*, auto_start, v_max, now):
                 note=note,
                 now=now,
             )
+
+# Public school search seed data.
+
+
+def fleet(
+    category: str,
+    brand: str,
+    model: str,
+    year: int,
+    count: int,
+    *,
+    transmission: str = VehicleTransmission.MANUAL,
+) -> dict[str, Any]:
+    return {
+        "category": category,
+        "brand": brand,
+        "model": model,
+        "year": year,
+        "count": count,
+        "transmission": transmission,
+    }

@@ -84,6 +84,9 @@ require_any_school_permission(membership, ["canViewStudents", "canManageStudents
 ## Demo seed
 
 The `seed_demo_data` command is owned by `apps.common` and implemented with domain builders in `apps/common/demo_seed/`. The command should remain idempotent. It does not create fake theory questions; import the official XLSX catalog first so demo exam progress is based on real questions.
+
+The public search seed command `seed_school_course_offers` also reuses `apps/common/demo_seed/` for static school data. Keep large fictional datasets in modules such as `school_profiles.py`, `course_offers.py`, `instructors.py`, `vehicles.py` and `reviews.py`; the management command should focus on orchestration and database writes.
+
 The local demo workflow uses only Warsaw schools, so `student@drively.local` does not receive enrollments or staff memberships in non-Warsaw schools. The two staff schools connected to that account, `OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`, are intentionally data-rich: they include several course offers, a realistic vehicle fleet, weekly availability, public/pending/hidden reviews and practical WORD exam history used for computed pass-rate screens.
 
 ## Theory question import

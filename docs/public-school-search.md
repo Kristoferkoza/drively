@@ -47,6 +47,12 @@ Targówek, Bielany, Wawer and Praga. The command also removes deprecated seeded
 regional schools from older local datasets when it is run without `--reset`, so
 local search results do not keep stale Pruszków/Piaseczno/Marki-style records.
 
+The large static dataset lives in `apps/common/demo_seed/`: school profiles in
+`school_profiles.py`, offer and extra templates in `course_offers.py`, instructor
+fixtures in `instructors.py`, fleet helpers in `vehicles.py` and review templates
+in `reviews.py`. Keep the command focused on idempotent orchestration so the seed
+can grow without turning the management command into another data file.
+
 Each active seeded school has a precise latitude/longitude pair for testing Google Maps links and radius filters. It also has multiple instructors, several active course offers
 with extras, a production-like fleet of roughly 10-20 vehicles and a generated
 public review list whose size matches the public `reviewCount` shown on school
