@@ -2,51 +2,73 @@
 
 import { useMemo, useState } from 'react';
 
-interface TheoryQuestionFlowQuestion {
+interface TheoryPracticeFlowQuestion {
     sourceQuestionId: string;
 }
 
-interface TheoryQuestionFlowResult {
+interface TheoryPracticeFlowResult {
     isCorrect: boolean;
 }
 
-type SubmitTheoryAnswerState<TResult extends TheoryQuestionFlowResult> =
+type SubmitTheoryPracticeAnswerState<TResult extends TheoryPracticeFlowResult> =
     | { success: true; result: TResult }
     | { success: false; message: string };
 
-interface UseTheoryQuestionFlowOptions<
-    TQuestion extends TheoryQuestionFlowQuestion,
+type TheoryPracticeFlowMode<TResult extends TheoryPracticeFlowResult> =
+    | {
+          type: 'feedback';
+          shouldRemoveQuestion: (result: TResult) => boolean;
+      }
+    | { type: 'summary' };
+
+interface UseTheoryPracticeFlowOptions<
+    TQuestion extends TheoryPracticeFlowQuestion,
     TAnswer extends string,
-    TResult extends TheoryQuestionFlowResult,
+    TResult extends TheoryPracticeFlowResult,
 > {
     initialQuestions: TQuestion[];
+    mode: TheoryPracticeFlowMode<TResult>;
     submitAnswer: (
         question: TQuestion,
         selectedAnswer: TAnswer,
-    ) => Promise<SubmitTheoryAnswerState<TResult>>;
-    shouldRemoveQuestion: (result: TResult) => boolean;
+    ) => Promise<SubmitTheoryPracticeAnswerState<TResult>>;
+    missingAnswerMessage?: string;
+}
+
+export interface TheoryPracticeReviewItem<
+    TQuestion extends TheoryPracticeFlowQuestion,
+    TResult extends TheoryPracticeFlowResult,
+> {
+    question: TQuestion;
+    result: TResult;
 }
 
 /**
- * Shared state machine for learning modes where the user answers one theory
- * question at a time. Correct/resolved questions leave the queue, while failed
- * questions move to the end so they can be repeated in the same session.
+ * Shared state machine for non-timed theory practice modes. Feedback modes show
+ * the backend result after each answer and then update the queue on "next".
+ * Summary modes submit answers one by one and show a final review after the
+ * last question.
  */
-export const useTheoryQuestionFlow = <
-    TQuestion extends TheoryQuestionFlowQuestion,
+export const useTheoryPracticeFlow = <
+    TQuestion extends TheoryPracticeFlowQuestion,
     TAnswer extends string,
-    TResult extends TheoryQuestionFlowResult,
+    TResult extends TheoryPracticeFlowResult,
 >({
     initialQuestions,
+    mode,
     submitAnswer,
-    shouldRemoveQuestion,
-}: UseTheoryQuestionFlowOptions<TQuestion, TAnswer, TResult>) => {
+    missingAnswerMessage = 'Wybierz odpowiedź przed sprawdzeniem pytania.',
+}: UseTheoryPracticeFlowOptions<TQuestion, TAnswer, TResult>) => {
     const [questions, setQuestions] = useState(initialQuestions);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedAnswer, setSelectedAnswer] = useState<TAnswer | null>(null);
     const [result, setResult] = useState<TResult | null>(null);
+    const [reviewItems, setReviewItems] = useState<
+        TheoryPracticeReviewItem<TQuestion, TResult>[]
+    >([]);
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
+    const [isFinished, setIsFinished] = useState(false);
 
     const currentQuestion = questions.at(currentIndex) ?? null;
     const progressLabel = useMemo(() => {
@@ -55,17 +77,17 @@ export const useTheoryQuestionFlow = <
     }, [currentIndex, currentQuestion, questions.length]);
 
     const handleSelectAnswer = (answer: TAnswer) => {
-        if (result || isPending) return;
+        if (isPending || result) return;
 
         setSelectedAnswer(answer);
         setError(null);
     };
 
     const handleSubmit = async () => {
-        if (!currentQuestion || result || isPending) return;
+        if (!currentQuestion || isPending || result) return;
 
         if (!selectedAnswer) {
-            setError('Wybierz odpowiedź przed sprawdzeniem pytania.');
+            setError(missingAnswerMessage);
             return;
         }
 
@@ -81,14 +103,30 @@ export const useTheoryQuestionFlow = <
             return;
         }
 
-        setResult(response.result);
+        if (mode.type === 'feedback') {
+            setResult(response.result);
+            return;
+        }
+
+        setReviewItems((previous) => [
+            ...previous,
+            { question: currentQuestion, result: response.result },
+        ]);
+        setSelectedAnswer(null);
+
+        if (currentIndex >= questions.length - 1) {
+            setIsFinished(true);
+            return;
+        }
+
+        setCurrentIndex((index) => index + 1);
     };
 
     const handleNext = () => {
-        if (!currentQuestion || !result) return;
+        if (mode.type !== 'feedback' || !currentQuestion || !result) return;
 
         setQuestions((previous) => {
-            if (shouldRemoveQuestion(result)) {
+            if (mode.shouldRemoveQuestion(result)) {
                 const nextQuestions = previous.filter(
                     (question) =>
                         question.sourceQuestionId !==
@@ -122,7 +160,10 @@ export const useTheoryQuestionFlow = <
         setCurrentIndex(0);
         setSelectedAnswer(null);
         setResult(null);
+        setReviewItems([]);
         setError(null);
+        setIsPending(false);
+        setIsFinished(false);
     };
 
     return {
@@ -130,8 +171,10 @@ export const useTheoryQuestionFlow = <
         progressLabel,
         selectedAnswer,
         result,
+        reviewItems,
         error,
         isPending,
+        isFinished,
         hasInitialQuestions: initialQuestions.length > 0,
         handleSelectAnswer,
         handleSubmit,

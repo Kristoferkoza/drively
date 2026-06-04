@@ -37,19 +37,22 @@ Backend data is normalized: a question can belong to multiple driving license ca
 
 ## Shared practice session flow
 
-Quick review, mistakes and category practice use two shared building blocks:
+Quick review, mistakes and category practice use a small set of shared building blocks:
 
-- `useTheoryQuestionFlow()` owns the client state machine: current question, selected answer, pending state, backend result, error, restart and next-question handling.
-- `TheoryPracticeSessionView` owns the repeated UI shell: question card, badges slot, answer options, error message, feedback panel and action row.
+- `useTheoryPracticeFlow()` owns the client state machine: current question, selected answer, pending state, backend result, error, restart, next-question handling and final review items. Use `mode: { type: 'feedback' }` when the user should see immediate feedback before moving on, and `mode: { type: 'summary' }` when the mode should behave like a short untimed exam with a final review.
+- `TheoryPracticeSessionView` owns the repeated question UI shell: question card, badges slot, answer options, error message, optional feedback panel and action row.
+- `TheoryPracticeResultSummary` owns final score/review cards for summary-style modes.
+- `TheoryPracticeEmptyState` owns the repeated empty/error card layout for practice modes.
 
-Mode-specific clients should keep only copy, links, metadata badges and server action wiring locally. Shared answer labels and scope labels live in `lib/question-format.ts`.
+Mode-specific clients should keep only copy, links, metadata badges, submit action wiring and routing locally. Shared answer labels and scope labels live in `lib/question-format.ts`.
 
 When adding a new non-timed practice mode, prefer this structure:
 
 1. fetch the mode-specific question queue on the server page,
-2. wire the queue to `useTheoryQuestionFlow()` in the client component,
+2. wire the queue to `useTheoryPracticeFlow()` in the client component,
 3. pass the current question and mode-specific labels/actions to `TheoryPracticeSessionView`,
-4. keep empty/error states local when their copy or links differ from other modes.
+4. use `TheoryPracticeEmptyState` for empty/error cards unless the mode needs a truly custom layout,
+5. use `TheoryPracticeResultSummary` when the mode collects answers and shows a final review.
 
 ## Answer UI consistency
 
@@ -95,7 +98,7 @@ Videos are rendered through the native `<video>` element, so they do not need `n
 
 - Keep exam-session timing, storage and API-client logic inside `egzamin-probny/` unless it is useful for non-timed practice modes. Active exam session storage is keyed by driving license category so switching from `B` to another category starts/restores a separate session.
 - Keep generic theory labels, answer helpers and presentation components in `teoria/lib/` and `teoria/components/`.
-- Do not duplicate question-card, answer-card or feedback layouts in route clients; extend `TheoryPracticeSessionView`, `TheoryAnswerOptions` or `AnswerOptionKey` instead.
+- Do not duplicate question-card, answer-card, empty-state, result-summary or feedback layouts in route clients; extend `TheoryPracticeSessionView`, `TheoryPracticeEmptyState`, `TheoryPracticeResultSummary`, `TheoryAnswerOptions` or `AnswerOptionKey` instead.
 - Category practice should not show a static server-rendered "questions to complete" count, because the queue changes on the client as answers are submitted.
 - Mistake review should stay focused on the active question and feedback; avoid additional explanatory cards below the shared practice session.
 - Keep the trial exam question card full-width when there is no media; avoid route-local max-width constraints that make the view visually different from other theory flows.

@@ -6,18 +6,13 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 
 import { formatDateTime } from '@/lib/formatters/date';
 
+import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
-import { useTheoryQuestionFlow } from '../hooks/useTheoryQuestionFlow';
+import { useTheoryPracticeFlow } from '../hooks/useTheoryPracticeFlow';
+import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
 import { theoryQuestionScopeLabels } from '../lib/question-format';
 import { submitMistakeAnswerAction, type MistakeAnswerResult } from './actions';
@@ -44,52 +39,50 @@ export const MistakesQuizClient = ({
     initialMistakes,
     licenseCategoryCode,
 }: MistakesQuizClientProps) => {
-    const quiz = useTheoryQuestionFlow<
+    const quiz = useTheoryPracticeFlow<
         MistakeQuestion,
         AnswerKey,
         MistakeAnswerResult
     >({
         initialQuestions: initialMistakes,
+        mode: {
+            type: 'feedback',
+            shouldRemoveQuestion: (result) => result.resolved,
+        },
         submitAnswer: (question, selectedAnswer) =>
             submitMistakeAnswerAction(
                 question.sourceQuestionId,
                 selectedAnswer,
                 licenseCategoryCode,
             ),
-        shouldRemoveQuestion: (result) => result.resolved,
     });
 
     const currentQuestion = quiz.currentQuestion;
+    const theoryHref = getTheoryHrefWithLicenseCategory(
+        '/teoria',
+        licenseCategoryCode,
+    );
+    const trialExamHref = getTheoryHrefWithLicenseCategory(
+        '/teoria/egzamin-probny',
+        licenseCategoryCode,
+    );
 
     if (!currentQuestion) {
         return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>
-                        Nie masz aktualnych błędów do powtórzenia.
-                    </CardTitle>
-                    <CardDescription>
-                        Pytania znikają z tej listy, gdy odpowiesz na nie
-                        poprawnie w quizie albo w kolejnym egzaminie próbnym.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-wrap gap-3">
-                    <Button asChild>
-                        <Link
-                            href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}
-                        >
-                            Rozpocznij egzamin
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline">
-                        <Link
-                            href={`/teoria?licenseCategory=${licenseCategoryCode}`}
-                        >
-                            Wróć do teorii
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
+            <TheoryPracticeEmptyState
+                title="Nie masz aktualnych błędów do powtórzenia."
+                description="Pytania znikają z tej listy, gdy odpowiesz na nie poprawnie w quizie albo w kolejnym egzaminie próbnym."
+                actions={
+                    <>
+                        <Button asChild>
+                            <Link href={trialExamHref}>Rozpocznij egzamin</Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href={theoryHref}>Wróć do teorii</Link>
+                        </Button>
+                    </>
+                }
+            />
         );
     }
 
@@ -123,11 +116,7 @@ export const MistakesQuizClient = ({
             nextButtonLabel={getNextButtonLabel}
             secondaryAction={
                 <Button asChild variant="outline">
-                    <Link
-                        href={`/teoria/egzamin-probny?licenseCategory=${licenseCategoryCode}`}
-                    >
-                        Pełny egzamin próbny
-                    </Link>
+                    <Link href={trialExamHref}>Pełny egzamin próbny</Link>
                 </Button>
             }
             actionsClassName="gap-3"
