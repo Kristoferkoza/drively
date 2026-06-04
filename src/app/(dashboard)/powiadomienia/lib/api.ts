@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api, type QueryParams } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import {
     markAllNotificationsReadResponseSchema,
@@ -31,7 +32,7 @@ export const getMyNotifications = async (
     params: NotificationsParams,
 ): Promise<NotificationsResponse> => {
     const response = await api.get(
-        '/api/v1/auth/notifications/',
+        authApiPaths.notifications.format(),
         buildNotificationsParams(params),
     );
 
@@ -47,7 +48,7 @@ export const markNotificationAsReadService = async (
     notificationUuid: string,
 ): Promise<MarkNotificationReadResponse> => {
     const response = await api.post(
-        `/api/v1/auth/notifications/${notificationUuid}/read/`,
+        authApiPaths.notificationRead.format({ notificationUuid }),
     );
 
     if (!response.ok) {
@@ -60,7 +61,9 @@ export const markNotificationAsReadService = async (
 
 export const markAllNotificationsAsReadService =
     async (): Promise<MarkAllNotificationsReadResponse> => {
-        const response = await api.post('/api/v1/auth/notifications/read-all/');
+        const response = await api.post(
+            authApiPaths.notificationsReadAll.format(),
+        );
 
         if (!response.ok) {
             throw new Error('NOTIFICATIONS_MARK_ALL_READ_FAILED');

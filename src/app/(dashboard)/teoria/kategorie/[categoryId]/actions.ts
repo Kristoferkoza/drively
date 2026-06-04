@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from '../../lib/categories';
 import type { AnswerKey } from '../../lib/category-questions';
@@ -44,7 +45,10 @@ export const submitCategoryPracticeAnswerAction = async (
 
     try {
         const response = await api.post(
-            `/api/v1/theory/categories/${categoryResult.data}/questions/${encodeURIComponent(sourceQuestionId)}/answer/`,
+            theoryApiPaths.categoryQuestionAnswer.format({
+                categoryId: categoryResult.data,
+                sourceQuestionId,
+            }),
             { selectedAnswer, licenseCategory: licenseCategoryCode },
         );
 

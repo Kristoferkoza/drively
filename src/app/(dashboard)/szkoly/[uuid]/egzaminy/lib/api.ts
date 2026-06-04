@@ -12,11 +12,9 @@ import {
     type CourseExamWriteInput,
 } from '@/lib/course-exams/schemas';
 import { api, type QueryParams } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import type { SchoolCourseExamsParams } from './types';
-
-const getExamsPath = (schoolUuid: string) =>
-    `/api/v1/schools/memberships/${schoolUuid}/exams/`;
 
 const buildSchoolCourseExamsParams = ({
     search,
@@ -47,7 +45,7 @@ export const getSchoolCourseExams = async (
     params: SchoolCourseExamsParams,
 ): Promise<CourseExamListResponse> => {
     const response = await api.get(
-        getExamsPath(schoolUuid),
+        schoolsApiPaths.membershipExams.format({ schoolUuid }),
         buildSchoolCourseExamsParams(params),
     );
 
@@ -89,7 +87,9 @@ export const createSchoolCourseExamService = async (
     input: CourseExamWriteInput & { schoolUuid: string },
 ): Promise<CourseExamMutationResult> => {
     const response = await api.post(
-        getExamsPath(input.schoolUuid),
+        schoolsApiPaths.membershipExams.format({
+            schoolUuid: input.schoolUuid,
+        }),
         toExamPayload(input),
     );
 
@@ -103,7 +103,10 @@ export const updateSchoolCourseExamService = async (
     input: CourseExamWriteInput & { schoolUuid: string; examUuid: string },
 ): Promise<CourseExamMutationResult> => {
     const response = await api.patch(
-        `${getExamsPath(input.schoolUuid)}${input.examUuid}/`,
+        schoolsApiPaths.membershipExam.format({
+            schoolUuid: input.schoolUuid,
+            examUuid: input.examUuid,
+        }),
         toExamPayload(input),
     );
 

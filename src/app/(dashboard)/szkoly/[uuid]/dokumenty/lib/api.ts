@@ -5,6 +5,7 @@ import {
     type ApiMutationResult,
 } from '@/lib/api-errors';
 import { api, type QueryParams } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     rawSchoolCourseDocumentListResponseSchema,
@@ -14,9 +15,6 @@ import {
     type SchoolCourseDocumentUpdateInput,
 } from './schemas';
 import type { SchoolDocumentsParams } from './types';
-
-const getDocumentsPath = (schoolUuid: string) =>
-    `/api/v1/schools/memberships/${schoolUuid}/documents/`;
 
 const buildSchoolDocumentsParams = ({
     search,
@@ -39,7 +37,7 @@ export const getSchoolCourseDocuments = async (
     params: SchoolDocumentsParams,
 ): Promise<SchoolCourseDocumentListResponse> => {
     const response = await api.get(
-        getDocumentsPath(schoolUuid),
+        schoolsApiPaths.membershipDocuments.format({ schoolUuid }),
         buildSchoolDocumentsParams(params),
     );
 
@@ -73,7 +71,10 @@ export const updateSchoolCourseDocumentService = async ({
     note,
 }: SchoolCourseDocumentUpdateInput): Promise<SchoolCourseDocumentMutationResult> => {
     const response = await api.patch(
-        `${getDocumentsPath(schoolUuid)}${documentUuid}/`,
+        schoolsApiPaths.membershipDocument.format({
+            schoolUuid,
+            documentUuid,
+        }),
         { status, documentNumber, note },
     );
 
@@ -89,7 +90,10 @@ export const uploadSchoolCourseDocumentFileService = async (
     formData: FormData,
 ): Promise<SchoolCourseDocumentMutationResult> => {
     const response = await api.postForm(
-        `${getDocumentsPath(schoolUuid)}${documentUuid}/upload/`,
+        schoolsApiPaths.membershipDocumentUpload.format({
+            schoolUuid,
+            documentUuid,
+        }),
         formData,
     );
 

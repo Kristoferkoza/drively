@@ -1,6 +1,7 @@
 'use server';
 
 import { api, clearAuthCookies, getRefreshToken } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { deleteAccountSchema, type DeleteAccountPayload } from './schemas';
 
@@ -41,7 +42,7 @@ export const deleteAccountAction = async (
     const parsed = deleteAccountSchema.parse(payload);
     const refresh = await getRefreshToken();
 
-    const response = await api.del('/api/v1/auth/account/', {
+    const response = await api.del(authApiPaths.account.format(), {
         confirmation: parsed.confirmation,
         refresh: refresh ?? '',
     });

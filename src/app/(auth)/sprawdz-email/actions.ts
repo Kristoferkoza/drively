@@ -2,6 +2,7 @@
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { emailVerificationRequestSchema } from './schemas';
 
@@ -25,7 +26,7 @@ export async function requestPublicEmailVerificationAction(
 
     try {
         const response = await fetch(
-            getAuthUrl('/api/v1/auth/email/verification/request/'),
+            getAuthUrl(authApiPaths.emailVerificationRequest.format()),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

@@ -3,6 +3,7 @@
 import type { z } from 'zod';
 
 import { api, currentUserSchema, getCurrentUser } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { userProfileSchema } from './schemas';
 import type { UserProfile, UserProfileInput } from './schemas';
@@ -37,7 +38,7 @@ export async function saveUserProfileAction(
 ): Promise<UserProfile> {
     const parsed = userProfileSchema.parse(next);
 
-    const response = await api.patch('/api/v1/auth/me/', {
+    const response = await api.patch(authApiPaths.me.format(), {
         firstName: parsed.firstName,
         lastName: parsed.lastName,
         birthDate: parsed.birthDate,

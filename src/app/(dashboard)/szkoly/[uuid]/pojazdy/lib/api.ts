@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     schoolVehicleSchema,
@@ -9,12 +10,6 @@ import {
     type SchoolVehicleFormInput,
 } from './schemas';
 import type { SchoolVehicleMutationResult } from './types';
-
-const getVehiclesPath = (schoolUuid: string) =>
-    `/api/v1/schools/memberships/${schoolUuid}/vehicles/`;
-
-const getVehiclePath = (schoolUuid: string, vehicleUuid: string) =>
-    `${getVehiclesPath(schoolUuid)}${vehicleUuid}/`;
 
 const toPayload = (input: SchoolVehicleFormInput) => ({
     brand: input.brand,
@@ -32,7 +27,9 @@ const toPayload = (input: SchoolVehicleFormInput) => ({
 export const getSchoolVehicles = async (
     schoolUuid: string,
 ): Promise<SchoolVehicle[]> => {
-    const response = await api.get(getVehiclesPath(schoolUuid));
+    const response = await api.get(
+        schoolsApiPaths.membershipVehicles.format({ schoolUuid }),
+    );
     if (response.status === 403 || response.status === 404) return [];
     if (!response.ok) {
         throw new Error('SCHOOL_VEHICLES_FETCH_FAILED');
@@ -46,7 +43,9 @@ export const createSchoolVehicleService = async (
     input: SchoolVehicleFormInput,
 ): Promise<SchoolVehicleMutationResult> => {
     const response = await api.post(
-        getVehiclesPath(input.schoolUuid),
+        schoolsApiPaths.membershipVehicles.format({
+            schoolUuid: input.schoolUuid,
+        }),
         toPayload(input),
     );
     const vehicle = response.ok
@@ -60,7 +59,10 @@ export const updateSchoolVehicleService = async (
     input: SchoolVehicleFormInput & { vehicleUuid: string },
 ): Promise<SchoolVehicleMutationResult> => {
     const response = await api.patch(
-        getVehiclePath(input.schoolUuid, input.vehicleUuid),
+        schoolsApiPaths.membershipVehicle.format({
+            schoolUuid: input.schoolUuid,
+            vehicleUuid: input.vehicleUuid,
+        }),
         toPayload(input),
     );
     const vehicle = response.ok
@@ -75,7 +77,10 @@ export const deactivateSchoolVehicleService = async (
     vehicleUuid: string,
 ): Promise<SchoolVehicleMutationResult> => {
     const response = await api.post(
-        `${getVehiclePath(schoolUuid, vehicleUuid)}deactivate/`,
+        schoolsApiPaths.membershipVehicleDeactivate.format({
+            schoolUuid,
+            vehicleUuid,
+        }),
     );
     const vehicle = response.ok
         ? schoolVehicleSchema.parse(await response.json())

@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { passwordResetRequestSchema } from './schemas';
 
@@ -26,7 +27,7 @@ export const requestPasswordReset = async (
 
     try {
         const response = await fetch(
-            getAuthUrl('/api/v1/auth/password/reset/request/'),
+            getAuthUrl(authApiPaths.passwordResetRequest.format()),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

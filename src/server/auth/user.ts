@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '../api';
+import { authApiPaths } from '../api-paths/auth';
 
 export const currentUserSchema = z.object({
     id: z.number(),
@@ -24,7 +25,7 @@ export type CurrentUser = z.infer<typeof currentUserSchema>;
 
 export const getCurrentUser = async (): Promise<CurrentUser | null> => {
     try {
-        const response = await api.get('/api/v1/auth/me/');
+        const response = await api.get(authApiPaths.me.format());
         if (!response.ok) return null;
 
         const raw = await response.json();

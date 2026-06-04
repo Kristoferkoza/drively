@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 export const theorySummarySchema = z.object({
     licenseCategory: z.string().min(1).optional(),
@@ -31,7 +32,7 @@ export const getTheorySummary = async (
     licenseCategoryCode: string,
 ): Promise<TheorySummary> => {
     try {
-        const response = await api.get('/api/v1/theory/summary/', {
+        const response = await api.get(theoryApiPaths.summary.format(), {
             license_category: licenseCategoryCode,
         });
         if (!response.ok) return EMPTY_THEORY_SUMMARY;

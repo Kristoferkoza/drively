@@ -129,9 +129,7 @@ Announcement editing, email-verification resend and account deactivation now fol
 
 Payment checkout follows the same imperative RHF pattern. `CourseCheckout` wraps the checkout page in a semantic `Form`, validates `courseCheckoutSchema`, renders terms acceptance through `TermsCard` and `CheckboxFormField`, and calls `createCourseEnrollmentAction` from `form.handleSubmit` with the validated acceptance values. The server action reuses `createEnrollmentInputSchema` so client and server validation agree that both acceptance fields must be true.
 
-## Form migration audit
-
-Keep [Form refactor audit](form-refactor-audit.md) aligned with the current codebase. It is the source of truth for which forms are already migrated, which ones are low-risk next steps, and which feature areas need stronger shared components before migration. When a patch migrates a form to React Hook Form, move it to the aligned section in the audit and document any new shared adapter expectations here.
+## Current form patterns
 
 The profile security password-change card now follows the same pattern as password reset: `changePasswordSchema` is used through `zodResolver`, password inputs are rendered through `InputFormField` with `PasswordInput`, and the submit UI is a semantic `<form>` with `noValidate` so browser validation does not conflict with Zod messages.
 

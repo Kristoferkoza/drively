@@ -1,6 +1,7 @@
 'use server';
 
 import { api } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { changePasswordSchema, type ChangePassword } from './schemas';
 
@@ -40,7 +41,7 @@ export const changePasswordAction = async (
 ): Promise<void> => {
     const parsed = changePasswordSchema.parse(payload);
 
-    const response = await api.post('/api/v1/auth/password/change/', {
+    const response = await api.post(authApiPaths.passwordChange.format(), {
         currentPassword: parsed.currentPassword,
         newPassword: parsed.newPassword,
         confirmPassword: parsed.confirmPassword,

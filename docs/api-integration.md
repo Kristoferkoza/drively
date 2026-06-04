@@ -22,11 +22,13 @@ src/server/api.ts
 
 It adds request headers through `getRequestHeaders`, forwards auth cookies as bearer tokens, appends query params, and serializes JSON bodies for mutation methods. When the access cookie is missing or a backend request returns `401`, the helper attempts a one-time refresh with the HTTP-only refresh cookie and retries the request with the new access token.
 
-Use it from server-only code:
+Use it from server-only code together with the domain path builders from `src/server/api-paths/`:
 
 ```ts
-const response = await api.get('/api/v1/auth/me/');
-const response = await api.patch('/api/v1/auth/preferences/', body);
+import { authApiPaths } from '@/server/api-paths/auth';
+
+const response = await api.get(authApiPaths.me.format());
+const response = await api.patch(authApiPaths.preferences.format(), body);
 ```
 
 The helper returns the raw `Response`. Feature modules should parse and validate successful responses with Zod schemas before passing data to components.
@@ -46,12 +48,15 @@ Protected dashboard routes are also guarded by `src/middleware.ts`. If a request
 
 ## Path templates
 
-Use `src/server/path.ts` for backend paths with required UUID or slug segments. The `path()` helper provides compile-time checks for missing params.
+Use the domain builders in `src/server/api-paths/` for backend endpoints. They are backed by `src/server/path.ts`, so paths with required UUID or slug segments get compile-time checks for missing params and runtime URL encoding.
 
 ```ts
-const COURSE_DETAIL_PATH = path('/api/v1/schools/my-courses/{courseUuid}/');
-const url = COURSE_DETAIL_PATH.format({ courseUuid });
+import { schoolsApiPaths } from '@/server/api-paths/schools';
+
+const url = schoolsApiPaths.membershipLessons.format({ schoolUuid });
 ```
+
+Add new repeated endpoints to the closest domain file instead of composing `/api/v1/...` strings inside route-level `lib/api.ts` or `lib/actions.ts`. One-off backend contracts can stay local only when introducing a new domain builder would add more indirection than value.
 
 ## Request validation
 
@@ -74,29 +79,29 @@ License categories are fetched from `GET /api/v1/licensing/categories/` through 
 
 ## Theory learning
 
-Theory learning pages use server helpers and server actions under `src/app/(dashboard)/teoria/`. The dashboard reads `/api/v1/theory/summary/`, `/api/v1/theory/categories/` and `/api/v1/theory/exam-attempts/`. Practice modes read from `/api/v1/theory/quick-review/`, `/api/v1/theory/mistakes/` and `/api/v1/theory/categories/{categoryId}/questions/`, then submit answers to the matching `.../answer/` endpoint. Client components should not call those backend URLs directly; keep answer mutations in route-level server actions so revalidation and error handling stay consistent.
+Theory learning pages use server helpers and server actions under `src/app/(dashboard)/teoria/`. The dashboard reads summary, category and exam-attempt data through `theoryApiPaths`. Practice modes read quick-review, mistake-review and category-question endpoints through the same builder, then submit answers to the matching `.../answer/` endpoint. Client components should not call backend URLs directly; keep answer mutations in route-level server actions so revalidation and error handling stay consistent.
 
 ## School settings
 
-School settings pages use `GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/`. The response is split into `data`, `organization`, and `preferences`, and each settings tab submits only its own section through a server action.
+School settings pages use `schoolsApiPaths.membershipSettings` for `GET/PATCH /api/v1/schools/memberships/{school_uuid}/settings/`. The response is split into `data`, `organization`, and `preferences`, and each settings tab submits only its own section through a server action.
 
 ## School reviews
 
-Student course details can create public course reviews with `POST /api/v1/schools/my-courses/{course_uuid}/review/`. The course payload includes `review` so the UI can hide the form after a student submits feedback.
+Student course details can create public course reviews with `myCoursesApiPaths.review`. The course payload includes `review` so the UI can hide the form after a student submits feedback.
 
-School reviews use `GET /api/v1/schools/memberships/{school_uuid}/reviews/` and validate responses with the local reviews Zod schemas. The school work-panel page is read-only; visibility moderation is reserved for a future administrator-only flow.
+School reviews use `schoolsApiPaths.membershipReviews` and validate responses with the local reviews Zod schemas. The school work-panel page is read-only; visibility moderation is reserved for a future administrator-only flow.
 
 ## Payments
 
-Course checkout uses `POST /api/v1/schools/course-offers/{course_uuid}/enroll/`. The UI does not expose provider controls. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
+Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
 
 ## Notifications
 
-The notifications inbox uses `GET /api/v1/auth/notifications/` and validates responses with local Zod schemas. Read-state mutations go through server actions that call `POST /api/v1/auth/notifications/{notification_uuid}/read/` or `POST /api/v1/auth/notifications/read-all/`, then revalidate `/powiadomienia` and update `DashboardNavStateProvider` so navigation badges stay current.
+The notifications inbox uses `authApiPaths.notifications` and validates responses with local Zod schemas. Read-state mutations go through server actions that call `authApiPaths.notificationRead` or `authApiPaths.notificationsReadAll`, then revalidate `/powiadomienia` and update `DashboardNavStateProvider` so navigation badges stay current.
 
 ## School lessons
 
-School lesson lists use `GET /api/v1/schools/memberships/{school_uuid}/lessons/` and validate the shared `{ items, totalCount }` response with `drivingLessonListResponseSchema`. Upcoming and past lesson pages derive `limit` and `offset` from the shared pagination loader instead of requesting a large fixed list.
+School lesson lists use `schoolsApiPaths.membershipLessons` and validate the shared `{ items, totalCount }` response with `drivingLessonListResponseSchema`. Upcoming and past lesson pages derive `limit` and `offset` from the shared pagination loader instead of requesting a large fixed list.
 
 ## Multipart uploads
 

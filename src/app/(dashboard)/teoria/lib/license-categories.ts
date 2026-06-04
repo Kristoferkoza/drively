@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import type { TheoryLicenseCategory } from './license-category-types';
 import {
@@ -22,7 +23,9 @@ export const getTheoryLicenseCategories = async (): Promise<
     TheoryLicenseCategory[]
 > => {
     try {
-        const response = await api.get('/api/v1/theory/license-categories/');
+        const response = await api.get(
+            theoryApiPaths.licenseCategories.format(),
+        );
         if (!response.ok) return [];
 
         const raw = await response.json();

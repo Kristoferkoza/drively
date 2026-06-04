@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import type { AnswerKey } from '../lib/mistakes';
 
@@ -34,7 +35,7 @@ export const submitMistakeAnswerAction = async (
 
     try {
         const response = await api.post(
-            `/api/v1/theory/mistakes/${encodeURIComponent(sourceQuestionId)}/answer/`,
+            theoryApiPaths.mistakeAnswer.format({ sourceQuestionId }),
             { selectedAnswer, licenseCategory: licenseCategoryCode },
         );
 

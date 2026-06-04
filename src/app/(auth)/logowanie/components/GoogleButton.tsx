@@ -1,10 +1,14 @@
 import { cn } from '@/lib/cn';
 import { getPublicApiUrl } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { GoogleIcon } from './GoogleIcon';
 
 const PUBLIC_API_URL = getPublicApiUrl();
-const GOOGLE_LOGIN_URL = `${PUBLIC_API_URL}/api/v1/auth/google/login`;
+const GOOGLE_LOGIN_URL = new URL(
+    authApiPaths.googleLogin.format(),
+    PUBLIC_API_URL,
+).toString();
 
 const baseStyles = `
     relative flex justify-center items-center box-border rounded-sm h-10 w-fit mx-auto px-3 py-0 gap-2.5

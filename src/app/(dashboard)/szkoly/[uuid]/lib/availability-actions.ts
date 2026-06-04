@@ -8,6 +8,7 @@ import {
     type WeeklyAvailability,
 } from '@/lib/time';
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -253,7 +254,9 @@ export const updateMyAvailabilityAction = async (
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     return updateWeeklyAvailability({
-        endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
+        endpoint: schoolsApiPaths.membershipOwnAvailability.format({
+            schoolUuid,
+        }),
         successMessage: 'Dostępność instruktora została zapisana.',
         fallbackErrorMessage: 'Nie udało się zapisać dostępności instruktora.',
         formData,
@@ -266,7 +269,9 @@ export const updateMyAvailabilityDateExceptionsAction = async (
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     return updateDateExceptionsAvailability({
-        endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/me/`,
+        endpoint: schoolsApiPaths.membershipOwnAvailability.format({
+            schoolUuid,
+        }),
         successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności instruktora.',
@@ -280,7 +285,9 @@ export const updateSchoolAvailabilityAction = async (
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     return updateWeeklyAvailability({
-        endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
+        endpoint: schoolsApiPaths.membershipAvailability.format({
+            schoolUuid,
+        }),
         successMessage: 'Dostępność szkoły została zapisana.',
         fallbackErrorMessage: 'Nie udało się zapisać dostępności szkoły.',
         formData,
@@ -293,7 +300,9 @@ export const updateSchoolAvailabilityDateExceptionsAction = async (
 ): Promise<FormState> => {
     const schoolUuid = getStringValue(formData, 'schoolUuid');
     return updateDateExceptionsAvailability({
-        endpoint: `/api/v1/schools/memberships/${schoolUuid}/availability/`,
+        endpoint: schoolsApiPaths.membershipAvailability.format({
+            schoolUuid,
+        }),
         successMessage: 'Wyjątki dostępności szkoły zostały zapisane.',
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności szkoły.',

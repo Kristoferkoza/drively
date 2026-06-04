@@ -1,11 +1,10 @@
 'use server';
 
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 import { schoolCodeSchema } from './schemas';
-
-const JOIN_REQUEST_PATH = '/api/v1/schools/join-requests/';
 
 const extractApiErrorMessage = async (response: Response): Promise<string> => {
     try {
@@ -51,7 +50,7 @@ export const requestJoinSchoolAction = async (
     }
 
     try {
-        const response = await api.post(JOIN_REQUEST_PATH, {
+        const response = await api.post(schoolsApiPaths.joinRequests.format(), {
             code: parsed.data.code,
         });
 

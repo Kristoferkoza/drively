@@ -2,6 +2,7 @@ import 'server-only';
 
 import { parseApiErrorResponse } from '@/lib/api-errors';
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     announcementSchema,
@@ -11,16 +12,12 @@ import {
 } from './schemas';
 import type { AnnouncementMutationResult } from './types';
 
-const getAnnouncementsPath = (schoolUuid: string) =>
-    `/api/v1/schools/memberships/${schoolUuid}/announcements/`;
-
-const getAnnouncementPath = (schoolUuid: string, announcementUuid: string) =>
-    `${getAnnouncementsPath(schoolUuid)}${announcementUuid}/`;
-
 export const getSchoolAnnouncements = async (
     schoolUuid: string,
 ): Promise<Announcement[]> => {
-    const response = await api.get(getAnnouncementsPath(schoolUuid));
+    const response = await api.get(
+        schoolsApiPaths.membershipAnnouncements.format({ schoolUuid }),
+    );
     if (response.status === 404 || response.status === 403) return [];
     if (!response.ok) {
         throw new Error('SCHOOL_ANNOUNCEMENTS_FETCH_FAILED');
@@ -58,7 +55,10 @@ export const createAnnouncementService = async (
         publishedAt?: string;
     },
 ): Promise<AnnouncementMutationResult> => {
-    const response = await api.post(getAnnouncementsPath(schoolUuid), payload);
+    const response = await api.post(
+        schoolsApiPaths.membershipAnnouncements.format({ schoolUuid }),
+        payload,
+    );
 
     return parseAnnouncementMutationResponse(
         response,
@@ -72,7 +72,10 @@ export const updateAnnouncementService = async (
     payload: UpdateAnnouncementInput,
 ): Promise<AnnouncementMutationResult> => {
     const response = await api.patch(
-        getAnnouncementPath(schoolUuid, announcementUuid),
+        schoolsApiPaths.membershipAnnouncement.format({
+            schoolUuid,
+            announcementUuid,
+        }),
         payload,
     );
 
@@ -87,7 +90,10 @@ export const deleteAnnouncementService = async (
     announcementUuid: string,
 ): Promise<AnnouncementMutationResult> => {
     const response = await api.del(
-        getAnnouncementPath(schoolUuid, announcementUuid),
+        schoolsApiPaths.membershipAnnouncement.format({
+            schoolUuid,
+            announcementUuid,
+        }),
     );
 
     if (!response.ok) {

@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import type { QuickReviewAnswerKey } from '../lib/quick-review';
 
@@ -36,7 +37,7 @@ export const submitQuickReviewAnswerAction = async (
 
     try {
         const response = await api.post(
-            `/api/v1/theory/quick-review/${encodeURIComponent(sourceQuestionId)}/answer/`,
+            theoryApiPaths.quickReviewAnswer.format({ sourceQuestionId }),
             { selectedAnswer, licenseCategory: licenseCategoryCode },
         );
 

@@ -1,0 +1,12 @@
+import { path } from '@/server/path';
+
+export const myCoursesApiPaths = {
+    list: path('/api/v1/schools/my-courses/'),
+    detail: path('/api/v1/schools/my-courses/{courseUuid}/'),
+    readiness: path('/api/v1/schools/my-courses/{courseUuid}/readiness/'),
+    exams: path('/api/v1/schools/my-courses/{courseUuid}/exams/'),
+    documentUpload: path(
+        '/api/v1/schools/my-courses/{courseUuid}/documents/{documentUuid}/upload/',
+    ),
+    review: path('/api/v1/schools/my-courses/{courseUuid}/review/'),
+} as const;

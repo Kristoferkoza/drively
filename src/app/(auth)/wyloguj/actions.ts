@@ -6,9 +6,13 @@ import {
     getInternalApiUrl,
     getRefreshToken,
 } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 const getLogoutUrl = (): string => {
-    return new URL('/api/v1/auth/logout/', getInternalApiUrl()).toString();
+    return new URL(
+        authApiPaths.logout.format(),
+        getInternalApiUrl(),
+    ).toString();
 };
 
 const backendLogout = async () => {

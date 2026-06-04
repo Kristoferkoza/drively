@@ -2,6 +2,7 @@
 
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 interface RequestEmailVerificationResult {
     success: boolean;
@@ -12,7 +13,7 @@ interface RequestEmailVerificationResult {
 export async function requestEmailVerificationAction(): Promise<RequestEmailVerificationResult> {
     try {
         const response = await api.post(
-            '/api/v1/auth/email/verification/request/',
+            authApiPaths.emailVerificationRequest.format(),
         );
         const raw = (await response.json().catch(() => ({}))) as Record<
             string,

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     practicalExamAttemptListResponseSchema,
@@ -11,7 +12,7 @@ export const getSchoolPracticalExamAttempts = async (
     schoolUuid: string,
 ): Promise<PracticalExamAttemptListResponse> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/practical-exam-attempts/`,
+        schoolsApiPaths.membershipPracticalExamAttempts.format({ schoolUuid }),
         {
             limit: 12,
             offset: 0,

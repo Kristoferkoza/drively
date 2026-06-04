@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 const examAttemptSchema = z.object({
     sessionId: z.uuid(),
@@ -27,7 +28,7 @@ export const getExamAttempts = async (
     licenseCategoryCode: string,
 ): Promise<ExamAttempt[]> => {
     try {
-        const response = await api.get('/api/v1/theory/exam-attempts/', {
+        const response = await api.get(theoryApiPaths.examAttempts.format(), {
             license_category: licenseCategoryCode,
         });
         if (!response.ok) return [];

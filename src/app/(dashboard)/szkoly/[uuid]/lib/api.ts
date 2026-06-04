@@ -13,6 +13,7 @@ import {
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 import { api, type QueryParamValue } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     rawSchoolDashboardSchema,
@@ -23,7 +24,9 @@ import { schoolDetails, type SchoolDetails } from './schemas';
 export const getWorkSchoolDetails = async (
     uuid: string,
 ): Promise<SchoolDetails | null> => {
-    const response = await api.get(`/api/v1/schools/memberships/${uuid}/`);
+    const response = await api.get(
+        schoolsApiPaths.membership.format({ schoolUuid: uuid }),
+    );
     if (response.status === 404) return null;
     if (!response.ok) {
         throw new Error('WORK_SCHOOL_DETAILS_FETCH_FAILED');
@@ -37,7 +40,7 @@ export const getSchoolDashboard = async (
     uuid: string,
 ): Promise<SchoolDashboardData | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${uuid}/dashboard/`,
+        schoolsApiPaths.membershipDashboard.format({ schoolUuid: uuid }),
     );
     if (response.status === 403 || response.status === 404) return null;
     if (!response.ok) {
@@ -74,7 +77,7 @@ export const getSchoolLessons = async (
     params: SchoolLessonsParams = {},
 ): Promise<DrivingLessonListResponse> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${uuid}/lessons/`,
+        schoolsApiPaths.membershipLessons.format({ schoolUuid: uuid }),
         buildLessonParams(params),
     );
 
@@ -94,7 +97,9 @@ export const getSchoolLessonSchedulingOptions = async (
     category?: string,
 ): Promise<LessonSchedulingOptions | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${uuid}/lessons/options/`,
+        schoolsApiPaths.membershipLessonOptions.format({
+            schoolUuid: uuid,
+        }),
         category ? { category } : undefined,
     );
 
@@ -111,7 +116,7 @@ export const getSchoolAvailability = async (
     uuid: string,
 ): Promise<SchoolAvailability | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${uuid}/availability/`,
+        schoolsApiPaths.membershipAvailability.format({ schoolUuid: uuid }),
     );
 
     if (response.status === 403 || response.status === 404) return null;
@@ -127,7 +132,7 @@ export const getMyInstructorAvailability = async (
     uuid: string,
 ): Promise<InstructorAvailabilityProfile | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${uuid}/availability/me/`,
+        schoolsApiPaths.membershipOwnAvailability.format({ schoolUuid: uuid }),
     );
 
     if (response.status === 403 || response.status === 404) return null;

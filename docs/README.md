@@ -23,8 +23,7 @@ This directory describes the current frontend implementation. Keep these files i
 17. [License categories](license-categories.md)
 18. [Course documents](course-documents.md)
 19. [Theory learning](theory-learning.md)
-20. [Form refactor audit](form-refactor-audit.md)
-21. [Project status](project-status.md)
+20. [Project status](project-status.md)
 
 ## Documentation rules
 

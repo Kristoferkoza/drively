@@ -3,14 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
-
-const buildRequestPath = (
-    schoolUuid: string,
-    requestUuid: string,
-    action: 'approve' | 'reject',
-) =>
-    `/api/v1/schools/memberships/${schoolUuid}/join-requests/${requestUuid}/${action}/`;
 
 const revalidateStaffRequests = (schoolUuid: string) => {
     revalidatePath(`/szkoly/${schoolUuid}/pracownicy`);
@@ -24,7 +18,11 @@ const updatePendingStaffRequest = async (
 ): Promise<FormState> => {
     try {
         const response = await api.post(
-            buildRequestPath(schoolUuid, requestUuid, action),
+            schoolsApiPaths.membershipJoinRequestAction.format({
+                schoolUuid,
+                requestUuid,
+                action,
+            }),
         );
 
         if (!response.ok) {

@@ -8,6 +8,7 @@ import {
 } from '@/lib/actions';
 import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -191,7 +192,10 @@ export const createLessonAction = createMutationAction<
 >({
     parse: getCreateLessonInput,
     mutate: ({ schoolUuid, payload }) =>
-        api.post(`/api/v1/schools/memberships/${schoolUuid}/lessons/`, payload),
+        api.post(
+            schoolsApiPaths.membershipLessons.format({ schoolUuid }),
+            payload,
+        ),
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
         getLessonErrorState(result, 'Nie udało się zaplanować lekcji.'),
@@ -213,7 +217,10 @@ export const rescheduleLessonAction = createMutationAction<
     parse: getRescheduleLessonInput,
     mutate: ({ schoolUuid, lessonUuid, payload }) =>
         api.patch(
-            `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/`,
+            schoolsApiPaths.membershipLesson.format({
+                schoolUuid,
+                lessonUuid,
+            }),
             payload,
         ),
     isSuccess: responseSucceeded,
@@ -236,7 +243,10 @@ export const cancelLessonAction = createMutationAction<
     parse: getCancelLessonInput,
     mutate: ({ schoolUuid, lessonUuid, reason }) =>
         api.post(
-            `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/cancel/`,
+            schoolsApiPaths.membershipLessonCancel.format({
+                schoolUuid,
+                lessonUuid,
+            }),
             { reason },
         ),
     isSuccess: responseSucceeded,
@@ -259,7 +269,10 @@ export const completeLessonAction = async (
     return runMutationAction({
         mutate: () =>
             api.post(
-                `/api/v1/schools/memberships/${schoolUuid}/lessons/${lessonUuid}/complete/`,
+                schoolsApiPaths.membershipLessonComplete.format({
+                    schoolUuid,
+                    lessonUuid,
+                }),
             ),
         isSuccess: responseSucceeded,
         revalidate: () => getLessonPaths(schoolUuid),

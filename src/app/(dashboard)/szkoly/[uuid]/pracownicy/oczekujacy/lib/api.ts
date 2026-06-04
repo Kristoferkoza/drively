@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { pendingStaffSchema, type PendingStaffMember } from './schemas';
 
@@ -8,7 +9,7 @@ export const getPendingStaffRequests = async (
     schoolUuid: string,
 ): Promise<PendingStaffMember[]> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/join-requests/`,
+        schoolsApiPaths.membershipJoinRequests.format({ schoolUuid }),
     );
 
     if (!response.ok) {

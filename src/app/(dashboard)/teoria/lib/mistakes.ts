@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryQuestionMediaSchema } from './media';
 
@@ -33,7 +34,7 @@ export const getMistakeQuestions = async (
     licenseCategoryCode: string,
 ): Promise<MistakeQuestion[]> => {
     try {
-        const response = await api.get('/api/v1/theory/mistakes/', {
+        const response = await api.get(theoryApiPaths.mistakes.format(), {
             license_category: licenseCategoryCode,
         });
         if (!response.ok) return [];

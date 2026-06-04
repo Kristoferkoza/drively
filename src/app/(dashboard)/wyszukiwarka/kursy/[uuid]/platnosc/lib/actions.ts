@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { createEnrollmentInputSchema } from './schemas';
 
@@ -110,7 +111,7 @@ export const createCourseEnrollmentAction = async (
 
     try {
         const response = await api.post(
-            `/api/v1/schools/course-offers/${courseUuid}/enroll/`,
+            schoolsApiPaths.courseOfferEnrollment.format({ courseUuid }),
             {
                 selectedInstructorUuid,
                 selectedExtraUuids,

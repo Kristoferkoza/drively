@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 const confirmEmailSchema = z.object({
     uid: z.string().min(1),
@@ -42,7 +43,7 @@ export const confirmEmail = async (payload: {
 
     try {
         const response = await fetch(
-            getAuthUrl('/api/v1/auth/email/verification/confirm/'),
+            getAuthUrl(authApiPaths.emailVerificationConfirm.format()),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

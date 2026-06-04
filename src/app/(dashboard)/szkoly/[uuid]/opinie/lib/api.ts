@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api, type QueryParams } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     schoolReviewsResponseSchema,
@@ -31,7 +32,7 @@ export const getSchoolReviews = async (
     params: SchoolReviewsParams,
 ): Promise<SchoolReviewsResponse> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/reviews/`,
+        schoolsApiPaths.membershipReviews.format({ schoolUuid }),
         buildReviewListParams(params),
     );
 

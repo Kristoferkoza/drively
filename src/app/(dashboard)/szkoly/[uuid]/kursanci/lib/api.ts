@@ -6,6 +6,7 @@ import {
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { api, type QueryParams } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     rawSchoolStudentDetailSchema,
@@ -42,7 +43,7 @@ export const getSchoolStudents = async (
     params: SchoolStudentsParams,
 ): Promise<SchoolStudentsResponse> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/students/`,
+        schoolsApiPaths.membershipStudents.format({ schoolUuid }),
         buildSchoolStudentsParams(params),
     );
 
@@ -59,7 +60,10 @@ export const getSchoolStudent = async (
     courseUuid: string,
 ): Promise<SchoolStudentDetail | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/students/${courseUuid}/`,
+        schoolsApiPaths.membershipStudent.format({
+            schoolUuid,
+            courseUuid,
+        }),
     );
 
     if (response.status === 403 || response.status === 404) return null;
@@ -76,7 +80,10 @@ export const getSchoolStudentReadiness = async (
     courseUuid: string,
 ): Promise<CourseReadiness | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/students/${courseUuid}/readiness/`,
+        schoolsApiPaths.membershipStudentReadiness.format({
+            schoolUuid,
+            courseUuid,
+        }),
     );
 
     if (response.status === 403 || response.status === 404) return null;
@@ -94,7 +101,10 @@ export const updateSchoolStudentReadiness = async (
     input: CourseReadinessUpdateInput,
 ): Promise<CourseReadiness | null> => {
     const response = await api.patch(
-        `/api/v1/schools/memberships/${schoolUuid}/students/${courseUuid}/readiness/`,
+        schoolsApiPaths.membershipStudentReadiness.format({
+            schoolUuid,
+            courseUuid,
+        }),
         input,
     );
 

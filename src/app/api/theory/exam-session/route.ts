@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { proxyExamSessionResponse } from './_lib/django-exam-session';
 
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const parsedBody = createExamSessionRequestSchema.safeParse(body);
 
-    const response = await api.post('/api/v1/theory/exam-sessions/', {
+    const response = await api.post(theoryApiPaths.examSessions.format(), {
         licenseCategory: parsedBody.success
             ? parsedBody.data.licenseCategory
             : 'B',

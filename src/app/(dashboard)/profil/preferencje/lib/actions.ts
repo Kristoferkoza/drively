@@ -1,6 +1,7 @@
 'use server';
 
 import { api } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import {
     notificationPreferencesSchema,
@@ -18,7 +19,7 @@ class PreferencesUpdateError extends Error {
 export const getNotificationPreferencesAction =
     async (): Promise<NotificationPreferences | null> => {
         try {
-            const response = await api.get('/api/v1/auth/preferences/');
+            const response = await api.get(authApiPaths.preferences.format());
             if (!response.ok) return null;
 
             const raw = await response.json();
@@ -37,7 +38,7 @@ export const updateNotificationPreferencesAction = async (
 ): Promise<NotificationPreferences> => {
     const parsed = notificationPreferencesSchema.parse(preferences);
 
-    const response = await api.patch('/api/v1/auth/preferences/', parsed);
+    const response = await api.patch(authApiPaths.preferences.format(), parsed);
 
     if (!response.ok) {
         throw new PreferencesUpdateError('Nie udało się zapisać preferencji');

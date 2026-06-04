@@ -1,12 +1,10 @@
 import 'server-only';
 
 import { api, type QueryParams } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { rawFinanceOverviewSchema, type FinanceOverview } from './schemas';
 import type { SchoolFinanceParams } from './types';
-
-const getFinancesPath = (schoolUuid: string) =>
-    `/api/v1/schools/memberships/${schoolUuid}/finances/`;
 
 export const buildSchoolFinanceParams = ({
     search,
@@ -27,7 +25,7 @@ export const getSchoolFinances = async (
     params: SchoolFinanceParams = {},
 ): Promise<FinanceOverview> => {
     const response = await api.get(
-        getFinancesPath(schoolUuid),
+        schoolsApiPaths.membershipFinances.format({ schoolUuid }),
         buildSchoolFinanceParams(params),
     );
 
@@ -44,6 +42,6 @@ export const getSchoolFinancesCsv = async (
     params: SchoolFinanceParams = {},
 ): Promise<Response> =>
     api.get(
-        `${getFinancesPath(schoolUuid)}export/`,
+        schoolsApiPaths.membershipFinancesExport.format({ schoolUuid }),
         buildSchoolFinanceParams(params),
     );

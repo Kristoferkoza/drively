@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     courseOfferSchema,
@@ -9,12 +10,6 @@ import {
     type CourseOfferFormData,
 } from './schemas';
 import type { CourseOfferMutationResult } from './types';
-
-const getOffersPath = (schoolUuid: string) =>
-    `/api/v1/schools/memberships/${schoolUuid}/course-offers/`;
-
-const getOfferPath = (schoolUuid: string, offerUuid: string) =>
-    `${getOffersPath(schoolUuid)}${offerUuid}/`;
 
 const toPayload = (input: CourseOfferFormData) => ({
     category: input.category,
@@ -31,7 +26,9 @@ const toPayload = (input: CourseOfferFormData) => ({
 export const getSchoolCourseOffers = async (
     schoolUuid: string,
 ): Promise<CourseOffer[]> => {
-    const response = await api.get(getOffersPath(schoolUuid));
+    const response = await api.get(
+        schoolsApiPaths.membershipCourseOffers.format({ schoolUuid }),
+    );
     if (response.status === 403 || response.status === 404) return [];
     if (!response.ok) {
         throw new Error('SCHOOL_COURSE_OFFERS_FETCH_FAILED');
@@ -45,7 +42,9 @@ export const createCourseOfferService = async (
     input: CourseOfferFormData,
 ): Promise<CourseOfferMutationResult> => {
     const response = await api.post(
-        getOffersPath(input.schoolUuid),
+        schoolsApiPaths.membershipCourseOffers.format({
+            schoolUuid: input.schoolUuid,
+        }),
         toPayload(input),
     );
     const offer = response.ok
@@ -59,7 +58,10 @@ export const updateCourseOfferService = async (
     input: CourseOfferFormData & { offerUuid: string },
 ): Promise<CourseOfferMutationResult> => {
     const response = await api.patch(
-        getOfferPath(input.schoolUuid, input.offerUuid),
+        schoolsApiPaths.membershipCourseOffer.format({
+            schoolUuid: input.schoolUuid,
+            offerUuid: input.offerUuid,
+        }),
         toPayload(input),
     );
     const offer = response.ok
@@ -74,7 +76,10 @@ export const deactivateCourseOfferService = async (
     offerUuid: string,
 ): Promise<CourseOfferMutationResult> => {
     const response = await api.post(
-        `${getOfferPath(schoolUuid, offerUuid)}deactivate/`,
+        schoolsApiPaths.membershipCourseOfferDeactivate.format({
+            schoolUuid,
+            offerUuid,
+        }),
     );
     const offer = response.ok
         ? courseOfferSchema.parse(await response.json())

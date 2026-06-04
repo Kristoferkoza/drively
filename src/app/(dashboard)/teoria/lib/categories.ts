@@ -18,6 +18,7 @@ import { z } from 'zod';
 import type { BgIconColor } from '@/components/BgIcon';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import type { TheoryModule, TheoryModuleId } from './types';
 
@@ -111,7 +112,7 @@ export const getTheoryCategories = async (
     licenseCategoryCode: string,
 ): Promise<TheoryModule[]> => {
     try {
-        const response = await api.get('/api/v1/theory/categories/', {
+        const response = await api.get(theoryApiPaths.categories.format(), {
             license_category: licenseCategoryCode,
         });
         if (!response.ok) return [];

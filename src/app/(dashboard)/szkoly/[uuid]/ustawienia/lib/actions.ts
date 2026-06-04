@@ -3,6 +3,7 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -133,7 +134,7 @@ export const updateSchoolSettingsAction = async (
     return runMutationAction({
         mutate: () =>
             api.patch(
-                `/api/v1/schools/memberships/${schoolUuid}/settings/`,
+                schoolsApiPaths.membershipSettings.format({ schoolUuid }),
                 payload,
             ),
         isSuccess: responseSucceeded,

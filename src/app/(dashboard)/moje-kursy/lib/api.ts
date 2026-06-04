@@ -12,6 +12,7 @@ import {
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import { api } from '@/server';
+import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
 import {
     rawCourseReviewSchema,
@@ -22,7 +23,7 @@ import {
 } from './schemas';
 
 export const getMyCourses = async (): Promise<MyCourse[]> => {
-    const response = await api.get('/api/v1/schools/my-courses/');
+    const response = await api.get(myCoursesApiPaths.list.format());
     if (!response.ok) return [];
 
     const raw = await response.json();
@@ -30,7 +31,9 @@ export const getMyCourses = async (): Promise<MyCourse[]> => {
 };
 
 export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
-    const response = await api.get(`/api/v1/schools/my-courses/${uuid}/`);
+    const response = await api.get(
+        myCoursesApiPaths.detail.format({ courseUuid: uuid }),
+    );
     if (response.status === 404) return null;
     if (!response.ok) return null;
 
@@ -42,7 +45,7 @@ export const getMyCourseReadiness = async (
     uuid: string,
 ): Promise<CourseReadiness | null> => {
     const response = await api.get(
-        `/api/v1/schools/my-courses/${uuid}/readiness/`,
+        myCoursesApiPaths.readiness.format({ courseUuid: uuid }),
     );
     if (response.status === 404) return null;
     if (!response.ok) return null;
@@ -68,7 +71,7 @@ export const createMyCourseStateExam = async (
         resultNote: input.resultNote ?? '',
     };
     const response = await api.post(
-        `/api/v1/schools/my-courses/${uuid}/exams/`,
+        myCoursesApiPaths.exams.format({ courseUuid: uuid }),
         payload,
     );
     if (
@@ -92,7 +95,10 @@ export const uploadMyCourseDocumentFile = async (
     formData: FormData,
 ): Promise<CourseDocument | null> => {
     const response = await api.postForm(
-        `/api/v1/schools/my-courses/${courseUuid}/documents/${documentUuid}/upload/`,
+        myCoursesApiPaths.documentUpload.format({
+            courseUuid,
+            documentUuid,
+        }),
         formData,
     );
 
@@ -167,7 +173,7 @@ export const createMyCourseReview = async (
     };
 
     const response = await api.post(
-        `/api/v1/schools/my-courses/${courseUuid}/review/`,
+        myCoursesApiPaths.review.format({ courseUuid }),
         payload,
     );
 

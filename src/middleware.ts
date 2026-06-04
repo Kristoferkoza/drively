@@ -9,14 +9,13 @@ import {
     authCookieOptions,
     type AuthTokens,
 } from '@/lib/auth/cookies';
-
-const TOKEN_REFRESH_PATH = '/api/v1/auth/token/refresh/';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 const getAuthUrl = (): string | null => {
     const baseUrl = process.env.INTERNAL_API_URL || process.env.PUBLIC_API_URL;
     if (!baseUrl) return null;
 
-    return new URL(TOKEN_REFRESH_PATH, baseUrl).toString();
+    return new URL(authApiPaths.tokenRefresh.format(), baseUrl).toString();
 };
 
 const isAuthTokens = (value: unknown): value is AuthTokens => {

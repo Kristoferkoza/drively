@@ -2,6 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
+import { authApiPaths } from '../api-paths/auth';
 import { getInternalApiUrl } from '../env';
 import { getRefreshToken, setAuthCookies, type AuthTokens } from './tokens';
 
@@ -22,7 +23,7 @@ export const requestAuthTokens = async (
     email: string,
     password: string,
 ): Promise<Response> => {
-    return fetch(getAuthUrl('/api/v1/auth/token/'), {
+    return fetch(getAuthUrl(authApiPaths.token.format()), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -33,7 +34,7 @@ export const requestAuthTokens = async (
 export const requestTokenRefresh = async (
     refresh: string,
 ): Promise<Response> => {
-    return fetch(getAuthUrl('/api/v1/auth/token/refresh/'), {
+    return fetch(getAuthUrl(authApiPaths.tokenRefresh.format()), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh }),

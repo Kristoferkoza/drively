@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { userAccountSchema, type UserAccount } from './schemas';
 
@@ -9,7 +10,7 @@ import { userAccountSchema, type UserAccount } from './schemas';
  */
 export async function getUserAccountAction(): Promise<UserAccount | null> {
     try {
-        const response = await api.get('/api/v1/auth/account/');
+        const response = await api.get(authApiPaths.account.format());
         if (!response.ok) return null;
 
         const raw = await response.json();

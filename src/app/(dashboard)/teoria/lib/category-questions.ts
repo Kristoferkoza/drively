@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
 import { theoryQuestionMediaSchema } from './media';
@@ -43,7 +44,7 @@ export const getTheoryCategoryQuestions = async (
 ): Promise<TheoryCategoryQuestionsResult> => {
     try {
         const response = await api.get(
-            `/api/v1/theory/categories/${categoryId}/questions/`,
+            theoryApiPaths.categoryQuestions.format({ categoryId }),
             { license_category: licenseCategoryCode },
         );
         if (!response.ok) {

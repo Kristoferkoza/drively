@@ -1,0 +1,110 @@
+import { path } from '@/server/path';
+
+export const schoolsApiPaths = {
+    memberships: path('/api/v1/schools/memberships/'),
+    membership: path('/api/v1/schools/memberships/{schoolUuid}/'),
+    membershipDashboard: path(
+        '/api/v1/schools/memberships/{schoolUuid}/dashboard/',
+    ),
+    membershipLessons: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/',
+    ),
+    membershipLessonOptions: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/options/',
+    ),
+    membershipLesson: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/',
+    ),
+    membershipLessonCancel: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/cancel/',
+    ),
+    membershipLessonComplete: path(
+        '/api/v1/schools/memberships/{schoolUuid}/lessons/{lessonUuid}/complete/',
+    ),
+    membershipAvailability: path(
+        '/api/v1/schools/memberships/{schoolUuid}/availability/',
+    ),
+    membershipOwnAvailability: path(
+        '/api/v1/schools/memberships/{schoolUuid}/availability/me/',
+    ),
+    membershipCourseOffers: path(
+        '/api/v1/schools/memberships/{schoolUuid}/course-offers/',
+    ),
+    membershipCourseOffer: path(
+        '/api/v1/schools/memberships/{schoolUuid}/course-offers/{offerUuid}/',
+    ),
+    membershipCourseOfferDeactivate: path(
+        '/api/v1/schools/memberships/{schoolUuid}/course-offers/{offerUuid}/deactivate/',
+    ),
+    membershipDocuments: path(
+        '/api/v1/schools/memberships/{schoolUuid}/documents/',
+    ),
+    membershipDocument: path(
+        '/api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/',
+    ),
+    membershipDocumentUpload: path(
+        '/api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/upload/',
+    ),
+    membershipExams: path('/api/v1/schools/memberships/{schoolUuid}/exams/'),
+    membershipExam: path(
+        '/api/v1/schools/memberships/{schoolUuid}/exams/{examUuid}/',
+    ),
+    membershipFinances: path(
+        '/api/v1/schools/memberships/{schoolUuid}/finances/',
+    ),
+    membershipFinancesExport: path(
+        '/api/v1/schools/memberships/{schoolUuid}/finances/export/',
+    ),
+    membershipStudents: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/',
+    ),
+    membershipStudent: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/',
+    ),
+    membershipStudentReadiness: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/readiness/',
+    ),
+    membershipAnnouncements: path(
+        '/api/v1/schools/memberships/{schoolUuid}/announcements/',
+    ),
+    membershipAnnouncement: path(
+        '/api/v1/schools/memberships/{schoolUuid}/announcements/{announcementUuid}/',
+    ),
+    membershipReviews: path(
+        '/api/v1/schools/memberships/{schoolUuid}/reviews/',
+    ),
+    membershipVehicles: path(
+        '/api/v1/schools/memberships/{schoolUuid}/vehicles/',
+    ),
+    membershipVehicle: path(
+        '/api/v1/schools/memberships/{schoolUuid}/vehicles/{vehicleUuid}/',
+    ),
+    membershipVehicleDeactivate: path(
+        '/api/v1/schools/memberships/{schoolUuid}/vehicles/{vehicleUuid}/deactivate/',
+    ),
+    membershipStaff: path('/api/v1/schools/memberships/{schoolUuid}/staff/'),
+    membershipStaffMember: path(
+        '/api/v1/schools/memberships/{schoolUuid}/staff/{staffUuid}/',
+    ),
+    membershipJoinRequests: path(
+        '/api/v1/schools/memberships/{schoolUuid}/join-requests/',
+    ),
+    membershipJoinRequestAction: path(
+        '/api/v1/schools/memberships/{schoolUuid}/join-requests/{requestUuid}/{action}/',
+    ),
+    membershipSettings: path(
+        '/api/v1/schools/memberships/{schoolUuid}/settings/',
+    ),
+    membershipPracticalExamAttempts: path(
+        '/api/v1/schools/memberships/{schoolUuid}/practical-exam-attempts/',
+    ),
+    connections: path('/api/v1/schools/connections/'),
+    joinRequests: path('/api/v1/schools/join-requests/'),
+    search: path('/api/v1/schools/search/'),
+    publicSchool: path('/api/v1/schools/public/{schoolUuid}/'),
+    publicSchoolReviews: path('/api/v1/schools/public/{schoolUuid}/reviews/'),
+    courseOffer: path('/api/v1/schools/course-offers/{courseUuid}/'),
+    courseOfferEnrollment: path(
+        '/api/v1/schools/course-offers/{courseUuid}/enroll/',
+    ),
+} as const;

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { api, type QueryParams } from '@/server';
+import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     staffMemberDetailsSchema,
@@ -33,7 +34,7 @@ export const getSchoolStaff = async (
     params: StaffListParams,
 ): Promise<Staff> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/staff/`,
+        schoolsApiPaths.membershipStaff.format({ schoolUuid }),
         buildStaffListParams(params),
     );
 
@@ -50,7 +51,10 @@ export const getSchoolStaffMember = async (
     staffUuid: string,
 ): Promise<StaffMemberDetails | null> => {
     const response = await api.get(
-        `/api/v1/schools/memberships/${schoolUuid}/staff/${staffUuid}/`,
+        schoolsApiPaths.membershipStaffMember.format({
+            schoolUuid,
+            staffUuid,
+        }),
     );
 
     if (response.status === 403 || response.status === 404) return null;

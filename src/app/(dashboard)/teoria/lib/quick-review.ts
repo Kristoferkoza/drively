@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
 import { theoryQuestionMediaSchema } from './media';
@@ -35,7 +36,7 @@ export const getQuickReviewQuestions = async (
     licenseCategoryCode: string,
 ): Promise<QuickReviewQuestion[]> => {
     try {
-        const response = await api.get('/api/v1/theory/quick-review/', {
+        const response = await api.get(theoryApiPaths.quickReview.format(), {
             license_category: licenseCategoryCode,
         });
         if (!response.ok) return [];

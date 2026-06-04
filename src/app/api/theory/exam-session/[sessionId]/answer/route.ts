@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { api } from '@/server';
+import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { proxyExamSessionResponse } from '../../_lib/django-exam-session';
 
@@ -29,7 +30,7 @@ export async function POST(
     }
 
     const response = await api.post(
-        `/api/v1/theory/exam-sessions/${sessionId}/answers/`,
+        theoryApiPaths.examSessionAnswers.format({ sessionId }),
         {
             questionId: parsedBody.data.questionId,
             selectedAnswer: parsedBody.data.selectedAnswer ?? null,

@@ -2,6 +2,7 @@
 
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
+import { authApiPaths } from '@/server/api-paths/auth';
 
 import { resetPasswordSchema, type ResetPasswordPayload } from './schemas';
 
@@ -45,7 +46,7 @@ export const resetPassword = async (
 
     try {
         const response = await fetch(
-            getAuthUrl('/api/v1/auth/password/reset/confirm/'),
+            getAuthUrl(authApiPaths.passwordResetConfirm.format()),
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
