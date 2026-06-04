@@ -2,8 +2,8 @@ import { BookOpen } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 
+import { formatMoney } from '@/lib/formatters/money';
 import { pluralizePl } from '@/utils/pluralizePl';
-import { formatPriceWithCurrency } from '@/utils/price';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { PricingStats } from '../../lib/dashboard-schemas';
@@ -17,7 +17,7 @@ interface PricingCardProps {
 const getLowestPriceLabel = (lowestPrice: number | null) => {
     if (lowestPrice === null) return '—';
 
-    return formatPriceWithCurrency(lowestPrice);
+    return formatMoney(lowestPrice);
 };
 
 const getOffersDescription = (activeOffersCount: number) =>

@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
+import { formatPercent } from '@/lib/formatters/number';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { DrivingSchoolDetails } from '../lib/schemas';
@@ -89,7 +90,7 @@ export const SchoolHeaderCard = ({
             <div className="border-border flex items-center gap-4 border-y py-3">
                 <Metric
                     label="Zdawalność"
-                    value={`${school.passRate}%`}
+                    value={formatPercent(school.passRate)}
                     valueClassName="text-green-600"
                 />
                 <Metric

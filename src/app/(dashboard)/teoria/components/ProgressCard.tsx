@@ -3,6 +3,13 @@ import { Target } from 'lucide-react';
 import { BannerWrapper } from '@/components/BannerWrapper';
 import { Progress } from '@/components/ui/progress';
 
+import {
+    calculatePercent,
+    clampPercent,
+    formatNumber,
+    formatPercent,
+} from '@/lib/formatters/number';
+
 interface ProgressCardProps {
     totalDone: number;
     totalQuestions: number;
@@ -16,15 +23,8 @@ export const ProgressCard = ({
 }: ProgressCardProps) => {
     const safeTotalDone = Math.max(0, totalDone);
     const safeTotalQuestions = Math.max(0, totalQuestions);
-    const safeAccuracy = Math.min(100, Math.max(0, accuracy));
-
-    const overallProgress =
-        safeTotalQuestions > 0
-            ? Math.min(
-                  100,
-                  Math.round((safeTotalDone / safeTotalQuestions) * 100),
-              )
-            : 0;
+    const safeAccuracy = clampPercent(accuracy);
+    const overallProgress = calculatePercent(safeTotalDone, safeTotalQuestions);
 
     const remainingQuestions = Math.max(0, safeTotalQuestions - safeTotalDone);
 
@@ -38,11 +38,11 @@ export const ProgressCard = ({
 
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span className="text-3xl font-bold tabular-nums sm:text-4xl">
-                            {safeTotalDone.toLocaleString('pl-PL')}
+                            {formatNumber(safeTotalDone)}
                         </span>
 
                         <span className="text-primary-foreground/70 text-sm sm:text-lg">
-                            / {safeTotalQuestions.toLocaleString('pl-PL')} pytań
+                            / {formatNumber(safeTotalQuestions)} pytań
                         </span>
                     </div>
                 </div>
@@ -51,7 +51,7 @@ export const ProgressCard = ({
                     <div className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-sm sm:text-sm">
                         <Target className="size-3.5 shrink-0 sm:size-4" />
                         <span className="tabular-nums">
-                            {safeAccuracy}% skuteczność
+                            {formatPercent(safeAccuracy)} skuteczność
                         </span>
                     </div>
                 </div>
@@ -64,12 +64,11 @@ export const ProgressCard = ({
 
             <div className="text-primary-foreground/80 flex items-center justify-between gap-1 text-xs">
                 <span className="tabular-nums">
-                    {overallProgress}% ukończone
+                    {formatPercent(overallProgress)} ukończone
                 </span>
 
                 <span className="tabular-nums">
-                    Jeszcze {remainingQuestions.toLocaleString('pl-PL')} do
-                    mistrzostwa
+                    Jeszcze {formatNumber(remainingQuestions)} do mistrzostwa
                 </span>
             </div>
         </BannerWrapper>

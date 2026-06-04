@@ -1,7 +1,8 @@
 import { Pin } from 'lucide-react';
 
+import { formatDayMonth } from '@/lib/formatters/date';
+
 import type { Announcement } from '../lib/schemas';
-import { formatDayMonth } from '../lib/utils';
 
 export const AnnouncementItem = ({ item }: { item: Announcement }) => (
     <div className="bg-muted/50 hover:bg-muted/80 rounded-md p-4 transition-colors">

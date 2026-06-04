@@ -2,7 +2,7 @@
 
 import { Calendar, Pin, User } from 'lucide-react';
 
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/lib/formatters/date';
 
 import type { Announcement } from '../lib/schemas';
 

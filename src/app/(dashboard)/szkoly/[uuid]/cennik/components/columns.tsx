@@ -2,7 +2,7 @@ import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
 import type { LicenseCategory } from '@/lib/category';
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { CourseOffer } from '../lib/schemas';
 import { CourseOfferDialog } from './CourseOfferDialog';
@@ -13,8 +13,6 @@ interface CourseOfferColumnsParams {
     canManagePricing: boolean;
     categories: LicenseCategory[];
 }
-
-const formatPrice = (price: number) => formatPriceWithCurrency(price);
 
 export const getCourseOfferColumns = ({
     schoolUuid,
@@ -44,7 +42,7 @@ export const getCourseOfferColumns = ({
     createColumn<CourseOffer, number>({
         accessorKey: 'basePrice',
         header: 'Cena',
-        cell: (_offer, price) => formatPrice(price),
+        cell: (_offer, price) => formatMoney(price),
     }),
     createColumn<CourseOffer>({
         header: 'Godziny',
@@ -60,7 +58,7 @@ export const getCourseOfferColumns = ({
                         <div key={extra.uuid} className="text-sm">
                             {extra.name}{' '}
                             <span className="text-muted-foreground">
-                                ({formatPrice(extra.price)})
+                                ({formatMoney(extra.price)})
                             </span>
                         </div>
                     ))}

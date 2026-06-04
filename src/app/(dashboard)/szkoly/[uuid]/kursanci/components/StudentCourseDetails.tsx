@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import { formatMoney } from '@/lib/formatters/money';
 import {
     getCourseExamKindLabel,
     getCourseExamStatusLabel,
@@ -29,7 +30,6 @@ import {
     getLessonStatusVariant,
 } from '@/lib/status/lessons';
 import type { FormState } from '@/types/formState';
-import { formatPriceWithCurrency } from '@/utils/price';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -107,7 +107,7 @@ export const StudentCourseDetails = ({
                             Wartość kursu
                         </IconText>
                         <div className="mt-2 text-sm">
-                            {formatPriceWithCurrency(student.totalPrice)}
+                            {formatMoney(student.totalPrice)}
                         </div>
                     </div>
                 </div>
@@ -247,9 +247,7 @@ export const StudentCourseDetails = ({
                                 >
                                     <div>
                                         <div className="font-bold">
-                                            {formatPriceWithCurrency(
-                                                payment.amount,
-                                            )}
+                                            {formatMoney(payment.amount)}
                                         </div>
                                         <div className="text-muted-foreground text-xs">
                                             {payment.paidAt ? (

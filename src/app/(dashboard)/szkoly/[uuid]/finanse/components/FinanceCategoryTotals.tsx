@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceCategoryTotal } from '../lib/schemas';
 
@@ -36,13 +36,11 @@ export const FinanceCategoryTotals = ({
                             </div>
                             <div className="mt-3 space-y-1">
                                 <p className="text-lg font-bold tabular-nums">
-                                    {formatPriceWithCurrency(item.revenue)}
+                                    {formatMoney(item.revenue)}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
                                     Zaległości:{' '}
-                                    {formatPriceWithCurrency(
-                                        item.outstandingAmount,
-                                    )}
+                                    {formatMoney(item.outstandingAmount)}
                                 </p>
                             </div>
                         </div>

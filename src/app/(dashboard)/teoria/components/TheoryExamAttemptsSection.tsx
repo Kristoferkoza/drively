@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { formatDateTime } from '@/lib/formatters/date';
+import { formatDuration } from '@/lib/formatters/number';
 
 import type { ExamAttempt } from '../lib/exam-attempts';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
@@ -24,33 +26,6 @@ interface TheoryExamAttemptsSectionProps {
     limit?: number;
     showFullHistoryLink?: boolean;
 }
-
-const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-});
-
-const formatDate = (value: string): string => {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Nieznana data';
-
-    return dateFormatter.format(date);
-};
-
-const formatDuration = (seconds: number | null): string => {
-    if (seconds == null) return 'Brak czasu';
-
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-
-    if (minutes <= 0) return `${remainingSeconds} s`;
-    if (remainingSeconds === 0) return `${minutes} min`;
-
-    return `${minutes} min ${remainingSeconds} s`;
-};
 
 const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
     <div className="space-y-2">
@@ -67,7 +42,9 @@ const AttemptList = ({ attempts }: { attempts: ExamAttempt[] }) => (
                     <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <p className="font-bold">
-                                {formatDate(attempt.startedAt)}
+                                {formatDateTime(attempt.startedAt, {
+                                    fallback: 'Nieznana data',
+                                })}
                             </p>
 
                             <Badge

@@ -1,7 +1,7 @@
 import { Check, Plus } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
-import { formatPrice } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { CourseExtra } from '../lib/schemas';
 
@@ -37,7 +37,7 @@ export const CourseExtraCard = ({
 
             <div className="flex shrink-0 items-center gap-2">
                 <span className="text-primary font-bold whitespace-nowrap">
-                    +{formatPrice(extra.price)} zł
+                    +{formatMoney(extra.price)}
                 </span>
 
                 <div

@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { formatPrice } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
 
@@ -49,7 +49,7 @@ export const OrderSummaryCard = ({
                     <span className="text-muted-foreground">
                         Kurs (kat. {category})
                     </span>
-                    <b>{formatPrice(course.price)} zł</b>
+                    <b>{formatMoney(course.price)}</b>
                 </div>
 
                 {selectedExtras.map((extra) => (
@@ -60,7 +60,7 @@ export const OrderSummaryCard = ({
                         <span className="text-muted-foreground">
                             {extra.name}
                         </span>
-                        <b>+{formatPrice(extra.price)} zł</b>
+                        <b>+{formatMoney(extra.price)}</b>
                     </div>
                 ))}
 
@@ -88,7 +88,7 @@ export const OrderSummaryCard = ({
             <div className="flex items-end justify-between gap-4">
                 <strong>Wartość zapisu</strong>
                 <p className="text-primary text-2xl font-bold">
-                    {formatPrice(totalPrice)} zł
+                    {formatMoney(totalPrice)}
                 </p>
             </div>
         </CardContent>

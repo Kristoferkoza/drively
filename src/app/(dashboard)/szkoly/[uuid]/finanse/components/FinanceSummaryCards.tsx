@@ -7,7 +7,7 @@ import {
 
 import { EntitySummaryCards } from '@/components/entity';
 
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceOverview } from '../lib/schemas';
 
@@ -21,17 +21,17 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
             {
                 icon: TrendingUp,
                 label: 'Przychód w tym miesiącu',
-                value: formatPriceWithCurrency(summary.monthlyRevenue),
+                value: formatMoney(summary.monthlyRevenue),
             },
             {
                 icon: WalletCards,
                 label: 'Przychód łącznie',
-                value: formatPriceWithCurrency(summary.totalRevenue),
+                value: formatMoney(summary.totalRevenue),
             },
             {
                 icon: AlertTriangle,
                 label: 'Zaległości',
-                value: formatPriceWithCurrency(summary.outstandingAmount),
+                value: formatMoney(summary.outstandingAmount),
             },
             {
                 icon: CheckCircle2,

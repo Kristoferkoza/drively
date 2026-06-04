@@ -28,6 +28,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatIsoDate } from '@/lib/formatters/date';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 import type {
     DrivingLesson,
@@ -46,8 +47,6 @@ interface LessonScheduleDialogProps {
     lesson?: DrivingLesson;
 }
 
-const formatDateInputValue = (date: Date): string =>
-    date.toISOString().slice(0, 10);
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
 
 const getStudentCategory = (
@@ -125,7 +124,7 @@ const getDefaultLessonValues = (
         ),
         vehicleUuid: getVehicleUuid(options, category, lesson?.vehicleUuid),
         category,
-        lessonDate: lesson ? formatDateInputValue(lesson.date) : '',
+        lessonDate: lesson ? formatIsoDate(lesson.date) : '',
         startTime: lesson ? formatTimeInputValue(lesson.startTime) : '10:00',
         durationMinutes: 90,
         practiceUnits: lesson?.practiceUnits ?? 1,

@@ -4,7 +4,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/lib/formatters/date';
 
 import { ReviewStars } from './ReviewStars';
 

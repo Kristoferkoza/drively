@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import { cn } from '@/lib/cn';
-import { formatDate, formatDateTime } from '@/utils/date';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
 
 import { requestEmailVerificationAction } from '../lib/email-verification-actions';
 import type { UserAccount } from '../lib/schemas';

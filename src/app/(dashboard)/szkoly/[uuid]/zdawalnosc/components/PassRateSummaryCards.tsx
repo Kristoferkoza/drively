@@ -2,6 +2,8 @@ import { CalendarClock, CircleCheck, CircleX, Percent } from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity/EntitySummaryCards';
 
+import { formatPercent } from '@/lib/formatters/number';
+
 import type { PracticalExamAttemptSummary } from '../lib/schemas';
 
 interface PassRateSummaryCardsProps {
@@ -15,7 +17,7 @@ export const PassRateSummaryCards = ({
         items={[
             {
                 label: 'Zdawalność praktyczna WORD',
-                value: `${summary.passRate}%`,
+                value: formatPercent(summary.passRate),
                 helper: 'Tylko podejścia zdane i niezdane',
                 icon: Percent,
             },

@@ -1,5 +1,7 @@
 import { Percent } from 'lucide-react';
 
+import { formatPercent } from '@/lib/formatters/number';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { ReviewsStats } from '../../lib/dashboard-schemas';
 
@@ -20,7 +22,7 @@ export const PassRateCard = ({ schoolUuid, stats }: PassRateCardProps) => (
         <div className="space-y-4 py-2">
             <div>
                 <p className="text-3xl font-bold tabular-nums">
-                    {stats.passRate}%
+                    {formatPercent(stats.passRate)}
                 </p>
                 <p className="text-muted-foreground text-sm">
                     realna zdawalność praktyczna WORD

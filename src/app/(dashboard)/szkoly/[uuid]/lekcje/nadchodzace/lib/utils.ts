@@ -1,4 +1,4 @@
-import { formatIsoDate } from '@/utils/date';
+import { formatIsoDate } from '@/lib/formatters/date';
 
 import type { Lesson } from './schemas';
 

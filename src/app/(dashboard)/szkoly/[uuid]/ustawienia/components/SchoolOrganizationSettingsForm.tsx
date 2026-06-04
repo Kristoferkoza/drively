@@ -21,6 +21,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { formatDateTime } from '@/lib/formatters/date';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
 import {
@@ -28,14 +29,6 @@ import {
     type SchoolSettingsOrganization,
 } from '../lib/schemas';
 import { SettingsFormNotice } from './SettingsFormNotice';
-
-const formatDateTime = (value: string | null): string => {
-    if (!value) return 'Brak daty weryfikacji';
-    return new Intl.DateTimeFormat('pl-PL', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(value));
-};
 
 interface StatTileProps {
     label: string;
@@ -153,6 +146,10 @@ export const SchoolOrganizationSettingsForm = ({
                                         <span className="text-muted-foreground text-sm">
                                             {formatDateTime(
                                                 organization.registryVerifiedAt,
+                                                {
+                                                    fallback:
+                                                        'Brak daty weryfikacji',
+                                                },
                                             )}
                                         </span>
                                     </div>

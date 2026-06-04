@@ -1,5 +1,7 @@
 import type { SelectOption } from '@/components/select';
 
+import { formatMoney } from '@/lib/formatters/money';
+
 const BASE_SORT_BY_OPTIONS: SelectOption[] = [
     { label: 'Oceny', value: 'rating' },
     { label: 'Cena', value: 'price' },
@@ -41,5 +43,5 @@ export const getSortByOptions = (hasLocationFilter: boolean) => [
 export const formatPriceFilter = (value: string) => {
     const price = Number(value);
 
-    return Number.isFinite(price) ? price.toLocaleString('pl-PL') : value;
+    return Number.isFinite(price) ? formatMoney(price) : value;
 };

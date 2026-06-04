@@ -1,15 +1,11 @@
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatDate } from '@/lib/formatters/date';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinancePayment } from '../lib/schemas';
 import { FinanceStatusBadge } from './FinanceStatusBadge';
-
-const formatDate = (value: Date | null) => {
-    if (!value) return '—';
-    return new Intl.DateTimeFormat('pl-PL').format(value);
-};
 
 export const financePaymentColumns = [
     createColumn<FinancePayment>({
@@ -39,7 +35,7 @@ export const financePaymentColumns = [
     createColumn<FinancePayment, number>({
         accessorKey: 'amount',
         header: 'Kwota',
-        cell: (_payment, amount) => formatPriceWithCurrency(amount),
+        cell: (_payment, amount) => formatMoney(amount),
         cellClassName: 'font-bold tabular-nums',
     }),
     createColumn<FinancePayment, Date | null>({
@@ -51,9 +47,7 @@ export const financePaymentColumns = [
         accessorKey: 'outstandingAmount',
         header: 'Zaległość',
         cell: (_payment, outstandingAmount) =>
-            outstandingAmount > 0
-                ? formatPriceWithCurrency(outstandingAmount)
-                : '—',
+            outstandingAmount > 0 ? formatMoney(outstandingAmount) : '—',
         cellClassName: 'tabular-nums',
     }),
 ];

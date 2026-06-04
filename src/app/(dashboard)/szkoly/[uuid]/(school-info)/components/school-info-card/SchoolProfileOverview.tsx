@@ -3,6 +3,7 @@ import { MapPin, Percent, ShieldCheck, Star } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 
+import { formatPercent } from '@/lib/formatters/number';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { SchoolDetails } from '../../../lib/schemas';
@@ -83,7 +84,7 @@ export const SchoolProfileOverview = ({
                 <SchoolProfileMetricTile
                     icon={Percent}
                     label="Zdawalność"
-                    value={`${passRate}%`}
+                    value={formatPercent(passRate)}
                 />
             </div>
 

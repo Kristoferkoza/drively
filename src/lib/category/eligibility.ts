@@ -1,6 +1,6 @@
-import type { LicenseCategory, LicenseEligibility } from './schemas';
+import { formatDate } from '@/lib/formatters/date';
 
-const formatDate = (date: Date) => date.toLocaleDateString('pl-PL');
+import type { LicenseCategory, LicenseEligibility } from './schemas';
 
 interface EligibilityReasonOptions {
     category?: Pick<LicenseCategory, 'existingLicenseMinYears'>;

@@ -16,6 +16,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { calculatePercent, formatPercent } from '@/lib/formatters/number';
+
 import { TheoryAnswerOptions } from '../components/TheoryAnswerOptions';
 import { TheoryQuestionCard } from '../components/TheoryQuestionCard';
 import { TheoryQuizError } from '../components/TheoryQuizError';
@@ -47,10 +49,7 @@ interface QuickReviewReviewItem {
 const getResultSummary = (items: QuickReviewReviewItem[]) => {
     const correctAnswers = items.filter((item) => item.result.isCorrect).length;
     const totalAnswers = items.length;
-    const score =
-        totalAnswers > 0
-            ? Math.round((correctAnswers / totalAnswers) * 100)
-            : 0;
+    const score = calculatePercent(correctAnswers, totalAnswers);
 
     return { correctAnswers, totalAnswers, score };
 };
@@ -97,7 +96,7 @@ const QuickReviewResultView = ({
                     <div className="rounded-lg border p-4">
                         <p className="text-muted-foreground text-sm">Wynik</p>
                         <p className="text-2xl font-bold tabular-nums">
-                            {score}%
+                            {formatPercent(score)}
                         </p>
                     </div>
                     <div className="rounded-lg border p-4">

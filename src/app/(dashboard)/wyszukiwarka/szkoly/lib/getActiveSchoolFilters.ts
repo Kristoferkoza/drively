@@ -1,3 +1,5 @@
+import { formatPercent } from '@/lib/formatters/number';
+
 import { formatPriceFilter } from './filterOptions';
 import type {
     ActiveFilterChip,
@@ -48,7 +50,7 @@ export const getActiveSchoolFilters = ({
     if (filters.cenaOd) {
         activeFilters.push({
             key: 'cenaOd',
-            label: `Cena od ${formatPriceFilter(filters.cenaOd)} zł`,
+            label: `Cena od ${formatPriceFilter(filters.cenaOd)}`,
             onRemove: () => actions.setPriceFrom(null),
         });
     }
@@ -56,7 +58,7 @@ export const getActiveSchoolFilters = ({
     if (filters.cenaDo) {
         activeFilters.push({
             key: 'cenaDo',
-            label: `Cena do ${formatPriceFilter(filters.cenaDo)} zł`,
+            label: `Cena do ${formatPriceFilter(filters.cenaDo)}`,
             onRemove: () => actions.setPriceTo(null),
         });
     }
@@ -80,7 +82,7 @@ export const getActiveSchoolFilters = ({
     if (filters.minZdawalnosc) {
         activeFilters.push({
             key: 'minZdawalnosc',
-            label: `Zdawalność od ${filters.minZdawalnosc}%`,
+            label: `Zdawalność od ${formatPercent(Number(filters.minZdawalnosc))}`,
             onRemove: () => actions.setMinPassRate(null),
         });
     }

@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatMoney } from '@/lib/formatters/money';
+import { formatPercent } from '@/lib/formatters/number';
 
 import type { DrivingSchool } from '../lib/schemas';
 import { pickCourse } from '../lib/utils';
@@ -129,7 +131,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                             className="size-4 text-green-600"
                             aria-hidden="true"
                         />
-                        <span>Zdawalność {school.passRate}%</span>
+                        <span>Zdawalność {formatPercent(school.passRate)}</span>
                     </div>
                     {course && (
                         <div className="text-right">
@@ -137,7 +139,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                                 od{' '}
                             </span>
                             <span className="text-primary font-bold">
-                                {course.basePrice.toLocaleString('pl-PL')} zł
+                                {formatMoney(course.basePrice)}
                             </span>
                         </div>
                     )}

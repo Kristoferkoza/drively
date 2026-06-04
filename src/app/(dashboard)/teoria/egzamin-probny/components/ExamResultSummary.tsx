@@ -8,20 +8,13 @@ import { Progress } from '@/components/ui/progress';
 
 import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
+import { calculatePercent, formatPercent } from '@/lib/formatters/number';
 
 interface ExamResultSummaryProps {
     session: ExamSessionPayload;
     onRestart: () => void;
     onBack: () => void;
 }
-
-const clampScorePercentage = (score: number, maxScore: number) => {
-    if (maxScore <= 0) {
-        return 0;
-    }
-
-    return Math.min(100, Math.max(0, Math.round((score / maxScore) * 100)));
-};
 
 const getScoreDeltaLabel = (score: number, passScore: number) => {
     const difference = score - passScore;
@@ -49,7 +42,7 @@ export const ExamResultSummary = ({
     const correctAnswers = result?.correctAnswers ?? 0;
     const totalAnswers = result?.totalAnswers ?? session.totalQuestions;
     const passed = Boolean(result?.passed);
-    const scorePercentage = clampScorePercentage(score, maxScore);
+    const scorePercentage = calculatePercent(score, maxScore);
     const StatusIcon = passed ? CheckCircle2 : XCircle;
     const iconColor: BgIconColor = passed ? 'green' : 'red';
 
@@ -135,7 +128,9 @@ export const ExamResultSummary = ({
                     />
 
                     <div className="text-muted-foreground flex flex-wrap justify-between gap-2 text-sm">
-                        <span>{scorePercentage}% maksymalnego wyniku</span>
+                        <span>
+                            {formatPercent(scorePercentage)} maksymalnego wyniku
+                        </span>
                         <span>Próg zaliczenia: {passScore} pkt</span>
                     </div>
                 </div>

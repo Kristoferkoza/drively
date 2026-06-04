@@ -2,6 +2,8 @@ import { CourseDocumentUploadForm } from '@/components/course-readiness/CourseDo
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
+import { formatDate } from '@/lib/formatters/date';
+
 import { uploadSchoolCourseDocument } from '../lib/actions';
 import type { SchoolCourseDocument } from '../lib/schemas';
 import { DocumentStatusBadge } from './DocumentStatusBadge';
@@ -15,7 +17,7 @@ interface DocumentColumnsParams {
 const formatVerification = (document: SchoolCourseDocument) => {
     if (!document.verifiedAt) return '—';
 
-    const date = new Intl.DateTimeFormat('pl-PL').format(document.verifiedAt);
+    const date = formatDate(document.verifiedAt);
     return document.verifiedByName
         ? `${date} · ${document.verifiedByName}`
         : date;

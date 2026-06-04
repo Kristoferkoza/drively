@@ -11,7 +11,7 @@ import {
 
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { cn } from '@/lib/cn';
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { Course } from '../lib/schemas';
 
@@ -23,7 +23,7 @@ interface CourseRowProps {
 
 export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
     const metaId = `course-meta-${course.uuid}`;
-    const priceLabel = formatPriceWithCurrency(course.basePrice);
+    const priceLabel = formatMoney(course.basePrice);
     const disabled = !course.requirements.canStartCourse;
     const unavailableReason = disabled
         ? getLicenseEligibilityUnavailableReason(course.requirements)

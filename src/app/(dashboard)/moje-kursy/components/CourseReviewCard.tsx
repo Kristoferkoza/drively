@@ -15,8 +15,8 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { formatDate } from '@/lib/formatters/date';
 import type { FormState } from '@/types/formState';
-import { formatDate } from '@/utils/date';
 
 import { COURSE_REVIEW_STATUS_META } from '../lib/constants';
 import {

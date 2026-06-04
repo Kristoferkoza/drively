@@ -3,7 +3,7 @@ import { CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import { formatPrice } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 interface PayCTAProps {
     totalPrice: number;
@@ -33,7 +33,7 @@ export const PayCTA = ({
                         className="size-4 shrink-0"
                         aria-hidden="true"
                     />
-                    Opłać i zapisz się za {formatPrice(totalPrice)} zł
+                    Opłać i zapisz się za {formatMoney(totalPrice)}
                 </>
             )}
         </Button>

@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { formatPrice } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 export const SelectedCourseCard = ({
     category,
@@ -29,7 +29,7 @@ export const SelectedCourseCard = ({
                 <p className="text-muted-foreground text-sm">
                     {theoryHours}h teorii + {practiceHours}h praktyki
                 </p>
-                <p className="text-xl font-bold">{formatPrice(price)} zł</p>
+                <p className="text-xl font-bold">{formatMoney(price)}</p>
             </div>
         </CardContent>
     </Card>

@@ -60,12 +60,13 @@ src/components/          Shared UI and feature-agnostic components.
 src/components/ui/       shadcn/Radix-style primitives.
 src/hooks/               Shared client hooks.
 src/lib/                 Domain helpers shared across routes.
+src/lib/formatters/      Shared locale-aware date, money and number formatters.
 src/server/              Server-only API, auth, env and path helpers.
 src/types/               Cross-cutting TypeScript utility types.
-src/utils/               Generic formatting and safety helpers.
+src/utils/               Generic safety and low-level utility helpers.
 ```
 
-Prefer shared helpers for stable, repeated concepts such as pagination, time formatting, status labels, work permissions, server-action mutation orchestration, typed API paths, and `FormState` toast handling. Avoid moving one-off route logic to shared directories too early.
+Prefer shared helpers for stable, repeated concepts such as pagination, date/time formatting, PLN amounts, percentages, durations, status labels, work permissions, server-action mutation orchestration, typed API paths, and `FormState` toast handling. Keep UI-facing date, money and number formatting in `src/lib/formatters/`; avoid adding local `Intl.*Format`, `toLocaleString('pl-PL')` or ad-hoc `%`/`zł` concatenation when an existing formatter covers the case. One-off route-specific labels can stay colocated when they combine formatted values with domain copy.
 
 Forms that submit with `useHookFormActionState` should use `useFormStateToast` for standard success/error toasts and post-submit side effects such as router refreshes, form resets and dialog closing. Keep local `useEffect` handlers only for intentionally unusual flows that coordinate pending state, manage focus, or need custom notification copy.
 

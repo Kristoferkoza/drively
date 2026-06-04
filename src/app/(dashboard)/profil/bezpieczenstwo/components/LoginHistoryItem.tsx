@@ -4,7 +4,7 @@ import { Clock, Monitor, Smartphone } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 
-import { formatDateTime } from '@/utils/date';
+import { formatDateTime } from '@/lib/formatters/date';
 
 import type { LoginSession } from '../lib/schemas';
 import { isMobile } from '../lib/utils';

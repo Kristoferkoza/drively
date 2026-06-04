@@ -4,7 +4,7 @@ import {
     formatIsoDate,
     formatMonthYear,
     formatTime,
-} from '@/utils/date';
+} from '@/lib/formatters/date';
 import { safeGet } from '@/utils/safeGet';
 
 export type DateTimeFormat =

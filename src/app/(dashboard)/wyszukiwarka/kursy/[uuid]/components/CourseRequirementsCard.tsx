@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseEligibility } from '@/lib/category';
+import { formatDate } from '@/lib/formatters/date';
 
 const getStatusLabel = (status: LicenseEligibility['status']): string => {
     switch (status) {
@@ -57,9 +58,7 @@ export const CourseRequirementsCard = ({
                         <IconText icon={CheckCircle2} iconClassName="size-4">
                             <span>
                                 Start kursu od:{' '}
-                                {requirements.eligibleFrom.toLocaleDateString(
-                                    'pl-PL',
-                                )}
+                                {formatDate(requirements.eligibleFrom)}
                             </span>
                         </IconText>
                     )}

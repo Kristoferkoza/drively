@@ -1,4 +1,5 @@
-import { formatDate, formatDateTime } from '@/utils/date';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { calculatePercent } from '@/lib/formatters/number';
 
 import { COURSE_STATUS_ORDER } from './constants';
 import type { StudentCourse } from './schemas';
@@ -12,20 +13,10 @@ export const sortStudentCourses = (courses: StudentCourse[]): StudentCourse[] =>
         return b.startedAt.getTime() - a.startedAt.getTime();
     });
 
-export const clampPercent = (value: number): number => {
-    if (Number.isNaN(value)) return 0;
-    if (value < 0) return 0;
-    if (value > 100) return 100;
-    return value;
-};
+export const progressPercent = (done: number, required: number): number =>
+    calculatePercent(done, required);
 
-export const progressPercent = (done: number, required: number): number => {
-    if (!required || required <= 0) return 0;
-    return clampPercent(Math.round((done / required) * 100));
-};
-
-export const formatDateLabel = (date: Date | null): string =>
-    date ? formatDate(date) : '—';
+export const formatDateLabel = (date: Date | null): string => formatDate(date);
 
 export const formatDateTimeLabel = (date: Date | null): string =>
-    date ? formatDateTime(date) : '—';
+    formatDateTime(date);

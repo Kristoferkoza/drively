@@ -3,7 +3,7 @@ import { Calendar, Car, Clock, User } from 'lucide-react';
 import { BannerWrapper } from '@/components/BannerWrapper';
 import { IconText } from '@/components/IconText';
 
-import { formatDate, formatTime } from '@/utils/date';
+import { formatDate, formatTime } from '@/lib/formatters/date';
 
 interface NextLessonBannerProps {
     topic: string;

@@ -3,7 +3,7 @@ import { createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { SchoolStudent } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -62,9 +62,7 @@ export const getStudentColumns = (schoolUuid: string) => [
             <div className="space-y-1">
                 <PaymentStatusBadge status={row.payment.status} />
                 <div className="text-muted-foreground text-xs">
-                    {formatPriceWithCurrency(
-                        row.payment.amount || row.totalPrice,
-                    )}
+                    {formatMoney(row.payment.amount || row.totalPrice)}
                 </div>
             </div>
         ),

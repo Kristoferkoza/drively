@@ -4,6 +4,7 @@ import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
 import type { LicenseCategory } from '@/lib/category';
+import { formatDate } from '@/lib/formatters/date';
 
 import type { SchoolVehicle, VehicleTransmission } from '../lib/schemas';
 import { DeactivateVehicleButton } from './DeactivateVehicleButton';
@@ -21,8 +22,6 @@ const transmissionLabels: Record<VehicleTransmission, string> = {
     AUTOMATIC: 'Automatyczna',
 };
 
-const formatDate = (value: string | null) => value ?? '—';
-
 const getVehicleName = (vehicle: SchoolVehicle) =>
     `${vehicle.brand} ${vehicle.model}`.trim();
 
@@ -39,7 +38,9 @@ export const getVehicleColumns = ({
                     {getVehicleName(vehicle)} · {vehicle.year}
                 </div>
                 <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-                    <span>{vehicle.registrationNumber || 'Brak numeru rej.'}</span>
+                    <span>
+                        {vehicle.registrationNumber || 'Brak numeru rej.'}
+                    </span>
                     <span>•</span>
                     <span>{transmissionLabels[vehicle.transmission]}</span>
                 </div>
@@ -61,9 +62,7 @@ export const getVehicleColumns = ({
         header: 'Badania i OC',
         cell: (vehicle) => (
             <div className="space-y-1 text-sm">
-                <div>
-                    Przegląd: {formatDate(vehicle.inspectionValidUntil)}
-                </div>
+                <div>Przegląd: {formatDate(vehicle.inspectionValidUntil)}</div>
                 <div>OC: {formatDate(vehicle.insuranceValidUntil)}</div>
                 {vehicle.serviceNotes && (
                     <div className="text-muted-foreground flex items-start gap-1 text-xs">

@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Progress } from '@/components/ui/progress';
 
+import { calculatePercent, formatPercent } from '@/lib/formatters/number';
 import { clamp } from '@/utils/math';
 
 import type { TheoryModule } from '../lib/types';
@@ -19,8 +20,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
 
     const safeTotal = Math.max(0, totalQuestions);
     const safeCompleted = clamp(module.completedQuestions, 0, safeTotal);
-    const progress =
-        safeTotal === 0 ? 0 : Math.round((safeCompleted / safeTotal) * 100);
+    const progress = calculatePercent(safeCompleted, safeTotal);
 
     const isStarted = safeCompleted > 0;
     const isComplete = safeTotal > 0 && safeCompleted === safeTotal;
@@ -61,7 +61,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
                         <Progress value={progress} className="h-2 flex-1" />
 
                         <span className="text-right text-xs font-bold">
-                            {progress}%
+                            {formatPercent(progress)}
                         </span>
                     </div>
                 </div>

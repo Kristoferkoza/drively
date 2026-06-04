@@ -20,8 +20,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { AvailabilityDateException } from '@/lib/availability';
+import { formatIsoDate } from '@/lib/formatters/date';
 import type { FormState } from '@/types/formState';
-import { formatIsoDate } from '@/utils/date';
 
 import {
     availabilityDateExceptionsFormSchema,

@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { formatMoney } from '@/lib/formatters/money';
 
 import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { MyCourse } from '../lib/schemas';
@@ -25,7 +26,6 @@ import {
     formatDateLabel,
     formatDateTimeLabel,
     formatLessonLabel,
-    formatMoney,
 } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CourseProgressRow } from './CourseProgressRow';

@@ -1,5 +1,6 @@
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { calculatePercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
-import { formatDate, formatDateTime } from '@/utils/date';
 
 import { COURSE_STATUS_ORDER } from './constants';
 import type { MyCourse, ProgressPart } from './schemas';
@@ -41,26 +42,16 @@ export const findNearestLessonCourse = (
     }, null);
 };
 
-export const progressPercent = ({ done, required }: ProgressPart): number => {
-    if (!required || required <= 0) return 0;
-    return Math.max(0, Math.min(100, Math.round((done / required) * 100)));
-};
+export const progressPercent = ({ done, required }: ProgressPart): number =>
+    calculatePercent(done, required);
 
-export const formatDateLabel = (date: Date | null): string =>
-    date ? formatDate(date) : '—';
+export const formatDateLabel = (date: Date | null): string => formatDate(date);
 
 export const formatDateTimeLabel = (date: Date | null): string =>
-    date ? formatDateTime(date) : '—';
+    formatDateTime(date);
 
 export const formatLessonLabel = (lesson: DrivingLesson | null): string => {
     if (!lesson) return 'Brak zaplanowanej lekcji';
 
     return `${formatDateTime(toLessonDateTime(lesson, lesson.startTime))} · ${lesson.instructorName}`;
 };
-
-export const formatMoney = (amount: number): string =>
-    new Intl.NumberFormat('pl-PL', {
-        style: 'currency',
-        currency: 'PLN',
-        maximumFractionDigits: 0,
-    }).format(amount);

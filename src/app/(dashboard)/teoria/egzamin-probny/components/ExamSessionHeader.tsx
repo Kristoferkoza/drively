@@ -15,6 +15,7 @@ import type {
     ExamQuestionPhase,
     ExamScope,
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import { clampPercent, formatPercent } from '@/lib/formatters/number';
 import { safeGet } from '@/utils/safeGet';
 
 import { formatClock } from '../lib/utils';
@@ -84,7 +85,7 @@ export const ExamSessionHeader = ({
 }: ExamSessionHeaderProps) => {
     const currentPhase = safeGet(phaseConfig, phase) ?? expiredPhaseConfig;
 
-    const safeProgress = Math.min(100, Math.max(0, progress));
+    const safeProgress = clampPercent(progress);
     const roundedProgress = Math.round(safeProgress);
 
     const isGlobalTimeLow = globalRemainingSeconds <= 60;
@@ -150,7 +151,9 @@ export const ExamSessionHeader = ({
                 <div className="space-y-2">
                     <div className="flex items-center justify-between gap-3 text-sm font-bold">
                         <span>Postęp egzaminu</span>
-                        <span className="tabular-nums">{roundedProgress}%</span>
+                        <span className="tabular-nums">
+                            {formatPercent(roundedProgress)}
+                        </span>
                     </div>
 
                     <Progress value={safeProgress} className="h-2.5" />

@@ -14,6 +14,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { formatDateTime } from '@/lib/formatters/date';
+
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
 import { useTheoryQuestionFlow } from '../hooks/useTheoryQuestionFlow';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
@@ -24,23 +26,6 @@ interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];
     licenseCategoryCode: string;
 }
-
-const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-});
-
-const formatDate = (value?: string): string => {
-    if (!value) return 'Nieznana data';
-
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Nieznana data';
-
-    return dateFormatter.format(date);
-};
 
 const getNextButtonLabel = (result: MistakeAnswerResult) =>
     result.resolved ? (
@@ -122,7 +107,12 @@ export const MistakesQuizClient = ({
                 </>
             }
             description={
-                <>Ostatni błąd: {formatDate(currentQuestion.lastAnsweredAt)}</>
+                <>
+                    Ostatni błąd:{' '}
+                    {formatDateTime(currentQuestion.lastAnsweredAt, {
+                        fallback: 'Nieznana data',
+                    })}
+                </>
             }
             selectedAnswer={quiz.selectedAnswer}
             result={quiz.result}

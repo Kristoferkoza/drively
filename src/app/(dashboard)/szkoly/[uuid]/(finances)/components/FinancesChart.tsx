@@ -8,7 +8,7 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 
-import { formatPriceWithCurrency } from '@/utils/price';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { MonthlyIncome } from '../lib/schemas';
 
@@ -60,7 +60,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => (
                                 {data.fullMonth}
                             </p>
                             <p className="font-bold tabular-nums">
-                                {formatPriceWithCurrency(data.revenue)}
+                                {formatMoney(data.revenue)}
                             </p>
                         </div>
                     );
