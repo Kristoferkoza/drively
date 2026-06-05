@@ -3,7 +3,7 @@ import { MapPin, Percent, ShieldCheck, Star } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 
-import { formatPercent } from '@/lib/formatters/number';
+import { formatPercent, formatRating } from '@/lib/formatters/number';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { SchoolDetails } from '../../../lib/schemas';
@@ -74,7 +74,7 @@ export const SchoolProfileOverview = ({
                 <SchoolProfileMetricTile
                     icon={Star}
                     label="Średnia opinii"
-                    value={rating.toFixed(1)}
+                    value={formatRating(rating)}
                 />
                 <SchoolProfileMetricTile
                     icon={ShieldCheck}

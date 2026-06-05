@@ -20,6 +20,25 @@ export const formatNumber = (value: number): string =>
 export const formatPercent = (value: number): string =>
     `${formatNumber(clampPercent(value))}%`;
 
+export const EMPTY_RATING_LABEL = '—';
+
+export interface FormatRatingOptions {
+    fractionDigits?: number;
+    fallback?: string;
+}
+
+export const formatRating = (
+    value: number,
+    { fractionDigits = 1, fallback }: FormatRatingOptions = {},
+): string => {
+    if (fallback !== undefined && value <= 0) return fallback;
+
+    return new Intl.NumberFormat(LOCALE, {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+    }).format(value);
+};
+
 export const formatDuration = (
     seconds: number | null | undefined,
     fallback = 'Brak czasu',

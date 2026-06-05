@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { formatMoney } from '@/lib/formatters/money';
-import { formatPercent } from '@/lib/formatters/number';
+import { formatPercent, formatRating } from '@/lib/formatters/number';
 import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
@@ -60,7 +60,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                             className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
                             aria-hidden="true"
                         />
-                        {school.rating.toFixed(1)}
+                        {formatRating(school.rating)}
                     </Badge>
                 </div>
             </div>

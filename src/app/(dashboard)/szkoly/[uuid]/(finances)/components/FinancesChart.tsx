@@ -8,7 +8,7 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 
-import { formatMoney } from '@/lib/formatters/money';
+import { formatChartMoneyTick, formatMoney } from '@/lib/formatters/money';
 
 import type { MonthlyIncome } from '../lib/schemas';
 
@@ -39,9 +39,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => (
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                tickFormatter={(value) =>
-                    `${(Number(value) / 1000).toFixed(0)} tys. zł`
-                }
+                tickFormatter={formatChartMoneyTick}
             />
 
             <ChartTooltip

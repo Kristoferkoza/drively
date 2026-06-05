@@ -2,12 +2,11 @@ import { Star } from 'lucide-react';
 
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 
+import { EMPTY_RATING_LABEL, formatRating } from '@/lib/formatters/number';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { ReviewsStats } from '../../lib/dashboard-schemas';
 import { ReviewVisibilityBadge } from '../../opinie/components/ReviewVisibilityBadge';
-
-const formatAverageRating = (rating: number): string =>
-    rating > 0 ? rating.toFixed(1).replace('.', ',') : '—';
 
 const reviewCountItems = (stats: ReviewsStats) => [
     {
@@ -59,7 +58,9 @@ export const ReviewsCard = ({
             <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
                 <div>
                     <p className="text-3xl font-bold tabular-nums">
-                        {formatAverageRating(stats.averageRating)}
+                        {formatRating(stats.averageRating, {
+                            fallback: EMPTY_RATING_LABEL,
+                        })}
                     </p>
                     <p className="text-muted-foreground text-sm">
                         średnia ocena

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
+import { formatRating } from '@/lib/formatters/number';
 
 import type { Instructor } from '../lib/schemas';
 
@@ -74,7 +75,7 @@ export const InstructorSelectCard = ({
                                 aria-hidden="true"
                             />
                             <span className="text-sm font-bold">
-                                {instructor.rating.toFixed(1)}
+                                {formatRating(instructor.rating)}
                             </span>
                         </div>
                     </div>

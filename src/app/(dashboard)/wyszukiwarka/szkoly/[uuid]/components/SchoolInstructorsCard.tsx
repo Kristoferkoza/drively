@@ -3,6 +3,8 @@ import { Star, Users } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { formatRating } from '@/lib/formatters/number';
+
 import type { Instructor } from '../lib/schemas';
 
 export const SchoolInstructorsCard = ({
@@ -38,14 +40,14 @@ export const SchoolInstructorsCard = ({
 
                             <div
                                 className="flex items-center gap-1"
-                                aria-label={`Ocena instruktora: ${instructor.rating.toFixed(1)}`}
+                                aria-label={`Ocena instruktora: ${formatRating(instructor.rating)}`}
                             >
                                 <Star
                                     className="size-4 shrink-0 fill-yellow-500 text-yellow-500"
                                     aria-hidden="true"
                                 />
                                 <span className="text-xs font-bold">
-                                    {instructor.rating.toFixed(1)}
+                                    {formatRating(instructor.rating)}
                                 </span>
                             </div>
                         </div>

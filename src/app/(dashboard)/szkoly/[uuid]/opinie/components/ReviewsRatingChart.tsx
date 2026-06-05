@@ -7,6 +7,8 @@ import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 import { setNullableFilter } from '@/components/entity/filters';
 import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
 
+import { formatRating } from '@/lib/formatters/number';
+
 import type { SchoolReviewsSummary } from '../lib/schemas';
 
 interface ReviewsRatingChartProps {
@@ -39,7 +41,7 @@ export const ReviewsRatingChart = ({
             ratingCounts={summary.ratingCounts}
             activeRating={ocena}
             description="Wykres obejmuje wszystkie opinie szkoły: publiczne, oczekujące i ukryte."
-            summaryLabel={`Średnia publicznych ${summary.averageRating.toFixed(2)} z ${summary.publicCount} opinii`}
+            summaryLabel={`Średnia publicznych ${formatRating(summary.averageRating, { fractionDigits: 2 })} z ${summary.publicCount} opinii`}
             onRatingClick={handleRatingClick}
         />
     );

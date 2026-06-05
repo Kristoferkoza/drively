@@ -2,10 +2,9 @@ import { Clock3, Eye, EyeOff, MessageSquareText, Star } from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity/EntitySummaryCards';
 
-import type { SchoolReviewsSummary } from '../lib/schemas';
+import { EMPTY_RATING_LABEL, formatRating } from '@/lib/formatters/number';
 
-const formatAverageRating = (rating: number): string =>
-    rating > 0 ? rating.toFixed(1).replace('.', ',') : '—';
+import type { SchoolReviewsSummary } from '../lib/schemas';
 
 interface ReviewsSummaryCardsProps {
     summary: SchoolReviewsSummary;
@@ -16,7 +15,9 @@ export const ReviewsSummaryCards = ({ summary }: ReviewsSummaryCardsProps) => (
         items={[
             {
                 label: 'Średnia ocena',
-                value: formatAverageRating(summary.averageRating),
+                value: formatRating(summary.averageRating, {
+                    fallback: EMPTY_RATING_LABEL,
+                }),
                 helper: 'Na podstawie publicznych opinii',
                 icon: Star,
             },

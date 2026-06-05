@@ -9,12 +9,14 @@ import {
     formatTime,
     toDate,
 } from './date';
-import { formatMoney } from './money';
+import { formatChartMoneyTick, formatCompactMoney, formatMoney } from './money';
 import {
     calculatePercent,
     clampPercent,
+    EMPTY_RATING_LABEL,
     formatDuration,
     formatPercent,
+    formatRating,
 } from './number';
 
 const normalizeSpaces = (value: string) => value.replace(/\s/g, ' ');
@@ -44,6 +46,12 @@ describe('money formatter', () => {
             '1234,50 zł',
         );
     });
+
+    it('formats compact money labels for charts', () => {
+        assert.equal(normalizeSpaces(formatCompactMoney(12_000)), '12 tys. zł');
+        assert.equal(normalizeSpaces(formatChartMoneyTick(1234)), '1 tys. zł');
+        assert.equal(formatChartMoneyTick('not-a-number'), '—');
+    });
 });
 
 describe('number formatters', () => {
@@ -53,6 +61,15 @@ describe('number formatters', () => {
         assert.equal(clampPercent(-10), 0);
         assert.equal(clampPercent(120), 100);
         assert.equal(formatPercent(120), '100%');
+    });
+
+    it('formats ratings with fixed fraction digits and fallback', () => {
+        assert.equal(formatRating(4.25), '4,3');
+        assert.equal(formatRating(4.2, { fractionDigits: 2 }), '4,20');
+        assert.equal(
+            formatRating(0, { fallback: EMPTY_RATING_LABEL }),
+            EMPTY_RATING_LABEL,
+        );
     });
 
     it('formats durations from seconds', () => {

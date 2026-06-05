@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
-import { formatPercent } from '@/lib/formatters/number';
+import { formatPercent, formatRating } from '@/lib/formatters/number';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { DrivingSchoolDetails } from '../lib/schemas';
@@ -52,14 +52,14 @@ export const SchoolHeaderCard = ({
                 <div className="flex shrink-0 flex-col items-end gap-1">
                     <div
                         className="flex items-center gap-1"
-                        aria-label={`Ocena: ${school.rating.toFixed(1)}`}
+                        aria-label={`Ocena: ${formatRating(school.rating)}`}
                     >
                         <Star
                             className="size-5 shrink-0 fill-yellow-500 text-yellow-500"
                             aria-hidden="true"
                         />
                         <span className="text-lg font-bold">
-                            {school.rating.toFixed(1)}
+                            {formatRating(school.rating)}
                         </span>
                     </div>
                     <span className="text-muted-foreground text-xs">
