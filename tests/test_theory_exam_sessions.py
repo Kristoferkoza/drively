@@ -457,7 +457,7 @@ def test_quick_review_randomizes_mistakes_and_unanswered_pool(user, seeded_quest
     def move_first_item_to_end(items):
         items.append(items.pop(0))
 
-    monkeypatch.setattr("apps.theory.services.random.shuffle", move_first_item_to_end)
+    monkeypatch.setattr("apps.theory.services.progress.random.shuffle", move_first_item_to_end)
 
     client = APIClient()
     client.force_authenticate(user=user)
