@@ -78,7 +78,7 @@ Public search serializers are split into `apps/schools/serializers/public_search
 - `course_offers.py` keeps public course detail serializers,
 - `common.py` keeps shared public search representation helpers.
 
-Keep public search filtering and sorting in `apps/schools/api/public_search.py` or future selectors; serializer modules should only shape payloads.
+Public search filtering, location distance calculation, sorting and public review summary queries live in `apps/schools/selectors/public_search/`; `apps/schools/api/public_search.py` should stay limited to request pagination, selector calls and response serialization. Serializer modules should only shape payloads.
 
 Enrollment serializers are split into `apps/schools/serializers/enrollments/`:
 

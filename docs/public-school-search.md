@@ -32,6 +32,10 @@ Public school detail responses use `GET /api/v1/schools/public/{school_uuid}/`. 
 
 `POST /api/v1/schools/course-offers/{course_uuid}/enroll/` repeats the same eligibility validation on the backend. If the student bypasses the UI and tries to enroll into an unavailable category, the endpoint returns `400` with a user-facing reason such as the earliest allowed course start date, missing birth date, or required existing license category.
 
+## Backend organization
+
+`apps/schools/api/public_search.py` is the HTTP layer for public school search. Keep request pagination, object lookup and response serialization there. Search parsing, course and school filters, location radius filtering, sorting, public review filters and review summaries live in `apps/schools/selectors/public_search/`. This keeps the public endpoint thin and makes future search rules testable without growing the API module again.
+
 ## Frontend contract
 
 The school search page stores pagination in the URL as `page` and `pageSize`. Server-side search params are converted to backend-friendly `limit` and `offset` before calling `/api/v1/schools/search/`.
