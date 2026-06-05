@@ -20,6 +20,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatMoney } from '@/lib/formatters/money';
 import {
+    getDocumentStatusLabel,
+    getDocumentStatusVariant,
+} from '@/lib/status/documents';
+import {
     getCourseExamKindLabel,
     getCourseExamStatusLabel,
     getCourseExamStatusVariant,
@@ -217,14 +221,14 @@ export const StudentCourseDetails = ({
                                         </div>
                                     </div>
                                     <Badge
-                                        variant={
-                                            document.status === 'ACCEPTED'
-                                                ? 'success'
-                                                : 'secondary'
-                                        }
+                                        variant={getDocumentStatusVariant(
+                                            document.status,
+                                        )}
                                         showIcon={false}
                                     >
-                                        {document.status}
+                                        {getDocumentStatusLabel(
+                                            document.status,
+                                        )}
                                     </Badge>
                                 </div>
                             ))}

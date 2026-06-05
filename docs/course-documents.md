@@ -44,6 +44,8 @@ item as completed. A school staff member must verify the file and set the docume
   non-accepted documents.
 - `DocumentsTable` shows the newest uploaded file and lets authorized staff upload a file
   on behalf of a student.
+- Document status badges should use labels and variants from `src/lib/status/documents.ts`
+  instead of rendering raw API status values.
 
 ## Server actions
 

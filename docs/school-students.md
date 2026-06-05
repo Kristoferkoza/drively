@@ -182,7 +182,7 @@ schoolNotes
 - school notes,
 - course-readiness checklist.
 
-Documents reuse schemas from `src/lib/course-readiness/schemas.ts`, exams reuse `src/lib/course-exams/schemas.ts`, and lessons reuse `src/lib/lesson/schemas.ts`.
+Documents reuse schemas from `src/lib/course-readiness/schemas.ts` and render workflow statuses through `src/lib/status/documents.ts`, exams reuse `src/lib/course-exams/schemas.ts`, and lessons reuse `src/lib/lesson/schemas.ts`.
 
 ## Course readiness checklist
 
