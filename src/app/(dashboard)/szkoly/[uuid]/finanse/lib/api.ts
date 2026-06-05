@@ -12,12 +12,16 @@ export const buildSchoolFinanceParams = ({
     status,
     dateFrom,
     dateTo,
+    limit,
+    offset,
 }: SchoolFinanceParams): QueryParams => ({
     search,
     category,
     status,
     dateFrom,
     dateTo,
+    limit,
+    offset,
 });
 
 export const getSchoolFinances = async (

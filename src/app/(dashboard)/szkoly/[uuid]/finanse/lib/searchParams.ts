@@ -1,6 +1,8 @@
-import { createLoader, parseAsString } from 'nuqs/server';
+import { parseAsString } from 'nuqs/server';
 
-export const loadSchoolFinancesSearchParams = createLoader({
+import { createPaginationLoader } from '@/lib/pagination';
+
+export const loadSchoolFinancesSearchParams = createPaginationLoader({
     szukaj: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
     status: parseAsString.withDefault(''),

@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 
 import { EntityListContent } from '@/components/entity';
+import { Pagination } from '@/components/pagination';
 
 import type { LicenseCategory } from '@/lib/category';
 
@@ -12,11 +13,13 @@ import { FinancePaymentsTable } from './FinancePaymentsTable';
 
 interface FinancePaymentsSectionProps {
     payments: FinancePayment[];
+    paymentsTotalCount: number;
     categories: LicenseCategory[];
 }
 
 export const FinancePaymentsSection = ({
     payments,
+    paymentsTotalCount,
     categories,
 }: FinancePaymentsSectionProps) => {
     const [pending, startTransition] = useTransition();
@@ -29,6 +32,11 @@ export const FinancePaymentsSection = ({
             />
             <EntityListContent pending={pending}>
                 <FinancePaymentsTable payments={payments} />
+                <Pagination
+                    totalItems={paymentsTotalCount}
+                    pending={pending}
+                    startTransition={startTransition}
+                />
             </EntityListContent>
         </div>
     );

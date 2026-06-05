@@ -52,7 +52,15 @@ export default async function FinancePage({
     const { uuid } = await params;
     const parsedSearchParams =
         await loadSchoolFinancesSearchParams(searchParams);
-    const { szukaj, kategoria, status, od, do: dateTo } = parsedSearchParams;
+    const {
+        szukaj,
+        kategoria,
+        status,
+        od,
+        do: dateTo,
+        limit,
+        offset,
+    } = parsedSearchParams;
 
     await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['financeView'],
@@ -65,6 +73,8 @@ export default async function FinancePage({
             status,
             dateFrom: od,
             dateTo,
+            limit,
+            offset,
         }),
         getLicenseCategories(),
     ]);
@@ -104,6 +114,7 @@ export default async function FinancePage({
 
             <FinancePaymentsSection
                 payments={finances.payments}
+                paymentsTotalCount={finances.paymentsTotalCount}
                 categories={categories}
             />
         </div>

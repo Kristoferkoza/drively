@@ -2,13 +2,15 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { parseAsString, useQueryStates } from 'nuqs';
+import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { DatePicker } from '@/components/date-picker';
 import {
     EntitySearchFilters,
     FilterSheetField,
-    useUrlStringFilter,
+    createFilterValueSetter,
+    setDateRangeFilter,
+    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -29,42 +31,41 @@ export const FinanceFilters = ({
     categories,
 }: FinanceFiltersProps) => {
     const categoryOptions = getLicenseCategoryCodeOptions(categories);
-
-    const [search, setSearch] = useUrlStringFilter({
-        key: 'szukaj',
-        debounceMs: 200,
-        startTransition,
-    });
-    const [category, setCategory] = useUrlStringFilter({
-        key: 'kategoria',
-        startTransition,
-    });
-    const [status, setStatus] = useUrlStringFilter({
-        key: 'status',
-        startTransition,
-    });
-    const [{ od: dateFrom, do: dateTo }, setDateFilters] = useQueryStates(
+    const [filters, setFilters] = useQueryStates(
         {
+            szukaj: parseAsString.withDefault(''),
+            kategoria: parseAsString.withDefault(''),
+            status: parseAsString.withDefault(''),
             od: parseAsString.withDefault(''),
             do: parseAsString.withDefault(''),
+            page: parseAsIndex.withDefault(0),
         },
-        { shallow: false, startTransition },
+        {
+            shallow: false,
+            limitUrlUpdates: debounce(200),
+            startTransition,
+        },
     );
 
-    const activeFiltersCount = [status, dateFrom, dateTo].filter(
-        Boolean,
-    ).length;
-
+    const setSearch = createFilterValueSetter(setFilters, 'szukaj');
+    const setCategory = createFilterValueSetter(setFilters, 'kategoria');
+    const setStatus = createFilterValueSetter(setFilters, 'status');
     const setDateRange = (value: { from?: string; to?: string }) => {
-        void setDateFilters({
-            od: value.from ?? '',
-            do: value.to ?? '',
-        });
+        setDateRangeFilter(setFilters, 'od', 'do', value);
     };
 
+    const activeFiltersCount = [
+        filters.status,
+        filters.od,
+        filters.do,
+    ].filter(Boolean).length;
+
     const clearSheetFilters = () => {
-        void setStatus('');
-        void setDateFilters({ od: '', do: '' });
+        setFiltersWithPageReset(setFilters, {
+            status: '',
+            od: '',
+            do: '',
+        });
     };
 
     return (
@@ -72,9 +73,9 @@ export const FinanceFilters = ({
             searchId="finance-search"
             searchLabel="Szukaj kursanta lub kursu"
             searchPlaceholder="Szukaj kursanta, maila lub kursu..."
-            searchValue={search}
-            onSearchChange={(value) => void setSearch(value)}
-            onSearchClear={() => void setSearch(null)}
+            searchValue={filters.szukaj}
+            onSearchChange={setSearch}
+            onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
@@ -83,7 +84,7 @@ export const FinanceFilters = ({
                         label="Status płatności"
                         placeholder="Wybierz status"
                         options={financeStatusOptions}
-                        value={status}
+                        value={filters.status}
                         onValueChange={setStatus}
                         containerClassName="w-full"
                     />
@@ -95,7 +96,7 @@ export const FinanceFilters = ({
                         <DatePicker
                             id="finance-date-range"
                             mode="range"
-                            value={{ from: dateFrom, to: dateTo }}
+                            value={{ from: filters.od, to: filters.do }}
                             onValueChange={setDateRange}
                             placeholder="Wybierz zakres dat"
                         />
@@ -108,7 +109,7 @@ export const FinanceFilters = ({
                 placeholder="Kategoria"
                 showLabel={false}
                 options={categoryOptions}
-                value={category}
+                value={filters.kategoria}
                 onValueChange={setCategory}
                 containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"

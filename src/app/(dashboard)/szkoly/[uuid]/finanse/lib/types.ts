@@ -4,4 +4,6 @@ export interface SchoolFinanceParams {
     status?: string;
     dateFrom?: string;
     dateTo?: string;
+    limit?: number;
+    offset?: number;
 }

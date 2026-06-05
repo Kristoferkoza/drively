@@ -53,6 +53,7 @@ export const financeOverviewSchema = z.object({
     monthlyRevenue: z.array(monthlyIncomeSchema),
     categoryTotals: z.array(financeCategoryTotalSchema),
     payments: z.array(financePaymentSchema),
+    paymentsTotalCount: z.number().int().min(0),
 });
 
 export const rawFinanceOverviewSchema = createRawSchema(financeOverviewSchema);

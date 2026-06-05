@@ -18,3 +18,9 @@ Keep the most frequently changed filters inline, for example search, category an
 List filters should keep their state in URL search params. Search inputs should use debounced updates. Filters that affect paginated lists must reset the page through the shared helpers from `src/components/entity/filters`; do not hand-write `{ page: 0 }` in every filter callback.
 
 Avoid creating route-specific copies of the same search + sheet markup. Route filter components should primarily define query keys, option lists and clear/reset behavior.
+
+## Pagination and dashboard excerpts
+
+Full school-panel lists that can grow should use `createPaginationLoader()` in route-local `lib/searchParams.ts`, pass `limit`/`offset` to the backend fetcher and render the shared `Pagination` component next to the list content. This includes students, lessons, documents, reviews, staff, exams, finances and practical WORD exam attempts on the pass-rate page.
+
+Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` and `(upcoming-lessons)` are intentionally short previews. Their local `slice(...)` calls are acceptable only for dashboard excerpts and should link to a full list route when users need to browse more records.
