@@ -26,6 +26,17 @@ School domain models live in `apps/schools/models/` and are grouped by domain:
 
 Import models from `apps.schools.models` in serializers, selectors, services and tests. Treat concrete files inside `apps/schools/models/` as package internals to keep future reorganizations localized.
 
+### Django admin
+
+School admin registrations are split by domain under `apps/schools/admin/`:
+
+- `schools.py` keeps driving school and announcement admin configuration,
+- `courses.py` keeps course offers, enrollments, readiness status and payments,
+- `lessons.py` keeps driving lessons and instructor availability slots,
+- `documents.py`, `exams.py`, `staff.py`, `vehicles.py` and `reviews.py` keep their matching operational resources.
+
+`apps/schools/admin/__init__.py` imports those modules for Django autodiscovery. Add new admin configuration to a focused domain module instead of growing a single app-level admin file.
+
 ### API modules
 
 API modules should contain view classes and request/response orchestration only. They can call selectors and services, but they should not contain long business operations.
@@ -164,6 +175,14 @@ User models are split into `apps/users/models/`:
 
 Import user models from `apps.users.models` in app code, tests and migrations. Concrete files inside
 `apps/users/models/` are domain modules, while the package root remains the stable Django model module.
+
+User admin registrations follow the same split under `apps/users/admin/`:
+
+- `users.py` keeps user and notification preference admin configuration,
+- `audit.py` keeps login event admin configuration,
+- `notifications.py` keeps notification inbox and delivery admin configuration.
+
+`apps/users/admin/__init__.py` imports those modules for Django autodiscovery.
 
 ## Permissions
 
