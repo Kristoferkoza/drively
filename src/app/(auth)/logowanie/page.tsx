@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { LogoLink } from '@/components/LogoLink';
 import { SeparatorWithText } from '@/components/SeparatorWithText';
 
-import { FacebookButton } from './components/FacebookButton';
-import { GoogleButton } from './components/GoogleButton';
+// import { FacebookButton } from './components/FacebookButton';
+// import { GoogleButton } from './components/GoogleButton';
 import { LoginForm } from './components/LoginForm';
 
 export default function LoginPage() {
@@ -27,10 +27,10 @@ export default function LoginPage() {
 
                 <SeparatorWithText text="lub" />
 
-                <div className="space-y-3">
+                {/* <div className="space-y-3">
                     <GoogleButton />
                     <FacebookButton />
-                </div>
+                </div> */}
 
                 <p className="text-muted-foreground text-center text-sm">
                     Nie masz jeszcze konta?{' '}
