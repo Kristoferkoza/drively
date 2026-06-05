@@ -6,12 +6,13 @@ This directory describes the current architecture and business rules of Drively.
 
 1. [Architecture](architecture.md)
 2. [Backend](backend.md)
-3. [Frontend](frontend.md)
-4. [API overview](api-overview.md)
-5. [School panel](school-panel.md)
-6. [Course lifecycle](course-lifecycle.md)
-7. [Permissions](permissions.md)
-8. [Testing](testing.md)
+3. [Environment configuration](environment.md)
+4. [Frontend](frontend.md)
+5. [API overview](api-overview.md)
+6. [School panel](school-panel.md)
+7. [Course lifecycle](course-lifecycle.md)
+8. [Permissions](permissions.md)
+9. [Testing](testing.md)
 
 ## Domain documentation
 

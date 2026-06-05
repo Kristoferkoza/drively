@@ -12,6 +12,7 @@ Main documents:
 
 - [Architecture](docs/architecture.md)
 - [Backend structure](docs/backend.md)
+- [Environment configuration](docs/environment.md)
 - [API overview](docs/api-overview.md)
 - [Public school search](docs/public-school-search.md)
 - [Profile preferences](docs/profile-preferences.md)
@@ -29,6 +30,8 @@ Copy the environment file:
 ```bash
 cp .env.example .env
 ```
+
+The example contains only local defaults and placeholders. Keep real secrets in `.env`, which is ignored by Git. Details are documented in [Environment configuration](docs/environment.md).
 
 Start containers:
 
