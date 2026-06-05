@@ -2,24 +2,18 @@
 
 import { useMemo, useState } from 'react';
 
-interface TheoryPracticeFlowQuestion {
-    sourceQuestionId: string;
-}
-
-interface TheoryPracticeFlowResult {
-    isCorrect: boolean;
-}
+import {
+    getNextFeedbackQuestions,
+    getPracticeProgressLabel,
+    type TheoryPracticeFlowMode,
+    type TheoryPracticeFlowQuestion,
+    type TheoryPracticeFlowResult,
+    type TheoryPracticeReviewItem,
+} from './theory-practice-flow-state';
 
 type SubmitTheoryPracticeAnswerState<TResult extends TheoryPracticeFlowResult> =
     | { success: true; result: TResult }
     | { success: false; message: string };
-
-type TheoryPracticeFlowMode<TResult extends TheoryPracticeFlowResult> =
-    | {
-          type: 'feedback';
-          shouldRemoveQuestion: (result: TResult) => boolean;
-      }
-    | { type: 'summary' };
 
 interface UseTheoryPracticeFlowOptions<
     TQuestion extends TheoryPracticeFlowQuestion,
@@ -33,14 +27,6 @@ interface UseTheoryPracticeFlowOptions<
         selectedAnswer: TAnswer,
     ) => Promise<SubmitTheoryPracticeAnswerState<TResult>>;
     missingAnswerMessage?: string;
-}
-
-export interface TheoryPracticeReviewItem<
-    TQuestion extends TheoryPracticeFlowQuestion,
-    TResult extends TheoryPracticeFlowResult,
-> {
-    question: TQuestion;
-    result: TResult;
 }
 
 /**
@@ -71,10 +57,15 @@ export const useTheoryPracticeFlow = <
     const [isFinished, setIsFinished] = useState(false);
 
     const currentQuestion = questions.at(currentIndex) ?? null;
-    const progressLabel = useMemo(() => {
-        if (!currentQuestion) return 'Brak pytań';
-        return `${currentIndex + 1} z ${questions.length}`;
-    }, [currentIndex, currentQuestion, questions.length]);
+    const progressLabel = useMemo(
+        () =>
+            getPracticeProgressLabel({
+                currentQuestion,
+                currentIndex,
+                totalQuestions: questions.length,
+            }),
+        [currentIndex, currentQuestion, questions.length],
+    );
 
     const handleSelectAnswer = (answer: TAnswer) => {
         if (isPending || result) return;
@@ -126,28 +117,16 @@ export const useTheoryPracticeFlow = <
         if (mode.type !== 'feedback' || !currentQuestion || !result) return;
 
         setQuestions((previous) => {
-            if (mode.shouldRemoveQuestion(result)) {
-                const nextQuestions = previous.filter(
-                    (question) =>
-                        question.sourceQuestionId !==
-                        currentQuestion.sourceQuestionId,
-                );
-                setCurrentIndex((index) =>
-                    Math.min(index, Math.max(nextQuestions.length - 1, 0)),
-                );
-                return nextQuestions;
-            }
+            const nextState = getNextFeedbackQuestions({
+                questions: previous,
+                currentIndex,
+                currentQuestion,
+                result,
+                shouldRemoveQuestion: mode.shouldRemoveQuestion,
+            });
 
-            if (previous.length <= 1) return previous;
-
-            const remaining = previous.filter(
-                (_, index) => index !== currentIndex,
-            );
-            const nextQuestions = [...remaining, currentQuestion];
-            setCurrentIndex((index) =>
-                Math.min(index, nextQuestions.length - 1),
-            );
-            return nextQuestions;
+            setCurrentIndex(nextState.currentIndex);
+            return nextState.questions;
         });
 
         setSelectedAnswer(null);

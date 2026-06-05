@@ -26,6 +26,10 @@ The following areas have current backend integrations and should be treated as s
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization.
 
+## Automated tests
+
+The frontend now has a real `pnpm test` command for deterministic unit tests. The first suite covers path builders, formatter helpers, schema transforms, API error parsing and pure theory-practice flow state with Node's built-in `node:test` runner. See `docs/testing.md` before adding tests that require a browser-like React environment.
+
 ## Known placeholders
 
 The following area is still intentionally unfinished and should not be used as proof that backend behavior is complete:

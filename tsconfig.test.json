@@ -1,0 +1,28 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "allowJs": false,
+        "declaration": false,
+        "incremental": false,
+        "isolatedModules": false,
+        "jsx": "react-jsx",
+        "module": "CommonJS",
+        "moduleResolution": "node",
+        "noEmit": false,
+        "outDir": ".tmp/unit-tests",
+        "sourceMap": false,
+        "target": "ES2022",
+        "types": ["node"],
+        "rootDir": "."
+    },
+    "include": [
+        "src/**/*.test.ts",
+        "src/server/path.ts",
+        "src/server/api-paths/**/*.ts",
+        "src/lib/formatters/**/*.ts",
+        "src/lib/schemas/transforms.ts",
+        "src/lib/api-errors.ts",
+        "src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts"
+    ],
+    "exclude": ["node_modules", ".next", ".tmp"]
+}

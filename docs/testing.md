@@ -1,0 +1,49 @@
+# Testing
+
+The frontend has a lightweight unit-test layer for stable, low-risk logic that does not need a browser runtime.
+
+Run the suite with:
+
+```bash
+pnpm test
+```
+
+The `test` script uses Node's built-in `node:test` runner. Because the application source is written in TypeScript and uses the `@/` import alias, the script first compiles the test subset with `tsc -p tsconfig.test.json` into `.tmp/unit-tests`, rewrites compiled `@/` imports to relative paths inside that temporary directory, and then executes the compiled `*.test.js` files with `node --test`.
+
+The temporary `.tmp/` directory is ignored by Git and can be removed safely.
+
+## Current test scope
+
+The first test batch covers code that is deterministic and independent from React rendering:
+
+```text
+src/server/path.ts
+src/server/api-paths/*
+src/lib/formatters/*
+src/lib/schemas/transforms.ts
+src/lib/api-errors.ts
+src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts
+```
+
+The covered behaviors include:
+
+- type-safe path formatting, URL encoding and missing runtime parameters,
+- domain API path builders for auth, schools, student courses and theory,
+- date, time, money, percent and duration formatting,
+- API snake_case to camelCase schema preprocessing,
+- API error-message and field-error parsing,
+- pure theory-practice queue behavior shared by quick review, mistakes and category practice.
+
+## Adding tests
+
+Keep unit tests close to the tested module and use the `*.test.ts` suffix. Prefer tests for pure helpers and domain state transitions before adding component-level tests.
+
+Good candidates for the next batches:
+
+- route builders for frontend application URLs, once added,
+- pagination and search-param helpers,
+- server-action payload builders,
+- status label/badge mapping,
+- pure form default-value mappers.
+
+React component tests should be introduced separately with an explicit browser-like test environment and React Testing Library, rather than mixing that setup into the current Node-only unit-test layer.

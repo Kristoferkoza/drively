@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { authApiPaths } from './auth';
+import { myCoursesApiPaths } from './my-courses';
+import { schoolsApiPaths } from './schools';
+import { theoryApiPaths } from './theory';
+
+describe('api path builders', () => {
+    it('formats auth paths', () => {
+        assert.equal(authApiPaths.me.format(), '/api/v1/auth/me/');
+        assert.equal(
+            authApiPaths.notificationRead.format({
+                notificationUuid: 'notification-uuid',
+            }),
+            '/api/v1/auth/notifications/notification-uuid/read/',
+        );
+    });
+
+    it('formats school membership paths', () => {
+        assert.equal(
+            schoolsApiPaths.membershipLesson.format({
+                schoolUuid: 'school-uuid',
+                lessonUuid: 'lesson-uuid',
+            }),
+            '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/',
+        );
+        assert.equal(
+            schoolsApiPaths.membershipJoinRequestAction.format({
+                schoolUuid: 'school-uuid',
+                requestUuid: 'request-uuid',
+                action: 'approve',
+            }),
+            '/api/v1/schools/memberships/school-uuid/join-requests/request-uuid/approve/',
+        );
+    });
+
+    it('formats student course paths', () => {
+        assert.equal(
+            myCoursesApiPaths.documentUpload.format({
+                courseUuid: 'course-uuid',
+                documentUuid: 'document-uuid',
+            }),
+            '/api/v1/schools/my-courses/course-uuid/documents/document-uuid/upload/',
+        );
+    });
+
+    it('formats theory paths', () => {
+        assert.equal(
+            theoryApiPaths.categoryQuestionAnswer.format({
+                categoryId: 'basic',
+                sourceQuestionId: 'question-uuid',
+            }),
+            '/api/v1/theory/categories/basic/questions/question-uuid/answer/',
+        );
+        assert.equal(
+            theoryApiPaths.examSessionAnswers.format({
+                sessionId: 'session-uuid',
+            }),
+            '/api/v1/theory/exam-sessions/session-uuid/answers/',
+        );
+    });
+});
