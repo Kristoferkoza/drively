@@ -201,3 +201,12 @@ http://localhost:8000/media/theory/questions/example.mp4
 ```
 
 After conversion, do not rerun `import_theory_questions` unless you also rerun `convert_theory_question_videos`; the spreadsheet still references original WMV filenames, so a fresh import will restore the original media titles and URLs.
+
+The command delegates conversion responsibilities to `apps/theory/media_conversion/`:
+
+- `files.py` resolves local media paths, normalizes extensions and builds target media URLs,
+- `ffmpeg.py` owns ffmpeg availability checks and the actual transcoding command,
+- `service.py` finds referenced videos, updates matching `Question` rows and coordinates dry-run, force and delete-source behavior,
+- `reporting.py` formats missing-file and summary output for the management command.
+
+Keep the management command focused on CLI option parsing and terminal output when extending video conversion behavior.

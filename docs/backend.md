@@ -210,6 +210,15 @@ The real theory question catalog is imported through `python manage.py import_th
 
 The import flow is split under `apps/theory/importers/`: XLSX row extraction (`spreadsheet.py`), row parsing and validation (`parsing.py`), learning-category heuristics (`categorization.py`), persistence (`persistence.py`) and importer DTOs (`dtos.py`) have separate modules. Keep management commands and tests importing public helpers from `apps.theory.importers`, and reach into concrete modules only for focused unit tests of one importer responsibility.
 
+Theory media conversion is split into `apps/theory/media_conversion/`:
+
+- `files.py` keeps media directory resolution, extension normalization, target filename and media URL helpers,
+- `ffmpeg.py` checks the configured ffmpeg binary and performs one video conversion,
+- `service.py` builds conversion plans from `Question.media_title`, updates question media fields and coordinates dry-run, force and delete-source behavior,
+- `reporting.py` builds command output for missing files and conversion summaries.
+
+`convert_theory_question_videos` should remain a thin management command that parses CLI options, delegates work to the media conversion service and writes user-facing output.
+
 ## Theory question license categories
 
 The theory question bank stores driving license categories separately from learning module categories. `LicenseCategory` contains stable codes from the official XLSX catalog, while `QuestionLicenseCategory` links each question to every code from the spreadsheet `Kategorie` column. API consumers should pass `license_category` when reading summaries, practice queues, mistakes, category questions, exam attempts and when creating a mock exam session.
