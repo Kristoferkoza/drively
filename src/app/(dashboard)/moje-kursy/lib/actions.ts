@@ -1,7 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
@@ -13,6 +12,8 @@ import {
 import {
     createMyCourseReviewSchema,
     createMyCourseStateExamSchema,
+    type CreateMyCourseReview,
+    type CreateMyCourseStateExam,
 } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
@@ -23,15 +24,9 @@ const COURSE_PATHS = (courseUuid: string) => [
     `/moje-kursy/${courseUuid}`,
 ];
 
-const revalidateCoursePaths = (courseUuid: string) => {
-    COURSE_PATHS(courseUuid).forEach((path) => revalidatePath(path));
-};
-
-export const createMyCourseStateExamAction = async (
-    courseUuid: string,
-    _prev: FormState,
+const getStateExamInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<CreateMyCourseStateExam> => {
     const parsed = createMyCourseStateExamSchema.safeParse({
         examType: String(formData.get('examType') ?? ''),
         scheduledDate: String(formData.get('scheduledDate') ?? ''),
@@ -39,91 +34,126 @@ export const createMyCourseStateExamAction = async (
         resultNote: String(formData.get('resultNote') ?? ''),
     });
 
-    if (!parsed.success) {
-        return { success: false, message: INVALID_DATA_MESSAGE };
-    }
+    if (!parsed.success) return { success: false };
 
-    const result = await createMyCourseStateExam(courseUuid, {
-        examKind: 'STATE',
-        examType: parsed.data.examType,
-        status: 'SCHEDULED',
-        scheduledAt: parsed.data.scheduledAt,
-        resultNote: parsed.data.resultNote,
+    return { success: true, data: parsed.data };
+};
+
+export const createMyCourseStateExamAction = async (
+    courseUuid: string,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getStateExamInput,
+        mutate: (input) =>
+            createMyCourseStateExam(courseUuid, {
+                examKind: 'STATE',
+                examType: input.examType,
+                status: 'SCHEDULED',
+                scheduledAt: input.scheduledAt,
+                resultNote: input.resultNote,
+            }),
+        isSuccess: Boolean,
+        revalidate: () => COURSE_PATHS(courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Termin egzaminu WORD został zapisany.',
+        }),
+        invalidMessage: INVALID_DATA_MESSAGE,
+        errorMessage: UNEXPECTED_ERROR_MESSAGE,
+        logLabel: 'createMyCourseStateExamAction',
     });
 
-    if (!result) {
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
-    }
-
-    revalidateCoursePaths(courseUuid);
-
-    return { success: true, message: 'Termin egzaminu WORD został zapisany.' };
+    return mutation(_prev, formData);
 };
 
 const DOCUMENT_UPLOAD_ERROR_MESSAGE = 'Nie udało się przesłać dokumentu.';
+
+interface DocumentUploadInput {
+    documentUuid: string;
+    payload: FormData;
+}
+
+const getDocumentUploadInput = (
+    formData: FormData,
+): ValidationResult<DocumentUploadInput> => {
+    const parsed = courseDocumentUploadSchema.safeParse({
+        documentUuid: formData.get('documentUuid'),
+        file: formData.get('file'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    const payload = new FormData();
+    payload.set('file', parsed.data.file);
+
+    return {
+        success: true,
+        data: { documentUuid: parsed.data.documentUuid, payload },
+    };
+};
 
 export const uploadMyCourseDocumentAction = async (
     courseUuid: string,
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const parsed = courseDocumentUploadSchema.safeParse({
-        documentUuid: formData.get('documentUuid'),
-        file: formData.get('file'),
+    const mutation = createMutationAction({
+        parse: getDocumentUploadInput,
+        mutate: ({ documentUuid, payload }) =>
+            uploadMyCourseDocumentFile(courseUuid, documentUuid, payload),
+        isSuccess: Boolean,
+        revalidate: () => COURSE_PATHS(courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Dokument został przesłany do weryfikacji.',
+        }),
+        invalidMessage: 'Wybierz plik dokumentu.',
+        errorMessage: DOCUMENT_UPLOAD_ERROR_MESSAGE,
+        logLabel: 'uploadMyCourseDocumentAction',
     });
 
-    if (!parsed.success) {
-        return { success: false, message: 'Wybierz plik dokumentu.' };
-    }
-
-    const payload = new FormData();
-    payload.set('file', parsed.data.file);
-
-    const result = await uploadMyCourseDocumentFile(
-        courseUuid,
-        parsed.data.documentUuid,
-        payload,
-    );
-    if (!result) {
-        return { success: false, message: DOCUMENT_UPLOAD_ERROR_MESSAGE };
-    }
-
-    revalidateCoursePaths(courseUuid);
-
-    return {
-        success: true,
-        message: 'Dokument został przesłany do weryfikacji.',
-    };
+    return mutation(_prev, formData);
 };
 
 const REVIEW_CREATE_ERROR_MESSAGE = 'Nie udało się dodać opinii.';
+
+const getReviewInput = (
+    formData: FormData,
+): ValidationResult<CreateMyCourseReview> => {
+    const parsed = createMyCourseReviewSchema.safeParse({
+        rating: String(formData.get('rating') ?? ''),
+        comment: String(formData.get('comment') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
 
 export const createMyCourseReviewAction = async (
     courseUuid: string,
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
-    const parsed = createMyCourseReviewSchema.safeParse({
-        rating: String(formData.get('rating') ?? ''),
-        comment: String(formData.get('comment') ?? ''),
-    });
-
-    if (!parsed.success) {
-        return { success: false, message: 'Wybierz ocenę od 1 do 5.' };
-    }
-
-    const result = await createMyCourseReview(courseUuid, parsed.data);
-    if (!result.review) {
-        return {
+    const mutation = createMutationAction({
+        parse: getReviewInput,
+        mutate: (input) => createMyCourseReview(courseUuid, input),
+        isSuccess: (result) => Boolean(result.review),
+        failure: ({ result }) => ({
             success: false,
             message: result.errorMessage ?? REVIEW_CREATE_ERROR_MESSAGE,
-        };
-    }
+        }),
+        revalidate: () => COURSE_PATHS(courseUuid),
+        success: () => ({
+            success: true,
+            message: 'Opinia została dodana i czeka na moderację szkoły.',
+        }),
+        invalidMessage: 'Wybierz ocenę od 1 do 5.',
+        errorMessage: REVIEW_CREATE_ERROR_MESSAGE,
+        logLabel: 'createMyCourseReviewAction',
+    });
 
-    revalidateCoursePaths(courseUuid);
-
-    return {
-        success: true,
-        message: 'Opinia została dodana i czeka na moderację szkoły.',
-    };
+    return mutation(_prev, formData);
 };

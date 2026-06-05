@@ -48,7 +48,7 @@ The main backend-backed user flows are now documented in dedicated domain files:
 ## Cleanup notes
 
 - Stale commented-out route guards and TODO notes that are no longer actionable should be moved to an issue or backlog note instead of staying inline in route handlers or shared schema helpers.
-- Server actions can use `src/lib/actions.ts` to share mutation boilerplate: validation, API mutation calls, success checks, path revalidation and standard `FormState` responses. Course offers and vehicles are the first school modules migrated to this helper.
+- Server actions should use `src/lib/actions.ts` to share mutation boilerplate: validation, API mutation calls, success checks, path revalidation and standard `FormState` responses. Current migrations cover course offers, vehicles, documents, exams, lessons, announcements, my-course actions, notifications, school-code join requests, pending staff requests, student readiness updates and theory practice answer submissions. Actions that intentionally throw domain errors to imperative client handlers can stay explicit.
 - Client forms now share standard `FormState` notification handling through `useFormStateToast`, so repeated local effects for success/error toasts, router refreshes, dialog closing and form resets should not be reintroduced in regular server-action forms.
 - Create/edit dialog forms now share the common reset and close-on-success behavior through `useDialogFormReset` and `useCloseDialogOnSuccess`; new dialog forms should compose those small hooks before adding route-specific effects.
 - Backend field errors returned from server actions should be applied with `applyFieldErrors`, so form components do not duplicate one `form.setError` block per backend field.

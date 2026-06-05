@@ -1,7 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { runMutationAction } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -9,10 +8,7 @@ import {
     markNotificationAsReadService,
 } from './api';
 
-const revalidateNotificationPaths = () => {
-    revalidatePath('/powiadomienia');
-    revalidatePath('/strona-glowna');
-};
+const NOTIFICATION_PATHS = ['/powiadomienia', '/strona-glowna'];
 
 export interface NotificationActionState extends FormState {
     unreadCount?: number;
@@ -28,44 +24,31 @@ export const markNotificationAsReadAction = async (
         };
     }
 
-    try {
-        const result = await markNotificationAsReadService(notificationUuid);
-        revalidateNotificationPaths();
-
-        return {
+    return runMutationAction({
+        mutate: () => markNotificationAsReadService(notificationUuid),
+        revalidate: () => NOTIFICATION_PATHS,
+        success: (result) => ({
             success: true,
             unreadCount: result.unreadCount,
-        };
-    } catch (error) {
-        console.error('[markNotificationAsReadAction] API error:', error);
-        return {
-            success: false,
-            message: 'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
-        };
-    }
+        }),
+        errorMessage: 'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
+        logLabel: 'markNotificationAsReadAction',
+    });
 };
 
 export const markAllNotificationsAsReadAction =
     async (): Promise<NotificationActionState> => {
-        try {
-            const result = await markAllNotificationsAsReadService();
-            revalidateNotificationPaths();
-
-            return {
+        return runMutationAction({
+            mutate: markAllNotificationsAsReadService,
+            revalidate: () => NOTIFICATION_PATHS,
+            success: (result) => ({
                 success: true,
                 message:
                     'Wszystkie powiadomienia zostały oznaczone jako przeczytane.',
                 unreadCount: result.unreadCount,
-            };
-        } catch (error) {
-            console.error(
-                '[markAllNotificationsAsReadAction] API error:',
-                error,
-            );
-            return {
-                success: false,
-                message:
-                    'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
-            };
-        }
+            }),
+            errorMessage:
+                'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
+            logLabel: 'markAllNotificationsAsReadAction',
+        });
     };

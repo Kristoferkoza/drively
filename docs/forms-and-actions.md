@@ -15,11 +15,11 @@ The helper centralizes the common flow:
 5. return a success `FormState`,
 6. catch and log unexpected errors with a stable `logLabel`.
 
-The helper supports custom state shapes that extend `FormState`, for example lesson actions can still return field-level conflict errors through `fieldErrors`.
+The helper supports custom state shapes that extend `FormState`, for example lesson actions can still return field-level conflict errors through `fieldErrors`. Parsers may return `{ success: false, message }` when the invalid state needs a schema-specific message instead of the action-level `invalidMessage` fallback.
 
 ## `runMutationAction`
 
-Use `runMutationAction` for imperative mutations that do not receive `FormData`, such as delete, deactivate, complete or approve actions.
+Use `runMutationAction` for imperative mutations that do not receive `FormData`, such as notification read-state changes, public auth requests, practice-answer submissions, delete, deactivate, complete or approve actions.
 
 ## Backend error responses
 
@@ -60,7 +60,7 @@ export const saveEntity = createMutationAction({
 });
 ```
 
-Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow.
+Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow. Keep explicit `try/catch` blocks only when the action must throw a domain-specific error to an imperative client handler or preserve redirect/auth control flow.
 
 ## Zod v4 schemas
 

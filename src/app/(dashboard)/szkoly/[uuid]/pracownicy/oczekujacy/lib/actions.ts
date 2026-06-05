@@ -1,59 +1,45 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
-const revalidateStaffRequests = (schoolUuid: string) => {
-    revalidatePath(`/szkoly/${schoolUuid}/pracownicy`);
-    revalidatePath(`/szkoly/${schoolUuid}/pracownicy/oczekujacy`);
-};
+const getFailureMessage = (action: 'approve' | 'reject') =>
+    action === 'approve'
+        ? 'Nie udało się zatwierdzić zgłoszenia.'
+        : 'Nie udało się odrzucić zgłoszenia.';
+
+const getSuccessMessage = (action: 'approve' | 'reject') =>
+    action === 'approve'
+        ? 'Pracownik został zatwierdzony.'
+        : 'Zgłoszenie zostało odrzucone.';
+
+const getStaffRequestPaths = (schoolUuid: string) => [
+    `/szkoly/${schoolUuid}/pracownicy`,
+    `/szkoly/${schoolUuid}/pracownicy/oczekujacy`,
+];
 
 const updatePendingStaffRequest = async (
     schoolUuid: string,
     requestUuid: string,
     action: 'approve' | 'reject',
 ): Promise<FormState> => {
-    try {
-        const response = await api.post(
-            schoolsApiPaths.membershipJoinRequestAction.format({
-                schoolUuid,
-                requestUuid,
-                action,
-            }),
-        );
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message:
-                    action === 'approve'
-                        ? 'Nie udało się zatwierdzić zgłoszenia.'
-                        : 'Nie udało się odrzucić zgłoszenia.',
-            };
-        }
-
-        revalidateStaffRequests(schoolUuid);
-
-        return {
-            success: true,
-            message:
-                action === 'approve'
-                    ? 'Pracownik został zatwierdzony.'
-                    : 'Zgłoszenie zostało odrzucone.',
-        };
-    } catch (error) {
-        console.error('[updatePendingStaffRequest] API error:', error);
-        return {
-            success: false,
-            message:
-                action === 'approve'
-                    ? 'Nie udało się zatwierdzić zgłoszenia.'
-                    : 'Nie udało się odrzucić zgłoszenia.',
-        };
-    }
+    return runMutationAction({
+        mutate: () =>
+            api.post(
+                schoolsApiPaths.membershipJoinRequestAction.format({
+                    schoolUuid,
+                    requestUuid,
+                    action,
+                }),
+            ),
+        isSuccess: responseSucceeded,
+        revalidate: () => getStaffRequestPaths(schoolUuid),
+        success: () => ({ success: true, message: getSuccessMessage(action) }),
+        errorMessage: getFailureMessage(action),
+        logLabel: 'updatePendingStaffRequest',
+    });
 };
 
 export const approvePendingStaffRequestAction = (

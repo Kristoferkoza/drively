@@ -1,18 +1,24 @@
 'use server';
 
+import {
+    createMutationAction,
+    responseSucceeded,
+    type ValidationResult,
+} from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import type { FormState } from '@/types/formState';
-
 import { schoolCodeSchema } from './schemas';
 
 const REQUEST_JOIN_SCHOOL_ERROR_MESSAGE = 'Nie udało się wysłać prośby.';
 
-export const requestJoinSchoolAction = async (
-    _prevState: FormState,
+interface SchoolJoinCodeInput {
+    code: string;
+}
+
+const getSchoolJoinCodeInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<SchoolJoinCodeInput> => {
     const parsed = schoolCodeSchema.safeParse({
         code: formData.get('code'),
     });
@@ -25,35 +31,30 @@ export const requestJoinSchoolAction = async (
         };
     }
 
-    try {
-        const response = await api.post(schoolsApiPaths.joinRequests.format(), {
-            code: parsed.data.code,
-        });
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message: await parseApiErrorMessage(
-                    response,
-                    REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
-                ),
-            };
-        }
-
-        return {
-            success: true,
-            message:
-                response.status === 200
-                    ? 'Prośba została już wcześniej wysłana.'
-                    : 'Prośba została wysłana.',
-            description:
-                'Szkoła zobaczy ją na liście oczekujących pracowników.',
-        };
-    } catch (error) {
-        console.error('[requestJoinSchoolAction] API error:', error);
-        return {
-            success: false,
-            message: REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
-        };
-    }
+    return { success: true, data: parsed.data };
 };
+
+export const requestJoinSchoolAction = createMutationAction({
+    parse: getSchoolJoinCodeInput,
+    mutate: ({ code }) =>
+        api.post(schoolsApiPaths.joinRequests.format(), { code }),
+    isSuccess: responseSucceeded,
+    failure: async ({ result }) => ({
+        success: false,
+        message: await parseApiErrorMessage(
+            result,
+            REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
+        ),
+    }),
+    success: ({ result }) => ({
+        success: true,
+        message:
+            result.status === 200
+                ? 'Prośba została już wcześniej wysłana.'
+                : 'Prośba została wysłana.',
+        description: 'Szkoła zobaczy ją na liście oczekujących pracowników.',
+    }),
+    invalidMessage: 'Niepoprawny kod szkoły.',
+    errorMessage: REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
+    logLabel: 'requestJoinSchoolAction',
+});

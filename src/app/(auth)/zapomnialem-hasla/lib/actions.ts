@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
@@ -25,37 +26,36 @@ export const requestPasswordReset = async (
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    try {
-        const response = await fetch(
-            getAuthUrl(authApiPaths.passwordResetRequest.format()),
-            {
+    return runMutationAction<
+        Response,
+        { success: boolean; message: string; debugResetUrl?: string }
+    >({
+        mutate: () =>
+            fetch(getAuthUrl(authApiPaths.passwordResetRequest.format()), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: validated.data.email }),
                 cache: 'no-store',
-            },
-        );
+            }),
+        isSuccess: responseSucceeded,
+        failure: () => ({ success: false, message: INVALID_DATA_MESSAGE }),
+        success: async (response) => {
+            const parsed = passwordResetResponseSchema.safeParse(
+                await response.json(),
+            );
+            if (!parsed.success) {
+                return { success: false, message: UNEXPECTED_SERVER_ERROR };
+            }
 
-        if (!response.ok) {
-            return { success: false, message: INVALID_DATA_MESSAGE };
-        }
-
-        const parsed = passwordResetResponseSchema.safeParse(
-            await response.json(),
-        );
-        if (!parsed.success) {
-            return { success: false, message: UNEXPECTED_SERVER_ERROR };
-        }
-
-        return {
-            success: true,
-            message:
-                parsed.data.detail ??
-                'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
-            debugResetUrl: parsed.data.debugResetUrl,
-        };
-    } catch (error) {
-        console.error('[requestPasswordReset] API error:', error);
-        return { success: false, message: UNEXPECTED_SERVER_ERROR };
-    }
+            return {
+                success: true,
+                message:
+                    parsed.data.detail ??
+                    'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
+                debugResetUrl: parsed.data.debugResetUrl,
+            };
+        },
+        errorMessage: UNEXPECTED_SERVER_ERROR,
+        logLabel: 'requestPasswordReset',
+    });
 };

@@ -11,7 +11,7 @@ export const UNEXPECTED_SERVER_ERROR_MESSAGE =
 
 export type ValidationResult<TInput> =
     | { success: true; data: TInput }
-    | { success: false };
+    | { success: false; message?: string };
 
 type MaybePromise<T> = T | Promise<T>;
 
@@ -102,7 +102,10 @@ export const createMutationAction = <
     return async (_prev: TState, formData: FormData): Promise<TState> => {
         const validation = parse(formData);
         if (!validation.success) {
-            return { success: false, message: invalidMessage } as TState;
+            return {
+                success: false,
+                message: validation.message ?? invalidMessage,
+            } as TState;
         }
 
         try {
@@ -110,7 +113,7 @@ export const createMutationAction = <
             const context = { input: validation.data, result };
 
             if (!isSuccess(result)) {
-                if (failure) return failure(context);
+                if (failure) return await failure(context);
                 return { success: false, message: errorMessage } as TState;
             }
 
@@ -118,11 +121,11 @@ export const createMutationAction = <
                 revalidatePaths(revalidate(context));
             }
 
-            return success(context);
+            return await success(context);
         } catch (error) {
             console.error(`[${logLabel}] API error:`, error);
             if (catchError)
-                return catchError({ input: validation.data, error });
+                return await catchError({ input: validation.data, error });
             return { success: false, message: errorMessage } as TState;
         }
     };
@@ -144,7 +147,7 @@ export const runMutationAction = async <
     try {
         const result = await mutate();
         if (!isSuccess(result)) {
-            if (failure) return failure(result);
+            if (failure) return await failure(result);
             return { success: false, message: errorMessage } as TState;
         }
 
@@ -152,10 +155,10 @@ export const runMutationAction = async <
             revalidatePaths(revalidate(result));
         }
 
-        return success(result);
+        return await success(result);
     } catch (error) {
         console.error(`[${logLabel}] API error:`, error);
-        if (catchError) return catchError(error);
+        if (catchError) return await catchError(error);
         return { success: false, message: errorMessage } as TState;
     }
 };

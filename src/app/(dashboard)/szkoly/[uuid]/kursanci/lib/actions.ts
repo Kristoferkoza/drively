@@ -1,8 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
-import { courseReadinessUpdateSchema } from '@/lib/course-readiness/schemas';
+import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    courseReadinessUpdateSchema,
+    type CourseReadinessUpdateInput,
+} from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
 import type { FormState } from '@/types/formState';
 
@@ -13,12 +15,9 @@ const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
 const getBooleanValue = (formData: FormData, name: string): boolean =>
     formData.get(name) === 'true';
 
-export const updateStudentReadiness = async (
-    schoolUuid: string,
-    courseUuid: string,
-    _prev: FormState,
+const getReadinessInput = (
     formData: FormData,
-): Promise<FormState> => {
+): ValidationResult<CourseReadinessUpdateInput> => {
     const getField = createFieldGetter(formData);
     const parsed = courseReadinessUpdateSchema.safeParse({
         pkkNumber: getField('pkkNumber') ?? '',
@@ -50,26 +49,35 @@ export const updateStudentReadiness = async (
         ),
     });
 
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowe dane checklisty.',
-        };
-    }
+    if (!parsed.success) return { success: false };
 
-    const result = await updateSchoolStudentReadiness(
-        schoolUuid,
-        courseUuid,
-        parsed.data,
-    );
+    return { success: true, data: parsed.data };
+};
 
-    if (!result) {
-        return { success: false, message: READINESS_UPDATE_ERROR_MESSAGE };
-    }
+export const updateStudentReadiness = async (
+    schoolUuid: string,
+    courseUuid: string,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getReadinessInput,
+        mutate: (input) =>
+            updateSchoolStudentReadiness(schoolUuid, courseUuid, input),
+        isSuccess: Boolean,
+        revalidate: () => [
+            `/szkoly/${schoolUuid}`,
+            `/szkoly/${schoolUuid}/kursanci`,
+            `/szkoly/${schoolUuid}/kursanci/${courseUuid}`,
+        ],
+        success: () => ({
+            success: true,
+            message: 'Checklista została zapisana.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane checklisty.',
+        errorMessage: READINESS_UPDATE_ERROR_MESSAGE,
+        logLabel: 'updateStudentReadiness',
+    });
 
-    revalidatePath(`/szkoly/${schoolUuid}`);
-    revalidatePath(`/szkoly/${schoolUuid}/kursanci`);
-    revalidatePath(`/szkoly/${schoolUuid}/kursanci/${courseUuid}`);
-
-    return { success: true, message: 'Checklista została zapisana.' };
+    return mutation(_prev, formData);
 };

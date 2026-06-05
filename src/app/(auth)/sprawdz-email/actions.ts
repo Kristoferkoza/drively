@@ -1,5 +1,6 @@
 'use server';
 
+import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
@@ -25,48 +26,41 @@ export async function requestPublicEmailVerificationAction(
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    try {
-        const response = await fetch(
-            getAuthUrl(authApiPaths.emailVerificationRequest.format()),
-            {
+    return runMutationAction<Response, EmailVerificationRequestResult>({
+        mutate: () =>
+            fetch(getAuthUrl(authApiPaths.emailVerificationRequest.format()), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(validated.data),
                 cache: 'no-store',
-            },
-        );
+            }),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
+            success: false,
+            message: await parseApiErrorMessage(
+                response,
+                UNEXPECTED_SERVER_ERROR,
+            ),
+        }),
+        success: async (response) => {
+            const raw = (await response.json().catch(() => ({}))) as Record<
+                string,
+                unknown
+            >;
 
-        if (!response.ok) {
             return {
-                success: false,
-                message: await parseApiErrorMessage(
-                    response,
-                    UNEXPECTED_SERVER_ERROR,
-                ),
+                success: true,
+                message:
+                    typeof raw.detail === 'string'
+                        ? raw.detail
+                        : 'Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.',
+                debugEmailVerificationUrl:
+                    typeof raw.debugEmailVerificationUrl === 'string'
+                        ? raw.debugEmailVerificationUrl
+                        : undefined,
             };
-        }
-
-        const raw = (await response.json().catch(() => ({}))) as Record<
-            string,
-            unknown
-        >;
-
-        return {
-            success: true,
-            message:
-                typeof raw.detail === 'string'
-                    ? raw.detail
-                    : 'Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.',
-            debugEmailVerificationUrl:
-                typeof raw.debugEmailVerificationUrl === 'string'
-                    ? raw.debugEmailVerificationUrl
-                    : undefined,
-        };
-    } catch (error) {
-        console.error(
-            '[requestPublicEmailVerificationAction] API error:',
-            error,
-        );
-        return { success: false, message: UNEXPECTED_SERVER_ERROR };
-    }
+        },
+        errorMessage: UNEXPECTED_SERVER_ERROR,
+        logLabel: 'requestPublicEmailVerificationAction',
+    });
 }
