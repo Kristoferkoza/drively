@@ -6,7 +6,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import SchoolCourseOffer
-from ..serializers import SchoolCourseOfferManagementSerializer, SchoolCourseOfferWriteSerializer
+from ..serializers.pricing import (
+    SchoolCourseOfferManagementSerializer,
+    SchoolCourseOfferWriteSerializer,
+)
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 

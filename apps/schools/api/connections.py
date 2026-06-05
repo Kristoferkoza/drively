@@ -3,7 +3,7 @@ from rest_framework.views import APIView
 
 from ..selectors.common import get_active_staff_memberships
 from ..selectors.students import get_user_course_enrollments
-from ..serializers import UserConnectionsSerializer
+from ..serializers.enrollments.connections import UserConnectionsSerializer
 
 
 class UserConnectionsView(APIView):

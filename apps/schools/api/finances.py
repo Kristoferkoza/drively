@@ -2,7 +2,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..serializers import SchoolFinanceOverviewSerializer
+from ..serializers.finances import SchoolFinanceOverviewSerializer
 from ..services.payments import (
     build_school_finance_csv_response,
     build_school_finance_overview_payload,

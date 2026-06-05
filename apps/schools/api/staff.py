@@ -17,7 +17,10 @@ from ..models import (
 from ..permissions import STAFF_MANAGE_PERMISSION_KEYS, has_any_work_permission
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import STAFF_ROLE_FILTERS, get_staff_member_status, has_full_staff_access
-from ..serializers import SchoolStaffDetailSerializer, SchoolStaffListResponseSerializer
+from ..serializers.staff.members import (
+    SchoolStaffDetailSerializer,
+    SchoolStaffListResponseSerializer,
+)
 from .memberships import get_staff_list_membership
 
 

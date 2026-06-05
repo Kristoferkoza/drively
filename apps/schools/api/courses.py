@@ -6,11 +6,9 @@ from rest_framework.views import APIView
 
 from ..selectors.course_offers import active_course_offers
 from ..selectors.students import get_user_course_enrollments
-from ..serializers import (
-    CourseEnrollmentCreateSerializer,
-    CourseEnrollmentSerializer,
-    CourseReadinessSerializer,
-)
+from ..serializers.enrollments.create import CourseEnrollmentCreateSerializer
+from ..serializers.enrollments.read import CourseEnrollmentSerializer
+from ..serializers.readiness import CourseReadinessSerializer
 from ..services.readiness import build_readiness_payload
 
 

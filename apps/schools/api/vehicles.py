@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from ..models import SchoolVehicle
 from ..selectors.vehicles import apply_school_vehicle_filters, get_school_vehicle_queryset
-from ..serializers import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
+from ..serializers.vehicles import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
 from ..services.vehicles import deactivate_school_vehicle
 from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
 

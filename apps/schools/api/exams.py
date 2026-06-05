@@ -22,12 +22,12 @@ from ..selectors.pass_rate import (
     get_practical_exam_attempt_queryset,
 )
 from ..selectors.students import get_user_course_enrollments
-from ..serializers import (
+from ..serializers.exams import (
     CourseExamListResponseSerializer,
-    PracticalExamAttemptListResponseSerializer,
     CourseExamSerializer,
     CourseExamUpdateSerializer,
     CourseExamWriteSerializer,
+    PracticalExamAttemptListResponseSerializer,
 )
 from ..services.exams import create_exam_notification
 from .memberships import (

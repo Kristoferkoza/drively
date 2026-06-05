@@ -11,7 +11,10 @@ from ..models import (
     SchoolStaffMembership,
 )
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
-from ..serializers import SchoolStaffJoinRequestCreateSerializer, SchoolStaffJoinRequestSerializer
+from ..serializers.staff.join_requests import (
+    SchoolStaffJoinRequestCreateSerializer,
+    SchoolStaffJoinRequestSerializer,
+)
 from .memberships import get_staff_join_request_management_membership
 
 

@@ -13,12 +13,10 @@ from ..selectors.public_search import (
     get_public_review_list_page,
     get_public_school_search_page,
 )
-from ..serializers import (
-    DrivingSchoolSearchResponseSerializer,
-    PublicCourseOfferDetailSerializer,
-    PublicDrivingSchoolDetailSerializer,
-    PublicReviewListResponseSerializer,
-)
+from ..serializers.public_search.course_offers import PublicCourseOfferDetailSerializer
+from ..serializers.public_search.detail import PublicDrivingSchoolDetailSerializer
+from ..serializers.public_search.list import DrivingSchoolSearchResponseSerializer
+from ..serializers.public_search.reviews import PublicReviewListResponseSerializer
 
 
 class PublicDrivingSchoolSearchView(APIView):

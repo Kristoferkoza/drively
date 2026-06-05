@@ -8,7 +8,7 @@ from ..selectors.availability import (
     build_school_availability_payload,
     get_instructor_availability_profile,
 )
-from ..serializers import (
+from ..serializers.availability import (
     AvailabilityWriteSerializer,
     InstructorAvailabilityProfileSerializer,
     MyInstructorAvailabilitySerializer,

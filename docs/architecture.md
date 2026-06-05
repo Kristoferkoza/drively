@@ -64,6 +64,7 @@ Current rules:
 - Import domain models from `apps.schools.models`; keep concrete model module paths internal to the package.
 - Import read-only query helpers from `apps/schools/selectors/<domain>.py`.
 - Import write/business operations from `apps/schools/services/<domain>.py`.
+- Import serializers from concrete modules such as `apps/schools/serializers/lessons.py` or `apps/schools/serializers/documents/read.py`; do not rely on `apps.schools.serializers` as a broad barrel.
 - Import shared payload-formatting helpers from `apps/schools/presenters/<domain>.py`; selectors and services should not import from `apps/schools/serializers`.
 - Keep work-panel membership lookups in `apps/schools/api/memberships.py`, because they are HTTP-facing authorization helpers.
 - Keep dashboard payload aggregation in `apps/schools/selectors/dashboard.py`, because the view should only serialize the final payload.

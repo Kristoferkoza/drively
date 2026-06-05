@@ -9,9 +9,9 @@ from apps.users.models import UserNotification
 from ..models import CourseEnrollment, CourseEnrollmentStatus
 from ..selectors.common import get_active_staff_memberships, get_user_learning_hidden
 from ..selectors.dashboard import build_school_dashboard_payload
-from ..serializers import (
+from ..serializers.dashboard import SchoolDashboardSerializer
+from ..serializers.membership import (
     DashboardNavStateSerializer,
-    SchoolDashboardSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
 )

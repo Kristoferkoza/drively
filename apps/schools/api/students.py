@@ -14,9 +14,11 @@ from ..selectors.students import (
     get_school_student_enrollments,
     order_school_student_enrollments,
 )
-from ..serializers import (
+from ..serializers.readiness import (
     CourseReadinessSerializer,
     CourseReadinessUpdateSerializer,
+)
+from ..serializers.students import (
     SchoolStudentDetailSerializer,
     SchoolStudentListResponseSerializer,
 )

@@ -16,11 +16,13 @@ from ..selectors.documents import (
     get_school_course_document_queryset,
 )
 from ..selectors.students import get_user_course_enrollments
-from ..serializers import (
-    CourseDocumentUpdateSerializer,
-    CourseDocumentUploadSerializer,
+from ..serializers.documents.read import (
     SchoolCourseDocumentListResponseSerializer,
     SchoolCourseDocumentSerializer,
+)
+from ..serializers.documents.write import (
+    CourseDocumentUpdateSerializer,
+    CourseDocumentUploadSerializer,
 )
 from ..services.readiness import get_required_course_document_types
 from .memberships import (

@@ -6,7 +6,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import SchoolAnnouncement, SchoolAnnouncementVisibility
-from ..serializers import SchoolAnnouncementSerializer, SchoolAnnouncementWriteSerializer
+from ..serializers.announcements import (
+    SchoolAnnouncementSerializer,
+    SchoolAnnouncementWriteSerializer,
+)
 from .memberships import (
     get_school_announcement_management_membership,
     get_school_announcement_membership,

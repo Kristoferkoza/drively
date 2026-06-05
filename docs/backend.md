@@ -93,6 +93,8 @@ readiness module. Do not add backward-compatible aliases for old service functio
 
 Serializers should validate external input and expose stable API DTOs. Shared formatting used outside serializers belongs in `apps/schools/presenters/`, not in serializer modules. Use explicit camelCase fields in API payloads and map them to snake_case model fields using `source` or explicit `save()` logic.
 
+Import school serializers from concrete domain modules instead of the top-level `apps.schools.serializers` package. The package `__init__.py` intentionally does not re-export all serializers, so dependencies stay visible in API modules and future file moves do not hide compatibility barrels.
+
 Avoid passing camelCase fields directly into Django models. A previous example was `licenseCategory`, which must be converted to `license_category` before saving a `SchoolVehicle`.
 
 Public search serializers are split into `apps/schools/serializers/public_search/`:
