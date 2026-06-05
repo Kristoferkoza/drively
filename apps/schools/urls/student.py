@@ -1,0 +1,60 @@
+"""Authenticated student course routes."""
+
+from django.urls import path
+
+from ..api.connections import UserConnectionsView
+from ..api.courses import (
+    MyCourseEnrollmentDetailView,
+    MyCourseEnrollmentListView,
+    MyCourseReadinessView,
+)
+from ..api.documents import MyCourseDocumentUploadView
+from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
+from ..api.join_requests import SchoolStaffJoinRequestCreateView
+from ..api.lessons import MyUpcomingDrivingLessonListView
+from ..api.reviews import MyCourseReviewCreateView
+
+urlpatterns = [
+    path("connections/", UserConnectionsView.as_view(), name="user-connections"),
+    path(
+        "join-requests/",
+        SchoolStaffJoinRequestCreateView.as_view(),
+        name="school-staff-join-request-create",
+    ),
+    path("my-courses/", MyCourseEnrollmentListView.as_view(), name="my-course-list"),
+    path(
+        "my-courses/<uuid:course_uuid>/",
+        MyCourseEnrollmentDetailView.as_view(),
+        name="my-course-detail",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/readiness/",
+        MyCourseReadinessView.as_view(),
+        name="my-course-readiness",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/review/",
+        MyCourseReviewCreateView.as_view(),
+        name="my-course-review-create",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",
+        MyCourseDocumentUploadView.as_view(),
+        name="my-course-document-upload",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/exams/",
+        MyCourseExamListCreateView.as_view(),
+        name="my-course-exam-list-create",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/exams/<uuid:exam_uuid>/",
+        MyCourseExamDetailView.as_view(),
+        name="my-course-exam-detail",
+    ),
+    path(
+        "my-lessons/upcoming/",
+        MyUpcomingDrivingLessonListView.as_view(),
+        name="my-upcoming-driving-lessons",
+    ),
+]

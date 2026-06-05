@@ -1,0 +1,39 @@
+"""Public school discovery and course enrollment routes."""
+
+from django.urls import path
+
+from ..api.courses import CourseOfferEnrollmentCreateView
+from ..api.public_search import (
+    PublicCourseOfferDetailView,
+    PublicDrivingSchoolDetailView,
+    PublicDrivingSchoolReviewListView,
+    PublicDrivingSchoolSearchView,
+)
+
+urlpatterns = [
+    path(
+        "search/",
+        PublicDrivingSchoolSearchView.as_view(),
+        name="public-school-search",
+    ),
+    path(
+        "public/<uuid:school_uuid>/",
+        PublicDrivingSchoolDetailView.as_view(),
+        name="public-school-detail",
+    ),
+    path(
+        "public/<uuid:school_uuid>/reviews/",
+        PublicDrivingSchoolReviewListView.as_view(),
+        name="public-school-review-list",
+    ),
+    path(
+        "course-offers/<uuid:course_uuid>/",
+        PublicCourseOfferDetailView.as_view(),
+        name="public-course-offer-detail",
+    ),
+    path(
+        "course-offers/<uuid:course_uuid>/enroll/",
+        CourseOfferEnrollmentCreateView.as_view(),
+        name="course-offer-enrollment-create",
+    ),
+]

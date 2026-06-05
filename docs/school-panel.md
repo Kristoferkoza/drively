@@ -63,7 +63,8 @@ Each section should own its route-local UI and data module, while shared concept
 - permissions in `src/lib/work-permissions`,
 - statuses in `src/lib/status`,
 - generic list UI in `src/components/entity`,
-- backend API behavior in `apps/schools/api`, `selectors`, and `services`.
+- backend API behavior in `apps/schools/api`, `selectors`, and `services`,
+- backend route declarations in `apps/schools/urls/panel.py` for administration routes and `apps/schools/urls/work.py` for operational staff routes.
 
 ## Empty and forbidden states
 

@@ -62,6 +62,8 @@ Base path:
 /api/v1/schools/
 ```
 
+School URL declarations are split by entry point under `apps/schools/urls/`: `public.py` for discovery and enrollment, `student.py` for authenticated student course routes, `panel.py` for school administration and `work.py` for operational staff routes such as availability, lessons, documents and exams.
+
 Public endpoints:
 
 - `GET search/` - paginated public school search.
