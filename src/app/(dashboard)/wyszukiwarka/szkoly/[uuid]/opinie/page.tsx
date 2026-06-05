@@ -8,7 +8,7 @@ import { searchRoutes } from '@/lib/routes';
 
 import { getPublicSchoolReviews, getSchoolDetails } from '../lib/api';
 import { PublicReviewsSection } from './components/PublicReviewsSection';
-import { loadPublicReviewListSearchParams } from './lib/search-params';
+import { loadPublicReviewListSearchParams } from './lib/searchParams';
 
 interface PublicSchoolReviewsPageProps {
     params: Promise<{ uuid: string }>;

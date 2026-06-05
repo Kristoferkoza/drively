@@ -6,7 +6,7 @@ import { searchRoutes } from '@/lib/routes';
 
 import { SchoolDetails } from './components/SchoolDetails';
 import { getSchoolDetails } from './lib/api';
-import { loadSchoolDetailsSearchParams } from './lib/search-params';
+import { loadSchoolDetailsSearchParams } from './lib/searchParams';
 
 interface SchoolDetailsPageProps {
     params: Promise<{ uuid: string }>;

@@ -49,7 +49,7 @@ Use files only when they are needed:
 - `schemas.ts` keeps Zod schemas for API DTOs, query params, and form values. Use Zod v4 conventions: top-level string format validators (`z.email()`, `z.url()`, `z.uuid()`), `{ error: '...' }` for custom validation messages, and `z.string().trim().pipe(z.email({ error: '...' }))` when form input must be normalized before email validation.
 - `types.ts` keeps local TypeScript types that are not directly inferred from schemas.
 - `constants.ts` keeps stable UI options and labels.
-- `searchParams.ts` parses URL state for server-rendered routes.
+- `searchParams.ts` parses URL state for server-rendered routes; keep this exact camelCase filename instead of adding route-local variants such as `search-params.ts`.
 
 Avoid creating a parallel `service.ts` next to `api.ts` in school modules. Those files previously duplicated API calls for announcements, course offers, documents, exams, finances, and vehicles; the canonical location is now `lib/api.ts`.
 
