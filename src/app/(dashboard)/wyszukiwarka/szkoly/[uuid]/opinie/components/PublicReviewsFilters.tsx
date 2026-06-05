@@ -5,8 +5,8 @@ import type { TransitionStartFunction } from 'react';
 import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EntitySearchFilters } from '@/components/entity/filters';
-import { SingleSelect, type SelectOption } from '@/components/select';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
+import { SingleSelect, type SelectOption } from '@/components/select';
 
 import type { PublicReviewsSummary } from '../../lib/schemas';
 import { publicReviewSortOptions } from '../lib/constants';

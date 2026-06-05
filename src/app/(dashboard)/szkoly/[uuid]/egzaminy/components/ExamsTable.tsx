@@ -10,10 +10,10 @@ import type { SchoolStudent } from '../../kursanci/lib/schemas';
 import { ExamDialog } from './ExamDialog';
 import { ExamStatusBadge } from './ExamStatusBadge';
 import {
-    canEditExam,
     ExamKindAndType,
     ExamResult,
     ExamTerm,
+    canEditExam,
     getExamColumns,
 } from './columns';
 

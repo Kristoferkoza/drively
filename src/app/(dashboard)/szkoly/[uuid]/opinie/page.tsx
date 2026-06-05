@@ -1,5 +1,5 @@
-import type { SearchParams } from 'nuqs/server';
 import { Star } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 

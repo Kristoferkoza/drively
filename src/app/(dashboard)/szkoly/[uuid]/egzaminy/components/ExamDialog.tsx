@@ -25,11 +25,7 @@ interface ExamDialogProps {
     exam?: CourseExam;
 }
 
-export const ExamDialog = ({
-    schoolUuid,
-    students,
-    exam,
-}: ExamDialogProps) => {
+export const ExamDialog = ({ schoolUuid, students, exam }: ExamDialogProps) => {
     const [open, setOpen] = useState(false);
     const TriggerIcon = exam ? Edit : Plus;
     const closeDialog = useCallback(() => setOpen(false), []);

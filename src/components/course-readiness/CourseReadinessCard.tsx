@@ -195,13 +195,15 @@ export const CourseReadinessCard = ({
                                         )}
                                     </Badge>
                                     {uploadDocumentAction &&
-                                    document.status !== 'ACCEPTED' && (
-                                        <CourseDocumentUploadForm
-                                            documentUuid={document.uuid}
-                                            uploadAction={uploadDocumentAction}
-                                            compact
-                                        />
-                                    )}
+                                        document.status !== 'ACCEPTED' && (
+                                            <CourseDocumentUploadForm
+                                                documentUuid={document.uuid}
+                                                uploadAction={
+                                                    uploadDocumentAction
+                                                }
+                                                compact
+                                            />
+                                        )}
                                 </div>
                             </div>
                         ))}
