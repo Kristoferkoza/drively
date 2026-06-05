@@ -109,7 +109,7 @@ Main areas:
 - `course-offers/` - course offer management.
 - `students/` - student and readiness management.
 - `lessons/` - paginated lesson planning, cancellation and completion.
-- `finances/` and `finances/export/` - payment overview and CSV export.
+- `finances/` and `finances/export/` - paginated payment overview and CSV export.
 - `documents/` - course document tracking, uploads and verification.
 - `exams/` - course exam tracking.
 - `vehicles/` - fleet management.

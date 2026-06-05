@@ -87,6 +87,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         "SUCCEEDED",
         "MISSING",
     }
+    assert response.data["paymentsTotalCount"] == 2
     assert {item["category"] for item in response.data["categoryTotals"]} == {"A", "B"}
 
     filtered_response = client.get(
@@ -95,7 +96,63 @@ def test_school_finances_overview_lists_payments_and_summaries():
     )
     assert filtered_response.status_code == 200
     assert len(filtered_response.data["payments"]) == 1
+    assert filtered_response.data["paymentsTotalCount"] == 1
     assert filtered_response.data["payments"][0]["studentName"] == "Anna Nowak"
+
+
+def test_school_finances_overview_paginates_payments_without_limiting_summary():
+    manager = create_user("finance-pagination-manager@example.com")
+    school = create_school("OSK Paginacja Finansów")
+    category = get_category("B")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs B",
+        base_price=3000,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions={"canViewFinances": True},
+    )
+
+    for index in range(3):
+        student = create_user(
+            f"finance-pagination-student-{index}@example.com",
+            first_name=f"Kursant{index}",
+            last_name="Finanse",
+        )
+        CourseEnrollment.objects.create(
+            user=student,
+            school=school,
+            course_offer=offer,
+            category="B",
+            course_label=f"Kurs B {index}",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10 + index),
+            total_price=3000 + index,
+        )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/",
+        {"limit": 1, "offset": 1},
+    )
+
+    assert response.status_code == 200
+    assert response.data["paymentsTotalCount"] == 3
+    assert len(response.data["payments"]) == 1
+    assert (
+        response.data["payments"][0]["studentEmail"]
+        == "finance-pagination-student-1@example.com"
+    )
+    assert response.data["summary"]["overdueCount"] == 3
+    assert response.data["summary"]["outstandingAmount"] == 9003
+
 
 def test_school_finances_export_requires_finance_permission():
     manager = create_user("finance-export-manager@example.com")

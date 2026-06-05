@@ -39,3 +39,4 @@ class SchoolFinanceOverviewSerializer(serializers.Serializer):
     monthlyRevenue = serializers.ListField(child=serializers.DictField())
     categoryTotals = SchoolFinanceCategorySummarySerializer(many=True)
     payments = SchoolFinancePaymentSerializer(many=True)
+    paymentsTotalCount = serializers.IntegerField(min_value=0)

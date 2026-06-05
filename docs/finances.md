@@ -12,6 +12,13 @@ The finance module currently provides a payments overview for course enrollments
 - export CSV,
 - filter by student, category, status, and date.
 
+The payments table is paginated with the shared `limit`/`offset` query
+parameters. Summary cards, monthly revenue and category totals are calculated
+for the whole filtered result set, while `payments` contains only the current
+page and `paymentsTotalCount` contains the filtered count used by the frontend
+pagination. CSV export intentionally ignores pagination and exports the whole
+filtered result set.
+
 ## Enrollment and payment assumption
 
 The current course lifecycle assumes enrollment is created after successful payment. Because of this, payment status is not used as a readiness condition.
