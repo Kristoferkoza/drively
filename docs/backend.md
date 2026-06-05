@@ -65,6 +65,14 @@ Good selector responsibilities:
 - list finance enrollment rows,
 - fetch availability slots for a school or instructor.
 
+The school dashboard selector is split into `apps/schools/selectors/dashboard/`:
+
+- `lessons.py` keeps upcoming lesson lookup and instructor-limited lesson visibility,
+- `announcements.py`, `students.py`, `staff.py`, `vehicles.py`, `finances.py`, `pricing.py` and `reviews.py` keep section-specific summary queries,
+- `payload.py` composes the final dashboard DTO returned by `apps/schools/api/dashboard.py`.
+
+Keep new dashboard data sources in a focused dashboard selector module instead of growing `payload.py` or the API view.
+
 ### Services
 
 Services are responsible for state changes and cross-model synchronization.

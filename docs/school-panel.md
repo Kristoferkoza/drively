@@ -34,6 +34,8 @@ GET /api/v1/schools/memberships/{school_uuid}/
 
 It returns membership permissions plus public-profile school data used by the staff-facing overview: description, contact fields, website, image URL, opening-hours label, rating, review count, computed practical WORD pass rate, active public course categories, precise Google Maps location and registry verification metadata. Keep this endpoint aligned with school settings and public discovery fields so staff members can verify how their school profile is presented without opening separate modules.
 
+The dashboard endpoint aggregates small summaries from focused backend selectors under `apps/schools/selectors/dashboard/`. `payload.py` composes the final DTO, while section modules own lessons, announcements, students, staff, vehicles, finances, pricing and reviews.
+
 The dashboard endpoint also includes lightweight `pricing` and `reviews` summaries for overview cards:
 
 ```text

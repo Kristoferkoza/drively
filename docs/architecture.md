@@ -67,6 +67,6 @@ Current rules:
 - Import serializers from concrete modules such as `apps/schools/serializers/lessons.py` or `apps/schools/serializers/documents/read.py`; do not rely on `apps.schools.serializers` as a broad barrel.
 - Import shared payload-formatting helpers from `apps/schools/presenters/<domain>.py`; selectors and services should not import from `apps/schools/serializers`.
 - Keep work-panel membership lookups in `apps/schools/api/memberships.py`, because they are HTTP-facing authorization helpers.
-- Keep dashboard payload aggregation in `apps/schools/selectors/dashboard.py`, because the view should only serialize the final payload.
+- Keep dashboard payload aggregation in `apps/schools/selectors/dashboard/`; `payload.py` composes the response from smaller lesson, student, staff, vehicle, finance, pricing, review and announcement selectors.
 
 Model modules are split by domain under `apps/schools/models/`. Existing call sites should continue importing from `apps.schools.models` so future internal moves do not cascade through serializers, selectors, services and tests.

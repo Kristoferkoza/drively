@@ -1,0 +1,36 @@
+"""Dashboard payload composition."""
+
+from ...permissions import has_work_permission
+from ...presenters import build_weekly_availability, empty_weekly_availability
+from ..availability import get_availability_slots
+from .announcements import get_school_dashboard_announcements
+from .finances import get_school_dashboard_finances
+from .lessons import get_school_dashboard_lessons
+from .pricing import get_school_dashboard_pricing
+from .reviews import get_school_dashboard_reviews
+from .staff import get_school_dashboard_staff
+from .students import get_school_dashboard_students
+from .vehicles import get_school_dashboard_vehicles
+
+
+def build_school_dashboard_payload(membership):
+    school = membership.school
+    permissions = membership.permissions or {}
+    return {
+        "upcomingLessons": list(get_school_dashboard_lessons(membership)),
+        "announcements": get_school_dashboard_announcements(school),
+        "students": get_school_dashboard_students(school, permissions),
+        "staff": get_school_dashboard_staff(school, permissions),
+        "vehicles": get_school_dashboard_vehicles(school, permissions),
+        "finances": get_school_dashboard_finances(school, permissions),
+        "reviews": get_school_dashboard_reviews(school, permissions),
+        "pricing": get_school_dashboard_pricing(school, permissions),
+        "myAvailability": (
+            build_weekly_availability(list(get_availability_slots(school, membership)))
+            if has_work_permission(permissions, "canTeachLessons")
+            else empty_weekly_availability()
+        ),
+        "schoolAvailability": build_weekly_availability(
+            list(get_availability_slots(school, None))
+        ),
+    }
