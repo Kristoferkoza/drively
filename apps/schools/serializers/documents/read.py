@@ -1,9 +1,9 @@
+from ...presenters import get_user_display_name
 from ..common import (
     CourseDocument,
     CourseDocumentAttachment,
     get_course_document_meta,
     get_required_course_document_types,
-    get_user_display_name,
     serializers,
 )
 

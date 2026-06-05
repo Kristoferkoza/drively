@@ -1,7 +1,7 @@
+from ..presenters import get_user_display_name
 from .common import (
     SchoolAnnouncement,
     SchoolAnnouncementVisibility,
-    get_user_display_name,
     serializers,
     timezone,
 )

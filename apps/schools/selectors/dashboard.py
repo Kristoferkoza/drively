@@ -33,9 +33,9 @@ from ..permissions import (
     has_any_work_permission,
     has_work_permission,
 )
-from ..serializers import (
-    SchoolAnnouncementSerializer,
-    SchoolReviewSerializer,
+from ..presenters import (
+    build_school_announcement_items,
+    build_school_review_items,
     build_weekly_availability,
     empty_weekly_availability,
 )
@@ -95,7 +95,7 @@ def get_school_dashboard_announcements(school):
         .order_by("-pinned", "-published_at", "-created_at")[:5]
     )
     return {
-        "items": SchoolAnnouncementSerializer(announcements, many=True).data,
+        "items": build_school_announcement_items(announcements),
     }
 
 
@@ -269,7 +269,7 @@ def get_school_dashboard_reviews(school, permissions):
         "publicCount": counts["public_count"],
         "pendingCount": counts["pending_count"],
         "hiddenCount": counts["hidden_count"],
-        "latestReviews": SchoolReviewSerializer(reviews[:3], many=True).data,
+        "latestReviews": build_school_review_items(reviews[:3]),
     }
 
 

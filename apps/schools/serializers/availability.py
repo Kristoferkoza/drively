@@ -1,8 +1,5 @@
-from .common import (
-    WEEKDAY_KEYS,
-    serializers,
-    time,
-)
+from ..presenters import WEEKDAY_KEYS
+from .common import serializers, time
 
 
 class AvailabilityWriteSerializer(serializers.Serializer):

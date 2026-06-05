@@ -2,7 +2,11 @@ from django.shortcuts import get_object_or_404
 
 from ..models import InstructorAvailabilitySlot, SchoolStaffMembership
 from ..permissions import has_school_permission
-from ..serializers import build_date_exceptions, build_weekly_availability, get_user_display_name
+from ..presenters import (
+    build_date_exceptions,
+    build_weekly_availability,
+    get_user_display_name,
+)
 
 
 def get_availability_slots(school, instructor):

@@ -4,10 +4,12 @@ from ..common import (
     DrivingLessonStatus,
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,
+    serializers,
+)
+from ...presenters import (
     build_date_exceptions,
     build_weekly_availability,
     get_user_display_name,
-    serializers,
 )
 from ..lessons import DrivingLessonSerializer
 

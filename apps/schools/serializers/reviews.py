@@ -1,10 +1,10 @@
+from ..presenters import get_user_display_name
 from .common import (
     CourseEnrollmentStatus,
     DrivingLessonStatus,
     LicenseCategory,
     SchoolReview,
     SchoolReviewStatus,
-    get_user_display_name,
     serializers,
     timezone,
 )

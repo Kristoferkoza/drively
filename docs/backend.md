@@ -8,6 +8,7 @@ The backend is a Django application using Django REST Framework. School-related 
 apps/schools/api/
 apps/schools/models/
 apps/schools/serializers/
+apps/schools/presenters/
 apps/schools/selectors/
 apps/schools/services/
 apps/schools/permissions.py
@@ -37,6 +38,19 @@ Examples:
 - `api/finances.py`
 - `api/documents.py`
 - `api/exams.py`
+
+### Presenters
+
+Presenters contain small payload-formatting helpers that are shared across serializers, selectors and services. They are intentionally below serializers in the dependency direction, so lower layers do not import DTO classes or helper functions from `apps/schools/serializers`.
+
+Current presenter modules:
+
+- `presenters/users.py` keeps user display-name formatting,
+- `presenters/dates.py` keeps small date/time formatting helpers,
+- `presenters/availability.py` keeps weekly availability and date-exception payload builders,
+- `presenters/announcements.py` and `presenters/reviews.py` keep dashboard aggregate item builders.
+
+Selectors and services may import presenters, but they should not import serializer modules. If a selector needs a nested dashboard/search fragment, prefer a presenter builder or move final serialization back to the API layer.
 
 ### Selectors
 
@@ -77,7 +91,7 @@ readiness module. Do not add backward-compatible aliases for old service functio
 
 ### Serializers
 
-Serializers should validate external input and expose stable API DTOs. Use explicit camelCase fields in API payloads and map them to snake_case model fields using `source` or explicit `save()` logic.
+Serializers should validate external input and expose stable API DTOs. Shared formatting used outside serializers belongs in `apps/schools/presenters/`, not in serializer modules. Use explicit camelCase fields in API payloads and map them to snake_case model fields using `source` or explicit `save()` logic.
 
 Avoid passing camelCase fields directly into Django models. A previous example was `licenseCategory`, which must be converted to `license_category` before saving a `SchoolVehicle`.
 

@@ -4,7 +4,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 
 from ..models import CoursePaymentStatus
-from ..serializers import get_user_display_name
+from ..presenters import get_user_display_name
 from ..selectors.finances import (
     FINANCE_PAYMENT_STATUS_MISSING,
     apply_school_finance_filters,

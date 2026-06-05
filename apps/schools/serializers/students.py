@@ -1,8 +1,8 @@
+from ..presenters import get_user_display_name
 from .common import (
     CourseEnrollment,
     CourseRequirementStatus,
     get_required_course_document_types,
-    get_user_display_name,
     serializers,
 )
 from .documents import CourseDocumentSerializer

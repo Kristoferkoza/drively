@@ -1,10 +1,10 @@
+from ..presenters import get_user_display_name
 from .common import (
     CourseEnrollment,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    get_user_display_name,
     serializers,
 )
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam

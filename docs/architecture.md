@@ -13,6 +13,7 @@ Important backend areas:
 - `apps/schools/models/` — school, offer, staff, lesson, availability, document, payment, exam, review, announcement and vehicle models grouped by domain, with public imports re-exported from `apps.schools.models`.
 - `apps/schools/api/` — HTTP layer grouped by domain; URL modules import view classes directly from concrete API modules instead of going through compatibility barrels.
 - `apps/schools/serializers/` — request and response DTOs grouped by domain.
+- `apps/schools/presenters/` — small payload-formatting helpers shared by serializers, selectors and services.
 - `apps/schools/selectors/` — query and filtering helpers.
 - `apps/schools/services/` — business operations and state synchronization.
 - `apps/schools/permissions.py` — centralized work panel permissions.
@@ -37,9 +38,10 @@ Shared frontend areas:
 Backend endpoint code should stay thin:
 
 - API modules handle HTTP, auth, status codes, and serializer usage.
-- Selectors build querysets and apply filters.
-- Services mutate state, synchronize related models, and trigger notifications.
+- Selectors build querysets, apply filters and can use presenters for already-queried aggregate payloads.
+- Services mutate state, synchronize related models, trigger notifications and can use presenters for generated files or notifications.
 - Serializers validate input and shape output.
+- Presenters keep shared response-formatting helpers that must not live in serializers when selectors or services need them.
 - Models define persistence and low-level domain constraints.
 
 Frontend page code should also stay thin:
@@ -62,6 +64,7 @@ Current rules:
 - Import domain models from `apps.schools.models`; keep concrete model module paths internal to the package.
 - Import read-only query helpers from `apps/schools/selectors/<domain>.py`.
 - Import write/business operations from `apps/schools/services/<domain>.py`.
+- Import shared payload-formatting helpers from `apps/schools/presenters/<domain>.py`; selectors and services should not import from `apps/schools/serializers`.
 - Keep work-panel membership lookups in `apps/schools/api/memberships.py`, because they are HTTP-facing authorization helpers.
 - Keep dashboard payload aggregation in `apps/schools/selectors/dashboard.py`, because the view should only serialize the final payload.
 
