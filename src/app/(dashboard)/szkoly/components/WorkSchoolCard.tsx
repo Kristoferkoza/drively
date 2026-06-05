@@ -6,6 +6,7 @@ import { BgIcon } from '@/components/BgIcon';
 import { SchoolMembershipAccess } from '@/components/work-permissions/SchoolMembershipAccess';
 
 import { cn } from '@/lib/cn';
+import { schoolRoutes } from '@/lib/routes';
 
 import type { SchoolMembership } from '../lib/schemas';
 
@@ -16,7 +17,9 @@ export const WorkSchoolCard = ({
 }) => (
     <li>
         <Link
-            href={`/szkoly/${membership.uuid}`}
+            href={schoolRoutes.dashboard.format({
+                schoolUuid: membership.uuid,
+            })}
             className={cn(
                 'group border-border bg-card block w-full rounded-2xl border p-5 text-left',
                 'hover:border-primary/60 transition-all duration-200 hover:shadow-md',

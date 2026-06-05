@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import {
     mkdirSync,
-    readdirSync,
     readFileSync,
+    readdirSync,
     rmSync,
     statSync,
     writeFileSync,

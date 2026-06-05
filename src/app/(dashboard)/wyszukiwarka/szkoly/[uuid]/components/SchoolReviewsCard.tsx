@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { appendQueryString, searchRoutes } from '@/lib/routes';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 import type { Review } from '../lib/schemas';
@@ -28,7 +29,10 @@ const getReviewsHref = (
     if (selectedCategory) params.set('kategoria', selectedCategory);
 
     const query = params.toString();
-    return `/wyszukiwarka/szkoly/${schoolUuid}/opinie${query ? `?${query}` : ''}`;
+    return appendQueryString(
+        searchRoutes.schoolReviews.format({ schoolUuid }),
+        query,
+    );
 };
 
 export const SchoolReviewsCard = ({

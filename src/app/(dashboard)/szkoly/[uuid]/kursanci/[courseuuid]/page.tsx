@@ -4,6 +4,8 @@ import { Users } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
@@ -38,7 +40,9 @@ export default async function StudentDetailsPage({
                 title="Szczegóły kursanta"
                 icon={Users}
                 iconColor="purple"
-                backLinkHref={`/szkoly/${uuid}/kursanci`}
+                backLinkHref={schoolRoutes.students.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do kursantów"
             />
 

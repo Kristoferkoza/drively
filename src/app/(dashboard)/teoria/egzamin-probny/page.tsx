@@ -4,6 +4,8 @@ import { ClipboardList } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getTheoryDashboardPath } from '@/lib/routes';
+
 import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
@@ -36,7 +38,9 @@ export default async function ExamSessionPage({
                 icon={ClipboardList}
                 title="Egzamin próbny"
                 description="32 pytania · 25 minut · warunki zbliżone do egzaminu"
-                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
+                backLinkHref={getTheoryDashboardPath(
+                    selectedLicenseCategoryCode,
+                )}
                 backLinkText="Wróć do teorii"
             />
 

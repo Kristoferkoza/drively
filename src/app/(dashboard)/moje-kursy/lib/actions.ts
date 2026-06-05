@@ -2,6 +2,7 @@
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
+import { myCourseRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -20,8 +21,8 @@ const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 
 const COURSE_PATHS = (courseUuid: string) => [
-    '/moje-kursy',
-    `/moje-kursy/${courseUuid}`,
+    myCourseRoutes.list.format(),
+    myCourseRoutes.details.format({ courseUuid }),
 ];
 
 const getStateExamInput = (

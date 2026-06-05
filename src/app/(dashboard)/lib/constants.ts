@@ -9,6 +9,13 @@ import {
     Users,
 } from 'lucide-react';
 
+import {
+    myCourseRoutes,
+    schoolRoutes,
+    searchRoutes,
+    theoryRoutes,
+} from '@/lib/routes';
+
 import type { DashboardNavState } from './schemas';
 import { hasSchools, resolveHref, workHref } from './utils';
 
@@ -54,7 +61,7 @@ const navItems: NavItem[] = [
         key: 'myCourses',
         icon: ClipboardList,
         label: 'Moje kursy',
-        href: '/moje-kursy',
+        href: myCourseRoutes.list.format(),
         show: (nav) => nav.hasEnrollments && !nav.hideLearningSection,
         mobile: 'tab',
         tabPriority: 15,
@@ -63,7 +70,7 @@ const navItems: NavItem[] = [
         key: 'theory',
         icon: BookOpen,
         label: 'Nauka teorii',
-        href: '/teoria',
+        href: theoryRoutes.dashboard.format(),
         show: (nav) => !nav.hideLearningSection,
         mobile: 'tab',
         tabPriority: 20,
@@ -81,7 +88,7 @@ const navItems: NavItem[] = [
         key: 'search',
         icon: Search,
         label: 'Wyszukiwarka',
-        href: '/wyszukiwarka',
+        href: searchRoutes.root.format(),
         show: (nav) => !nav.hideLearningSection,
         mobile: 'hidden',
     },
@@ -187,6 +194,6 @@ export const getWorkSchoolSubItems = (nav: DashboardNavState): NavSubItem[] => {
     return nav.schools.map((s) => ({
         key: `school-${s.uuid}`,
         label: s.name,
-        href: `/szkoly/${s.uuid}`,
+        href: schoolRoutes.dashboard.format({ schoolUuid: s.uuid }),
     }));
 };

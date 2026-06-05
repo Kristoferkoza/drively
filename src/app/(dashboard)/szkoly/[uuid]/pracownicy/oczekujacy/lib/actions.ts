@@ -1,6 +1,7 @@
 'use server';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
+import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
@@ -16,8 +17,8 @@ const getSuccessMessage = (action: 'approve' | 'reject') =>
         : 'Zgłoszenie zostało odrzucone.';
 
 const getStaffRequestPaths = (schoolUuid: string) => [
-    `/szkoly/${schoolUuid}/pracownicy`,
-    `/szkoly/${schoolUuid}/pracownicy/oczekujacy`,
+    schoolRoutes.staff.format({ schoolUuid }),
+    schoolRoutes.staffRequests.format({ schoolUuid }),
 ];
 
 const updatePendingStaffRequest = async (

@@ -2,6 +2,7 @@
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
@@ -26,11 +27,11 @@ const getCoordinateValue = (value: string): number | null => {
 };
 
 const getSettingsPaths = (schoolUuid: string) => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/ustawienia`,
-    `/szkoly/${schoolUuid}/ustawienia/dane`,
-    `/szkoly/${schoolUuid}/ustawienia/organizacja`,
-    `/szkoly/${schoolUuid}/ustawienia/preferencje`,
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.settings.format({ schoolUuid }),
+    schoolRoutes.settingsData.format({ schoolUuid }),
+    schoolRoutes.settingsOrganization.format({ schoolUuid }),
+    schoolRoutes.settingsPreferences.format({ schoolUuid }),
 ];
 
 const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {

@@ -5,6 +5,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -109,9 +110,9 @@ const getCourseOfferUpdateInput = (
 };
 
 const getPricingPaths = (schoolUuid: string) => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/cennik`,
-    '/wyszukiwarka/szkoly',
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.pricing.format({ schoolUuid }),
+    searchRoutes.schools.format(),
 ];
 
 const courseOfferMutationSucceeded = (result: CourseOfferMutationResult) =>

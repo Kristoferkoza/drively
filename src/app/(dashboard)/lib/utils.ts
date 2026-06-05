@@ -1,3 +1,5 @@
+import { schoolRoutes } from '@/lib/routes';
+
 import type { DashboardNavState } from './schemas';
 
 export const resolveHref = (
@@ -8,8 +10,11 @@ export const resolveHref = (
 export const hasSchools = (nav: DashboardNavState) => nav.schools.length > 0;
 
 export const workHref = (nav: DashboardNavState) => {
-    if (nav.schools.length === 1) return `/szkoly/${nav.schools[0].uuid}`;
-    return '/szkoly';
+    if (nav.schools.length === 1)
+        return schoolRoutes.dashboard.format({
+            schoolUuid: nav.schools[0].uuid,
+        });
+    return schoolRoutes.list.format();
 };
 
 // Safer "active" check than startsWith for some routes

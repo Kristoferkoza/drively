@@ -2,6 +2,8 @@ import { createDateColumn, createDetailsColumn } from '@/components/columns';
 import { createColumn } from '@/components/static-table';
 import { PermissionsSummary } from '@/components/work-permissions/PermissionsSummary';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import type { StaffMember } from '../lib/schemas';
 import { StaffStatusBadge } from './StaffStatusBadge';
 
@@ -23,7 +25,10 @@ export const staffColumns = [
         cell: (row) => <PermissionsSummary permissions={row.permissions} />,
     }),
     createDateColumn<StaffMember>('joinDate', 'Dołączył', 'monthYear'),
-    createDetailsColumn<StaffMember>(
-        (row) => `/szkoly/${row.schoolUuid}/pracownicy/${row.uuid}`,
+    createDetailsColumn<StaffMember>((row) =>
+        schoolRoutes.staffMember.format({
+            schoolUuid: row.schoolUuid,
+            staffUuid: row.uuid,
+        }),
     ),
 ];

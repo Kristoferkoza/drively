@@ -2,6 +2,8 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 
+import { searchRoutes } from '@/lib/routes';
+
 import type { MyCourse } from '../lib/schemas';
 import { sortMyCourses } from '../lib/utils';
 import { CourseCard } from './CourseCard';
@@ -16,7 +18,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
                 description="Nie masz jeszcze aktywnego kursu w aplikacji Drively."
                 buttonText="Znajdź kurs"
                 buttonIcon={SearchIcon}
-                buttonHref="/wyszukiwarka/wybierz-kategorie"
+                buttonHref={searchRoutes.categoryPicker.format()}
             />
         );
     }

@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { appendQueryString, searchRoutes } from '@/lib/routes';
 
 interface CheckoutHeaderProps {
     courseUuid: string;
@@ -32,7 +33,7 @@ const buildBackHref = ({
     }
 
     const qs = params.toString();
-    return `/wyszukiwarka/kursy/${courseUuid}${qs ? `?${qs}` : ''}`;
+    return appendQueryString(searchRoutes.course.format({ courseUuid }), qs);
 };
 
 export const CheckoutHeader = (props: CheckoutHeaderProps) => {

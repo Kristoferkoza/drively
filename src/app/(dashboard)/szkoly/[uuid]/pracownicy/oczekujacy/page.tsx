@@ -3,6 +3,8 @@ import { Users } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { PendingStaffList } from './components/PendingStaffList';
 import { getPendingStaffRequests } from './lib/api';
@@ -26,7 +28,7 @@ export default async function PendingStaffPage({
                 description="Pracownicy, którzy czekają na zatwierdzenie"
                 icon={Users}
                 iconColor="purple"
-                backLinkHref={`/szkoly/${uuid}/pracownicy`}
+                backLinkHref={schoolRoutes.staff.format({ schoolUuid: uuid })}
                 backLinkText="Wróć do listy pracowników"
             />
 

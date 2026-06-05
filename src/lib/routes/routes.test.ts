@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { myCourseRoutes } from './my-courses';
+import { appendQueryString, routePath } from './path';
+import { schoolRoutes } from './schools';
+import { searchRoutes } from './search';
+import { getTheoryDashboardPath, theoryRoutes } from './theory';
+
+describe('application route builders', () => {
+    it('formats school routes', () => {
+        assert.equal(
+            schoolRoutes.student.format({
+                schoolUuid: 'school uuid',
+                courseUuid: 'course/uuid',
+            }),
+            '/szkoly/school%20uuid/kursanci/course%2Fuuid',
+        );
+        assert.equal(
+            schoolRoutes.staffRequests.format({ schoolUuid: 'school-uuid' }),
+            '/szkoly/school-uuid/pracownicy/oczekujacy',
+        );
+    });
+
+    it('formats my course routes', () => {
+        assert.equal(myCourseRoutes.list.format(), '/moje-kursy');
+        assert.equal(
+            myCourseRoutes.details.format({ courseUuid: 'course-uuid' }),
+            '/moje-kursy/course-uuid',
+        );
+    });
+
+    it('formats search routes', () => {
+        assert.equal(searchRoutes.schools.format(), '/wyszukiwarka/szkoly');
+        assert.equal(
+            searchRoutes.courseCheckoutSuccess.format({
+                courseUuid: 'course-uuid',
+            }),
+            '/wyszukiwarka/kursy/course-uuid/platnosc/sukces',
+        );
+    });
+
+    it('formats theory routes with license category query', () => {
+        assert.equal(
+            theoryRoutes.category.format({ categoryId: 'basic' }),
+            '/teoria/kategorie/basic',
+        );
+        assert.equal(getTheoryDashboardPath('B'), '/teoria?licenseCategory=B');
+    });
+
+    it('appends query strings only when present', () => {
+        assert.equal(
+            appendQueryString('/wyszukiwarka/szkoly', 'category=B'),
+            '/wyszukiwarka/szkoly?category=B',
+        );
+        assert.equal(
+            appendQueryString('/wyszukiwarka/szkoly', ''),
+            '/wyszukiwarka/szkoly',
+        );
+    });
+
+    it('throws when a route param is missing at runtime', () => {
+        const route = routePath('/szkoly/{schoolUuid}');
+
+        assert.throws(
+            () =>
+                route.format({
+                    schoolUuid: '',
+                }),
+            /Missing value for route param/,
+        );
+    });
+});

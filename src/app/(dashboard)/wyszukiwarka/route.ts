@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 
+import { searchRoutes } from '@/lib/routes';
+
 export async function GET() {
-    redirect(`/wyszukiwarka/wybierz-kategorie`);
+    redirect(searchRoutes.categoryPicker.format());
 }

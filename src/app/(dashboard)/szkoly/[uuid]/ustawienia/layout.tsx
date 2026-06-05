@@ -2,6 +2,8 @@ import { Settings } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolSettingsTabs } from './SchoolSettingsTabs';
 import { getSchoolSettingsTabValues } from './lib/constants';
@@ -26,7 +28,9 @@ export default async function SchoolSettingsLayout({
                 description="Zarządzaj danymi, organizacją i preferencjami szkoły"
                 icon={Settings}
                 iconColor="gray"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

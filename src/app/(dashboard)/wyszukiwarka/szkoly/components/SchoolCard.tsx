@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { LicenseCategoryCode } from '@/lib/category';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPercent } from '@/lib/formatters/number';
+import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
 import { pickCourse } from '../lib/utils';
@@ -28,7 +29,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
         school.imageUrl ||
         'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
-    const href = `/wyszukiwarka/szkoly/${school.uuid}${
+    const href = `${searchRoutes.school.format({ schoolUuid: school.uuid })}${
         selectedCategory
             ? `?${new URLSearchParams({ kategoria: selectedCategory })}`
             : ''

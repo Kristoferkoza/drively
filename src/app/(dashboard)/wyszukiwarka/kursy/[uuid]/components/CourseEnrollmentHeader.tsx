@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
+import { searchRoutes } from '@/lib/routes';
+
 export const CourseEnrollmentHeader = ({
     courseName,
     schoolUuid,
@@ -19,7 +21,7 @@ export const CourseEnrollmentHeader = ({
             aria-label="Wróć"
             asChild
         >
-            <Link href={`/wyszukiwarka/szkoly/${schoolUuid}`}>
+            <Link href={searchRoutes.school.format({ schoolUuid })}>
                 <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
             </Link>
         </Button>

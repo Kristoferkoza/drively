@@ -110,7 +110,9 @@ export async function query<S extends z.ZodTypeAny>(
 export async function query<S extends z.ZodTypeAny>(
     path: string,
     schema: S,
-    options: BaseOptions<z.output<S>> & { fallback: FallbackValue<z.output<S>> },
+    options: BaseOptions<z.output<S>> & {
+        fallback: FallbackValue<z.output<S>>;
+    },
 ): Promise<z.output<S>>;
 
 // Overload 3: With `select`, no fallback.

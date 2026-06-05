@@ -3,6 +3,7 @@
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
 import type { CourseExamWriteInput } from '@/lib/course-exams/schemas';
+import { schoolRoutes } from '@/lib/routes';
 
 import {
     createSchoolCourseExamService,
@@ -70,10 +71,15 @@ const getExamPaths = (
     schoolUuid: string,
     enrollmentUuid?: string,
 ): string[] => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/egzaminy`,
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.exams.format({ schoolUuid }),
     ...(enrollmentUuid
-        ? [`/szkoly/${schoolUuid}/kursanci/${enrollmentUuid}`]
+        ? [
+              schoolRoutes.student.format({
+                  schoolUuid,
+                  courseUuid: enrollmentUuid,
+              }),
+          ]
         : []),
 ];
 

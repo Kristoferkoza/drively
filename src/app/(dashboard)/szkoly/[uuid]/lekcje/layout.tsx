@@ -2,6 +2,8 @@ import { Calendar } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { LessonsTabs } from './LessonsTabs';
 
@@ -21,7 +23,9 @@ export default async function LessonsLayout({
                 title="Twoje lekcje"
                 description="Przeglądaj nadchodzące i przeszłe jazdy"
                 icon={Calendar}
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

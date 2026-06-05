@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { parseAsString, useQueryStates } from 'nuqs';
 
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
+import { appendQueryString, searchRoutes } from '@/lib/routes';
 import { parseCsvUnique } from '@/utils/csv';
 
 import type { CourseExtra, Instructor, SchoolCourse } from '../lib/schemas';
@@ -33,7 +34,10 @@ const buildCheckoutHref = ({
     if (extras) params.set('extras', extras);
 
     const qs = params.toString();
-    return `/wyszukiwarka/kursy/${courseUuid}/platnosc${qs ? `?${qs}` : ''}`;
+    return appendQueryString(
+        searchRoutes.courseCheckout.format({ courseUuid }),
+        qs,
+    );
 };
 
 export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {

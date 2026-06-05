@@ -2,6 +2,7 @@
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
+import { schoolRoutes } from '@/lib/routes';
 import {
     type DayAvailability,
     type DayOfWeek,
@@ -131,9 +132,9 @@ const toDateExceptionsPayload = (
     }));
 
 const getAvailabilityPaths = (schoolUuid: string) => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/dostepnosc`,
-    `/szkoly/${schoolUuid}/ustawienia/dostepnosc`,
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.availability.format({ schoolUuid }),
+    schoolRoutes.settingsAvailability.format({ schoolUuid }),
 ];
 
 const updateAvailability = async ({

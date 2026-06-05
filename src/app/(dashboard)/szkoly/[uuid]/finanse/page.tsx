@@ -7,6 +7,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { appendQueryString, schoolRoutes } from '@/lib/routes';
 
 import { FinancesChart } from '../(finances)/components/FinancesChart';
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -35,7 +36,10 @@ const buildExportHref = (
     if (params.do) searchParams.set('do', params.do);
 
     const query = searchParams.toString();
-    return `/szkoly/${uuid}/finanse/export${query ? `?${query}` : ''}`;
+    return appendQueryString(
+        schoolRoutes.financesExport.format({ schoolUuid: uuid }),
+        query,
+    );
 };
 
 export default async function FinancePage({
@@ -72,7 +76,9 @@ export default async function FinancePage({
                 description="Monitoruj płatności kursów, przychody i zaległości."
                 icon={Wallet}
                 iconColor="purple"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             >
                 <Button asChild variant="outline" size="sm">

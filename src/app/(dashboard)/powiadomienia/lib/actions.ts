@@ -31,7 +31,8 @@ export const markNotificationAsReadAction = async (
             success: true,
             unreadCount: result.unreadCount,
         }),
-        errorMessage: 'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
+        errorMessage:
+            'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
         logLabel: 'markNotificationAsReadAction',
     });
 };

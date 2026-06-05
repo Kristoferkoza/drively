@@ -4,6 +4,8 @@ import { User } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
 import { getSchoolStaffMember } from '../lib/api';
@@ -25,7 +27,7 @@ export default async function StaffMemberDetailsPage({
                 title="Szczegóły pracownika"
                 icon={User}
                 iconColor="purple"
-                backLinkHref={`/szkoly/${uuid}/pracownicy`}
+                backLinkHref={schoolRoutes.staff.format({ schoolUuid: uuid })}
                 backLinkText="Wróć do listy pracowników"
             />
 

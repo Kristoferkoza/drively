@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatMoney } from '@/lib/formatters/money';
+import { searchRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
@@ -267,7 +268,7 @@ export const CourseDetails = ({
                         ) : null}
 
                         <Button variant="ghost" className="w-full" asChild>
-                            <Link href="/wyszukiwarka/wybierz-kategorie">
+                            <Link href={searchRoutes.categoryPicker.format()}>
                                 Znajdź kolejny kurs
                             </Link>
                         </Button>

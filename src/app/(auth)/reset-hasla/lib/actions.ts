@@ -31,10 +31,7 @@ export const resetPassword = async (
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,
-            message: await parseApiErrorMessage(
-                response,
-                INVALID_DATA_MESSAGE,
-            ),
+            message: await parseApiErrorMessage(response, INVALID_DATA_MESSAGE),
         }),
         success: () => ({ success: true }),
         errorMessage: UNEXPECTED_SERVER_ERROR,

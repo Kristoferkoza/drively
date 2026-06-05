@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { schoolRoutes } from '@/lib/routes';
 
 const dashboardCardHeaderVariants = cva('space-y-0', {
     variants: {
@@ -208,7 +209,7 @@ export const DashboardCardWrapper = ({
 
     return (
         <Link
-            href={`/szkoly/${schoolUuid}/${href}`}
+            href={schoolRoutes.section.format({ schoolUuid, section: href })}
             className="group focus-ring block rounded-2xl"
             aria-label={`${title} - przejdź do szczegółów`}
         >

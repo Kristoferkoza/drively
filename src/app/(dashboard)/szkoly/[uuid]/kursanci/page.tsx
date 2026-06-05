@@ -4,6 +4,7 @@ import type { SearchParams } from 'nuqs/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { StudentsList } from './components/StudentsList';
@@ -56,7 +57,9 @@ export default async function StudentsPage({
                 title="Kursanci"
                 icon={Users}
                 iconColor="purple"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

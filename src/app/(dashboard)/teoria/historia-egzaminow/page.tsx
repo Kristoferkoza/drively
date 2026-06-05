@@ -4,6 +4,8 @@ import { History } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getTheoryDashboardPath } from '@/lib/routes';
+
 import { TheoryExamAttemptsSection } from '../components/TheoryExamAttemptsSection';
 import { getExamAttempts } from '../lib/exam-attempts';
 import {
@@ -38,7 +40,9 @@ export default async function TheoryExamHistoryPage({
                 icon={History}
                 title="Historia egzaminów"
                 description="Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy."
-                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
+                backLinkHref={getTheoryDashboardPath(
+                    selectedLicenseCategoryCode,
+                )}
                 backLinkText="Wróć do teorii"
             />
 

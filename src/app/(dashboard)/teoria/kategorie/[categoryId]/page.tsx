@@ -5,6 +5,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { getTheoryDashboardPath } from '@/lib/routes';
+
 import {
     findTheoryCategoryByRouteParam,
     getTheoryCategories,
@@ -60,7 +62,9 @@ export default async function TheoryCategoryPage({
                 iconColor={category.iconColor}
                 title={category.name}
                 description={category.description}
-                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
+                backLinkHref={getTheoryDashboardPath(
+                    selectedLicenseCategoryCode,
+                )}
                 backLinkText="Wróć do teorii"
             />
 

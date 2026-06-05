@@ -6,6 +6,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { createFieldGetter } from '@/lib/form';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -62,8 +63,8 @@ const toPublishedAt = (value?: string): string | undefined => {
 };
 
 const getAnnouncementPaths = (schoolUuid: string) => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/ogloszenia`,
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.announcements.format({ schoolUuid }),
 ];
 
 const parseCreateAnnouncementInput = (

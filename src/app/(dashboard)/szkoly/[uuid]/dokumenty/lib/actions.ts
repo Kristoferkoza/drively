@@ -2,6 +2,7 @@
 
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -26,11 +27,16 @@ const getDocumentPaths = (
     schoolUuid: string,
     enrollmentUuid?: string,
 ): string[] => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/dokumenty`,
-    `/szkoly/${schoolUuid}/kursanci`,
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.documents.format({ schoolUuid }),
+    schoolRoutes.students.format({ schoolUuid }),
     ...(enrollmentUuid
-        ? [`/szkoly/${schoolUuid}/kursanci/${enrollmentUuid}`]
+        ? [
+              schoolRoutes.student.format({
+                  schoolUuid,
+                  courseUuid: enrollmentUuid,
+              }),
+          ]
         : []),
 ];
 

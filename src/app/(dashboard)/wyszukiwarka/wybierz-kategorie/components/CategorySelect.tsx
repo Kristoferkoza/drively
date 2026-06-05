@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { SectionHeader } from '@/components/SectionHeader';
 
 import type { LicenseCategory, LicenseCategoryCode } from '@/lib/category';
+import { appendQueryString, searchRoutes } from '@/lib/routes';
 
 import { AvailableCategories } from './AvailableCategories';
 import { CategorySelectCTA } from './CategorySelectCTA';
@@ -28,7 +29,7 @@ export const CategorySelect = ({
         if (!selectedCategory) return;
 
         const qs = new URLSearchParams({ kategoria: selectedCategory });
-        router.push(`/wyszukiwarka/szkoly?${qs.toString()}`);
+        router.push(appendQueryString(searchRoutes.schools.format(), qs));
     }, [router, selectedCategory]);
 
     return (

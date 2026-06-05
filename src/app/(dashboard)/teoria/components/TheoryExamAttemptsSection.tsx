@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatDuration } from '@/lib/formatters/number';
+import { theoryRoutes } from '@/lib/routes';
 
 import type { ExamAttempt } from '../lib/exam-attempts';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
@@ -85,7 +86,7 @@ export const TheoryExamAttemptsSection = ({
 }: TheoryExamAttemptsSectionProps) => {
     const visibleAttempts = attempts.slice(0, limit);
     const historyHref = getTheoryHrefWithLicenseCategory(
-        '/teoria/historia-egzaminow',
+        theoryRoutes.examHistory.format(),
         licenseCategoryCode,
     );
     const hasAttempts = visibleAttempts.length > 0;
@@ -132,7 +133,7 @@ export const TheoryExamAttemptsSection = ({
                         <Button asChild size="sm">
                             <Link
                                 href={getTheoryHrefWithLicenseCategory(
-                                    '/teoria/egzamin-probny',
+                                    theoryRoutes.exam.format(),
                                     licenseCategoryCode,
                                 )}
                             >

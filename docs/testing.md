@@ -20,6 +20,7 @@ The first test batch covers code that is deterministic and independent from Reac
 src/server/path.ts
 src/server/api-paths/*
 src/lib/formatters/*
+src/lib/routes/*
 src/lib/schemas/transforms.ts
 src/lib/api-errors.ts
 src/app/(dashboard)/teoria/hooks/theory-practice-flow-state.ts
@@ -29,6 +30,7 @@ The covered behaviors include:
 
 - type-safe path formatting, URL encoding and missing runtime parameters,
 - domain API path builders for auth, schools, student courses and theory,
+- frontend application route builders for schools, my courses, search and theory,
 - date, time, money, percent and duration formatting,
 - API snake_case to camelCase schema preprocessing,
 - API error-message and field-error parsing, including top-level action field arrays,
@@ -40,7 +42,6 @@ Keep unit tests close to the tested module and use the `*.test.ts` suffix. Prefe
 
 Good candidates for the next batches:
 
-- route builders for frontend application URLs, once added,
 - pagination and search-param helpers,
 - server-action payload builders,
 - status label/badge mapping,

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { formatDateTime } from '@/lib/formatters/date';
+import { theoryRoutes } from '@/lib/routes';
 
 import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
@@ -59,11 +60,11 @@ export const MistakesQuizClient = ({
 
     const currentQuestion = quiz.currentQuestion;
     const theoryHref = getTheoryHrefWithLicenseCategory(
-        '/teoria',
+        theoryRoutes.dashboard.format(),
         licenseCategoryCode,
     );
     const trialExamHref = getTheoryHrefWithLicenseCategory(
-        '/teoria/egzamin-probny',
+        theoryRoutes.exam.format(),
         licenseCategoryCode,
     );
 

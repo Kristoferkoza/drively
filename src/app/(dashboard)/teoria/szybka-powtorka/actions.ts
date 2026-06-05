@@ -2,11 +2,11 @@
 
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-import type { QuickReviewAnswerKey } from '../lib/quick-review';
 import {
     submitPracticeAnswer,
     type PracticeAnswerResult,
 } from '../lib/practice-answer-actions';
+import type { QuickReviewAnswerKey } from '../lib/quick-review';
 
 export type QuickReviewAnswerResult = PracticeAnswerResult;
 

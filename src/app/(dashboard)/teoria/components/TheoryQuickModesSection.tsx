@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 
 import { AlertCircle, ClipboardList, Zap } from 'lucide-react';
 
+import { theoryRoutes } from '@/lib/routes';
+
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import { QuickModeCard } from './QuickModeCard';
 
@@ -28,7 +30,7 @@ export const TheoryQuickModesSection = ({
                 onClick={() =>
                     router.push(
                         getTheoryHrefWithLicenseCategory(
-                            '/teoria/egzamin-probny',
+                            theoryRoutes.exam.format(),
                             licenseCategoryCode,
                         ),
                     )
@@ -45,7 +47,7 @@ export const TheoryQuickModesSection = ({
                     onClick={() =>
                         router.push(
                             getTheoryHrefWithLicenseCategory(
-                                '/teoria/szybka-powtorka',
+                                theoryRoutes.quickReview.format(),
                                 licenseCategoryCode,
                             ),
                         )
@@ -65,7 +67,7 @@ export const TheoryQuickModesSection = ({
                     onClick={() =>
                         router.push(
                             getTheoryHrefWithLicenseCategory(
-                                '/teoria/twoje-bledy',
+                                theoryRoutes.mistakes.format(),
                                 licenseCategoryCode,
                             ),
                         )

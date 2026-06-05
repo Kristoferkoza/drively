@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 
+import { getTheoryDashboardPath } from '@/lib/routes';
+
 import { useExamSession } from '../hooks/useExamSession';
 import { ExamErrorState } from './ExamErrorState';
 import { ExamLoadingState } from './ExamLoadingState';
@@ -53,9 +55,7 @@ export const ExamClient = ({ licenseCategoryCode }: ExamClientProps) => {
                 session={session}
                 onRestart={startNewSession}
                 onBack={() =>
-                    router.push(
-                        `/teoria?licenseCategory=${licenseCategoryCode}`,
-                    )
+                    router.push(getTheoryDashboardPath(licenseCategoryCode))
                 }
             />
         );

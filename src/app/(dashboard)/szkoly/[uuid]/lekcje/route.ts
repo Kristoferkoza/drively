@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrRedirect } from '../lib/access';
 import { tabOptions } from './lib/constants';
 
@@ -12,8 +14,13 @@ export async function GET(
 
     await getSchoolAccessOrRedirect(uuid, {
         requireGroupsAny: ['lessonView'],
-        redirectTo: `/szkoly/${uuid}`,
+        redirectTo: schoolRoutes.dashboard.format({ schoolUuid: uuid }),
     });
 
-    redirect(`/szkoly/${uuid}/lekcje/${defaultTabValue}`);
+    redirect(
+        schoolRoutes.lessonTab.format({
+            schoolUuid: uuid,
+            tab: defaultTabValue,
+        }),
+    );
 }

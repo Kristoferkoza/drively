@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Form } from '@/components/ui/form';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { appendQueryString, searchRoutes } from '@/lib/routes';
 
 import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
 import { createCourseEnrollmentAction } from '../lib/actions';
@@ -108,7 +109,12 @@ export const CourseCheckout = ({
 
             const qs = params.toString();
             router.push(
-                `/wyszukiwarka/kursy/${course.uuid}/platnosc/sukces${qs ? `?${qs}` : ''}`,
+                appendQueryString(
+                    searchRoutes.courseCheckoutSuccess.format({
+                        courseUuid: course.uuid,
+                    }),
+                    qs,
+                ),
             );
         });
     };

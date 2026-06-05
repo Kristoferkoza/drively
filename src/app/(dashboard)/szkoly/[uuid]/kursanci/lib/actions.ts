@@ -6,6 +6,7 @@ import {
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import { updateSchoolStudentReadiness } from './api';
@@ -66,9 +67,9 @@ export const updateStudentReadiness = async (
             updateSchoolStudentReadiness(schoolUuid, courseUuid, input),
         isSuccess: Boolean,
         revalidate: () => [
-            `/szkoly/${schoolUuid}`,
-            `/szkoly/${schoolUuid}/kursanci`,
-            `/szkoly/${schoolUuid}/kursanci/${courseUuid}`,
+            schoolRoutes.dashboard.format({ schoolUuid }),
+            schoolRoutes.students.format({ schoolUuid }),
+            schoolRoutes.student.format({ schoolUuid, courseUuid }),
         ],
         success: () => ({
             success: true,

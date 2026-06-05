@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 
 import { TabNav } from '@/components/tab-nav';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import {
     getSchoolSettingsTabOptionsByValues,
     type SchoolSettingsTabValue,
@@ -25,7 +27,10 @@ export function SchoolSettingsTabs({
     );
 
     return (
-        <TabNav baseHref={`/szkoly/${uuid}/ustawienia`} options={options}>
+        <TabNav
+            baseHref={schoolRoutes.settings.format({ schoolUuid: uuid })}
+            options={options}
+        >
             {children}
         </TabNav>
     );

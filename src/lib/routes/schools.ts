@@ -1,0 +1,35 @@
+import { routePath } from './path';
+
+export const schoolRoutes = {
+    list: routePath('/szkoly'),
+    dashboard: routePath('/szkoly/{schoolUuid}'),
+    section: routePath('/szkoly/{schoolUuid}/{section}'),
+    availability: routePath('/szkoly/{schoolUuid}/dostepnosc'),
+    lessons: routePath('/szkoly/{schoolUuid}/lekcje'),
+    lessonTab: routePath('/szkoly/{schoolUuid}/lekcje/{tab}'),
+    settings: routePath('/szkoly/{schoolUuid}/ustawienia'),
+    settingsTab: routePath('/szkoly/{schoolUuid}/ustawienia/{tab}'),
+    settingsAvailability: routePath(
+        '/szkoly/{schoolUuid}/ustawienia/dostepnosc',
+    ),
+    settingsData: routePath('/szkoly/{schoolUuid}/ustawienia/dane'),
+    settingsOrganization: routePath(
+        '/szkoly/{schoolUuid}/ustawienia/organizacja',
+    ),
+    settingsPreferences: routePath(
+        '/szkoly/{schoolUuid}/ustawienia/preferencje',
+    ),
+    pricing: routePath('/szkoly/{schoolUuid}/cennik'),
+    students: routePath('/szkoly/{schoolUuid}/kursanci'),
+    student: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}'),
+    staff: routePath('/szkoly/{schoolUuid}/pracownicy'),
+    staffMember: routePath('/szkoly/{schoolUuid}/pracownicy/{staffUuid}'),
+    staffRequests: routePath('/szkoly/{schoolUuid}/pracownicy/oczekujacy'),
+    vehicles: routePath('/szkoly/{schoolUuid}/pojazdy'),
+    documents: routePath('/szkoly/{schoolUuid}/dokumenty'),
+    finances: routePath('/szkoly/{schoolUuid}/finanse'),
+    financesExport: routePath('/szkoly/{schoolUuid}/finanse/export'),
+    exams: routePath('/szkoly/{schoolUuid}/egzaminy'),
+    reviews: routePath('/szkoly/{schoolUuid}/opinie'),
+    announcements: routePath('/szkoly/{schoolUuid}/ogloszenia'),
+} as const;

@@ -2,6 +2,8 @@ import type { SearchParams } from 'nuqs/server';
 
 import { EmptyState } from '@/components/EmptyState';
 
+import { searchRoutes } from '@/lib/routes';
+
 import { SchoolDetails } from './components/SchoolDetails';
 import { getSchoolDetails } from './lib/api';
 import { loadSchoolDetailsSearchParams } from './lib/search-params';
@@ -26,7 +28,7 @@ export default async function SchoolDetailsPage({
             <EmptyState
                 title="Nie znaleźliśmy szukanej szkoły"
                 buttonText="Wróć do wyszukiwarki"
-                buttonHref="/wyszukiwarka/szkoly"
+                buttonHref={searchRoutes.schools.format()}
             />
         );
 

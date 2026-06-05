@@ -7,6 +7,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { parseApiErrorResponse, parseApiFieldErrors } from '@/lib/api-errors';
+import { myCourseRoutes, schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
@@ -52,10 +53,10 @@ interface LessonRescheduleInput extends LessonMutationInput {
 }
 
 const getLessonPaths = (schoolUuid: string) => [
-    '/moje-kursy',
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/lekcje/nadchodzace`,
-    `/szkoly/${schoolUuid}/lekcje/przeszle`,
+    myCourseRoutes.list.format(),
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
+    schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
 ];
 
 const getStringValue = (formData: FormData, name: string): string => {

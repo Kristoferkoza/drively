@@ -4,6 +4,8 @@ import type { SearchParams } from 'nuqs/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { NoticeBox } from '@/components/NoticeBox';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { StaffList } from './components/StaffList';
 import { getSchoolStaff } from './lib/api';
@@ -42,7 +44,9 @@ export default async function StaffPage({
                 title="Pracownicy"
                 icon={Users}
                 iconColor="purple"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 
@@ -55,7 +59,9 @@ export default async function StaffPage({
                             'Sprawdź listę oczekujących pracowników i zarządzaj ich dostępem do systemu.'
                         }
                         actionText="Przejdź do zgłoszeń"
-                        actionHref={`/szkoly/${uuid}/pracownicy/oczekujacy`}
+                        actionHref={schoolRoutes.staffRequests.format({
+                            schoolUuid: uuid,
+                        })}
                     />
                 ) : (
                     <NoticeBox

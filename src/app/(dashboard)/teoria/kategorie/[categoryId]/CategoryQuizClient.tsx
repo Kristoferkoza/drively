@@ -7,6 +7,8 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { theoryRoutes } from '@/lib/routes';
+
 import { TheoryPracticeEmptyState } from '../../components/TheoryPracticeEmptyState';
 import { TheoryPracticeSessionView } from '../../components/TheoryPracticeSessionView';
 import { useTheoryPracticeFlow } from '../../hooks/useTheoryPracticeFlow';
@@ -70,7 +72,7 @@ export const CategoryQuizClient = ({
 
     const currentQuestion = quiz.currentQuestion;
     const theoryHref = getTheoryHrefWithLicenseCategory(
-        '/teoria',
+        theoryRoutes.dashboard.format(),
         licenseCategoryCode,
     );
 
@@ -148,7 +150,7 @@ export const CategoryQuizClient = ({
                 <Button asChild variant="outline">
                     <Link
                         href={getTheoryHrefWithLicenseCategory(
-                            '/teoria/twoje-bledy',
+                            theoryRoutes.mistakes.format(),
                             licenseCategoryCode,
                         )}
                     >

@@ -4,6 +4,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
 import { formatMoney } from '@/lib/formatters/money';
+import { schoolRoutes } from '@/lib/routes';
 
 import type { SchoolStudent } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
@@ -86,7 +87,11 @@ export const getStudentColumns = (schoolUuid: string) => [
     }),
     createDateColumn<SchoolStudent>('startedAt', 'Start', 'date'),
     createDetailsColumn<SchoolStudent>(
-        (row) => `/szkoly/${schoolUuid}/kursanci/${row.uuid}`,
+        (row) =>
+            schoolRoutes.student.format({
+                schoolUuid,
+                courseUuid: row.uuid,
+            }),
         'Szczegóły',
     ),
 ];

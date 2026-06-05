@@ -4,6 +4,8 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 
+import { searchRoutes } from '@/lib/routes';
+
 import type { StudentCourse } from '../../lib/schemas';
 import { sortStudentCourses } from '../../lib/utils';
 import { CourseCard } from './CourseCard';
@@ -22,7 +24,7 @@ export const StudentCoursesSection = ({
                 description="Nie masz jeszcze przypisanych kursów."
                 buttonText="Szukaj kursu"
                 buttonIcon={SearchIcon}
-                buttonHref="/wyszukiwarka/wybierz-kategorie"
+                buttonHref={searchRoutes.categoryPicker.format()}
             />
         );
     }

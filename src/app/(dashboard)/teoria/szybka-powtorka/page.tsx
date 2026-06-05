@@ -4,6 +4,8 @@ import { Zap } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getTheoryDashboardPath } from '@/lib/routes';
+
 import { getTheoryCategories } from '../lib/categories';
 import {
     getTheoryLicenseCategories,
@@ -47,7 +49,9 @@ export default async function QuickReviewPage({
                 icon={Zap}
                 title="Szybka powtórka"
                 description="Krótki quiz z aktywnych błędów, nowych pytań i losowych pytań z banku."
-                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
+                backLinkHref={getTheoryDashboardPath(
+                    selectedLicenseCategoryCode,
+                )}
                 backLinkText="Wróć do teorii"
                 iconColor="purple"
             />

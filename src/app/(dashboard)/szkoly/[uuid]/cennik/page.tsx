@@ -3,6 +3,7 @@ import { BookOpen } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CourseOfferDialog } from './components/CourseOfferDialog';
@@ -26,7 +27,9 @@ export default async function PricingPage({
             <DashboardHeader
                 title="Cennik"
                 icon={BookOpen}
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             >
                 {canManagePricing && (

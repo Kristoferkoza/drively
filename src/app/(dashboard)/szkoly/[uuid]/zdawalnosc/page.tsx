@@ -2,6 +2,8 @@ import { Percent } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { PassRateSummaryCards } from './components/PassRateSummaryCards';
 import { PracticalExamAttemptsSection } from './components/PracticalExamAttemptsSection';
@@ -26,7 +28,9 @@ export default async function PassRatePage({
                 description="Analizuj realną zdawalność z praktycznych egzaminów WORD oraz historię podejść kursantów."
                 icon={Percent}
                 iconColor="green"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

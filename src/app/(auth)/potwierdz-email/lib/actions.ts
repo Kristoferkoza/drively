@@ -28,14 +28,11 @@ export const confirmEmail = async (payload: {
 
     return runMutationAction<Response, { success: boolean; message?: string }>({
         mutate: () =>
-            fetch(
-                getAuthUrl(authApiPaths.emailVerificationConfirm.format()),
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(validated.data),
-                },
-            ),
+            fetch(getAuthUrl(authApiPaths.emailVerificationConfirm.format()), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(validated.data),
+            }),
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,

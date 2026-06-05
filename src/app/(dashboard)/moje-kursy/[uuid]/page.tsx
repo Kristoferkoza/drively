@@ -4,6 +4,8 @@ import { ClipboardList } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { myCourseRoutes } from '@/lib/routes';
+
 import { CourseDetails } from '../components/CourseDetails';
 import {
     createMyCourseReviewAction,
@@ -34,7 +36,7 @@ export default async function MyCourseDetailsPage({
                 icon={ClipboardList}
                 title={title}
                 description="Szczegóły kursu, postęp i kontakt ze szkołą"
-                backLinkHref="/moje-kursy"
+                backLinkHref={myCourseRoutes.list.format()}
                 backLinkText="Wróć do kursów"
             />
 

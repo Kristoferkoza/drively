@@ -2,6 +2,8 @@ import { Megaphone } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { AnnouncementCreateDialog } from './components/AnnouncementCreateDialog';
 import { AnnouncementsDialogsController } from './components/AnnouncementsDialogsController';
@@ -24,7 +26,9 @@ export default async function AnnouncementsPage({
                 icon={Megaphone}
                 title="Ogłoszenia"
                 iconColor="red"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             >
                 {canManageAnnouncements && (

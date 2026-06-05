@@ -4,6 +4,7 @@ import type { SearchParams } from 'nuqs/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { DocumentsSection } from './components/DocumentsSection';
@@ -45,7 +46,9 @@ export default async function DocumentsPage({
                 description="Monitoruj PKK, orzeczenia i zgody wymagane do realizacji kursów prawa jazdy."
                 icon={FileText}
                 iconColor="green"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

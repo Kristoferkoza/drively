@@ -4,6 +4,8 @@ import type { SearchParams } from 'nuqs/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
 
+import { searchRoutes } from '@/lib/routes';
+
 import { getPublicSchoolReviews, getSchoolDetails } from '../lib/api';
 import { PublicReviewsSection } from './components/PublicReviewsSection';
 import { loadPublicReviewListSearchParams } from './lib/search-params';
@@ -40,7 +42,7 @@ export default async function PublicSchoolReviewsPage({
             <EmptyState
                 title="Nie znaleźliśmy opinii tej szkoły"
                 buttonText="Wróć do szczegółów szkoły"
-                buttonHref={`/wyszukiwarka/szkoly/${uuid}`}
+                buttonHref={searchRoutes.school.format({ schoolUuid: uuid })}
             />
         );
     }
@@ -52,7 +54,7 @@ export default async function PublicSchoolReviewsPage({
                 iconColor="yellow"
                 title={`Opinie kursantów: ${school.name}`}
                 description="Przeglądaj publiczne opinie, filtruj po ocenie i kategorii prawa jazdy."
-                backLinkHref={`/wyszukiwarka/szkoly/${uuid}`}
+                backLinkHref={searchRoutes.school.format({ schoolUuid: uuid })}
                 backLinkText="Wróć do profilu szkoły"
             />
 

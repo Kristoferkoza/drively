@@ -5,6 +5,8 @@ import { ClipboardList } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
 
+import { myCourseRoutes } from '@/lib/routes';
+
 import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
 import { getMyCourses } from './lib/api';
@@ -46,7 +48,7 @@ export default async function MyCoursesPage() {
                     title="Brak zaplanowanych jazd"
                     description="Masz aktywny kurs, ale nie masz jeszcze zaplanowanej najbliższej jazdy."
                     buttonText="Zobacz kursy"
-                    buttonHref="/moje-kursy"
+                    buttonHref={myCourseRoutes.list.format()}
                 />
             ) : null}
 

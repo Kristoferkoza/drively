@@ -22,6 +22,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { formatDateTime } from '@/lib/formatters/date';
+import { schoolRoutes } from '@/lib/routes';
 
 import { updateSchoolSettingsAction } from '../lib/actions';
 import {
@@ -195,22 +196,22 @@ export const SchoolOrganizationSettingsForm = ({
                 <StatTile
                     label="Aktywni pracownicy"
                     value={organization.activeStaffCount}
-                    href={`/szkoly/${schoolUuid}/pracownicy`}
+                    href={schoolRoutes.staff.format({ schoolUuid })}
                 />
                 <StatTile
                     label="Aktywne pojazdy"
                     value={organization.activeVehiclesCount}
-                    href={`/szkoly/${schoolUuid}/pojazdy`}
+                    href={schoolRoutes.vehicles.format({ schoolUuid })}
                 />
                 <StatTile
                     label="Aktywne oferty kursów"
                     value={organization.activeCourseOffersCount}
-                    href={`/szkoly/${schoolUuid}/cennik`}
+                    href={schoolRoutes.pricing.format({ schoolUuid })}
                 />
                 <StatTile
                     label="Aktywni kursanci"
                     value={organization.activeStudentsCount}
-                    href={`/szkoly/${schoolUuid}/kursanci`}
+                    href={schoolRoutes.students.format({ schoolUuid })}
                 />
             </div>
         </div>

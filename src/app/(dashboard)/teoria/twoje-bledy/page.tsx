@@ -5,6 +5,8 @@ import { AlertCircle } from 'lucide-react';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 
+import { getTheoryDashboardPath } from '@/lib/routes';
+
 import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCodeFromSearchParams,
@@ -41,7 +43,9 @@ export default async function TheoryMistakesPage({
                 iconColor="red"
                 title="Twoje błędy"
                 description="Rozwiąż ponownie pytania, w których ostatnio popełniłeś błąd"
-                backLinkHref={`/teoria?licenseCategory=${selectedLicenseCategoryCode}`}
+                backLinkHref={getTheoryDashboardPath(
+                    selectedLicenseCategoryCode,
+                )}
                 backLinkText="Wróć do teorii"
             />
 

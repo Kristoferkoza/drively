@@ -4,10 +4,12 @@ import { ArrowRight, BookOpen, Home } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
+import { myCourseRoutes, theoryRoutes } from '@/lib/routes';
+
 export const SuccessActions = () => (
     <div className="w-full space-y-3">
         <Button className="w-full" asChild>
-            <Link href="/moje-kursy">
+            <Link href={myCourseRoutes.list.format()}>
                 Moje kursy
                 <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </Link>
@@ -15,7 +17,7 @@ export const SuccessActions = () => (
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Button variant="outline" className="w-full" asChild>
-                <Link href="/teoria">
+                <Link href={theoryRoutes.dashboard.format()}>
                     <BookOpen className="size-4 shrink-0" aria-hidden="true" />
                     Zacznij naukę teorii
                 </Link>

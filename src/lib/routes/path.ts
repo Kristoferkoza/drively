@@ -1,0 +1,56 @@
+/**
+ * Extracts parameter names from an application route template.
+ *
+ * Example:
+ * "/szkoly/{schoolUuid}/kursanci/{courseUuid}" ->
+ * "schoolUuid" | "courseUuid"
+ */
+type ExtractRouteParams<TPath extends string> =
+    TPath extends `${string}{${infer Param}}${infer Rest}`
+        ? Param | ExtractRouteParams<Rest>
+        : never;
+
+type RouteParams<TPath extends string> =
+    ExtractRouteParams<TPath> extends never
+        ? Record<string, never>
+        : { [K in ExtractRouteParams<TPath>]: string };
+
+const TOKEN_REGEX = /\{([^}]+)\}/g;
+
+export class RoutePath<
+    TPath extends string,
+    TParams extends Record<string, string> = RouteParams<TPath>,
+> {
+    constructor(private readonly template: TPath) {}
+
+    format(
+        ...[params]: ExtractRouteParams<TPath> extends never
+            ? []
+            : [params: TParams]
+    ): string {
+        if (!params) return this.template as string;
+
+        const values = new Map<string, string>(Object.entries(params));
+
+        return this.template.replace(TOKEN_REGEX, (_, rawKey: string) => {
+            const value = values.get(rawKey);
+
+            if (!value) throw new Error('Missing value for route param');
+
+            return encodeURIComponent(value);
+        });
+    }
+}
+
+export const routePath = <TPath extends string>(
+    template: TPath,
+): RoutePath<TPath> => new RoutePath(template);
+
+export const appendQueryString = (
+    pathname: string,
+    query: string | URLSearchParams,
+): string => {
+    const value = query.toString();
+
+    return value ? `${pathname}?${value}` : pathname;
+};

@@ -8,6 +8,7 @@ import {
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+
 import { schoolCodeSchema } from './schemas';
 
 const REQUEST_JOIN_SCHOOL_ERROR_MESSAGE = 'Nie udało się wysłać prośby.';

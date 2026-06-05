@@ -5,6 +5,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -65,9 +66,9 @@ const getVehicleUpdateInput = (
 };
 
 const getVehiclePaths = (schoolUuid: string) => [
-    `/szkoly/${schoolUuid}`,
-    `/szkoly/${schoolUuid}/pojazdy`,
-    `/szkoly/${schoolUuid}/lekcje/nadchodzace`,
+    schoolRoutes.dashboard.format({ schoolUuid }),
+    schoolRoutes.vehicles.format({ schoolUuid }),
+    schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
 ];
 
 const vehicleMutationSucceeded = (result: SchoolVehicleMutationResult) =>

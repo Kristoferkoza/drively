@@ -19,6 +19,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
+import { myCourseRoutes } from '@/lib/routes';
 
 import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { MyCourse } from '../lib/schemas';
@@ -106,7 +107,11 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
 
                     <div className="flex shrink-0 flex-wrap gap-2">
                         <Button size="xs" variant="outline" asChild>
-                            <Link href={`/moje-kursy/${course.uuid}`}>
+                            <Link
+                                href={myCourseRoutes.details.format({
+                                    courseUuid: course.uuid,
+                                })}
+                            >
                                 Szczegóły
                             </Link>
                         </Button>

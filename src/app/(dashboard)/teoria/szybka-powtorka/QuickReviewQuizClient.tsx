@@ -7,6 +7,8 @@ import { Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { theoryRoutes } from '@/lib/routes';
+
 import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
 import { TheoryPracticeResultSummary } from '../components/TheoryPracticeResultSummary';
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
@@ -51,7 +53,7 @@ export const QuickReviewQuizClient = ({
 
     const currentQuestion = quiz.currentQuestion;
     const backToTheoryHref = getTheoryHrefWithLicenseCategory(
-        '/teoria',
+        theoryRoutes.dashboard.format(),
         licenseCategoryCode,
     );
 

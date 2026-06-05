@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { searchRoutes } from '@/lib/routes';
 
 import type { Course } from '../lib/schemas';
 import { CategoryFilter } from './CategoryFilter';
@@ -79,7 +80,9 @@ export const CoursePricingSection = ({
 
     const goToCourseDetails = () => {
         if (!selectedCourse) return;
-        router.push(`/wyszukiwarka/kursy/${selectedCourse.uuid}`);
+        router.push(
+            searchRoutes.course.format({ courseUuid: selectedCourse.uuid }),
+        );
     };
 
     return (

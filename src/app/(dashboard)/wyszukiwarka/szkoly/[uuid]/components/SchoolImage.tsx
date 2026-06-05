@@ -5,6 +5,8 @@ import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
+import { searchRoutes } from '@/lib/routes';
+
 const FALLBACK_IMAGE =
     'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
@@ -46,7 +48,7 @@ export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
                 aria-label="Wróć"
                 asChild
             >
-                <Link href="/wyszukiwarka/szkoly">
+                <Link href={searchRoutes.schools.format()}>
                     <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
                 </Link>
             </Button>

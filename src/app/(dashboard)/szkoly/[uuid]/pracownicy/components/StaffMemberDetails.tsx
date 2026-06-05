@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { Calendar, Mail, Phone, Shield, Users } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
@@ -6,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { schoolRoutes } from '@/lib/routes';
 import {
     getLessonStatusLabel,
     getLessonStatusVariant,
@@ -117,9 +120,12 @@ export const StaffMemberDetails = ({
                     {staff.activeStudents.length > 0 ? (
                         staff.activeStudents.map(
                             (student: StaffActiveStudent) => (
-                                <a
+                                <Link
                                     key={student.uuid}
-                                    href={`/szkoly/${schoolUuid}/kursanci/${student.uuid}`}
+                                    href={schoolRoutes.student.format({
+                                        schoolUuid,
+                                        courseUuid: student.uuid,
+                                    })}
                                     className="hover:bg-muted block rounded-lg border p-3 transition"
                                 >
                                     <div className="font-bold">
@@ -130,7 +136,7 @@ export const StaffMemberDetails = ({
                                         {student.courseLabel ||
                                             student.category}
                                     </div>
-                                </a>
+                                </Link>
                             ),
                         )
                     ) : (

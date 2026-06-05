@@ -14,8 +14,7 @@ interface RequestEmailVerificationResult {
 
 export async function requestEmailVerificationAction(): Promise<RequestEmailVerificationResult> {
     return runMutationAction<Response, RequestEmailVerificationResult>({
-        mutate: () =>
-            api.post(authApiPaths.emailVerificationRequest.format()),
+        mutate: () => api.post(authApiPaths.emailVerificationRequest.format()),
         isSuccess: responseSucceeded,
         failure: async (response) => ({
             success: false,

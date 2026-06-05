@@ -17,6 +17,7 @@ import { z } from 'zod';
 
 import type { BgIconColor } from '@/components/BgIcon';
 
+import { theoryRoutes } from '@/lib/routes';
 import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
@@ -84,7 +85,7 @@ const CATEGORY_SLUGS: Record<TheoryModuleId, string> = {
 };
 
 export const getTheoryCategoryHref = (category: TheoryModule): string =>
-    `/teoria/kategorie/${category.slug}`;
+    theoryRoutes.category.format({ categoryId: category.slug });
 
 export const findTheoryCategoryByRouteParam = (
     categories: TheoryModule[],

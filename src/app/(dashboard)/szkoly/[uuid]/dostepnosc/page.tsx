@@ -6,6 +6,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getMyInstructorAvailability } from '../lib/api';
 import {
@@ -35,7 +37,9 @@ export default async function AvailabilityPage({
                 description="Ustaw tygodniowe godziny, urlopy, wyjątki i dodatkowe terminy, w których można planować jazdy z Tobą."
                 icon={Clock}
                 iconColor="green"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

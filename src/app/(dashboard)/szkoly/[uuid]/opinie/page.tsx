@@ -3,6 +3,8 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { ReviewsSection } from './components/ReviewsSection';
 import { ReviewsSummaryCards } from './components/ReviewsSummaryCards';
@@ -40,7 +42,9 @@ export default async function ReviewsPage({
                 description="Analizuj opinie kursantów, ich statusy widoczności oraz rozkład ocen."
                 icon={Star}
                 iconColor="yellow"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             />
 

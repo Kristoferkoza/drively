@@ -4,6 +4,7 @@ import type { SearchParams } from 'nuqs/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolStudents } from '../kursanci/lib/api';
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -72,7 +73,9 @@ export default async function SchoolExamsPage({
                 description="Oznaczaj egzaminy wewnętrzne i śledź ręcznie wpisane terminy oraz wyniki egzaminów WORD."
                 icon={ClipboardCheck}
                 iconColor="blue"
-                backLinkHref={`/szkoly/${uuid}`}
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
                 backLinkText="Wróć do strony głównej"
             >
                 {(access.canManageExams || access.canManageStudents) && (
