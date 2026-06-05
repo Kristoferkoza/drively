@@ -28,7 +28,7 @@ Główne statusy używane w UI:
 - `REJECTED` — dokument został odrzucony.
 
 Upload pliku zawsze ustawia status `PENDING` i czyści wcześniejsze dane weryfikacji.
-Dopiero ręczna akceptacja przez pracownika szkoły synchronizuje gotowość kursanta.
+Dopiero ręczna akceptacja przez pracownika szkoły synchronizuje gotowość kursanta przez `apps/schools/services/readiness/documents.py`.
 
 ## Załączniki
 
@@ -61,7 +61,7 @@ Zwraca listę dokumentów kursantów szkoły wraz z licznikami statusów. Obsłu
 `PATCH /api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/`
 
 Aktualizuje status dokumentu, numer dokumentu i notatkę. Aktualizacja synchronizuje
-checklistę gotowości kursanta, jeśli status końcowy tego wymaga.
+checklistę gotowości kursanta przez service dokumentów readiness.
 
 `POST /api/v1/schools/memberships/{schoolUuid}/documents/{documentUuid}/upload/`
 

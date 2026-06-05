@@ -11,7 +11,7 @@ from ..serializers import (
     CourseEnrollmentSerializer,
     CourseReadinessSerializer,
 )
-from ..services.readiness import build_course_readiness_payload
+from ..services.readiness import build_readiness_payload
 
 
 class MyCourseEnrollmentListView(generics.ListAPIView):
@@ -41,7 +41,7 @@ class MyCourseReadinessView(APIView):
             uuid=course_uuid,
         )
         serializer = CourseReadinessSerializer(
-            build_course_readiness_payload(enrollment)
+            build_readiness_payload(enrollment)
         )
         return Response(serializer.data)
 

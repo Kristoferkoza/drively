@@ -20,7 +20,7 @@ from ..serializers import (
     SchoolStudentDetailSerializer,
     SchoolStudentListResponseSerializer,
 )
-from ..services.readiness import build_enrollment_readiness_payload
+from ..services.readiness import build_readiness_payload
 from .memberships import get_school_student_management_membership, get_school_student_membership
 
 
@@ -93,7 +93,7 @@ class SchoolStudentReadinessView(APIView):
             uuid=enrollment_uuid,
         )
         serializer = CourseReadinessSerializer(
-            build_enrollment_readiness_payload(enrollment)
+            build_readiness_payload(enrollment)
         )
         return Response(serializer.data)
 
@@ -112,6 +112,6 @@ class SchoolStudentReadinessView(APIView):
             uuid=enrollment_uuid,
         )
         response_serializer = CourseReadinessSerializer(
-            build_enrollment_readiness_payload(refreshed)
+            build_readiness_payload(refreshed)
         )
         return Response(response_serializer.data)

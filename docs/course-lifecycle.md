@@ -82,4 +82,12 @@ There is no WORD integration yet.
 
 ## Readiness responsibility
 
-Course readiness is centralized in `apps/schools/services/readiness.py`. New modules that influence readiness should synchronize through this service rather than setting requirement flags directly.
+Course readiness is centralized in `apps/schools/services/readiness/`. New modules that influence readiness should synchronize through this service package rather than setting requirement flags directly.
+
+The readiness package is split by responsibility:
+
+- `requirements.py` calculates required documents and license-category requirements,
+- `documents.py` creates required document rows and synchronizes readiness flags from document statuses,
+- `exams.py` synchronizes readiness flags from internal and WORD exam records,
+- `manual.py` applies school-staff checklist overrides,
+- `payload.py` builds the API payload consumed by student and school-panel readiness screens.

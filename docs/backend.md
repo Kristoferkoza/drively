@@ -64,6 +64,17 @@ Good service responsibilities:
 - build finance CSV output,
 - create in-app notifications.
 
+Course readiness lives in `apps/schools/services/readiness/`:
+
+- `requirements.py` calculates minor/category-dependent requirements and required document types,
+- `documents.py` owns required document rows and document-to-readiness synchronization,
+- `exams.py` owns exam-to-readiness synchronization and exam display labels,
+- `manual.py` owns manual school-staff readiness updates,
+- `payload.py` builds readiness DTO payloads for student and school-panel APIs.
+
+Import readiness behavior from `apps.schools.services.readiness` or a concrete
+readiness module. Do not add backward-compatible aliases for old service function names.
+
 ### Serializers
 
 Serializers should validate external input and expose stable API DTOs. Use explicit camelCase fields in API payloads and map them to snake_case model fields using `source` or explicit `save()` logic.

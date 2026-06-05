@@ -1,0 +1,212 @@
+from apps.schools.models import CourseDocumentType
+
+from .documents import (
+    get_course_document_meta,
+    is_document_accepted,
+    sync_required_course_documents,
+)
+from .requirements import (
+    get_or_create_requirement_status,
+    get_required_course_document_types,
+)
+
+
+def build_requirement_item(
+    key,
+    label,
+    completed,
+    *,
+    required=True,
+    automatic=False,
+    description="",
+):
+    if not required:
+        status = "NOT_REQUIRED"
+    elif completed:
+        status = "COMPLETED"
+    else:
+        status = "MISSING"
+
+    return {
+        "key": key,
+        "label": label,
+        "description": description,
+        "status": status,
+        "required": required,
+        "automatic": automatic,
+    }
+
+
+def build_document_requirement_item(document_type, document, *, required=True):
+    meta = get_course_document_meta(document_type)
+    return build_requirement_item(
+        document_type.lower(),
+        meta["label"],
+        is_document_accepted(document),
+        required=required,
+        description=meta["description"],
+    )
+
+
+def build_readiness_payload(enrollment):
+    requirement_status = get_or_create_requirement_status(enrollment)
+    required_document_types = get_required_course_document_types(enrollment)
+    documents = sync_required_course_documents(enrollment)
+    documents_by_type = {document.type: document for document in documents}
+    guardian_required = CourseDocumentType.GUARDIAN_CONSENT in required_document_types
+    psychological_certificate_required = (
+        CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE in required_document_types
+    )
+    practice_completed = enrollment.practice_done >= enrollment.practice_required
+    first_aid_completed = (
+        requirement_status.first_aid_completed
+        or enrollment.first_aid_done >= enrollment.first_aid_required
+    )
+    theory_completed = (
+        requirement_status.theory_completed
+        or requirement_status.theory_passed_in_word
+        or enrollment.theory_done >= enrollment.theory_required
+    )
+    documents_ready = all(
+        is_document_accepted(documents_by_type.get(document_type))
+        for document_type in required_document_types
+    )
+    internal_theory_ready = (
+        not requirement_status.internal_exam_required
+        or requirement_status.internal_theory_exam_passed
+    )
+    internal_practical_ready = (
+        not requirement_status.internal_exam_required
+        or requirement_status.internal_practical_exam_passed
+    )
+    theory_exam_ready = documents_ready
+    practical_exam_ready = (
+        documents_ready
+        and theory_completed
+        and first_aid_completed
+        and practice_completed
+        and internal_theory_ready
+        and internal_practical_ready
+    )
+
+    items = [
+        build_document_requirement_item(
+            CourseDocumentType.PKK,
+            documents_by_type.get(CourseDocumentType.PKK),
+        ),
+        build_document_requirement_item(
+            CourseDocumentType.MEDICAL_CERTIFICATE,
+            documents_by_type.get(CourseDocumentType.MEDICAL_CERTIFICATE),
+        ),
+        build_document_requirement_item(
+            CourseDocumentType.GUARDIAN_CONSENT,
+            documents_by_type.get(CourseDocumentType.GUARDIAN_CONSENT),
+            required=guardian_required,
+        ),
+    ]
+    if psychological_certificate_required:
+        items.append(
+            build_document_requirement_item(
+                CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE,
+                documents_by_type.get(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE),
+            )
+        )
+
+    items.extend(
+        [
+            build_requirement_item(
+                "theory",
+                "Teoria ukończona lub zdana w WORD",
+                theory_completed,
+                automatic=(
+                    enrollment.theory_done >= enrollment.theory_required
+                    or requirement_status.theory_passed_in_word
+                ),
+                description=(
+                    "Spełnione po ukończeniu teorii w aplikacji albo po "
+                    "oznaczeniu zdanej teorii w WORD."
+                ),
+            ),
+            build_requirement_item(
+                "firstAid",
+                "Pierwsza pomoc",
+                first_aid_completed,
+                automatic=enrollment.first_aid_done >= enrollment.first_aid_required,
+            ),
+            build_requirement_item(
+                "practice",
+                "Wymagane godziny praktyki",
+                practice_completed,
+                automatic=True,
+                description=(
+                    f"Zrealizowano {enrollment.practice_done} z "
+                    f"{enrollment.practice_required} wymaganych godzin."
+                ),
+            ),
+            build_requirement_item(
+                "internalTheoryExam",
+                "Egzamin wewnętrzny teoretyczny",
+                requirement_status.internal_theory_exam_passed,
+                required=requirement_status.internal_exam_required,
+            ),
+            build_requirement_item(
+                "internalPracticalExam",
+                "Egzamin wewnętrzny praktyczny",
+                requirement_status.internal_practical_exam_passed,
+                required=requirement_status.internal_exam_required,
+            ),
+            build_requirement_item(
+                "theoryExamReady",
+                "Gotowość do egzaminu teoretycznego",
+                theory_exam_ready,
+                automatic=True,
+                description="Wymaga kompletu dokumentów formalnych.",
+            ),
+            build_requirement_item(
+                "practicalExamReady",
+                "Gotowość do egzaminu praktycznego",
+                practical_exam_ready,
+                automatic=True,
+                description=(
+                    "Wymaga dokumentów, teorii, pierwszej pomocy, jazd "
+                    "i egzaminów wewnętrznych."
+                ),
+            ),
+        ]
+    )
+
+    if practical_exam_ready:
+        summary_status = "READY_FOR_PRACTICAL_EXAM"
+        badge_label = "Gotowy do egzaminu"
+    elif not documents_ready:
+        summary_status = "MISSING_DOCUMENTS"
+        badge_label = "Brakuje dokumentów"
+    elif not practice_completed:
+        summary_status = "MISSING_LESSONS"
+        badge_label = "Brakuje jazd"
+    else:
+        summary_status = "IN_PROGRESS"
+        badge_label = "W trakcie"
+
+    pkk_document = documents_by_type.get(CourseDocumentType.PKK)
+
+    # CourseEnrollment is created only after a successful payment, so payment
+    # status is intentionally not part of readiness calculation at this stage.
+    return {
+        "status": summary_status,
+        "badgeLabel": badge_label,
+        "theoryExamReady": theory_exam_ready,
+        "practicalExamReady": practical_exam_ready,
+        "guardianConsentRequired": guardian_required,
+        "psychologicalCertificateRequired": psychological_certificate_required,
+        "pkkNumber": (
+            pkk_document.document_number
+            if pkk_document is not None
+            else requirement_status.pkk_number
+        ),
+        "notes": requirement_status.notes,
+        "updatedAt": requirement_status.updated_at,
+        "items": items,
+        "documents": documents,
+        "manual": requirement_status,
+    }

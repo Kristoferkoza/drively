@@ -21,7 +21,7 @@ The course exam module stores manual exam milestones for a course enrollment. It
 
 ## Readiness synchronization
 
-Every exam change synchronizes `CourseRequirementStatus`:
+Every exam change synchronizes `CourseRequirementStatus` through `apps/schools/services/readiness/exams.py`:
 
 - passed internal theory exam sets `internal_theory_exam_passed`,
 - passed internal practical exam sets `internal_practical_exam_passed`,

@@ -43,9 +43,7 @@ from ..models import (
 )
 
 from ..services.readiness import (
-    build_course_readiness_payload,
     build_document_requirement_item,
-    build_enrollment_readiness_payload,
     build_readiness_payload,
     build_requirement_item,
     get_course_document_meta,
@@ -55,7 +53,6 @@ from ..services.readiness import (
     get_initial_document_defaults,
     get_or_create_requirement_status,
     get_required_course_document_types,
-    get_requirement_status,
     is_document_accepted,
     is_guardian_consent_required,
     is_user_minor,
@@ -64,8 +61,6 @@ from ..services.readiness import (
     sync_readiness_from_exam,
     sync_readiness_from_exams,
     sync_required_course_documents,
-    sync_requirement_status_from_documents,
-    sync_requirement_status_from_exams,
     update_manual_readiness,
 )
 
@@ -108,8 +103,6 @@ __all__ = (
     "WEEKDAY_VALUE_TO_KEY",
     "WORK_PERMISSION_LABELS",
     "WorkPermissionsSerializerMixin",
-    "build_course_readiness_payload",
-    "build_enrollment_readiness_payload",
     "build_readiness_payload",
     "build_date_exceptions",
     "build_document_requirement_item",
@@ -125,7 +118,6 @@ __all__ = (
     "get_initial_document_defaults",
     "get_or_create_requirement_status",
     "get_required_course_document_types",
-    "get_requirement_status",
     "get_user_display_name",
     "is_document_accepted",
     "is_guardian_consent_required",
@@ -136,8 +128,6 @@ __all__ = (
     "sync_readiness_from_exam",
     "sync_readiness_from_exams",
     "sync_required_course_documents",
-    "sync_requirement_status_from_documents",
-    "sync_requirement_status_from_exams",
     "update_manual_readiness",
     "time",
     "timezone",
