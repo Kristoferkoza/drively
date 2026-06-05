@@ -25,7 +25,7 @@ POST /api/v1/theory/mistakes/{sourceQuestionId}/answer/
 GET  /api/v1/theory/exam-attempts/?license_category=B
 ```
 
-The trial exam uses frontend route handlers under `src/app/api/theory/exam-session/`. Those handlers adapt browser requests to the backend exam-session contract and keep the active timed session isolated from generic practice flows.
+The trial exam uses frontend route handlers under `src/app/api/theory/exam-session/`. Those handlers adapt browser requests to the backend exam-session contract and keep the active timed session isolated from generic practice flows. Do not add compatibility aliases for older local route names; the frontend should call the canonical `exam-session` handlers directly.
 
 ## Driving license category filter
 

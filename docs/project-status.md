@@ -80,6 +80,7 @@ The main backend-backed user flows are now documented in dedicated domain files:
 - Course document upload now uses multipart FormData through `api.postForm()`. Uploaded files move documents to `PENDING`; school verification still controls final readiness completion.
 - Lesson scheduling now filters instructor and vehicle choices by the selected student's license category and displays backend scheduling conflicts under the affected form controls.
 - Theory dashboard and practice modes no longer keep local module/progress mocks. Category cards, counts and progress are loaded from the backend for the selected driving license category.
+- Legacy trial-exam browser route aliases under `/api/theory/mock-exam/session` were removed. Client code should use the canonical `/api/theory/exam-session` route handlers only.
 - Theory practice modes now share answer label formatting, answer-card presentation, empty states, summary cards, flow state and the `TheoryPracticeSessionView` question layout between quick review, mistakes and category practice. Keep future answer UI, practice-card, empty-state and result-summary changes in the shared theory components instead of duplicating route-specific styles.
 
 ## Theory learning category scope
