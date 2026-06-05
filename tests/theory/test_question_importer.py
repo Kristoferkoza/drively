@@ -1,9 +1,12 @@
+from zipfile import ZipFile
+
 import pytest
 
 from apps.theory.importers import (
     SpreadsheetQuestionRow,
     import_theory_questions,
     parse_question_row,
+    parse_theory_question_spreadsheet,
 )
 from apps.theory.models import (
     AnswerKey,
@@ -156,3 +159,171 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert question.correct_answer == AnswerKey.YES
     assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == ["B"]
     assert QuestionOption.objects.filter(question=question).count() == 2
+
+
+SPREADSHEET_HEADERS = [
+    "Numer pytania",
+    "Pytanie",
+    "Odpowiedź A",
+    "Odpowiedź B",
+    "Odpowiedź C",
+    "Poprawna odp",
+    "Media",
+    "Zakres struktury",
+    "Liczba punktów",
+    "Kategorie",
+]
+
+
+def write_catalog_workbook(path, *, rows, headers=None, sheet_name="katalog"):
+    headers = headers or SPREADSHEET_HEADERS
+
+    def column_name(index):
+        name = ""
+        while index:
+            index, remainder = divmod(index - 1, 26)
+            name = chr(65 + remainder) + name
+        return name
+
+    def cell_xml(row_number, column_index, value):
+        reference = f"{column_name(column_index)}{row_number}"
+        if value is None:
+            return f'<c r="{reference}"/>'
+        return (
+            f'<c r="{reference}" t="inlineStr">'
+            f"<is><t>{value}</t></is>"
+            "</c>"
+        )
+
+    def row_xml(row_number, values):
+        cells = "".join(
+            cell_xml(row_number, column_index, value)
+            for column_index, value in enumerate(values, start=1)
+        )
+        return f'<row r="{row_number}">{cells}</row>'
+
+    sheet_rows = [row_xml(1, headers)]
+    for row_number, values in enumerate(rows, start=2):
+        sheet_rows.append(row_xml(row_number, values))
+
+    with ZipFile(path, "w") as workbook:
+        workbook.writestr(
+            "xl/workbook.xml",
+            (
+                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                f"<sheets><sheet name=\"{sheet_name}\" sheetId=\"1\" r:id=\"rId1\"/>"
+                "</sheets></workbook>"
+            ),
+        )
+        workbook.writestr(
+            "xl/_rels/workbook.xml.rels",
+            (
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+                'relationships">'
+                '<Relationship Id="rId1" '
+                'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                'relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+                "</Relationships>"
+            ),
+        )
+        workbook.writestr(
+            "xl/worksheets/sheet1.xml",
+            (
+                '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                f"<sheetData>{''.join(sheet_rows)}</sheetData>"
+                "</worksheet>"
+            ),
+        )
+
+
+def test_parse_spreadsheet_skips_empty_rows(tmp_path):
+    workbook_path = tmp_path / "catalog.xlsx"
+    write_catalog_workbook(
+        workbook_path,
+        rows=[
+            ["1", "Czy wolno jechać?", "", "", "", "T", "", "PODSTAWOWY", "1", "B"],
+            [None] * len(SPREADSHEET_HEADERS),
+        ],
+    )
+
+    result = parse_theory_question_spreadsheet(workbook_path)
+
+    assert len(result.questions) == 1
+    assert result.skipped_rows == 1
+    assert result.issues == []
+
+
+def test_parse_spreadsheet_filters_by_license_category(tmp_path):
+    workbook_path = tmp_path / "catalog.xlsx"
+    write_catalog_workbook(
+        workbook_path,
+        rows=[
+            ["1", "Czy wolno jechać?", "", "", "", "T", "", "PODSTAWOWY", "1", "B"],
+            ["2", "Czy motorower ma światła?", "", "", "", "N", "", "PODSTAWOWY", "1", "AM"],
+        ],
+    )
+
+    result = parse_theory_question_spreadsheet(workbook_path, license_category="B")
+
+    assert [question.external_id for question in result.questions] == ["1"]
+    assert result.skipped_rows == 1
+
+
+def test_parse_spreadsheet_requires_headers(tmp_path):
+    workbook_path = tmp_path / "catalog.xlsx"
+    write_catalog_workbook(
+        workbook_path,
+        headers=[header for header in SPREADSHEET_HEADERS if header != "Kategorie"],
+        rows=[],
+    )
+
+    with pytest.raises(ValueError, match="missing required headers: Kategorie"):
+        parse_theory_question_spreadsheet(workbook_path)
+
+
+def test_parse_spreadsheet_reports_unsupported_answer(tmp_path):
+    workbook_path = tmp_path / "catalog.xlsx"
+    write_catalog_workbook(
+        workbook_path,
+        rows=[
+            ["1", "Czy wolno jechać?", "", "", "", "X", "", "PODSTAWOWY", "1", "B"],
+        ],
+    )
+
+    result = parse_theory_question_spreadsheet(workbook_path)
+
+    assert result.questions == []
+    assert result.skipped_rows == 1
+    assert result.issues[0].message == "Unsupported correct answer: X."
+
+
+def test_parse_spreadsheet_builds_media_url_and_mime_type(tmp_path):
+    workbook_path = tmp_path / "catalog.xlsx"
+    write_catalog_workbook(
+        workbook_path,
+        rows=[
+            [
+                "1",
+                "Czy znak ostrzega przed zakrętem?",
+                "",
+                "",
+                "",
+                "T",
+                "znak ostrzegawczy.jpg",
+                "PODSTAWOWY",
+                "1",
+                "B",
+            ],
+        ],
+    )
+
+    result = parse_theory_question_spreadsheet(
+        workbook_path,
+        media_base_url="https://cdn.example.com/theory/questions",
+    )
+
+    question = result.questions[0]
+    assert question.media_type == MediaType.IMAGE
+    assert question.media_mime_type == "image/jpeg"
+    assert question.media_url == "https://cdn.example.com/theory/questions/znak%20ostrzegawczy.jpg"

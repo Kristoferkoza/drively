@@ -37,6 +37,19 @@ YES_NO_OPTIONS = (
     {"key": AnswerKey.NO, "label": "Nie", "order": 1},
 )
 
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".wmv"}
+MEDIA_MIME_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".mov": "video/quicktime",
+    ".wmv": "video/x-ms-wmv",
+}
+
 FIRST_AID_KEYWORDS = (
     "112",
     "alkohol",

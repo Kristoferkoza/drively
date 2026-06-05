@@ -37,13 +37,12 @@ Use `--license-category` only for local checks or partial development imports. P
 
 The importer code is split under `apps/theory/importers/` so each step can be tested without running the full management command:
 
-- `parsing.py` reads XLSX XML, validates sheet headers and returns spreadsheet rows,
-- `validation.py` normalizes text and validates driving-license category codes,
-- `mapping.py` maps spreadsheet rows into import DTOs and infers app learning categories,
-- `media.py` keeps media type, MIME type, URL and alt-text helpers,
+- `spreadsheet.py` reads XLSX XML, maps workbook sheets, validates required headers and yields source rows,
+- `parsing.py` normalizes raw row values, validates driving-license categories, maps answers/options and media metadata,
+- `categorization.py` assigns Drively learning categories with keyword heuristics,
 - `persistence.py` writes questions, options and license-category relations in one transaction,
-- `report.py` defines parse and import result DTOs used by the command output,
-- `dto.py` defines source row and imported-question DTOs shared across importer steps.
+- `dtos.py` defines source rows, parsed question DTOs, parse issues and import result DTOs,
+- `constants.py` keeps spreadsheet headers, sheet names, media extensions and categorization keywords.
 
 Use `from apps.theory.importers import ...` from callers such as management commands and tests. Import concrete submodules only when testing a single importer responsibility.
 

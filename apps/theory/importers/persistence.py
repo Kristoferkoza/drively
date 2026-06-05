@@ -5,8 +5,7 @@ from collections.abc import Iterable
 from django.db import transaction
 
 from apps.theory.constants import LICENSE_CATEGORY_CONFIG
-from apps.theory.importers.dto import ImportedTheoryQuestion
-from apps.theory.importers.report import QuestionImportResult
+from apps.theory.importers.dtos import ImportedTheoryQuestion, QuestionImportResult
 from apps.theory.models import LicenseCategory, Question, QuestionOption
 
 

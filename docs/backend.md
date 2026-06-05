@@ -134,7 +134,7 @@ The local demo workflow uses only Warsaw schools, so `student@drively.local` doe
 
 The real theory question catalog is imported through `python manage.py import_theory_questions <xlsx_path>`. The command reads the official XLSX catalog, updates `apps.theory` questions and options, and can optionally attach a public media base URL. See [Theory question import](theory-question-import.md) for mapping rules and operational notes.
 
-The import flow is split under `apps/theory/importers/`: XLSX parsing, validation, DTO mapping, media metadata, database persistence and reporting have separate modules. Keep management commands and tests importing public helpers from `apps.theory.importers`, and reach into concrete modules only for focused unit tests of one importer responsibility.
+The import flow is split under `apps/theory/importers/`: XLSX row extraction (`spreadsheet.py`), row parsing and validation (`parsing.py`), learning-category heuristics (`categorization.py`), persistence (`persistence.py`) and importer DTOs (`dtos.py`) have separate modules. Keep management commands and tests importing public helpers from `apps.theory.importers`, and reach into concrete modules only for focused unit tests of one importer responsibility.
 
 ## Theory question license categories
 
