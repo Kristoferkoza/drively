@@ -156,6 +156,15 @@ User API views are split into `apps/users/api/` with the same responsibility bou
 `apps/users/urls.py` imports views from concrete API modules. Do not reintroduce a broad
 `apps/users/views.py` module for new account endpoints.
 
+User models are split into `apps/users/models/`:
+
+- `users.py` keeps `User`, `UserManager` and profile/preference data,
+- `audit.py` keeps login audit events,
+- `notifications.py` keeps notification inbox enums, logical notifications and delivery rows.
+
+Import user models from `apps.users.models` in app code, tests and migrations. Concrete files inside
+`apps/users/models/` are domain modules, while the package root remains the stable Django model module.
+
 ## Permissions
 
 School work panel permissions are centralized in `apps/schools/permissions.py`. Use helper functions instead of reading `membership.permissions` directly in new code.

@@ -4,6 +4,8 @@ Drively stores user-facing notifications as logical records and separates them f
 
 ## Data model
 
+Notification models live in `apps/users/models/notifications.py` and are exported from `apps.users.models`.
+
 ### `UserNotification`
 
 `UserNotification` is the canonical notification shown in the platform inbox. It contains:

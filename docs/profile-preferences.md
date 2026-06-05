@@ -5,8 +5,11 @@ User notification and UI preferences are stored in `UserNotificationPreferences`
 ## Model
 
 ```text
-apps/users/models.py::UserNotificationPreferences
+apps/users/models/users.py::UserNotificationPreferences
 ```
+
+The model is also exported from `apps.users.models`, which remains the stable import path for
+application code and migrations.
 
 Current fields:
 
