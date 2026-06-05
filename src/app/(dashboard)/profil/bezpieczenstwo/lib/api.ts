@@ -1,14 +1,15 @@
 import 'server-only';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { profileSecuritySchema, type ProfileSecurityData } from './schemas';
 
-export const getProfileSecurity = async (): Promise<ProfileSecurityData> => {
-    const response = await api.get(authApiPaths.profileSecurity.format());
-    if (!response.ok) return { loginHistory: [] };
+const EMPTY_PROFILE_SECURITY: ProfileSecurityData = { loginHistory: [] };
 
-    const raw = await response.json();
-    return profileSecuritySchema.parse(raw);
+export const getProfileSecurity = async (): Promise<ProfileSecurityData> => {
+    return query(authApiPaths.profileSecurity.format(), profileSecuritySchema, {
+        fallback: EMPTY_PROFILE_SECURITY,
+        fallbackStatuses: [401, 403, 404],
+    });
 };

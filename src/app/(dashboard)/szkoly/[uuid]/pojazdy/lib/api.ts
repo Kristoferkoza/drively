@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api } from '@/server';
+import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -27,16 +27,14 @@ const toPayload = (input: SchoolVehicleFormInput) => ({
 export const getSchoolVehicles = async (
     schoolUuid: string,
 ): Promise<SchoolVehicle[]> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipVehicles.format({ schoolUuid }),
+        schoolVehiclesSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
     );
-    if (response.status === 403 || response.status === 404) return [];
-    if (!response.ok) {
-        throw new Error('SCHOOL_VEHICLES_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return schoolVehiclesSchema.parse(raw);
 };
 
 export const createSchoolVehicleService = async (

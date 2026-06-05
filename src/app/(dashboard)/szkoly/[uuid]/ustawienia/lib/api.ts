@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { rawSchoolSettingsSchema, type SchoolSettings } from './schemas';
@@ -8,15 +8,9 @@ import { rawSchoolSettingsSchema, type SchoolSettings } from './schemas';
 export const getSchoolSettings = async (
     uuid: string,
 ): Promise<SchoolSettings | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipSettings.format({ schoolUuid: uuid }),
+        rawSchoolSettingsSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_SETTINGS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolSettingsSchema.parse(raw);
 };

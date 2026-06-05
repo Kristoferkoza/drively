@@ -31,7 +31,42 @@ const response = await api.get(authApiPaths.me.format());
 const response = await api.patch(authApiPaths.preferences.format(), body);
 ```
 
-The helper returns the raw `Response`. Feature modules should parse and validate successful responses with Zod schemas before passing data to components.
+The helper returns the raw `Response`. Use it directly for mutations, multipart uploads, file downloads and other flows that need access to response status, headers or body parsing.
+
+## Read-only requests
+
+Regular `GET` helpers should use `query()` or `queryRequired()` from `src/server/query.ts` instead of repeating `api.get()`, status checks and `schema.parse()` in route-level API files.
+
+Use `queryRequired()` when the page cannot render without the response. Unexpected HTTP statuses, validation errors and network failures are logged with the endpoint path and then rethrown, so the nearest route error boundary handles the failure.
+
+```ts
+return queryRequired(
+    schoolsApiPaths.membershipDocuments.format({ schoolUuid }),
+    rawSchoolCourseDocumentListResponseSchema,
+    { params },
+);
+```
+
+Use `query()` with `nullableStatuses` when a missing or forbidden resource is an expected state and the caller should render `notFound()`, an access message or another explicit `null` branch.
+
+```ts
+return query(
+    schoolsApiPaths.membershipStudent.format({ schoolUuid, courseUuid }),
+    schema,
+    { nullableStatuses: [401, 403, 404] },
+);
+```
+
+Use `query()` with `fallback` and `fallbackStatuses` only for intentional empty states, such as optional dashboard widgets or lists that should disappear when the user has no access to that module.
+
+```ts
+return query(schoolsApiPaths.memberships.format(), schoolMembershipsSchema, {
+    fallback: [],
+    fallbackStatuses: [401, 403, 404],
+});
+```
+
+Do not catch Zod validation errors locally to return empty data. A validation error means the frontend/backend contract changed; `query()` logs it with the endpoint path and rethrows it so the failure is visible during development and monitoring.
 
 ## Authentication cookies
 
@@ -67,7 +102,7 @@ Recommended pattern:
 1. Define schema in `lib/schemas.ts`.
 2. Fetch data in `lib/api.ts` or `lib/actions.ts`.
 3. Parse response before returning it to the page or component.
-4. Keep user-facing fallback states explicit when parsing or request errors occur.
+4. Keep `null` and fallback states explicit with `nullableStatuses`, `fallback` and `fallbackStatuses`.
 
 ## Search params and pagination
 

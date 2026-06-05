@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api } from '@/server';
+import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -26,16 +26,14 @@ const toPayload = (input: CourseOfferFormData) => ({
 export const getSchoolCourseOffers = async (
     schoolUuid: string,
 ): Promise<CourseOffer[]> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipCourseOffers.format({ schoolUuid }),
+        courseOffersSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
     );
-    if (response.status === 403 || response.status === 404) return [];
-    if (!response.ok) {
-        throw new Error('SCHOOL_COURSE_OFFERS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return courseOffersSchema.parse(raw);
 };
 
 export const createCourseOfferService = async (

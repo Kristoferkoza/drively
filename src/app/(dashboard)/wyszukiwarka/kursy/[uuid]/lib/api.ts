@@ -11,5 +11,6 @@ export const getCourseOffer = async (
     return query(
         schoolsApiPaths.courseOffer.format({ courseUuid: uuid }),
         rawSchoolCourseSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
 };

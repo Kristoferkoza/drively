@@ -11,7 +11,7 @@ import {
     type CourseExamListResponse,
     type CourseExamWriteInput,
 } from '@/lib/course-exams/schemas';
-import { api, type QueryParams } from '@/server';
+import { api, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import type { SchoolCourseExamsParams } from './types';
@@ -44,17 +44,11 @@ export const getSchoolCourseExams = async (
     schoolUuid: string,
     params: SchoolCourseExamsParams,
 ): Promise<CourseExamListResponse> => {
-    const response = await api.get(
+    return queryRequired(
         schoolsApiPaths.membershipExams.format({ schoolUuid }),
-        buildSchoolCourseExamsParams(params),
+        rawCourseExamListResponseSchema,
+        { params: buildSchoolCourseExamsParams(params) },
     );
-
-    if (!response.ok) {
-        throw new Error('SCHOOL_EXAMS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawCourseExamListResponseSchema.parse(raw);
 };
 
 const toExamPayload = (

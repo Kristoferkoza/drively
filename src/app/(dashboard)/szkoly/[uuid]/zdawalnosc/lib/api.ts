@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api } from '@/server';
+import { queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -11,18 +11,14 @@ import {
 export const getSchoolPracticalExamAttempts = async (
     schoolUuid: string,
 ): Promise<PracticalExamAttemptListResponse> => {
-    const response = await api.get(
+    return queryRequired(
         schoolsApiPaths.membershipPracticalExamAttempts.format({ schoolUuid }),
+        practicalExamAttemptListResponseSchema,
         {
-            limit: 12,
-            offset: 0,
+            params: {
+                limit: 12,
+                offset: 0,
+            },
         },
     );
-
-    if (!response.ok) {
-        throw new Error('SCHOOL_PRACTICAL_EXAM_ATTEMPTS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return practicalExamAttemptListResponseSchema.parse(raw);
 };

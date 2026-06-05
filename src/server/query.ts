@@ -4,74 +4,163 @@ import { HttpError } from '@/lib/errors';
 
 import { api, type QueryParams } from './api';
 
-interface BaseOptions {
+const UNAUTHORIZED_STATUS = 401;
+
+type FallbackValue<T> = T | (() => T);
+
+interface BaseOptions<TFallback = never> {
+    params?: QueryParams;
+    next?: NextFetchRequestConfig;
+    /**
+     * HTTP statuses that represent an expected missing/forbidden resource and
+     * should return `null` instead of reaching the route error boundary.
+     */
+    nullableStatuses?: readonly number[];
+    /**
+     * HTTP statuses that should resolve to the provided fallback value.
+     */
+    fallbackStatuses?: readonly number[];
+    /**
+     * Explicit value used for expected empty states, for example `[]` or an
+     * empty paginated response object.
+     */
+    fallback?: FallbackValue<TFallback>;
+}
+
+interface SelectOptions<S extends z.ZodTypeAny, O> {
+    select?: (parsed: z.output<S>) => O;
+}
+
+interface RequiredOptions {
     params?: QueryParams;
     next?: NextFetchRequestConfig;
 }
 
-interface SelectOptions<S extends z.ZodTypeAny, O> {
-    select?: (parsed: z.infer<S>) => O;
-}
+const includesStatus = (
+    statuses: readonly number[] | undefined,
+    status: number,
+): boolean => !!statuses?.includes(status);
+
+const resolveFallback = <T>(fallback: FallbackValue<T>): T =>
+    typeof fallback === 'function' ? (fallback as () => T)() : fallback;
+
+const readErrorPreview = async (response: Response): Promise<string> => {
+    const text = await response.text().catch(() => '');
+    return text.slice(0, 500);
+};
+
+const logReadValidationError = (path: string, error: z.ZodError) => {
+    console.error(`[query] Invalid API response for ${path}:`, error);
+};
+
+const logReadError = (path: string, error: unknown) => {
+    if (error instanceof z.ZodError) {
+        logReadValidationError(path, error);
+        return;
+    }
+
+    if (error instanceof HttpError) {
+        console.error(`[query] API request failed for ${path}:`, error);
+        return;
+    }
+
+    console.error(`[query] Fetch failed for ${path}:`, error);
+};
 
 /**
- * Fetch and validate a GET request with a Zod schema.
+ * Fetch and validate a read-only backend endpoint with a Zod schema.
  *
- * @param path API endpoint path
- * @param schema Zod schema for response validation
- * @param options.params Optional query parameters
- * @param options.next Optional Next fetch config
- * @param options.select Optional transform function to map parsed data
- *
- * @returns Parsed data, or `null` on error
- *
- * @example
- * // Type: Profile | null
- * query(authApiPaths.me.format(), rawProfileSchema);
+ * Read strategy:
+ * - use `queryRequired` for required page data that should reach the route
+ *   error boundary on any failed response;
+ * - use `query` with `nullableStatuses` for optional detail pages where 403 or
+ *   404 means "resource is unavailable";
+ * - use `query` with `fallback` and `fallbackStatuses` for intentional empty
+ *   states such as optional lists or dashboard widgets;
+ * - validation, unexpected HTTP and network errors are logged with the endpoint
+ *   path and then rethrown instead of being silently converted to empty data.
  *
  * @example
- * // Type: UserType | null
- * query(authApiPaths.me.format(), rawProfileSchema, {
- *     select: (profile) => profile.userType,
+ * // Required data: throws on 401/403/404/5xx and validation errors.
+ * queryRequired(authApiPaths.me.format(), rawProfileSchema);
+ *
+ * @example
+ * // Optional detail: returns `School | null` on expected missing access/data.
+ * query(schoolsApiPaths.membership.format({ schoolUuid }), schoolSchema, {
+ *     nullableStatuses: [401, 403, 404],
  * });
  *
  * @example
- * // With params and caching
- * query(schoolsApiPaths.search.format(), rawSchoolsSearchSchema, {
- *     params: { school_name: schoolName },
- *     next: { revalidate: 3600 },
+ * // Optional list: returns an empty response on expected missing access/data.
+ * query(schoolsApiPaths.membershipLessons.format({ schoolUuid }), lessonsSchema, {
+ *     params: { limit: 20, offset: 0 },
+ *     fallback: { items: [], totalCount: 0 },
+ *     fallbackStatuses: [401, 403, 404],
  * });
  */
 
-// Overload 1: No `select` option
+// Overload 1: No `select` and no fallback.
 export async function query<S extends z.ZodTypeAny>(
     path: string,
     schema: S,
     options?: BaseOptions,
 ): Promise<z.output<S> | null>;
 
-// Overload 2: With `select` option
+// Overload 2: No `select`, explicit fallback.
+export async function query<S extends z.ZodTypeAny>(
+    path: string,
+    schema: S,
+    options: BaseOptions<z.output<S>> & { fallback: FallbackValue<z.output<S>> },
+): Promise<z.output<S>>;
+
+// Overload 3: With `select`, no fallback.
 export async function query<S extends z.ZodTypeAny, O>(
     path: string,
     schema: S,
     options: BaseOptions & Required<SelectOptions<S, O>>,
 ): Promise<O | null>;
 
-// Implementation
+// Overload 4: With `select`, explicit fallback.
 export async function query<S extends z.ZodTypeAny, O>(
     path: string,
     schema: S,
-    { params, next, select }: BaseOptions & SelectOptions<S, O> = {},
+    options: BaseOptions<O> &
+        Required<SelectOptions<S, O>> & { fallback: FallbackValue<O> },
+): Promise<O>;
+
+// Implementation.
+export async function query<S extends z.ZodTypeAny, O>(
+    path: string,
+    schema: S,
+    {
+        params,
+        next,
+        nullableStatuses = [UNAUTHORIZED_STATUS],
+        fallbackStatuses = [],
+        fallback,
+        select,
+    }: BaseOptions<z.output<S> | O> & SelectOptions<S, O> = {},
 ): Promise<z.output<S> | O | null> {
     try {
         const response = await api.get(path, params, next);
+
         if (!response.ok) {
-            if (response.status === 401) {
-                // Session missing/invalid; don't throw
+            if (
+                fallback !== undefined &&
+                includesStatus(fallbackStatuses, response.status)
+            ) {
+                return resolveFallback(fallback);
+            }
+
+            if (includesStatus(nullableStatuses, response.status)) {
                 return null;
             }
 
-            const text = await response.text().catch(() => '');
-            throw new HttpError(path, response.status, text.slice(0, 500));
+            throw new HttpError(
+                path,
+                response.status,
+                await readErrorPreview(response),
+            );
         }
 
         const raw = await response.json();
@@ -79,14 +168,39 @@ export async function query<S extends z.ZodTypeAny, O>(
 
         return select ? select(parsed) : parsed;
     } catch (error) {
-        if (error instanceof z.ZodError) {
-            console.error('Validation error:', error);
-        } else if (error instanceof HttpError) {
-            console.error('API error:', error);
-        } else {
-            console.error('Fetch error:', error);
-        }
-
-        return null;
+        logReadError(path, error);
+        throw error;
     }
+}
+
+// Overload 1: No `select` option.
+export async function queryRequired<S extends z.ZodTypeAny>(
+    path: string,
+    schema: S,
+    options?: RequiredOptions,
+): Promise<z.output<S>>;
+
+// Overload 2: With `select` option.
+export async function queryRequired<S extends z.ZodTypeAny, O>(
+    path: string,
+    schema: S,
+    options: RequiredOptions & Required<SelectOptions<S, O>>,
+): Promise<O>;
+
+// Implementation.
+export async function queryRequired<S extends z.ZodTypeAny, O>(
+    path: string,
+    schema: S,
+    options: RequiredOptions & SelectOptions<S, O> = {},
+): Promise<z.output<S> | O> {
+    const result = await query(path, schema, {
+        ...options,
+        nullableStatuses: [],
+    });
+
+    if (result === null) {
+        throw new HttpError(path, UNAUTHORIZED_STATUS, 'Missing API response.');
+    }
+
+    return result;
 }

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { parseApiErrorResponse } from '@/lib/api-errors';
-import { api } from '@/server';
+import { api, query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -15,16 +15,14 @@ import type { AnnouncementMutationResult } from './types';
 export const getSchoolAnnouncements = async (
     schoolUuid: string,
 ): Promise<Announcement[]> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipAnnouncements.format({ schoolUuid }),
+        announcementsSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
     );
-    if (response.status === 404 || response.status === 403) return [];
-    if (!response.ok) {
-        throw new Error('SCHOOL_ANNOUNCEMENTS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return announcementsSchema.parse(raw);
 };
 
 const parseAnnouncementMutationResponse = async (

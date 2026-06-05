@@ -5,12 +5,14 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { rawSchoolsSchema, type DrivingSchools } from './schemas';
 
+const EMPTY_DRIVING_SCHOOLS: DrivingSchools = { items: [], totalCount: 0 };
+
 export const getDrivingSchools = async (
     params: QueryParams,
 ): Promise<DrivingSchools> => {
-    return (
-        (await query(schoolsApiPaths.search.format(), rawSchoolsSchema, {
-            params,
-        })) ?? { items: [], totalCount: 0 }
-    );
+    return query(schoolsApiPaths.search.format(), rawSchoolsSchema, {
+        params,
+        fallback: EMPTY_DRIVING_SCHOOLS,
+        fallbackStatuses: [401, 403, 404],
+    });
 };

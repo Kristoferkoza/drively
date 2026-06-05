@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import type { BgIconColor } from '@/components/BgIcon';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import type { TheoryModule, TheoryModuleId } from './types';
@@ -111,16 +111,15 @@ const toTheoryModule = (
 export const getTheoryCategories = async (
     licenseCategoryCode: string,
 ): Promise<TheoryModule[]> => {
-    try {
-        const response = await api.get(theoryApiPaths.categories.format(), {
-            license_category: licenseCategoryCode,
-        });
-        if (!response.ok) return [];
+    const categories = await query(
+        theoryApiPaths.categories.format(),
+        theoryCategoryListSchema,
+        {
+            params: { license_category: licenseCategoryCode },
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
 
-        const raw = await response.json();
-        return theoryCategoryListSchema.parse(raw).map(toTheoryModule);
-    } catch (error) {
-        console.error('[getTheoryCategories] API error:', error);
-        return [];
-    }
+    return categories.map(toTheoryModule);
 };

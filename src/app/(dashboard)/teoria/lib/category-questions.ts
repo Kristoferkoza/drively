@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
@@ -42,41 +42,22 @@ export const getTheoryCategoryQuestions = async (
     categoryId: string,
     licenseCategoryCode: string,
 ): Promise<TheoryCategoryQuestionsResult> => {
-    try {
-        const response = await api.get(
-            theoryApiPaths.categoryQuestions.format({ categoryId }),
-            { license_category: licenseCategoryCode },
-        );
-        if (!response.ok) {
-            return {
-                questions: [],
-                errorMessage:
-                    'Nie udało się pobrać pytań z tej kategorii. Odśwież stronę albo spróbuj ponownie za chwilę.',
-            };
-        }
+    const questions = await query(
+        theoryApiPaths.categoryQuestions.format({ categoryId }),
+        categoryQuestionListSchema,
+        {
+            params: { license_category: licenseCategoryCode },
+            nullableStatuses: [401, 403, 404],
+        },
+    );
 
-        const raw = await response.json();
-        const parsed = categoryQuestionListSchema.safeParse(raw);
-
-        if (!parsed.success) {
-            console.error(
-                '[getTheoryCategoryQuestions] Invalid API response:',
-                parsed.error,
-            );
-            return {
-                questions: [],
-                errorMessage:
-                    'Backend zwrócił nieprawidłowy format pytań z kategorii.',
-            };
-        }
-
-        return { questions: parsed.data };
-    } catch (error) {
-        console.error('[getTheoryCategoryQuestions] API error:', error);
+    if (!questions) {
         return {
             questions: [],
             errorMessage:
-                'Nie udało się połączyć z backendem podczas pobierania pytań z kategorii.',
+                'Nie udało się pobrać pytań z tej kategorii. Odśwież stronę albo spróbuj ponownie za chwilę.',
         };
     }
+
+    return { questions };
 };

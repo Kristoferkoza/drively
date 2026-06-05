@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api, type QueryParams } from '@/server';
+import { api, queryRequired, type QueryParams } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import {
@@ -31,17 +31,11 @@ const buildNotificationsParams = ({
 export const getMyNotifications = async (
     params: NotificationsParams,
 ): Promise<NotificationsResponse> => {
-    const response = await api.get(
+    return queryRequired(
         authApiPaths.notifications.format(),
-        buildNotificationsParams(params),
+        notificationsResponseSchema,
+        { params: buildNotificationsParams(params) },
     );
-
-    if (!response.ok) {
-        throw new Error('NOTIFICATIONS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return notificationsResponseSchema.parse(raw);
 };
 
 export const markNotificationAsReadService = async (

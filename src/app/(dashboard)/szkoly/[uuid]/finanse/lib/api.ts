@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api, type QueryParams } from '@/server';
+import { api, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { rawFinanceOverviewSchema, type FinanceOverview } from './schemas';
@@ -24,17 +24,11 @@ export const getSchoolFinances = async (
     schoolUuid: string,
     params: SchoolFinanceParams = {},
 ): Promise<FinanceOverview> => {
-    const response = await api.get(
+    return queryRequired(
         schoolsApiPaths.membershipFinances.format({ schoolUuid }),
-        buildSchoolFinanceParams(params),
+        rawFinanceOverviewSchema,
+        { params: buildSchoolFinanceParams(params) },
     );
-
-    if (!response.ok) {
-        throw new Error('SCHOOL_FINANCES_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawFinanceOverviewSchema.parse(raw);
 };
 
 export const getSchoolFinancesCsv = async (

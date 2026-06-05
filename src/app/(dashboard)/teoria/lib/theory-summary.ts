@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 export const theorySummarySchema = z.object({
@@ -31,16 +31,9 @@ export const EMPTY_THEORY_SUMMARY: TheorySummary = {
 export const getTheorySummary = async (
     licenseCategoryCode: string,
 ): Promise<TheorySummary> => {
-    try {
-        const response = await api.get(theoryApiPaths.summary.format(), {
-            license_category: licenseCategoryCode,
-        });
-        if (!response.ok) return EMPTY_THEORY_SUMMARY;
-
-        const raw = await response.json();
-        return theorySummarySchema.parse(raw);
-    } catch (error) {
-        console.error('[getTheorySummary] API error:', error);
-        return EMPTY_THEORY_SUMMARY;
-    }
+    return query(theoryApiPaths.summary.format(), theorySummarySchema, {
+        params: { license_category: licenseCategoryCode },
+        fallback: EMPTY_THEORY_SUMMARY,
+        fallbackStatuses: [401, 403, 404],
+    });
 };

@@ -12,7 +12,7 @@ import {
     type DrivingLessonListResponse,
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import { api, type QueryParamValue } from '@/server';
+import { query, type QueryParamValue } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -21,34 +21,29 @@ import {
 } from './dashboard-schemas';
 import { schoolDetails, type SchoolDetails } from './schemas';
 
+const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
+    items: [],
+    totalCount: 0,
+};
+
 export const getWorkSchoolDetails = async (
     uuid: string,
 ): Promise<SchoolDetails | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membership.format({ schoolUuid: uuid }),
+        schoolDetails,
+        { nullableStatuses: [401, 403, 404] },
     );
-    if (response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('WORK_SCHOOL_DETAILS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return schoolDetails.parse(raw);
 };
 
 export const getSchoolDashboard = async (
     uuid: string,
 ): Promise<SchoolDashboardData | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipDashboard.format({ schoolUuid: uuid }),
+        rawSchoolDashboardSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('WORK_SCHOOL_DASHBOARD_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolDashboardSchema.parse(raw);
 };
 
 interface SchoolLessonsParams {
@@ -76,70 +71,49 @@ export const getSchoolLessons = async (
     uuid: string,
     params: SchoolLessonsParams = {},
 ): Promise<DrivingLessonListResponse> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipLessons.format({ schoolUuid: uuid }),
-        buildLessonParams(params),
+        rawDrivingLessonListResponseSchema,
+        {
+            params: buildLessonParams(params),
+            fallback: EMPTY_LESSONS_RESPONSE,
+            fallbackStatuses: [401, 403, 404],
+        },
     );
-
-    if (response.status === 403 || response.status === 404) {
-        return { items: [], totalCount: 0 };
-    }
-    if (!response.ok) {
-        throw new Error('WORK_SCHOOL_LESSONS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawDrivingLessonListResponseSchema.parse(raw);
 };
 
 export const getSchoolLessonSchedulingOptions = async (
     uuid: string,
     category?: string,
 ): Promise<LessonSchedulingOptions | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipLessonOptions.format({
             schoolUuid: uuid,
         }),
-        category ? { category } : undefined,
+        rawLessonSchedulingOptionsSchema,
+        {
+            params: category ? { category } : undefined,
+            nullableStatuses: [401, 403, 404],
+        },
     );
-
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('WORK_SCHOOL_LESSON_OPTIONS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawLessonSchedulingOptionsSchema.parse(raw);
 };
 
 export const getSchoolAvailability = async (
     uuid: string,
 ): Promise<SchoolAvailability | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipAvailability.format({ schoolUuid: uuid }),
+        rawSchoolAvailabilitySchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('WORK_SCHOOL_AVAILABILITY_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolAvailabilitySchema.parse(raw);
 };
 
 export const getMyInstructorAvailability = async (
     uuid: string,
 ): Promise<InstructorAvailabilityProfile | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipOwnAvailability.format({ schoolUuid: uuid }),
+        rawInstructorAvailabilityProfileSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('WORK_MY_AVAILABILITY_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawInstructorAvailabilityProfileSchema.parse(raw);
 };

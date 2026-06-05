@@ -4,7 +4,7 @@ import {
     parseApiMutationResponse,
     type ApiMutationResult,
 } from '@/lib/api-errors';
-import { api, type QueryParams } from '@/server';
+import { api, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -36,17 +36,11 @@ export const getSchoolCourseDocuments = async (
     schoolUuid: string,
     params: SchoolDocumentsParams,
 ): Promise<SchoolCourseDocumentListResponse> => {
-    const response = await api.get(
+    return queryRequired(
         schoolsApiPaths.membershipDocuments.format({ schoolUuid }),
-        buildSchoolDocumentsParams(params),
+        rawSchoolCourseDocumentListResponseSchema,
+        { params: buildSchoolDocumentsParams(params) },
     );
-
-    if (!response.ok) {
-        throw new Error('SCHOOL_DOCUMENTS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolCourseDocumentListResponseSchema.parse(raw);
 };
 
 type SchoolCourseDocumentMutationResult =

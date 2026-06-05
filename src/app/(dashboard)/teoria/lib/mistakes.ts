@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryQuestionMediaSchema } from './media';
@@ -33,16 +33,9 @@ export type AnswerKey = z.infer<typeof answerKeySchema>;
 export const getMistakeQuestions = async (
     licenseCategoryCode: string,
 ): Promise<MistakeQuestion[]> => {
-    try {
-        const response = await api.get(theoryApiPaths.mistakes.format(), {
-            license_category: licenseCategoryCode,
-        });
-        if (!response.ok) return [];
-
-        const raw = await response.json();
-        return mistakeQuestionListSchema.parse(raw);
-    } catch (error) {
-        console.error('[getMistakeQuestions] API error:', error);
-        return [];
-    }
+    return query(theoryApiPaths.mistakes.format(), mistakeQuestionListSchema, {
+        params: { license_category: licenseCategoryCode },
+        fallback: [],
+        fallbackStatuses: [401, 403, 404],
+    });
 };

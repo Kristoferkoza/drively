@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from './categories';
@@ -35,16 +35,13 @@ export type QuickReviewQuestion = z.infer<typeof quickReviewQuestionSchema>;
 export const getQuickReviewQuestions = async (
     licenseCategoryCode: string,
 ): Promise<QuickReviewQuestion[]> => {
-    try {
-        const response = await api.get(theoryApiPaths.quickReview.format(), {
-            license_category: licenseCategoryCode,
-        });
-        if (!response.ok) return [];
-
-        const raw = await response.json();
-        return quickReviewQuestionListSchema.parse(raw);
-    } catch (error) {
-        console.error('[getQuickReviewQuestions] API error:', error);
-        return [];
-    }
+    return query(
+        theoryApiPaths.quickReview.format(),
+        quickReviewQuestionListSchema,
+        {
+            params: { license_category: licenseCategoryCode },
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
 };

@@ -11,7 +11,7 @@ import {
     type CourseDocument,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
-import { api } from '@/server';
+import { api, query } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
 import {
@@ -23,35 +23,28 @@ import {
 } from './schemas';
 
 export const getMyCourses = async (): Promise<MyCourse[]> => {
-    const response = await api.get(myCoursesApiPaths.list.format());
-    if (!response.ok) return [];
-
-    const raw = await response.json();
-    return rawMyCoursesSchema.parse(raw);
+    return query(myCoursesApiPaths.list.format(), rawMyCoursesSchema, {
+        fallback: [],
+        fallbackStatuses: [401, 403, 404],
+    });
 };
 
 export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
-    const response = await api.get(
+    return query(
         myCoursesApiPaths.detail.format({ courseUuid: uuid }),
+        rawMyCourseSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-    if (response.status === 404) return null;
-    if (!response.ok) return null;
-
-    const raw = await response.json();
-    return rawMyCourseSchema.parse(raw);
 };
 
 export const getMyCourseReadiness = async (
     uuid: string,
 ): Promise<CourseReadiness | null> => {
-    const response = await api.get(
+    return query(
         myCoursesApiPaths.readiness.format({ courseUuid: uuid }),
+        rawCourseReadinessSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-    if (response.status === 404) return null;
-    if (!response.ok) return null;
-
-    const raw = await response.json();
-    return rawCourseReadinessSchema.parse(raw);
 };
 
 export const createMyCourseStateExam = async (

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 const examAttemptSchema = z.object({
@@ -27,16 +27,9 @@ export type ExamAttempt = z.infer<typeof examAttemptSchema>;
 export const getExamAttempts = async (
     licenseCategoryCode: string,
 ): Promise<ExamAttempt[]> => {
-    try {
-        const response = await api.get(theoryApiPaths.examAttempts.format(), {
-            license_category: licenseCategoryCode,
-        });
-        if (!response.ok) return [];
-
-        const raw = await response.json();
-        return examAttemptListSchema.parse(raw);
-    } catch (error) {
-        console.error('[getExamAttempts] API error:', error);
-        return [];
-    }
+    return query(theoryApiPaths.examAttempts.format(), examAttemptListSchema, {
+        params: { license_category: licenseCategoryCode },
+        fallback: [],
+        fallbackStatuses: [401, 403, 404],
+    });
 };

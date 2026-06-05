@@ -2,7 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { api } from '@/server';
+import { query } from '@/server';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import type { TheoryLicenseCategory } from './license-category-types';
@@ -22,18 +22,14 @@ const theoryLicenseCategoryListSchema = z.array(theoryLicenseCategorySchema);
 export const getTheoryLicenseCategories = async (): Promise<
     TheoryLicenseCategory[]
 > => {
-    try {
-        const response = await api.get(
-            theoryApiPaths.licenseCategories.format(),
-        );
-        if (!response.ok) return [];
-
-        const raw = await response.json();
-        return theoryLicenseCategoryListSchema.parse(raw);
-    } catch (error) {
-        console.error('[getTheoryLicenseCategories] API error:', error);
-        return [];
-    }
+    return query(
+        theoryApiPaths.licenseCategories.format(),
+        theoryLicenseCategoryListSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
 };
 
 export const resolveTheoryLicenseCategoryCode = (

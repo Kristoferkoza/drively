@@ -5,7 +5,7 @@ import {
     type CourseReadiness,
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
-import { api, type QueryParams } from '@/server';
+import { api, query, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -42,57 +42,39 @@ export const getSchoolStudents = async (
     schoolUuid: string,
     params: SchoolStudentsParams,
 ): Promise<SchoolStudentsResponse> => {
-    const response = await api.get(
+    return queryRequired(
         schoolsApiPaths.membershipStudents.format({ schoolUuid }),
-        buildSchoolStudentsParams(params),
+        rawSchoolStudentsResponseSchema,
+        { params: buildSchoolStudentsParams(params) },
     );
-
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENTS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolStudentsResponseSchema.parse(raw);
 };
 
 export const getSchoolStudent = async (
     schoolUuid: string,
     courseUuid: string,
 ): Promise<SchoolStudentDetail | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipStudent.format({
             schoolUuid,
             courseUuid,
         }),
+        rawSchoolStudentDetailSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENT_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawSchoolStudentDetailSchema.parse(raw);
 };
 
 export const getSchoolStudentReadiness = async (
     schoolUuid: string,
     courseUuid: string,
 ): Promise<CourseReadiness | null> => {
-    const response = await api.get(
+    return query(
         schoolsApiPaths.membershipStudentReadiness.format({
             schoolUuid,
             courseUuid,
         }),
+        rawCourseReadinessSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
-
-    if (response.status === 403 || response.status === 404) return null;
-    if (!response.ok) {
-        throw new Error('SCHOOL_STUDENT_READINESS_FETCH_FAILED');
-    }
-
-    const raw = await response.json();
-    return rawCourseReadinessSchema.parse(raw);
 };
 
 export const updateSchoolStudentReadiness = async (

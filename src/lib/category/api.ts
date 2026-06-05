@@ -10,10 +10,12 @@ import { rawLicenseCategoriesSchema, type LicenseCategory } from './schemas';
  * Runtime application screens should use this helper instead of static fixtures.
  */
 export const getLicenseCategories = async (): Promise<LicenseCategory[]> => {
-    return (
-        (await query(
-            licensingApiPaths.categories.format(),
-            rawLicenseCategoriesSchema,
-        )) ?? []
+    return query(
+        licensingApiPaths.categories.format(),
+        rawLicenseCategoriesSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
     );
 };
