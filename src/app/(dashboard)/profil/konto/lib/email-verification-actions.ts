@@ -1,5 +1,6 @@
 'use server';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
@@ -15,20 +16,21 @@ export async function requestEmailVerificationAction(): Promise<RequestEmailVeri
         const response = await api.post(
             authApiPaths.emailVerificationRequest.format(),
         );
-        const raw = (await response.json().catch(() => ({}))) as Record<
-            string,
-            unknown
-        >;
 
         if (!response.ok) {
             return {
                 success: false,
-                message:
-                    typeof raw.detail === 'string'
-                        ? raw.detail
-                        : UNEXPECTED_SERVER_ERROR,
+                message: await parseApiErrorMessage(
+                    response,
+                    UNEXPECTED_SERVER_ERROR,
+                ),
             };
         }
+
+        const raw = (await response.json().catch(() => ({}))) as Record<
+            string,
+            unknown
+        >;
 
         return {
             success: true,

@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
+
 import { registerGateway } from './gateway';
 import type { RegisterApiPayload } from './schemas';
 
@@ -19,29 +21,7 @@ export class RegisterUnexpectedError extends Error {
     }
 }
 
-const tryReadMessage = async (response: Response) => {
-    try {
-        const data = await response.json();
-        const directMessage = data?.message || data?.detail || data?.error;
-        if (typeof directMessage === 'string') return directMessage;
-
-        if (data && typeof data === 'object') {
-            const firstError = Object.values(data).find((value) => {
-                return (
-                    typeof value === 'string' ||
-                    (Array.isArray(value) && typeof value[0] === 'string')
-                );
-            });
-
-            if (typeof firstError === 'string') return firstError;
-            if (Array.isArray(firstError)) return firstError[0];
-        }
-
-        return null;
-    } catch {
-        return null;
-    }
-};
+const REGISTER_CONFLICT_MESSAGE = 'Nieprawidłowe dane lub konto już istnieje';
 
 export const registerService = async (payload: RegisterApiPayload) => {
     let response: Response;
@@ -58,9 +38,8 @@ export const registerService = async (payload: RegisterApiPayload) => {
     }
 
     if (response.status === 409 || response.status === 400) {
-        const msg = await tryReadMessage(response);
         throw new RegisterConflictError(
-            msg ?? 'Nieprawidłowe dane lub konto już istnieje',
+            await parseApiErrorMessage(response, REGISTER_CONFLICT_MESSAGE),
         );
     }
 

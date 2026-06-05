@@ -104,6 +104,16 @@ Recommended pattern:
 3. Parse response before returning it to the page or component.
 4. Keep `null` and fallback states explicit with `nullableStatuses`, `fallback` and `fallbackStatuses`.
 
+## API error parsing
+
+Mutation and form actions should use the shared helpers from `src/lib/api-errors.ts` instead of defining route-local error schemas or custom `response.json()` crawlers.
+
+Use `parseApiErrorMessage(response, fallback)` when the UI only needs one message. The helper understands common backend shapes such as `detail`, `message`, `error`, `errors`, `fields`, `nonFieldErrors`, `non_field_errors`, `conflicts` and top-level field arrays.
+
+Use `parseApiErrorResponse(response, fallback)` when the caller needs the status, all collected messages or the raw backend payload. Use `parseApiFieldErrors(raw, fieldMap)` when backend field names must be mapped explicitly to form field names before calling `applyFieldErrors`.
+
+Route-specific code can still choose a custom message for a known status, for example `401` in the course-enrollment action, but the response-body parsing should stay centralized.
+
 ## Search params and pagination
 
 URL state is preferred for filters, sorting, and pagination because it keeps pages shareable and reload-safe. The shared pagination helper validates `pageSize` against `PAGE_SIZE_OPTIONS`; unsupported manual values such as `pageSize=999` resolve to the default page size before `limit` and `offset` are sent to the backend. The public school search page is the current reference implementation: Polish query keys are stored in the URL, then converted to backend-friendly params in the route loader.

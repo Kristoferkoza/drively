@@ -10,6 +10,7 @@ import type {
     ExamQuestionState,
     ExamSessionPayload,
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import { parseApiErrorMessage } from '@/lib/api-errors';
 
 type DjangoExamMedia = {
     type: 'image' | 'video';
@@ -170,32 +171,23 @@ export const toFrontendExamSessionPayload = (
     };
 };
 
-const getErrorMessage = (body: unknown, fallback: string): string => {
-    if (!body || typeof body !== 'object') return fallback;
-
-    if ('message' in body && typeof body.message === 'string') {
-        return body.message;
-    }
-
-    if ('detail' in body && typeof body.detail === 'string') {
-        return body.detail;
-    }
-
-    return fallback;
-};
-
 export const proxyExamSessionResponse = async (
     response: Response,
     fallbackErrorMessage: string,
 ): Promise<NextResponse> => {
-    const body = await response.json().catch(() => null);
-
     if (!response.ok) {
         return NextResponse.json(
-            { message: getErrorMessage(body, fallbackErrorMessage) },
+            {
+                message: await parseApiErrorMessage(
+                    response,
+                    fallbackErrorMessage,
+                ),
+            },
             { status: response.status },
         );
     }
+
+    const body = await response.json().catch(() => null);
 
     return NextResponse.json(
         toFrontendExamSessionPayload(body as DjangoExamSessionPayload),

@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -21,23 +22,6 @@ const enrollmentResponseSchema = z.object({
         .optional(),
 });
 
-const apiErrorSchema = z
-    .object({
-        detail: z.string().optional(),
-        non_field_errors: z.array(z.string()).optional(),
-        nonFieldErrors: z.array(z.string()).optional(),
-        selected_instructor_uuid: z.array(z.string()).optional(),
-        selectedInstructorUuid: z.array(z.string()).optional(),
-        selected_extra_uuids: z.array(z.string()).optional(),
-        selectedExtraUuids: z.array(z.string()).optional(),
-        accepted_terms: z.array(z.string()).optional(),
-        acceptedTerms: z.array(z.string()).optional(),
-        accepted_policy: z.array(z.string()).optional(),
-        acceptedPolicy: z.array(z.string()).optional(),
-        payment: z.array(z.string()).optional(),
-    })
-    .passthrough();
-
 export interface CreateEnrollmentResult {
     success: boolean;
     message?: string;
@@ -45,48 +29,14 @@ export interface CreateEnrollmentResult {
     paymentReference?: string;
 }
 
-const firstMessage = (
-    ...values: Array<string[] | undefined>
-): string | null => {
-    for (const value of values) {
-        const [message] = value ?? [];
-        if (message) return message;
-    }
-
-    return null;
-};
-
-const readApiErrorMessage = async (response: Response): Promise<string> => {
+const getEnrollmentErrorMessage = async (
+    response: Response,
+): Promise<string> => {
     if (response.status === 401) {
         return 'Zaloguj się, aby zapisać się na kurs.';
     }
 
-    try {
-        const raw = await response.json();
-        const parsed = apiErrorSchema.safeParse(raw);
-        if (!parsed.success) return UNEXPECTED_SERVER_ERROR;
-
-        const data = parsed.data;
-        if (data.detail) return data.detail;
-
-        return (
-            firstMessage(
-                data.non_field_errors,
-                data.nonFieldErrors,
-                data.selected_instructor_uuid,
-                data.selectedInstructorUuid,
-                data.selected_extra_uuids,
-                data.selectedExtraUuids,
-                data.accepted_terms,
-                data.acceptedTerms,
-                data.accepted_policy,
-                data.acceptedPolicy,
-                data.payment,
-            ) ?? UNEXPECTED_SERVER_ERROR
-        );
-    } catch {
-        return UNEXPECTED_SERVER_ERROR;
-    }
+    return parseApiErrorMessage(response, UNEXPECTED_SERVER_ERROR);
 };
 
 export const createCourseEnrollmentAction = async (
@@ -124,7 +74,7 @@ export const createCourseEnrollmentAction = async (
         if (!response.ok) {
             return {
                 success: false,
-                message: await readApiErrorMessage(response),
+                message: await getEnrollmentErrorMessage(response),
             };
         }
 

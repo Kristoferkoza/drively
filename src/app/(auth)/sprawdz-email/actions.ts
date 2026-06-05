@@ -1,5 +1,6 @@
 'use server';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { getInternalApiUrl } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
@@ -35,20 +36,20 @@ export async function requestPublicEmailVerificationAction(
             },
         );
 
+        if (!response.ok) {
+            return {
+                success: false,
+                message: await parseApiErrorMessage(
+                    response,
+                    UNEXPECTED_SERVER_ERROR,
+                ),
+            };
+        }
+
         const raw = (await response.json().catch(() => ({}))) as Record<
             string,
             unknown
         >;
-
-        if (!response.ok) {
-            return {
-                success: false,
-                message:
-                    typeof raw.detail === 'string'
-                        ? raw.detail
-                        : UNEXPECTED_SERVER_ERROR,
-            };
-        }
 
         return {
             success: true,

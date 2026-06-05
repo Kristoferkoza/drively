@@ -32,6 +32,21 @@ describe('api error helpers', () => {
         assert.equal(error.message, 'To pole jest wymagane.');
     });
 
+    it('collects top-level field messages from action responses', async () => {
+        const message = await parseApiErrorMessage(
+            jsonResponse({
+                selected_instructor_uuid: ['Wybierz dostępnego instruktora.'],
+                accepted_terms: ['Zaakceptuj regulamin.'],
+            }),
+            'Nie udało się zapisać.',
+        );
+
+        assert.equal(
+            message,
+            'Wybierz dostępnego instruktora. Zaakceptuj regulamin.',
+        );
+    });
+
     it('uses the fallback when the response body is not JSON', async () => {
         const message = await parseApiErrorMessage(
             new Response('not json', { status: 500 }),

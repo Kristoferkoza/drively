@@ -31,7 +31,7 @@ The covered behaviors include:
 - domain API path builders for auth, schools, student courses and theory,
 - date, time, money, percent and duration formatting,
 - API snake_case to camelCase schema preprocessing,
-- API error-message and field-error parsing,
+- API error-message and field-error parsing, including top-level action field arrays,
 - pure theory-practice queue behavior shared by quick review, mistakes and category practice.
 
 ## Adding tests

@@ -1,37 +1,13 @@
 'use server';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 import { schoolCodeSchema } from './schemas';
 
-const extractApiErrorMessage = async (response: Response): Promise<string> => {
-    try {
-        const raw = (await response.json()) as unknown;
-
-        const findMessage = (value: unknown): string | null => {
-            if (typeof value === 'string') return value;
-            if (Array.isArray(value)) {
-                for (const item of value) {
-                    const message = findMessage(item);
-                    if (message) return message;
-                }
-            }
-            if (value && typeof value === 'object') {
-                for (const item of Object.values(value)) {
-                    const message = findMessage(item);
-                    if (message) return message;
-                }
-            }
-            return null;
-        };
-
-        return findMessage(raw) ?? 'Nie udało się wysłać prośby.';
-    } catch {
-        return 'Nie udało się wysłać prośby.';
-    }
-};
+const REQUEST_JOIN_SCHOOL_ERROR_MESSAGE = 'Nie udało się wysłać prośby.';
 
 export const requestJoinSchoolAction = async (
     _prevState: FormState,
@@ -57,7 +33,10 @@ export const requestJoinSchoolAction = async (
         if (!response.ok) {
             return {
                 success: false,
-                message: await extractApiErrorMessage(response),
+                message: await parseApiErrorMessage(
+                    response,
+                    REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
+                ),
             };
         }
 
@@ -74,7 +53,7 @@ export const requestJoinSchoolAction = async (
         console.error('[requestJoinSchoolAction] API error:', error);
         return {
             success: false,
-            message: 'Nie udało się wysłać prośby.',
+            message: REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
         };
     }
 };

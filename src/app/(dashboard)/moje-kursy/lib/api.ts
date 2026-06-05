@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     rawCourseExamSchema,
     type CourseExam,
@@ -120,41 +121,7 @@ export interface CourseReviewMutationResult {
     errorMessage?: string;
 }
 
-const extractApiErrorMessage = async (
-    response: Response,
-): Promise<string | undefined> => {
-    try {
-        const payload = await response.json();
-        if (typeof payload?.detail === 'string') return payload.detail;
-        if (
-            Array.isArray(payload?.nonFieldErrors) &&
-            typeof payload.nonFieldErrors[0] === 'string'
-        ) {
-            return payload.nonFieldErrors[0];
-        }
-        if (
-            Array.isArray(payload?.non_field_errors) &&
-            typeof payload.non_field_errors[0] === 'string'
-        ) {
-            return payload.non_field_errors[0];
-        }
-        if (
-            Array.isArray(payload?.rating) &&
-            typeof payload.rating[0] === 'string'
-        ) {
-            return payload.rating[0];
-        }
-        if (
-            Array.isArray(payload?.comment) &&
-            typeof payload.comment[0] === 'string'
-        ) {
-            return payload.comment[0];
-        }
-    } catch {
-        return undefined;
-    }
-    return undefined;
-};
+const REVIEW_CREATE_ERROR_MESSAGE = 'Nie udało się dodać opinii.';
 
 export const createMyCourseReview = async (
     courseUuid: string,
@@ -177,7 +144,10 @@ export const createMyCourseReview = async (
     ) {
         return {
             review: null,
-            errorMessage: await extractApiErrorMessage(response),
+            errorMessage: await parseApiErrorMessage(
+                response,
+                REVIEW_CREATE_ERROR_MESSAGE,
+            ),
         };
     }
     if (!response.ok) {

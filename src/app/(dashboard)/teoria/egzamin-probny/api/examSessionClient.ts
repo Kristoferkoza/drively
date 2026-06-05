@@ -2,6 +2,7 @@ import type {
     ExamAnswerKey,
     ExamSessionPayload,
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import { parseApiErrorMessage } from '@/lib/api-errors';
 
 interface SubmitExamAnswerParams {
     sessionId: string;
@@ -9,28 +10,13 @@ interface SubmitExamAnswerParams {
     selectedAnswer: ExamAnswerKey | null;
 }
 
-const getApiErrorMessage = async (response: Response, fallback: string) => {
-    const body = await response.json().catch(() => null);
-
-    if (
-        body &&
-        typeof body === 'object' &&
-        'message' in body &&
-        typeof body.message === 'string'
-    ) {
-        return body.message;
-    }
-
-    return fallback;
-};
-
 const readExamSessionResponse = async (
     response: Response,
     fallbackErrorMessage: string,
 ) => {
     if (!response.ok) {
         throw new Error(
-            await getApiErrorMessage(response, fallbackErrorMessage),
+            await parseApiErrorMessage(response, fallbackErrorMessage),
         );
     }
 
