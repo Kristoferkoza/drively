@@ -1,0 +1,123 @@
+from django.utils import timezone
+from rest_framework import serializers
+
+from apps.users.models import UserLoginEvent
+
+from .common import User
+
+
+class UserSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(read_only=True)
+    firstName = serializers.CharField(
+        source="first_name", required=False, allow_blank=True
+    )
+    lastName = serializers.CharField(
+        source="last_name", required=False, allow_blank=True
+    )
+    birthDate = serializers.DateField(
+        source="birth_date", required=False, allow_null=True
+    )
+    avatarUrl = serializers.URLField(
+        source="avatar_url", required=False, allow_blank=True
+    )
+    dataConfirmedAt = serializers.DateTimeField(
+        source="data_confirmed_at", read_only=True
+    )
+    termsAcceptedAt = serializers.DateTimeField(
+        source="terms_accepted_at", read_only=True
+    )
+    privacyAcceptedAt = serializers.DateTimeField(
+        source="privacy_accepted_at", read_only=True
+    )
+    emailVerifiedAt = serializers.DateTimeField(
+        source="email_verified_at", read_only=True
+    )
+
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "uuid",
+            "email",
+            "firstName",
+            "lastName",
+            "birthDate",
+            "phone",
+            "avatarUrl",
+            "dataConfirmedAt",
+            "termsAcceptedAt",
+            "privacyAcceptedAt",
+            "emailVerifiedAt",
+            "date_joined",
+        )
+        read_only_fields = (
+            "id",
+            "uuid",
+            "email",
+            "dataConfirmedAt",
+            "termsAcceptedAt",
+            "privacyAcceptedAt",
+            "emailVerifiedAt",
+            "date_joined",
+        )
+
+    def validate_birthDate(self, value):
+        if value and value > timezone.localdate():
+            raise serializers.ValidationError(
+                "Data urodzenia nie może być z przyszłości."
+            )
+        return value
+
+
+class UserLoginEventSerializer(serializers.ModelSerializer):
+    date = serializers.DateTimeField(source="logged_at")
+    current = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserLoginEvent
+        fields = (
+            "id",
+            "device",
+            "location",
+            "date",
+            "current",
+        )
+
+    def get_current(self, event):
+        return event.pk == self.context.get("current_login_event_id")
+
+
+class AccountOverviewSerializer(serializers.Serializer):
+    createdAt = serializers.DateTimeField(source="date_joined")
+    lastLoginAt = serializers.DateTimeField(source="last_login", allow_null=True)
+    status = serializers.SerializerMethodField()
+    verificationStatus = serializers.SerializerMethodField()
+    emailVerifiedAt = serializers.DateTimeField(
+        source="email_verified_at",
+        allow_null=True,
+    )
+    twoFactorEnabled = serializers.SerializerMethodField()
+    lastPasswordChangeAt = serializers.DateTimeField(
+        source="last_password_change_at",
+        allow_null=True,
+    )
+
+    def get_status(self, user):
+        return "ACTIVE" if user.is_active else "INACTIVE"
+
+    def get_verificationStatus(self, user):
+        return "VERIFIED" if user.email_verified_at else "UNVERIFIED"
+
+    def get_twoFactorEnabled(self, user):
+        # Two-factor authentication is a separate future feature.
+        return False
+
+
+class AccountDeactivationSerializer(serializers.Serializer):
+    confirmation = serializers.CharField(trim_whitespace=True)
+    refresh = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_confirmation(self, value: str) -> str:
+        if value != "USUŃ KONTO":
+            raise serializers.ValidationError("Wpisz 'USUŃ KONTO' aby potwierdzić.")
+        return value

@@ -89,6 +89,15 @@ Enrollment serializers are split into `apps/schools/serializers/enrollments/`:
 
 Keep enrollment read DTOs, write payloads and user connection DTOs separate so future course lifecycle changes do not grow a single serializer module again.
 
+User serializers are split into `apps/users/serializers/`:
+
+- `auth.py` keeps registration, JWT, logout, password reset and e-mail verification serializers,
+- `profile.py` keeps the user profile, account overview, deactivation and login history serializers,
+- `notifications.py` keeps notification inbox and notification preference serializers,
+- `common.py` keeps login audit helpers shared by authentication serializers.
+
+Keep authentication write payloads, profile DTOs and notification DTOs separate so account features do not grow a single serializer module again.
+
 ## Permissions
 
 School work panel permissions are centralized in `apps/schools/permissions.py`. Use helper functions instead of reading `membership.permissions` directly in new code.
