@@ -2,11 +2,24 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { authApiPaths } from './auth';
+import { dashboardApiPaths } from './dashboard';
+import { licensingApiPaths } from './licensing';
 import { myCoursesApiPaths } from './my-courses';
 import { schoolsApiPaths } from './schools';
 import { theoryApiPaths } from './theory';
 
 describe('api path builders', () => {
+    it('formats dashboard paths', () => {
+        assert.equal(dashboardApiPaths.nav.format(), '/api/v1/dashboard/nav/');
+    });
+
+    it('formats licensing paths', () => {
+        assert.equal(
+            licensingApiPaths.categories.format(),
+            '/api/v1/licensing/categories/',
+        );
+    });
+
     it('formats auth paths', () => {
         assert.equal(authApiPaths.me.format(), '/api/v1/auth/me/');
         assert.equal(

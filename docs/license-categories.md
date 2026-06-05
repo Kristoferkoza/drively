@@ -1,6 +1,6 @@
 # License categories
 
-The category selection flow uses backend-backed license category data from `/api/v1/licensing/categories/`.
+The category selection flow uses backend-backed license category data through `licensingApiPaths.categories`.
 
 ## Category selection page
 

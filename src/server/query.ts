@@ -26,17 +26,17 @@ interface SelectOptions<S extends z.ZodTypeAny, O> {
  *
  * @example
  * // Type: Profile | null
- * query('/api/v1/me/profile', rawProfileSchema);
+ * query(authApiPaths.me.format(), rawProfileSchema);
  *
  * @example
  * // Type: UserType | null
- * query('/api/v1/me/profile', rawProfileSchema, {
+ * query(authApiPaths.me.format(), rawProfileSchema, {
  *     select: (profile) => profile.userType,
  * });
  *
  * @example
  * // With params and caching
- * query(`/api/v1/school-search`, rawSchoolsSearchSchema, {
+ * query(schoolsApiPaths.search.format(), rawSchoolsSearchSchema, {
  *     params: { school_name: schoolName },
  *     next: { revalidate: 3600 },
  * });

@@ -56,7 +56,7 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 const url = schoolsApiPaths.membershipLessons.format({ schoolUuid });
 ```
 
-Add new repeated endpoints to the closest domain file instead of composing `/api/v1/...` strings inside route-level `lib/api.ts` or `lib/actions.ts`. One-off backend contracts can stay local only when introducing a new domain builder would add more indirection than value.
+Add new repeated endpoints to the closest domain file instead of composing `/api/v1/...` strings inside route-level `lib/api.ts` or `lib/actions.ts`. The current domain builders cover auth, dashboard, licensing, my courses, schools and theory endpoints. One-off backend contracts can stay local only when introducing a new domain builder would add more indirection than value.
 
 ## Request validation
 
@@ -75,7 +75,7 @@ URL state is preferred for filters, sorting, and pagination because it keeps pag
 
 ## License categories
 
-License categories are fetched from `GET /api/v1/licensing/categories/` through the shared `getLicenseCategories()` helper in `src/lib/category/api.ts`. School-panel pages should fetch categories on the server and pass them to client filters or dialogs instead of importing static fixtures. Shared option builders in `src/lib/category/options.ts` keep labels consistent across filters and forms.
+License categories are fetched through `licensingApiPaths.categories` and the shared `getLicenseCategories()` helper in `src/lib/category/api.ts`. School-panel pages should fetch categories on the server and pass them to client filters or dialogs instead of importing static fixtures. Shared option builders in `src/lib/category/options.ts` keep labels consistent across filters and forms.
 
 ## Theory learning
 

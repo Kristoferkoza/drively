@@ -1,6 +1,6 @@
 # Dashboard navigation
 
-The dashboard layout fetches `DashboardNavState` on the server from `/api/v1/dashboard/nav/` and passes it to `DashboardNavStateProvider`.
+The dashboard layout fetches `DashboardNavState` on the server through `dashboardApiPaths.nav` and passes it to `DashboardNavStateProvider`.
 
 Sidebar and mobile bottom navigation read the current state from the provider instead of receiving it through props. This keeps navigation rendering in one shared client-side source of truth.
 

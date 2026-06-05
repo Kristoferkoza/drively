@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { query } from '@/server';
+import { licensingApiPaths } from '@/server/api-paths/licensing';
 
 import { rawLicenseCategoriesSchema, type LicenseCategory } from './schemas';
 
@@ -11,7 +12,7 @@ import { rawLicenseCategoriesSchema, type LicenseCategory } from './schemas';
 export const getLicenseCategories = async (): Promise<LicenseCategory[]> => {
     return (
         (await query(
-            '/api/v1/licensing/categories/',
+            licensingApiPaths.categories.format(),
             rawLicenseCategoriesSchema,
         )) ?? []
     );
