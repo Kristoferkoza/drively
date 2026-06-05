@@ -1,8 +1,8 @@
 # Generated for Drively licensing catalogue.
 
 import uuid
-from django.db import migrations, models
 
+from django.db import migrations, models
 
 CATEGORIES = [
     {

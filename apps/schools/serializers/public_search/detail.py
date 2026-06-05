@@ -7,7 +7,6 @@ from ..common import (
     SchoolVehicleStatus,
     serializers,
 )
-
 from .common import build_public_school_location
 from .list import PublicCourseOfferPreviewSerializer
 from .reviews import PublicReviewSerializer

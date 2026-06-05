@@ -6,9 +6,8 @@ from rest_framework.views import APIView
 
 from ..models import DrivingSchool
 from ..permissions import SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS
-from .memberships import get_staff_membership_with_permissions
 from ..serializers.settings import SchoolSettingsSerializer, SchoolSettingsUpdateSerializer
-
+from .memberships import get_staff_membership_with_permissions
 
 SCHOOL_SETTINGS_MANAGE_PERMISSION_KEYS = ("canEditSchoolSettings",)
 

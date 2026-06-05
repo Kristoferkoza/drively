@@ -1,5 +1,4 @@
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
-
 from .common import (
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,

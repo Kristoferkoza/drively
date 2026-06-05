@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-
 PUBLIC_SCHOOL_SORT_VALUES = {"rating", "price", "pass_rate", "distance"}
 
 

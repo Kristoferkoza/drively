@@ -4,7 +4,6 @@ from typing import Any
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import SchoolVehicle, SchoolVehicleStatus, VehicleTransmission
 
-
 FLEET_SPECS = {
     "auto_start": [
         ("B", "Toyota", "Yaris", 2025, "WA 1001D", VehicleTransmission.MANUAL, SchoolVehicleStatus.ACTIVE, "Pojazd egzaminacyjny, kamera cofania."),

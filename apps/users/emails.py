@@ -6,7 +6,6 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
-
 BRAND_NAME = "Drively"
 SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
 

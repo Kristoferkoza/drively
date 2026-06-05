@@ -1,6 +1,5 @@
-from django.db import migrations, models
 import django.db.models.deletion
-
+from django.db import migrations, models
 
 LICENSE_CATEGORIES = (
     {"code": "AM", "name": "Kategoria AM", "order": 1},

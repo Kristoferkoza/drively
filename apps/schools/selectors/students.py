@@ -1,7 +1,12 @@
 from django.db.models import Count, F, Prefetch, Q
 from django.utils import timezone
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus, CoursePaymentStatus, DrivingLessonStatus
+from ..models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
+    CoursePaymentStatus,
+    DrivingLessonStatus,
+)
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
 

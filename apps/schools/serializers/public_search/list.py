@@ -1,6 +1,5 @@
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
 from ..common import DrivingSchool, SchoolCourseOffer, serializers
-
 from .common import (
     build_public_offer_requirements,
     build_public_school_distance,

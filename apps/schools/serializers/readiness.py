@@ -1,8 +1,8 @@
+from ..services.readiness import update_manual_readiness
 from .common import (
     CourseRequirementStatus,
     serializers,
 )
-from ..services.readiness import update_manual_readiness
 from .documents import CourseDocumentSerializer
 
 

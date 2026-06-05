@@ -9,7 +9,6 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-from ..permissions import has_school_permission
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -19,6 +18,7 @@ from ..models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from ..permissions import has_school_permission
 from .availability import is_lesson_within_availability
 
 

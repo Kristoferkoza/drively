@@ -16,10 +16,22 @@ Run a single domain:
 podman compose exec backend pytest tests/schools/test_exams.py
 ```
 
-Run Ruff:
+Run Ruff. The shared configuration lives in `pyproject.toml` and covers linting, import sorting and the line length used by Black:
 
 ```powershell
 podman compose exec backend ruff check .
+```
+
+Apply safe Ruff fixes, including import sorting:
+
+```powershell
+podman compose exec backend ruff check . --fix
+```
+
+Black shares the same line length from `pyproject.toml`. Use it as a formatting gate once the codebase is formatted consistently:
+
+```powershell
+podman compose exec backend black --check .
 ```
 
 Run frontend typecheck:

@@ -1,3 +1,9 @@
+from ...services.payment_providers import (
+    PaymentScenario,
+    create_course_enrollment_payment,
+    normalize_payment_scenario,
+)
+from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -6,12 +12,6 @@ from ..common import (
     serializers,
     timezone,
 )
-from ...services.payment_providers import (
-    PaymentScenario,
-    create_course_enrollment_payment,
-    normalize_payment_scenario,
-)
-from ...services.readiness import sync_required_course_documents
 from .common import format_enrollment_eligibility_error
 from .read import CourseEnrollmentSerializer
 

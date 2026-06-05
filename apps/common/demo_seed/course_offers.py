@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 COMMON_EXTRAS = [
     {
         "name": "Dodatkowa godzina jazdy",

@@ -1,5 +1,4 @@
 from ..common import SchoolCourseExtra, SchoolCourseOffer, SchoolInstructor, serializers
-
 from .common import build_public_offer_requirements
 
 

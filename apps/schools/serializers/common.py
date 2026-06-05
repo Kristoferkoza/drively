@@ -14,17 +14,17 @@ from ..models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
+    CourseEnrollmentStatus,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    CourseEnrollmentStatus,
     CoursePayment,
     CoursePaymentProvider,
+    CoursePaymentStatus,
     CourseRequirementStatus,
     DrivingLesson,
     DrivingLessonStatus,
-    CoursePaymentStatus,
     DrivingSchool,
     SchoolAnnouncement,
     SchoolAnnouncementVisibility,
@@ -40,7 +40,6 @@ from ..models import (
     SchoolVehicleStatus,
     VehicleTransmission,
 )
-
 from ..services.readiness import (
     build_document_requirement_item,
     build_readiness_payload,

@@ -68,9 +68,22 @@ http://localhost:8000/admin/
 
 ## Tests and quality checks
 
+Code quality settings live in `pyproject.toml`. Ruff uses the same line length as Black and also checks import sorting.
+
 ```bash
 docker compose exec backend pytest
 docker compose exec backend ruff check .
+```
+
+To apply Ruff autofixes, including import sorting, run:
+
+```bash
+docker compose exec backend ruff check . --fix
+```
+
+Black uses the same line length from `pyproject.toml` and can be used as a formatting gate once the codebase is formatted consistently:
+
+```bash
 docker compose exec backend black --check .
 ```
 

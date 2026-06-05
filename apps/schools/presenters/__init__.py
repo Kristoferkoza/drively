@@ -2,8 +2,8 @@
 
 from .announcements import build_school_announcement_item, build_school_announcement_items
 from .availability import (
-    WEEKDAY_KEYS,
     WEEKDAY_KEY_TO_VALUE,
+    WEEKDAY_KEYS,
     WEEKDAY_VALUE_TO_KEY,
     build_date_exceptions,
     build_weekly_availability,

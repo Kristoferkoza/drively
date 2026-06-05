@@ -8,7 +8,6 @@ from .course_offers import offer
 from .instructors import instructor
 from .vehicles import fleet
 
-
 SCHOOLS: list[dict[str, Any]] = [
     {
         "key": "warszawa-centrum-drive",

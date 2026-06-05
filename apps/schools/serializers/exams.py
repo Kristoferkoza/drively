@@ -1,4 +1,5 @@
 from ..presenters import get_user_display_name
+from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 from .common import (
     CourseEnrollment,
     CourseExam,
@@ -7,7 +8,6 @@ from .common import (
     CourseExamType,
     serializers,
 )
-from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 
 
 class CourseExamSerializer(serializers.ModelSerializer):

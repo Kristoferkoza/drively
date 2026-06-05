@@ -24,7 +24,6 @@ from .payments import create_demo_payments
 from .reviews import create_demo_reviews
 from .vehicles import create_demo_fleet
 
-
 DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
     {"name": "OSK AutoStart", "city": "Kraków"},
 )

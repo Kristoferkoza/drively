@@ -1,5 +1,5 @@
-from ..common import SchoolStaffMembership, WORK_PERMISSION_LABELS, serializers
 from ...permissions import has_school_permission
+from ..common import WORK_PERMISSION_LABELS, SchoolStaffMembership, serializers
 from .read import CourseEnrollmentSerializer
 
 

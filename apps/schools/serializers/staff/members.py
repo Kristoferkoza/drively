@@ -1,3 +1,8 @@
+from ...presenters import (
+    build_date_exceptions,
+    build_weekly_availability,
+    get_user_display_name,
+)
 from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -5,11 +10,6 @@ from ..common import (
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,
     serializers,
-)
-from ...presenters import (
-    build_date_exceptions,
-    build_weekly_availability,
-    get_user_display_name,
 )
 from ..lessons import DrivingLessonSerializer
 

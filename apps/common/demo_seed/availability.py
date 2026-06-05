@@ -2,7 +2,6 @@ from datetime import date, time, timedelta
 
 from apps.schools.models import InstructorAvailabilitySlot
 
-
 SCHOOL_WEEKLY_SLOTS = {
     "auto_start": {
         0: [("08:00", "12:00"), ("13:00", "18:00")],

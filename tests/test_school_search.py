@@ -3,8 +3,6 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
-from apps.users.models import User
-
 from apps.schools.models import (
     CourseEnrollment,
     CourseExam,
@@ -21,6 +19,7 @@ from apps.schools.models import (
     SchoolReviewStatus,
     SchoolVehicle,
 )
+from apps.users.models import User
 
 pytestmark = pytest.mark.django_db
 

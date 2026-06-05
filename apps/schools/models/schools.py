@@ -4,7 +4,6 @@ from django.db import models
 
 from .utils import SCHOOL_JOIN_CODE_LENGTH, generate_school_join_code
 
-
 GOOGLE_MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query="
 
 

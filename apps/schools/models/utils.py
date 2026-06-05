@@ -1,7 +1,6 @@
 import uuid
 from pathlib import Path
 
-
 SCHOOL_JOIN_CODE_LENGTH = 10
 
 

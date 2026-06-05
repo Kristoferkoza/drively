@@ -1,9 +1,8 @@
 from datetime import date, timedelta
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import SchoolReview, SchoolReviewStatus
-
 
 REVIEW_BLUEPRINTS = {
     "auto_start": {

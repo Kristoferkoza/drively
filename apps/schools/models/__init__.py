@@ -26,16 +26,16 @@ from .choices import (
 from .documents import CourseDocument, CourseDocumentAttachment
 from .enrollments import CourseEnrollment, CourseRequirementStatus
 from .exams import CourseExam
-from .staff import (
-    SchoolInstructor,
-    SchoolStaffJoinRequest,
-    SchoolStaffMembership,
-)
 from .lessons import DrivingLesson
 from .offers import SchoolCourseExtra, SchoolCourseOffer
 from .payments import CoursePayment
 from .reviews import SchoolReview
 from .schools import DrivingSchool
+from .staff import (
+    SchoolInstructor,
+    SchoolStaffJoinRequest,
+    SchoolStaffMembership,
+)
 from .utils import (
     SCHOOL_JOIN_CODE_LENGTH,
     course_document_attachment_upload_path,

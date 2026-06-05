@@ -2,11 +2,11 @@
 
 import uuid
 
-import apps.schools.models
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
+import apps.schools.models
 
 JOIN_CODE_LENGTH = 10
 
