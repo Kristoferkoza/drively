@@ -1,0 +1,70 @@
+import pytest
+from rest_framework.test import APIClient
+
+from apps.schools.constants import MANAGER_WORK_PERMISSIONS
+from apps.schools.models import (
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+)
+from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.schools import (
+    create_lesson_fixture,
+    create_user,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def test_school_lesson_can_be_cancelled_by_manager():
+    student, _instructor_user, school, enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    manager = create_user("lesson-cancel-manager@example.com")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/cancel/",
+        {"reason": "Instruktor jest niedostępny."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "cancelled"
+    lesson.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.CANCELLED
+    assert lesson.cancellation_reason == "Instruktor jest niedostępny."
+    assert lesson.cancelled_by == manager
+    assert enrollment.next_lesson_at is None
+    assert UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.LESSON_CANCELLED,
+    ).exists()
+
+
+def test_school_lesson_completion_updates_enrollment_progress():
+    _student, instructor_user, school, enrollment, _instructor, lesson = (
+        create_lesson_fixture()
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == "completed"
+    lesson.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert lesson.status == "COMPLETED"
+    assert lesson.completed_at is not None
+    assert enrollment.practice_done == 7
+    assert enrollment.last_lesson_at == lesson.starts_at
+    assert enrollment.next_lesson_at is None

@@ -1,8 +1,15 @@
 # Testing
 
-The backend uses pytest. School API tests are split by domain under `tests/schools/`.
+The backend uses pytest. Tests are grouped by application area and, for large domains,
+by workflow so individual files stay easy to scan.
 
 ## Main commands
+
+Run all backend tests:
+
+```powershell
+podman compose exec backend pytest
+```
 
 Run all school tests:
 
@@ -46,15 +53,21 @@ Shared test builders live in:
 
 ```text
 tests/helpers/schools.py
+tests/helpers/school_search.py
+tests/helpers/theory.py
+tests/helpers/users.py
 ```
 
-They provide common helpers such as:
+Use helpers for repeated setup such as:
 
-- user creation,
-- school creation,
-- license category lookup,
-- availability setup,
-- lesson fixtures.
+- user creation and authenticated API clients,
+- school creation and license category lookup,
+- availability setup and lesson fixtures,
+- public search pass-rate fixtures,
+- theory question answer helpers.
+
+Keep helpers small and dependency-light. Prefer plain Django ORM builders over adding
+factory dependencies unless the test suite grows enough to justify a dedicated library.
 
 ## Test organization
 
@@ -68,11 +81,47 @@ tests/schools/test_students.py
 tests/schools/test_readiness.py
 tests/schools/test_vehicles.py
 tests/schools/test_availability.py
-tests/schools/test_lessons.py
 tests/schools/test_announcements.py
 tests/schools/test_pricing.py
 tests/schools/test_finances.py
 tests/schools/test_exams.py
+```
+
+Large school workflows can be split into nested packages:
+
+```text
+tests/schools/lessons/test_listing.py
+tests/schools/lessons/test_scheduling.py
+tests/schools/lessons/test_rescheduling.py
+tests/schools/lessons/test_completion.py
+
+tests/schools/search/test_filters.py
+tests/schools/search/test_sorting.py
+tests/schools/search/test_reviews.py
+tests/schools/search/test_course_offers.py
+tests/schools/search/test_enrollment.py
+```
+
+User account tests are grouped by account workflow:
+
+```text
+tests/users/test_auth.py
+tests/users/test_email_verification.py
+tests/users/test_notifications.py
+tests/users/test_password.py
+tests/users/test_profile.py
+tests/users/test_registration.py
+```
+
+Theory tests keep importer-focused checks in `tests/theory/test_question_importer.py` and
+split exam/practice behavior by workflow:
+
+```text
+tests/theory/test_exam_sessions.py
+tests/theory/test_categories.py
+tests/theory/test_summary.py
+tests/theory/test_mistakes.py
+tests/theory/test_quick_review.py
 ```
 
 ## Testing rules
@@ -81,4 +130,4 @@ tests/schools/test_exams.py
 - Prefer helpers over repeating setup code.
 - Do not update tests to match a regression; fix the application code when tests reveal broken imports, permissions, or contracts.
 - Add tests for new permissions and new cross-model synchronization rules.
-- When adding a new school module, create or extend a domain test file.
+- When adding a new school module, create or extend a focused domain test file or nested workflow package.
