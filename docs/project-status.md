@@ -32,11 +32,14 @@ The following area is still intentionally unfinished and should not be used as p
 
 - `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
 
-## Documentation backlog
+## User-flow documentation
 
-- Add user-flow documents for registration, email verification, login, logout and password reset.
-- Add school work-panel user-flow documentation for day-to-day staff workflows.
-- Add a profile data/account/connections document that documents the current backend-backed profile flows.
+The main backend-backed user flows are now documented in dedicated domain files:
+
+- authentication, registration, email verification, logout and password reset in `docs/auth-flows.md`,
+- profile personal data, account metadata, connections, security, preferences and account actions in `docs/profile.md`,
+- school staff lists, staff details and pending join-request review in `docs/school-staff.md`,
+- school student lists, student course details and readiness checklist updates in `docs/school-students.md`.
 
 ## Cleanup notes
 

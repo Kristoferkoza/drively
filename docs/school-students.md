@@ -1,0 +1,257 @@
+# School students
+
+The school students module lets authorized staff browse enrolled students, inspect a student's course state and update the course-readiness checklist.
+
+The student pages live under:
+
+```text
+/szkoly/[uuid]/kursanci
+/szkoly/[uuid]/kursanci/[courseuuid]
+```
+
+Implementation files:
+
+```text
+src/app/(dashboard)/szkoly/[uuid]/kursanci/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/kursanci/[courseuuid]/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/kursanci/components
+src/app/(dashboard)/szkoly/[uuid]/kursanci/lib
+src/components/course-readiness
+src/lib/course-readiness
+```
+
+## Access rules
+
+The list and details pages require the `studentView` permission group.
+
+Checklist updates and document uploads from the student details page are available only when the access helper exposes `canManageStudents`.
+
+Permission groups are resolved in:
+
+```text
+src/lib/work-permissions/access.ts
+src/app/(dashboard)/szkoly/[uuid]/lib/access.ts
+```
+
+`studentView` is satisfied by one of:
+
+```text
+canViewStudents
+canManageStudents
+```
+
+`studentManage` is satisfied by:
+
+```text
+canManageStudents
+```
+
+## Student list
+
+The students page loads school access, students and license categories.
+
+Backend endpoint:
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/students/
+```
+
+Frontend query params are loaded in `lib/searchParams.ts` and mapped in `lib/api.ts`.
+
+Supported filters:
+
+```text
+szukaj       -> search
+kategoria    -> category
+status       -> status
+instruktor   -> instructor
+platnosc     -> paymentStatus
+postep       -> progress
+sortowanie   -> sortBy
+page/pageSize -> limit/offset
+```
+
+Filter option lists live in `lib/constants.ts`:
+
+```text
+studentStatusOptions
+studentInstructorOptions
+studentPaymentOptions
+studentProgressOptions
+studentSortOptions
+```
+
+License category options come from the backend category API, not local fixtures.
+
+The list response is validated by `rawSchoolStudentsResponseSchema`:
+
+```ts
+{
+    items: SchoolStudent[];
+    totalCount: number;
+}
+```
+
+`StudentsSummaryCards` renders high-level counters from the current page payload and `StudentsList` renders URL-backed filters, `StaticTable` columns and shared pagination.
+
+## Student course card data
+
+A list item contains the course enrollment summary, not just the user profile:
+
+```text
+uuid
+studentUuid
+firstName
+lastName
+fullName
+email
+phoneNumber
+category
+courseLabel
+status
+startedAt
+lastLessonAt
+nextLessonAt
+instructor
+totalPrice
+progress
+payment
+lessons
+```
+
+`uuid` is the course/enrollment identifier used by the details route. `studentUuid` identifies the user.
+
+Student status values:
+
+```text
+ACTIVE
+SUSPENDED
+INACTIVE
+```
+
+Payment status values:
+
+```text
+SUCCEEDED
+FAILED
+MISSING
+```
+
+Progress is grouped into:
+
+```text
+theory
+firstAid
+practice
+```
+
+Each progress section contains `done` and `required` values. `lib/utils.ts` centralizes percentage and `done/required` formatting for the module.
+
+## Student details
+
+The details page reads both the student course details and course-readiness checklist in parallel.
+
+Backend endpoints:
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/students/{course_uuid}/
+GET /api/v1/schools/memberships/{school_uuid}/students/{course_uuid}/readiness/
+```
+
+`403` and `404` responses return `null` and render `notFound()`.
+
+The details payload extends the list item with:
+
+```text
+documents
+payments
+recentLessons
+exams
+schoolNotes
+```
+
+`StudentCourseDetails` renders:
+
+- course and contact summary,
+- course progress,
+- instructor information,
+- payment summary and payment records,
+- document status and upload entry points,
+- exam history,
+- recent lessons,
+- school notes,
+- course-readiness checklist.
+
+Documents reuse schemas from `src/lib/course-readiness/schemas.ts`, exams reuse `src/lib/course-exams/schemas.ts`, and lessons reuse `src/lib/lesson/schemas.ts`.
+
+## Course readiness checklist
+
+The details page binds the checklist action with `schoolUuid` and `courseUuid`:
+
+```text
+updateStudentReadiness.bind(null, uuid, courseuuid)
+```
+
+Mutation endpoint:
+
+```text
+PATCH /api/v1/schools/memberships/{school_uuid}/students/{course_uuid}/readiness/
+```
+
+The form payload is validated with `courseReadinessUpdateSchema` and currently contains:
+
+```text
+pkkNumber
+notes
+pkkCompleted
+medicalCertificateCompleted
+guardianConsentCompleted
+psychologicalCertificateCompleted
+theoryCompleted
+theoryPassedInWord
+firstAidCompleted
+internalExamRequired
+internalTheoryExamPassed
+internalPracticalExamPassed
+```
+
+Successful updates revalidate:
+
+```text
+/szkoly/{schoolUuid}
+/szkoly/{schoolUuid}/kursanci
+/szkoly/{schoolUuid}/kursanci/{courseUuid}
+```
+
+The checklist should remain the single staff-facing place for manual readiness overrides. Derived readiness signals should stay in the shared readiness schema and card components.
+
+## Document upload from student details
+
+When the current user can manage students, the details page passes `uploadSchoolCourseDocument` to `StudentCourseDetails`.
+
+The upload action belongs to the school documents module and uses the membership-scoped document upload endpoint. The student details page only exposes the upload entry point in course context.
+
+See also:
+
+```text
+docs/course-documents.md
+```
+
+## Relationship with lessons, exams and payments
+
+The student details page is an aggregate view. It displays related records but does not own most of their mutations:
+
+- lesson scheduling and completion belong to the lessons module,
+- exam creation/editing belongs to the school exams module,
+- document verification belongs to the documents module,
+- payment records belong to the finance/payment flow.
+
+Keep write actions in the owning modules and revalidate the student details page when those writes affect the course overview.
+
+## Maintenance rules
+
+- Keep student endpoint builders in `src/server/api-paths/schools.ts`.
+- Keep list filters URL-backed and paginated.
+- Keep license category filters backend-backed.
+- Keep course-readiness schemas shared between list/detail UI and server actions.
+- Do not add student-detail mutations for records owned by lessons, exams, documents or payments unless the backend exposes a dedicated student-context endpoint.
