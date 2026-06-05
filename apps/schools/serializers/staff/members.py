@@ -1,10 +1,7 @@
-from .common import (
+from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingLessonStatus,
-    DrivingSchool,
-    SchoolStaffJoinRequest,
-    SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,
     build_date_exceptions,
@@ -12,7 +9,7 @@ from .common import (
     get_user_display_name,
     serializers,
 )
-from .lessons import DrivingLessonSerializer
+from ..lessons import DrivingLessonSerializer
 
 
 class SchoolStaffMemberSerializer(
@@ -163,80 +160,3 @@ class SchoolStaffListResponseSerializer(serializers.Serializer):
     items = SchoolStaffMemberSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
     pendingRequestsCount = serializers.IntegerField(min_value=0)
-
-
-class SchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
-    firstName = serializers.CharField(source="user.first_name", allow_blank=True)
-    lastName = serializers.CharField(source="user.last_name", allow_blank=True)
-    email = serializers.EmailField(source="user.email")
-    phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
-    requestDate = serializers.DateTimeField(source="requested_at")
-
-    class Meta:
-        model = SchoolStaffJoinRequest
-        fields = (
-            "uuid",
-            "firstName",
-            "lastName",
-            "email",
-            "phoneNumber",
-            "requestDate",
-            "status",
-        )
-
-
-class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
-    code = serializers.CharField(max_length=32, write_only=True)
-
-    default_error_messages = {
-        "invalid_code": "Nie znaleziono aktywnej szkoły o podanym kodzie.",
-        "already_member": "Jesteś już pracownikiem tej szkoły.",
-    }
-
-    def validate_code(self, value):
-        normalized_code = "".join(ch for ch in value.upper() if ch.isalnum())
-        if len(normalized_code) != 10:
-            raise serializers.ValidationError(self.error_messages["invalid_code"])
-
-        school = DrivingSchool.objects.filter(
-            join_code=normalized_code,
-            is_active=True,
-        ).first()
-        if school is None:
-            raise serializers.ValidationError(self.error_messages["invalid_code"])
-
-        return school
-
-    def validate(self, attrs):
-        request = self.context["request"]
-        school = attrs["code"]
-
-        if SchoolStaffMembership.objects.filter(
-            user=request.user,
-            school=school,
-            is_active=True,
-        ).exists():
-            raise serializers.ValidationError(self.error_messages["already_member"])
-
-        attrs["school"] = school
-        attrs["existingRequest"] = SchoolStaffJoinRequest.objects.filter(
-            user=request.user,
-            school=school,
-            status=SchoolStaffJoinRequestStatus.PENDING,
-        ).first()
-        return attrs
-
-    def create(self, validated_data):
-        existing_request = validated_data.get("existingRequest")
-        if existing_request is not None:
-            self.request_created = False
-            return existing_request
-
-        self.request_created = True
-        return SchoolStaffJoinRequest.objects.create(
-            user=self.context["request"].user,
-            school=validated_data["school"],
-        )
-
-    def to_representation(self, instance):
-        return SchoolStaffJoinRequestSerializer(instance).data

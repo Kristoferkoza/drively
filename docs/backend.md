@@ -89,6 +89,18 @@ Enrollment serializers are split into `apps/schools/serializers/enrollments/`:
 
 Keep enrollment read DTOs, write payloads and user connection DTOs separate so future course lifecycle changes do not grow a single serializer module again.
 
+Staff serializers are split into `apps/schools/serializers/staff/`:
+
+- `members.py` keeps staff list/detail DTOs, availability snippets and related lesson/student previews,
+- `join_requests.py` keeps staff join request read DTOs and the join-code write payload.
+
+Course document serializers are split into `apps/schools/serializers/documents/`:
+
+- `read.py` keeps document and attachment response DTOs for student and school-panel screens,
+- `write.py` keeps status update and upload payload validation, including upload size/type limits.
+
+Keep staff membership DTOs separate from join request payloads, and keep document read DTOs separate from upload/update validation so workflow changes do not grow mixed serializer files again.
+
 User serializers are split into `apps/users/serializers/`:
 
 - `auth.py` keeps registration, JWT, logout, password reset and e-mail verification serializers,
