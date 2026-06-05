@@ -4,7 +4,11 @@ import type { TransitionStartFunction } from 'react';
 
 import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
-import { EntitySearchFilters } from '@/components/entity/filters';
+import {
+    EntitySearchFilters,
+    createFilterValueSetter,
+    createNullableFilterSetter,
+} from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
@@ -43,21 +47,12 @@ export const PublicReviewsFilters = ({
         }),
     );
 
-    const setSearch = (value: string | null) => {
-        void setFilters({ szukaj: value || null, page: 0 });
-    };
-
-    const setRating = (value: string | null) => {
-        void setFilters({ ocena: value || null, page: 0 });
-    };
-
-    const setCategory = (value: string | null) => {
-        void setFilters({ kategoria: value || null, page: 0 });
-    };
-
-    const setSortBy = (value: string | null) => {
-        void setFilters({ sortowanie: value || 'date-desc', page: 0 });
-    };
+    const setSearch = createNullableFilterSetter(setFilters, 'szukaj');
+    const setRating = createNullableFilterSetter(setFilters, 'ocena');
+    const setCategory = createNullableFilterSetter(setFilters, 'kategoria');
+    const setSortBy = createFilterValueSetter(setFilters, 'sortowanie', {
+        emptyValue: 'date-desc',
+    });
 
     return (
         <EntitySearchFilters

@@ -2,9 +2,12 @@
 
 import type { TransitionStartFunction } from 'react';
 
+import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+
 import {
     EntitySearchFilters,
-    useUrlStringFilter,
+    createFilterValueSetter,
+    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -32,46 +35,44 @@ export const StudentListFilters = ({
 }: StudentListFiltersProps) => {
     const categoryOptions = getLicenseCategoryShortOptions(categories);
 
-    const [search, setSearch] = useUrlStringFilter({
-        key: 'szukaj',
-        debounceMs: 200,
-        startTransition,
-    });
-    const [category, setCategory] = useUrlStringFilter({
-        key: 'kategoria',
-        startTransition,
-    });
-    const [sortBy, setSortBy] = useUrlStringFilter({
-        key: 'sortowanie',
-        defaultValue: 'name-asc',
-        startTransition,
-    });
-    const [status, setStatus] = useUrlStringFilter({
-        key: 'status',
-        startTransition,
-    });
-    const [instructor, setInstructor] = useUrlStringFilter({
-        key: 'instruktor',
-        startTransition,
-    });
-    const [payment, setPayment] = useUrlStringFilter({
-        key: 'platnosc',
-        startTransition,
-    });
-    const [progress, setProgress] = useUrlStringFilter({
-        key: 'postep',
-        startTransition,
-    });
+    const [
+        { szukaj, kategoria, sortowanie, status, instruktor, platnosc, postep },
+        setFilters,
+    ] = useQueryStates(
+        {
+            szukaj: parseAsString.withDefault(''),
+            kategoria: parseAsString.withDefault(''),
+            sortowanie: parseAsString.withDefault('name-asc'),
+            status: parseAsString.withDefault(''),
+            instruktor: parseAsString.withDefault(''),
+            platnosc: parseAsString.withDefault(''),
+            postep: parseAsString.withDefault(''),
+            page: parseAsIndex.withDefault(0),
+        },
+        { shallow: false, startTransition },
+    );
 
-    const activeFiltersCount = [status, instructor, payment, progress].filter(
+    const setSearch = createFilterValueSetter(setFilters, 'szukaj');
+    const setCategory = createFilterValueSetter(setFilters, 'kategoria');
+    const setSortBy = createFilterValueSetter(setFilters, 'sortowanie', {
+        emptyValue: 'name-asc',
+    });
+    const setStatus = createFilterValueSetter(setFilters, 'status');
+    const setInstructor = createFilterValueSetter(setFilters, 'instruktor');
+    const setPayment = createFilterValueSetter(setFilters, 'platnosc');
+    const setProgress = createFilterValueSetter(setFilters, 'postep');
+
+    const activeFiltersCount = [status, instruktor, platnosc, postep].filter(
         Boolean,
     ).length;
 
     const clearSheetFilters = () => {
-        void setStatus('');
-        void setInstructor('');
-        void setPayment('');
-        void setProgress('');
+        setFiltersWithPageReset(setFilters, {
+            status: '',
+            instruktor: '',
+            platnosc: '',
+            postep: '',
+        });
     };
 
     return (
@@ -80,9 +81,9 @@ export const StudentListFilters = ({
             searchId="student-search"
             searchLabel="Szukaj kursanta"
             searchPlaceholder="Szukaj kursanta..."
-            searchValue={search}
-            onSearchChange={(value) => void setSearch(value)}
-            onSearchClear={() => void setSearch(null)}
+            searchValue={szukaj}
+            onSearchChange={setSearch}
+            onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
@@ -99,7 +100,7 @@ export const StudentListFilters = ({
                         label="Instruktor"
                         placeholder="Wybierz przypisanie"
                         options={studentInstructorOptions}
-                        value={instructor}
+                        value={instruktor}
                         onValueChange={setInstructor}
                         containerClassName="w-full"
                     />
@@ -107,7 +108,7 @@ export const StudentListFilters = ({
                         label="Płatność"
                         placeholder="Wybierz status płatności"
                         options={studentPaymentOptions}
-                        value={payment}
+                        value={platnosc}
                         onValueChange={setPayment}
                         containerClassName="w-full"
                     />
@@ -115,7 +116,7 @@ export const StudentListFilters = ({
                         label="Postęp"
                         placeholder="Wybierz postęp"
                         options={studentProgressOptions}
-                        value={progress}
+                        value={postep}
                         onValueChange={setProgress}
                         containerClassName="w-full"
                     />
@@ -127,7 +128,7 @@ export const StudentListFilters = ({
                 placeholder="Kategoria"
                 showLabel={false}
                 options={categoryOptions}
-                value={category}
+                value={kategoria}
                 onValueChange={setCategory}
                 containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
@@ -138,7 +139,7 @@ export const StudentListFilters = ({
                 showLabel={false}
                 showClearOption={false}
                 options={studentSortOptions}
-                value={sortBy}
+                value={sortowanie}
                 onValueChange={setSortBy}
                 containerClassName="w-48"
             />

@@ -8,6 +8,9 @@ import { DatePicker } from '@/components/date-picker';
 import {
     EntitySearchFilters,
     FilterSheetField,
+    createFilterValueSetter,
+    setDateRangeFilter,
+    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -52,36 +55,16 @@ export const ExamFilters = ({
         { shallow: false, startTransition },
     );
 
-    const updateSearch = (value: string | null) => {
-        void setFilters({ szukaj: value || '', page: 0 });
-    };
-
-    const updateCategory = (value: string) => {
-        void setFilters({ kategoria: value, page: 0 });
-    };
-
-    const updateKind = (value: string) => {
-        void setFilters({ rodzaj: value, page: 0 });
-    };
-
-    const updateType = (value: string) => {
-        void setFilters({ typ: value, page: 0 });
-    };
-
-    const updateStatus = (value: string) => {
-        void setFilters({ status: value, page: 0 });
-    };
-
-    const updateSort = (value: string) => {
-        void setFilters({ sortowanie: value || 'date-asc', page: 0 });
-    };
-
+    const updateSearch = createFilterValueSetter(setFilters, 'szukaj');
+    const updateCategory = createFilterValueSetter(setFilters, 'kategoria');
+    const updateKind = createFilterValueSetter(setFilters, 'rodzaj');
+    const updateType = createFilterValueSetter(setFilters, 'typ');
+    const updateStatus = createFilterValueSetter(setFilters, 'status');
+    const updateSort = createFilterValueSetter(setFilters, 'sortowanie', {
+        emptyValue: 'date-asc',
+    });
     const updateDateRange = (value: { from?: string; to?: string }) => {
-        void setFilters({
-            od: value.from ?? '',
-            do: value.to ?? '',
-            page: 0,
-        });
+        setDateRangeFilter(setFilters, 'od', 'do', value);
     };
 
     const activeFiltersCount = [
@@ -93,13 +76,12 @@ export const ExamFilters = ({
     ].filter(Boolean).length;
 
     const clearSheetFilters = () => {
-        void setFilters({
+        setFiltersWithPageReset(setFilters, {
             rodzaj: '',
             typ: '',
             status: '',
             od: '',
             do: '',
-            page: 0,
         });
     };
 

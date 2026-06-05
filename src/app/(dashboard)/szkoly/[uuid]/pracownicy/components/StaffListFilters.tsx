@@ -2,9 +2,12 @@
 
 import type { TransitionStartFunction } from 'react';
 
+import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+
 import {
     EntitySearchFilters,
-    useUrlStringFilter,
+    createFilterValueSetter,
+    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -22,34 +25,34 @@ interface StaffListFiltersProps {
 export const StaffListFilters = ({
     startTransition,
 }: StaffListFiltersProps) => {
-    const [search, setSearch] = useUrlStringFilter({
-        key: 'szukaj',
-        debounceMs: 200,
-        startTransition,
-    });
-    const [role, setRole] = useUrlStringFilter({
-        key: 'rola',
-        startTransition,
-    });
-    const [sortBy, setSortBy] = useUrlStringFilter({
-        key: 'sortowanie',
-        defaultValue: 'name-asc',
-        startTransition,
-    });
-    const [status, setStatus] = useUrlStringFilter({
-        key: 'status',
-        startTransition,
-    });
-    const [access, setAccess] = useUrlStringFilter({
-        key: 'dostep',
-        startTransition,
-    });
+    const [{ szukaj, rola, sortowanie, status, dostep }, setFilters] =
+        useQueryStates(
+            {
+                szukaj: parseAsString.withDefault(''),
+                rola: parseAsString.withDefault(''),
+                sortowanie: parseAsString.withDefault('name-asc'),
+                status: parseAsString.withDefault(''),
+                dostep: parseAsString.withDefault(''),
+                page: parseAsIndex.withDefault(0),
+            },
+            { shallow: false, startTransition },
+        );
 
-    const activeFiltersCount = [status, access].filter(Boolean).length;
+    const setSearch = createFilterValueSetter(setFilters, 'szukaj');
+    const setRole = createFilterValueSetter(setFilters, 'rola');
+    const setSortBy = createFilterValueSetter(setFilters, 'sortowanie', {
+        emptyValue: 'name-asc',
+    });
+    const setStatus = createFilterValueSetter(setFilters, 'status');
+    const setAccess = createFilterValueSetter(setFilters, 'dostep');
+
+    const activeFiltersCount = [status, dostep].filter(Boolean).length;
 
     const clearSheetFilters = () => {
-        void setStatus('');
-        void setAccess('');
+        setFiltersWithPageReset(setFilters, {
+            status: '',
+            dostep: '',
+        });
     };
 
     return (
@@ -58,9 +61,9 @@ export const StaffListFilters = ({
             searchId="staff-search"
             searchLabel="Szukaj pracownika"
             searchPlaceholder="Szukaj pracownika..."
-            searchValue={search}
-            onSearchChange={(value) => void setSearch(value)}
-            onSearchClear={() => void setSearch(null)}
+            searchValue={szukaj}
+            onSearchChange={setSearch}
+            onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
@@ -78,7 +81,7 @@ export const StaffListFilters = ({
                         label="Dostęp"
                         placeholder="Wybierz poziom dostępu"
                         options={accessOptions}
-                        value={access}
+                        value={dostep}
                         onValueChange={setAccess}
                         containerClassName="w-full"
                     />
@@ -90,7 +93,7 @@ export const StaffListFilters = ({
                 placeholder="Wybierz rolę"
                 showLabel={false}
                 options={roleOptions}
-                value={role}
+                value={rola}
                 onValueChange={setRole}
                 containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
@@ -101,7 +104,7 @@ export const StaffListFilters = ({
                 showLabel={false}
                 showClearOption={false}
                 options={sortByOptions}
-                value={sortBy}
+                value={sortowanie}
                 onValueChange={setSortBy}
                 containerClassName="w-42"
             />

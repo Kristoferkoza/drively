@@ -66,6 +66,7 @@ The main backend-backed user flows are now documented in dedicated domain files:
 - Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.
 - `LogoLink` now reuses the generated favicon asset instead of rendering a separate temporary lucide icon.
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
+- School-panel list filters now share URL setter helpers that reset pagination in one place. Students, staff, documents, exams, lessons and review filters no longer repeat local `{ page: 0 }` patches.
 - Shared pagination helpers normalize unsupported `pageSize` values on the frontend and cap backend `limit` values at 100.
 - School-panel category filters and category-based forms now use backend-backed license categories instead of static `licenseCategories` fixtures. The frontend no longer keeps fallback license-category fixture data.
 - The category selection page uses enabled/disabled cards as the primary eligibility signal; unavailable categories explain blockers through tooltips instead of status badges.

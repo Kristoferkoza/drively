@@ -2,9 +2,12 @@
 
 import type { TransitionStartFunction } from 'react';
 
+import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+
 import {
     EntitySearchFilters,
-    useUrlStringFilter,
+    createFilterValueSetter,
+    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -25,29 +28,29 @@ export const DocumentFilters = ({
     categories,
 }: DocumentFiltersProps) => {
     const categoryOptions = getLicenseCategoryShortOptions(categories);
-    const [search, setSearch] = useUrlStringFilter({
-        key: 'szukaj',
-        debounceMs: 200,
-        startTransition,
-    });
-    const [category, setCategory] = useUrlStringFilter({
-        key: 'kategoria',
-        startTransition,
-    });
-    const [type, setType] = useUrlStringFilter({
-        key: 'typ',
-        startTransition,
-    });
-    const [status, setStatus] = useUrlStringFilter({
-        key: 'status',
-        startTransition,
-    });
+    const [{ szukaj, kategoria, typ, status }, setFilters] = useQueryStates(
+        {
+            szukaj: parseAsString.withDefault(''),
+            kategoria: parseAsString.withDefault(''),
+            typ: parseAsString.withDefault(''),
+            status: parseAsString.withDefault(''),
+            page: parseAsIndex.withDefault(0),
+        },
+        { shallow: false, startTransition },
+    );
 
-    const activeFiltersCount = [type, status].filter(Boolean).length;
+    const setSearch = createFilterValueSetter(setFilters, 'szukaj');
+    const setCategory = createFilterValueSetter(setFilters, 'kategoria');
+    const setType = createFilterValueSetter(setFilters, 'typ');
+    const setStatus = createFilterValueSetter(setFilters, 'status');
+
+    const activeFiltersCount = [typ, status].filter(Boolean).length;
 
     const clearSheetFilters = () => {
-        void setType('');
-        void setStatus('');
+        setFiltersWithPageReset(setFilters, {
+            typ: '',
+            status: '',
+        });
     };
 
     return (
@@ -55,9 +58,9 @@ export const DocumentFilters = ({
             searchId="document-search"
             searchLabel="Szukaj kursanta lub dokumentu"
             searchPlaceholder="Szukaj kursanta, maila, kursu lub numeru dokumentu..."
-            searchValue={search}
-            onSearchChange={(value) => void setSearch(value)}
-            onSearchClear={() => void setSearch(null)}
+            searchValue={szukaj}
+            onSearchChange={setSearch}
+            onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
@@ -66,7 +69,7 @@ export const DocumentFilters = ({
                         label="Typ dokumentu"
                         placeholder="Wybierz typ"
                         options={documentTypeOptions}
-                        value={type}
+                        value={typ}
                         onValueChange={setType}
                         containerClassName="w-full"
                     />
@@ -86,7 +89,7 @@ export const DocumentFilters = ({
                 placeholder="Kategoria"
                 showLabel={false}
                 options={categoryOptions}
-                value={category}
+                value={kategoria}
                 onValueChange={setCategory}
                 containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"

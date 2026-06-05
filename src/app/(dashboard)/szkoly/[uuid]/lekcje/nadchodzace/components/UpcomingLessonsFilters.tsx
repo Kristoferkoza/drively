@@ -4,7 +4,10 @@ import type { TransitionStartFunction } from 'react';
 
 import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
-import { EntitySearchFilters } from '@/components/entity/filters';
+import {
+    EntitySearchFilters,
+    createNullableFilterSetter,
+} from '@/components/entity/filters';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
 import {
@@ -42,17 +45,9 @@ export const UpcomingLessonsFilters = ({
         },
     );
 
-    const setSearchQuery = (value: string | null) => {
-        void setFilters({ szukaj: value || null, page: 0 });
-    };
-
-    const setTerm = (value: string | null) => {
-        void setFilters({ termin: value || null, page: 0 });
-    };
-
-    const setCategory = (value: string | null) => {
-        void setFilters({ kategoria: value || null, page: 0 });
-    };
+    const setSearchQuery = createNullableFilterSetter(setFilters, 'szukaj');
+    const setTerm = createNullableFilterSetter(setFilters, 'termin');
+    const setCategory = createNullableFilterSetter(setFilters, 'kategoria');
 
     return (
         <EntitySearchFilters

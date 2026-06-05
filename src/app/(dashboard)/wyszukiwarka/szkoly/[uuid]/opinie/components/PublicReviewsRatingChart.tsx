@@ -4,6 +4,7 @@ import type { TransitionStartFunction } from 'react';
 
 import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
+import { setNullableFilter } from '@/components/entity/filters';
 import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
 
 import type { PublicReviewsSummary } from '../../lib/schemas';
@@ -30,7 +31,7 @@ export const PublicReviewsRatingChart = ({
 
     const handleRatingClick = (rating: number) => {
         const nextRating = ocena === String(rating) ? null : String(rating);
-        void setFilters({ ocena: nextRating, page: 0 });
+        setNullableFilter(setFilters, 'ocena', nextRating);
     };
 
     return (
