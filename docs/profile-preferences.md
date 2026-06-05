@@ -28,7 +28,8 @@ GET   /api/v1/auth/preferences/
 PATCH /api/v1/auth/preferences/
 ```
 
-The endpoint requires authentication and uses `NotificationPreferencesSerializer`.
+The endpoint requires authentication and is handled by
+`apps/users/api/notifications.py::NotificationPreferencesView` with `NotificationPreferencesSerializer`.
 
 API fields are camelCase where needed:
 

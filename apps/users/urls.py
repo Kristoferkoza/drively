@@ -1,22 +1,30 @@
 from django.urls import path
 
-from .views import (
-    AccountOverviewView,
+from apps.users.api.auth import (
     EmailTokenObtainPairView,
-    EmailVerificationConfirmView,
-    EmailVerificationRequestView,
     EmailVerifiedTokenRefreshView,
     LogoutView,
-    MeView,
+    RegisterView,
+)
+from apps.users.api.email_verification import (
+    EmailVerificationConfirmView,
+    EmailVerificationRequestView,
+)
+from apps.users.api.notifications import (
     NotificationInboxView,
     NotificationPreferencesView,
     NotificationReadAllView,
     NotificationReadView,
+)
+from apps.users.api.password import (
     PasswordChangeView,
-    ProfileSecurityView,
     PasswordResetConfirmView,
     PasswordResetRequestView,
-    RegisterView,
+)
+from apps.users.api.profile import (
+    AccountOverviewView,
+    MeView,
+    ProfileSecurityView,
 )
 
 urlpatterns = [

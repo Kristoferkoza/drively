@@ -55,6 +55,9 @@ Base path:
 /api/v1/auth/notifications/
 ```
 
+Notification inbox endpoints are implemented in `apps/users/api/notifications.py`; serializers remain in
+`apps/users/serializers/notifications.py`.
+
 ### List notifications
 
 ```text

@@ -137,6 +137,17 @@ User serializers are split into `apps/users/serializers/`:
 
 Keep authentication write payloads, profile DTOs and notification DTOs separate so account features do not grow a single serializer module again.
 
+User API views are split into `apps/users/api/` with the same responsibility boundaries as serializers:
+
+- `auth.py` keeps registration, JWT token and logout views,
+- `email_verification.py` keeps email verification request and confirmation views,
+- `password.py` keeps password change and reset views,
+- `profile.py` keeps current-user, account overview/deactivation and login history views,
+- `notifications.py` keeps notification inbox, read-state and preference views.
+
+`apps/users/urls.py` imports views from concrete API modules. Do not reintroduce a broad
+`apps/users/views.py` module for new account endpoints.
+
 ## Permissions
 
 School work panel permissions are centralized in `apps/schools/permissions.py`. Use helper functions instead of reading `membership.permissions` directly in new code.

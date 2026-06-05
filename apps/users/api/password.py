@@ -1,0 +1,69 @@
+from django.conf import settings
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from apps.users.emails import send_password_reset_message
+from apps.users.serializers.auth import (
+    PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
+)
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        reset_url = None
+        user = serializer.get_user()
+        if user:
+            reset_url = send_password_reset_message(user)
+
+        data = {
+            "detail": (
+                "Jeśli konto z podanym adresem e-mail istnieje, wysłaliśmy link "
+                "do zresetowania hasła."
+            )
+        }
+        if settings.EMAIL_DEBUG_LINKS and reset_url:
+            data["debugResetUrl"] = reset_url
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = (AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordChangeView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+
+        request.user.set_password(serializer.validated_data["newPassword"])
+        request.user.last_password_change_at = timezone.now()
+        request.user.save(update_fields=["password", "last_password_change_at"])
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

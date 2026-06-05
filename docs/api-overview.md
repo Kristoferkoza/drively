@@ -27,6 +27,7 @@ Important endpoints:
 - `POST email/verification/request/`, `POST email/verification/confirm/` - email verification flows.
 
 See [Notifications](notifications.md) for inbox response shape and the delivery-channel model.
+Authentication, profile, password, email verification and notification views are split by responsibility under `apps/users/api/`.
 
 ## Dashboard
 
