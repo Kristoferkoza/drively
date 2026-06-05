@@ -4,27 +4,13 @@ from django.http import HttpResponse
 from django.utils import timezone
 
 from ..models import CoursePaymentStatus
-from ..presenters import get_user_display_name
+from ..presenters.dates import MONTH_LABELS
+from ..presenters.users import get_user_display_name
 from ..selectors.finances import (
     FINANCE_PAYMENT_STATUS_MISSING,
     apply_school_finance_filters,
     get_school_finance_enrollments,
 )
-
-MONTH_LABELS = [
-    ("Sty", "Styczeń"),
-    ("Lut", "Luty"),
-    ("Mar", "Marzec"),
-    ("Kwi", "Kwiecień"),
-    ("Maj", "Maj"),
-    ("Cze", "Czerwiec"),
-    ("Lip", "Lipiec"),
-    ("Sie", "Sierpień"),
-    ("Wrz", "Wrzesień"),
-    ("Paź", "Październik"),
-    ("Lis", "Listopad"),
-    ("Gru", "Grudzień"),
-]
 
 FINANCE_CSV_COLUMNS = (
     "Kursant",

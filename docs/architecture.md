@@ -11,7 +11,7 @@ The backend exposes REST endpoints under `/api/v1/`. The school domain is implem
 Important backend areas:
 
 - `apps/schools/models/` — school, offer, staff, lesson, availability, document, payment, exam, review, announcement and vehicle models grouped by domain, with public imports re-exported from `apps.schools.models`.
-- `apps/schools/api/` — HTTP layer grouped by domain; URL modules import view classes directly from concrete API modules instead of going through compatibility barrels.
+- `apps/schools/api/` — HTTP layer grouped by domain; URL modules import view classes directly from concrete API modules.
 - `apps/schools/serializers/` — request and response DTOs grouped by domain.
 - `apps/schools/presenters/` — small payload-formatting helpers shared by serializers, selectors and services.
 - `apps/schools/selectors/` — query and filtering helpers.
@@ -55,17 +55,17 @@ Frontend page code should also stay thin:
 
 ## School API import rules
 
-The school API used to rely on broad compatibility barrels that re-exported view classes and shared API dependencies. This made individual URL and view modules harder to read and increased the chance of import cycles.
+The school API avoids broad package-level imports for view classes, serializers and shared presentation helpers. This keeps individual URL and view modules easier to read and reduces the chance of import cycles.
 
 Current rules:
 
 - Import Django/DRF utilities directly in each API module.
-- Import view classes in `apps/schools/urls.py` and `apps/schools/dashboard_urls.py` directly from concrete `apps/schools/api/<domain>.py` modules.
+- Import view classes in `apps/schools/urls/` directly from concrete `apps/schools/api/<domain>.py` modules.
 - Import domain models from `apps.schools.models`; keep concrete model module paths internal to the package.
 - Import read-only query helpers from `apps/schools/selectors/<domain>.py`.
 - Import write/business operations from `apps/schools/services/<domain>.py`.
 - Import serializers from concrete modules such as `apps/schools/serializers/lessons.py` or `apps/schools/serializers/documents/read.py`; do not rely on `apps.schools.serializers` as a broad barrel.
-- Import shared payload-formatting helpers from `apps/schools/presenters/<domain>.py`; selectors and services should not import from `apps/schools/serializers`.
+- Import shared payload-formatting helpers from concrete `apps/schools/presenters/<domain>.py` modules; selectors and services should not import from `apps/schools/serializers` or the package-level presenters module.
 - Keep work-panel membership lookups in `apps/schools/api/memberships.py`, because they are HTTP-facing authorization helpers.
 - Keep dashboard payload aggregation in `apps/schools/selectors/dashboard/`; `payload.py` composes the response from smaller lesson, student, staff, vehicle, finance, pricing, review and announcement selectors.
 

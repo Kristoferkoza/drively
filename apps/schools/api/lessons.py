@@ -20,7 +20,7 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
-from ..presenters import get_user_display_name
+from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,

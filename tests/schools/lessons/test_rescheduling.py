@@ -3,13 +3,13 @@ from datetime import date, timedelta
 import pytest
 from rest_framework.test import APIClient
 
-from apps.schools.constants import MANAGER_WORK_PERMISSIONS
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffMembership,
 )
+from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import (
     create_lesson_fixture,

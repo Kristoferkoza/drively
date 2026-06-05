@@ -11,7 +11,6 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
-from apps.schools.constants import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
@@ -21,6 +20,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolVehicle,
 )
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 
 def create_user(email="driver@example.com", **extra_fields):

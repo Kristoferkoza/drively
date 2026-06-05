@@ -9,11 +9,12 @@ from .availability import (
     build_weekly_availability,
     empty_weekly_availability,
 )
-from .dates import format_availability_time
+from .dates import MONTH_LABELS, format_availability_time
 from .reviews import build_school_review_item, build_school_review_items
 from .users import get_user_display_name
 
 __all__ = (
+    "MONTH_LABELS",
     "WEEKDAY_KEYS",
     "WEEKDAY_KEY_TO_VALUE",
     "WEEKDAY_VALUE_TO_KEY",

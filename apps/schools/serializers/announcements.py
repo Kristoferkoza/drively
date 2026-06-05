@@ -1,4 +1,4 @@
-from ..presenters import get_user_display_name
+from ..presenters.users import get_user_display_name
 from .common import (
     SchoolAnnouncement,
     SchoolAnnouncementVisibility,

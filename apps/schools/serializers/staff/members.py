@@ -1,8 +1,5 @@
-from ...presenters import (
-    build_date_exceptions,
-    build_weekly_availability,
-    get_user_display_name,
-)
+from ...presenters.availability import build_date_exceptions, build_weekly_availability
+from ...presenters.users import get_user_display_name
 from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,

@@ -4,7 +4,7 @@ from django.db.models import Avg, Count, Q
 
 from ...models import SchoolReview, SchoolReviewStatus
 from ...permissions import REVIEW_VIEW_PERMISSION_KEYS, has_any_work_permission
-from ...presenters import build_school_review_items
+from ...presenters.reviews import build_school_review_items
 from ..pass_rate import get_school_practical_exam_pass_rate
 
 

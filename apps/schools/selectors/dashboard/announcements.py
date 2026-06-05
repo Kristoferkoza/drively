@@ -1,7 +1,7 @@
 """Announcement-related dashboard selectors."""
 
 from ...models import SchoolAnnouncement, SchoolAnnouncementVisibility
-from ...presenters import build_school_announcement_items
+from ...presenters.announcements import build_school_announcement_items
 
 
 def get_school_dashboard_announcements(school):

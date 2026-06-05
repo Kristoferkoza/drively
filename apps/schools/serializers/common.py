@@ -7,7 +7,6 @@ from rest_framework import serializers
 from apps.licensing.models import LicenseCategory
 from apps.licensing.services import build_eligibility
 
-from ..constants import EMPTY_WORK_PERMISSIONS, WORK_PERMISSION_LABELS
 from ..models import (
     CourseDocument,
     CourseDocumentAttachment,
@@ -40,6 +39,7 @@ from ..models import (
     SchoolVehicleStatus,
     VehicleTransmission,
 )
+from ..permissions import EMPTY_WORK_PERMISSIONS, WORK_PERMISSION_LABELS
 from ..services.readiness import (
     build_document_requirement_item,
     build_readiness_payload,

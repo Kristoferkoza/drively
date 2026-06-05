@@ -1,15 +1,15 @@
 from datetime import timedelta
 
-from apps.schools.constants import (
-    EMPTY_WORK_PERMISSIONS,
-    INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
-)
 from apps.schools.models import (
     DrivingSchool,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+)
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
 )
 
 from .announcements import create_demo_announcements

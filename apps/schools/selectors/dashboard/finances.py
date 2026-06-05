@@ -5,21 +5,7 @@ from django.utils import timezone
 
 from ...models import CoursePayment, CoursePaymentStatus
 from ...permissions import FINANCE_VIEW_PERMISSION_KEYS, has_any_work_permission
-
-MONTH_LABELS = [
-    ("Sty", "Styczeń"),
-    ("Lut", "Luty"),
-    ("Mar", "Marzec"),
-    ("Kwi", "Kwiecień"),
-    ("Maj", "Maj"),
-    ("Cze", "Czerwiec"),
-    ("Lip", "Lipiec"),
-    ("Sie", "Sierpień"),
-    ("Wrz", "Wrzesień"),
-    ("Paź", "Październik"),
-    ("Lis", "Listopad"),
-    ("Gru", "Grudzień"),
-]
+from ...presenters.dates import MONTH_LABELS
 
 
 def get_school_dashboard_finances(school, permissions):

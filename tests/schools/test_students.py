@@ -4,7 +4,6 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.schools.constants import MANAGER_WORK_PERMISSIONS
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -12,6 +11,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
     SchoolStaffMembership,
 )
+from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db

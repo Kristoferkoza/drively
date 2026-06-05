@@ -1,4 +1,4 @@
-from ..presenters import get_user_display_name
+from ..presenters.users import get_user_display_name
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 from .common import (
     CourseEnrollment,

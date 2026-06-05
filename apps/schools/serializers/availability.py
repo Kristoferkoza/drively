@@ -1,4 +1,4 @@
-from ..presenters import WEEKDAY_KEYS
+from ..presenters.availability import WEEKDAY_KEYS
 from .common import serializers, time
 
 

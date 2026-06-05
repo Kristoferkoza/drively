@@ -3,13 +3,13 @@ from datetime import date
 import pytest
 from rest_framework.test import APIClient
 
-from apps.schools.constants import MANAGER_WORK_PERMISSIONS
 from apps.schools.models import (
     CourseEnrollment,
     SchoolReview,
     SchoolReviewStatus,
     SchoolStaffMembership,
 )
+from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db

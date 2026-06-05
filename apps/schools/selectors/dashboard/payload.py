@@ -1,7 +1,10 @@
 """Dashboard payload composition."""
 
 from ...permissions import has_work_permission
-from ...presenters import build_weekly_availability, empty_weekly_availability
+from ...presenters.availability import (
+    build_weekly_availability,
+    empty_weekly_availability,
+)
 from ..availability import get_availability_slots
 from .announcements import get_school_dashboard_announcements
 from .finances import get_school_dashboard_finances

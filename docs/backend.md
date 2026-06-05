@@ -106,13 +106,13 @@ Course readiness lives in `apps/schools/services/readiness/`:
 - `payload.py` builds readiness DTO payloads for student and school-panel APIs.
 
 Import readiness behavior from `apps.schools.services.readiness` or a concrete
-readiness module. Do not add backward-compatible aliases for old service function names.
+readiness module. Keep call sites on the current function names instead of adding aliases for removed service APIs.
 
 ### Serializers
 
 Serializers should validate external input and expose stable API DTOs. Shared formatting used outside serializers belongs in `apps/schools/presenters/`, not in serializer modules. Use explicit camelCase fields in API payloads and map them to snake_case model fields using `source` or explicit `save()` logic.
 
-Import school serializers from concrete domain modules instead of the top-level `apps.schools.serializers` package. The package `__init__.py` intentionally does not re-export all serializers, so dependencies stay visible in API modules and future file moves do not hide compatibility barrels.
+Import school serializers from concrete domain modules instead of the top-level `apps.schools.serializers` package. The package `__init__.py` intentionally does not re-export all serializers, so dependencies stay visible in API modules.
 
 Avoid passing camelCase fields directly into Django models. A previous example was `licenseCategory`, which must be converted to `license_category` before saving a `SchoolVehicle`.
 
@@ -187,6 +187,8 @@ User admin registrations follow the same split under `apps/users/admin/`:
 ## Permissions
 
 School work panel permissions are centralized in `apps/schools/permissions.py`. Use helper functions instead of reading `membership.permissions` directly in new code.
+Permission presets such as `MANAGER_WORK_PERMISSIONS` and `INSTRUCTOR_WORK_PERMISSIONS` also live in `apps/schools/permissions.py`; do not import them through separate constants modules.
+
 
 Preferred helpers:
 
