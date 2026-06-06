@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.theory.constants import TOTAL_QUESTIONS
 
+from .driver_zone import create_demo_driver_zone_posts
 from .output import write_demo_seed_summary
 from .schools import create_demo_school_data
 from .theory import (
@@ -42,6 +43,12 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         instructor=users["instructor"],
         support=users["support"],
         candidate=users["candidate"],
+        now=now,
+    )
+    create_demo_driver_zone_posts(
+        editorial_author=users["manager"],
+        material_author=users["instructor"],
+        job_author=users["manager"],
         now=now,
     )
 

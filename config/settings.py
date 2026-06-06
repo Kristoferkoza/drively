@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "apps.theory",
     "apps.licensing",
     "apps.schools",
+    "apps.driver_zone",
 ]
 
 THEORY_MEDIA_STORAGE_BACKEND = env("THEORY_MEDIA_STORAGE_BACKEND").lower()

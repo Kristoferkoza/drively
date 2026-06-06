@@ -1,0 +1,41 @@
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.driver_zone.serializers import (
+    DriverZonePostKindListSerializer,
+    DriverZonePostListResponseSerializer,
+    get_driver_zone_kind_payload,
+)
+from apps.driver_zone.selectors.posts import get_driver_zone_post_page
+
+
+class DriverZonePostListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_driver_zone_post_page(
+            kind=request.query_params.get("kind"),
+            offset=offset,
+            limit=limit,
+        )
+        serializer = DriverZonePostListResponseSerializer(
+            {
+                "items": page.items,
+                "totalCount": page.total_count,
+            }
+        )
+        return Response(serializer.data)
+
+
+class DriverZonePostKindListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        serializer = DriverZonePostKindListSerializer(
+            {"items": get_driver_zone_kind_payload()}
+        )
+        return Response(serializer.data)

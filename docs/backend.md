@@ -236,3 +236,7 @@ Theory domain logic is split into focused modules under `apps/theory/services/`:
 - `common.py` keeps shared service exceptions and DTO dataclasses used across the theory service modules.
 
 Import service functions from `apps.theory.services` in views, tests and demo seed code. Treat concrete modules inside `apps/theory/services/` as implementation details unless a new theory service needs to collaborate with a specific responsibility.
+
+## Strefa kierowcy
+
+The `apps.driver_zone` app owns the moderated driver-zone content model and API. Keep read models in selectors, HTTP orchestration in views and future submission/rate-limit checks in services. Demo data belongs in `apps/common/demo_seed/driver_zone.py`.

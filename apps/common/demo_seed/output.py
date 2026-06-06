@@ -47,4 +47,8 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
             f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora "
             "Django"
         )
+    stdout.write(
+        "\nStrefa kierowcy receives demo legal updates, educational materials "
+        "and job offers."
+    )
     stdout.write("\nRun again any time to reset demo users and their progress.")

@@ -1,0 +1,70 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from .choices import DriverZonePostKind, DriverZonePostStatus
+
+
+class DriverZonePost(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    kind = models.CharField(
+        max_length=32,
+        choices=DriverZonePostKind.choices,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=DriverZonePostStatus.choices,
+        default=DriverZonePostStatus.PENDING,
+    )
+    title = models.CharField(max_length=180)
+    excerpt = models.CharField(max_length=280)
+    content = models.TextField()
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="driver_zone_posts",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    author_name = models.CharField(max_length=150, blank=True)
+    organization_name = models.CharField(max_length=150, blank=True)
+    source_label = models.CharField(max_length=120, blank=True)
+    source_url = models.URLField(blank=True)
+    external_url = models.URLField(blank=True)
+    city = models.CharField(max_length=120, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="reviewed_driver_zone_posts",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    moderation_note = models.CharField(max_length=255, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-published_at", "-created_at")
+        indexes = [
+            models.Index(
+                fields=("status", "kind", "published_at"),
+                name="dz_post_state_kind_idx",
+            ),
+            models.Index(fields=("author", "created_at"), name="dz_post_author_idx"),
+            models.Index(fields=("uuid",), name="dz_post_uuid_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+    def publish(self, *, reviewer=None, published_at=None):
+        now = timezone.now()
+        self.status = DriverZonePostStatus.PUBLISHED
+        self.reviewed_by = reviewer
+        self.reviewed_at = now
+        self.published_at = published_at or now

@@ -27,6 +27,7 @@ This directory describes the current architecture and business rules of Drively.
 - [School lessons](school-lessons.md)
 - [Reviews](reviews.md)
 - [Notifications](notifications.md)
+- [Strefa kierowcy](driver-zone.md)
 - [Theory question import](theory-question-import.md)
 - [Profile preferences](profile-preferences.md)
 

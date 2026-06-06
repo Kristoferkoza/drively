@@ -119,6 +119,21 @@ Permission checks should use helpers from `apps/schools/permissions.py`, not dir
 
 See [School settings](school-settings.md) for the settings payload and permission rules. See [School reviews](reviews.md) for student review creation, review list filters and visibility rules. See [School lessons](school-lessons.md) for the paginated lesson list response and scheduling mutations.
 
+## Strefa kierowcy
+
+Base path:
+
+```text
+/api/v1/driver-zone/
+```
+
+Important endpoints:
+
+- `GET posts/` - paginated list of published driver-zone posts with optional `kind` filtering.
+- `GET post-kinds/` - supported content kinds and labels.
+
+See [Strefa kierowcy](driver-zone.md) for moderation statuses, publication rules and demo seed behavior.
+
 ## Theory
 
 Base path:
