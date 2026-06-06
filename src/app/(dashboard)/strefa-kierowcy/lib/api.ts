@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { query, queryRequired, type QueryParams } from '@/server';
+import { api, query, queryRequired, type QueryParams } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
@@ -13,6 +13,7 @@ import {
     type DriverZonePostKind,
     type DriverZonePostKindOption,
     type DriverZonePostsResponse,
+    type EducationalMaterialSubmissionFormData,
 } from './schemas';
 
 export interface DriverZonePostsParams {
@@ -81,4 +82,31 @@ export const getDriverZonePostFilterOptions = async (
         driverZonePostFilterOptionsSchema,
         { params: { kind } },
     );
+};
+
+const toEducationalMaterialSubmissionPayload = (
+    input: EducationalMaterialSubmissionFormData,
+) => ({
+    title: input.title,
+    excerpt: input.excerpt,
+    content: input.content,
+    authorName: input.authorName,
+    organizationName: input.organizationName,
+    externalUrl: input.externalUrl,
+    city: input.city,
+    licenseCategory: input.licenseCategory,
+    tags: input.tags,
+});
+
+export const submitEducationalMaterialService = async (
+    input: EducationalMaterialSubmissionFormData,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.educationalMaterialSubmissions.format(),
+        toEducationalMaterialSubmissionPayload(input),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
 };

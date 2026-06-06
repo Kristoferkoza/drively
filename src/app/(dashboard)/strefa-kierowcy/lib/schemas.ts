@@ -31,6 +31,37 @@ export const driverZonePostSchema = z.object({
     publishedAt: dateTimeSchema.nullable(),
 });
 
+
+const optionalUrlSchema = z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.url().safeParse(value).success, {
+        message: 'Podaj poprawny adres URL.',
+    });
+
+export const educationalMaterialSubmissionFormSchema = z.object({
+    title: z
+        .string()
+        .trim()
+        .min(5, 'Tytuł musi mieć co najmniej 5 znaków.')
+        .max(180, 'Tytuł może mieć maksymalnie 180 znaków.'),
+    excerpt: z
+        .string()
+        .trim()
+        .min(20, 'Krótki opis musi mieć co najmniej 20 znaków.')
+        .max(280, 'Krótki opis może mieć maksymalnie 280 znaków.'),
+    content: z
+        .string()
+        .trim()
+        .min(80, 'Opis materiału musi mieć co najmniej 80 znaków.'),
+    authorName: z.string().trim().max(150).default(''),
+    organizationName: z.string().trim().max(150).default(''),
+    externalUrl: optionalUrlSchema.default(''),
+    city: z.string().trim().max(120).default(''),
+    licenseCategory: z.string().trim().max(10).default(''),
+    tags: z.array(z.string()).default([]),
+});
+
 export const driverZonePostsResponseSchema = z.object({
     items: z.array(driverZonePostSchema),
     totalCount: z.number().int().min(0),
@@ -64,4 +95,8 @@ export type DriverZoneFilterOption = z.infer<
 >;
 export type DriverZonePostFilterOptions = z.infer<
     typeof driverZonePostFilterOptionsSchema
+>;
+
+export type EducationalMaterialSubmissionFormData = z.infer<
+    typeof educationalMaterialSubmissionFormSchema
 >;

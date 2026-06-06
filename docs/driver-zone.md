@@ -11,6 +11,7 @@ The module is intentionally organized as one sidebar entry with separate interna
 - `/strefa-kierowcy` - hub page with cards that lead to the available areas.
 - `/strefa-kierowcy/materialy` - educational materials, videos, guides and extra learning resources from instructors or external creators.
 - `/strefa-kierowcy/materialy/[postUuid]` - details of a single educational material.
+- `/strefa-kierowcy/materialy/zglos` - authenticated submission form for educational materials.
 - `/strefa-kierowcy/aktualnosci` - legal and regulatory updates published by the Drively administration.
 - `/strefa-kierowcy/aktualnosci/[postUuid]` - details of a single legal update.
 - `/strefa-kierowcy/praca` - job offers from transport, logistics and courier companies.
@@ -24,9 +25,11 @@ Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `
 
 Legal updates are admin-only content. They should include a source label or source URL whenever the update references external legal information.
 
-Educational materials and job offers may be submitted by external authors in future iterations, but they must enter the `PENDING` state first and only become visible after moderation changes them to `PUBLISHED`.
+Educational materials can be submitted by authenticated dashboard users from `/strefa-kierowcy/materialy/zglos`. The form sends data to `/api/v1/driver-zone/educational-material-submissions/`; submitted posts enter the `PENDING` state and only become visible after moderation changes them to `PUBLISHED`.
 
-User submissions should enforce the backend cooldown from `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS`, currently 5 minutes between consecutive submissions from the same author. This keeps the module from becoming a spam feed before fuller moderation tooling exists.
+Job offers may be submitted by external authors in a later iteration, using the same moderation model.
+
+User submissions enforce the backend cooldown from `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS`, currently 5 minutes between consecutive submissions from the same author. This keeps the module from becoming a spam feed before fuller moderation tooling exists.
 
 ## Frontend structure
 
@@ -43,9 +46,10 @@ src/app/(dashboard)/strefa-kierowcy/
 
 - `page.tsx` renders only the hub cards.
 - `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`.
+- `materialy/zglos/page.tsx` renders the educational material submission form and fetches license category/tag options for the form.
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
 - `lib/schemas.ts` validates driver-zone API payloads.
-- `lib/api.ts` keeps server-only API reads.
+- `lib/api.ts` keeps server-only API reads and submission mutations.
 - `lib/searchParams.ts` parses paginated list filters from URL state.
 - `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
 - `DriverZoneHubGrid` and `DriverZoneHubCard` own the hub layout.
@@ -53,5 +57,6 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout.
+- `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.

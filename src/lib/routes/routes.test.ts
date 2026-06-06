@@ -34,6 +34,10 @@ describe('application route builders', () => {
             '/strefa-kierowcy/aktualnosci',
         );
         assert.equal(
+            driverZoneRoutes.educationalMaterialSubmission.format(),
+            '/strefa-kierowcy/materialy/zglos',
+        );
+        assert.equal(
             driverZoneRoutes.educationalMaterialDetails.format({
                 postUuid: 'post uuid',
             }),

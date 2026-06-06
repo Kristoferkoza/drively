@@ -25,7 +25,7 @@ The following areas have current backend integrations and should be treated as s
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history; quick review, mistakes and category practice now share the same practice flow, practice-session view, empty states, quick-review result summary and answer-key marker/selected/correct/wrong visual states as the trial exam,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization,
-- Strefa kierowcy hub with separate published-content subpages backed by `/api/v1/driver-zone/posts/`.
+- Strefa kierowcy hub with separate published-content subpages backed by `/api/v1/driver-zone/posts/` and a moderated educational-material submission form.
 
 ## Automated tests
 
@@ -33,7 +33,7 @@ The frontend now has a real `pnpm test` command for deterministic unit tests. Th
 
 ## Known placeholders
 
-There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a first backend-backed hub and should be developed incrementally through moderated content submission flows.
+There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, category subpages and an educational-material submission flow. It should be developed incrementally through moderation screens and additional submission types.
 
 ## User-flow documentation
 

@@ -1,6 +1,10 @@
+import Link from 'next/link';
+
+import { Plus } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
@@ -51,7 +55,21 @@ export const DriverZoneKindPage = async ({
                 iconColor={section.color}
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
-            />
+            >
+                {kind === 'EDUCATIONAL_MATERIAL' && (
+                    <Button asChild size="sm">
+                        <Link
+                            href={driverZoneRoutes.educationalMaterialSubmission.format()}
+                        >
+                            <Plus
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Zgłoś materiał
+                        </Link>
+                    </Button>
+                )}
+            </DashboardHeader>
 
             <DriverZoneModerationInfo />
 
