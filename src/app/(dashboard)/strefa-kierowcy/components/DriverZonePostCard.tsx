@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ArrowUpRight, CalendarDays, MapPin, UserRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, MapPin, UserRound } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,7 @@ import type { DriverZonePost } from '../lib/schemas';
 import {
     getDriverZoneKindBadgeVariant,
     getDriverZoneKindIcon,
+    getDriverZonePostDetailsHref,
 } from '../lib/utils';
 
 interface DriverZonePostCardProps {
@@ -21,7 +22,7 @@ interface DriverZonePostCardProps {
 
 export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
     const Icon = getDriverZoneKindIcon(post.kind);
-    const actionUrl = post.externalUrl || post.sourceUrl;
+    const detailsHref = getDriverZonePostDetailsHref(post);
 
     return (
         <Card className="h-full">
@@ -74,27 +75,15 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     </div>
                 </div>
 
-                <p className="text-sm">{post.content}</p>
-
-                {post.sourceLabel && (
-                    <p className="text-muted-foreground text-xs">
-                        Źródło: {post.sourceLabel}
-                    </p>
-                )}
-
-                {actionUrl && (
-                    <Button asChild variant="outline" size="sm">
-                        <Link href={actionUrl} target="_blank" rel="noreferrer">
-                            {post.externalUrl
-                                ? 'Zobacz szczegóły'
-                                : 'Zobacz źródło'}
-                            <ArrowUpRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
-                    </Button>
-                )}
+                <Button asChild variant="outline" size="sm">
+                    <Link href={detailsHref}>
+                        Czytaj więcej
+                        <ArrowRight
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                    </Link>
+                </Button>
             </CardContent>
         </Card>
     );

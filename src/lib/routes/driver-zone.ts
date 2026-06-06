@@ -3,6 +3,11 @@ import { routePath } from './path';
 export const driverZoneRoutes = {
     hub: routePath('/strefa-kierowcy'),
     educationalMaterials: routePath('/strefa-kierowcy/materialy'),
+    educationalMaterialDetails: routePath(
+        '/strefa-kierowcy/materialy/{postUuid}',
+    ),
     legalUpdates: routePath('/strefa-kierowcy/aktualnosci'),
+    legalUpdateDetails: routePath('/strefa-kierowcy/aktualnosci/{postUuid}'),
     jobOffers: routePath('/strefa-kierowcy/praca'),
+    jobOfferDetails: routePath('/strefa-kierowcy/praca/{postUuid}'),
 } as const;

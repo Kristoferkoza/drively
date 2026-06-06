@@ -1,11 +1,13 @@
 import 'server-only';
 
-import { queryRequired, type QueryParams } from '@/server';
+import { query, queryRequired, type QueryParams } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
     driverZonePostKindsResponseSchema,
+    driverZonePostSchema,
     driverZonePostsResponseSchema,
+    type DriverZonePost,
     type DriverZonePostKind,
     type DriverZonePostKindOption,
     type DriverZonePostsResponse,
@@ -34,6 +36,16 @@ export const getDriverZonePosts = async (
         driverZoneApiPaths.posts.format(),
         driverZonePostsResponseSchema,
         { params: buildDriverZonePostsParams(params) },
+    );
+};
+
+export const getDriverZonePost = async (
+    postUuid: string,
+): Promise<DriverZonePost | null> => {
+    return query(
+        driverZoneApiPaths.postDetail.format({ postUuid }),
+        driverZonePostSchema,
+        { nullableStatuses: [401, 403, 404] },
     );
 };
 

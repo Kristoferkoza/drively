@@ -23,6 +23,10 @@ describe('api path builders', () => {
             driverZoneApiPaths.postKinds.format(),
             '/api/v1/driver-zone/post-kinds/',
         );
+        assert.equal(
+            driverZoneApiPaths.postDetail.format({ postUuid: 'post-uuid' }),
+            '/api/v1/driver-zone/posts/post-uuid/',
+        );
     });
 
     it('formats licensing paths', () => {

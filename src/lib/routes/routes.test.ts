@@ -34,8 +34,26 @@ describe('application route builders', () => {
             '/strefa-kierowcy/aktualnosci',
         );
         assert.equal(
+            driverZoneRoutes.educationalMaterialDetails.format({
+                postUuid: 'post uuid',
+            }),
+            '/strefa-kierowcy/materialy/post%20uuid',
+        );
+        assert.equal(
+            driverZoneRoutes.legalUpdateDetails.format({
+                postUuid: 'post-uuid',
+            }),
+            '/strefa-kierowcy/aktualnosci/post-uuid',
+        );
+        assert.equal(
             driverZoneRoutes.jobOffers.format(),
             '/strefa-kierowcy/praca',
+        );
+        assert.equal(
+            driverZoneRoutes.jobOfferDetails.format({
+                postUuid: 'post-uuid',
+            }),
+            '/strefa-kierowcy/praca/post-uuid',
         );
     });
 
