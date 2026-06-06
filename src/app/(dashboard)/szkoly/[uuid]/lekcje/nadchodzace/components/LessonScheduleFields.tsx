@@ -1,0 +1,151 @@
+import { useEffect, useMemo, type ReactNode } from 'react';
+
+import type { UseFormReturn } from 'react-hook-form';
+import { useWatch } from 'react-hook-form';
+
+import { DatePickerFormField, InputFormField } from '@/components/form-fields';
+import { TimeInput } from '@/components/inputs/TimeInput';
+import type { DrivingLesson, LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
+import type {
+    LessonScheduleFormData,
+    LessonScheduleFormInput,
+} from '../../lib/schemas';
+import { getLessonStudentCategory } from './lesson-schedule-defaults';
+import {
+    getMatchingLessonInstructors,
+    getMatchingLessonVehicles,
+} from './lesson-schedule-options';
+import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
+import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
+
+type LessonScheduleForm = UseFormReturn<
+    LessonScheduleFormInput,
+    unknown,
+    LessonScheduleFormData
+>;
+
+interface LessonScheduleFieldsState {
+    canSubmit: boolean;
+}
+
+interface LessonScheduleFieldsProps {
+    form: LessonScheduleForm;
+    options: LessonSchedulingOptions;
+    lesson?: DrivingLesson;
+    children?: (state: LessonScheduleFieldsState) => ReactNode;
+}
+
+export const LessonScheduleFields = ({
+    form,
+    options,
+    lesson,
+    children,
+}: LessonScheduleFieldsProps) => {
+    const selectedEnrollmentUuid =
+        useWatch({
+            control: form.control,
+            name: 'enrollmentUuid',
+        }) ?? '';
+
+    const selectedCategory = getLessonStudentCategory(
+        options,
+        selectedEnrollmentUuid,
+        lesson?.category ?? 'B',
+    );
+
+    const instructorOptions = useMemo(
+        () => getMatchingLessonInstructors(options, selectedCategory),
+        [options, selectedCategory],
+    );
+    const vehicleOptions = useMemo(
+        () => getMatchingLessonVehicles(options, selectedCategory),
+        [options, selectedCategory],
+    );
+    const canSubmit = instructorOptions.length > 0 && vehicleOptions.length > 0;
+
+    useEffect(() => {
+        form.setValue('category', selectedCategory);
+
+        const currentInstructorUuid = form.getValues('instructorUuid');
+        if (
+            !instructorOptions.some(
+                (instructor) => instructor.uuid === currentInstructorUuid,
+            )
+        ) {
+            form.setValue('instructorUuid', instructorOptions[0]?.uuid ?? '', {
+                shouldValidate: true,
+            });
+        }
+
+        const currentVehicleUuid = form.getValues('vehicleUuid');
+        if (
+            !vehicleOptions.some(
+                (vehicle) => vehicle.uuid === currentVehicleUuid,
+            )
+        ) {
+            form.setValue('vehicleUuid', vehicleOptions[0]?.uuid ?? '', {
+                shouldValidate: true,
+            });
+        }
+    }, [form, instructorOptions, selectedCategory, vehicleOptions]);
+
+    return (
+        <>
+            <div className="grid gap-4 sm:grid-cols-2">
+                <LessonScheduleStudentFields
+                    form={form}
+                    options={options}
+                    lesson={lesson}
+                />
+
+                <LessonScheduleResourceFields
+                    form={form}
+                    selectedCategory={selectedCategory}
+                    instructorOptions={instructorOptions}
+                    vehicleOptions={vehicleOptions}
+                />
+
+                <DatePickerFormField
+                    control={form.control}
+                    name="lessonDate"
+                    label="Data"
+                    placeholder="Wybierz datę jazdy"
+                    required
+                />
+
+                <InputFormField
+                    control={form.control}
+                    name="startTime"
+                    label="Godzina rozpoczęcia"
+                    inputComponent={TimeInput}
+                    required
+                />
+
+                <InputFormField
+                    control={form.control}
+                    name="durationMinutes"
+                    label="Długość jazdy"
+                    type="number"
+                    min={30}
+                    max={240}
+                    step={15}
+                    required
+                />
+
+                <InputFormField
+                    control={form.control}
+                    name="practiceUnits"
+                    label="Jednostki praktyki"
+                    type="number"
+                    min={1}
+                    max={10}
+                    step={1}
+                    required
+                />
+            </div>
+
+            {children?.({ canSubmit })}
+        </>
+    );
+};

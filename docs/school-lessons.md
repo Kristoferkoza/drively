@@ -33,7 +33,7 @@ The past lessons page also uses shared pagination params but does not currently 
 
 ## Scheduling options and conflicts
 
-`getSchoolLessonSchedulingOptions()` fetches the scheduling options used by the lesson dialog. The backend can optionally filter options by category, but the current dialog fetches the full payload and filters instructors and vehicles client-side after a student is selected. This lets staff switch students without a second request and prevents sending an instructor or vehicle that does not support the selected course category.
+`getSchoolLessonSchedulingOptions()` fetches the scheduling options used by the lesson dialog. The backend can optionally filter options by category, but the current dialog fetches the full payload and `LessonScheduleFields` filters instructors and vehicles client-side after a student is selected. This lets staff switch students without a second request and prevents sending an instructor or vehicle that does not support the selected course category. Defaults and category-derived identifiers live in `lesson-schedule-defaults.ts`, while select filtering and option labels live in `lesson-schedule-options.ts`, so `LessonScheduleDialog` stays focused on open state, form wiring, submit handling and field composition.
 
 The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Backend scheduling conflicts use a stable field-level shape:
 
@@ -54,6 +54,9 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - scheduling mutations and conflict parsing.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/searchParams.ts` - URL pagination/filter loader.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/UpcomingLessons.tsx` - shared list renderer for upcoming and past lessons.
-- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware lesson scheduling form.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware dialog shell for lesson scheduling.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleFields.tsx` - field composition and selected-student resource synchronization.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-defaults.ts` - default values derived from the edited lesson and scheduling options.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-options.ts` - option filtering and select-label mapping.
 
 The list renderer receives `totalCount` separately from grouped page items so pagination remains correct even when the current page is grouped by date.
