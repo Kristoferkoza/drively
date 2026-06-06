@@ -46,7 +46,7 @@ Dashboard routes covered by middleware include:
 /moje-kursy
 /powiadomienia
 /profil
-/spolecznosc
+/strefa-kierowcy
 /strona-glowna
 /szkoly
 /teoria

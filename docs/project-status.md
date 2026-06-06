@@ -24,7 +24,8 @@ The following areas have current backend integrations and should be treated as s
 - school panel modules for students, paginated lessons, availability with date exceptions, finances, documents with upload and verification, exams, vehicles, staff, announcements, course offers, school settings and read-only review visibility,
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history; quick review, mistakes and category practice now share the same practice flow, practice-session view, empty states, quick-review result summary and answer-key marker/selected/correct/wrong visual states as the trial exam,
 - profile preferences and security actions,
-- platform notification inbox with read-state actions and navigation badge synchronization.
+- platform notification inbox with read-state actions and navigation badge synchronization,
+- Strefa kierowcy published-content hub backed by `/api/v1/driver-zone/posts/`.
 
 ## Automated tests
 
@@ -32,9 +33,7 @@ The frontend now has a real `pnpm test` command for deterministic unit tests. Th
 
 ## Known placeholders
 
-The following area is still intentionally unfinished and should not be used as proof that backend behavior is complete:
-
-- `src/app/(dashboard)/spolecznosc/page.tsx` renders `WorkInProgress`.
+There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a first backend-backed hub and should be developed incrementally through moderated content submission flows.
 
 ## User-flow documentation
 

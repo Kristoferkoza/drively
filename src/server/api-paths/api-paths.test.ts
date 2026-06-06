@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { authApiPaths } from './auth';
 import { dashboardApiPaths } from './dashboard';
+import { driverZoneApiPaths } from './driver-zone';
 import { licensingApiPaths } from './licensing';
 import { myCoursesApiPaths } from './my-courses';
 import { schoolsApiPaths } from './schools';
@@ -11,6 +12,17 @@ import { theoryApiPaths } from './theory';
 describe('api path builders', () => {
     it('formats dashboard paths', () => {
         assert.equal(dashboardApiPaths.nav.format(), '/api/v1/dashboard/nav/');
+    });
+
+    it('formats driver zone paths', () => {
+        assert.equal(
+            driverZoneApiPaths.posts.format(),
+            '/api/v1/driver-zone/posts/',
+        );
+        assert.equal(
+            driverZoneApiPaths.postKinds.format(),
+            '/api/v1/driver-zone/post-kinds/',
+        );
     });
 
     it('formats licensing paths', () => {

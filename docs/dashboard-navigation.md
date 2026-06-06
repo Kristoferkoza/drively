@@ -15,3 +15,7 @@ When the user toggles this preference, the preferences tab updates the provider 
 
 After the save succeeds, the tab calls `router.refresh()` so the server-rendered dashboard state can be synchronized with the backend response. If the save fails, the tab rolls back both local preferences and the optimistic navigation state.
 For the profile-side implementation details, see [Profile preferences](profile-preferences.md).
+
+## Strefa kierowcy
+
+The dashboard navigation includes one user-facing entry named `Strefa kierowcy` that points to `/strefa-kierowcy`. Keep it as one sidebar item while the module groups educational materials, legal updates and job offers under a single hub. Do not split those areas into separate sidebar items until one of them becomes a standalone product surface.

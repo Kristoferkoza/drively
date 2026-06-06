@@ -145,7 +145,7 @@ export const config = {
         '/moje-kursy/:path*',
         '/powiadomienia/:path*',
         '/profil/:path*',
-        '/spolecznosc/:path*',
+        '/strefa-kierowcy/:path*',
         '/strona-glowna/:path*',
         '/szkoly/:path*',
         '/teoria/:path*',

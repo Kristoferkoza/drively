@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { driverZoneRoutes } from './driver-zone';
 import { myCourseRoutes } from './my-courses';
 import { appendQueryString, routePath } from './path';
 import { schoolRoutes } from './schools';
@@ -20,6 +21,10 @@ describe('application route builders', () => {
             schoolRoutes.staffRequests.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/pracownicy/oczekujacy',
         );
+    });
+
+    it('formats driver zone routes', () => {
+        assert.equal(driverZoneRoutes.hub.format(), '/strefa-kierowcy');
     });
 
     it('formats my course routes', () => {

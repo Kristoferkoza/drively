@@ -28,7 +28,8 @@ This directory describes the current frontend implementation. Keep these files i
 22. [License categories](license-categories.md)
 23. [Course documents](course-documents.md)
 24. [Theory learning](theory-learning.md)
-25. [Project status](project-status.md)
+25. [Strefa kierowcy](driver-zone.md)
+26. [Project status](project-status.md)
 
 ## Documentation rules
 

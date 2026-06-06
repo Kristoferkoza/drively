@@ -3,13 +3,14 @@ import {
     BookOpen,
     Briefcase,
     ClipboardList,
+    Compass,
     Home,
     Search,
     User,
-    Users,
 } from 'lucide-react';
 
 import {
+    driverZoneRoutes,
     myCourseRoutes,
     schoolRoutes,
     searchRoutes,
@@ -76,10 +77,10 @@ const navItems: NavItem[] = [
         tabPriority: 20,
     },
     {
-        key: 'community',
-        icon: Users,
-        label: 'Społeczność',
-        href: '/spolecznosc',
+        key: 'driverZone',
+        icon: Compass,
+        label: 'Strefa kierowcy',
+        href: driverZoneRoutes.hub.format(),
         show: () => true,
         mobile: 'tab',
         tabPriority: 30,
@@ -122,7 +123,7 @@ const desktopKeys = [
     'home',
     'theory',
     'myCourses',
-    'community',
+    'driverZone',
     'search',
 ] as const;
 const mobileKeys = [
@@ -130,7 +131,7 @@ const mobileKeys = [
     'work',
     'myCourses',
     'theory',
-    'community',
+    'driverZone',
     'notifications',
     'profile',
 ] as const;
