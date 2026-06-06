@@ -12,11 +12,15 @@ from apps.driver_zone.selectors.posts import (
     get_published_driver_zone_post_by_uuid,
 )
 from apps.driver_zone.serializers import (
+    DriverZoneEducationalMaterialSubmissionSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
     DriverZonePostSerializer,
     get_driver_zone_kind_payload,
+)
+from apps.driver_zone.services.submissions import (
+    create_educational_material_submission,
 )
 
 
@@ -57,6 +61,22 @@ class DriverZonePostDetailView(APIView):
 
         serializer = DriverZonePostSerializer(post)
         return Response(serializer.data)
+
+
+class DriverZoneEducationalMaterialSubmissionView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = DriverZoneEducationalMaterialSubmissionSerializer(
+            data=request.data
+        )
+        serializer.is_valid(raise_exception=True)
+        post = create_educational_material_submission(
+            author=request.user,
+            data=serializer.validated_data,
+        )
+
+        return Response(DriverZonePostSerializer(post).data, status=201)
 
 
 class DriverZonePostKindListView(APIView):

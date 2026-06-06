@@ -148,3 +148,96 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         "cities": [{"value": "Gdańsk", "label": "Gdańsk"}],
         "tags": [{"value": "praca", "label": "Praca"}],
     }
+
+
+def test_user_can_submit_educational_material_for_moderation():
+    tag = create_tag(slug="manewry", label="Manewry")
+    user = create_user(email="material-author@example.com")
+    client = authenticated_client(user)
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Jak ćwiczyć parkowanie równoległe po kursie?",
+            "excerpt": "Praktyczny materiał dla kursantów, którzy chcą uporządkować manewry przed egzaminem.",
+            "content": "Materiał pokazuje, jak przygotować stanowisko, obserwować otoczenie i ćwiczyć parkowanie równoległe bez utrwalania złych nawyków przed egzaminem praktycznym.",
+            "authorName": "Adam Instruktor",
+            "organizationName": "Materiały dla kursantów",
+            "externalUrl": "https://example.com/parkowanie",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "tags": [tag.slug],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    post = DriverZonePost.objects.get(uuid=response.data["uuid"])
+    assert post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+    assert post.status == DriverZonePostStatus.PENDING
+    assert post.author == user
+    assert post.published_at is None
+    assert post.tags.get() == tag
+    assert response.data["publishedAt"] is None
+
+
+def test_material_submission_is_rate_limited_per_author():
+    user = create_user(email="limited-author@example.com")
+    create_post(
+        author=user,
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        created_at=timezone.now(),
+    )
+    client = authenticated_client(user)
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Jak ćwiczyć obserwację na skrzyżowaniach?",
+            "excerpt": "Krótki poradnik dla kursantów, którzy chcą poprawić obserwację przed egzaminem.",
+            "content": "Materiał opisuje, jak ćwiczyć obserwację lusterek, martwych pól oraz pierwszeństwa na skrzyżowaniach podczas samodzielnej powtórki materiału.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert DriverZonePost.objects.filter(
+        author=user,
+        title="Jak ćwiczyć obserwację na skrzyżowaniach?",
+    ).count() == 0
+
+
+def test_material_submission_requires_meaningful_content():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Abc",
+            "excerpt": "Za krótko",
+            "content": "Za krótko",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert DriverZonePost.objects.count() == 0
+
+
+def test_material_submission_rejects_unknown_tags():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Jak ćwiczyć zmianę pasa ruchu?",
+            "excerpt": "Poradnik dla kursantów, którzy chcą lepiej rozumieć zmianę pasa ruchu.",
+            "content": "Materiał opisuje obserwację lusterek, sygnalizowanie manewru i ocenę odległości podczas zmiany pasa ruchu w ruchu miejskim.",
+            "tags": ["nieistniejacy-tag"],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert DriverZonePost.objects.count() == 0

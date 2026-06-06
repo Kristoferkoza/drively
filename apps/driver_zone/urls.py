@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.driver_zone.views import (
+    DriverZoneEducationalMaterialSubmissionView,
     DriverZonePostDetailView,
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
@@ -14,7 +15,16 @@ urlpatterns = [
         DriverZonePostDetailView.as_view(),
         name="driver-zone-post-detail",
     ),
-    path("post-kinds/", DriverZonePostKindListView.as_view(), name="driver-zone-post-kind-list"),
+    path(
+        "educational-material-submissions/",
+        DriverZoneEducationalMaterialSubmissionView.as_view(),
+        name="driver-zone-educational-material-submission",
+    ),
+    path(
+        "post-kinds/",
+        DriverZonePostKindListView.as_view(),
+        name="driver-zone-post-kind-list",
+    ),
     path(
         "post-filters/",
         DriverZonePostFilterOptionsView.as_view(),

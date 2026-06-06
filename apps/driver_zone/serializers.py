@@ -1,7 +1,85 @@
 from rest_framework import serializers
 
 from apps.driver_zone.choices import DriverZonePostKind
-from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.models import DriverZonePost, DriverZoneTag
+
+
+class DriverZoneEducationalMaterialSubmissionSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=180, trim_whitespace=True)
+    excerpt = serializers.CharField(max_length=280, trim_whitespace=True)
+    content = serializers.CharField(trim_whitespace=True)
+    authorName = serializers.CharField(
+        source="author_name",
+        max_length=150,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    organizationName = serializers.CharField(
+        source="organization_name",
+        max_length=150,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    externalUrl = serializers.URLField(
+        source="external_url",
+        allow_blank=True,
+        required=False,
+    )
+    city = serializers.CharField(
+        max_length=120,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    licenseCategory = serializers.CharField(
+        source="license_category",
+        max_length=10,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    tags = serializers.ListField(
+        child=serializers.SlugField(max_length=80),
+        allow_empty=True,
+        required=False,
+    )
+
+    def validate_tags(self, value):
+        if not value:
+            return []
+
+        existing_slugs = set(
+            DriverZoneTag.objects.filter(slug__in=value).values_list(
+                "slug",
+                flat=True,
+            )
+        )
+        missing_slugs = [slug for slug in value if slug not in existing_slugs]
+        if missing_slugs:
+            raise serializers.ValidationError("Wybierz istniejące tagi materiału.")
+
+        return value
+
+    def validate_title(self, value):
+        if len(value) < 5:
+            raise serializers.ValidationError("Tytuł musi mieć co najmniej 5 znaków.")
+        return value
+
+    def validate_excerpt(self, value):
+        if len(value) < 20:
+            raise serializers.ValidationError(
+                "Krótki opis musi mieć co najmniej 20 znaków."
+            )
+        return value
+
+    def validate_content(self, value):
+        if len(value) < 80:
+            raise serializers.ValidationError(
+                "Opis materiału musi mieć co najmniej 80 znaków."
+            )
+        return value
 
 
 class DriverZoneFilterOptionSerializer(serializers.Serializer):
@@ -17,7 +95,10 @@ class DriverZoneTagSerializer(serializers.Serializer):
 class DriverZonePostSerializer(serializers.ModelSerializer):
     kindLabel = serializers.CharField(source="get_kind_display")
     authorName = serializers.SerializerMethodField()
-    organizationName = serializers.CharField(source="organization_name", allow_blank=True)
+    organizationName = serializers.CharField(
+        source="organization_name",
+        allow_blank=True,
+    )
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)

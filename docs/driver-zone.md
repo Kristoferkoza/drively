@@ -17,7 +17,7 @@ Posts have a moderation status:
 - `REJECTED` - rejected by moderation.
 - `ARCHIVED` - hidden without deleting historical data.
 
-The first implementation exposes read-only published content. Future create endpoints should keep the same status model and should not publish user-submitted materials directly. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content.
+Published content is exposed through read-only list/detail endpoints, while user-submitted educational materials enter the same model with `PENDING` status. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content.
 
 ## API
 
@@ -31,6 +31,7 @@ Endpoints:
 
 - `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `limit` and `offset` query params.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished or future-published content.
+- `POST educational-material-submissions/` - authenticated user submission for educational materials. The endpoint creates `PENDING` posts only and applies the 5-minute cooldown.
 - `GET post-kinds/` - stable list of supported kind values and labels.
 - `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities and tags scoped to the selected section.
 
@@ -40,9 +41,11 @@ List responses use the shared `{ items, totalCount }` shape. The endpoint requir
 
 Legal updates are expected to be created by staff/admin users only. They should include `source_label` or `source_url` when referencing external legal or regulatory information.
 
-Educational materials and job offers may be submitted by external users in later iterations, but submissions must enter `PENDING` first. Moderation is responsible for setting `reviewed_by`, `reviewed_at`, `status` and `published_at`.
+Educational materials can be submitted by authenticated dashboard users through `educational-material-submissions/`. The endpoint never publishes directly: it creates `EDUCATIONAL_MATERIAL` posts with `PENDING` status, optional `license_category`, city and existing tags. Moderation is responsible for setting `reviewed_by`, `reviewed_at`, `status` and `published_at`.
 
-`DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS` is set to 5 minutes. Future submission services should call `validate_publication_cooldown()` before creating a new user-submitted post to prevent spam bursts.
+Job offers will follow the same moderated submission model in a later iteration.
+
+`DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS` is set to 5 minutes. Submission services must call `validate_publication_cooldown()` before creating a new user-submitted post to prevent spam bursts.
 
 ## Demo seed
 
