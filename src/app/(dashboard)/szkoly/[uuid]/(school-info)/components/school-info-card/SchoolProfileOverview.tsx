@@ -1,6 +1,7 @@
 import { MapPin, Percent, ShieldCheck, Star } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { MetricTileGrid } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 
 import { formatPercent, formatRating } from '@/lib/formatters/number';
@@ -70,7 +71,7 @@ export const SchoolProfileOverview = ({
                 )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <MetricTileGrid className="sm:grid-cols-3 xl:grid-cols-3">
                 <SchoolProfileMetricTile
                     icon={Star}
                     label="Średnia opinii"
@@ -86,7 +87,7 @@ export const SchoolProfileOverview = ({
                     label="Zdawalność"
                     value={formatPercent(passRate)}
                 />
-            </div>
+            </MetricTileGrid>
 
             <div className="space-y-2">
                 <p className="text-sm font-bold text-gray-950">

@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
+import { MetricTile } from '@/components/metrics';
+
 interface SchoolProfileMetricTileProps {
     icon: LucideIcon;
     label: string;
@@ -7,15 +9,9 @@ interface SchoolProfileMetricTileProps {
 }
 
 export const SchoolProfileMetricTile = ({
-    icon: Icon,
+    icon,
     label,
     value,
 }: SchoolProfileMetricTileProps) => (
-    <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-        <div className="flex items-center gap-2 text-gray-500">
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
-            <span className="text-xs">{label}</span>
-        </div>
-        <p className="mt-1 text-lg font-bold text-gray-950">{value}</p>
-    </div>
+    <MetricTile variant="soft" icon={icon} label={label} value={value} />
 );

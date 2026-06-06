@@ -1,5 +1,6 @@
 import { BookOpen } from 'lucide-react';
 
+import { MetricTileGrid } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 
 import { formatMoney } from '@/lib/formatters/money';
@@ -40,7 +41,7 @@ export const PricingCard = ({ schoolUuid, stats }: PricingCardProps) => {
             description={getOffersDescription(stats.activeOffersCount)}
         >
             <div className="space-y-4 py-2">
-                <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                <MetricTileGrid className="grid-cols-2 gap-2 lg:grid-cols-4 xl:grid-cols-4">
                     <PricingMetricTile
                         value={stats.activeOffersCount}
                         label="aktywne oferty"
@@ -57,7 +58,7 @@ export const PricingCard = ({ schoolUuid, stats }: PricingCardProps) => {
                         value={stats.acceptingEnrollmentsCount}
                         label="przyjmują zapisy"
                     />
-                </div>
+                </MetricTileGrid>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={hasActiveOffers ? 'success' : 'secondary'}>

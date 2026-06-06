@@ -1,4 +1,4 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { MetricTile, MetricTileGrid } from '@/components/metrics';
 
 import type { SchoolStudent } from '../lib/schemas';
 
@@ -29,17 +29,15 @@ export const StudentsSummaryCards = ({
     ];
 
     return (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricTileGrid>
             {cards.map((card) => (
-                <Card key={card.label} variant="summary">
-                    <CardContent className="space-y-1 p-4">
-                        <div className="text-muted-foreground text-sm">
-                            {card.label}
-                        </div>
-                        <div className="text-2xl font-bold">{card.value}</div>
-                    </CardContent>
-                </Card>
+                <MetricTile
+                    key={card.label}
+                    variant="summary"
+                    label={card.label}
+                    value={card.value}
+                />
             ))}
-        </div>
+        </MetricTileGrid>
     );
 };

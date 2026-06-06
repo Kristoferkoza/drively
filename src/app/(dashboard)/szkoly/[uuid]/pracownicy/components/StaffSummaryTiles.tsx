@@ -1,6 +1,6 @@
 import { Calendar, Shield, Users } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
+import { MetricTile, MetricTileGrid } from '@/components/metrics';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { StaffMemberDetails } from '../lib/schemas';
@@ -17,33 +17,34 @@ export const StaffSummaryTiles = ({ staff }: StaffSummaryTilesProps) => (
                 {staff.position || 'Pracownik szkoły'}
             </p>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-xl border p-4">
-                <IconText icon={Users} className="text-sm font-bold">
-                    Aktywni kursanci
-                </IconText>
-                <div className="mt-2 text-2xl font-bold">
-                    {staff.activeStudents.length}
-                </div>
-            </div>
-            <div className="rounded-xl border p-4">
-                <IconText icon={Calendar} className="text-sm font-bold">
-                    Nadchodzące lekcje
-                </IconText>
-                <div className="mt-2 text-2xl font-bold">
-                    {staff.upcomingLessons.length}
-                </div>
-            </div>
-            <div className="rounded-xl border p-4">
-                <IconText icon={Shield} className="text-sm font-bold">
-                    Kategorie
-                </IconText>
-                <div className="mt-2 text-sm font-bold">
-                    {staff.categories.length > 0
-                        ? staff.categories.join(', ')
-                        : 'Brak'}
-                </div>
-            </div>
+        <CardContent>
+            <MetricTileGrid className="md:grid-cols-3 xl:grid-cols-3">
+                <MetricTile
+                    variant="bordered"
+                    icon={Users}
+                    label="Aktywni kursanci"
+                    value={staff.activeStudents.length}
+                    valueClassName="text-2xl font-bold tabular-nums"
+                />
+                <MetricTile
+                    variant="bordered"
+                    icon={Calendar}
+                    label="Nadchodzące lekcje"
+                    value={staff.upcomingLessons.length}
+                    valueClassName="text-2xl font-bold tabular-nums"
+                />
+                <MetricTile
+                    variant="bordered"
+                    icon={Shield}
+                    label="Kategorie"
+                    value={
+                        staff.categories.length > 0
+                            ? staff.categories.join(', ')
+                            : 'Brak'
+                    }
+                    valueClassName="text-sm font-bold"
+                />
+            </MetricTileGrid>
         </CardContent>
     </Card>
 );

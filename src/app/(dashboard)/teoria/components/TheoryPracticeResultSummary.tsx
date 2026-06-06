@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CheckCircle2, RotateCcw, Trophy, XCircle } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { MetricTile, MetricTileGrid } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -103,26 +104,26 @@ export const TheoryPracticeResultSummary = <
             </CardHeader>
 
             <CardContent className="space-y-5">
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg border p-4">
-                        <p className="text-muted-foreground text-sm">
-                            Poprawne
-                        </p>
-                        <p className="text-2xl font-bold tabular-nums">
-                            {correctAnswers}/{totalAnswers}
-                        </p>
-                    </div>
-                    <div className="rounded-lg border p-4">
-                        <p className="text-muted-foreground text-sm">Wynik</p>
-                        <p className="text-2xl font-bold tabular-nums">
-                            {formatPercent(score)}
-                        </p>
-                    </div>
-                    <div className="rounded-lg border p-4">
-                        <p className="text-muted-foreground text-sm">Tryb</p>
-                        <p className="text-lg font-bold">{modeLabel}</p>
-                    </div>
-                </div>
+                <MetricTileGrid className="sm:grid-cols-3 xl:grid-cols-3">
+                    <MetricTile
+                        variant="bordered"
+                        label="Poprawne"
+                        value={`${correctAnswers}/${totalAnswers}`}
+                        valueClassName="text-2xl font-bold tabular-nums"
+                    />
+                    <MetricTile
+                        variant="bordered"
+                        label="Wynik"
+                        value={formatPercent(score)}
+                        valueClassName="text-2xl font-bold tabular-nums"
+                    />
+                    <MetricTile
+                        variant="bordered"
+                        label="Tryb"
+                        value={modeLabel}
+                        valueClassName="text-lg font-bold"
+                    />
+                </MetricTileGrid>
 
                 <div className="space-y-3">
                     {items.map((item, index) => {
