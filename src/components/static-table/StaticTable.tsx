@@ -15,6 +15,7 @@ import {
     isStaticColumn,
     type ColumnDef,
     type ColumnWidth,
+    type StaticTableColumnDef,
     type StickyPosition,
 } from './columns';
 
@@ -22,8 +23,7 @@ export interface StaticTableProps<TData> {
     /** Array of data to render in table rows */
     data: TData[];
     /** Column definitions */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    columns: ColumnDef<TData, any>[];
+    columns: StaticTableColumnDef<TData>[];
     /** Function to generate unique keys for rows */
     getRowKey?: (row: TData) => React.Key;
     /** Extra classes for a row based on its data */

@@ -23,6 +23,10 @@ export const paymentColumns = [
 ];
 ```
 
+`createColumn` keeps the concrete cell value type while the table receives columns as
+`StaticTableColumnDef<TData>`. Do not widen column lists with `any`; use
+`createColumn<TData, TValue>()` when a cell needs the accessor value type.
+
 Use a `get...Columns()` factory when cells need route identifiers, permission flags or option lists:
 
 ```tsx

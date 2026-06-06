@@ -4,6 +4,10 @@
 export type ColumnWidth = 'auto' | 'fit' | 'full';
 export type StickyPosition = 'left' | 'right';
 
+type ColumnCell<TData, TValue> = {
+    render(row: TData, value: TValue): React.ReactNode;
+}['render'];
+
 /** Base properties shared by all column types */
 interface ColumnDefBase {
     /** Column header text */
@@ -39,7 +43,7 @@ interface ColumnDefAccessorKey<TData, TValue> extends ColumnDefBase {
     /** Excluded in this type */
     accessorFn?: never;
     /** Optional custom cell renderer */
-    cell?: (row: TData, value: TValue) => React.ReactNode;
+    cell?: ColumnCell<TData, TValue>;
 }
 
 /** Column with custom data access function */
@@ -49,7 +53,7 @@ interface ColumnDefAccessorFn<TData, TValue> extends ColumnDefBase {
     /** Function to extract data from row */
     accessorFn: (row: TData) => TValue;
     /** Optional custom cell renderer */
-    cell?: (row: TData, value: TValue) => React.ReactNode;
+    cell?: ColumnCell<TData, TValue>;
 }
 
 /** Column with custom rendering */
@@ -59,7 +63,7 @@ interface ColumnDefStatic<TData> extends ColumnDefBase {
     /** Excluded in this type */
     accessorFn?: never;
     /** Custom cell renderer */
-    cell: (row: TData, value: undefined) => React.ReactNode;
+    cell: ColumnCell<TData, undefined>;
 }
 
 /** Union type for all column definitions */
@@ -67,6 +71,12 @@ export type ColumnDef<TData, TValue = unknown> =
     | ColumnDefAccessorKey<TData, TValue>
     | ColumnDefAccessorFn<TData, TValue>
     | ColumnDefStatic<TData>;
+
+/**
+ * Column definition type accepted by StaticTable after column value types
+ * are erased.
+ */
+export type StaticTableColumnDef<TData> = ColumnDef<TData, unknown>;
 
 // Type Guards
 // ===========
