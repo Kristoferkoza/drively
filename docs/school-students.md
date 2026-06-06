@@ -184,7 +184,7 @@ schoolNotes
 - `StudentLessonSummaryCard` for lesson totals,
 - `CourseReadinessCard` for the course-readiness checklist and document upload entry point.
 
-Keep new student-detail sections in separate cards instead of growing `StudentCourseDetails`. The parent component should only orchestrate data flow and layout.
+Keep new student-detail sections in separate cards instead of growing `StudentCourseDetails`. The parent component should only orchestrate data flow and layout. Section-level empty lists such as documents, payments, exams and recent lessons should render the shared `EmptyState` with the `inline` variant instead of ad-hoc muted paragraphs.
 
 Documents reuse schemas from `src/lib/course-readiness/schemas.ts` and render workflow statuses through `DocumentStatusBadge`, exams reuse `src/lib/course-exams/schemas.ts` and `ExamStatusBadge`, and lessons reuse `src/lib/lesson/schemas.ts` with `LessonStatusBadge`. The status labels and variants for those badges stay centralized in `src/lib/status/*`.
 

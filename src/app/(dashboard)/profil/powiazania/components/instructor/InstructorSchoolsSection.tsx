@@ -2,7 +2,7 @@
 
 import { PlusIcon } from 'lucide-react';
 
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
@@ -20,9 +20,11 @@ export const InstructorSchoolsSection = ({
             <EmptyState
                 title="Brak współprac"
                 description="Nie masz aktywnych współprac ze szkołami."
-                buttonText="Dodaj szkołę"
-                buttonIcon={PlusIcon}
-                buttonHref="/szkoly"
+                action={
+                    <EmptyStateAction href="/szkoly" icon={PlusIcon}>
+                        Dodaj szkołę
+                    </EmptyStateAction>
+                }
             />
         );
     }

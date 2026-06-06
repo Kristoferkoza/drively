@@ -149,11 +149,13 @@ StaffAvailabilityCard.tsx
 StaffDateExceptionsCard.tsx
 ```
 
-Internal navigation from detail sections should use `next/link`. Protocol actions such as `tel:` remain plain anchors inside `Button asChild`.
+Internal navigation from detail sections should use `next/link`. Protocol actions such as `tel:` remain plain anchors inside `Button asChild`. Empty staff-detail subsections, including students, lessons and date exceptions, should use the shared `EmptyState` with the `inline` variant.
 
 The details page is currently read-only. Staff edits and permission management should be added as explicit mutations instead of hidden inline changes.
 
 ## Pending staff requests
+
+The pending page uses `EmptyState` when there are no requests waiting for approval.
 
 The pending page reads:
 

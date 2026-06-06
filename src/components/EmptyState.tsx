@@ -1,3 +1,4 @@
+import type { ComponentProps, ReactNode } from 'react';
 import Link from 'next/link';
 
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -27,7 +28,7 @@ const emptyStateVariants = cva(
 );
 
 const emptyStateIconVariants = cva(
-    'bg-muted flex items-center justify-center rounded-2xl',
+    'bg-muted text-muted-foreground flex items-center justify-center rounded-2xl',
     {
         variants: {
             variant: {
@@ -73,115 +74,87 @@ const emptyStateTitleVariants = cva('font-bold', {
 
 type EmptyStateVariantProps = VariantProps<typeof emptyStateVariants>;
 
-type BaseProps = {
+type EmptyStateProps = {
     /** Main heading displayed in the empty state. */
     title: string;
-    /** Optional supporting text displayed below the title. */
-    description?: string;
+    /** Optional supporting content displayed below the title. */
+    description?: ReactNode;
+    /** Optional Lucide icon rendered above the title. */
+    icon?: LucideIcon;
     /** Optional visual variant used to fit the empty state into different contexts. */
     variant?: EmptyStateVariantProps['variant'];
+    /** Optional action slot, usually rendered with EmptyStateAction. */
+    action?: ReactNode;
     /** Optional additional class names for the root container. */
     className?: string;
 };
 
-type ActionBaseProps = {
-    /** Label displayed inside the action button. */
-    buttonText: string;
-    /** Optional Lucide icon rendered inside the action button. */
-    buttonIcon?: LucideIcon;
+type EmptyStateActionProps = Omit<
+    ComponentProps<typeof Button>,
+    'asChild' | 'children'
+> & {
+    children: ReactNode;
+    href?: string;
+    icon?: LucideIcon;
 };
 
-type ClickActionProps = ActionBaseProps & {
-    /** Callback triggered when the button is clicked. */
-    onButtonClick: () => void;
-    /** Prevents using href together with onClick. */
-    buttonHref?: never;
-};
+export const EmptyStateAction = ({
+    children,
+    href,
+    icon: Icon,
+    ...buttonProps
+}: EmptyStateActionProps) => {
+    if (href) {
+        return (
+            <Button asChild {...buttonProps}>
+                <Link href={href}>
+                    <span>{children}</span>
+                    {Icon && (
+                        <Icon className="size-5 shrink-0" aria-hidden="true" />
+                    )}
+                </Link>
+            </Button>
+        );
+    }
 
-type LinkActionProps = ActionBaseProps & {
-    /** URL used when the action button should behave like a link. */
-    buttonHref: string;
-    /** Prevents using onClick together with href. */
-    onButtonClick?: never;
+    return (
+        <Button type="button" {...buttonProps}>
+            <span>{children}</span>
+            {Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
+        </Button>
+    );
 };
-
-type NoActionProps = {
-    buttonText?: never;
-    buttonIcon?: never;
-    buttonHref?: never;
-    onButtonClick?: never;
-};
-
-/**
- * Props for the EmptyState component.
- *
- * Supports an optional action rendered as either:
- * - a regular button with `onButtonClick`
- * - a link button with `buttonHref`
- */
-type EmptyStateProps = BaseProps &
-    (ClickActionProps | LinkActionProps | NoActionProps);
 
 /**
  * Displays a reusable empty state with an icon, title, description,
- * and an optional primary action rendered as either a button or a link.
+ * and an optional action slot.
  */
 export const EmptyState = ({
     title,
     description,
+    icon: Icon = SearchX,
     variant = 'default',
-    buttonText,
-    buttonIcon: Icon,
+    action,
     className,
-    buttonHref,
-    onButtonClick,
-}: EmptyStateProps) => {
-    const actionButtonSize =
-        variant === 'compact' || variant === 'inline' ? 'sm' : 'default';
+}: EmptyStateProps) => (
+    <div className={cn(emptyStateVariants({ variant }), className)}>
+        <div className={emptyStateIconVariants({ variant })}>
+            <Icon
+                className={emptyStateIconSizeVariants({ variant })}
+                aria-hidden="true"
+            />
+        </div>
 
-    return (
-        <div className={cn(emptyStateVariants({ variant }), className)}>
-            <div className={emptyStateIconVariants({ variant })}>
-                <SearchX
-                    className={emptyStateIconSizeVariants({ variant })}
-                    aria-hidden="true"
-                />
-            </div>
+        <div className="space-y-2">
+            <h2 className={emptyStateTitleVariants({ variant })}>{title}</h2>
 
-            <div className="space-y-2">
-                <h2 className={emptyStateTitleVariants({ variant })}>
-                    {title}
-                </h2>
-
-                {description && (
-                    <p className="text-muted-foreground max-w-prose text-sm text-balance">
-                        {description}
-                    </p>
-                )}
-            </div>
-
-            {onButtonClick && buttonText && (
-                <Button onClick={onButtonClick} size={actionButtonSize}>
-                    <span>{buttonText}</span>
-                    {Icon && (
-                        <Icon className="size-5 shrink-0" aria-hidden="true" />
-                    )}
-                </Button>
-            )}
-
-            {buttonHref && buttonText && (
-                <Button asChild size={actionButtonSize}>
-                    <Link href={buttonHref}>
-                        <span>{buttonText}</span>
-                        {Icon && (
-                            <Icon
-                                className="size-5 shrink-0"
-                                aria-hidden="true"
-                            />
-                        )}
-                    </Link>
-                </Button>
+            {description && (
+                <p className="text-muted-foreground max-w-prose text-sm text-balance">
+                    {description}
+                </p>
             )}
         </div>
-    );
-};
+
+        {action && <div>{action}</div>}
+    </div>
+);

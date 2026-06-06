@@ -4,7 +4,7 @@ import { useTransition } from 'react';
 
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
 import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
@@ -49,8 +49,11 @@ export const SchoolsList = ({
                             ? `Brak aktywnych, zweryfikowanych ofert dla kategorii ${categoryName}.`
                             : 'Zmień filtry albo spróbuj wpisać inne miasto.'
                     }
-                    buttonText="Wyczyść kategorię"
-                    onButtonClick={() => setCategoryName(null)}
+                    action={
+                        <EmptyStateAction onClick={() => setCategoryName(null)}>
+                            Wyczyść kategorię
+                        </EmptyStateAction>
+                    }
                 />
             ) : (
                 <div className="space-y-4">

@@ -1,3 +1,6 @@
+import { ReceiptText } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
 
 import { formatMoney } from '@/lib/formatters/money';
@@ -41,9 +44,12 @@ export const StudentCoursePaymentsCard = ({
                 ))}
             </div>
         ) : (
-            <p className="text-muted-foreground text-sm">
-                Brak zaksięgowanych płatności dla tego kursu.
-            </p>
+            <EmptyState
+                icon={ReceiptText}
+                title="Brak płatności"
+                description="Dla tego kursu nie zaksięgowano jeszcze płatności."
+                variant="inline"
+            />
         )}
     </div>
 );

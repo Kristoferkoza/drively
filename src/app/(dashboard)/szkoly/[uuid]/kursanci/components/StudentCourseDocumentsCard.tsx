@@ -1,3 +1,6 @@
+import { FileText } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { DocumentStatusBadge } from '@/components/status';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
@@ -32,9 +35,12 @@ export const StudentCourseDocumentsCard = ({
                 ))}
             </div>
         ) : (
-            <p className="text-muted-foreground text-sm">
-                Brak dokumentów przypisanych do kursu.
-            </p>
+            <EmptyState
+                icon={FileText}
+                title="Brak dokumentów"
+                description="Do tego kursu nie przypisano jeszcze dokumentów."
+                variant="inline"
+            />
         )}
     </div>
 );

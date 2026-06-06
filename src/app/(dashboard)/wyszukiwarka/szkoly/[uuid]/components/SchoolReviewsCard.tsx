@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ChevronRight, Star } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,9 +62,12 @@ export const SchoolReviewsCard = ({
 
             <CardContent className="space-y-3">
                 {preview.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">
-                        Brak opinii do wyświetlenia.
-                    </p>
+                    <EmptyState
+                        icon={Star}
+                        title="Brak opinii"
+                        description="Nie ma jeszcze opinii do wyświetlenia."
+                        variant="inline"
+                    />
                 ) : (
                     preview.map((review) => (
                         <ReviewCard key={review.uuid} review={review} />

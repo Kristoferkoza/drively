@@ -1,5 +1,7 @@
 'use client';
 
+import { EmptyState } from '@/components/EmptyState';
+
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementsListItem } from './AnnouncementsListItem';
 
@@ -12,9 +14,7 @@ export const AnnouncementsList = ({
 }) => {
     if (announcements.length === 0) {
         return (
-            <p className="text-muted-foreground py-10 text-center text-sm">
-                Brak ogłoszeń
-            </p>
+            <EmptyState title="Brak ogłoszeń" variant="inline" />
         );
     }
 

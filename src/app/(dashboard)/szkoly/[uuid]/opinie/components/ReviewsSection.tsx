@@ -2,6 +2,7 @@
 
 import { useTransition } from 'react';
 
+import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { ReviewStatusBadge } from '@/components/status';
@@ -54,9 +55,11 @@ export const ReviewsSection = ({
                             />
                         ))
                     ) : (
-                        <div className="border-border text-muted-foreground rounded-xl border p-6 text-center text-sm">
-                            Brak opinii spełniających aktualne filtry.
-                        </div>
+                        <EmptyState
+                            title="Brak opinii"
+                            description="Nie znaleziono opinii spełniających aktualne filtry."
+                            variant="compact"
+                        />
                     )}
                 </div>
             </div>

@@ -19,7 +19,7 @@ The route keeps pagination in the URL using shared pagination params:
 - `page`,
 - `pageSize`.
 
-The page currently requests `status=all` and groups the returned page of notifications into date sections:
+The page currently requests `status=all`, renders the shared `EmptyState` when no notification sections contain items and groups the returned page of notifications into date sections:
 
 - today,
 - yesterday,

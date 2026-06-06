@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 import {
     Card,
@@ -28,24 +29,20 @@ export const CourseOffersList = ({
 }: CourseOffersListProps) => {
     if (offers.length === 0) {
         return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Brak ofert kursów</CardTitle>
-                    <CardDescription>
-                        Dodaj pierwszą ofertę, żeby kursanci mogli zobaczyć
-                        cennik w publicznej wyszukiwarce.
-                    </CardDescription>
-                </CardHeader>
-                {canManagePricing && (
-                    <CardContent>
+            <EmptyState
+                title="Brak ofert kursów"
+                description="Dodaj pierwszą ofertę, żeby kursanci mogli zobaczyć cennik w publicznej wyszukiwarce."
+                variant="card"
+                action={
+                    canManagePricing ? (
                         <CourseOfferDialog
                             schoolUuid={schoolUuid}
                             triggerLabel="Dodaj ofertę"
                             categories={categories}
                         />
-                    </CardContent>
-                )}
-            </Card>
+                    ) : null
+                }
+            />
         );
     }
 

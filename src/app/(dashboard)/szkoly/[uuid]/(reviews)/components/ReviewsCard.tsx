@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { ReviewStatusBadge } from '@/components/status';
 
@@ -93,9 +94,12 @@ export const ReviewsCard = ({
                     ))}
                 </div>
             ) : (
-                <p className="text-muted-foreground text-sm">
-                    Brak opinii do wyświetlenia.
-                </p>
+                <EmptyState
+                    icon={Star}
+                    title="Brak opinii"
+                    description="Nie ma jeszcze opinii do wyświetlenia."
+                    variant="inline"
+                />
             )}
         </div>
     </DashboardCardWrapper>

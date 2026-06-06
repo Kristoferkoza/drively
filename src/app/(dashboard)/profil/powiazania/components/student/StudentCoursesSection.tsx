@@ -2,7 +2,7 @@
 
 import { SearchIcon } from 'lucide-react';
 
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { searchRoutes } from '@/lib/routes';
 
@@ -22,9 +22,14 @@ export const StudentCoursesSection = ({
             <EmptyState
                 title="Brak kursów"
                 description="Nie masz jeszcze przypisanych kursów."
-                buttonText="Szukaj kursu"
-                buttonIcon={SearchIcon}
-                buttonHref={searchRoutes.categoryPicker.format()}
+                action={
+                    <EmptyStateAction
+                        href={searchRoutes.categoryPicker.format()}
+                        icon={SearchIcon}
+                    >
+                        Szukaj kursu
+                    </EmptyStateAction>
+                }
             />
         );
     }

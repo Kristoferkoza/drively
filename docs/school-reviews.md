@@ -115,7 +115,7 @@ src/components/reviews/RatingDistributionChart.tsx
 
 - Keep student submission and administrator-only moderation as separate flows.
 - Keep review filters URL-backed on `/szkoly/[uuid]/opinie` so the staff page can be shared and refreshed without losing state. Do not reuse review filters on `/szkoly/[uuid]/zdawalnosc`.
-- Import the shared `ReviewCard` and `ReviewStars` from `src/components/reviews` directly. Staff-only visibility status should be rendered with `ReviewStatusBadge` from `src/components/status` and passed through `statusSlot`, without creating route-local status maps. Empty comments should not render a placeholder paragraph in either context.
+- Import the shared `ReviewCard` and `ReviewStars` from `src/components/reviews` directly. Staff-only visibility status should be rendered with `ReviewStatusBadge` from `src/components/status` and passed through `statusSlot`, without creating route-local status maps. Empty review lists should render the shared `EmptyState` instead of local bordered placeholders. Empty comments should not render a placeholder paragraph in either context.
 - Keep public and staff rating charts on the shared `RatingDistributionChart`; route-specific wrappers should only handle URL state and copy.
 - Keep the school work-panel review page read-only; do not add school-managed publish/hide controls.
 - Add a new backend field, frontend schema field and documentation entry before adding official school replies to reviews.

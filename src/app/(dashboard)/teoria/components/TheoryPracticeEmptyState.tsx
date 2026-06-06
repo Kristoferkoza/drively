@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
 
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { EmptyState } from '@/components/EmptyState';
 
 interface TheoryPracticeEmptyStateProps {
     title: string;
@@ -19,15 +13,10 @@ export const TheoryPracticeEmptyState = ({
     description,
     actions,
 }: TheoryPracticeEmptyStateProps) => (
-    <Card>
-        <CardHeader>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        {actions && (
-            <CardContent className="flex flex-wrap gap-3">
-                {actions}
-            </CardContent>
-        )}
-    </Card>
+    <EmptyState
+        title={title}
+        description={description}
+        variant="card"
+        action={actions}
+    />
 );

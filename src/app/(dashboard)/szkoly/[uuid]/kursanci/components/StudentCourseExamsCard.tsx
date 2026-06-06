@@ -1,5 +1,6 @@
 import { CalendarCheck } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
 import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
@@ -58,9 +59,12 @@ export const StudentCourseExamsCard = ({
                 ))}
             </div>
         ) : (
-            <p className="text-muted-foreground text-sm">
-                Brak egzaminów przypisanych do tego kursu.
-            </p>
+            <EmptyState
+                icon={CalendarCheck}
+                title="Brak egzaminów"
+                description="Do tego kursu nie przypisano jeszcze egzaminów."
+                variant="inline"
+            />
         )}
     </div>
 );

@@ -2,7 +2,7 @@ import { Star } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { searchRoutes } from '@/lib/routes';
 
@@ -41,8 +41,13 @@ export default async function PublicSchoolReviewsPage({
         return (
             <EmptyState
                 title="Nie znaleźliśmy opinii tej szkoły"
-                buttonText="Wróć do szczegółów szkoły"
-                buttonHref={searchRoutes.school.format({ schoolUuid: uuid })}
+                action={
+                    <EmptyStateAction
+                        href={searchRoutes.school.format({ schoolUuid: uuid })}
+                    >
+                        Wróć do szczegółów szkoły
+                    </EmptyStateAction>
+                }
             />
         );
     }

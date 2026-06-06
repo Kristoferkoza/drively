@@ -1,3 +1,6 @@
+import { CalendarOff } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -36,9 +39,11 @@ export const StaffDateExceptionsCard = ({
                     </div>
                 ))
             ) : (
-                <p className="text-muted-foreground">
-                    Brak wyjątków dostępności.
-                </p>
+                <EmptyState
+                    icon={CalendarOff}
+                    title="Brak wyjątków dostępności"
+                    variant="inline"
+                />
             )}
         </CardContent>
     </Card>

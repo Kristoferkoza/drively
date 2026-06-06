@@ -1,3 +1,6 @@
+import { ReceiptText } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -18,9 +21,12 @@ export const FinanceCategoryTotals = ({
         </CardHeader>
         <CardContent>
             {totals.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                    Brak danych finansowych dla wybranych filtrów.
-                </p>
+                <EmptyState
+                    icon={ReceiptText}
+                    title="Brak danych finansowych"
+                    description="Nie znaleziono danych finansowych dla wybranych filtrów."
+                    variant="inline"
+                />
             ) : (
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {totals.map((item) => (

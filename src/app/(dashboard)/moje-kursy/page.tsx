@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { ClipboardList } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { myCourseRoutes } from '@/lib/routes';
 
@@ -47,8 +47,11 @@ export default async function MyCoursesPage() {
                 <EmptyState
                     title="Brak zaplanowanych jazd"
                     description="Masz aktywny kurs, ale nie masz jeszcze zaplanowanej najbliższej jazdy."
-                    buttonText="Zobacz kursy"
-                    buttonHref={myCourseRoutes.list.format()}
+                    action={
+                        <EmptyStateAction href={myCourseRoutes.list.format()}>
+                            Zobacz kursy
+                        </EmptyStateAction>
+                    }
                 />
             ) : null}
 

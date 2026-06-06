@@ -59,7 +59,7 @@ The page calls `GET /api/v1/schools/public/{school_uuid}/reviews/` and supports:
 
 The response includes a stable `summary.ratingCounts` array for the 5-1 star chart. The public chart uses the shared `RatingDistributionChart` presentation component; its route wrapper only handles the public review `ocena` URL filter. Clicking a chart row sets the matching `ocena` URL filter and resets pagination. The primary review filters stay visible above the list: category is a standard select, while rating uses a five-star control that fills stars up to the selected value and writes the exact `ocena` filter.
 
-Public review rows import the shared `ReviewCard` and `ReviewStars` presentation from `src/components/reviews` directly. Star-only reviews with blank comments do not render a comment paragraph, so the card shows only the author, rating, date and category metadata.
+Public review rows import the shared `ReviewCard` and `ReviewStars` presentation from `src/components/reviews` directly. Empty public review lists render the shared `EmptyState`, while star-only reviews with blank comments do not render a comment paragraph, so the card shows only the author, rating, date and category metadata.
 
 ## School detail offer eligibility
 

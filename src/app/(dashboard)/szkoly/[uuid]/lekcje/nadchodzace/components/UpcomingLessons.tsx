@@ -2,6 +2,9 @@
 
 import { useTransition } from 'react';
 
+import { CalendarDays } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
 import type { LicenseCategory } from '@/lib/category';
@@ -59,14 +62,15 @@ export const UpcomingLessons = ({
             )}
 
             {!groupedLessons.length ? (
-                <div
+                <EmptyState
+                    icon={CalendarDays}
+                    title="Brak lekcji"
+                    description={emptyMessage}
+                    variant="compact"
                     className={cn(
-                        'text-muted-foreground text-sm',
                         pending && 'pointer-events-none opacity-50 select-none',
                     )}
-                >
-                    {emptyMessage}
-                </div>
+                />
             ) : (
                 groupedLessons.map((group) => (
                     <UpcomingLessonsDaySection

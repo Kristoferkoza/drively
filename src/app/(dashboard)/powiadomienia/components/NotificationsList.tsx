@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
@@ -155,8 +155,11 @@ export const NotificationsList = ({
                     'Gdy pojawią się nowe wydarzenia (np. zmiana terminu jazdy, ' +
                     'płatność lub egzamin), zobaczysz je tutaj.'
                 }
-                buttonText="Wróć na stronę główną"
-                buttonHref="/strona-glowna"
+                action={
+                    <EmptyStateAction href="/strona-glowna">
+                        Wróć na stronę główną
+                    </EmptyStateAction>
+                }
             />
         );
     }

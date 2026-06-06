@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/EmptyState';
+
 import type { Announcement } from '../lib/schemas';
 import { AnnouncementItem } from './AnnouncementItem';
 
@@ -10,9 +12,7 @@ export const AnnouncementsList = ({
 }) => {
     if (items.length === 0) {
         return (
-            <p className="text-muted-foreground py-4 text-center text-sm">
-                Brak ogłoszeń
-            </p>
+            <EmptyState title="Brak ogłoszeń" variant="inline" />
         );
     }
 

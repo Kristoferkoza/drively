@@ -1,5 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { WorkLesson } from '../lib/schemas';
 import { UpcomingLessonItem } from './UpcomingLessonItem';
@@ -23,9 +25,11 @@ export function UpcomingLessonsCard({
             contentClassName="px-4 pt-2"
         >
             {upcoming.length === 0 ? (
-                <p className="text-muted-foreground py-4 text-center text-sm">
-                    Brak zaplanowanych zajęć
-                </p>
+                <EmptyState
+                    icon={CalendarDays}
+                    title="Brak zaplanowanych zajęć"
+                    variant="inline"
+                />
             ) : (
                 <div className="space-y-3">
                     {upcoming.map((lesson) => (

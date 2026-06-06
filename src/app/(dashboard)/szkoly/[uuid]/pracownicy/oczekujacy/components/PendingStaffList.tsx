@@ -4,8 +4,8 @@ import { useTransition } from 'react';
 
 import { toast } from 'sonner';
 
+import { EmptyState } from '@/components/EmptyState';
 import { SectionHeader } from '@/components/SectionHeader';
-import { Card } from '@/components/ui/card';
 
 import {
     approvePendingStaffRequestAction,
@@ -68,12 +68,11 @@ export const PendingStaffList = ({
             <SectionHeader label="Oczekujące prośby" />
 
             {pendingStaff.length === 0 ? (
-                <Card className="space-y-1 p-5 text-center">
-                    <h3 className="font-bold">Brak oczekujących zgłoszeń</h3>
-                    <p className="text-muted-foreground text-sm">
-                        W tej chwili żaden pracownik nie czeka na zatwierdzenie.
-                    </p>
-                </Card>
+                <EmptyState
+                    title="Brak oczekujących zgłoszeń"
+                    description="W tej chwili żaden pracownik nie czeka na zatwierdzenie."
+                    variant="compact"
+                />
             ) : (
                 pendingStaff.map((staff) => (
                     <PendingRequestCard

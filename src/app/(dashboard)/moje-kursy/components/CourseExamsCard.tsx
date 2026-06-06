@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { CalendarCheck, Save } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
 import {
     DatePickerFormField,
     InputFormField,
@@ -104,10 +105,12 @@ export const CourseExamsCard = ({
                     ))}
                 </div>
             ) : (
-                <p className="text-muted-foreground text-sm">
-                    Nie masz jeszcze wpisanych egzaminów wewnętrznych ani
-                    terminów WORD.
-                </p>
+                <EmptyState
+                    icon={CalendarCheck}
+                    title="Brak egzaminów"
+                    description="Nie masz jeszcze wpisanych egzaminów wewnętrznych ani terminów WORD."
+                    variant="inline"
+                />
             )}
 
             <Form {...form}>

@@ -1,3 +1,6 @@
+import { CalendarDays } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,7 +45,12 @@ export const StaffLessonsList = ({
                     ))}
                 </div>
             ) : (
-                <p className="text-muted-foreground text-sm">{emptyText}</p>
+                <EmptyState
+                    icon={CalendarDays}
+                    title="Brak lekcji"
+                    description={emptyText}
+                    variant="inline"
+                />
             )}
         </CardContent>
     </Card>

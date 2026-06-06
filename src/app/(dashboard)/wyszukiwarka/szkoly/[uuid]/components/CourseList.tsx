@@ -1,5 +1,9 @@
 'use client';
 
+import { BookOpen } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
+
 import type { Course } from '../lib/schemas';
 import { CourseRow } from './CourseRow';
 
@@ -24,9 +28,12 @@ export const CourseList = ({
         </p>
 
         {courses.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-center text-sm">
-                Brak kursów w wybranej kategorii
-            </p>
+            <EmptyState
+                icon={BookOpen}
+                title="Brak kursów"
+                description="Nie ma kursów w wybranej kategorii."
+                variant="inline"
+            />
         ) : (
             <div className="space-y-2">
                 {courses.map((course) => (

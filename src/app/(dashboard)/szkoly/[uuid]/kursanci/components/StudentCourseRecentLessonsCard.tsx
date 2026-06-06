@@ -1,3 +1,6 @@
+import { CalendarDays } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -34,9 +37,12 @@ export const StudentCourseRecentLessonsCard = ({
                 ))}
             </div>
         ) : (
-            <p className="text-muted-foreground text-sm">
-                Ten kursant nie ma jeszcze lekcji w systemie.
-            </p>
+            <EmptyState
+                icon={CalendarDays}
+                title="Brak lekcji"
+                description="Ten kursant nie ma jeszcze lekcji w systemie."
+                variant="inline"
+            />
         )}
     </div>
 );

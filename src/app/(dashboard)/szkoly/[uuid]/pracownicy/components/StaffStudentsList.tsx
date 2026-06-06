@@ -1,5 +1,8 @@
 import Link from 'next/link';
 
+import { Users } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -38,10 +41,12 @@ export const StaffStudentsList = ({
                     </Link>
                 ))
             ) : (
-                <p className="text-muted-foreground text-sm">
-                    Ten pracownik nie ma jeszcze aktywnych kursantów powiązanych
-                    z lekcjami.
-                </p>
+                <EmptyState
+                    icon={Users}
+                    title="Brak aktywnych kursantów"
+                    description="Ten pracownik nie ma jeszcze aktywnych kursantów powiązanych z lekcjami."
+                    variant="inline"
+                />
             )}
         </CardContent>
     </Card>
