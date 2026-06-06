@@ -2,11 +2,20 @@ from dataclasses import dataclass
 from typing import Iterable
 from uuid import UUID
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
-from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.models import DriverZonePost, DriverZoneTag
+
+
+@dataclass(frozen=True)
+class DriverZonePostFilters:
+    kind: str | None = None
+    search: str = ""
+    license_category: str = ""
+    tag: str = ""
+    city: str = ""
 
 
 @dataclass(frozen=True)
@@ -15,23 +24,111 @@ class DriverZonePostPage:
     total_count: int
 
 
+@dataclass(frozen=True)
+class DriverZoneFilterOption:
+    value: str
+    label: str
+
+
+@dataclass(frozen=True)
+class DriverZoneFilterOptions:
+    license_categories: Iterable[DriverZoneFilterOption]
+    cities: Iterable[DriverZoneFilterOption]
+    tags: Iterable[DriverZoneFilterOption]
+
+
 def published_driver_zone_posts() -> QuerySet[DriverZonePost]:
-    return DriverZonePost.objects.filter(
-        status=DriverZonePostStatus.PUBLISHED,
-        published_at__lte=timezone.now(),
-    ).select_related("author")
+    return (
+        DriverZonePost.objects.filter(
+            status=DriverZonePostStatus.PUBLISHED,
+            published_at__lte=timezone.now(),
+        )
+        .select_related("author")
+        .prefetch_related("tags")
+    )
 
 
-def get_driver_zone_post_page(*, kind: str | None, offset: int, limit: int) -> DriverZonePostPage:
-    queryset = published_driver_zone_posts()
+def filter_driver_zone_posts(
+    queryset: QuerySet[DriverZonePost],
+    filters: DriverZonePostFilters,
+) -> QuerySet[DriverZonePost]:
+    if filters.kind in DriverZonePostKind.values:
+        queryset = queryset.filter(kind=filters.kind)
 
-    if kind in DriverZonePostKind.values:
-        queryset = queryset.filter(kind=kind)
+    search = filters.search.strip()
+    if search:
+        queryset = queryset.filter(
+            Q(title__icontains=search)
+            | Q(excerpt__icontains=search)
+            | Q(content__icontains=search)
+            | Q(author_name__icontains=search)
+            | Q(organization_name__icontains=search)
+            | Q(city__icontains=search)
+            | Q(tags__label__icontains=search)
+            | Q(tags__slug__icontains=search)
+        ).distinct()
+
+    if filters.license_category:
+        queryset = queryset.filter(
+            license_category__iexact=filters.license_category
+        )
+
+    if filters.city:
+        queryset = queryset.filter(city__iexact=filters.city)
+
+    if filters.tag:
+        queryset = queryset.filter(tags__slug=filters.tag)
+
+    return queryset
+
+
+def get_driver_zone_post_page(
+    *,
+    filters: DriverZonePostFilters,
+    offset: int,
+    limit: int,
+) -> DriverZonePostPage:
+    queryset = filter_driver_zone_posts(published_driver_zone_posts(), filters)
 
     total_count = queryset.count()
     return DriverZonePostPage(
         items=queryset[offset : offset + limit],
         total_count=total_count,
+    )
+
+
+def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptions:
+    queryset = published_driver_zone_posts()
+
+    if kind in DriverZonePostKind.values:
+        queryset = queryset.filter(kind=kind)
+
+    license_categories = [
+        DriverZoneFilterOption(value=value, label=value)
+        for value in queryset.exclude(license_category="")
+        .order_by("license_category")
+        .values_list("license_category", flat=True)
+        .distinct()
+    ]
+    cities = [
+        DriverZoneFilterOption(value=value, label=value)
+        for value in queryset.exclude(city="")
+        .order_by("city")
+        .values_list("city", flat=True)
+        .distinct()
+    ]
+    post_ids = queryset.values("pk")
+    tags = [
+        DriverZoneFilterOption(value=tag.slug, label=tag.label)
+        for tag in DriverZoneTag.objects.filter(posts__pk__in=post_ids)
+        .order_by("label")
+        .distinct()
+    ]
+
+    return DriverZoneFilterOptions(
+        license_categories=license_categories,
+        cities=cities,
+        tags=tags,
     )
 
 

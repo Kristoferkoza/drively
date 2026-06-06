@@ -4,6 +4,16 @@ from apps.driver_zone.choices import DriverZonePostKind
 from apps.driver_zone.models import DriverZonePost
 
 
+class DriverZoneFilterOptionSerializer(serializers.Serializer):
+    value = serializers.CharField()
+    label = serializers.CharField()
+
+
+class DriverZoneTagSerializer(serializers.Serializer):
+    value = serializers.CharField(source="slug")
+    label = serializers.CharField()
+
+
 class DriverZonePostSerializer(serializers.ModelSerializer):
     kindLabel = serializers.CharField(source="get_kind_display")
     authorName = serializers.SerializerMethodField()
@@ -11,6 +21,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
+    licenseCategory = serializers.CharField(source="license_category", allow_blank=True)
+    tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
 
     class Meta:
@@ -28,6 +40,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "sourceUrl",
             "externalUrl",
             "city",
+            "licenseCategory",
+            "tags",
             "publishedAt",
         )
 
@@ -56,8 +70,14 @@ class DriverZonePostKindListSerializer(serializers.Serializer):
     items = DriverZonePostKindSerializer(many=True)
 
 
+class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
+    licenseCategories = DriverZoneFilterOptionSerializer(
+        source="license_categories",
+        many=True,
+    )
+    cities = DriverZoneFilterOptionSerializer(many=True)
+    tags = DriverZoneFilterOptionSerializer(many=True)
+
+
 def get_driver_zone_kind_payload():
-    return [
-        {"value": kind.value, "label": kind.label}
-        for kind in DriverZonePostKind
-    ]
+    return [{"value": kind.value, "label": kind.label} for kind in DriverZonePostKind]

@@ -1,7 +1,51 @@
 from datetime import timedelta
 
 from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
-from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.models import DriverZonePost, DriverZoneTag
+
+DEMO_LICENSE_CATEGORY_TAG_SLUGS = {"kat-a", "kat-b", "kat-c", "kat-c-e", "kat-d"}
+
+
+def get_demo_driver_zone_tags(slugs: list[str]):
+    tag_labels = {
+        "aplikowanie": "Aplikowanie",
+        "bezpieczenstwo": "Bezpieczeństwo",
+        "checklista": "Checklista",
+        "dostawy-miejskie": "Dostawy miejskie",
+        "egzamin-praktyczny": "Egzamin praktyczny",
+        "egzamin-teoretyczny": "Egzamin teoretyczny",
+        "formalnosci": "Formalności",
+        "karta-kierowcy": "Karta kierowcy",
+        "kod-95": "Kod 95",
+        "kurier": "Kurier",
+        "manewry": "Manewry",
+        "material-pdf": "PDF",
+        "material-wideo": "Wideo",
+        "motocykle": "Motocykle",
+        "parkowanie": "Parkowanie",
+        "pierwsza-jazda": "Pierwsza jazda",
+        "po-egzaminie": "Po egzaminie",
+        "praca-kierowcy": "Praca kierowcy",
+        "przewoz-osob": "Przewóz osób",
+        "ronda": "Ronda",
+        "stres": "Stres",
+        "transport-ciezki": "Transport ciężki",
+        "transport-miedzynarodowy": "Transport międzynarodowy",
+        "trasy-egzaminacyjne": "Trasy egzaminacyjne",
+        "word": "WORD",
+    }
+
+    return [
+        DriverZoneTag.objects.get_or_create(
+            slug=slug,
+            defaults={"label": tag_labels[slug]},
+        )[0]
+        for slug in slugs
+    ]
+
+
+def remove_legacy_license_category_tags():
+    DriverZoneTag.objects.filter(slug__in=DEMO_LICENSE_CATEGORY_TAG_SLUGS).delete()
 
 
 def create_demo_driver_zone_posts(
@@ -11,6 +55,8 @@ def create_demo_driver_zone_posts(
     job_author,
     now,
 ):
+    remove_legacy_license_category_tags()
+
     demo_posts = [
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,
@@ -29,7 +75,93 @@ def create_demo_driver_zone_posts(
             "organization_name": "Drively",
             "source_label": "Komunikat redakcyjny",
             "source_url": "https://www.gov.pl/web/infrastruktura",
+            "license_category": "B",
+            "tags": ["formalnosci", "word", "egzamin-praktyczny"],
             "published_at": now - timedelta(days=1, hours=2),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Jak działa numer PKK i kiedy trzeba go uzupełnić",
+            "excerpt": (
+                "Praktyczne przypomnienie, po co kursantowi profil kandydata na "
+                "kierowcę i kiedy warto sprawdzić jego kompletność."
+            ),
+            "content": (
+                "Profil kandydata na kierowcę porządkuje dane potrzebne szkole jazdy, "
+                "urzędowi i ośrodkowi egzaminowania. W demo przypominamy, że przed "
+                "ważnymi etapami kursu warto sprawdzić poprawność danych osobowych, "
+                "orzeczeń oraz kategorii prawa jazdy zapisanej w profilu."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Poradnik redakcyjny",
+            "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
+            "license_category": "B",
+            "tags": ["formalnosci", "word"],
+            "published_at": now - timedelta(days=2, hours=3),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Egzamin teoretyczny krok po kroku",
+            "excerpt": (
+                "Krótki opis przebiegu egzaminu teoretycznego, czasu i sposobu "
+                "przygotowania ostatniej powtórki."
+            ),
+            "content": (
+                "Wpis pokazuje przykładowy format aktualności prawno-organizacyjnej. "
+                "Użytkownik widzi najważniejsze informacje o zapisach, czasie egzaminu, "
+                "dokumentach i przygotowaniu bez mieszania tej treści z materiałami "
+                "od twórców zewnętrznych."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Aktualność redakcyjna",
+            "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
+            "license_category": "B",
+            "tags": ["egzamin-teoretyczny", "word", "checklista"],
+            "published_at": now - timedelta(days=4),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Co zrobić po zdanym egzaminie praktycznym",
+            "excerpt": (
+                "Najważniejsze kroki po pozytywnym wyniku: opłata, status dokumentu "
+                "i bezpieczne rozpoczęcie samodzielnej jazdy."
+            ),
+            "content": (
+                "Po zdanym egzaminie kursant zwykle chce wiedzieć, kiedy może odebrać "
+                "dokument i co powinien sprawdzić w urzędzie. Demo wpis pokazuje, że "
+                "Strefa kierowcy może obsługiwać także etap po zakończeniu kursu."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Poradnik redakcyjny",
+            "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
+            "license_category": "B",
+            "tags": ["po-egzaminie", "formalnosci", "bezpieczenstwo"],
+            "published_at": now - timedelta(days=6, hours=4),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Jak czytać komunikaty o zmianach w egzaminach praktycznych",
+            "excerpt": (
+                "Wyjaśniamy, dlaczego w Drively aktualności prawne będą publikowane "
+                "wyłącznie przez administrację i będą wskazywać źródła."
+            ),
+            "content": (
+                "Aktualności prawne wymagają szczególnej kontroli jakości. Dlatego "
+                "ten typ treści jest przeznaczony dla administracji serwisu, a wpisy "
+                "powinny mieć jasno wskazaną datę publikacji i źródło."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Zasady publikacji Drively",
+            "tags": ["egzamin-praktyczny", "word"],
+            "published_at": now - timedelta(days=8),
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -47,7 +179,109 @@ def create_demo_driver_zone_posts(
             "author_name": "Adam Instruktor",
             "organization_name": "Instruktor niezależny",
             "external_url": "https://example.com/materialy/manewry-kat-b",
+            "license_category": "B",
+            "tags": ["manewry", "material-wideo", "egzamin-praktyczny"],
             "published_at": now - timedelta(days=2, hours=5),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Checklist przed pierwszą jazdą praktyczną",
+            "excerpt": (
+                "Lista rzeczy do sprawdzenia przed pierwszym spotkaniem z instruktorem: "
+                "dokumenty, strój, pytania i podstawowe nastawienie."
+            ),
+            "content": (
+                "Materiał pomaga kursantowi wejść w pierwszą jazdę spokojniej. "
+                "Checklistę można docelowo rozwinąć w interaktywną listę odhaczania, "
+                "ale już w seedzie pokazuje typ praktycznych treści w tym module."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/pierwsza-jazda-checklista",
+            "license_category": "B",
+            "tags": ["pierwsza-jazda", "checklista", "formalnosci"],
+            "published_at": now - timedelta(days=3, hours=1),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Parkowanie równoległe bez zgadywania toru jazdy",
+            "excerpt": (
+                "Krótki poradnik pokazujący punkty obserwacyjne i typowe błędy przy "
+                "parkowaniu równoległym."
+            ),
+            "content": (
+                "Ten wpis pokazuje materiał skoncentrowany na jednym problemie. "
+                "W przyszłości podobne materiały mogą być polecane po słabszych "
+                "wynikach z konkretnego obszaru nauki albo po niezdanym egzaminie."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/parkowanie-rownolegle",
+            "license_category": "B",
+            "tags": ["parkowanie", "material-wideo", "manewry"],
+            "published_at": now - timedelta(days=5, hours=8),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Ronda na egzaminie praktycznym",
+            "excerpt": (
+                "Omówienie najczęstszych sytuacji na rondach: pasy, kierunkowskazy, "
+                "obserwacja i wybór właściwego zjazdu."
+            ),
+            "content": (
+                "Materiał pokazuje, jak Strefa kierowcy może grupować treści według "
+                "konkretnych problemów egzaminacyjnych. Tagi nie powielają kategorii "
+                "prawa jazdy, bo kategoria jest oddzielnym filtrem."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/ronda-na-egzaminie",
+            "license_category": "B",
+            "tags": ["ronda", "egzamin-praktyczny", "trasy-egzaminacyjne"],
+            "published_at": now - timedelta(days=7, hours=2),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Jak opanować stres przed egzaminem",
+            "excerpt": (
+                "Prosty zestaw ćwiczeń i zasad organizacyjnych na ostatnie dni przed "
+                "egzaminem państwowym."
+            ),
+            "content": (
+                "Materiał nie zastępuje pracy z instruktorem, ale porządkuje rytuały "
+                "przedegzaminacyjne: sen, dojazd, dokumenty, powtórkę manewrów i "
+                "rozmowę o najczęstszych błędach."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/stres-przed-egzaminem",
+            "license_category": "B",
+            "tags": ["stres", "egzamin-praktyczny", "checklista"],
+            "published_at": now - timedelta(days=9, hours=3),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Podstawy jazdy motocyklem przed placem manewrowym",
+            "excerpt": (
+                "Materiał dla kandydatów na kategorie motocyklowe: pozycja, wzrok, "
+                "sprzęgło i spokojna praca gazem."
+            ),
+            "content": (
+                "Seed pokazuje, że Strefa kierowcy nie musi ograniczać się tylko do "
+                "kategorii B. Kategorie prawa jazdy są filtrem, a tagi opisują temat "
+                "materiału, np. motocykle albo manewry."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/podstawy-motocykla",
+            "license_category": "A",
+            "tags": ["motocykle", "manewry", "bezpieczenstwo"],
+            "published_at": now - timedelta(days=11, hours=4),
         },
         {
             "kind": DriverZonePostKind.JOB_OFFER,
@@ -66,34 +300,190 @@ def create_demo_driver_zone_posts(
             "organization_name": "Demo Logistics",
             "city": "Warszawa",
             "external_url": "https://example.com/praca/kierowca-kat-b-warszawa",
+            "license_category": "B",
+            "tags": ["praca-kierowcy", "dostawy-miejskie", "kurier"],
             "published_at": now - timedelta(days=3, hours=4),
         },
         {
-            "kind": DriverZonePostKind.LEGAL_UPDATE,
-            "title": "Jak czytać komunikaty o zmianach w egzaminach praktycznych",
+            "kind": DriverZonePostKind.JOB_OFFER,
+            "title": "Kurier z własną dyspozycyjnością w Krakowie",
             "excerpt": (
-                "Wyjaśniamy, dlaczego w Drively aktualności prawne będą publikowane "
-                "wyłącznie przez administrację i będą wskazywać źródła."
+                "Oferta dla osób z kategorią B, które chcą zacząć od miejskich tras "
+                "i pracy zmianowej."
             ),
             "content": (
-                "Aktualności prawne wymagają szczególnej kontroli jakości. Dlatego "
-                "ten typ treści jest przeznaczony dla administracji serwisu, a wpisy "
-                "powinny mieć jasno wskazaną datę publikacji i źródło."
+                "Wymagane jest czynne prawo jazdy, punktualność i podstawowa znajomość "
+                "topografii miasta. W realnym module ogłoszenie trafiłoby najpierw "
+                "do moderacji, a potem mogłoby wygasnąć po określonym czasie."
+            ),
+            "author": job_author,
+            "author_name": "Marta Manager",
+            "organization_name": "City Delivery Demo",
+            "city": "Kraków",
+            "external_url": "https://example.com/praca/kurier-krakow",
+            "license_category": "B",
+            "tags": ["praca-kierowcy", "kurier", "dostawy-miejskie"],
+            "published_at": now - timedelta(days=4, hours=6),
+        },
+        {
+            "kind": DriverZonePostKind.JOB_OFFER,
+            "title": "Kierowca busa w przewozach lokalnych w Poznaniu",
+            "excerpt": (
+                "Praca dla kierowcy busa przy stałych trasach lokalnych i kontakcie "
+                "z klientami biznesowymi."
+            ),
+            "content": (
+                "Oferta pokazuje, że ogłoszenia mogą mieć różne miasta, tagi i "
+                "wymagania. Docelowo warto dodać oddzielne pola dla widełek, trybu "
+                "pracy i daty ważności."
+            ),
+            "author": job_author,
+            "author_name": "Marta Manager",
+            "organization_name": "Demo Transport Poznań",
+            "city": "Poznań",
+            "external_url": "https://example.com/praca/bus-poznan",
+            "license_category": "B",
+            "tags": ["praca-kierowcy", "przewoz-osob"],
+            "published_at": now - timedelta(days=6, hours=9),
+        },
+        {
+            "kind": DriverZonePostKind.JOB_OFFER,
+            "title": "Kierowca kat. C do dystrybucji regionalnej",
+            "excerpt": (
+                "Firma transportowa szuka kierowcy do tras regionalnych z codziennym "
+                "powrotem do bazy."
+            ),
+            "content": (
+                "Wymagana kategoria C, aktualne badania oraz gotowość do pracy w "
+                "systemie dziennym. Seed pozwala sprawdzić filtrowanie po innych "
+                "kategoriach niż B."
+            ),
+            "author": job_author,
+            "author_name": "Marta Manager",
+            "organization_name": "Regional Cargo Demo",
+            "city": "Wrocław",
+            "external_url": "https://example.com/praca/kierowca-c-wroclaw",
+            "license_category": "C",
+            "tags": ["praca-kierowcy", "transport-ciezki", "kod-95"],
+            "published_at": now - timedelta(days=8, hours=2),
+        },
+        {
+            "kind": DriverZonePostKind.JOB_OFFER,
+            "title": "Kierowca C+E w transporcie międzynarodowym",
+            "excerpt": (
+                "Oferta dla osób z doświadczeniem albo kandydatów planujących rozwój "
+                "w kierunku zawodowego transportu ciężkiego."
+            ),
+            "content": (
+                "Ogłoszenie pokazuje przyszłą ścieżkę kariery kierowcy zawodowego. "
+                "Wymagane są uprawnienia C+E, karta kierowcy oraz dokumenty potrzebne "
+                "do pracy w transporcie międzynarodowym."
+            ),
+            "author": job_author,
+            "author_name": "Marta Manager",
+            "organization_name": "Euro Cargo Demo",
+            "city": "Gdańsk",
+            "external_url": "https://example.com/praca/kierowca-ce-gdansk",
+            "license_category": "C+E",
+            "tags": [
+                "praca-kierowcy",
+                "transport-ciezki",
+                "transport-miedzynarodowy",
+                "karta-kierowcy",
+            ],
+            "published_at": now - timedelta(days=10, hours=7),
+        },
+        {
+            "kind": DriverZonePostKind.JOB_OFFER,
+            "title": "Kierowca autobusu w komunikacji miejskiej",
+            "excerpt": (
+                "Przykładowa oferta dla osób zainteresowanych przewozem osób i "
+                "rozwojem w kategorii D."
+            ),
+            "content": (
+                "Oferta demonstracyjna rozszerza seed poza najczęstsze przypadki. "
+                "W przyszłości podstrona pracy powinna mieć osobne filtry dla rodzaju "
+                "przewozu, wynagrodzenia, doświadczenia i trybu pracy."
+            ),
+            "author": job_author,
+            "author_name": "Marta Manager",
+            "organization_name": "MetroBus Demo",
+            "city": "Łódź",
+            "external_url": "https://example.com/praca/kierowca-autobusu-lodz",
+            "license_category": "D",
+            "tags": ["praca-kierowcy", "przewoz-osob", "kod-95"],
+            "published_at": now - timedelta(days=12, hours=5),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "status": DriverZonePostStatus.PENDING,
+            "title": "Zgłoszenie demo: mapa trudnych rond w centrum miasta",
+            "excerpt": (
+                "Przykładowe zgłoszenie oczekujące na moderację, niewidoczne na "
+                "publicznych listach Strefy kierowcy."
+            ),
+            "content": (
+                "Ten wpis pokazuje przyszły stan kolejki moderacji dla materiałów "
+                "dodawanych przez użytkowników zewnętrznych."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "license_category": "B",
+            "tags": ["ronda", "trasy-egzaminacyjne"],
+            "published_at": None,
+        },
+        {
+            "kind": DriverZonePostKind.JOB_OFFER,
+            "status": DriverZonePostStatus.REJECTED,
+            "title": "Odrzucone demo: oferta bez danych firmy",
+            "excerpt": (
+                "Przykładowa oferta odrzucona w moderacji z powodu braku danych "
+                "organizacji i zbyt ogólnego opisu."
+            ),
+            "content": (
+                "Ten wpis nie jest publikowany. Ma ułatwić przyszłe testowanie panelu "
+                "moderacji i powodów odrzucenia treści."
+            ),
+            "author": job_author,
+            "author_name": "Marta Manager",
+            "organization_name": "",
+            "city": "Warszawa",
+            "license_category": "B",
+            "tags": ["praca-kierowcy"],
+            "published_at": None,
+            "moderation_note": "Brak danych firmy i konkretnego kontaktu do rekrutacji.",
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "status": DriverZonePostStatus.ARCHIVED,
+            "title": "Archiwalne demo: przykładowy komunikat organizacyjny WORD",
+            "excerpt": (
+                "Przykładowa archiwalna aktualność, ukryta z publicznych list, ale "
+                "zostawiona do testów statusów moderacji."
+            ),
+            "content": (
+                "Archiwizacja pozwala ukryć treść bez usuwania historii. Wpis nie "
+                "powinien pojawiać się w publicznym API opublikowanych postów."
             ),
             "author": editorial_author,
             "author_name": "Redakcja Drively",
             "organization_name": "Drively",
-            "source_label": "Zasady publikacji Drively",
-            "published_at": now - timedelta(days=5),
+            "source_label": "Archiwum redakcji",
+            "tags": ["word", "formalnosci"],
+            "published_at": now - timedelta(days=30),
+            "moderation_note": "Treść archiwalna zastąpiona nowszym komunikatem.",
         },
     ]
 
     for item in demo_posts:
-        DriverZonePost.objects.update_or_create(
+        tag_slugs = item["tags"]
+        status = item.get("status", DriverZonePostStatus.PUBLISHED)
+        post, _ = DriverZonePost.objects.update_or_create(
             title=item["title"],
             defaults={
                 "kind": item["kind"],
-                "status": DriverZonePostStatus.PUBLISHED,
+                "status": status,
                 "excerpt": item["excerpt"],
                 "content": item["content"],
                 "author": item["author"],
@@ -103,8 +493,13 @@ def create_demo_driver_zone_posts(
                 "source_url": item.get("source_url", ""),
                 "external_url": item.get("external_url", ""),
                 "city": item.get("city", ""),
-                "published_at": item["published_at"],
-                "reviewed_by": editorial_author,
-                "reviewed_at": now,
+                "license_category": item.get("license_category", ""),
+                "published_at": item.get("published_at"),
+                "reviewed_by": None
+                if status == DriverZonePostStatus.PENDING
+                else editorial_author,
+                "reviewed_at": None if status == DriverZonePostStatus.PENDING else now,
+                "moderation_note": item.get("moderation_note", ""),
             },
         )
+        post.tags.set(get_demo_driver_zone_tags(tag_slugs))

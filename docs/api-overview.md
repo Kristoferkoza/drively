@@ -129,9 +129,10 @@ Base path:
 
 Important endpoints:
 
-- `GET posts/` - paginated list of published driver-zone posts with optional `kind` filtering.
+- `GET posts/` - paginated list of published driver-zone posts with optional `kind`, `search`, `licenseCategory`, `tag` and `city` filtering.
 - `GET posts/<uuid>/` - detail of a single published post. Pending, archived, rejected or future-published posts return `404`.
 - `GET post-kinds/` - supported content kinds and labels.
+- `GET post-filters/` - available license category, city and tag filters, optionally scoped by `kind`.
 
 See [Strefa kierowcy](driver-zone.md) for moderation statuses, publication rules and demo seed behavior.
 

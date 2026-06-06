@@ -17,7 +17,7 @@ Posts have a moderation status:
 - `REJECTED` - rejected by moderation.
 - `ARCHIVED` - hidden without deleting historical data.
 
-The first implementation exposes read-only published content. Future create endpoints should keep the same status model and should not publish user-submitted materials directly.
+The first implementation exposes read-only published content. Future create endpoints should keep the same status model and should not publish user-submitted materials directly. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content.
 
 ## API
 
@@ -29,9 +29,10 @@ Base path:
 
 Endpoints:
 
-- `GET posts/` - paginated list of published posts. Supports optional `kind`, `limit` and `offset` query params.
+- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `limit` and `offset` query params.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished or future-published content.
 - `GET post-kinds/` - stable list of supported kind values and labels.
+- `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities and tags scoped to the selected section.
 
 List responses use the shared `{ items, totalCount }` shape. The endpoint requires authentication because the feature lives inside the dashboard.
 
@@ -45,4 +46,6 @@ Educational materials and job offers may be submitted by external users in later
 
 ## Demo seed
 
-`seed_demo_data` creates example published posts through `apps/common/demo_seed/driver_zone.py` so the dashboard page is not empty in local environments.
+`seed_demo_data` creates a broader set of demo posts through `apps/common/demo_seed/driver_zone.py` so every `/strefa-kierowcy/*` section has useful content in local environments. Demo data includes published legal updates, educational materials and job offers, plus a few non-public `PENDING`, `REJECTED` and `ARCHIVED` examples for future moderation screens.
+
+Demo posts include license categories, tags and city values so filters can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.

@@ -7,6 +7,18 @@ from django.utils import timezone
 from .choices import DriverZonePostKind, DriverZonePostStatus
 
 
+class DriverZoneTag(models.Model):
+    slug = models.SlugField(max_length=80, unique=True)
+    label = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("label",)
+
+    def __str__(self) -> str:
+        return self.label
+
+
 class DriverZonePost(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     kind = models.CharField(
@@ -34,6 +46,12 @@ class DriverZonePost(models.Model):
     source_url = models.URLField(blank=True)
     external_url = models.URLField(blank=True)
     city = models.CharField(max_length=120, blank=True)
+    license_category = models.CharField(max_length=10, blank=True)
+    tags = models.ManyToManyField(
+        DriverZoneTag,
+        related_name="posts",
+        blank=True,
+    )
     published_at = models.DateTimeField(null=True, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     reviewed_by = models.ForeignKey(
@@ -57,6 +75,11 @@ class DriverZonePost(models.Model):
             ),
             models.Index(fields=("author", "created_at"), name="dz_post_author_idx"),
             models.Index(fields=("uuid",), name="dz_post_uuid_idx"),
+            models.Index(
+                fields=("status", "kind", "license_category"),
+                name="dz_post_license_idx",
+            ),
+            models.Index(fields=("status", "kind", "city"), name="dz_post_city_idx"),
         ]
 
     def __str__(self) -> str:
