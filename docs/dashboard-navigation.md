@@ -18,4 +18,4 @@ For the profile-side implementation details, see [Profile preferences](profile-p
 
 ## Strefa kierowcy
 
-The dashboard navigation includes one user-facing entry named `Strefa kierowcy` that points to `/strefa-kierowcy`. Keep it as one sidebar item while the module groups educational materials, legal updates and job offers under a single hub. Do not split those areas into separate sidebar items until one of them becomes a standalone product surface.
+The dashboard navigation includes one user-facing entry named `Strefa kierowcy` that points to `/strefa-kierowcy`. Keep it as one sidebar item while the module groups educational materials, legal updates and job offers under a single hub. The hub should show cards that link to `/strefa-kierowcy/materialy`, `/strefa-kierowcy/aktualnosci` and `/strefa-kierowcy/praca`. Do not split those areas into separate sidebar items until one of them becomes a standalone product surface.

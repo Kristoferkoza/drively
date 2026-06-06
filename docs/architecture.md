@@ -23,7 +23,7 @@ src/app/(dashboard)/wyszukiwarka/        Public course and school discovery.
 src/app/(dashboard)/szkoly/              School work panel for staff memberships.
 src/app/(dashboard)/profil/              Profile data, account, preferences and security.
 src/app/(dashboard)/powiadomienia/       Notifications list.
-src/app/(dashboard)/strefa-kierowcy/     Driver-zone content hub for materials, legal updates and job offers.
+src/app/(dashboard)/strefa-kierowcy/     Driver-zone hub and subpages for materials, legal updates and job offers.
 ```
 
 ## Module convention

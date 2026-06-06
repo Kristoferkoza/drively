@@ -25,6 +25,18 @@ describe('application route builders', () => {
 
     it('formats driver zone routes', () => {
         assert.equal(driverZoneRoutes.hub.format(), '/strefa-kierowcy');
+        assert.equal(
+            driverZoneRoutes.educationalMaterials.format(),
+            '/strefa-kierowcy/materialy',
+        );
+        assert.equal(
+            driverZoneRoutes.legalUpdates.format(),
+            '/strefa-kierowcy/aktualnosci',
+        );
+        assert.equal(
+            driverZoneRoutes.jobOffers.format(),
+            '/strefa-kierowcy/praca',
+        );
     });
 
     it('formats my course routes', () => {

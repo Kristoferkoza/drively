@@ -8,14 +8,21 @@ import {
 import type { BgIconColor } from '@/components/BgIcon';
 import type { BadgeVariant } from '@/components/ui/badge';
 
-import type { DriverZonePost, DriverZonePostKind } from './schemas';
+import { driverZoneRoutes } from '@/lib/routes';
+
+import type { DriverZonePostKind } from './schemas';
 
 export interface DriverZoneSectionDefinition {
     kind: DriverZonePostKind;
     title: string;
     description: string;
+    detailsDescription: string;
     icon: LucideIcon;
     color: BgIconColor;
+    href: string;
+    actionLabel: string;
+    emptyTitle: string;
+    emptyDescription: string;
 }
 
 export const getDriverZoneKindLabel = (kind: DriverZonePostKind): string => {
@@ -65,34 +72,73 @@ export const getDriverZoneKindIcon = (kind: DriverZonePostKind): LucideIcon => {
     }
 };
 
+const DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION: DriverZoneSectionDefinition = {
+    kind: 'EDUCATIONAL_MATERIAL',
+    title: 'Materiały edukacyjne',
+    description:
+        'Nagrania, poradniki i dodatkowe materiały od instruktorów oraz twórców związanych z nauką jazdy.',
+    detailsDescription:
+        'Sprawdzone materiały, nagrania i poradniki, które pomagają utrwalić wiedzę z kursu oraz przygotować się do egzaminu.',
+    icon: GraduationCap,
+    color: 'purple',
+    href: driverZoneRoutes.educationalMaterials.format(),
+    actionLabel: 'Przejdź do materiałów',
+    emptyTitle: 'Brak opublikowanych materiałów',
+    emptyDescription:
+        'Po akceptacji przez moderację nowe materiały edukacyjne pojawią się w tej sekcji.',
+};
+
+const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
+    kind: 'LEGAL_UPDATE',
+    title: 'Aktualności prawne',
+    description:
+        'Redakcyjne komunikaty o zmianach w przepisach, egzaminach i formalnościach dla kandydatów na kierowców.',
+    detailsDescription:
+        'Komunikaty administracji Drively o zmianach w przepisach, egzaminach, formalnościach i wymaganiach dla kierowców.',
+    icon: FileText,
+    color: 'blue',
+    href: driverZoneRoutes.legalUpdates.format(),
+    actionLabel: 'Przejdź do aktualności',
+    emptyTitle: 'Brak aktualności prawnych',
+    emptyDescription:
+        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
+};
+
+const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {
+    kind: 'JOB_OFFER',
+    title: 'Oferty pracy',
+    description:
+        'Ogłoszenia od firm transportowych, logistycznych i przewozowych dla osób z uprawnieniami kierowcy.',
+    detailsDescription:
+        'Zweryfikowane ogłoszenia od firm transportowych, logistycznych, kurierskich i przewozowych.',
+    icon: BriefcaseBusiness,
+    color: 'green',
+    href: driverZoneRoutes.jobOffers.format(),
+    actionLabel: 'Przejdź do ofert pracy',
+    emptyTitle: 'Brak opublikowanych ofert pracy',
+    emptyDescription:
+        'Po akceptacji przez moderację nowe oferty pracy pojawią się w tej sekcji.',
+};
+
 export const DRIVER_ZONE_SECTIONS: DriverZoneSectionDefinition[] = [
-    {
-        kind: 'EDUCATIONAL_MATERIAL',
-        title: 'Materiały edukacyjne',
-        description:
-            'Nagrania, poradniki i dodatkowe materiały od instruktorów oraz twórców związanych z nauką jazdy.',
-        icon: GraduationCap,
-        color: 'purple',
-    },
-    {
-        kind: 'LEGAL_UPDATE',
-        title: 'Aktualności prawne',
-        description:
-            'Redakcyjne komunikaty o zmianach w przepisach, egzaminach i formalnościach dla kandydatów na kierowców.',
-        icon: FileText,
-        color: 'blue',
-    },
-    {
-        kind: 'JOB_OFFER',
-        title: 'Oferty pracy',
-        description:
-            'Ogłoszenia od firm transportowych, logistycznych i przewozowych dla osób z uprawnieniami kierowcy.',
-        icon: BriefcaseBusiness,
-        color: 'green',
-    },
+    DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION,
+    DRIVER_ZONE_LEGAL_UPDATES_SECTION,
+    DRIVER_ZONE_JOB_OFFERS_SECTION,
 ];
 
-export const getDriverZoneSectionPosts = (
-    posts: DriverZonePost[],
+export const getDriverZoneSectionByKind = (
     kind: DriverZonePostKind,
-): DriverZonePost[] => posts.filter((post) => post.kind === kind);
+): DriverZoneSectionDefinition => {
+    switch (kind) {
+        case 'EDUCATIONAL_MATERIAL':
+            return DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION;
+        case 'LEGAL_UPDATE':
+            return DRIVER_ZONE_LEGAL_UPDATES_SECTION;
+        case 'JOB_OFFER':
+            return DRIVER_ZONE_JOB_OFFERS_SECTION;
+        default: {
+            const _exhaustive: never = kind;
+            return _exhaustive;
+        }
+    }
+};

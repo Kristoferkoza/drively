@@ -6,13 +6,16 @@ The sidebar label is `Strefa kierowcy`. The previous community placeholder was r
 
 ## Content areas
 
-The first version groups published content into three sections:
+The module is intentionally organized as one sidebar entry with separate internal areas:
 
-- `Materiały edukacyjne` - videos, guides and extra learning materials from instructors or external creators.
-- `Aktualności prawne` - legal and regulatory updates published by the Drively administration.
-- `Oferty pracy` - job offers from transport, logistics and courier companies.
+- `/strefa-kierowcy` - hub page with cards that lead to the available areas.
+- `/strefa-kierowcy/materialy` - educational materials, videos, guides and extra learning resources from instructors or external creators.
+- `/strefa-kierowcy/aktualnosci` - legal and regulatory updates published by the Drively administration.
+- `/strefa-kierowcy/praca` - job offers from transport, logistics and courier companies.
 
-The page reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts`. It currently renders the first published batch as a hub preview and groups cards by `kind` on the server-rendered page.
+The hub should stay focused on choosing an area. Do not mix all posts into one default feed on `/strefa-kierowcy`; posts should be listed on the dedicated subpages so the user's intent stays clear.
+
+Each subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter. The backend still owns the moderation and published-content filtering rules.
 
 ## Moderation rules
 
@@ -30,11 +33,17 @@ Route-local code lives under:
 src/app/(dashboard)/strefa-kierowcy/
   components/
   lib/
+  materialy/
+  aktualnosci/
+  praca/
 ```
 
+- `page.tsx` renders only the hub cards.
+- `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`.
 - `lib/schemas.ts` validates driver-zone API payloads.
 - `lib/api.ts` keeps server-only API reads.
-- `lib/utils.ts` owns labels, icons, badge variants and section definitions.
-- `DriverZoneSection` and `DriverZonePostCard` own the visual grouping and card layout.
+- `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
+- `DriverZoneHubGrid` and `DriverZoneHubCard` own the hub layout.
+- `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.
