@@ -65,30 +65,39 @@ const inputGroupAddonVariants = cva(
 function InputGroupAddon({
     className,
     align = 'inline-start',
+    onPointerDown,
     ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
+    const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
+        onPointerDown?.(e);
+
+        if (e.defaultPrevented || e.button !== 0) return;
+
+        if (
+            e.target instanceof Element &&
+            e.target.closest(
+                'a, button, input, select, textarea, [role="button"]',
+            )
+        ) {
+            return;
+        }
+
+        const control = e.currentTarget.parentElement?.querySelector<
+            HTMLInputElement | HTMLTextAreaElement
+        >('[data-slot="input-group-control"]');
+
+        if (!control || control.disabled) return;
+
+        e.preventDefault();
+        control.focus();
+    };
+
     return (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
         <div
             data-slot="input-group-addon"
             data-align={align}
             className={cn(inputGroupAddonVariants({ align }), className)}
-            onClick={(e) => {
-                if ((e.target as HTMLElement).closest('button')) return;
-
-                const root = e.currentTarget.parentElement;
-                const control = root?.querySelector<HTMLElement>(
-                    '[data-slot="input-group-control"]',
-                );
-
-                if (!control) return;
-                const asInput = control as
-                    | HTMLInputElement
-                    | HTMLTextAreaElement;
-                if ((asInput as HTMLInputElement).disabled) return;
-
-                control.focus();
-            }}
+            onPointerDown={handlePointerDown}
             {...props}
         />
     );
