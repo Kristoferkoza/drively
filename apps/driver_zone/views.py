@@ -1,14 +1,20 @@
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+
 from apps.driver_zone.serializers import (
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
+    DriverZonePostSerializer,
     get_driver_zone_kind_payload,
 )
-from apps.driver_zone.selectors.posts import get_driver_zone_post_page
+from apps.driver_zone.selectors.posts import (
+    get_driver_zone_post_page,
+    get_published_driver_zone_post_by_uuid,
+)
 
 
 class DriverZonePostListView(APIView):
@@ -28,6 +34,19 @@ class DriverZonePostListView(APIView):
                 "totalCount": page.total_count,
             }
         )
+        return Response(serializer.data)
+
+
+class DriverZonePostDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, post_uuid):
+        post = get_published_driver_zone_post_by_uuid(post_uuid)
+
+        if not post:
+            raise NotFound()
+
+        serializer = DriverZonePostSerializer(post)
         return Response(serializer.data)
 
 

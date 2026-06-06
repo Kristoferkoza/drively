@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import Iterable
+from uuid import UUID
 
 from django.db.models import QuerySet
 from django.utils import timezone
@@ -32,3 +33,7 @@ def get_driver_zone_post_page(*, kind: str | None, offset: int, limit: int) -> D
         items=queryset[offset : offset + limit],
         total_count=total_count,
     )
+
+
+def get_published_driver_zone_post_by_uuid(post_uuid: UUID) -> DriverZonePost | None:
+    return published_driver_zone_posts().filter(uuid=post_uuid).first()

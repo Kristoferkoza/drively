@@ -30,6 +30,7 @@ Base path:
 Endpoints:
 
 - `GET posts/` - paginated list of published posts. Supports optional `kind`, `limit` and `offset` query params.
+- `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished or future-published content.
 - `GET post-kinds/` - stable list of supported kind values and labels.
 
 List responses use the shared `{ items, totalCount }` shape. The endpoint requires authentication because the feature lives inside the dashboard.
