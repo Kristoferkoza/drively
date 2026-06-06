@@ -131,7 +131,7 @@ The UI displays:
 
 - summary tiles for active students, upcoming lessons and categories,
 - active student links back to the school student details route,
-- upcoming and historical lessons with shared lesson status labels,
+- upcoming and historical lessons with the shared `LessonStatusBadge`,
 - contact card with email and optional phone action,
 - enabled permissions as badges,
 - weekly availability,

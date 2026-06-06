@@ -4,9 +4,9 @@ import { useTransition } from 'react';
 
 import { Pagination } from '@/components/pagination';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
+import { ReviewStatusBadge } from '@/components/status';
 
 import type { SchoolReview, SchoolReviewsSummary } from '../lib/schemas';
-import { ReviewVisibilityBadge } from './ReviewVisibilityBadge';
 import { ReviewsFilters } from './ReviewsFilters';
 import { ReviewsRatingChart } from './ReviewsRatingChart';
 
@@ -47,7 +47,7 @@ export const ReviewsSection = ({
                                 key={review.uuid}
                                 review={review}
                                 statusSlot={
-                                    <ReviewVisibilityBadge
+                                    <ReviewStatusBadge
                                         status={review.status}
                                     />
                                 }

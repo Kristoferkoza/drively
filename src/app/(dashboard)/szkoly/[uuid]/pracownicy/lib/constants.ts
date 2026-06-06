@@ -1,5 +1,10 @@
 import type { SelectOption } from '@/components/select';
 
+import {
+    getStaffStatusFilterLabel,
+    type StaffStatusFilter,
+} from '@/lib/status/staff';
+
 export const roleOptions: SelectOption[] = [
     { label: 'Instruktor', value: 'instructor' },
     { label: 'Biuro', value: 'office' },
@@ -15,10 +20,15 @@ export const sortByOptions: SelectOption[] = [
     { label: 'Najnowsi', value: 'newest' },
 ];
 
-export const statusOptions: SelectOption[] = [
-    { label: 'Aktywni', value: 'active' },
-    { label: 'Nieaktywni', value: 'inactive' },
-];
+const statusFilterValues = [
+    'active',
+    'inactive',
+] as const satisfies StaffStatusFilter[];
+
+export const statusOptions: SelectOption[] = statusFilterValues.map((value) => ({
+    label: getStaffStatusFilterLabel(value),
+    value,
+}));
 
 export const accessOptions: SelectOption[] = [
     { label: 'Pełny dostęp', value: 'full' },

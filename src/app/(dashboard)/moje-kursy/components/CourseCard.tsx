@@ -13,15 +13,19 @@ import {
 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { Badge } from '@/components/ui/badge';
+import {
+    CoursePaymentStatusBadge,
+    CourseStatusBadge,
+} from '@/components/status';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
+import { isActiveCourseStatus } from '@/lib/status/courses';
+import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 
-import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { MyCourse } from '../lib/schemas';
 import {
     formatDateLabel,
@@ -32,11 +36,8 @@ import { CourseInfoStat } from './CourseInfoStat';
 import { CourseProgressRow } from './CourseProgressRow';
 
 export const CourseCard = ({ course }: { course: MyCourse }) => {
-    const statusMeta = COURSE_STATUS_META[course.status];
-    const paymentMeta = course.payment
-        ? PAYMENT_STATUS_META[course.payment.status]
-        : null;
-    const isActive = statusMeta.isActiveStyle === true;
+    const isActive = isActiveCourseStatus(course.status);
+    const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = course.courseLabel
         ? `Kat. ${course.category} — ${course.courseLabel}`
         : `Kat. ${course.category}`;
@@ -74,25 +75,10 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                                     {title}
                                 </h2>
 
-                                <Badge
-                                    variant={statusMeta.badgeVariant}
-                                    showIcon={false}
-                                >
-                                    {statusMeta.label}
-                                </Badge>
-
-                                {paymentMeta ? (
-                                    <Badge
-                                        variant={paymentMeta.badgeVariant}
-                                        showIcon={false}
-                                    >
-                                        {paymentMeta.label}
-                                    </Badge>
-                                ) : (
-                                    <Badge variant="warning" showIcon={false}>
-                                        Brak płatności
-                                    </Badge>
-                                )}
+                                <CourseStatusBadge status={course.status} />
+                                <CoursePaymentStatusBadge
+                                    status={paymentStatus}
+                                />
                             </div>
 
                             <IconText
@@ -173,7 +159,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     <CourseInfoStat
                         icon={CreditCard}
                         label="Płatność"
-                        value={paymentMeta?.label ?? 'Brak płatności'}
+                        value={getCoursePaymentStatusLabel(paymentStatus)}
                     />
                 </div>
 

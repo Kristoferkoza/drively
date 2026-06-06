@@ -8,7 +8,7 @@ import {
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
-import { Badge } from '@/components/ui/badge';
+import { ReviewStatusBadge } from '@/components/status';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
@@ -18,7 +18,6 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { formatDate } from '@/lib/formatters/date';
 import type { FormState } from '@/types/formState';
 
-import { COURSE_REVIEW_STATUS_META } from '../lib/constants';
 import {
     createMyCourseReviewSchema,
     type CourseReview,
@@ -44,8 +43,6 @@ const canCreateReview = (course: MyCourse): boolean => {
 };
 
 const ReviewPreview = ({ review }: { review: CourseReview }) => {
-    const statusMeta = COURSE_REVIEW_STATUS_META[review.status];
-
     return (
         <div className="space-y-3 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -59,9 +56,7 @@ const ReviewPreview = ({ review }: { review: CourseReview }) => {
                         {formatDate(review.date, { long: true })}
                     </span>
                 </div>
-                <Badge variant={statusMeta.badgeVariant} showIcon>
-                    {statusMeta.label}
-                </Badge>
+                <ReviewStatusBadge status={review.status} context="course" />
             </div>
 
             <p className="text-muted-foreground text-sm leading-relaxed">

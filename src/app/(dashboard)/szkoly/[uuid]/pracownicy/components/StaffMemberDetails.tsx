@@ -3,16 +3,13 @@ import Link from 'next/link';
 import { Calendar, Mail, Phone, Shield, Users } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
-import {
-    getLessonStatusLabel,
-    getLessonStatusVariant,
-} from '@/lib/status/lessons';
 import { WEEKDAYS, type TimeRange } from '@/lib/time';
 import { getDayLabel } from '@/lib/time/utils';
 import { PERMISSION_KEYS, getPermissionLabel } from '@/lib/work-permissions';
@@ -57,12 +54,7 @@ const LessonsList = ({
                             {lesson.studentName} · {lesson.vehicleName}
                         </div>
                     </div>
-                    <Badge
-                        variant={getLessonStatusVariant(lesson.status)}
-                        showIcon={false}
-                    >
-                        {getLessonStatusLabel(lesson.status)}
-                    </Badge>
+                    <LessonStatusBadge status={lesson.status} />
                 </div>
             ))}
         </div>

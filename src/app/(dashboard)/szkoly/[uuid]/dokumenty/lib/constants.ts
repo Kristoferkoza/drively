@@ -1,7 +1,19 @@
+import type { SelectOption } from '@/components/select';
+
 import type {
     CourseDocumentStatus,
     CourseDocumentType,
 } from '@/lib/course-readiness/schemas';
+import { getDocumentStatusOptionLabel } from '@/lib/status/documents';
+
+const documentStatusValues = [
+    'MISSING',
+    'RECEIVED',
+    'PENDING',
+    'NEEDS_CORRECTION',
+    'ACCEPTED',
+    'REJECTED',
+] as const satisfies CourseDocumentStatus[];
 
 export const documentTypeOptions: {
     value: CourseDocumentType;
@@ -14,17 +26,10 @@ export const documentTypeOptions: {
     { value: 'OTHER', label: 'Inny dokument' },
 ];
 
-export const documentStatusOptions: {
-    value: CourseDocumentStatus;
-    label: string;
-}[] = [
-    { value: 'MISSING', label: 'Brak' },
-    { value: 'RECEIVED', label: 'Otrzymany' },
-    { value: 'PENDING', label: 'Do weryfikacji' },
-    { value: 'NEEDS_CORRECTION', label: 'Do poprawy' },
-    { value: 'ACCEPTED', label: 'Zaakceptowany' },
-    { value: 'REJECTED', label: 'Odrzucony' },
-];
+export const documentStatusOptions = documentStatusValues.map((value) => ({
+    value,
+    label: getDocumentStatusOptionLabel(value),
+})) satisfies SelectOption[];
 
 export {
     getDocumentStatusLabel,

@@ -152,6 +152,8 @@ next lesson
 progress for theory, first aid and practice
 ```
 
+Course status labels, badge variants and active-card styling come from `src/lib/status/courses.ts` so the profile connection view stays aligned with `moje-kursy`.
+
 Instructor affiliation cards show:
 
 ```text

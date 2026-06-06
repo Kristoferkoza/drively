@@ -26,6 +26,20 @@ export const getDocumentStatusLabel = (
 };
 
 /**
+ * Returns a user-facing label for document status options.
+ */
+export const getDocumentStatusOptionLabel = (
+    status: CourseDocumentStatus,
+): string => {
+    switch (status) {
+        case 'REJECTED':
+            return 'Odrzucony';
+        default:
+            return getDocumentStatusLabel(status);
+    }
+};
+
+/**
  * Returns a badge variant for a course document status.
  */
 export const getDocumentStatusVariant = (

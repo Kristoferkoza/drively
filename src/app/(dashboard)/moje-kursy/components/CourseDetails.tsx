@@ -14,16 +14,19 @@ import {
 
 import { IconText } from '@/components/IconText';
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
-import { Badge } from '@/components/ui/badge';
+import {
+    CoursePaymentStatusBadge,
+    CourseStatusBadge,
+} from '@/components/status';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatMoney } from '@/lib/formatters/money';
 import { searchRoutes } from '@/lib/routes';
+import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 import type { FormState } from '@/types/formState';
 
-import { COURSE_STATUS_META, PAYMENT_STATUS_META } from '../lib/constants';
 import type { MyCourse } from '../lib/schemas';
 import {
     formatDateLabel,
@@ -59,10 +62,7 @@ export const CourseDetails = ({
     uploadDocumentAction,
     createReviewAction,
 }: CourseDetailsProps) => {
-    const statusMeta = COURSE_STATUS_META[course.status];
-    const paymentMeta = course.payment
-        ? PAYMENT_STATUS_META[course.payment.status]
-        : null;
+    const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = course.courseLabel
         ? `Kat. ${course.category} — ${course.courseLabel}`
         : `Kat. ${course.category}`;
@@ -73,24 +73,8 @@ export const CourseDetails = ({
                 <CardHeader className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                         <CardTitle>{title}</CardTitle>
-                        <Badge
-                            variant={statusMeta.badgeVariant}
-                            showIcon={false}
-                        >
-                            {statusMeta.label}
-                        </Badge>
-                        {paymentMeta ? (
-                            <Badge
-                                variant={paymentMeta.badgeVariant}
-                                showIcon={false}
-                            >
-                                {paymentMeta.label}
-                            </Badge>
-                        ) : (
-                            <Badge variant="warning" showIcon={false}>
-                                Brak płatności
-                            </Badge>
-                        )}
+                        <CourseStatusBadge status={course.status} />
+                        <CoursePaymentStatusBadge status={paymentStatus} />
                     </div>
 
                     <p className="text-muted-foreground text-sm">
@@ -211,7 +195,7 @@ export const CourseDetails = ({
                         <CourseInfoStat
                             icon={CreditCard}
                             label="Status"
-                            value={paymentMeta?.label ?? 'Brak płatności'}
+                            value={getCoursePaymentStatusLabel(paymentStatus)}
                         />
                         <CourseInfoStat
                             icon={CreditCard}

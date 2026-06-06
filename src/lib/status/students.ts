@@ -2,6 +2,12 @@ import type { BadgeVariant } from '@/components/ui/badge';
 
 export type StudentStatus = 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
 
+export const studentStatusValues = [
+    'ACTIVE',
+    'SUSPENDED',
+    'INACTIVE',
+] as const satisfies StudentStatus[];
+
 /**
  * Returns a user-facing label for a school student status.
  */

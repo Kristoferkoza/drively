@@ -11,8 +11,8 @@ import {
     TextareaFormField,
 } from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
+import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
@@ -23,8 +23,6 @@ import { courseExamTypeOptions } from '@/lib/course-exams/constants';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import {
     getCourseExamKindLabel,
-    getCourseExamStatusLabel,
-    getCourseExamStatusVariant,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
 import type { FormState } from '@/types/formState';
@@ -101,14 +99,7 @@ export const CourseExamsCard = ({
                                     </div>
                                 )}
                             </div>
-                            <Badge
-                                variant={getCourseExamStatusVariant(
-                                    exam.status,
-                                )}
-                                showIcon={false}
-                            >
-                                {getCourseExamStatusLabel(exam.status)}
-                            </Badge>
+                            <ExamStatusBadge status={exam.status} />
                         </div>
                     ))}
                 </div>

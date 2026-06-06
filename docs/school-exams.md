@@ -127,7 +127,7 @@ User-facing labels and badge variants are centralized in:
 src/lib/status/exams.ts
 ```
 
-`ExamStatusBadge` renders those labels through the shared `StatusBadge` component.
+`ExamStatusBadge` from `src/components/status` renders those labels through the shared `StatusBadge` component. Route-local exam badge files should only re-export the shared badge when a feature keeps legacy local imports.
 
 Result rendering follows the data available on the exam record:
 

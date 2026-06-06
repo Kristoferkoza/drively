@@ -1,24 +1,33 @@
-export const studentStatusOptions = [
-    { value: 'ACTIVE', label: 'Aktywny' },
-    { value: 'SUSPENDED', label: 'Wstrzymany' },
-    { value: 'INACTIVE', label: 'Zakończony' },
-];
+import type { SelectOption } from '@/components/select';
+
+import {
+    getCoursePaymentStatusLabel,
+    paymentStatusValues,
+} from '@/lib/status/payments';
+import {
+    getStudentStatusLabel,
+    studentStatusValues,
+} from '@/lib/status/students';
+
+export const studentStatusOptions = studentStatusValues.map((value) => ({
+    value,
+    label: getStudentStatusLabel(value),
+})) satisfies SelectOption[];
 
 export const studentInstructorOptions = [
     { value: 'assigned', label: 'Z przypisanym instruktorem' },
     { value: 'unassigned', label: 'Bez instruktora' },
-];
+] satisfies SelectOption[];
 
-export const studentPaymentOptions = [
-    { value: 'SUCCEEDED', label: 'Opłacony' },
-    { value: 'FAILED', label: 'Płatność odrzucona' },
-    { value: 'MISSING', label: 'Brak płatności' },
-];
+export const studentPaymentOptions = paymentStatusValues.map((value) => ({
+    value,
+    label: getCoursePaymentStatusLabel(value),
+})) satisfies SelectOption[];
 
 export const studentProgressOptions = [
     { value: 'practice_completed', label: 'Praktyka ukończona' },
     { value: 'practice_pending', label: 'Praktyka w toku' },
-];
+] satisfies SelectOption[];
 
 export const studentSortOptions = [
     { value: 'name-asc', label: 'Nazwisko A-Z' },
@@ -27,4 +36,4 @@ export const studentSortOptions = [
     { value: 'oldest', label: 'Najstarsi' },
     { value: 'next-lesson', label: 'Najbliższa lekcja' },
     { value: 'practice-desc', label: 'Postęp praktyki' },
-];
+] satisfies SelectOption[];

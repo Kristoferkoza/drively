@@ -14,9 +14,12 @@ import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
+import {
+    getCourseStatusLabel,
+    getCourseStatusVariant,
+    isActiveCourseStatus,
+} from '@/lib/status/courses';
 
-import { COURSE_STATUS_META } from '../../lib/constants';
 import type { StudentCourse } from '../../lib/schemas';
 import { formatDateLabel, formatDateTimeLabel } from '../../lib/utils';
 import { CourseCardHeader } from './CourseCardHeader';
@@ -36,9 +39,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
         courseLabel,
     } = course;
 
-    const courseStatus = safeGet(COURSE_STATUS_META, status);
-    if (!courseStatus) throw new Error('/profil/powiazania COURSE STATUS'); // NOTE: Should never happen
-    const isActive = courseStatus.isActiveStyle === true;
+    const isActive = isActiveCourseStatus(status);
 
     const title = courseLabel
         ? `Kat. ${category} — ${courseLabel}`
@@ -57,8 +58,8 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                     category={category}
                     title={title}
                     isActive={isActive}
-                    badgeVariant={courseStatus.badgeVariant}
-                    label={courseStatus.label}
+                    badgeVariant={getCourseStatusVariant(status)}
+                    label={getCourseStatusLabel(status)}
                     schoolName={school.name}
                 />
 

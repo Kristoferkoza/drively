@@ -1,12 +1,12 @@
 import { Star } from 'lucide-react';
 
 import { ReviewCard } from '@/components/reviews/ReviewCard';
+import { ReviewStatusBadge } from '@/components/status';
 
 import { EMPTY_RATING_LABEL, formatRating } from '@/lib/formatters/number';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { ReviewsStats } from '../../lib/dashboard-schemas';
-import { ReviewVisibilityBadge } from '../../opinie/components/ReviewVisibilityBadge';
 
 const reviewCountItems = (stats: ReviewsStats) => [
     {
@@ -87,7 +87,7 @@ export const ReviewsCard = ({
                             review={review}
                             variant="compact"
                             statusSlot={
-                                <ReviewVisibilityBadge status={review.status} />
+                                <ReviewStatusBadge status={review.status} />
                             }
                         />
                     ))}

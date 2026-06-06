@@ -1,19 +1,7 @@
-import { Badge } from '@/components/ui/badge';
+import { LessonStatusBadge as SharedLessonStatusBadge } from '@/components/status';
 
 import type { WorkLessonStatus } from '@/lib/lesson/schemas';
-import {
-    getCompactLessonStatusLabel,
-    getLessonStatusVariant,
-} from '@/lib/status/lessons';
 
-export const LessonStatusBadge = ({ status }: { status: WorkLessonStatus }) => {
-    if (status === 'scheduled') {
-        return null;
-    }
-
-    return (
-        <Badge variant={getLessonStatusVariant(status)}>
-            {getCompactLessonStatusLabel(status)}
-        </Badge>
-    );
-};
+export const LessonStatusBadge = ({ status }: { status: WorkLessonStatus }) => (
+    <SharedLessonStatusBadge status={status} compact hideScheduled />
+);

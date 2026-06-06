@@ -12,6 +12,11 @@ import {
 
 import { IconText } from '@/components/IconText';
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
+import {
+    DocumentStatusBadge,
+    ExamStatusBadge,
+    LessonStatusBadge,
+} from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,19 +25,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatMoney } from '@/lib/formatters/money';
 import {
-    getDocumentStatusLabel,
-    getDocumentStatusVariant,
-} from '@/lib/status/documents';
-import {
     getCourseExamKindLabel,
-    getCourseExamStatusLabel,
-    getCourseExamStatusVariant,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
-import {
-    getLessonStatusLabel,
-    getLessonStatusVariant,
-} from '@/lib/status/lessons';
 import type { FormState } from '@/types/formState';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
@@ -184,14 +179,7 @@ export const StudentCourseDetails = ({
                                             </div>
                                         )}
                                     </div>
-                                    <Badge
-                                        variant={getCourseExamStatusVariant(
-                                            exam.status,
-                                        )}
-                                        showIcon={false}
-                                    >
-                                        {getCourseExamStatusLabel(exam.status)}
-                                    </Badge>
+                                    <ExamStatusBadge status={exam.status} />
                                 </div>
                             ))}
                         </div>
@@ -220,16 +208,9 @@ export const StudentCourseDetails = ({
                                                 document.typeDescription}
                                         </div>
                                     </div>
-                                    <Badge
-                                        variant={getDocumentStatusVariant(
-                                            document.status,
-                                        )}
-                                        showIcon={false}
-                                    >
-                                        {getDocumentStatusLabel(
-                                            document.status,
-                                        )}
-                                    </Badge>
+                                    <DocumentStatusBadge
+                                        status={document.status}
+                                    />
                                 </div>
                             ))}
                         </div>
@@ -297,14 +278,9 @@ export const StudentCourseDetails = ({
                                             {lesson.vehicleName}
                                         </div>
                                     </div>
-                                    <Badge
-                                        variant={getLessonStatusVariant(
-                                            lesson.status,
-                                        )}
-                                        showIcon={false}
-                                    >
-                                        {getLessonStatusLabel(lesson.status)}
-                                    </Badge>
+                                    <LessonStatusBadge
+                                        status={lesson.status}
+                                    />
                                 </div>
                             ))}
                         </div>
