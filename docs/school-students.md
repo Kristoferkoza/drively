@@ -170,17 +170,21 @@ exams
 schoolNotes
 ```
 
-`StudentCourseDetails` renders:
+`StudentCourseDetails` is a composition component. It keeps the page-level layout and delegates detail sections to focused cards:
 
-- course and contact summary,
-- course progress,
-- instructor information,
-- payment summary and payment records,
-- document status and upload entry points,
-- exam history,
-- recent lessons,
-- school notes,
-- course-readiness checklist.
+- `StudentCourseOverviewTiles` for start date, next lesson and course value,
+- `StudentCourseProgressCard` for theory, first aid and practice progress,
+- `StudentCourseExamsCard` for exam history,
+- `StudentCourseDocumentsCard` for documents,
+- `StudentCoursePaymentsCard` for payment records,
+- `StudentCourseRecentLessonsCard` for recent lessons,
+- `StudentContactCard` for student contact actions,
+- `StudentInstructorCard` for instructor contact actions,
+- `StudentNotesCard` for school notes,
+- `StudentLessonSummaryCard` for lesson totals,
+- `CourseReadinessCard` for the course-readiness checklist and document upload entry point.
+
+Keep new student-detail sections in separate cards instead of growing `StudentCourseDetails`. The parent component should only orchestrate data flow and layout.
 
 Documents reuse schemas from `src/lib/course-readiness/schemas.ts` and render workflow statuses through `DocumentStatusBadge`, exams reuse `src/lib/course-exams/schemas.ts` and `ExamStatusBadge`, and lessons reuse `src/lib/lesson/schemas.ts` with `LessonStatusBadge`. The status labels and variants for those badges stay centralized in `src/lib/status/*`.
 

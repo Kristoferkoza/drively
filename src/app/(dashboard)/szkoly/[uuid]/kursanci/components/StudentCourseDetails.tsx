@@ -1,38 +1,22 @@
-import {
-    Calendar,
-    CalendarCheck,
-    Car,
-    CreditCard,
-    Mail,
-    Phone,
-    Shield,
-    StickyNote,
-    User,
-} from 'lucide-react';
-
-import { IconText } from '@/components/IconText';
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
-import {
-    DocumentStatusBadge,
-    ExamStatusBadge,
-    LessonStatusBadge,
-} from '@/components/status';
-import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
-import { formatMoney } from '@/lib/formatters/money';
-import {
-    getCourseExamKindLabel,
-    getCourseExamTypeLabel,
-} from '@/lib/status/exams';
 import type { FormState } from '@/types/formState';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
-import { ProgressSummary } from './ProgressSummary';
+import { StudentContactCard } from './StudentContactCard';
+import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
+import { StudentCourseExamsCard } from './StudentCourseExamsCard';
+import { StudentCourseOverviewTiles } from './StudentCourseOverviewTiles';
+import { StudentCoursePaymentsCard } from './StudentCoursePaymentsCard';
+import { StudentCourseProgressCard } from './StudentCourseProgressCard';
+import { StudentCourseRecentLessonsCard } from './StudentCourseRecentLessonsCard';
+import { StudentInstructorCard } from './StudentInstructorCard';
+import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
+import { StudentNotesCard } from './StudentNotesCard';
 import { StudentStatusBadge } from './StudentStatusBadge';
 
 interface StudentCourseDetailsProps {
@@ -74,58 +58,8 @@ export const StudentCourseDetails = ({
             </CardHeader>
 
             <CardContent className="space-y-5">
-                <div className="grid gap-3 md:grid-cols-3">
-                    <div className="rounded-xl border p-4">
-                        <IconText icon={Calendar} className="text-sm font-bold">
-                            Start kursu
-                        </IconText>
-                        <div className="mt-2 text-sm">
-                            <DateTime date={student.startedAt} />
-                        </div>
-                    </div>
-                    <div className="rounded-xl border p-4">
-                        <IconText icon={Calendar} className="text-sm font-bold">
-                            Najbliższa lekcja
-                        </IconText>
-                        <div className="mt-2 text-sm">
-                            {student.nextLessonAt ? (
-                                <DateTime
-                                    date={student.nextLessonAt}
-                                    format="datetime"
-                                />
-                            ) : (
-                                'Brak zaplanowanej lekcji'
-                            )}
-                        </div>
-                    </div>
-                    <div className="rounded-xl border p-4">
-                        <IconText
-                            icon={CreditCard}
-                            className="text-sm font-bold"
-                        >
-                            Wartość kursu
-                        </IconText>
-                        <div className="mt-2 text-sm">
-                            {formatMoney(student.totalPrice)}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="space-y-3 rounded-xl border p-4">
-                    <h2 className="text-sm font-bold">Postęp kursu</h2>
-                    <ProgressSummary
-                        label="Teoria"
-                        value={student.progress.theory}
-                    />
-                    <ProgressSummary
-                        label="Pierwsza pomoc"
-                        value={student.progress.firstAid}
-                    />
-                    <ProgressSummary
-                        label="Praktyka"
-                        value={student.progress.practice}
-                    />
-                </div>
+                <StudentCourseOverviewTiles student={student} />
+                <StudentCourseProgressCard progress={student.progress} />
 
                 <CourseReadinessCard
                     readiness={readiness}
@@ -136,240 +70,20 @@ export const StudentCourseDetails = ({
                     uploadDocumentAction={uploadDocumentAction}
                 />
 
-                <div className="space-y-3 rounded-xl border p-4">
-                    <IconText
-                        icon={CalendarCheck}
-                        className="text-sm font-bold"
-                    >
-                        Egzaminy
-                    </IconText>
-                    {student.exams.length > 0 ? (
-                        <div className="space-y-2">
-                            {student.exams.map((exam) => (
-                                <div
-                                    key={exam.uuid}
-                                    className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="space-y-1 text-sm">
-                                        <div className="font-bold">
-                                            {getCourseExamKindLabel(
-                                                exam.examKind,
-                                            )}{' '}
-                                            ·{' '}
-                                            {getCourseExamTypeLabel(
-                                                exam.examType,
-                                            )}
-                                        </div>
-                                        <div className="text-muted-foreground text-xs">
-                                            {exam.scheduledAt ? (
-                                                <DateTime
-                                                    date={exam.scheduledAt}
-                                                    format="datetime"
-                                                />
-                                            ) : (
-                                                'Bez terminu'
-                                            )}
-                                            {exam.theoryPoints !== null
-                                                ? ` · ${exam.theoryPoints}/74 pkt`
-                                                : ''}
-                                        </div>
-                                        {exam.resultNote && (
-                                            <div className="text-muted-foreground text-xs">
-                                                {exam.resultNote}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <ExamStatusBadge status={exam.status} />
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-muted-foreground text-sm">
-                            Brak egzaminów przypisanych do tego kursu.
-                        </p>
-                    )}
-                </div>
-
-                <div className="space-y-3 rounded-xl border p-4">
-                    <h2 className="text-sm font-bold">Dokumenty</h2>
-                    {student.documents.length > 0 ? (
-                        <div className="space-y-2">
-                            {student.documents.map((document) => (
-                                <div
-                                    key={document.uuid}
-                                    className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="space-y-1 text-sm">
-                                        <div className="font-bold">
-                                            {document.typeLabel}
-                                        </div>
-                                        <div className="text-muted-foreground text-xs">
-                                            {document.documentNumber ||
-                                                document.typeDescription}
-                                        </div>
-                                    </div>
-                                    <DocumentStatusBadge
-                                        status={document.status}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-muted-foreground text-sm">
-                            Brak dokumentów przypisanych do kursu.
-                        </p>
-                    )}
-                </div>
-
-                <div className="space-y-3 rounded-xl border p-4">
-                    <h2 className="text-sm font-bold">Płatności</h2>
-                    {student.payments.length > 0 ? (
-                        <div className="space-y-2">
-                            {student.payments.map((payment) => (
-                                <div
-                                    key={payment.uuid}
-                                    className="bg-muted flex items-center justify-between rounded-lg p-3 text-sm"
-                                >
-                                    <div>
-                                        <div className="font-bold">
-                                            {formatMoney(payment.amount)}
-                                        </div>
-                                        <div className="text-muted-foreground text-xs">
-                                            {payment.paidAt ? (
-                                                <DateTime
-                                                    date={payment.paidAt}
-                                                    format="datetime"
-                                                />
-                                            ) : (
-                                                'Brak daty płatności'
-                                            )}
-                                        </div>
-                                    </div>
-                                    <PaymentStatusBadge
-                                        status={payment.status}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-muted-foreground text-sm">
-                            Brak zaksięgowanych płatności dla tego kursu.
-                        </p>
-                    )}
-                </div>
-
-                <div className="space-y-3 rounded-xl border p-4">
-                    <h2 className="text-sm font-bold">Ostatnie lekcje</h2>
-                    {student.recentLessons.length > 0 ? (
-                        <div className="space-y-2">
-                            {student.recentLessons.map((lesson) => (
-                                <div
-                                    key={lesson.uuid}
-                                    className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="space-y-1 text-sm">
-                                        <div className="font-bold">
-                                            <DateTime date={lesson.date} /> ·{' '}
-                                            {lesson.startTime.slice(0, 5)}-
-                                            {lesson.endTime.slice(0, 5)}
-                                        </div>
-                                        <div className="text-muted-foreground text-xs">
-                                            {lesson.instructorName} ·{' '}
-                                            {lesson.vehicleName}
-                                        </div>
-                                    </div>
-                                    <LessonStatusBadge
-                                        status={lesson.status}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-muted-foreground text-sm">
-                            Ten kursant nie ma jeszcze lekcji w systemie.
-                        </p>
-                    )}
-                </div>
+                <StudentCourseExamsCard exams={student.exams} />
+                <StudentCourseDocumentsCard documents={student.documents} />
+                <StudentCoursePaymentsCard payments={student.payments} />
+                <StudentCourseRecentLessonsCard
+                    recentLessons={student.recentLessons}
+                />
             </CardContent>
         </Card>
 
         <div className="space-y-4">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Dane kursanta</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <IconText icon={Mail} className="gap-2">
-                        {student.email}
-                    </IconText>
-                    {student.phoneNumber && (
-                        <Button variant="outline" className="w-full" asChild>
-                            <a
-                                href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                            >
-                                <Phone
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                Zadzwoń do kursanta
-                            </a>
-                        </Button>
-                    )}
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Instruktor</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <IconText icon={User} className="gap-2 font-bold">
-                        {student.instructor.name}
-                    </IconText>
-                    {student.instructor.phone && (
-                        <Button variant="outline" className="w-full" asChild>
-                            <a
-                                href={`tel:${student.instructor.phone.replace(/\s/g, '')}`}
-                            >
-                                <Phone
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                Zadzwoń do instruktora
-                            </a>
-                        </Button>
-                    )}
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Notatki szkoły</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                    <IconText icon={StickyNote}>
-                        {student.schoolNotes ||
-                            'Brak notatek dla tego kursanta.'}
-                    </IconText>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Podsumowanie lekcji</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                    <IconText icon={Car}>
-                        Zaplanowane: {student.lessons.scheduled}
-                    </IconText>
-                    <IconText icon={Shield}>
-                        Zakończone: {student.lessons.completed}
-                    </IconText>
-                    <IconText icon={Car}>
-                        Odwołane: {student.lessons.cancelled}
-                    </IconText>
-                </CardContent>
-            </Card>
+            <StudentContactCard student={student} />
+            <StudentInstructorCard instructor={student.instructor} />
+            <StudentNotesCard schoolNotes={student.schoolNotes} />
+            <StudentLessonSummaryCard lessons={student.lessons} />
         </div>
     </div>
 );
