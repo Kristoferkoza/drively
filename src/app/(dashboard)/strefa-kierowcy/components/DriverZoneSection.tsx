@@ -9,12 +9,16 @@ interface DriverZoneSectionProps {
     section: DriverZoneSectionDefinition;
     posts: DriverZonePost[];
     showHeader?: boolean;
+    emptyTitle?: string;
+    emptyDescription?: string;
 }
 
 export const DriverZoneSection = ({
     section,
     posts,
     showHeader = true,
+    emptyTitle = section.emptyTitle,
+    emptyDescription = section.emptyDescription,
 }: DriverZoneSectionProps) => (
     <section className="space-y-4">
         {showHeader && (
@@ -37,8 +41,8 @@ export const DriverZoneSection = ({
             </div>
         ) : (
             <EmptyState
-                title={section.emptyTitle}
-                description={section.emptyDescription}
+                title={emptyTitle}
+                description={emptyDescription}
                 icon={section.icon}
                 variant="compact"
             />

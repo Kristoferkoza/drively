@@ -1,0 +1,10 @@
+import { parseAsString } from 'nuqs/server';
+
+import { createPaginationLoader } from '@/lib/pagination';
+
+export const loadDriverZoneSearchParams = createPaginationLoader({
+    szukaj: parseAsString.withDefault(''),
+    kategoria: parseAsString.withDefault(''),
+    tag: parseAsString.withDefault(''),
+    miasto: parseAsString.withDefault(''),
+});

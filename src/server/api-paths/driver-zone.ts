@@ -4,4 +4,5 @@ export const driverZoneApiPaths = {
     posts: path('/api/v1/driver-zone/posts/'),
     postDetail: path('/api/v1/driver-zone/posts/{postUuid}/'),
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
+    postFilters: path('/api/v1/driver-zone/post-filters/'),
 } as const;

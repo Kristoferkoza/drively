@@ -23,6 +23,7 @@ interface DriverZonePostCardProps {
 export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
     const Icon = getDriverZoneKindIcon(post.kind);
     const detailsHref = getDriverZonePostDetailsHref(post);
+    const displayTags = post.tags.slice(0, 3);
 
     return (
         <Card className="h-full">
@@ -42,6 +43,22 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         {post.excerpt}
                     </p>
                 </div>
+
+                {(post.licenseCategory || displayTags.length > 0) && (
+                    <div className="flex flex-wrap gap-2">
+                        {post.licenseCategory && (
+                            <Badge variant="secondary">
+                                Kat. {post.licenseCategory}
+                            </Badge>
+                        )}
+
+                        {displayTags.map((tag) => (
+                            <Badge key={tag.value} variant="secondary">
+                                {tag.label}
+                            </Badge>
+                        ))}
+                    </div>
+                )}
             </CardHeader>
 
             <CardContent className="space-y-4">

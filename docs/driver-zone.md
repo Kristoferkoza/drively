@@ -18,7 +18,7 @@ The module is intentionally organized as one sidebar entry with separate interna
 
 The hub should stay focused on choosing an area. Do not mix all posts into one default feed on `/strefa-kierowcy`; posts should be listed on the dedicated subpages so the user's intent stays clear.
 
-Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter. Details pages read `/api/v1/driver-zone/posts/{postUuid}/` through `driverZoneApiPaths.postDetail` and verify that the returned post kind matches the current route before rendering. The backend still owns the moderation and published-content filtering rules.
+Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter together with URL filters. Supported list filters are `szukaj` -> backend `search`, `kategoria` -> backend `licenseCategory`, `tag` and `miasto` -> backend `city`. Filter option lists come from `/api/v1/driver-zone/post-filters/` through `driverZoneApiPaths.postFilters`, scoped to the current `kind`. Details pages read `/api/v1/driver-zone/posts/{postUuid}/` through `driverZoneApiPaths.postDetail` and verify that the returned post kind matches the current route before rendering. The backend still owns the moderation and published-content filtering rules.
 
 ## Moderation rules
 
@@ -46,9 +46,12 @@ src/app/(dashboard)/strefa-kierowcy/
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
 - `lib/schemas.ts` validates driver-zone API payloads.
 - `lib/api.ts` keeps server-only API reads.
+- `lib/searchParams.ts` parses paginated list filters from URL state.
 - `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
 - `DriverZoneHubGrid` and `DriverZoneHubCard` own the hub layout.
+- `DriverZoneFilters` owns URL-synchronized filters for list pages.
 - `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
+- `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.

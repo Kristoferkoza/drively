@@ -1,24 +1,46 @@
+import type { SearchParams } from 'nuqs/server';
+
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { getDriverZonePosts } from '../lib/api';
+import {
+    getDriverZonePostFilterOptions,
+    getDriverZonePosts,
+} from '../lib/api';
 import type { DriverZonePostKind } from '../lib/schemas';
+import { loadDriverZoneSearchParams } from '../lib/searchParams';
 import { getDriverZoneSectionByKind } from '../lib/utils';
+import { DriverZoneFilters } from './DriverZoneFilters';
 import { DriverZoneModerationInfo } from './DriverZoneModerationInfo';
+import { DriverZonePagination } from './DriverZonePagination';
 import { DriverZoneSection } from './DriverZoneSection';
 
 interface DriverZoneKindPageProps {
     kind: DriverZonePostKind;
+    searchParams: Promise<SearchParams>;
 }
 
-export const DriverZoneKindPage = async ({ kind }: DriverZoneKindPageProps) => {
+export const DriverZoneKindPage = async ({
+    kind,
+    searchParams,
+}: DriverZoneKindPageProps) => {
     const section = getDriverZoneSectionByKind(kind);
-    const posts = await getDriverZonePosts({
-        kind: section.kind,
-        limit: 24,
-        offset: 0,
-    });
+    const { szukaj, kategoria, tag, miasto, limit, offset } =
+        await loadDriverZoneSearchParams(searchParams);
+    const hasActiveFilters = Boolean(szukaj || kategoria || tag || miasto);
+    const [posts, filterOptions] = await Promise.all([
+        getDriverZonePosts({
+            kind: section.kind,
+            search: szukaj,
+            licenseCategory: kategoria,
+            tag,
+            city: miasto,
+            limit,
+            offset,
+        }),
+        getDriverZonePostFilterOptions(section.kind),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -33,11 +55,25 @@ export const DriverZoneKindPage = async ({ kind }: DriverZoneKindPageProps) => {
 
             <DriverZoneModerationInfo />
 
+            <DriverZoneFilters filterOptions={filterOptions} />
+
             <DriverZoneSection
                 section={section}
                 posts={posts.items}
                 showHeader={false}
+                emptyTitle={
+                    hasActiveFilters
+                        ? 'Brak wpisów pasujących do filtrów'
+                        : section.emptyTitle
+                }
+                emptyDescription={
+                    hasActiveFilters
+                        ? 'Zmień kryteria wyszukiwania albo wyczyść filtry, żeby zobaczyć więcej wpisów.'
+                        : section.emptyDescription
+                }
             />
+
+            <DriverZonePagination totalItems={posts.totalCount} />
         </div>
     );
 };

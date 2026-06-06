@@ -24,6 +24,10 @@ describe('api path builders', () => {
             '/api/v1/driver-zone/post-kinds/',
         );
         assert.equal(
+            driverZoneApiPaths.postFilters.format(),
+            '/api/v1/driver-zone/post-filters/',
+        );
+        assert.equal(
             driverZoneApiPaths.postDetail.format({ postUuid: 'post-uuid' }),
             '/api/v1/driver-zone/posts/post-uuid/',
         );

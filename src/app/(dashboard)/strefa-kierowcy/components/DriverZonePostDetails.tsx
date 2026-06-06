@@ -40,7 +40,19 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         {post.kindLabel}
                     </Badge>
 
+                    {post.licenseCategory && (
+                        <Badge variant="secondary">
+                            Kat. {post.licenseCategory}
+                        </Badge>
+                    )}
+
                     {post.city && <Badge>{post.city}</Badge>}
+
+                    {post.tags.map((tag) => (
+                        <Badge key={tag.value} variant="secondary">
+                            {tag.label}
+                        </Badge>
+                    ))}
                 </div>
 
                 <p className="text-muted-foreground max-w-3xl text-sm text-balance">

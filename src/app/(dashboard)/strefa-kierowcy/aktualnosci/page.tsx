@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { SearchParams } from 'nuqs/server';
 
 import { DriverZoneKindPage } from '../components/DriverZoneKindPage';
 
@@ -6,6 +7,12 @@ export const metadata: Metadata = {
     title: 'Aktualności prawne - Strefa kierowcy',
 };
 
-export default function DriverZoneLegalUpdatesPage() {
-    return <DriverZoneKindPage kind="LEGAL_UPDATE" />;
+export default function DriverZoneLegalUpdatesPage({
+    searchParams,
+}: {
+    searchParams: Promise<SearchParams>;
+}) {
+    return (
+        <DriverZoneKindPage kind="LEGAL_UPDATE" searchParams={searchParams} />
+    );
 }

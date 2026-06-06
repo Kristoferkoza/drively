@@ -8,6 +8,11 @@ export const driverZonePostKindSchema = z.enum([
     'JOB_OFFER',
 ]);
 
+export const driverZoneFilterOptionSchema = z.object({
+    value: z.string(),
+    label: z.string(),
+});
+
 export const driverZonePostSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
@@ -21,6 +26,8 @@ export const driverZonePostSchema = z.object({
     sourceUrl: z.string(),
     externalUrl: z.string(),
     city: z.string(),
+    licenseCategory: z.string(),
+    tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
 });
 
@@ -38,6 +45,12 @@ export const driverZonePostKindsResponseSchema = z.object({
     items: z.array(driverZonePostKindOptionSchema),
 });
 
+export const driverZonePostFilterOptionsSchema = z.object({
+    licenseCategories: z.array(driverZoneFilterOptionSchema),
+    cities: z.array(driverZoneFilterOptionSchema),
+    tags: z.array(driverZoneFilterOptionSchema),
+});
+
 export type DriverZonePost = z.infer<typeof driverZonePostSchema>;
 export type DriverZonePostKind = z.infer<typeof driverZonePostKindSchema>;
 export type DriverZonePostsResponse = z.infer<
@@ -45,4 +58,10 @@ export type DriverZonePostsResponse = z.infer<
 >;
 export type DriverZonePostKindOption = z.infer<
     typeof driverZonePostKindOptionSchema
+>;
+export type DriverZoneFilterOption = z.infer<
+    typeof driverZoneFilterOptionSchema
+>;
+export type DriverZonePostFilterOptions = z.infer<
+    typeof driverZonePostFilterOptionsSchema
 >;
