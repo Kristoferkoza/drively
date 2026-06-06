@@ -28,6 +28,7 @@ import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
 import {
+    formatCourseTitle,
     formatDateLabel,
     formatDateTimeLabel,
     formatLessonLabel,
@@ -38,9 +39,7 @@ import { CourseProgressRow } from './CourseProgressRow';
 export const CourseCard = ({ course }: { course: MyCourse }) => {
     const isActive = isActiveCourseStatus(course.status);
     const paymentStatus = course.payment?.status ?? 'MISSING';
-    const title = course.courseLabel
-        ? `Kat. ${course.category} — ${course.courseLabel}`
-        : `Kat. ${course.category}`;
+    const title = formatCourseTitle(course);
     const contactHref = course.school.email
         ? `mailto:${course.school.email}`
         : course.instructor.phone

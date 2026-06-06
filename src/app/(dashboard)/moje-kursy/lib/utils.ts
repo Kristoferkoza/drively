@@ -45,6 +45,13 @@ export const findNearestLessonCourse = (
 export const progressPercent = ({ done, required }: ProgressPart): number =>
     calculatePercent(done, required);
 
+export const formatCourseTitle = (
+    course: Pick<MyCourse, 'category' | 'courseLabel'>,
+): string =>
+    course.courseLabel
+        ? `Kat. ${course.category} — ${course.courseLabel}`
+        : `Kat. ${course.category}`;
+
 export const formatDateLabel = (date: Date | null): string => formatDate(date);
 
 export const formatDateTimeLabel = (date: Date | null): string =>
