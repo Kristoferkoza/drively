@@ -137,6 +137,20 @@ The UI displays:
 - weekly availability,
 - date exceptions and leave/availability overrides.
 
+`components/StaffMemberDetails.tsx` stays a composition-only layout component. Independent detail sections live in focused files:
+
+```text
+StaffSummaryTiles.tsx
+StaffStudentsList.tsx
+StaffLessonsList.tsx
+StaffContactCard.tsx
+StaffPermissionsCard.tsx
+StaffAvailabilityCard.tsx
+StaffDateExceptionsCard.tsx
+```
+
+Internal navigation from detail sections should use `next/link`. Protocol actions such as `tel:` remain plain anchors inside `Button asChild`.
+
 The details page is currently read-only. Staff edits and permission management should be added as explicit mutations instead of hidden inline changes.
 
 ## Pending staff requests
