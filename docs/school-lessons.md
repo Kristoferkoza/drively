@@ -43,7 +43,7 @@ The dialog disables submit when the selected category has no matching instructor
 }
 ```
 
-`src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` maps those conflicts into `FormState.fieldErrors`, and `LessonScheduleDialog` renders them under the affected controls. The currently supported field keys are `enrollmentUuid`, `instructorUuid` and `vehicleUuid`.
+`src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-errors.ts` maps those conflicts into `FormState.fieldErrors`, and `LessonScheduleDialog` renders them under the affected controls. The currently supported field keys are `enrollmentUuid`, `instructorUuid` and `vehicleUuid`.
 
 ## Frontend contracts
 
@@ -51,7 +51,10 @@ Relevant files:
 
 - `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, scheduling options and related types.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons` and `getSchoolLessonSchedulingOptions` fetchers.
-- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - scheduling mutations and conflict parsing.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - stable server-action entrypoint re-exporting lesson mutations.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-actions.ts` - action composition in the `parse -> call API -> revalidate` shape.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-payload.ts` - `FormData` parsing and backend payload mapping.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-errors.ts` - backend conflict and field-error mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/searchParams.ts` - URL pagination/filter loader.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/UpcomingLessons.tsx` - shared list renderer for upcoming and past lessons.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware dialog shell for lesson scheduling.

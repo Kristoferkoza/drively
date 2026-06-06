@@ -62,6 +62,8 @@ export const saveEntity = createMutationAction({
 
 Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow. Keep explicit `try/catch` blocks only when the action must throw a domain-specific error to an imperative client handler or preserve redirect/auth control flow.
 
+Large route-level action files should be split by responsibility instead of growing inline helpers. Keep the server-action entrypoint focused on composition, move `FormData` parsing and backend payload mapping to `*-payload.ts`, move field-error mapping to `*-errors.ts`, and move repeated route invalidation to `*-revalidation.ts` or a small action factory when several actions share the same API/revalidation flow.
+
 ## Zod v4 schemas
 
 Schemas should use the Zod v4 API consistently. Prefer top-level string format validators such as `z.email()`, `z.url()` and `z.uuid()` instead of deprecated chained formats like `z.string().email()`, `z.string().url()` or `z.string().uuid()`. When form values need normalization before validation, normalize first and then pipe into the format schema, for example `z.string().trim().pipe(z.email({ error: 'Podaj poprawny adres email' }))`.

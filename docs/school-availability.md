@@ -30,7 +30,7 @@ School availability is backed by:
 GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
 ```
 
-The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`; the date-exception form sends only `dateExceptions`.
+The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`; the date-exception form sends only `dateExceptions`. Server actions keep this flow split into payload parsing, API call factory and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
 
 ## Weekly availability
 
@@ -56,5 +56,8 @@ The backend rejects availability changes that would invalidate future scheduled 
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/dostepnosc/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-actions.ts`
-- `src/lib/availability/schemas.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-actions.ts` - action exports for instructor and school availability.
+- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-payload.ts` - `FormData` parsing, Zod validation and backend payload mapping.
+- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-action-factory.ts` - shared PATCH action factory.
+- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-revalidation.ts` - route revalidation paths.
+- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-schemas.ts`

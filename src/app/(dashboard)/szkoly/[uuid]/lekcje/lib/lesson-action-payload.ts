@@ -1,0 +1,119 @@
+import type { ValidationResult } from '@/lib/actions';
+
+import {
+    buildLessonDateTimeRange,
+    cancelLessonSchema,
+    lessonScheduleSchema,
+    type CancelLessonInput,
+    type LessonScheduleFormData,
+} from './schemas';
+
+interface LessonPayload {
+    enrollmentUuid: string;
+    instructorUuid: string;
+    vehicleUuid: string;
+    category: string;
+    startsAt: string;
+    endsAt: string;
+    practiceUnits: number;
+}
+
+export interface LessonMutationInput {
+    schoolUuid: string;
+    payload: LessonPayload;
+}
+
+export interface LessonRescheduleInput extends LessonMutationInput {
+    lessonUuid: string;
+}
+
+const getStringValue = (formData: FormData, name: string): string => {
+    const value = formData.get(name);
+    return typeof value === 'string' ? value.trim() : '';
+};
+
+const getLessonScheduleFormInput = (formData: FormData) => {
+    const lessonUuid = getStringValue(formData, 'lessonUuid');
+
+    return {
+        schoolUuid: getStringValue(formData, 'schoolUuid'),
+        ...(lessonUuid ? { lessonUuid } : {}),
+        enrollmentUuid: getStringValue(formData, 'enrollmentUuid'),
+        instructorUuid: getStringValue(formData, 'instructorUuid'),
+        vehicleUuid: getStringValue(formData, 'vehicleUuid'),
+        category: getStringValue(formData, 'category'),
+        lessonDate: getStringValue(formData, 'lessonDate'),
+        startTime: getStringValue(formData, 'startTime'),
+        durationMinutes: getStringValue(formData, 'durationMinutes'),
+        practiceUnits: getStringValue(formData, 'practiceUnits'),
+    };
+};
+
+const buildLessonPayload = (
+    input: LessonScheduleFormData,
+): LessonPayload | null => {
+    const dateTimes = buildLessonDateTimeRange(input);
+    if (!dateTimes) return null;
+
+    return {
+        enrollmentUuid: input.enrollmentUuid,
+        instructorUuid: input.instructorUuid,
+        vehicleUuid: input.vehicleUuid,
+        category: input.category,
+        startsAt: dateTimes.startsAt,
+        endsAt: dateTimes.endsAt,
+        practiceUnits: input.practiceUnits,
+    };
+};
+
+export const getCreateLessonInput = (
+    formData: FormData,
+): ValidationResult<LessonMutationInput> => {
+    const parsed = lessonScheduleSchema.safeParse(
+        getLessonScheduleFormInput(formData),
+    );
+    if (!parsed.success) return { success: false };
+
+    const payload = buildLessonPayload(parsed.data);
+    if (!payload) return { success: false };
+
+    return {
+        success: true,
+        data: { schoolUuid: parsed.data.schoolUuid, payload },
+    };
+};
+
+export const getRescheduleLessonInput = (
+    formData: FormData,
+): ValidationResult<LessonRescheduleInput> => {
+    const parsed = lessonScheduleSchema.safeParse(
+        getLessonScheduleFormInput(formData),
+    );
+    if (!parsed.success || !parsed.data.lessonUuid) return { success: false };
+
+    const payload = buildLessonPayload(parsed.data);
+    if (!payload) return { success: false };
+
+    return {
+        success: true,
+        data: {
+            schoolUuid: parsed.data.schoolUuid,
+            lessonUuid: parsed.data.lessonUuid,
+            payload,
+        },
+    };
+};
+
+export const getCancelLessonInput = (
+    formData: FormData,
+): ValidationResult<CancelLessonInput> => {
+    const parsed = cancelLessonSchema.safeParse({
+        schoolUuid: getStringValue(formData, 'schoolUuid'),
+        lessonUuid: getStringValue(formData, 'lessonUuid'),
+        reason: getStringValue(formData, 'reason'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
