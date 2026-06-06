@@ -1,7 +1,11 @@
 import type { UseFormReturn } from 'react-hook-form';
 
 import { SingleSelectFormField } from '@/components/form-fields';
-import type { DrivingLesson, LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
+import type {
+    DrivingLesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
 import type {
     LessonScheduleFormData,

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+
 import type { SearchParams } from 'nuqs/server';
 
 import { DriverZoneKindPage } from '../components/DriverZoneKindPage';

@@ -7,7 +7,9 @@ import type { AvailabilityMutationInput } from './availability-payload';
 import { getAvailabilityPaths } from './availability-revalidation';
 
 interface AvailabilityActionConfig {
-    parse: (formData: FormData) =>
+    parse: (
+        formData: FormData,
+    ) =>
         | { success: true; data: AvailabilityMutationInput }
         | { success: false; message?: string };
     getEndpoint: (schoolUuid: string) => string;

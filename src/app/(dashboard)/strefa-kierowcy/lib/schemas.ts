@@ -31,7 +31,6 @@ export const driverZonePostSchema = z.object({
     publishedAt: dateTimeSchema.nullable(),
 });
 
-
 const optionalUrlSchema = z
     .string()
     .trim()

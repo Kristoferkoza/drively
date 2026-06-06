@@ -2,10 +2,7 @@ import type { UseFormReturn } from 'react-hook-form';
 
 import { CheckboxFormField } from '@/components/form-fields';
 
-import type {
-    CourseOfferFormData,
-    CourseOfferFormInput,
-} from '../lib/schemas';
+import type { CourseOfferFormData, CourseOfferFormInput } from '../lib/schemas';
 
 type CourseOfferForm = UseFormReturn<
     CourseOfferFormInput,
@@ -17,7 +14,9 @@ interface CourseOfferFlagsFieldsProps {
     form: CourseOfferForm;
 }
 
-export const CourseOfferFlagsFields = ({ form }: CourseOfferFlagsFieldsProps) => (
+export const CourseOfferFlagsFields = ({
+    form,
+}: CourseOfferFlagsFieldsProps) => (
     <div className="grid gap-3 sm:grid-cols-3">
         <CheckboxFormField
             control={form.control}

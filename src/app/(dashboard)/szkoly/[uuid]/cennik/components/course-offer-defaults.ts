@@ -28,5 +28,7 @@ export const getCourseOfferDefaultFormValues = (
     installmentsAvailable: offer?.installmentsAvailable ?? true,
     acceptsEnrollments: offer?.acceptsEnrollments ?? true,
     isActive: offer?.isActive ?? true,
-    extras: offer?.extras.length ? offer.extras.map(toCourseOfferFormExtra) : [],
+    extras: offer?.extras.length
+        ? offer.extras.map(toCourseOfferFormExtra)
+        : [],
 });

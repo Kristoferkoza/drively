@@ -11,9 +11,7 @@ export const AnnouncementsList = ({
     moreCount: number;
 }) => {
     if (items.length === 0) {
-        return (
-            <EmptyState title="Brak ogłoszeń" variant="inline" />
-        );
+        return <EmptyState title="Brak ogłoszeń" variant="inline" />;
     }
 
     return (

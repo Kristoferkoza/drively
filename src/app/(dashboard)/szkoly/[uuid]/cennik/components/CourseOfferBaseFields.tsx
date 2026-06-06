@@ -1,13 +1,13 @@
 import type { UseFormReturn } from 'react-hook-form';
 
-import { InputFormField, SingleSelectFormField } from '@/components/form-fields';
+import {
+    InputFormField,
+    SingleSelectFormField,
+} from '@/components/form-fields';
 
 import type { LicenseCategory } from '@/lib/category';
 
-import type {
-    CourseOfferFormData,
-    CourseOfferFormInput,
-} from '../lib/schemas';
+import type { CourseOfferFormData, CourseOfferFormInput } from '../lib/schemas';
 
 type CourseOfferForm = UseFormReturn<
     CourseOfferFormInput,

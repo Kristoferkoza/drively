@@ -1,5 +1,3 @@
-import type { MetricTileBodyProps } from './metric-tile-types';
-
 import { cn } from '@/lib/cn';
 
 import {
@@ -7,6 +5,7 @@ import {
     getMetricTileLabelClassName,
     getMetricTileValueClassName,
 } from './metric-tile-styles';
+import type { MetricTileBodyProps } from './metric-tile-types';
 
 type MetricLabelProps = Pick<
     MetricTileBodyProps,
@@ -32,7 +31,12 @@ const MetricLabel = ({
 }: MetricLabelProps) => {
     if (!Icon) {
         return (
-            <p className={cn(getMetricTileLabelClassName(variant), labelClassName)}>
+            <p
+                className={cn(
+                    getMetricTileLabelClassName(variant),
+                    labelClassName,
+                )}
+            >
                 {label}
             </p>
         );
@@ -47,7 +51,10 @@ const MetricLabel = ({
             )}
         >
             <Icon
-                className={cn(getMetricTileIconClassName(variant), iconClassName)}
+                className={cn(
+                    getMetricTileIconClassName(variant),
+                    iconClassName,
+                )}
                 aria-hidden="true"
             />
             <span>{label}</span>
@@ -65,7 +72,12 @@ const MetricHelper = ({ helper, helperClassName }: MetricHelperProps) => {
     if (!helper) return null;
 
     return (
-        <p className={cn('text-muted-foreground mt-1 text-xs', helperClassName)}>
+        <p
+            className={cn(
+                'text-muted-foreground mt-1 text-xs',
+                helperClassName,
+            )}
+        >
             {helper}
         </p>
     );
@@ -89,7 +101,11 @@ export const MetricTileBody = ({ variant, ...props }: MetricTileBodyProps) => {
                     </div>
                 )}
                 <div>
-                    <MetricLabel {...props} variant={variant} icon={undefined} />
+                    <MetricLabel
+                        {...props}
+                        variant={variant}
+                        icon={undefined}
+                    />
                     <MetricValue {...props} variant={variant} />
                     <MetricHelper {...props} />
                 </div>

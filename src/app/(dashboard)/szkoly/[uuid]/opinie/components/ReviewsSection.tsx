@@ -48,9 +48,7 @@ export const ReviewsSection = ({
                                 key={review.uuid}
                                 review={review}
                                 statusSlot={
-                                    <ReviewStatusBadge
-                                        status={review.status}
-                                    />
+                                    <ReviewStatusBadge status={review.status} />
                                 }
                             />
                         ))

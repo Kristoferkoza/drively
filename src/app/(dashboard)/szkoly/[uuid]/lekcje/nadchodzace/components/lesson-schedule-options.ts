@@ -34,7 +34,9 @@ export const getLessonInstructorSelectOptions = (
         label: instructor.name,
     }));
 
-export const getLessonVehicleSelectOptions = (vehicles: LessonVehicleOption[]) =>
+export const getLessonVehicleSelectOptions = (
+    vehicles: LessonVehicleOption[],
+) =>
     vehicles.map((vehicle) => ({
         value: vehicle.uuid,
         label: `${vehicle.name} · kat. ${vehicle.category}`,

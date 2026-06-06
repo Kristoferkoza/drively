@@ -26,9 +26,9 @@ import type { LicenseCategory } from '@/lib/category';
 import { createCourseOffer, updateCourseOffer } from '../lib/actions';
 import { courseOfferFormSchema, type CourseOffer } from '../lib/schemas';
 import { CourseOfferBaseFields } from './CourseOfferBaseFields';
-import { getCourseOfferDefaultFormValues } from './course-offer-defaults';
 import { CourseOfferExtrasFields } from './CourseOfferExtrasFields';
 import { CourseOfferFlagsFields } from './CourseOfferFlagsFields';
+import { getCourseOfferDefaultFormValues } from './course-offer-defaults';
 
 interface CourseOfferDialogProps {
     schoolUuid: string;

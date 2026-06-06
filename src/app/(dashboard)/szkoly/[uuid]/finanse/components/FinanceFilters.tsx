@@ -54,11 +54,9 @@ export const FinanceFilters = ({
         setDateRangeFilter(setFilters, 'od', 'do', value);
     };
 
-    const activeFiltersCount = [
-        filters.status,
-        filters.od,
-        filters.do,
-    ].filter(Boolean).length;
+    const activeFiltersCount = [filters.status, filters.od, filters.do].filter(
+        Boolean,
+    ).length;
 
     const clearSheetFilters = () => {
         setFiltersWithPageReset(setFilters, {

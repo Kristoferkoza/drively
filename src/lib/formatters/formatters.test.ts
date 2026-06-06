@@ -11,9 +11,9 @@ import {
 } from './date';
 import { formatChartMoneyTick, formatCompactMoney, formatMoney } from './money';
 import {
+    EMPTY_RATING_LABEL,
     calculatePercent,
     clampPercent,
-    EMPTY_RATING_LABEL,
     formatDuration,
     formatPercent,
     formatRating,

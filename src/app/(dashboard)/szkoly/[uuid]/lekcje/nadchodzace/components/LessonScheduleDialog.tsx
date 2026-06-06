@@ -29,8 +29,8 @@ import type {
 
 import { createLessonAction, rescheduleLessonAction } from '../../lib/actions';
 import { lessonScheduleSchema } from '../../lib/schemas';
-import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
 import { LessonScheduleFields } from './LessonScheduleFields';
+import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
 
 interface LessonScheduleDialogProps {
     schoolUuid: string;

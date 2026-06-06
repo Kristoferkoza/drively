@@ -17,8 +17,8 @@ export const updateMyAvailabilityAction = createAvailabilityAction({
     logLabel: 'updateMyAvailabilityAction',
 });
 
-export const updateMyAvailabilityDateExceptionsAction = createAvailabilityAction(
-    {
+export const updateMyAvailabilityDateExceptionsAction =
+    createAvailabilityAction({
         parse: getDateExceptionsAvailabilityInput,
         getEndpoint: (schoolUuid) =>
             schoolsApiPaths.membershipOwnAvailability.format({ schoolUuid }),
@@ -26,8 +26,7 @@ export const updateMyAvailabilityDateExceptionsAction = createAvailabilityAction
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności instruktora.',
         logLabel: 'updateMyAvailabilityDateExceptionsAction',
-    },
-);
+    });
 
 export const updateSchoolAvailabilityAction = createAvailabilityAction({
     parse: getWeeklyAvailabilityInput,
@@ -38,8 +37,8 @@ export const updateSchoolAvailabilityAction = createAvailabilityAction({
     logLabel: 'updateSchoolAvailabilityAction',
 });
 
-export const updateSchoolAvailabilityDateExceptionsAction = createAvailabilityAction(
-    {
+export const updateSchoolAvailabilityDateExceptionsAction =
+    createAvailabilityAction({
         parse: getDateExceptionsAvailabilityInput,
         getEndpoint: (schoolUuid) =>
             schoolsApiPaths.membershipAvailability.format({ schoolUuid }),
@@ -47,5 +46,4 @@ export const updateSchoolAvailabilityDateExceptionsAction = createAvailabilityAc
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności szkoły.',
         logLabel: 'updateSchoolAvailabilityDateExceptionsAction',
-    },
-);
+    });

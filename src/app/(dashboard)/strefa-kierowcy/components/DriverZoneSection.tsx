@@ -1,5 +1,5 @@
-import { EmptyState } from '@/components/EmptyState';
 import { BgIcon } from '@/components/BgIcon';
+import { EmptyState } from '@/components/EmptyState';
 
 import type { DriverZonePost } from '../lib/schemas';
 import type { DriverZoneSectionDefinition } from '../lib/utils';

@@ -8,8 +8,8 @@ import { getLicenseCategoryShortOptions } from '@/lib/category';
 import { getLicenseCategories } from '@/lib/category/api';
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { EducationalMaterialSubmissionForm } from '../../components/EducationalMaterialSubmissionForm';
 import { DriverZoneModerationInfo } from '../../components/DriverZoneModerationInfo';
+import { EducationalMaterialSubmissionForm } from '../../components/EducationalMaterialSubmissionForm';
 import { getDriverZonePostFilterOptions } from '../../lib/api';
 
 export const metadata: Metadata = {

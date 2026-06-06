@@ -8,10 +8,7 @@ import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import {
-    getDriverZonePostFilterOptions,
-    getDriverZonePosts,
-} from '../lib/api';
+import { getDriverZonePostFilterOptions, getDriverZonePosts } from '../lib/api';
 import type { DriverZonePostKind } from '../lib/schemas';
 import { loadDriverZoneSearchParams } from '../lib/searchParams';
 import { getDriverZoneSectionByKind } from '../lib/utils';

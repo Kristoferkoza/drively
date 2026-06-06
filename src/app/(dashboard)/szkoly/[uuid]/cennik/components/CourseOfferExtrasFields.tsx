@@ -6,10 +6,7 @@ import { FormSection } from '@/components/form-controls';
 import { CheckboxFormField, InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 
-import type {
-    CourseOfferFormData,
-    CourseOfferFormInput,
-} from '../lib/schemas';
+import type { CourseOfferFormData, CourseOfferFormInput } from '../lib/schemas';
 import { toCourseOfferFormExtra } from './course-offer-defaults';
 
 type CourseOfferForm = UseFormReturn<

@@ -68,7 +68,9 @@ function InputGroupAddon({
     onPointerDown,
     ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
-    const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
+    const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (
+        e,
+    ) => {
         onPointerDown?.(e);
 
         if (e.defaultPrevented || e.button !== 0) return;

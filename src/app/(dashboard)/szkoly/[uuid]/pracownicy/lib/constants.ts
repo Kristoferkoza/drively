@@ -25,10 +25,12 @@ const statusFilterValues = [
     'inactive',
 ] as const satisfies StaffStatusFilter[];
 
-export const statusOptions: SelectOption[] = statusFilterValues.map((value) => ({
-    label: getStaffStatusFilterLabel(value),
-    value,
-}));
+export const statusOptions: SelectOption[] = statusFilterValues.map(
+    (value) => ({
+        label: getStaffStatusFilterLabel(value),
+        value,
+    }),
+);
 
 export const accessOptions: SelectOption[] = [
     { label: 'Pełny dostęp', value: 'full' },

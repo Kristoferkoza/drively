@@ -5,19 +5,23 @@ import { useWatch } from 'react-hook-form';
 
 import { DatePickerFormField, InputFormField } from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
-import type { DrivingLesson, LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
+import type {
+    DrivingLesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
 import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
+import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
+import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
 import { getLessonStudentCategory } from './lesson-schedule-defaults';
 import {
     getMatchingLessonInstructors,
     getMatchingLessonVehicles,
 } from './lesson-schedule-options';
-import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
-import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
 
 type LessonScheduleForm = UseFormReturn<
     LessonScheduleFormInput,

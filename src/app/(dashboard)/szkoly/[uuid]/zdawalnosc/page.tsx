@@ -19,9 +19,8 @@ export default async function PassRatePage({
     searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
-    const { limit, offset } = await loadSchoolPassRateSearchParams(
-        searchParams,
-    );
+    const { limit, offset } =
+        await loadSchoolPassRateSearchParams(searchParams);
 
     await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['reviewView'],

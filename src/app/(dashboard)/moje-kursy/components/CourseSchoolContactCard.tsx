@@ -27,20 +27,14 @@ export const CourseSchoolContactCard = ({
             {school.email ? (
                 <Button variant="outline" className="w-full" asChild>
                     <a href={`mailto:${school.email}`}>
-                        <Mail
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
+                        <Mail className="size-4 shrink-0" aria-hidden="true" />
                         Napisz do szkoły
                     </a>
                 </Button>
             ) : school.phone ? (
                 <Button variant="outline" className="w-full" asChild>
                     <a href={`tel:${school.phone.replace(/\s/g, '')}`}>
-                        <Phone
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
+                        <Phone className="size-4 shrink-0" aria-hidden="true" />
                         Zadzwoń do szkoły
                     </a>
                 </Button>

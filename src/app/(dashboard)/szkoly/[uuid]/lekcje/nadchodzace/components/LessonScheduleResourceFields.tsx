@@ -1,6 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form';
 
 import { SingleSelectFormField } from '@/components/form-fields';
+
 import type { LicenseCategoryCode } from '@/lib/category';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 

@@ -13,9 +13,7 @@ export const AnnouncementsList = ({
     onSelect(announcement: Announcement): void;
 }) => {
     if (announcements.length === 0) {
-        return (
-            <EmptyState title="Brak ogłoszeń" variant="inline" />
-        );
+        return <EmptyState title="Brak ogłoszeń" variant="inline" />;
     }
 
     return (
