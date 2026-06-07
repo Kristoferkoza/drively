@@ -1,6 +1,12 @@
 import Link from 'next/link';
 
-import { ArrowRight, CalendarDays, MapPin, UserRound } from 'lucide-react';
+import {
+    ArrowRight,
+    CalendarClock,
+    CalendarDays,
+    MapPin,
+    UserRound,
+} from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
@@ -90,6 +96,18 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             {formatDate(post.publishedAt, { long: true })}
                         </span>
                     </div>
+
+                    {post.kind === 'JOB_OFFER' && post.expiresAt && (
+                        <div className="flex items-center gap-2">
+                            <CalendarClock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Ważna do {formatDate(post.expiresAt)}
+                            </span>
+                        </div>
+                    )}
                 </div>
 
                 <Button asChild variant="outline" size="sm">

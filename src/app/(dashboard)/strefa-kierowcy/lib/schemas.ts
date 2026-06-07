@@ -29,7 +29,16 @@ export const driverZonePostSchema = z.object({
     licenseCategory: z.string(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
+    expiresAt: dateTimeSchema.nullable(),
 });
+
+const requiredUrlSchema = z
+    .string()
+    .trim()
+    .min(1, 'Podaj link do aplikowania.')
+    .refine((value) => z.url().safeParse(value).success, {
+        message: 'Podaj poprawny adres URL.',
+    });
 
 const optionalUrlSchema = z
     .string()
@@ -58,6 +67,40 @@ export const educationalMaterialSubmissionFormSchema = z.object({
     externalUrl: optionalUrlSchema.default(''),
     city: z.string().trim().max(120).default(''),
     licenseCategory: z.string().trim().max(10).default(''),
+    tags: z.array(z.string()).default([]),
+});
+
+export const jobOfferSubmissionFormSchema = z.object({
+    title: z
+        .string()
+        .trim()
+        .min(5, 'Tytuł musi mieć co najmniej 5 znaków.')
+        .max(180, 'Tytuł może mieć maksymalnie 180 znaków.'),
+    excerpt: z
+        .string()
+        .trim()
+        .min(20, 'Krótki opis musi mieć co najmniej 20 znaków.')
+        .max(280, 'Krótki opis może mieć maksymalnie 280 znaków.'),
+    content: z
+        .string()
+        .trim()
+        .min(80, 'Opis oferty musi mieć co najmniej 80 znaków.'),
+    organizationName: z
+        .string()
+        .trim()
+        .min(2, 'Podaj nazwę firmy publikującej ofertę.')
+        .max(150, 'Nazwa firmy może mieć maksymalnie 150 znaków.'),
+    externalUrl: requiredUrlSchema,
+    city: z
+        .string()
+        .trim()
+        .min(2, 'Podaj lokalizację oferty.')
+        .max(120, 'Miasto może mieć maksymalnie 120 znaków.'),
+    licenseCategory: z
+        .string()
+        .trim()
+        .min(1, 'Podaj wymaganą kategorię prawa jazdy.')
+        .max(10, 'Kategoria prawa jazdy może mieć maksymalnie 10 znaków.'),
     tags: z.array(z.string()).default([]),
 });
 
@@ -98,4 +141,7 @@ export type DriverZonePostFilterOptions = z.infer<
 
 export type EducationalMaterialSubmissionFormData = z.infer<
     typeof educationalMaterialSubmissionFormSchema
+>;
+export type JobOfferSubmissionFormData = z.infer<
+    typeof jobOfferSubmissionFormSchema
 >;

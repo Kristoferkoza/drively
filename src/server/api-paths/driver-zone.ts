@@ -8,4 +8,7 @@ export const driverZoneApiPaths = {
     educationalMaterialSubmissions: path(
         '/api/v1/driver-zone/educational-material-submissions/',
     ),
+    jobOfferSubmissions: path(
+        '/api/v1/driver-zone/job-offer-submissions/',
+    ),
 } as const;

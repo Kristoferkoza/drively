@@ -15,11 +15,12 @@ The module is intentionally organized as one sidebar entry with separate interna
 - `/strefa-kierowcy/aktualnosci` - legal and regulatory updates published by the Drively administration.
 - `/strefa-kierowcy/aktualnosci/[postUuid]` - details of a single legal update.
 - `/strefa-kierowcy/praca` - job offers from transport, logistics and courier companies.
+- `/strefa-kierowcy/praca/zglos` - authenticated submission form for job offers.
 - `/strefa-kierowcy/praca/[postUuid]` - details of a single job offer.
 
 The hub should stay focused on choosing an area. Do not mix all posts into one default feed on `/strefa-kierowcy`; posts should be listed on the dedicated subpages so the user's intent stays clear.
 
-Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter together with URL filters. Supported list filters are `szukaj` -> backend `search`, `kategoria` -> backend `licenseCategory`, `tag` and `miasto` -> backend `city`. Filter option lists come from `/api/v1/driver-zone/post-filters/` through `driverZoneApiPaths.postFilters`, scoped to the current `kind`. Details pages read `/api/v1/driver-zone/posts/{postUuid}/` through `driverZoneApiPaths.postDetail` and verify that the returned post kind matches the current route before rendering. The backend still owns the moderation and published-content filtering rules.
+Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter together with URL filters. Supported list filters are `szukaj` -> backend `search`, `kategoria` -> backend `licenseCategory`, `tag` and `miasto` -> backend `city`. Filter option lists come from `/api/v1/driver-zone/post-filters/` through `driverZoneApiPaths.postFilters`, scoped to the current `kind`. Details pages read `/api/v1/driver-zone/posts/{postUuid}/` through `driverZoneApiPaths.postDetail` and verify that the returned post kind matches the current route before rendering. Job-offer details and cards display `expiresAt` when the backend returns an expiration date. The backend still owns the moderation, expiration and published-content filtering rules.
 
 ## Moderation rules
 
@@ -27,7 +28,7 @@ Legal updates are admin-only content. They should include a source label or sour
 
 Educational materials can be submitted by authenticated dashboard users from `/strefa-kierowcy/materialy/zglos`. The form sends data to `/api/v1/driver-zone/educational-material-submissions/`; submitted posts enter the `PENDING` state and only become visible after moderation changes them to `PUBLISHED`.
 
-Job offers may be submitted by external authors in a later iteration, using the same moderation model.
+Job offers can be submitted by authenticated dashboard users from `/strefa-kierowcy/praca/zglos`. The form sends data to `/api/v1/driver-zone/job-offer-submissions/`; submitted offers enter the `PENDING` state and only become visible after moderation changes them to `PUBLISHED`.
 
 User submissions enforce the backend cooldown from `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS`, currently 5 minutes between consecutive submissions from the same author. This keeps the module from becoming a spam feed before fuller moderation tooling exists.
 
@@ -47,6 +48,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `page.tsx` renders only the hub cards.
 - `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`.
 - `materialy/zglos/page.tsx` renders the educational material submission form and fetches license category/tag options for the form.
+- `praca/zglos/page.tsx` renders the job-offer submission form and fetches license category/tag options for the form.
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
 - `lib/schemas.ts` validates driver-zone API payloads.
 - `lib/api.ts` keeps server-only API reads and submission mutations.
@@ -58,5 +60,6 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout.
 - `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
+- `JobOfferSubmissionForm` owns the client-side form composition for job-offer submissions and delegates persistence to `lib/actions.ts`.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.

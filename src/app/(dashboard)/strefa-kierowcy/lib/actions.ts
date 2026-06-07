@@ -8,14 +8,25 @@ import {
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
-import { submitEducationalMaterialService } from './api';
+import {
+    submitEducationalMaterialService,
+    submitJobOfferService,
+} from './api';
 import {
     educationalMaterialSubmissionFormSchema,
+    jobOfferSubmissionFormSchema,
     type EducationalMaterialSubmissionFormData,
+    type JobOfferSubmissionFormData,
 } from './schemas';
 
-const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane zgłoszenia materiału.';
-const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się wysłać zgłoszenia materiału.';
+const INVALID_MATERIAL_DATA_MESSAGE =
+    'Nieprawidłowe dane zgłoszenia materiału.';
+const UNEXPECTED_MATERIAL_ERROR_MESSAGE =
+    'Nie udało się wysłać zgłoszenia materiału.';
+const INVALID_JOB_OFFER_DATA_MESSAGE =
+    'Nieprawidłowe dane zgłoszenia oferty pracy.';
+const UNEXPECTED_JOB_OFFER_ERROR_MESSAGE =
+    'Nie udało się wysłać zgłoszenia oferty pracy.';
 
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
@@ -37,6 +48,25 @@ const getEducationalMaterialSubmissionInput = (
         excerpt: getStringValue(formData, 'excerpt'),
         content: getStringValue(formData, 'content'),
         authorName: getStringValue(formData, 'authorName'),
+        organizationName: getStringValue(formData, 'organizationName'),
+        externalUrl: getStringValue(formData, 'externalUrl'),
+        city: getStringValue(formData, 'city'),
+        licenseCategory: getStringValue(formData, 'licenseCategory'),
+        tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+const getJobOfferSubmissionInput = (
+    formData: FormData,
+): ValidationResult<JobOfferSubmissionFormData> => {
+    const parsed = jobOfferSubmissionFormSchema.safeParse({
+        title: getStringValue(formData, 'title'),
+        excerpt: getStringValue(formData, 'excerpt'),
+        content: getStringValue(formData, 'content'),
         organizationName: getStringValue(formData, 'organizationName'),
         externalUrl: getStringValue(formData, 'externalUrl'),
         city: getStringValue(formData, 'city'),
@@ -72,14 +102,49 @@ export const submitEducationalMaterial = createMutationAction<
                 success: false,
                 message: await getApiErrorMessage(
                     error,
-                    UNEXPECTED_ERROR_MESSAGE,
+                    UNEXPECTED_MATERIAL_ERROR_MESSAGE,
                 ),
             };
         }
 
-        return { success: false, message: UNEXPECTED_ERROR_MESSAGE };
+        return { success: false, message: UNEXPECTED_MATERIAL_ERROR_MESSAGE };
     },
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    invalidMessage: INVALID_MATERIAL_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_MATERIAL_ERROR_MESSAGE,
     logLabel: 'submitEducationalMaterial',
+});
+
+export const submitJobOffer = createMutationAction<
+    JobOfferSubmissionFormData,
+    Awaited<ReturnType<typeof submitJobOfferService>>,
+    FormState
+>({
+    parse: getJobOfferSubmissionInput,
+    mutate: submitJobOfferService,
+    revalidate: () => [
+        driverZoneRoutes.hub.format(),
+        driverZoneRoutes.jobOffers.format(),
+    ],
+    success: () => ({
+        success: true,
+        message: 'Oferta pracy została wysłana do weryfikacji.',
+        description:
+            'Po akceptacji przez administrację pojawi się w Strefie kierowcy.',
+    }),
+    catchError: async ({ error }) => {
+        if (error instanceof Response) {
+            return {
+                success: false,
+                message: await getApiErrorMessage(
+                    error,
+                    UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
+                ),
+            };
+        }
+
+        return { success: false, message: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE };
+    },
+    invalidMessage: INVALID_JOB_OFFER_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
+    logLabel: 'submitJobOffer',
 });

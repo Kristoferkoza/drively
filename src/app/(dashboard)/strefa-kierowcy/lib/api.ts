@@ -14,6 +14,7 @@ import {
     type DriverZonePostKindOption,
     type DriverZonePostsResponse,
     type EducationalMaterialSubmissionFormData,
+    type JobOfferSubmissionFormData,
 } from './schemas';
 
 export interface DriverZonePostsParams {
@@ -104,6 +105,30 @@ export const submitEducationalMaterialService = async (
     const response = await api.post(
         driverZoneApiPaths.educationalMaterialSubmissions.format(),
         toEducationalMaterialSubmissionPayload(input),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+const toJobOfferSubmissionPayload = (input: JobOfferSubmissionFormData) => ({
+    title: input.title,
+    excerpt: input.excerpt,
+    content: input.content,
+    organizationName: input.organizationName,
+    externalUrl: input.externalUrl,
+    city: input.city,
+    licenseCategory: input.licenseCategory,
+    tags: input.tags,
+});
+
+export const submitJobOfferService = async (
+    input: JobOfferSubmissionFormData,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.jobOfferSubmissions.format(),
+        toJobOfferSubmissionPayload(input),
     );
 
     if (!response.ok) throw response;

@@ -22,6 +22,34 @@ interface DriverZoneKindPageProps {
     searchParams: Promise<SearchParams>;
 }
 
+interface DriverZoneSubmissionAction {
+    href: string;
+    label: string;
+}
+
+const getDriverZoneSubmissionAction = (
+    kind: DriverZonePostKind,
+): DriverZoneSubmissionAction | null => {
+    switch (kind) {
+        case 'EDUCATIONAL_MATERIAL':
+            return {
+                href: driverZoneRoutes.educationalMaterialSubmission.format(),
+                label: 'Zgłoś materiał',
+            };
+        case 'JOB_OFFER':
+            return {
+                href: driverZoneRoutes.jobOfferSubmission.format(),
+                label: 'Zgłoś ofertę',
+            };
+        case 'LEGAL_UPDATE':
+            return null;
+        default: {
+            const _exhaustive: never = kind;
+            return _exhaustive;
+        }
+    }
+};
+
 export const DriverZoneKindPage = async ({
     kind,
     searchParams,
@@ -30,6 +58,7 @@ export const DriverZoneKindPage = async ({
     const { szukaj, kategoria, tag, miasto, limit, offset } =
         await loadDriverZoneSearchParams(searchParams);
     const hasActiveFilters = Boolean(szukaj || kategoria || tag || miasto);
+    const submissionAction = getDriverZoneSubmissionAction(kind);
     const [posts, filterOptions] = await Promise.all([
         getDriverZonePosts({
             kind: section.kind,
@@ -53,16 +82,14 @@ export const DriverZoneKindPage = async ({
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
-                {kind === 'EDUCATIONAL_MATERIAL' && (
+                {submissionAction && (
                     <Button asChild size="sm">
-                        <Link
-                            href={driverZoneRoutes.educationalMaterialSubmission.format()}
-                        >
+                        <Link href={submissionAction.href}>
                             <Plus
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            Zgłoś materiał
+                            {submissionAction.label}
                         </Link>
                     </Button>
                 )}

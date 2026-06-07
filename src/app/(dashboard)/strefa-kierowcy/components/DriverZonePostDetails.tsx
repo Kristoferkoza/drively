@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import {
     ArrowUpRight,
+    CalendarClock,
     CalendarDays,
     LinkIcon,
     MapPin,
@@ -87,6 +88,18 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 aria-hidden="true"
                             />
                             <span>{post.city}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'JOB_OFFER' && post.expiresAt && (
+                        <div className="flex items-center gap-2">
+                            <CalendarClock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Ważna do {formatDate(post.expiresAt)}
+                            </span>
                         </div>
                     )}
                 </div>
