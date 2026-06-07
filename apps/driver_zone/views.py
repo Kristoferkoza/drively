@@ -12,8 +12,9 @@ from apps.driver_zone.selectors.posts import (
     get_driver_zone_filter_options,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
+    get_saved_driver_zone_post_ids,
+    get_saved_educational_material_page,
     get_saved_job_offer_page,
-    get_saved_job_offer_post_ids,
 )
 from apps.driver_zone.serializers import (
     DriverZoneEducationalMaterialSubmissionSerializer,
@@ -28,6 +29,10 @@ from apps.driver_zone.services.saved_job_offers import (
     remove_saved_job_offer_for_user,
     save_job_offer_for_user,
 )
+from apps.driver_zone.services.saved_materials import (
+    remove_saved_educational_material_for_user,
+    save_educational_material_for_user,
+)
 from apps.driver_zone.services.submissions import (
     create_educational_material_submission,
     create_job_offer_submission,
@@ -36,7 +41,7 @@ from apps.driver_zone.services.submissions import (
 
 def serialize_driver_zone_posts(*, request, posts, total_count):
     items = list(posts)
-    saved_post_ids = get_saved_job_offer_post_ids(user=request.user, posts=items)
+    saved_post_ids = get_saved_driver_zone_post_ids(user=request.user, posts=items)
     serializer = DriverZonePostListResponseSerializer(
         {
             "items": items,
@@ -48,12 +53,20 @@ def serialize_driver_zone_posts(*, request, posts, total_count):
 
 
 def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200_OK):
-    saved_post_ids = get_saved_job_offer_post_ids(user=request.user, posts=[post])
+    saved_post_ids = get_saved_driver_zone_post_ids(user=request.user, posts=[post])
     serializer = DriverZonePostSerializer(
         post,
         context={"request": request, "saved_post_ids": saved_post_ids},
     )
     return Response(serializer.data, status=response_status)
+
+
+def get_published_educational_material_or_404(post_uuid):
+    post = get_published_driver_zone_post_by_uuid(post_uuid)
+    if not post or post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
+        raise NotFound()
+
+    return post
 
 
 def get_published_job_offer_or_404(post_uuid):
@@ -143,6 +156,38 @@ class DriverZoneJobOfferSubmissionView(APIView):
             post=post,
             response_status=status.HTTP_201_CREATED,
         )
+
+
+class DriverZoneSavedEducationalMaterialListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_saved_educational_material_page(
+            user=request.user,
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_posts(
+            request=request,
+            posts=page.items,
+            total_count=page.total_count,
+        )
+
+
+class DriverZoneSavedEducationalMaterialView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, post_uuid):
+        post = get_published_educational_material_or_404(post_uuid)
+        save_educational_material_for_user(user=request.user, post=post)
+        return serialize_driver_zone_post(request=request, post=post)
+
+    def delete(self, request, post_uuid):
+        post = get_published_educational_material_or_404(post_uuid)
+        remove_saved_educational_material_for_user(user=request.user, post=post)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DriverZoneSavedJobOfferListView(APIView):

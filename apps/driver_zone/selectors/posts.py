@@ -15,6 +15,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZonePost,
+    DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
     DriverZoneTag,
 )
@@ -99,16 +100,74 @@ def has_posts_in_salary_range(
     return filter_job_salary_range(queryset, salary_range).exists()
 
 
-def get_saved_job_offer_post_ids(*, user, posts: Iterable[DriverZonePost]) -> set[int]:
-    post_ids = [post.pk for post in posts if post.kind == DriverZonePostKind.JOB_OFFER]
-    if not post_ids:
+def get_saved_driver_zone_post_ids(
+    *,
+    user,
+    posts: Iterable[DriverZonePost],
+) -> set[int]:
+    if not user.is_authenticated:
         return set()
 
-    return set(
-        DriverZoneSavedJobOffer.objects.filter(
+    material_post_ids = [
+        post.pk
+        for post in posts
+        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+    ]
+    job_offer_post_ids = [
+        post.pk for post in posts if post.kind == DriverZonePostKind.JOB_OFFER
+    ]
+    saved_post_ids: set[int] = set()
+
+    if material_post_ids:
+        saved_post_ids.update(
+            DriverZoneSavedEducationalMaterial.objects.filter(
+                user=user,
+                post_id__in=material_post_ids,
+            ).values_list("post_id", flat=True)
+        )
+
+    if job_offer_post_ids:
+        saved_post_ids.update(
+            DriverZoneSavedJobOffer.objects.filter(
+                user=user,
+                post_id__in=job_offer_post_ids,
+            ).values_list("post_id", flat=True)
+        )
+
+    return saved_post_ids
+
+
+def saved_educational_material_rows_for_user(
+    *,
+    user,
+) -> QuerySet[DriverZoneSavedEducationalMaterial]:
+    now = timezone.now()
+    return (
+        DriverZoneSavedEducationalMaterial.objects.filter(
             user=user,
-            post_id__in=post_ids,
-        ).values_list("post_id", flat=True)
+            post__status=DriverZonePostStatus.PUBLISHED,
+            post__kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            post__published_at__lte=now,
+        )
+        .select_related("post", "post__author")
+        .prefetch_related("post__tags")
+        .order_by("-created_at")
+    )
+
+
+def get_saved_educational_material_page(
+    *,
+    user,
+    offset: int,
+    limit: int,
+) -> DriverZonePostPage:
+    queryset = saved_educational_material_rows_for_user(user=user)
+    total_count = queryset.count()
+    rows = list(queryset[offset : offset + limit])
+
+    return DriverZonePostPage(
+        items=[row.post for row in rows],
+        total_count=total_count,
     )
 
 

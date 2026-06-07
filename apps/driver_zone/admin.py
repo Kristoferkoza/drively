@@ -1,6 +1,11 @@
 from django.contrib import admin
 
-from .models import DriverZonePost, DriverZoneSavedJobOffer, DriverZoneTag
+from .models import (
+    DriverZonePost,
+    DriverZoneSavedEducationalMaterial,
+    DriverZoneSavedJobOffer,
+    DriverZoneTag,
+)
 
 
 @admin.register(DriverZoneTag)
@@ -57,9 +62,18 @@ class DriverZonePostAdmin(admin.ModelAdmin):
     filter_horizontal = ("tags",)
 
 
-@admin.register(DriverZoneSavedJobOffer)
-class DriverZoneSavedJobOfferAdmin(admin.ModelAdmin):
+class DriverZoneSavedPostAdmin(admin.ModelAdmin):
     list_display = ("user", "post", "created_at")
     list_filter = ("created_at",)
     search_fields = ("user__email", "post__title", "post__organization_name")
     readonly_fields = ("created_at",)
+
+
+@admin.register(DriverZoneSavedJobOffer)
+class DriverZoneSavedJobOfferAdmin(DriverZoneSavedPostAdmin):
+    pass
+
+
+@admin.register(DriverZoneSavedEducationalMaterial)
+class DriverZoneSavedEducationalMaterialAdmin(DriverZoneSavedPostAdmin):
+    pass

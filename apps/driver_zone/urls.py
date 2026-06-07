@@ -7,6 +7,8 @@ from apps.driver_zone.views import (
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
     DriverZonePostListView,
+    DriverZoneSavedEducationalMaterialListView,
+    DriverZoneSavedEducationalMaterialView,
     DriverZoneSavedJobOfferListView,
     DriverZoneSavedJobOfferView,
 )
@@ -17,6 +19,16 @@ urlpatterns = [
         "posts/<uuid:post_uuid>/",
         DriverZonePostDetailView.as_view(),
         name="driver-zone-post-detail",
+    ),
+    path(
+        "saved-materials/",
+        DriverZoneSavedEducationalMaterialListView.as_view(),
+        name="driver-zone-saved-material-list",
+    ),
+    path(
+        "posts/<uuid:post_uuid>/saved-material/",
+        DriverZoneSavedEducationalMaterialView.as_view(),
+        name="driver-zone-saved-material",
     ),
     path(
         "saved-job-offers/",

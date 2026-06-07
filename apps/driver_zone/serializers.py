@@ -6,7 +6,12 @@ from apps.driver_zone.choices import (
     DriverZoneJobWorkMode,
     DriverZonePostKind,
 )
-from apps.driver_zone.models import DriverZonePost, DriverZoneSavedJobOffer, DriverZoneTag
+from apps.driver_zone.models import (
+    DriverZonePost,
+    DriverZoneSavedEducationalMaterial,
+    DriverZoneSavedJobOffer,
+    DriverZoneTag,
+)
 
 
 class DriverZoneSubmissionTagMixin:
@@ -338,7 +343,10 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         )
 
     def get_isSaved(self, post):
-        if post.kind != DriverZonePostKind.JOB_OFFER:
+        if post.kind not in (
+            DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            DriverZonePostKind.JOB_OFFER,
+        ):
             return False
 
         saved_post_ids = self.context.get("saved_post_ids")
@@ -348,6 +356,12 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if not request or not request.user.is_authenticated:
             return False
+
+        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL:
+            return DriverZoneSavedEducationalMaterial.objects.filter(
+                user=request.user,
+                post=post,
+            ).exists()
 
         return DriverZoneSavedJobOffer.objects.filter(
             user=request.user,

@@ -10,7 +10,7 @@
 - `LEGAL_UPDATE` - legal and regulatory updates. These are admin-only editorial posts.
 - `JOB_OFFER` - job offers for drivers from transport, logistics, courier or passenger-transport companies.
 
-Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
+Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial`, which keeps one saved row per user and material without adding per-user state to `DriverZonePost`. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
 
 Posts have a moderation status:
 
@@ -33,6 +33,9 @@ Endpoints:
 
 - `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `limit` and `offset` query params.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished, future-published or expired job-offer content.
+- `GET saved-materials/` - paginated list of the current user's saved, still-public educational materials. Unpublished materials are omitted from the response.
+- `POST posts/<uuid>/saved-material/` - idempotently saves a published educational material for the current user. Returns `404` for non-material or unpublished posts.
+- `DELETE posts/<uuid>/saved-material/` - removes the current user's saved educational material entry.
 - `GET saved-job-offers/` - paginated list of the current user's saved, still-public job offers. Expired or unpublished offers are omitted from the response.
 - `POST posts/<uuid>/saved-job-offer/` - idempotently saves a published job offer for the current user. Returns `404` for non-job-offer, unpublished or expired posts.
 - `DELETE posts/<uuid>/saved-job-offer/` - removes the current user's saved job offer entry.
@@ -53,7 +56,9 @@ Job offers can be submitted by authenticated dashboard users through `job-offer-
 
 `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS` is set to 5 minutes. Submission services must call `validate_publication_cooldown()` before creating a new user-submitted post to prevent spam bursts.
 
-## Saved job offers
+## Saved content
+
+Saved educational materials are user-specific and intentionally limited to `EDUCATIONAL_MATERIAL` posts. The save endpoint uses the same public visibility rules as material details, so users cannot save pending, rejected, archived or future-published materials. The list endpoint returns only saved materials that are still public.
 
 Saved job offers are user-specific and intentionally limited to `JOB_OFFER` posts. The save endpoint uses the same public visibility rules as job-offer details, so users cannot save pending, rejected, archived, future-published or expired offers. The list endpoint returns only saved offers that are still public, which prevents dead recruitment links from resurfacing in the dashboard.
 
