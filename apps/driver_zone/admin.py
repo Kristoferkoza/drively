@@ -113,7 +113,7 @@ class DriverZoneEducationalMaterialRatingAdmin(admin.ModelAdmin):
 
 @admin.register(DriverZoneContentReport)
 class DriverZoneContentReportAdmin(admin.ModelAdmin):
-    list_display = ("post", "reason", "user", "updated_at")
-    list_filter = ("reason", "updated_at")
+    list_display = ("post", "reason", "status", "user", "resolved_by", "updated_at")
+    list_filter = ("status", "reason", "updated_at", "resolved_at")
     search_fields = ("post__title", "post__organization_name", "user__email", "note")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at", "resolved_at")

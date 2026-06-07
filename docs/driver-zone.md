@@ -10,7 +10,7 @@
 - `LEGAL_UPDATE` - legal and regulatory updates. These are admin-only editorial posts.
 - `JOB_OFFER` - job offers for drivers from transport, logistics, courier or passenger-transport companies.
 
-Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial`, marked as completed through `DriverZoneCompletedEducationalMaterial` and rated through `DriverZoneEducationalMaterialRating`; these models keep one user-specific row per material without adding per-user progress state to `DriverZonePost`. Material ratings update aggregate `rating_average` and `rating_count` fields on the shared post so lists can display rating summaries without per-row aggregation. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. Published posts can also be reported through `DriverZoneContentReport`; the post stores `report_count` for moderation queues and is automatically moved back to `PENDING` after repeated user reports. Job offers can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
+Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial`, marked as completed through `DriverZoneCompletedEducationalMaterial` and rated through `DriverZoneEducationalMaterialRating`; these models keep one user-specific row per material without adding per-user progress state to `DriverZonePost`. Material ratings update aggregate `rating_average` and `rating_count` fields on the shared post so lists can display rating summaries without per-row aggregation. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. Published posts can also be reported through `DriverZoneContentReport`; the post stores the number of open reports in `report_count` for moderation queues and is automatically moved back to `PENDING` after repeated user reports. Reports use `OPEN`/`RESOLVED` statuses so moderation can keep historical rows without keeping resolved posts in the active queue. Job offers can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
 
 Posts have a moderation status:
 
@@ -46,7 +46,9 @@ Endpoints:
 - `DELETE posts/<uuid>/saved-job-offer/` - removes the current user's saved job offer entry.
 - `POST educational-material-submissions/` - authenticated user submission for educational materials. The endpoint creates `PENDING` posts only and applies the 5-minute cooldown.
 - `POST job-offer-submissions/` - authenticated user submission for job offers. The endpoint creates `PENDING` posts only and applies the same cooldown.
-- `POST posts/<uuid>/report/` - creates or updates the current user's report for a published post. Reasons are `SPAM`, `SCAM`, `OUTDATED`, `FACTUAL_ERROR`, `RULES_VIOLATION` and `OTHER`. Returns whether the post was auto-hidden after crossing the report threshold.
+- `POST posts/<uuid>/report/` - creates or reopens the current user's report for a published post. Reasons are `SPAM`, `SCAM`, `OUTDATED`, `FACTUAL_ERROR`, `RULES_VIOLATION` and `OTHER`. Returns whether the post was auto-hidden after crossing the report threshold.
+- `GET moderation/reports/` - staff-only paginated queue of posts with open reports. Each item includes the post summary, open report count, moderation note and latest open reports.
+- `POST moderation/posts/<uuid>/resolve-reports/` - staff-only moderation action for a reported post. `action=RESTORE` republishes the post and resolves open reports; `action=ARCHIVE` archives the post and resolves open reports. Optional `note` is stored as the moderation/resolution note.
 - `GET post-kinds/` - stable list of supported kind values and labels.
 - `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
 
@@ -62,7 +64,9 @@ Job offers can be submitted by authenticated dashboard users through `job-offer-
 
 `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS` is set to 5 minutes. Submission services must call `validate_publication_cooldown()` before creating a new user-submitted post to prevent spam bursts.
 
-Users can report any currently published Driver Zone post from the detail view. A user has one active report per post; sending another report updates the reason and note instead of increasing the count. `DRIVER_ZONE_REPORT_AUTO_HIDE_THRESHOLD` is currently 5 reports. When a published post reaches that threshold, the backend changes it to `PENDING`, clears reviewer metadata, stores a moderation note and removes it from public list/detail endpoints until a moderator republishes or rejects it.
+Users can report any currently published Driver Zone post from the detail view. A user has one open report per post; sending another report updates the reason and note instead of increasing the count. If the same user reports the post again after moderation resolved their previous report, the backend reopens that row and counts it again. `DRIVER_ZONE_REPORT_AUTO_HIDE_THRESHOLD` is currently 5 open reports. When a published post reaches that threshold, the backend changes it to `PENDING`, clears reviewer metadata, stores a moderation note and removes it from public list/detail endpoints until a moderator restores or archives it.
+
+Staff users can review the active report queue through `moderation/reports/`. Restoring a post publishes it again, records the reviewer and clears `report_count`; archiving a post hides it permanently without deleting the post or report history. Both actions mark all open reports for that post as `RESOLVED` and store the resolution note on the report rows.
 
 ## Saved content
 
@@ -70,7 +74,7 @@ Saved educational materials are user-specific and intentionally limited to `EDUC
 
 Completed educational materials are user-specific and intentionally limited to `EDUCATIONAL_MATERIAL` posts. Completion is independent from saving, so a user can keep a material on the saved list, mark it as completed, or do both. The completed list returns only materials that are still public.
 
-Content reports are user-specific and intentionally limited to published posts. They are independent from saved/completed/rating state and are stored in `DriverZoneContentReport` so moderation can inspect reporter, reason, optional note and timestamps.
+Content reports are user-specific and intentionally limited to published posts. They are independent from saved/completed/rating state and are stored in `DriverZoneContentReport` so moderation can inspect reporter, reason, optional note, status, resolution metadata and timestamps.
 
 Material ratings are user-specific and intentionally limited to published `EDUCATIONAL_MATERIAL` posts. A user can keep one active rating per material, update it idempotently and remove it later. Rating writes recalculate `rating_average` and `rating_count` immediately, which keeps list/detail payloads simple and avoids expensive aggregate queries in normal read paths.
 

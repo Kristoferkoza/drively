@@ -6,6 +6,7 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
+    DriverZoneContentReportStatus,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobSalaryRange,
@@ -41,6 +42,12 @@ class DriverZonePostFilters:
 
 @dataclass(frozen=True)
 class DriverZonePostPage:
+    items: Iterable[DriverZonePost]
+    total_count: int
+
+
+@dataclass(frozen=True)
+class DriverZoneModerationQueuePage:
     items: Iterable[DriverZonePost]
     total_count: int
 
@@ -121,6 +128,7 @@ def get_reported_driver_zone_post_ids(
         DriverZoneContentReport.objects.filter(
             user=user,
             post_id__in=post_ids,
+            status=DriverZoneContentReportStatus.OPEN,
         ).values_list("post_id", flat=True)
     )
 
@@ -308,6 +316,40 @@ def get_saved_job_offer_page(
         items=[row.post for row in rows],
         total_count=total_count,
     )
+
+
+def reported_driver_zone_posts_for_moderation() -> QuerySet[DriverZonePost]:
+    return (
+        DriverZonePost.objects.filter(
+            report_count__gt=0,
+            content_reports__status=DriverZoneContentReportStatus.OPEN,
+        )
+        .exclude(status=DriverZonePostStatus.ARCHIVED)
+        .select_related("author", "reviewed_by")
+        .prefetch_related("tags", "content_reports", "content_reports__user")
+        .distinct()
+        .order_by("-report_count", "-updated_at")
+    )
+
+
+def get_reported_driver_zone_post_page_for_moderation(
+    *,
+    offset: int,
+    limit: int,
+) -> DriverZoneModerationQueuePage:
+    queryset = reported_driver_zone_posts_for_moderation()
+    total_count = queryset.count()
+
+    return DriverZoneModerationQueuePage(
+        items=list(queryset[offset : offset + limit]),
+        total_count=total_count,
+    )
+
+
+def get_reported_driver_zone_post_for_moderation_by_uuid(
+    post_uuid,
+) -> DriverZonePost | None:
+    return reported_driver_zone_posts_for_moderation().filter(uuid=post_uuid).first()
 
 
 def filter_driver_zone_posts(

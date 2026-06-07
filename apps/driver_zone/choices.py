@@ -54,6 +54,16 @@ class DriverZonePostSort(models.TextChoices):
     HIGHEST_RATED = "HIGHEST_RATED", "Najwyżej oceniane"
 
 
+class DriverZoneModerationAction(models.TextChoices):
+    RESTORE = "RESTORE", "Przywróć publikację"
+    ARCHIVE = "ARCHIVE", "Zarchiwizuj"
+
+
+class DriverZoneContentReportStatus(models.TextChoices):
+    OPEN = "OPEN", "Otwarte"
+    RESOLVED = "RESOLVED", "Rozwiązane"
+
+
 class DriverZoneContentReportReason(models.TextChoices):
     SPAM = "SPAM", "Spam"
     SCAM = "SCAM", "Oszustwo"

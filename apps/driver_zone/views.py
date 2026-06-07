@@ -1,6 +1,6 @@
 from rest_framework import status
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -15,7 +15,9 @@ from apps.driver_zone.selectors.posts import (
     get_driver_zone_material_rating_values,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
+    get_reported_driver_zone_post_for_moderation_by_uuid,
     get_reported_driver_zone_post_ids,
+    get_reported_driver_zone_post_page_for_moderation,
     get_saved_driver_zone_post_ids,
     get_saved_educational_material_page,
     get_saved_job_offer_page,
@@ -26,6 +28,8 @@ from apps.driver_zone.serializers import (
     DriverZoneEducationalMaterialRatingSerializer,
     DriverZoneEducationalMaterialSubmissionSerializer,
     DriverZoneJobOfferSubmissionSerializer,
+    DriverZoneModerationQueueResponseSerializer,
+    DriverZoneModerationResolveSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
@@ -36,7 +40,10 @@ from apps.driver_zone.services.completed_materials import (
     complete_educational_material_for_user,
     remove_completed_educational_material_for_user,
 )
-from apps.driver_zone.services.content_reports import report_driver_zone_post
+from apps.driver_zone.services.content_reports import (
+    report_driver_zone_post,
+    resolve_driver_zone_post_reports,
+)
 from apps.driver_zone.services.material_ratings import (
     rate_educational_material_for_user,
     remove_educational_material_rating_for_user,
@@ -111,6 +118,16 @@ def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200
         },
     )
     return Response(serializer.data, status=response_status)
+
+
+def serialize_driver_zone_moderation_queue(*, posts, total_count):
+    serializer = DriverZoneModerationQueueResponseSerializer(
+        {
+            "items": list(posts),
+            "totalCount": total_count,
+        }
+    )
+    return Response(serializer.data)
 
 
 def get_published_educational_material_or_404(post_uuid):
@@ -351,6 +368,49 @@ class DriverZoneContentReportView(APIView):
             }
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class DriverZoneModerationReportQueueView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_reported_driver_zone_post_page_for_moderation(
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_moderation_queue(
+            posts=page.items,
+            total_count=page.total_count,
+        )
+
+
+class DriverZoneModerationResolveReportsView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def post(self, request, post_uuid):
+        post = get_reported_driver_zone_post_for_moderation_by_uuid(post_uuid)
+        if not post:
+            raise NotFound()
+
+        serializer = DriverZoneModerationResolveSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = resolve_driver_zone_post_reports(
+            moderator=request.user,
+            post=post,
+            action=serializer.validated_data["action"],
+            note=serializer.validated_data.get("note", ""),
+        )
+
+        return Response(
+            {
+                "uuid": str(result.post.uuid),
+                "status": result.post.status,
+                "statusLabel": result.post.get_status_display(),
+                "resolvedCount": result.resolved_count,
+            }
+        )
 
 
 class DriverZonePostKindListView(APIView):
