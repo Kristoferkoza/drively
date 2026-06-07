@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.driver_zone.choices import (
+    DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -96,6 +97,8 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
         title="Kierowca kat. B do dostaw miejskich",
         city="Warszawa",
         license_category="B",
+        job_offer_type=DriverZoneJobOfferType.DELIVERY_DRIVER,
+        job_work_mode=DriverZoneJobWorkMode.LOCAL,
         tags=[job_tag],
     )
     create_post(
@@ -103,6 +106,8 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
         title="Kierowca C+E w transporcie międzynarodowym",
         city="Poznań",
         license_category="C+E",
+        job_offer_type=DriverZoneJobOfferType.DRIVER_CATEGORY_CE,
+        job_work_mode=DriverZoneJobWorkMode.INTERNATIONAL,
         tags=[job_tag],
     )
     create_post(
@@ -120,6 +125,8 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
             "licenseCategory": "B",
             "city": "Warszawa",
             "tag": "praca",
+            "jobOfferType": DriverZoneJobOfferType.DELIVERY_DRIVER,
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
         },
     )
 
@@ -137,6 +144,8 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         title="Kierowca kat. C w firmie transportowej",
         city="Gdańsk",
         license_category="C",
+        job_offer_type=DriverZoneJobOfferType.DRIVER_CATEGORY_C,
+        job_work_mode=DriverZoneJobWorkMode.NATIONAL,
         tags=[job_tag],
     )
     client = authenticated_client()
@@ -150,6 +159,10 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
     assert response.data == {
         "licenseCategories": [{"value": "C", "label": "C"}],
         "cities": [{"value": "Gdańsk", "label": "Gdańsk"}],
+        "jobOfferTypes": [
+            {"value": "DRIVER_CATEGORY_C", "label": "Kierowca kat. C"}
+        ],
+        "jobWorkModes": [{"value": "NATIONAL", "label": "Krajowa"}],
         "tags": [{"value": "praca", "label": "Praca"}],
     }
 
@@ -323,6 +336,7 @@ def test_user_can_submit_job_offer_for_moderation():
             "contactEmail": "jobs@example.com",
             "city": "Warszawa",
             "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
             "jobRequirements": (
                 "Czynne prawo jazdy kat. B, punktualność i gotowość do pracy "
                 "w weekendy przy lokalnych dostawach."
@@ -347,11 +361,14 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.organization_name == "Weekend Delivery Demo"
     assert post.external_url == "https://example.com/praca/weekend-delivery"
     assert post.contact_email == "jobs@example.com"
+    assert post.job_offer_type == DriverZoneJobOfferType.COURIER
     assert post.job_requirements.startswith("Czynne prawo jazdy kat. B")
     assert post.job_responsibilities.startswith("Realizacja dostaw miejskich")
     assert post.job_work_mode == DriverZoneJobWorkMode.LOCAL
     assert post.job_work_system == "Weekendy, zmiany poranne albo popołudniowe"
     assert post.job_salary == "Nie podano"
+    assert response.data["jobOfferType"] == DriverZoneJobOfferType.COURIER
+    assert response.data["jobOfferTypeLabel"] == "Kurier"
     assert response.data["jobWorkMode"] == DriverZoneJobWorkMode.LOCAL
     assert response.data["jobWorkModeLabel"] == "Lokalna"
     assert response.data["jobSalary"] == "Nie podano"
@@ -389,6 +406,7 @@ def test_job_offer_submission_is_rate_limited_per_author():
             "externalUrl": "https://example.com/praca/local-transport",
             "city": "Poznań",
             "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
             "jobRequirements": (
                 "Prawo jazdy kat. B, punktualność i aktualne dokumenty "
                 "potrzebne do bezpiecznej pracy lokalnej."
@@ -429,6 +447,7 @@ def test_job_offer_submission_requires_recruitment_contact():
             "organizationName": "Contact Missing Demo",
             "city": "Warszawa",
             "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
             "jobRequirements": (
                 "Prawo jazdy kat. B, punktualność i aktualne dokumenty potrzebne "
                 "do legalnej pracy jako kierowca."

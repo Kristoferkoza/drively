@@ -61,6 +61,7 @@ def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
         contact_phone=data.get("contact_phone", ""),
         city=data["city"],
         license_category=data["license_category"],
+        job_offer_type=data["job_offer_type"],
         job_requirements=data["job_requirements"],
         job_responsibilities=data["job_responsibilities"],
         job_work_mode=data["job_work_mode"],

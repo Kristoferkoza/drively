@@ -1,6 +1,10 @@
 from rest_framework import serializers
 
-from apps.driver_zone.choices import DriverZoneJobWorkMode, DriverZonePostKind
+from apps.driver_zone.choices import (
+    DriverZoneJobOfferType,
+    DriverZoneJobWorkMode,
+    DriverZonePostKind,
+)
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 
 
@@ -136,6 +140,10 @@ class DriverZoneJobOfferSubmissionSerializer(
             "min_length": "Podaj wymaganą kategorię prawa jazdy.",
         },
     )
+    jobOfferType = serializers.ChoiceField(
+        source="job_offer_type",
+        choices=DriverZoneJobOfferType.choices,
+    )
     jobRequirements = serializers.CharField(
         source="job_requirements",
         min_length=20,
@@ -233,6 +241,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
     contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
     licenseCategory = serializers.CharField(source="license_category", allow_blank=True)
+    jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
+    jobOfferTypeLabel = serializers.SerializerMethodField()
     jobRequirements = serializers.CharField(source="job_requirements", allow_blank=True)
     jobResponsibilities = serializers.CharField(
         source="job_responsibilities",
@@ -264,6 +274,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "contactPhone",
             "city",
             "licenseCategory",
+            "jobOfferType",
+            "jobOfferTypeLabel",
             "jobRequirements",
             "jobResponsibilities",
             "jobWorkMode",
@@ -274,6 +286,12 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "publishedAt",
             "expiresAt",
         )
+
+    def get_jobOfferTypeLabel(self, post):
+        if not post.job_offer_type:
+            return ""
+
+        return post.get_job_offer_type_display()
 
     def get_jobWorkModeLabel(self, post):
         if not post.job_work_mode:
@@ -312,6 +330,14 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
         many=True,
     )
     cities = DriverZoneFilterOptionSerializer(many=True)
+    jobOfferTypes = DriverZoneFilterOptionSerializer(
+        source="job_offer_types",
+        many=True,
+    )
+    jobWorkModes = DriverZoneFilterOptionSerializer(
+        source="job_work_modes",
+        many=True,
+    )
     tags = DriverZoneFilterOptionSerializer(many=True)
 
 

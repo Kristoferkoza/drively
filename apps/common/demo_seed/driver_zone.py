@@ -1,6 +1,10 @@
 from datetime import timedelta
 
-from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
+from apps.driver_zone.choices import (
+    DriverZoneJobOfferType,
+    DriverZonePostKind,
+    DriverZonePostStatus,
+)
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 
 DEMO_LICENSE_CATEGORY_TAG_SLUGS = {"kat-a", "kat-b", "kat-c", "kat-c-e", "kat-d"}
@@ -313,6 +317,7 @@ def create_demo_driver_zone_posts(
             "external_url": "https://example.com/praca/kierowca-kat-b-warszawa",
             "contact_email": "rekrutacja@demo-logistics.example",
             "license_category": "B",
+            "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_B,
             "job_requirements": (
                 "Prawo jazdy kat. B, podstawowa znajomość topografii miasta, "
                 "punktualność i gotowość do pracy zmianowej."
@@ -346,6 +351,7 @@ def create_demo_driver_zone_posts(
             "external_url": "https://example.com/praca/kurier-krakow",
             "contact_phone": "+48 500 000 101",
             "license_category": "B",
+            "job_offer_type": DriverZoneJobOfferType.COURIER,
             "job_requirements": (
                 "Prawo jazdy kat. B, dyspozycyjność w wybrane dni tygodnia "
                 "i ostrożny styl jazdy w ruchu miejskim."
@@ -379,6 +385,7 @@ def create_demo_driver_zone_posts(
             "external_url": "https://example.com/praca/bus-poznan",
             "contact_email": "poznan@demo-transport.example",
             "license_category": "B",
+            "job_offer_type": DriverZoneJobOfferType.VAN_DRIVER,
             "job_requirements": (
                 "Prawo jazdy kat. B, kultura osobista, doświadczenie w prowadzeniu "
                 "busa mile widziane i gotowość do kontaktu z klientami."
@@ -412,6 +419,7 @@ def create_demo_driver_zone_posts(
             "external_url": "https://example.com/praca/kierowca-c-wroclaw",
             "contact_email": "cargo@regional-demo.example",
             "license_category": "C",
+            "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_C,
             "job_requirements": (
                 "Prawo jazdy kat. C, aktualne badania, kod 95 i odpowiedzialność "
                 "przy pracy z dokumentami przewozowymi."
@@ -445,6 +453,7 @@ def create_demo_driver_zone_posts(
             "external_url": "https://example.com/praca/kierowca-ce-gdansk",
             "contact_email": "ce@euro-cargo.example",
             "license_category": "C+E",
+            "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_CE,
             "job_requirements": (
                 "Prawo jazdy kat. C+E, karta kierowcy, kod 95 i gotowość do "
                 "wyjazdów w trasach międzynarodowych."
@@ -483,6 +492,7 @@ def create_demo_driver_zone_posts(
             "external_url": "https://example.com/praca/kierowca-autobusu-lodz",
             "contact_phone": "+48 500 000 202",
             "license_category": "D",
+            "job_offer_type": DriverZoneJobOfferType.BUS_DRIVER,
             "job_requirements": (
                 "Prawo jazdy kat. D, kwalifikacja zawodowa, badania oraz spokojny "
                 "kontakt z pasażerami w ruchu miejskim."
@@ -579,6 +589,7 @@ def create_demo_driver_zone_posts(
                 "contact_phone": item.get("contact_phone", ""),
                 "city": item.get("city", ""),
                 "license_category": item.get("license_category", ""),
+                "job_offer_type": item.get("job_offer_type", ""),
                 "job_requirements": item.get("job_requirements", ""),
                 "job_responsibilities": item.get("job_responsibilities", ""),
                 "job_work_mode": item.get("job_work_mode", ""),

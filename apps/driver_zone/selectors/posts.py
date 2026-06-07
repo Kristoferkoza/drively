@@ -5,7 +5,12 @@ from uuid import UUID
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 
-from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
+from apps.driver_zone.choices import (
+    DriverZoneJobOfferType,
+    DriverZoneJobWorkMode,
+    DriverZonePostKind,
+    DriverZonePostStatus,
+)
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 
 
@@ -16,6 +21,8 @@ class DriverZonePostFilters:
     license_category: str = ""
     tag: str = ""
     city: str = ""
+    job_offer_type: str = ""
+    job_work_mode: str = ""
 
 
 @dataclass(frozen=True)
@@ -34,6 +41,8 @@ class DriverZoneFilterOption:
 class DriverZoneFilterOptions:
     license_categories: Iterable[DriverZoneFilterOption]
     cities: Iterable[DriverZoneFilterOption]
+    job_offer_types: Iterable[DriverZoneFilterOption]
+    job_work_modes: Iterable[DriverZoneFilterOption]
     tags: Iterable[DriverZoneFilterOption]
 
 
@@ -70,6 +79,7 @@ def filter_driver_zone_posts(
             | Q(author_name__icontains=search)
             | Q(organization_name__icontains=search)
             | Q(city__icontains=search)
+            | Q(job_offer_type__icontains=search)
             | Q(job_requirements__icontains=search)
             | Q(job_responsibilities__icontains=search)
             | Q(job_work_system__icontains=search)
@@ -86,10 +96,25 @@ def filter_driver_zone_posts(
     if filters.city:
         queryset = queryset.filter(city__iexact=filters.city)
 
+    if filters.job_offer_type in DriverZoneJobOfferType.values:
+        queryset = queryset.filter(job_offer_type=filters.job_offer_type)
+
+    if filters.job_work_mode in DriverZoneJobWorkMode.values:
+        queryset = queryset.filter(job_work_mode=filters.job_work_mode)
+
     if filters.tag:
         queryset = queryset.filter(tags__slug=filters.tag)
 
     return queryset
+
+
+def get_choice_filter_options(*, choices, values) -> list[DriverZoneFilterOption]:
+    labels = dict(choices.choices)
+    return [
+        DriverZoneFilterOption(value=value, label=labels[value])
+        for value in values
+        if value in labels
+    ]
 
 
 def get_driver_zone_post_page(
@@ -127,6 +152,20 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("city", flat=True)
         .distinct()
     ]
+    job_offer_types = get_choice_filter_options(
+        choices=DriverZoneJobOfferType,
+        values=queryset.exclude(job_offer_type="")
+        .order_by("job_offer_type")
+        .values_list("job_offer_type", flat=True)
+        .distinct(),
+    )
+    job_work_modes = get_choice_filter_options(
+        choices=DriverZoneJobWorkMode,
+        values=queryset.exclude(job_work_mode="")
+        .order_by("job_work_mode")
+        .values_list("job_work_mode", flat=True)
+        .distinct(),
+    )
     post_ids = queryset.values("pk")
     tags = [
         DriverZoneFilterOption(value=tag.slug, label=tag.label)
@@ -138,6 +177,8 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
     return DriverZoneFilterOptions(
         license_categories=license_categories,
         cities=cities,
+        job_offer_types=job_offer_types,
+        job_work_modes=job_work_modes,
         tags=tags,
     )
 
