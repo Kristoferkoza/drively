@@ -29,7 +29,8 @@ This directory describes the current frontend implementation. Keep these files i
 23. [Course documents](course-documents.md)
 24. [Theory learning](theory-learning.md)
 25. [Strefa kierowcy](driver-zone.md)
-26. [Project status](project-status.md)
+26. [Backlog Strefy kierowcy](driver-zone-backlog.md)
+27. [Project status](project-status.md)
 
 ## Documentation rules
 

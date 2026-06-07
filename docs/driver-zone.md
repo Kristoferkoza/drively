@@ -87,3 +87,5 @@ src/app/(dashboard)/strefa-kierowcy/
 - `SavedJobOfferButton` owns the save/remove form for job offers and is rendered from job-offer cards and details.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.
+
+The remaining product backlog is tracked in [`driver-zone-backlog.md`](driver-zone-backlog.md). Update it in the same patch that completes or starts a Driver Zone backlog item.
