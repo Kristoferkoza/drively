@@ -10,7 +10,7 @@
 - `LEGAL_UPDATE` - legal and regulatory updates. These are admin-only editorial posts.
 - `JOB_OFFER` - job offers for drivers from transport, logistics, courier or passenger-transport companies.
 
-Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial` and marked as completed through `DriverZoneCompletedEducationalMaterial`; both models keep one user-specific row per material without adding per-user state to `DriverZonePost`. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
+Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial`, marked as completed through `DriverZoneCompletedEducationalMaterial` and rated through `DriverZoneEducationalMaterialRating`; these models keep one user-specific row per material without adding per-user progress state to `DriverZonePost`. Material ratings update aggregate `rating_average` and `rating_count` fields on the shared post so lists can display rating summaries without per-row aggregation. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
 
 Posts have a moderation status:
 
@@ -39,6 +39,8 @@ Endpoints:
 - `GET completed-materials/` - paginated list of the current user's completed, still-public educational materials. Unpublished materials are omitted from the response.
 - `POST posts/<uuid>/completed-material/` - idempotently marks a published educational material as completed for the current user. Returns `404` for non-material or unpublished posts.
 - `DELETE posts/<uuid>/completed-material/` - removes the current user's completed educational material entry.
+- `POST posts/<uuid>/material-rating/` - creates or updates the current user's 1-5 rating for a published educational material and returns the refreshed post payload.
+- `DELETE posts/<uuid>/material-rating/` - removes the current user's rating and returns the refreshed post payload with recalculated aggregates.
 - `GET saved-job-offers/` - paginated list of the current user's saved, still-public job offers. Expired or unpublished offers are omitted from the response.
 - `POST posts/<uuid>/saved-job-offer/` - idempotently saves a published job offer for the current user. Returns `404` for non-job-offer, unpublished or expired posts.
 - `DELETE posts/<uuid>/saved-job-offer/` - removes the current user's saved job offer entry.
@@ -47,7 +49,7 @@ Endpoints:
 - `GET post-kinds/` - stable list of supported kind values and labels.
 - `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
 
-List responses use the shared `{ items, totalCount }` shape. Post payloads include `isSaved` and `isCompleted` so the frontend can render save/remove and completed/progress actions without an additional per-card request. The endpoint requires authentication because the feature lives inside the dashboard.
+List responses use the shared `{ items, totalCount }` shape. Post payloads include `isSaved`, `isCompleted`, `ratingAverage`, `ratingCount` and `myRating` so the frontend can render save/remove, completed/progress and rating actions without an additional per-card request. The endpoint requires authentication because the feature lives inside the dashboard.
 
 ## Moderation and rate limits
 
@@ -65,10 +67,12 @@ Saved educational materials are user-specific and intentionally limited to `EDUC
 
 Completed educational materials are user-specific and intentionally limited to `EDUCATIONAL_MATERIAL` posts. Completion is independent from saving, so a user can keep a material on the saved list, mark it as completed, or do both. The completed list returns only materials that are still public.
 
+Material ratings are user-specific and intentionally limited to published `EDUCATIONAL_MATERIAL` posts. A user can keep one active rating per material, update it idempotently and remove it later. Rating writes recalculate `rating_average` and `rating_count` immediately, which keeps list/detail payloads simple and avoids expensive aggregate queries in normal read paths.
+
 Saved job offers are user-specific and intentionally limited to `JOB_OFFER` posts. The save endpoint uses the same public visibility rules as job-offer details, so users cannot save pending, rejected, archived, future-published or expired offers. The list endpoint returns only saved offers that are still public, which prevents dead recruitment links from resurfacing in the dashboard.
 
 ## Demo seed
 
 `seed_demo_data` creates a broader set of demo posts through `apps/common/demo_seed/driver_zone.py` so every `/strefa-kierowcy/*` section has useful content in local environments. Demo data includes published legal updates, educational materials and non-expired job offers, plus a few non-public `PENDING`, `REJECTED` and `ARCHIVED` examples for future moderation screens.
 
-Demo posts include license categories, tags, city values, job types, work modes, experience levels, numeric salary ranges and structured job-offer fields so filters and job-offer cards can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.
+Demo posts include license categories, tags, city values, educational-material rating aggregates, job types, work modes, experience levels, numeric salary ranges and structured job-offer fields so filters, material cards and job-offer cards can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.

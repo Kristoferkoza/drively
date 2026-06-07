@@ -12,6 +12,7 @@ from apps.driver_zone.selectors.posts import (
     get_completed_driver_zone_material_ids,
     get_completed_educational_material_page,
     get_driver_zone_filter_options,
+    get_driver_zone_material_rating_values,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
     get_saved_driver_zone_post_ids,
@@ -19,6 +20,7 @@ from apps.driver_zone.selectors.posts import (
     get_saved_job_offer_page,
 )
 from apps.driver_zone.serializers import (
+    DriverZoneEducationalMaterialRatingSerializer,
     DriverZoneEducationalMaterialSubmissionSerializer,
     DriverZoneJobOfferSubmissionSerializer,
     DriverZonePostFilterOptionsSerializer,
@@ -30,6 +32,10 @@ from apps.driver_zone.serializers import (
 from apps.driver_zone.services.completed_materials import (
     complete_educational_material_for_user,
     remove_completed_educational_material_for_user,
+)
+from apps.driver_zone.services.material_ratings import (
+    rate_educational_material_for_user,
+    remove_educational_material_rating_for_user,
 )
 from apps.driver_zone.services.saved_job_offers import (
     remove_saved_job_offer_for_user,
@@ -52,6 +58,10 @@ def serialize_driver_zone_posts(*, request, posts, total_count):
         user=request.user,
         posts=items,
     )
+    material_rating_values = get_driver_zone_material_rating_values(
+        user=request.user,
+        posts=items,
+    )
     serializer = DriverZonePostListResponseSerializer(
         {
             "items": items,
@@ -61,6 +71,7 @@ def serialize_driver_zone_posts(*, request, posts, total_count):
             "request": request,
             "saved_post_ids": saved_post_ids,
             "completed_post_ids": completed_post_ids,
+            "material_rating_values": material_rating_values,
         },
     )
     return Response(serializer.data)
@@ -72,12 +83,17 @@ def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200
         user=request.user,
         posts=[post],
     )
+    material_rating_values = get_driver_zone_material_rating_values(
+        user=request.user,
+        posts=[post],
+    )
     serializer = DriverZonePostSerializer(
         post,
         context={
             "request": request,
             "saved_post_ids": saved_post_ids,
             "completed_post_ids": completed_post_ids,
+            "material_rating_values": material_rating_values,
         },
     )
     return Response(serializer.data, status=response_status)
@@ -242,6 +258,26 @@ class DriverZoneCompletedEducationalMaterialView(APIView):
         post = get_published_educational_material_or_404(post_uuid)
         remove_completed_educational_material_for_user(user=request.user, post=post)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DriverZoneEducationalMaterialRatingView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, post_uuid):
+        post = get_published_educational_material_or_404(post_uuid)
+        serializer = DriverZoneEducationalMaterialRatingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        rate_educational_material_for_user(
+            user=request.user,
+            post=post,
+            value=serializer.validated_data["value"],
+        )
+        return serialize_driver_zone_post(request=request, post=post)
+
+    def delete(self, request, post_uuid):
+        post = get_published_educational_material_or_404(post_uuid)
+        remove_educational_material_rating_for_user(user=request.user, post=post)
+        return serialize_driver_zone_post(request=request, post=post)
 
 
 class DriverZoneSavedJobOfferListView(APIView):

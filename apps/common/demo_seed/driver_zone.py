@@ -198,6 +198,8 @@ def create_demo_driver_zone_posts(
             "license_category": "B",
             "tags": ["manewry", "material-wideo", "egzamin-praktyczny"],
             "published_at": now - timedelta(days=2, hours=5),
+            "rating_average": "4.80",
+            "rating_count": 24,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -218,6 +220,8 @@ def create_demo_driver_zone_posts(
             "license_category": "B",
             "tags": ["pierwsza-jazda", "checklista", "formalnosci"],
             "published_at": now - timedelta(days=3, hours=1),
+            "rating_average": "4.60",
+            "rating_count": 18,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -258,6 +262,8 @@ def create_demo_driver_zone_posts(
             "license_category": "B",
             "tags": ["ronda", "egzamin-praktyczny", "trasy-egzaminacyjne"],
             "published_at": now - timedelta(days=7, hours=2),
+            "rating_average": "4.40",
+            "rating_count": 12,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -618,6 +624,8 @@ def create_demo_driver_zone_posts(
                 "job_salary_min": item.get("job_salary_min"),
                 "job_salary_max": item.get("job_salary_max"),
                 "job_experience_level": item.get("job_experience_level", ""),
+                "rating_average": item.get("rating_average", 0),
+                "rating_count": item.get("rating_count", 0),
                 "published_at": item.get("published_at"),
                 "expires_at": get_demo_driver_zone_post_expires_at(item),
                 "reviewed_by": None

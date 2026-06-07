@@ -8,6 +8,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
+    DriverZoneEducationalMaterialRating,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
@@ -261,6 +262,10 @@ class DriverZoneJobOfferSubmissionSerializer(
         return attrs
 
 
+class DriverZoneEducationalMaterialRatingSerializer(serializers.Serializer):
+    value = serializers.IntegerField(min_value=1, max_value=5)
+
+
 class DriverZoneFilterOptionSerializer(serializers.Serializer):
     value = serializers.CharField()
     label = serializers.CharField()
@@ -304,6 +309,14 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     jobExperienceLevelLabel = serializers.SerializerMethodField()
     isSaved = serializers.SerializerMethodField()
     isCompleted = serializers.SerializerMethodField()
+    ratingAverage = serializers.DecimalField(
+        source="rating_average",
+        max_digits=3,
+        decimal_places=2,
+        coerce_to_string=False,
+    )
+    ratingCount = serializers.IntegerField(source="rating_count")
+    myRating = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -340,6 +353,9 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "jobExperienceLevelLabel",
             "isSaved",
             "isCompleted",
+            "ratingAverage",
+            "ratingCount",
+            "myRating",
             "tags",
             "publishedAt",
             "expiresAt",
@@ -387,6 +403,23 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             user=request.user,
             post=post,
         ).exists()
+
+    def get_myRating(self, post):
+        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
+            return None
+
+        material_rating_values = self.context.get("material_rating_values")
+        if material_rating_values is not None:
+            return material_rating_values.get(post.pk)
+
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return None
+
+        return DriverZoneEducationalMaterialRating.objects.filter(
+            user=request.user,
+            post=post,
+        ).values_list("value", flat=True).first()
 
     def get_jobOfferTypeLabel(self, post):
         if not post.job_offer_type:

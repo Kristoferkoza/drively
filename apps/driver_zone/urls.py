@@ -3,6 +3,7 @@ from django.urls import path
 from apps.driver_zone.views import (
     DriverZoneCompletedEducationalMaterialListView,
     DriverZoneCompletedEducationalMaterialView,
+    DriverZoneEducationalMaterialRatingView,
     DriverZoneEducationalMaterialSubmissionView,
     DriverZoneJobOfferSubmissionView,
     DriverZonePostDetailView,
@@ -36,6 +37,11 @@ urlpatterns = [
         "completed-materials/",
         DriverZoneCompletedEducationalMaterialListView.as_view(),
         name="driver-zone-completed-material-list",
+    ),
+    path(
+        "posts/<uuid:post_uuid>/material-rating/",
+        DriverZoneEducationalMaterialRatingView.as_view(),
+        name="driver-zone-material-rating",
     ),
     path(
         "posts/<uuid:post_uuid>/completed-material/",
