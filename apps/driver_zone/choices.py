@@ -48,6 +48,59 @@ class DriverZoneJobSalaryRange(models.TextChoices):
     FROM_12000 = "FROM_12000", "powyżej 12 000 PLN"
 
 
+class DriverZoneMaterialType(models.TextChoices):
+    VIDEO = "VIDEO", "Wideo"
+    PDF = "PDF", "PDF"
+    ARTICLE = "ARTICLE", "Artykuł"
+    ONLINE_COURSE = "ONLINE_COURSE", "Kurs online"
+    CHECKLIST = "CHECKLIST", "Checklista"
+    EBOOK = "EBOOK", "E-book"
+    EXAM_ROUTE = "EXAM_ROUTE", "Trasa egzaminacyjna"
+    EXERCISES = "EXERCISES", "Ćwiczenia"
+
+
+class DriverZoneLearningCategory(models.TextChoices):
+    THEORY = "THEORY", "Teoria"
+    MANEUVERING_AREA = "MANEUVERING_AREA", "Plac manewrowy"
+    PARKING = "PARKING", "Parkowanie"
+    INTERSECTIONS = "INTERSECTIONS", "Skrzyżowania"
+    ROUNDABOUTS = "ROUNDABOUTS", "Ronda"
+    CITY_DRIVING = "CITY_DRIVING", "Jazda po mieście"
+    FIRST_AID = "FIRST_AID", "Pierwsza pomoc"
+    ROAD_SIGNS = "ROAD_SIGNS", "Znaki drogowe"
+    EXAM_STRESS = "EXAM_STRESS", "Stres przed egzaminem"
+    PRACTICAL_EXAM = "PRACTICAL_EXAM", "Egzamin praktyczny"
+    THEORY_EXAM = "THEORY_EXAM", "Egzamin teoretyczny"
+
+
+class DriverZoneCourseStage(models.TextChoices):
+    BEFORE_COURSE = "BEFORE_COURSE", "Przed kursem"
+    THEORY_IN_PROGRESS = "THEORY_IN_PROGRESS", "W trakcie teorii"
+    FIRST_DRIVES = "FIRST_DRIVES", "Pierwsze jazdy"
+    BEFORE_INTERNAL_EXAM = "BEFORE_INTERNAL_EXAM", "Przed egzaminem wewnętrznym"
+    BEFORE_STATE_EXAM = "BEFORE_STATE_EXAM", "Przed egzaminem państwowym"
+    AFTER_FAILED_EXAM = "AFTER_FAILED_EXAM", "Po niezdanym egzaminie"
+    AFTER_PASSED_EXAM = "AFTER_PASSED_EXAM", "Po zdanym egzaminie"
+
+
+class DriverZoneMaterialPriceType(models.TextChoices):
+    FREE = "FREE", "Darmowy"
+    PAID = "PAID", "Płatny"
+    FREEMIUM = "FREEMIUM", "Freemium"
+
+
+class DriverZoneCommercialLabel(models.TextChoices):
+    PARTNER_MATERIAL = "PARTNER_MATERIAL", "Materiał partnera"
+    EXTERNAL_OFFER = "EXTERNAL_OFFER", "Oferta zewnętrzna"
+    PROMOTED = "PROMOTED", "Promowane"
+
+
+class DriverZoneAuthorVerificationStatus(models.TextChoices):
+    VERIFIED_INSTRUCTOR = "VERIFIED_INSTRUCTOR", "Zweryfikowany instruktor"
+    VERIFIED_SCHOOL = "VERIFIED_SCHOOL", "Zweryfikowana szkoła"
+    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drively"
+
+
 class DriverZonePostSort(models.TextChoices):
     NEWEST = "NEWEST", "Najnowsze"
     FEATURED = "FEATURED", "Polecane"

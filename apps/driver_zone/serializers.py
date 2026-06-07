@@ -1,13 +1,20 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.driver_zone.choices import (
+    DriverZoneCommercialLabel,
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
+    DriverZoneCourseStage,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
+    DriverZoneLearningCategory,
+    DriverZoneMaterialPriceType,
+    DriverZoneMaterialType,
     DriverZoneModerationAction,
     DriverZonePostKind,
+    DriverZonePostStatus,
     DriverZoneSubmissionModerationAction,
     DriverZoneSubmissionRejectionReason,
 )
@@ -79,6 +86,84 @@ class DriverZoneEducationalMaterialSubmissionSerializer(
         required=False,
         trim_whitespace=True,
     )
+    materialType = serializers.ChoiceField(
+        source="material_type",
+        choices=DriverZoneMaterialType.choices,
+    )
+    learningCategory = serializers.ChoiceField(
+        source="learning_category",
+        choices=DriverZoneLearningCategory.choices,
+    )
+    courseStage = serializers.ChoiceField(
+        source="course_stage",
+        choices=DriverZoneCourseStage.choices,
+    )
+    priceType = serializers.ChoiceField(
+        source="price_type",
+        choices=DriverZoneMaterialPriceType.choices,
+    )
+    priceAmount = serializers.DecimalField(
+        source="price_amount",
+        max_digits=8,
+        decimal_places=2,
+        allow_null=True,
+        required=False,
+    )
+    priceCurrency = serializers.CharField(
+        source="price_currency",
+        max_length=3,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    purchaseUrl = serializers.URLField(
+        source="purchase_url",
+        allow_blank=True,
+        required=False,
+    )
+    isDrivelyIntermediated = serializers.BooleanField(
+        source="is_drively_intermediated",
+        required=False,
+    )
+    commercialLabel = serializers.ChoiceField(
+        source="commercial_label",
+        choices=DriverZoneCommercialLabel.choices,
+        allow_blank=True,
+        required=False,
+    )
+    authorRole = serializers.CharField(
+        source="author_role",
+        max_length=120,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    authorCity = serializers.CharField(
+        source="author_city",
+        max_length=120,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    authorSchoolName = serializers.CharField(
+        source="author_school_name",
+        max_length=150,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    authorUrl = serializers.URLField(
+        source="author_url",
+        allow_blank=True,
+        required=False,
+    )
+    authorBio = serializers.CharField(
+        source="author_bio",
+        max_length=500,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
     tags = serializers.ListField(
         child=serializers.SlugField(max_length=80),
         allow_empty=True,
@@ -103,6 +188,28 @@ class DriverZoneEducationalMaterialSubmissionSerializer(
                 "Opis materiału musi mieć co najmniej 80 znaków."
             )
         return value
+
+    def validate(self, attrs):
+        price_type = attrs.get("price_type")
+        price_amount = attrs.get("price_amount")
+        purchase_url = attrs.get("purchase_url", "")
+
+        price_currency = attrs.get("price_currency", "").upper()
+
+        if price_type == DriverZoneMaterialPriceType.FREE:
+            attrs["price_amount"] = None
+            attrs["price_currency"] = price_currency or "PLN"
+            attrs["purchase_url"] = purchase_url
+            return attrs
+
+        if price_amount is None:
+            raise serializers.ValidationError(
+                {"priceAmount": ["Podaj cenę materiału płatnego albo freemium."]}
+            )
+
+        attrs["price_currency"] = price_currency or "PLN"
+
+        return attrs
 
 
 class DriverZoneJobOfferSubmissionSerializer(
@@ -433,6 +540,42 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
         source="license_category",
         allow_blank=True,
     )
+    materialType = serializers.CharField(source="material_type", allow_blank=True)
+    materialTypeLabel = serializers.SerializerMethodField()
+    learningCategory = serializers.CharField(source="learning_category", allow_blank=True)
+    learningCategoryLabel = serializers.SerializerMethodField()
+    courseStage = serializers.CharField(source="course_stage", allow_blank=True)
+    courseStageLabel = serializers.SerializerMethodField()
+    priceType = serializers.CharField(source="price_type", allow_blank=True)
+    priceTypeLabel = serializers.SerializerMethodField()
+    priceAmount = serializers.DecimalField(
+        source="price_amount",
+        max_digits=8,
+        decimal_places=2,
+        coerce_to_string=False,
+        allow_null=True,
+    )
+    priceCurrency = serializers.CharField(source="price_currency", allow_blank=True)
+    purchaseUrl = serializers.URLField(source="purchase_url", allow_blank=True)
+    isDrivelyIntermediated = serializers.BooleanField(
+        source="is_drively_intermediated",
+    )
+    commercialLabel = serializers.CharField(source="commercial_label", allow_blank=True)
+    commercialLabelLabel = serializers.SerializerMethodField()
+    authorRole = serializers.CharField(source="author_role", allow_blank=True)
+    authorCity = serializers.CharField(source="author_city", allow_blank=True)
+    authorSchoolName = serializers.CharField(
+        source="author_school_name",
+        allow_blank=True,
+    )
+    authorUrl = serializers.URLField(source="author_url", allow_blank=True)
+    authorBio = serializers.CharField(source="author_bio", allow_blank=True)
+    authorVerificationStatus = serializers.CharField(
+        source="author_verification_status",
+        allow_blank=True,
+    )
+    authorVerificationStatusLabel = serializers.SerializerMethodField()
+    authorPublishedMaterialsCount = serializers.SerializerMethodField()
     jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
     jobOfferTypeLabel = serializers.SerializerMethodField()
     jobRequirements = serializers.CharField(
@@ -483,6 +626,28 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "contactPhone",
             "city",
             "licenseCategory",
+            "materialType",
+            "materialTypeLabel",
+            "learningCategory",
+            "learningCategoryLabel",
+            "courseStage",
+            "courseStageLabel",
+            "priceType",
+            "priceTypeLabel",
+            "priceAmount",
+            "priceCurrency",
+            "purchaseUrl",
+            "isDrivelyIntermediated",
+            "commercialLabel",
+            "commercialLabelLabel",
+            "authorRole",
+            "authorCity",
+            "authorSchoolName",
+            "authorUrl",
+            "authorBio",
+            "authorVerificationStatus",
+            "authorVerificationStatusLabel",
+            "authorPublishedMaterialsCount",
             "jobOfferType",
             "jobOfferTypeLabel",
             "jobRequirements",
@@ -518,6 +683,50 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             return post.author.email
 
         return ""
+
+    def get_materialTypeLabel(self, post):
+        return post.get_material_type_display() if post.material_type else ""
+
+    def get_learningCategoryLabel(self, post):
+        return post.get_learning_category_display() if post.learning_category else ""
+
+    def get_courseStageLabel(self, post):
+        return post.get_course_stage_display() if post.course_stage else ""
+
+    def get_priceTypeLabel(self, post):
+        return post.get_price_type_display() if post.price_type else ""
+
+    def get_commercialLabelLabel(self, post):
+        return post.get_commercial_label_display() if post.commercial_label else ""
+
+    def get_authorVerificationStatusLabel(self, post):
+        if not post.author_verification_status:
+            return ""
+
+        return post.get_author_verification_status_display()
+
+    def get_authorPublishedMaterialsCount(self, post):
+        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
+            return 0
+
+        if post.author_id:
+            return DriverZonePost.objects.filter(
+                kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+                status=DriverZonePostStatus.PUBLISHED,
+                published_at__lte=timezone.now(),
+                author_id=post.author_id,
+            ).count()
+
+        if not post.author_name:
+            return 0
+
+        return DriverZonePost.objects.filter(
+            kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            status=DriverZonePostStatus.PUBLISHED,
+            published_at__lte=timezone.now(),
+            author_name=post.author_name,
+            organization_name=post.organization_name,
+        ).count()
 
     def get_jobOfferTypeLabel(self, post):
         return post.get_job_offer_type_display() if post.job_offer_type else ""
@@ -584,6 +793,42 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         source="license_category",
         allow_blank=True,
     )
+    materialType = serializers.CharField(source="material_type", allow_blank=True)
+    materialTypeLabel = serializers.SerializerMethodField()
+    learningCategory = serializers.CharField(source="learning_category", allow_blank=True)
+    learningCategoryLabel = serializers.SerializerMethodField()
+    courseStage = serializers.CharField(source="course_stage", allow_blank=True)
+    courseStageLabel = serializers.SerializerMethodField()
+    priceType = serializers.CharField(source="price_type", allow_blank=True)
+    priceTypeLabel = serializers.SerializerMethodField()
+    priceAmount = serializers.DecimalField(
+        source="price_amount",
+        max_digits=8,
+        decimal_places=2,
+        coerce_to_string=False,
+        allow_null=True,
+    )
+    priceCurrency = serializers.CharField(source="price_currency", allow_blank=True)
+    purchaseUrl = serializers.URLField(source="purchase_url", allow_blank=True)
+    isDrivelyIntermediated = serializers.BooleanField(
+        source="is_drively_intermediated",
+    )
+    commercialLabel = serializers.CharField(source="commercial_label", allow_blank=True)
+    commercialLabelLabel = serializers.SerializerMethodField()
+    authorRole = serializers.CharField(source="author_role", allow_blank=True)
+    authorCity = serializers.CharField(source="author_city", allow_blank=True)
+    authorSchoolName = serializers.CharField(
+        source="author_school_name",
+        allow_blank=True,
+    )
+    authorUrl = serializers.URLField(source="author_url", allow_blank=True)
+    authorBio = serializers.CharField(source="author_bio", allow_blank=True)
+    authorVerificationStatus = serializers.CharField(
+        source="author_verification_status",
+        allow_blank=True,
+    )
+    authorVerificationStatusLabel = serializers.SerializerMethodField()
+    authorPublishedMaterialsCount = serializers.SerializerMethodField()
     jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
     jobOfferTypeLabel = serializers.SerializerMethodField()
     jobRequirements = serializers.CharField(
@@ -639,6 +884,28 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "contactPhone",
             "city",
             "licenseCategory",
+            "materialType",
+            "materialTypeLabel",
+            "learningCategory",
+            "learningCategoryLabel",
+            "courseStage",
+            "courseStageLabel",
+            "priceType",
+            "priceTypeLabel",
+            "priceAmount",
+            "priceCurrency",
+            "purchaseUrl",
+            "isDrivelyIntermediated",
+            "commercialLabel",
+            "commercialLabelLabel",
+            "authorRole",
+            "authorCity",
+            "authorSchoolName",
+            "authorUrl",
+            "authorBio",
+            "authorVerificationStatus",
+            "authorVerificationStatusLabel",
+            "authorPublishedMaterialsCount",
             "jobOfferType",
             "jobOfferTypeLabel",
             "jobRequirements",
@@ -738,6 +1005,50 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             post=post,
         ).values_list("value", flat=True).first()
 
+    def get_materialTypeLabel(self, post):
+        return post.get_material_type_display() if post.material_type else ""
+
+    def get_learningCategoryLabel(self, post):
+        return post.get_learning_category_display() if post.learning_category else ""
+
+    def get_courseStageLabel(self, post):
+        return post.get_course_stage_display() if post.course_stage else ""
+
+    def get_priceTypeLabel(self, post):
+        return post.get_price_type_display() if post.price_type else ""
+
+    def get_commercialLabelLabel(self, post):
+        return post.get_commercial_label_display() if post.commercial_label else ""
+
+    def get_authorVerificationStatusLabel(self, post):
+        if not post.author_verification_status:
+            return ""
+
+        return post.get_author_verification_status_display()
+
+    def get_authorPublishedMaterialsCount(self, post):
+        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
+            return 0
+
+        if post.author_id:
+            return DriverZonePost.objects.filter(
+                kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+                status=DriverZonePostStatus.PUBLISHED,
+                published_at__lte=timezone.now(),
+                author_id=post.author_id,
+            ).count()
+
+        if not post.author_name:
+            return 0
+
+        return DriverZonePost.objects.filter(
+            kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            status=DriverZonePostStatus.PUBLISHED,
+            published_at__lte=timezone.now(),
+            author_name=post.author_name,
+            organization_name=post.organization_name,
+        ).count()
+
     def get_jobOfferTypeLabel(self, post):
         if not post.job_offer_type:
             return ""
@@ -787,6 +1098,22 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
         many=True,
     )
     cities = DriverZoneFilterOptionSerializer(many=True)
+    materialTypes = DriverZoneFilterOptionSerializer(
+        source="material_types",
+        many=True,
+    )
+    learningCategories = DriverZoneFilterOptionSerializer(
+        source="learning_categories",
+        many=True,
+    )
+    courseStages = DriverZoneFilterOptionSerializer(
+        source="course_stages",
+        many=True,
+    )
+    priceTypes = DriverZoneFilterOptionSerializer(
+        source="price_types",
+        many=True,
+    )
     jobOfferTypes = DriverZoneFilterOptionSerializer(
         source="job_offer_types",
         many=True,

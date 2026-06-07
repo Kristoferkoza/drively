@@ -190,6 +190,10 @@ class DriverZonePostListView(APIView):
                 license_category=request.query_params.get("licenseCategory", ""),
                 tag=request.query_params.get("tag", ""),
                 city=request.query_params.get("city", ""),
+                material_type=request.query_params.get("materialType", ""),
+                learning_category=request.query_params.get("learningCategory", ""),
+                course_stage=request.query_params.get("courseStage", ""),
+                price_type=request.query_params.get("priceType", ""),
                 job_offer_type=request.query_params.get("jobOfferType", ""),
                 job_work_mode=request.query_params.get("jobWorkMode", ""),
                 job_experience_level=request.query_params.get(
@@ -198,6 +202,7 @@ class DriverZonePostListView(APIView):
                 ),
                 job_salary_range=request.query_params.get("jobSalaryRange", ""),
                 sort=request.query_params.get("sort", ""),
+                featured_only=request.query_params.get("featuredOnly") == "true",
             ),
             offset=offset,
             limit=limit,

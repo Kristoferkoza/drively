@@ -1,8 +1,14 @@
 from datetime import timedelta
 
 from apps.driver_zone.choices import (
+    DriverZoneAuthorVerificationStatus,
+    DriverZoneCommercialLabel,
+    DriverZoneCourseStage,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
+    DriverZoneLearningCategory,
+    DriverZoneMaterialPriceType,
+    DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
 )
@@ -62,6 +68,42 @@ def get_demo_driver_zone_post_expires_at(item):
         return item.get("expires_at")
 
     return item.get("expires_at", published_at + timedelta(days=30))
+
+
+def get_demo_material_metadata(item):
+    if item["kind"] != DriverZonePostKind.EDUCATIONAL_MATERIAL:
+        return {}
+
+    return {
+        "material_type": item.get("material_type", DriverZoneMaterialType.ARTICLE),
+        "learning_category": item.get(
+            "learning_category",
+            DriverZoneLearningCategory.PRACTICAL_EXAM,
+        ),
+        "course_stage": item.get(
+            "course_stage",
+            DriverZoneCourseStage.BEFORE_STATE_EXAM,
+        ),
+        "price_type": item.get("price_type", DriverZoneMaterialPriceType.FREE),
+        "price_amount": item.get("price_amount"),
+        "price_currency": item.get("price_currency", "PLN"),
+        "purchase_url": item.get("purchase_url", ""),
+        "is_drively_intermediated": item.get("is_drively_intermediated", False),
+        "commercial_label": item.get("commercial_label", ""),
+        "author_role": item.get("author_role", "Instruktor nauki jazdy"),
+        "author_city": item.get("author_city", "Warszawa"),
+        "author_school_name": item.get("author_school_name", ""),
+        "author_url": item.get("author_url", "https://example.com/autor/adam-instruktor"),
+        "author_bio": item.get(
+            "author_bio",
+            "Praktyk szkolenia kierowców, który przygotowuje krótkie materiały "
+            "pomagające kursantom uporządkować naukę przed jazdami i egzaminem.",
+        ),
+        "author_verification_status": item.get(
+            "author_verification_status",
+            DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR,
+        ),
+    }
 
 
 def create_demo_driver_zone_posts(
@@ -183,6 +225,10 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Nagrania z manewrów na placu dla kategorii B",
+            "material_type": DriverZoneMaterialType.VIDEO,
+            "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
+            "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
+            "price_type": DriverZoneMaterialPriceType.FREE,
             "is_featured": True,
             "excerpt": (
                 "Zestaw krótkich nagrań pokazujących przygotowanie auta, łuk, "
@@ -206,6 +252,10 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Checklist przed pierwszą jazdą praktyczną",
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
+            "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
+            "price_type": DriverZoneMaterialPriceType.FREE,
             "excerpt": (
                 "Lista rzeczy do sprawdzenia przed pierwszym spotkaniem z instruktorem: "
                 "dokumenty, strój, pytania i podstawowe nastawienie."
@@ -228,6 +278,16 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Parkowanie równoległe bez zgadywania toru jazdy",
+            "material_type": DriverZoneMaterialType.VIDEO,
+            "learning_category": DriverZoneLearningCategory.PARKING,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREEMIUM,
+            "price_amount": "29.00",
+            "purchase_url": "https://example.com/materialy/parkowanie-rownolegle/premium",
+            "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
+            "is_drively_intermediated": True,
+            "author_school_name": "OSK Demo Partner",
+            "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (
                 "Krótki poradnik pokazujący punkty obserwacyjne i typowe błędy przy "
                 "parkowaniu równoległym."
@@ -248,6 +308,10 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Ronda na egzaminie praktycznym",
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
             "excerpt": (
                 "Omówienie najczęstszych sytuacji na rondach: pasy, kierunkowskazy, "
                 "obserwacja i wybór właściwego zjazdu."
@@ -270,6 +334,10 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Jak opanować stres przed egzaminem",
+            "material_type": DriverZoneMaterialType.EXERCISES,
+            "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
             "excerpt": (
                 "Prosty zestaw ćwiczeń i zasad organizacyjnych na ostatnie dni przed "
                 "egzaminem państwowym."
@@ -290,6 +358,12 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Podstawy jazdy motocyklem przed placem manewrowym",
+            "material_type": DriverZoneMaterialType.VIDEO,
+            "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
+            "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
+            "price_type": DriverZoneMaterialPriceType.PAID,
+            "price_amount": "49.00",
+            "purchase_url": "https://example.com/materialy/podstawy-motocykla/kup",
             "excerpt": (
                 "Materiał dla kandydatów na kategorie motocyklowe: pozycja, wzrok, "
                 "sprzęgło i spokojna praca gazem."
@@ -539,6 +613,10 @@ def create_demo_driver_zone_posts(
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "status": DriverZonePostStatus.PENDING,
             "title": "Zgłoszenie demo: mapa trudnych rond w centrum miasta",
+            "material_type": DriverZoneMaterialType.EXAM_ROUTE,
+            "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
             "excerpt": (
                 "Przykładowe zgłoszenie oczekujące na moderację, niewidoczne na "
                 "publicznych listach Strefy kierowcy."
@@ -601,6 +679,7 @@ def create_demo_driver_zone_posts(
     for item in demo_posts:
         tag_slugs = item["tags"]
         status = item.get("status", DriverZonePostStatus.PUBLISHED)
+        material_metadata = get_demo_material_metadata(item)
         post, _ = DriverZonePost.objects.update_or_create(
             title=item["title"],
             defaults={
@@ -618,6 +697,26 @@ def create_demo_driver_zone_posts(
                 "contact_phone": item.get("contact_phone", ""),
                 "city": item.get("city", ""),
                 "license_category": item.get("license_category", ""),
+                "material_type": material_metadata.get("material_type", ""),
+                "learning_category": material_metadata.get("learning_category", ""),
+                "course_stage": material_metadata.get("course_stage", ""),
+                "price_type": material_metadata.get("price_type", ""),
+                "price_amount": material_metadata.get("price_amount"),
+                "price_currency": material_metadata.get("price_currency", ""),
+                "purchase_url": material_metadata.get("purchase_url", ""),
+                "is_drively_intermediated": material_metadata.get("is_drively_intermediated", False),
+                "commercial_label": item.get(
+                    "commercial_label",
+                    DriverZoneCommercialLabel.EXTERNAL_OFFER
+                    if item["kind"] == DriverZonePostKind.JOB_OFFER
+                    else material_metadata.get("commercial_label", ""),
+                ),
+                "author_role": material_metadata.get("author_role", ""),
+                "author_city": material_metadata.get("author_city", ""),
+                "author_school_name": material_metadata.get("author_school_name", ""),
+                "author_url": material_metadata.get("author_url", ""),
+                "author_bio": material_metadata.get("author_bio", ""),
+                "author_verification_status": material_metadata.get("author_verification_status", ""),
                 "job_offer_type": item.get("job_offer_type", ""),
                 "job_requirements": item.get("job_requirements", ""),
                 "job_responsibilities": item.get("job_responsibilities", ""),

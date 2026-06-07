@@ -6,11 +6,17 @@ from django.db import models
 from django.utils import timezone
 
 from .choices import (
+    DriverZoneAuthorVerificationStatus,
+    DriverZoneCommercialLabel,
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
+    DriverZoneCourseStage,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
+    DriverZoneLearningCategory,
+    DriverZoneMaterialPriceType,
+    DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
     DriverZoneSubmissionRejectionReason,
@@ -60,6 +66,50 @@ class DriverZonePost(models.Model):
     contact_phone = models.CharField(max_length=40, blank=True)
     city = models.CharField(max_length=120, blank=True)
     license_category = models.CharField(max_length=10, blank=True)
+    material_type = models.CharField(
+        max_length=32,
+        choices=DriverZoneMaterialType.choices,
+        blank=True,
+    )
+    learning_category = models.CharField(
+        max_length=40,
+        choices=DriverZoneLearningCategory.choices,
+        blank=True,
+    )
+    course_stage = models.CharField(
+        max_length=40,
+        choices=DriverZoneCourseStage.choices,
+        blank=True,
+    )
+    price_type = models.CharField(
+        max_length=20,
+        choices=DriverZoneMaterialPriceType.choices,
+        blank=True,
+    )
+    price_amount = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    price_currency = models.CharField(max_length=3, blank=True)
+    purchase_url = models.URLField(blank=True)
+    is_drively_intermediated = models.BooleanField(default=False)
+    commercial_label = models.CharField(
+        max_length=32,
+        choices=DriverZoneCommercialLabel.choices,
+        blank=True,
+    )
+    author_role = models.CharField(max_length=120, blank=True)
+    author_city = models.CharField(max_length=120, blank=True)
+    author_school_name = models.CharField(max_length=150, blank=True)
+    author_url = models.URLField(blank=True)
+    author_bio = models.CharField(max_length=500, blank=True)
+    author_verification_status = models.CharField(
+        max_length=40,
+        choices=DriverZoneAuthorVerificationStatus.choices,
+        blank=True,
+    )
     job_offer_type = models.CharField(
         max_length=40,
         choices=DriverZoneJobOfferType.choices,
@@ -124,6 +174,26 @@ class DriverZonePost(models.Model):
                 name="dz_post_license_idx",
             ),
             models.Index(fields=("status", "kind", "city"), name="dz_post_city_idx"),
+            models.Index(
+                fields=("status", "kind", "material_type"),
+                name="dz_post_material_type_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "learning_category"),
+                name="dz_post_learning_cat_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "course_stage"),
+                name="dz_post_course_stage_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "price_type"),
+                name="dz_post_price_type_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "commercial_label"),
+                name="dz_post_commercial_idx",
+            ),
             models.Index(
                 fields=("status", "kind", "job_offer_type"),
                 name="dz_post_job_type_idx",

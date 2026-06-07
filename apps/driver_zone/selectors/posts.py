@@ -7,10 +7,14 @@ from django.utils import timezone
 
 from apps.driver_zone.choices import (
     DriverZoneContentReportStatus,
+    DriverZoneCourseStage,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobSalaryRange,
     DriverZoneJobWorkMode,
+    DriverZoneLearningCategory,
+    DriverZoneMaterialPriceType,
+    DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostSort,
     DriverZonePostStatus,
@@ -33,11 +37,16 @@ class DriverZonePostFilters:
     license_category: str = ""
     tag: str = ""
     city: str = ""
+    material_type: str = ""
+    learning_category: str = ""
+    course_stage: str = ""
+    price_type: str = ""
     job_offer_type: str = ""
     job_work_mode: str = ""
     job_experience_level: str = ""
     job_salary_range: str = ""
     sort: str = DriverZonePostSort.NEWEST
+    featured_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -62,6 +71,10 @@ class DriverZoneFilterOption:
 class DriverZoneFilterOptions:
     license_categories: Iterable[DriverZoneFilterOption]
     cities: Iterable[DriverZoneFilterOption]
+    material_types: Iterable[DriverZoneFilterOption]
+    learning_categories: Iterable[DriverZoneFilterOption]
+    course_stages: Iterable[DriverZoneFilterOption]
+    price_types: Iterable[DriverZoneFilterOption]
     job_offer_types: Iterable[DriverZoneFilterOption]
     job_work_modes: Iterable[DriverZoneFilterOption]
     job_experience_levels: Iterable[DriverZoneFilterOption]
@@ -368,6 +381,10 @@ def filter_driver_zone_posts(
             | Q(author_name__icontains=search)
             | Q(organization_name__icontains=search)
             | Q(city__icontains=search)
+            | Q(material_type__icontains=search)
+            | Q(learning_category__icontains=search)
+            | Q(course_stage__icontains=search)
+            | Q(price_type__icontains=search)
             | Q(job_offer_type__icontains=search)
             | Q(job_requirements__icontains=search)
             | Q(job_responsibilities__icontains=search)
@@ -385,6 +402,21 @@ def filter_driver_zone_posts(
 
     if filters.city:
         queryset = queryset.filter(city__iexact=filters.city)
+
+    if filters.featured_only:
+        queryset = queryset.filter(is_featured=True)
+
+    if filters.material_type in DriverZoneMaterialType.values:
+        queryset = queryset.filter(material_type=filters.material_type)
+
+    if filters.learning_category in DriverZoneLearningCategory.values:
+        queryset = queryset.filter(learning_category=filters.learning_category)
+
+    if filters.course_stage in DriverZoneCourseStage.values:
+        queryset = queryset.filter(course_stage=filters.course_stage)
+
+    if filters.price_type in DriverZoneMaterialPriceType.values:
+        queryset = queryset.filter(price_type=filters.price_type)
 
     if filters.job_offer_type in DriverZoneJobOfferType.values:
         queryset = queryset.filter(job_offer_type=filters.job_offer_type)
@@ -470,6 +502,34 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("city", flat=True)
         .distinct()
     ]
+    material_types = get_choice_filter_options(
+        choices=DriverZoneMaterialType,
+        values=queryset.exclude(material_type="")
+        .order_by("material_type")
+        .values_list("material_type", flat=True)
+        .distinct(),
+    )
+    learning_categories = get_choice_filter_options(
+        choices=DriverZoneLearningCategory,
+        values=queryset.exclude(learning_category="")
+        .order_by("learning_category")
+        .values_list("learning_category", flat=True)
+        .distinct(),
+    )
+    course_stages = get_choice_filter_options(
+        choices=DriverZoneCourseStage,
+        values=queryset.exclude(course_stage="")
+        .order_by("course_stage")
+        .values_list("course_stage", flat=True)
+        .distinct(),
+    )
+    price_types = get_choice_filter_options(
+        choices=DriverZoneMaterialPriceType,
+        values=queryset.exclude(price_type="")
+        .order_by("price_type")
+        .values_list("price_type", flat=True)
+        .distinct(),
+    )
     job_offer_types = get_choice_filter_options(
         choices=DriverZoneJobOfferType,
         values=queryset.exclude(job_offer_type="")
@@ -507,6 +567,10 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
     return DriverZoneFilterOptions(
         license_categories=license_categories,
         cities=cities,
+        material_types=material_types,
+        learning_categories=learning_categories,
+        course_stages=course_stages,
+        price_types=price_types,
         job_offer_types=job_offer_types,
         job_work_modes=job_work_modes,
         job_experience_levels=job_experience_levels,

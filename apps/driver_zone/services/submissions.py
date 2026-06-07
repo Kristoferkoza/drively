@@ -40,6 +40,20 @@ def create_educational_material_submission(*, author, data: dict) -> DriverZoneP
         external_url=data.get("external_url", ""),
         city=data.get("city", ""),
         license_category=data.get("license_category", ""),
+        material_type=data["material_type"],
+        learning_category=data["learning_category"],
+        course_stage=data["course_stage"],
+        price_type=data["price_type"],
+        price_amount=data.get("price_amount"),
+        price_currency=data.get("price_currency", ""),
+        purchase_url=data.get("purchase_url", ""),
+        is_drively_intermediated=data.get("is_drively_intermediated", False),
+        commercial_label=data.get("commercial_label", ""),
+        author_role=data.get("author_role", ""),
+        author_city=data.get("author_city", ""),
+        author_school_name=data.get("author_school_name", ""),
+        author_url=data.get("author_url", ""),
+        author_bio=data.get("author_bio", ""),
     )
 
     if tags:

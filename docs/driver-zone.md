@@ -21,6 +21,16 @@ Posts have a moderation status:
 
 Published content is exposed through read-only list/detail endpoints, while user-submitted educational materials and job offers enter the same model with `PENDING` status. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content. Job-offer search also checks type, requirements, responsibilities, work system, experience level and salary summaries. Salary filtering uses numeric min/max values instead of parsing the visible salary summary.
 
+## Material metadata and featured content
+
+Published posts can now be filtered with `featuredOnly=true`, which is used by the frontend hub to render a dedicated `Wyróżnione przez Drively` section. The existing `is_featured` flag still controls the `Polecane` badge and featured sorting.
+
+Educational materials store structured metadata: material type, learning category, course stage, price type, optional price/currency, purchase URL, Drively intermediation flag, commercial label, author role, author city, author school, author URL, author bio and author verification status. API serializers expose display labels and `authorPublishedMaterialsCount` so the frontend can render material details and a public author mini-profile without extra per-card requests.
+
+The list endpoint accepts educational-material filters `materialType`, `learningCategory`, `courseStage` and `priceType`. The `post-filters` endpoint returns matching option lists scoped to the current post kind. Educational-material submissions require material type, learning category, course stage and price type; paid and freemium submissions must include a price.
+
+Demo seed data now fills material metadata, paid/freemium examples, partner labels, author verification and author profile details so the module can be demonstrated with richer public cards, details and moderation queue entries.
+
 ## API
 
 Base path:
@@ -31,7 +41,7 @@ Base path:
 
 Endpoints:
 
-- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `sort`, `limit` and `offset` query params. `sort=FEATURED` puts Drively-highlighted posts first in any section. `sort=HIGHEST_RATED` is available for educational materials and orders them by aggregate rating, rating count and publish date; unsupported sort values fall back to newest-first ordering.
+- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `materialType`, `learningCategory`, `courseStage`, `priceType`, `featuredOnly`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `sort`, `limit` and `offset` query params. `sort=FEATURED` puts Drively-highlighted posts first in any section. `sort=HIGHEST_RATED` is available for educational materials and orders them by aggregate rating, rating count and publish date; unsupported sort values fall back to newest-first ordering.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished, future-published or expired job-offer content.
 - `GET saved-materials/` - paginated list of the current user's saved, still-public educational materials. Unpublished materials are omitted from the response.
 - `POST posts/<uuid>/saved-material/` - idempotently saves a published educational material for the current user. Returns `404` for non-material or unpublished posts.
@@ -52,7 +62,7 @@ Endpoints:
 - `POST moderation/submissions/<uuid>/resolve/` - staff-only moderation action for a pending submission. `action=PUBLISH` publishes the post and records reviewer metadata; `action=REJECT` rejects it and requires `rejectionReason`. Optional `note` is stored as the moderation note.
 - `POST moderation/posts/<uuid>/resolve-reports/` - staff-only moderation action for a reported post. `action=RESTORE` republishes the post and resolves open reports; `action=ARCHIVE` archives the post and resolves open reports. Optional `note` is stored as the moderation/resolution note.
 - `GET post-kinds/` - stable list of supported kind values and labels.
-- `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
+- `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, material types, learning categories, course stages, price types, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
 
 List responses use the shared `{ items, totalCount }` shape. Post payloads include `isSaved`, `isCompleted`, `ratingAverage`, `ratingCount`, `myRating` and `isReportedByMe` so the frontend can render save/remove, completed/progress, rating and report actions without an additional per-card request. The endpoint requires authentication because the feature lives inside the dashboard.
 
@@ -88,4 +98,4 @@ Saved job offers are user-specific and intentionally limited to `JOB_OFFER` post
 
 `seed_demo_data` creates a broader set of demo posts through `apps/common/demo_seed/driver_zone.py` so every `/strefa-kierowcy/*` section has useful content in local environments. Demo data includes published legal updates, educational materials and non-expired job offers, plus a few non-public `PENDING`, `REJECTED` and `ARCHIVED` examples for future moderation screens.
 
-Demo posts include license categories, tags, city values, featured-post flags, educational-material rating aggregates, job types, work modes, experience levels, numeric salary ranges and structured job-offer fields so filters, material cards and job-offer cards can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.
+Demo posts include license categories, tags, city values, featured-post flags, structured educational-material metadata, paid/freemium examples, author-profile metadata, educational-material rating aggregates, job types, work modes, experience levels, numeric salary ranges and structured job-offer fields so filters, material cards and job-offer cards can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.
