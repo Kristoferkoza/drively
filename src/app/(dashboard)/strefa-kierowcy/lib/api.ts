@@ -4,10 +4,13 @@ import { api, query, queryRequired, type QueryParams } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
+    contentReportResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
+    type ContentReportFormData,
+    type ContentReportResponse,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
@@ -294,4 +297,18 @@ export const removeSavedJobOfferService = async (
     );
 
     if (!response.ok) throw response;
+};
+
+export const reportDriverZoneContentService = async (
+    postUuid: string,
+    input: ContentReportFormData,
+): Promise<ContentReportResponse> => {
+    const response = await api.post(
+        driverZoneApiPaths.contentReport.format({ postUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return contentReportResponseSchema.parse(await response.json());
 };

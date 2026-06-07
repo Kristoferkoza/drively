@@ -13,6 +13,7 @@ import {
     completeMaterialService,
     rateMaterialService,
     removeCompletedMaterialService,
+    reportDriverZoneContentService,
     removeMaterialRatingService,
     removeSavedJobOfferService,
     removeSavedMaterialService,
@@ -22,9 +23,12 @@ import {
     submitJobOfferService,
 } from './api';
 import {
+    contentReportFormSchema,
     educationalMaterialSubmissionFormSchema,
     jobOfferSubmissionFormSchema,
     materialRatingFormSchema,
+    type ContentReportFormData,
+    type DriverZonePostKind,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
     type MaterialRatingFormData,
@@ -38,6 +42,47 @@ const INVALID_JOB_OFFER_DATA_MESSAGE =
     'Nieprawidłowe dane zgłoszenia oferty pracy.';
 const UNEXPECTED_JOB_OFFER_ERROR_MESSAGE =
     'Nie udało się wysłać zgłoszenia oferty pracy.';
+
+const INVALID_CONTENT_REPORT_DATA_MESSAGE =
+    'Nieprawidłowe dane zgłoszenia treści.';
+const UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE =
+    'Nie udało się zgłosić treści.';
+
+const getDriverZonePostDetailsPath = (
+    kind: DriverZonePostKind,
+    postUuid: string,
+): string => {
+    if (kind === 'EDUCATIONAL_MATERIAL') {
+        return driverZoneRoutes.educationalMaterialDetails.format({ postUuid });
+    }
+
+    if (kind === 'LEGAL_UPDATE') {
+        return driverZoneRoutes.legalUpdateDetails.format({ postUuid });
+    }
+
+    return driverZoneRoutes.jobOfferDetails.format({ postUuid });
+};
+
+const getDriverZoneKindListPath = (kind: DriverZonePostKind): string => {
+    if (kind === 'EDUCATIONAL_MATERIAL') {
+        return driverZoneRoutes.educationalMaterials.format();
+    }
+
+    if (kind === 'LEGAL_UPDATE') {
+        return driverZoneRoutes.legalUpdates.format();
+    }
+
+    return driverZoneRoutes.jobOffers.format();
+};
+
+const getContentReportRevalidationPaths = (
+    kind: DriverZonePostKind,
+    postUuid: string,
+): string[] => [
+    driverZoneRoutes.hub.format(),
+    getDriverZoneKindListPath(kind),
+    getDriverZonePostDetailsPath(kind, postUuid),
+];
 
 const getMaterialProgressRevalidationPaths = (postUuid: string): string[] => [
     driverZoneRoutes.hub.format(),
@@ -109,6 +154,19 @@ const getJobOfferSubmissionInput = (
         jobSalaryMax: getStringValue(formData, 'jobSalaryMax'),
         jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
         tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+const getContentReportInput = (
+    formData: FormData,
+): ValidationResult<ContentReportFormData> => {
+    const parsed = contentReportFormSchema.safeParse({
+        reason: getStringValue(formData, 'reason'),
+        note: getStringValue(formData, 'note'),
     });
 
     if (!parsed.success) return { success: false };
@@ -263,4 +321,52 @@ export const removeSavedJobOffer = async (
 ): Promise<void> => {
     await removeSavedJobOfferService(postUuid);
     revalidatePaths(getJobOfferSaveRevalidationPaths(postUuid));
+};
+
+export const reportDriverZoneContent = async (
+    postUuid: string,
+    kind: DriverZonePostKind,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const parsed = getContentReportInput(formData);
+    if (!parsed.success) {
+        return { success: false, message: INVALID_CONTENT_REPORT_DATA_MESSAGE };
+    }
+
+    try {
+        const result = await reportDriverZoneContentService(postUuid, parsed.data);
+        revalidatePaths(getContentReportRevalidationPaths(kind, postUuid));
+
+        if (result.wasAutoHidden) {
+            return {
+                success: true,
+                message: 'Dziękujemy za zgłoszenie.',
+                description:
+                    'Ten wpis trafił do ponownej weryfikacji i został tymczasowo ukryty.',
+            };
+        }
+
+        return {
+            success: true,
+            message: 'Dziękujemy za zgłoszenie.',
+            description: 'Moderatorzy Drively sprawdzą tę treść.',
+        };
+    } catch (error) {
+        console.error('[reportDriverZoneContent] API error:', error);
+        if (error instanceof Response) {
+            return {
+                success: false,
+                message: await getApiErrorMessage(
+                    error,
+                    UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
+                ),
+            };
+        }
+
+        return {
+            success: false,
+            message: UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
+        };
+    }
 };

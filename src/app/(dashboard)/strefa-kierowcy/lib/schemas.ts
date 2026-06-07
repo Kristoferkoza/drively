@@ -49,6 +49,15 @@ export const driverZonePostSortSchema = z.enum([
     'HIGHEST_RATED',
 ]);
 
+export const driverZoneContentReportReasonSchema = z.enum([
+    'SPAM',
+    'SCAM',
+    'OUTDATED',
+    'FACTUAL_ERROR',
+    'RULES_VIOLATION',
+    'OTHER',
+]);
+
 export const driverZoneFilterOptionSchema = z.object({
     value: z.string(),
     label: z.string(),
@@ -88,6 +97,7 @@ export const driverZonePostSchema = z.object({
     ratingCount: z.number().int().min(0),
     myRating: z.number().int().min(1).max(5).nullable(),
     isFeatured: z.boolean(),
+    isReportedByMe: z.boolean(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),
@@ -235,6 +245,23 @@ export const materialRatingFormSchema = z.object({
     value: z.coerce.number().int().min(1).max(5),
 });
 
+export const contentReportFormSchema = z.object({
+    reason: z
+        .union([driverZoneContentReportReasonSchema, z.literal('')])
+        .refine(Boolean, { message: 'Wybierz powód zgłoszenia.' }),
+    note: z
+        .string()
+        .trim()
+        .max(500, 'Opis zgłoszenia może mieć maksymalnie 500 znaków.')
+        .default(''),
+});
+
+export const contentReportResponseSchema = z.object({
+    isReportedByMe: z.boolean(),
+    reportCount: z.number().int().min(0),
+    wasAutoHidden: z.boolean(),
+});
+
 export const driverZonePostsResponseSchema = z.object({
     items: z.array(driverZonePostSchema),
     totalCount: z.number().int().min(0),
@@ -274,7 +301,12 @@ export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema
 >;
 export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
+export type DriverZoneContentReportReason = z.infer<
+    typeof driverZoneContentReportReasonSchema
+>;
 export type MaterialRatingFormData = z.infer<typeof materialRatingFormSchema>;
+export type ContentReportFormData = z.infer<typeof contentReportFormSchema>;
+export type ContentReportResponse = z.infer<typeof contentReportResponseSchema>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema
 >;

@@ -24,6 +24,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
 import { CompletedMaterialButton } from './CompletedMaterialButton';
+import { DriverZoneContentReportDialog } from './DriverZoneContentReportDialog';
 import { MaterialRatingControl } from './MaterialRatingControl';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
 import { SavedMaterialButton } from './SavedMaterialButton';
@@ -143,6 +144,7 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const hasResourceBox = Boolean(
         post.kind === 'EDUCATIONAL_MATERIAL'
             || post.kind === 'JOB_OFFER'
+            || post.kind === 'LEGAL_UPDATE'
             || post.sourceLabel
             || post.sourceUrl
             || post.externalUrl
@@ -354,6 +356,12 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                     </Link>
                                 </Button>
                             )}
+
+                            <DriverZoneContentReportDialog
+                                postUuid={post.uuid}
+                                kind={post.kind}
+                                isReportedByMe={post.isReportedByMe}
+                            />
 
                             {post.sourceUrl && (
                                 <Button asChild variant="outline">
