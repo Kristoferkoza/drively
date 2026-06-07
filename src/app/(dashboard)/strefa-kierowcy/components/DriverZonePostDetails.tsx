@@ -22,6 +22,7 @@ import { Separator } from '@/components/ui/separator';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
+import { CompletedMaterialButton } from './CompletedMaterialButton';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
 import { SavedMaterialButton } from './SavedMaterialButton';
 import {
@@ -268,10 +269,16 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
 
                         <div className="flex flex-wrap gap-2">
                             {post.kind === 'EDUCATIONAL_MATERIAL' && (
-                                <SavedMaterialButton
-                                    postUuid={post.uuid}
-                                    isSaved={post.isSaved}
-                                />
+                                <>
+                                    <SavedMaterialButton
+                                        postUuid={post.uuid}
+                                        isSaved={post.isSaved}
+                                    />
+                                    <CompletedMaterialButton
+                                        postUuid={post.uuid}
+                                        isCompleted={post.isCompleted}
+                                    />
+                                </>
                             )}
 
                             {post.kind === 'JOB_OFFER' && (

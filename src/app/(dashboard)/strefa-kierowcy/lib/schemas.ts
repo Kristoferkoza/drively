@@ -77,6 +77,7 @@ export const driverZonePostSchema = z.object({
     jobExperienceLevel: z.string(),
     jobExperienceLevelLabel: z.string(),
     isSaved: z.boolean(),
+    isCompleted: z.boolean(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),

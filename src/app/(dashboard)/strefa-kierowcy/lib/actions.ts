@@ -10,6 +10,8 @@ import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    completeMaterialService,
+    removeCompletedMaterialService,
     removeSavedJobOfferService,
     removeSavedMaterialService,
     saveJobOfferService,
@@ -33,10 +35,11 @@ const INVALID_JOB_OFFER_DATA_MESSAGE =
 const UNEXPECTED_JOB_OFFER_ERROR_MESSAGE =
     'Nie udało się wysłać zgłoszenia oferty pracy.';
 
-const getMaterialSaveRevalidationPaths = (postUuid: string): string[] => [
+const getMaterialProgressRevalidationPaths = (postUuid: string): string[] => [
     driverZoneRoutes.hub.format(),
     driverZoneRoutes.educationalMaterials.format(),
     driverZoneRoutes.savedEducationalMaterials.format(),
+    driverZoneRoutes.completedEducationalMaterials.format(),
     driverZoneRoutes.educationalMaterialDetails.format({ postUuid }),
 ];
 
@@ -184,7 +187,7 @@ export const saveMaterial = async (
     _formData?: FormData,
 ): Promise<void> => {
     await saveMaterialService(postUuid);
-    revalidatePaths(getMaterialSaveRevalidationPaths(postUuid));
+    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
 };
 
 export const removeSavedMaterial = async (
@@ -192,7 +195,23 @@ export const removeSavedMaterial = async (
     _formData?: FormData,
 ): Promise<void> => {
     await removeSavedMaterialService(postUuid);
-    revalidatePaths(getMaterialSaveRevalidationPaths(postUuid));
+    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
+};
+
+export const completeMaterial = async (
+    postUuid: string,
+    _formData?: FormData,
+): Promise<void> => {
+    await completeMaterialService(postUuid);
+    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
+};
+
+export const removeCompletedMaterial = async (
+    postUuid: string,
+    _formData?: FormData,
+): Promise<void> => {
+    await removeCompletedMaterialService(postUuid);
+    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
 };
 
 export const saveJobOffer = async (

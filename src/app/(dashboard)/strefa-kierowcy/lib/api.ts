@@ -87,6 +87,16 @@ export const getSavedDriverZoneMaterials = async (
     );
 };
 
+export const getCompletedDriverZoneMaterials = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZonePostsResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.completedMaterials.format(),
+        driverZonePostsResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
 export const getSavedDriverZoneJobOffers = async (
     params: DriverZonePaginationParams,
 ): Promise<DriverZonePostsResponse> => {
@@ -206,6 +216,28 @@ export const removeSavedMaterialService = async (
 ): Promise<void> => {
     const response = await api.del(
         driverZoneApiPaths.savedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+};
+
+export const completeMaterialService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.completedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeCompletedMaterialService = async (
+    postUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.completedMaterial.format({ postUuid }),
     );
 
     if (!response.ok) throw response;

@@ -9,6 +9,10 @@ export const driverZoneApiPaths = {
     savedMaterial: path(
         '/api/v1/driver-zone/posts/{postUuid}/saved-material/',
     ),
+    completedMaterials: path('/api/v1/driver-zone/completed-materials/'),
+    completedMaterial: path(
+        '/api/v1/driver-zone/posts/{postUuid}/completed-material/',
+    ),
     savedJobOffers: path('/api/v1/driver-zone/saved-job-offers/'),
     savedJobOffer: path(
         '/api/v1/driver-zone/posts/{postUuid}/saved-job-offer/',

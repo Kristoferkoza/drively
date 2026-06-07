@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
+import { CompletedMaterialButton } from './CompletedMaterialButton';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
 import { SavedMaterialButton } from './SavedMaterialButton';
 
@@ -165,10 +166,16 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     </Button>
 
                     {post.kind === 'EDUCATIONAL_MATERIAL' && (
-                        <SavedMaterialButton
-                            postUuid={post.uuid}
-                            isSaved={post.isSaved}
-                        />
+                        <>
+                            <SavedMaterialButton
+                                postUuid={post.uuid}
+                                isSaved={post.isSaved}
+                            />
+                            <CompletedMaterialButton
+                                postUuid={post.uuid}
+                                isCompleted={post.isCompleted}
+                            />
+                        </>
                     )}
 
                     {post.kind === 'JOB_OFFER' && (

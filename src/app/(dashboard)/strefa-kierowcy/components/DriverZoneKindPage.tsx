@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { BookmarkCheck, Plus } from 'lucide-react';
+import { BookmarkCheck, CheckCircle2, Plus } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -105,45 +105,62 @@ export const DriverZoneKindPage = async ({
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
-                {kind === 'EDUCATIONAL_MATERIAL' && (
-                    <Button asChild size="sm" variant="outline">
-                        <Link
-                            href={
-                                driverZoneRoutes.savedEducationalMaterials.format()
-                            }
-                        >
-                            <BookmarkCheck
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Moja lista
-                        </Link>
-                    </Button>
-                )}
+                <div className="flex flex-wrap gap-2">
+                    {kind === 'EDUCATIONAL_MATERIAL' && (
+                        <>
+                            <Button asChild size="sm" variant="outline">
+                                <Link
+                                    href={
+                                        driverZoneRoutes.savedEducationalMaterials.format()
+                                    }
+                                >
+                                    <BookmarkCheck
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    Moja lista
+                                </Link>
+                            </Button>
+                            <Button asChild size="sm" variant="outline">
+                                <Link
+                                    href={
+                                        driverZoneRoutes.completedEducationalMaterials.format()
+                                    }
+                                >
+                                    <CheckCircle2
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    Przerobione
+                                </Link>
+                            </Button>
+                        </>
+                    )}
 
-                {kind === 'JOB_OFFER' && (
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={driverZoneRoutes.savedJobOffers.format()}>
-                            <BookmarkCheck
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Zapisane oferty
-                        </Link>
-                    </Button>
-                )}
+                    {kind === 'JOB_OFFER' && (
+                        <Button asChild size="sm" variant="outline">
+                            <Link href={driverZoneRoutes.savedJobOffers.format()}>
+                                <BookmarkCheck
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                Zapisane oferty
+                            </Link>
+                        </Button>
+                    )}
 
-                {submissionAction && (
-                    <Button asChild size="sm">
-                        <Link href={submissionAction.href}>
-                            <Plus
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            {submissionAction.label}
-                        </Link>
-                    </Button>
-                )}
+                    {submissionAction && (
+                        <Button asChild size="sm">
+                            <Link href={submissionAction.href}>
+                                <Plus
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {submissionAction.label}
+                            </Link>
+                        </Button>
+                    )}
+                </div>
             </DashboardHeader>
 
             <DriverZoneModerationInfo />
