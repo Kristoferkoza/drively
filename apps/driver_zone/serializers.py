@@ -317,6 +317,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     )
     ratingCount = serializers.IntegerField(source="rating_count")
     myRating = serializers.SerializerMethodField()
+    isFeatured = serializers.BooleanField(source="is_featured")
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -356,6 +357,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "ratingAverage",
             "ratingCount",
             "myRating",
+            "isFeatured",
             "tags",
             "publishedAt",
             "expiresAt",

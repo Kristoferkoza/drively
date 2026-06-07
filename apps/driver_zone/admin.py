@@ -33,6 +33,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "job_salary_max",
         "rating_average",
         "rating_count",
+        "is_featured",
         "organization_name",
         "author",
         "published_at",
@@ -46,6 +47,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "job_offer_type",
         "job_work_mode",
         "job_experience_level",
+        "is_featured",
         "published_at",
         "expires_at",
     )

@@ -96,6 +96,7 @@ class DriverZonePost(models.Model):
     moderation_note = models.CharField(max_length=255, blank=True)
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField(default=0)
+    is_featured = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -141,6 +142,10 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "rating_average"),
                 name="dz_post_rating_avg_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "is_featured"),
+                name="dz_post_featured_idx",
             ),
         ]
 

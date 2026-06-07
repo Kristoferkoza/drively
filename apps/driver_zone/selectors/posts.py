@@ -345,6 +345,9 @@ def sort_driver_zone_posts(
     queryset: QuerySet[DriverZonePost],
     filters: DriverZonePostFilters,
 ) -> QuerySet[DriverZonePost]:
+    if filters.sort == DriverZonePostSort.FEATURED:
+        return queryset.order_by("-is_featured", "-published_at", "-created_at")
+
     if (
         filters.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
         and filters.sort == DriverZonePostSort.HIGHEST_RATED

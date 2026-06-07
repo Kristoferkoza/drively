@@ -79,6 +79,7 @@ def test_user_can_read_published_driver_zone_post_detail():
     assert response.data["kind"] == DriverZonePostKind.EDUCATIONAL_MATERIAL
     assert response.data["authorName"] == "Adam Instruktor"
     assert response.data["licenseCategory"] == "B"
+    assert response.data["isFeatured"] is False
     assert response.data["tags"] == [{"value": "manewry", "label": "Manewry"}]
 
 
@@ -644,6 +645,37 @@ def test_driver_zone_post_list_sorts_by_newest_by_default():
         str(newer_post.uuid),
         str(older_post.uuid),
     ]
+
+
+def test_driver_zone_post_list_sorts_featured_posts_first():
+    newest_regular_post = create_post(
+        title="Najnowsza zwykła aktualność",
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        published_at=timezone.now(),
+        is_featured=False,
+    )
+    older_featured_post = create_post(
+        title="Polecana starsza aktualność",
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        published_at=timezone.now() - timedelta(days=2),
+        is_featured=True,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "sort": DriverZonePostSort.FEATURED,
+        },
+    )
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["items"]] == [
+        str(older_featured_post.uuid),
+        str(newest_regular_post.uuid),
+    ]
+    assert response.data["items"][0]["isFeatured"] is True
 
 
 def test_driver_zone_material_list_sorts_by_highest_rated():

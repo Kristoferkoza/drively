@@ -77,6 +77,7 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "title": "Nowe zasady dokumentów wymaganych przed egzaminem WORD",
+            "is_featured": True,
             "excerpt": (
                 "Krótki przegląd dokumentów, które warto sprawdzić przed zapisem "
                 "na egzamin państwowy, żeby uniknąć odwołania terminu."
@@ -182,6 +183,7 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Nagrania z manewrów na placu dla kategorii B",
+            "is_featured": True,
             "excerpt": (
                 "Zestaw krótkich nagrań pokazujących przygotowanie auta, łuk, "
                 "ruszanie pod górę i najczęstsze błędy kursantów."
@@ -308,6 +310,7 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.JOB_OFFER,
             "title": "Kierowca kat. B do dostaw miejskich w Warszawie",
+            "is_featured": True,
             "excerpt": (
                 "Firma logistyczna szuka kierowców z prawem jazdy kat. B do tras "
                 "miejskich, także dla osób krótko po ukończeniu kursu."
@@ -626,6 +629,7 @@ def create_demo_driver_zone_posts(
                 "job_experience_level": item.get("job_experience_level", ""),
                 "rating_average": item.get("rating_average", 0),
                 "rating_count": item.get("rating_count", 0),
+                "is_featured": item.get("is_featured", False),
                 "published_at": item.get("published_at"),
                 "expires_at": get_demo_driver_zone_post_expires_at(item),
                 "reviewed_by": None
