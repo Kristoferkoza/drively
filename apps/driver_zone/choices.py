@@ -54,6 +54,15 @@ class DriverZonePostSort(models.TextChoices):
     HIGHEST_RATED = "HIGHEST_RATED", "Najwyżej oceniane"
 
 
+class DriverZoneContentReportReason(models.TextChoices):
+    SPAM = "SPAM", "Spam"
+    SCAM = "SCAM", "Oszustwo"
+    OUTDATED = "OUTDATED", "Nieaktualne"
+    FACTUAL_ERROR = "FACTUAL_ERROR", "Błąd merytoryczny"
+    RULES_VIOLATION = "RULES_VIOLATION", "Naruszenie regulaminu"
+    OTHER = "OTHER", "Inny powód"
+
+
 class DriverZonePostStatus(models.TextChoices):
     PENDING = "PENDING", "Do weryfikacji"
     PUBLISHED = "PUBLISHED", "Opublikowany"

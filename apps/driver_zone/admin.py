@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     DriverZoneCompletedEducationalMaterial,
+    DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
@@ -33,6 +34,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "job_salary_max",
         "rating_average",
         "rating_count",
+        "report_count",
         "is_featured",
         "organization_name",
         "author",
@@ -71,6 +73,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "reviewed_at",
         "rating_average",
         "rating_count",
+        "report_count",
     )
     filter_horizontal = ("tags",)
 
@@ -105,4 +108,12 @@ class DriverZoneEducationalMaterialRatingAdmin(admin.ModelAdmin):
     list_display = ("user", "post", "value", "updated_at")
     list_filter = ("value", "updated_at")
     search_fields = ("user__email", "post__title", "post__organization_name")
+    readonly_fields = ("created_at", "updated_at")
+
+
+@admin.register(DriverZoneContentReport)
+class DriverZoneContentReportAdmin(admin.ModelAdmin):
+    list_display = ("post", "reason", "user", "updated_at")
+    list_filter = ("reason", "updated_at")
+    search_fields = ("post__title", "post__organization_name", "user__email", "note")
     readonly_fields = ("created_at", "updated_at")

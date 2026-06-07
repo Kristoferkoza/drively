@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.driver_zone.choices import (
+    DriverZoneContentReportReason,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
@@ -8,6 +9,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
+    DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
@@ -262,6 +264,22 @@ class DriverZoneJobOfferSubmissionSerializer(
         return attrs
 
 
+class DriverZoneContentReportSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=DriverZoneContentReportReason.choices)
+    note = serializers.CharField(
+        max_length=500,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+
+
+class DriverZoneContentReportResponseSerializer(serializers.Serializer):
+    isReportedByMe = serializers.BooleanField()
+    reportCount = serializers.IntegerField(min_value=0)
+    wasAutoHidden = serializers.BooleanField()
+
+
 class DriverZoneEducationalMaterialRatingSerializer(serializers.Serializer):
     value = serializers.IntegerField(min_value=1, max_value=5)
 
@@ -318,6 +336,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     ratingCount = serializers.IntegerField(source="rating_count")
     myRating = serializers.SerializerMethodField()
     isFeatured = serializers.BooleanField(source="is_featured")
+    isReportedByMe = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -358,10 +377,25 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "ratingCount",
             "myRating",
             "isFeatured",
+            "isReportedByMe",
             "tags",
             "publishedAt",
             "expiresAt",
         )
+
+    def get_isReportedByMe(self, post):
+        reported_post_ids = self.context.get("reported_post_ids")
+        if reported_post_ids is not None:
+            return post.pk in reported_post_ids
+
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return DriverZoneContentReport.objects.filter(
+            user=request.user,
+            post=post,
+        ).exists()
 
     def get_isSaved(self, post):
         if post.kind not in (

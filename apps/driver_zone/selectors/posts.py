@@ -16,6 +16,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
+    DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
@@ -102,6 +103,26 @@ def has_posts_in_salary_range(
     salary_range: str,
 ) -> bool:
     return filter_job_salary_range(queryset, salary_range).exists()
+
+
+def get_reported_driver_zone_post_ids(
+    *,
+    user,
+    posts: Iterable[DriverZonePost],
+) -> set[int]:
+    if not user.is_authenticated:
+        return set()
+
+    post_ids = [post.pk for post in posts]
+    if not post_ids:
+        return set()
+
+    return set(
+        DriverZoneContentReport.objects.filter(
+            user=user,
+            post_id__in=post_ids,
+        ).values_list("post_id", flat=True)
+    )
 
 
 def get_saved_driver_zone_post_ids(

@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.driver_zone.choices import (
+    DriverZoneContentReportReason,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobSalaryRange,
@@ -17,6 +18,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
+    DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
@@ -1117,3 +1119,122 @@ def test_job_offer_submission_requires_recruitment_contact():
         ).count()
         == 0
     )
+
+
+def test_user_can_report_published_driver_zone_post():
+    user = create_user(email="reporter@example.com")
+    post = create_post(title="Materiał do zgłoszenia")
+    client = authenticated_client(user)
+
+    response = client.post(
+        f"/api/v1/driver-zone/posts/{post.uuid}/report/",
+        {
+            "reason": DriverZoneContentReportReason.FACTUAL_ERROR,
+            "note": "W treści jest nieaktualna informacja o egzaminie.",
+        },
+        format="json",
+    )
+
+    post.refresh_from_db()
+    report = DriverZoneContentReport.objects.get(user=user, post=post)
+    assert response.status_code == 201
+    assert response.data == {
+        "isReportedByMe": True,
+        "reportCount": 1,
+        "wasAutoHidden": False,
+    }
+    assert report.reason == DriverZoneContentReportReason.FACTUAL_ERROR
+    assert report.note == "W treści jest nieaktualna informacja o egzaminie."
+    assert post.report_count == 1
+    assert post.status == DriverZonePostStatus.PUBLISHED
+
+
+def test_reporting_same_post_updates_existing_report():
+    user = create_user(email="repeat-reporter@example.com")
+    post = create_post(title="Materiał z jednym zgłoszeniem")
+    client = authenticated_client(user)
+
+    first_response = client.post(
+        f"/api/v1/driver-zone/posts/{post.uuid}/report/",
+        {"reason": DriverZoneContentReportReason.SPAM, "note": "Podejrzany opis."},
+        format="json",
+    )
+    second_response = client.post(
+        f"/api/v1/driver-zone/posts/{post.uuid}/report/",
+        {
+            "reason": DriverZoneContentReportReason.OUTDATED,
+            "note": "Zmieniam powód zgłoszenia.",
+        },
+        format="json",
+    )
+
+    post.refresh_from_db()
+    report = DriverZoneContentReport.objects.get(user=user, post=post)
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+    assert second_response.data["reportCount"] == 1
+    assert report.reason == DriverZoneContentReportReason.OUTDATED
+    assert report.note == "Zmieniam powód zgłoszenia."
+    assert DriverZoneContentReport.objects.filter(post=post).count() == 1
+    assert post.report_count == 1
+
+
+def test_reported_driver_zone_post_is_marked_for_current_user():
+    user = create_user(email="reported-flag@example.com")
+    post = create_post(title="Materiał już zgłoszony")
+    DriverZoneContentReport.objects.create(
+        user=user,
+        post=post,
+        reason=DriverZoneContentReportReason.SPAM,
+    )
+    post.report_count = 1
+    post.save(update_fields=["report_count"])
+    client = authenticated_client(user)
+
+    response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    assert response.status_code == 200
+    assert response.data["isReportedByMe"] is True
+
+
+def test_reporting_threshold_auto_hides_published_driver_zone_post():
+    post = create_post(title="Materiał ukrywany po zgłoszeniach")
+
+    for index in range(5):
+        user = create_user(email=f"auto-hide-reporter-{index}@example.com")
+        client = authenticated_client(user)
+        response = client.post(
+            f"/api/v1/driver-zone/posts/{post.uuid}/report/",
+            {"reason": DriverZoneContentReportReason.SPAM},
+            format="json",
+        )
+
+    post.refresh_from_db()
+    assert response.status_code == 201
+    assert response.data == {
+        "isReportedByMe": True,
+        "reportCount": 5,
+        "wasAutoHidden": True,
+    }
+    assert post.status == DriverZonePostStatus.PENDING
+    assert post.report_count == 5
+    assert "Automatycznie ukryto" in post.moderation_note
+
+    hidden_response = authenticated_client().get(
+        f"/api/v1/driver-zone/posts/{post.uuid}/"
+    )
+    assert hidden_response.status_code == 404
+
+
+def test_user_cannot_report_unpublished_driver_zone_post():
+    post = create_post(status=DriverZonePostStatus.PENDING, published_at=None)
+    client = authenticated_client()
+
+    response = client.post(
+        f"/api/v1/driver-zone/posts/{post.uuid}/report/",
+        {"reason": DriverZoneContentReportReason.SPAM},
+        format="json",
+    )
+
+    assert response.status_code == 404
+    assert DriverZoneContentReport.objects.count() == 0

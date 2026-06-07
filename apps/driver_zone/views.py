@@ -15,11 +15,14 @@ from apps.driver_zone.selectors.posts import (
     get_driver_zone_material_rating_values,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
+    get_reported_driver_zone_post_ids,
     get_saved_driver_zone_post_ids,
     get_saved_educational_material_page,
     get_saved_job_offer_page,
 )
 from apps.driver_zone.serializers import (
+    DriverZoneContentReportResponseSerializer,
+    DriverZoneContentReportSerializer,
     DriverZoneEducationalMaterialRatingSerializer,
     DriverZoneEducationalMaterialSubmissionSerializer,
     DriverZoneJobOfferSubmissionSerializer,
@@ -33,6 +36,7 @@ from apps.driver_zone.services.completed_materials import (
     complete_educational_material_for_user,
     remove_completed_educational_material_for_user,
 )
+from apps.driver_zone.services.content_reports import report_driver_zone_post
 from apps.driver_zone.services.material_ratings import (
     rate_educational_material_for_user,
     remove_educational_material_rating_for_user,
@@ -62,6 +66,10 @@ def serialize_driver_zone_posts(*, request, posts, total_count):
         user=request.user,
         posts=items,
     )
+    reported_post_ids = get_reported_driver_zone_post_ids(
+        user=request.user,
+        posts=items,
+    )
     serializer = DriverZonePostListResponseSerializer(
         {
             "items": items,
@@ -72,6 +80,7 @@ def serialize_driver_zone_posts(*, request, posts, total_count):
             "saved_post_ids": saved_post_ids,
             "completed_post_ids": completed_post_ids,
             "material_rating_values": material_rating_values,
+            "reported_post_ids": reported_post_ids,
         },
     )
     return Response(serializer.data)
@@ -87,6 +96,10 @@ def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200
         user=request.user,
         posts=[post],
     )
+    reported_post_ids = get_reported_driver_zone_post_ids(
+        user=request.user,
+        posts=[post],
+    )
     serializer = DriverZonePostSerializer(
         post,
         context={
@@ -94,6 +107,7 @@ def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200
             "saved_post_ids": saved_post_ids,
             "completed_post_ids": completed_post_ids,
             "material_rating_values": material_rating_values,
+            "reported_post_ids": reported_post_ids,
         },
     )
     return Response(serializer.data, status=response_status)
@@ -311,6 +325,32 @@ class DriverZoneSavedJobOfferView(APIView):
         post = get_published_job_offer_or_404(post_uuid)
         remove_saved_job_offer_for_user(user=request.user, post=post)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DriverZoneContentReportView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, post_uuid):
+        post = get_published_driver_zone_post_by_uuid(post_uuid)
+        if not post:
+            raise NotFound()
+
+        serializer = DriverZoneContentReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = report_driver_zone_post(
+            user=request.user,
+            post=post,
+            reason=serializer.validated_data["reason"],
+            note=serializer.validated_data.get("note", ""),
+        )
+        response_serializer = DriverZoneContentReportResponseSerializer(
+            {
+                "isReportedByMe": True,
+                "reportCount": result.report_count,
+                "wasAutoHidden": result.was_auto_hidden,
+            }
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
 class DriverZonePostKindListView(APIView):

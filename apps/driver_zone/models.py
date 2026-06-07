@@ -6,6 +6,7 @@ from django.db import models
 from django.utils import timezone
 
 from .choices import (
+    DriverZoneContentReportReason,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
@@ -96,6 +97,7 @@ class DriverZonePost(models.Model):
     moderation_note = models.CharField(max_length=255, blank=True)
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField(default=0)
+    report_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -147,6 +149,10 @@ class DriverZonePost(models.Model):
                 fields=("status", "kind", "is_featured"),
                 name="dz_post_featured_idx",
             ),
+            models.Index(
+                fields=("status", "kind", "report_count"),
+                name="dz_post_reports_idx",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -162,6 +168,52 @@ class DriverZonePost(models.Model):
             self.expires_at = self.published_at + timedelta(
                 days=DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS,
             )
+
+
+class DriverZoneContentReport(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="driver_zone_content_reports",
+        on_delete=models.CASCADE,
+    )
+    post = models.ForeignKey(
+        DriverZonePost,
+        related_name="content_reports",
+        on_delete=models.CASCADE,
+    )
+    reason = models.CharField(
+        max_length=32,
+        choices=DriverZoneContentReportReason.choices,
+    )
+    note = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-updated_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "post"),
+                name="uniq_driver_zone_content_report",
+            )
+        ]
+        indexes = [
+            models.Index(
+                fields=("post", "updated_at"),
+                name="dz_content_report_post_idx",
+            ),
+            models.Index(
+                fields=("user", "updated_at"),
+                name="dz_content_report_user_idx",
+            ),
+            models.Index(
+                fields=("reason", "updated_at"),
+                name="dz_content_report_reason_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} reported {self.post_id}: {self.reason}"
 
 
 class DriverZoneSavedJobOffer(models.Model):
