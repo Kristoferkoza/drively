@@ -13,6 +13,9 @@ export const driverZoneApiPaths = {
     completedMaterial: path(
         '/api/v1/driver-zone/posts/{postUuid}/completed-material/',
     ),
+    materialRating: path(
+        '/api/v1/driver-zone/posts/{postUuid}/material-rating/',
+    ),
     savedJobOffers: path('/api/v1/driver-zone/saved-job-offers/'),
     savedJobOffer: path(
         '/api/v1/driver-zone/posts/{postUuid}/saved-job-offer/',

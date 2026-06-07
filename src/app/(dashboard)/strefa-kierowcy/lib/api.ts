@@ -15,6 +15,7 @@ import {
     type DriverZonePostsResponse,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
+    type MaterialRatingFormData,
 } from './schemas';
 
 interface DriverZonePaginationParams {
@@ -241,6 +242,32 @@ export const removeCompletedMaterialService = async (
     );
 
     if (!response.ok) throw response;
+};
+
+export const rateMaterialService = async (
+    postUuid: string,
+    input: MaterialRatingFormData,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.materialRating.format({ postUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeMaterialRatingService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.del(
+        driverZoneApiPaths.materialRating.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
 };
 
 export const saveJobOfferService = async (

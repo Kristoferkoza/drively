@@ -11,7 +11,9 @@ import type { FormState } from '@/types/formState';
 
 import {
     completeMaterialService,
+    rateMaterialService,
     removeCompletedMaterialService,
+    removeMaterialRatingService,
     removeSavedJobOfferService,
     removeSavedMaterialService,
     saveJobOfferService,
@@ -22,8 +24,10 @@ import {
 import {
     educationalMaterialSubmissionFormSchema,
     jobOfferSubmissionFormSchema,
+    materialRatingFormSchema,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
+    type MaterialRatingFormData,
 } from './schemas';
 
 const INVALID_MATERIAL_DATA_MESSAGE =
@@ -105,6 +109,18 @@ const getJobOfferSubmissionInput = (
         jobSalaryMax: getStringValue(formData, 'jobSalaryMax'),
         jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
         tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+const getMaterialRatingInput = (
+    formData: FormData,
+): ValidationResult<MaterialRatingFormData> => {
+    const parsed = materialRatingFormSchema.safeParse({
+        value: getStringValue(formData, 'value'),
     });
 
     if (!parsed.success) return { success: false };
@@ -211,6 +227,25 @@ export const removeCompletedMaterial = async (
     _formData?: FormData,
 ): Promise<void> => {
     await removeCompletedMaterialService(postUuid);
+    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
+};
+
+export const rateMaterial = async (
+    postUuid: string,
+    formData: FormData,
+): Promise<void> => {
+    const parsed = getMaterialRatingInput(formData);
+    if (!parsed.success) return;
+
+    await rateMaterialService(postUuid, parsed.data);
+    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
+};
+
+export const removeMaterialRating = async (
+    postUuid: string,
+    _formData?: FormData,
+): Promise<void> => {
+    await removeMaterialRatingService(postUuid);
     revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
 };
 

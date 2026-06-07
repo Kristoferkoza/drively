@@ -8,6 +8,7 @@ import {
     CalendarDays,
     MapPin,
     Route,
+    Star,
     UserRound,
 } from 'lucide-react';
 
@@ -44,6 +45,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
     const workSummary = [workMode, post.jobWorkSystem, experienceLevel]
         .filter(Boolean)
         .join(' · ');
+    const ratingLabel = `${post.ratingAverage.toFixed(1)} (${post.ratingCount})`;
 
     return (
         <Card className="h-full">
@@ -100,6 +102,17 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             <span>{post.city}</span>
                         </div>
                     )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.ratingCount > 0 && (
+                            <div className="flex items-center gap-2">
+                                <Star
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>Ocena {ratingLabel}</span>
+                            </div>
+                        )}
 
                     {post.kind === 'JOB_OFFER' && jobOfferType && (
                         <div className="flex items-center gap-2">

@@ -11,6 +11,7 @@ import {
     MapPin,
     Phone,
     Route,
+    Star,
     UserRound,
 } from 'lucide-react';
 
@@ -23,6 +24,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
 import { CompletedMaterialButton } from './CompletedMaterialButton';
+import { MaterialRatingControl } from './MaterialRatingControl';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
 import { SavedMaterialButton } from './SavedMaterialButton';
 import {
@@ -133,6 +135,10 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const workSummary = [workMode, post.jobWorkSystem, experienceLevel]
         .filter(Boolean)
         .join(' · ');
+    const ratingSummary =
+        post.ratingCount > 0
+            ? `Ocena ${post.ratingAverage.toFixed(1)} (${post.ratingCount})`
+            : 'Brak ocen';
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
     const hasResourceBox = Boolean(
         post.kind === 'EDUCATIONAL_MATERIAL'
@@ -202,6 +208,16 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </div>
                     )}
 
+                    {post.kind === 'EDUCATIONAL_MATERIAL' && (
+                        <div className="flex items-center gap-2">
+                            <Star
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{ratingSummary}</span>
+                        </div>
+                    )}
+
                     {post.kind === 'JOB_OFFER' && jobOfferType && (
                         <div className="flex items-center gap-2">
                             <Briefcase
@@ -254,6 +270,13 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                 </div>
 
                 <JobOfferStructuredDetails post={post} />
+
+                {post.kind === 'EDUCATIONAL_MATERIAL' && (
+                    <MaterialRatingControl
+                        postUuid={post.uuid}
+                        myRating={post.myRating}
+                    />
+                )}
 
                 {hasResourceBox && (
                     <div className="bg-muted/40 space-y-4 rounded-lg border p-4">

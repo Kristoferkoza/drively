@@ -78,6 +78,9 @@ export const driverZonePostSchema = z.object({
     jobExperienceLevelLabel: z.string(),
     isSaved: z.boolean(),
     isCompleted: z.boolean(),
+    ratingAverage: z.number().min(0).max(5),
+    ratingCount: z.number().int().min(0),
+    myRating: z.number().int().min(1).max(5).nullable(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),
@@ -221,6 +224,10 @@ export const jobOfferSubmissionFormSchema = z
         },
     );
 
+export const materialRatingFormSchema = z.object({
+    value: z.coerce.number().int().min(1).max(5),
+});
+
 export const driverZonePostsResponseSchema = z.object({
     items: z.array(driverZonePostSchema),
     totalCount: z.number().int().min(0),
@@ -259,6 +266,7 @@ export type DriverZoneJobExperienceLevel = z.infer<
 export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema
 >;
+export type MaterialRatingFormData = z.infer<typeof materialRatingFormSchema>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema
 >;
