@@ -20,6 +20,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
+import { SavedMaterialButton } from './SavedMaterialButton';
 
 import {
     getDriverZoneKindBadgeVariant,
@@ -162,6 +163,13 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             />
                         </Link>
                     </Button>
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' && (
+                        <SavedMaterialButton
+                            postUuid={post.uuid}
+                            isSaved={post.isSaved}
+                        />
+                    )}
 
                     {post.kind === 'JOB_OFFER' && (
                         <SavedJobOfferButton

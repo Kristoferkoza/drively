@@ -105,6 +105,22 @@ export const DriverZoneKindPage = async ({
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
+                {kind === 'EDUCATIONAL_MATERIAL' && (
+                    <Button asChild size="sm" variant="outline">
+                        <Link
+                            href={
+                                driverZoneRoutes.savedEducationalMaterials.format()
+                            }
+                        >
+                            <BookmarkCheck
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Moja lista
+                        </Link>
+                    </Button>
+                )}
+
                 {kind === 'JOB_OFFER' && (
                     <Button asChild size="sm" variant="outline">
                         <Link href={driverZoneRoutes.savedJobOffers.format()}>

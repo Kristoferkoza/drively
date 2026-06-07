@@ -5,6 +5,10 @@ export const driverZoneApiPaths = {
     postDetail: path('/api/v1/driver-zone/posts/{postUuid}/'),
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
     postFilters: path('/api/v1/driver-zone/post-filters/'),
+    savedMaterials: path('/api/v1/driver-zone/saved-materials/'),
+    savedMaterial: path(
+        '/api/v1/driver-zone/posts/{postUuid}/saved-material/',
+    ),
     savedJobOffers: path('/api/v1/driver-zone/saved-job-offers/'),
     savedJobOffer: path(
         '/api/v1/driver-zone/posts/{postUuid}/saved-job-offer/',

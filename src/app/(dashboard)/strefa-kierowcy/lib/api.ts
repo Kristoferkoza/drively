@@ -34,6 +34,14 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     jobSalaryRange?: string;
 }
 
+const buildDriverZonePaginationParams = ({
+    limit,
+    offset,
+}: DriverZonePaginationParams): QueryParams => ({
+    limit,
+    offset,
+});
+
 const buildDriverZonePostsParams = ({
     kind,
     search,
@@ -47,6 +55,7 @@ const buildDriverZonePostsParams = ({
     limit,
     offset,
 }: DriverZonePostsParams): QueryParams => ({
+    ...buildDriverZonePaginationParams({ limit, offset }),
     kind,
     search,
     licenseCategory,
@@ -56,8 +65,6 @@ const buildDriverZonePostsParams = ({
     jobWorkMode,
     jobExperienceLevel,
     jobSalaryRange,
-    limit,
-    offset,
 });
 
 export const getDriverZonePosts = async (
@@ -70,13 +77,23 @@ export const getDriverZonePosts = async (
     );
 };
 
+export const getSavedDriverZoneMaterials = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZonePostsResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.savedMaterials.format(),
+        driverZonePostsResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
 export const getSavedDriverZoneJobOffers = async (
     params: DriverZonePaginationParams,
 ): Promise<DriverZonePostsResponse> => {
     return queryRequired(
         driverZoneApiPaths.savedJobOffers.format(),
         driverZonePostsResponseSchema,
-        { params },
+        { params: buildDriverZonePaginationParams(params) },
     );
 };
 
@@ -170,6 +187,28 @@ export const submitJobOfferService = async (
     if (!response.ok) throw response;
 
     return driverZonePostSchema.parse(await response.json());
+};
+
+export const saveMaterialService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.savedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeSavedMaterialService = async (
+    postUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.savedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
 };
 
 export const saveJobOfferService = async (
