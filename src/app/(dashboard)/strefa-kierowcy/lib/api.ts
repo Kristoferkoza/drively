@@ -7,6 +7,8 @@ import {
     contentReportResponseSchema,
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationResolveResponseSchema,
+    driverZoneModerationSubmissionQueueResponseSchema,
+    driverZoneSubmissionModerationResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
@@ -16,6 +18,9 @@ import {
     type DriverZoneModerationAction,
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationResolveResponse,
+    type DriverZoneModerationSubmissionQueueResponse,
+    type DriverZoneSubmissionModerationAction,
+    type DriverZoneSubmissionModerationResponse,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
@@ -117,6 +122,37 @@ export const getSavedDriverZoneJobOffers = async (
         driverZoneApiPaths.savedJobOffers.format(),
         driverZonePostsResponseSchema,
         { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+
+export const getDriverZoneModerationSubmissions = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZoneModerationSubmissionQueueResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.moderationSubmissions.format(),
+        driverZoneModerationSubmissionQueueResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+export const resolveDriverZoneSubmissionService = async (
+    postUuid: string,
+    input: {
+        action: DriverZoneSubmissionModerationAction;
+        rejectionReason: string;
+        note: string;
+    },
+): Promise<DriverZoneSubmissionModerationResponse> => {
+    const response = await api.post(
+        driverZoneApiPaths.moderationResolveSubmission.format({ postUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZoneSubmissionModerationResponseSchema.parse(
+        await response.json(),
     );
 };
 

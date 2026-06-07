@@ -1,7 +1,10 @@
+import Link from 'next/link';
+
 import { ShieldAlert } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
@@ -33,6 +36,14 @@ const DriverZoneModerationReportsPage = async ({
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             />
+
+            <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline" size="sm">
+                    <Link href={driverZoneRoutes.moderationSubmissions.format()}>
+                        Zobacz zgłoszenia do publikacji
+                    </Link>
+                </Button>
+            </div>
 
             <DriverZoneModerationQueue posts={reports.items} />
             <DriverZonePagination totalItems={reports.totalCount} />

@@ -54,6 +54,21 @@ export const driverZoneModerationActionSchema = z.enum([
     'ARCHIVE',
 ]);
 
+export const driverZoneSubmissionModerationActionSchema = z.enum([
+    'PUBLISH',
+    'REJECT',
+]);
+
+export const driverZoneSubmissionRejectionReasonSchema = z.enum([
+    'SPAM',
+    'LOW_QUALITY',
+    'WRONG_CATEGORY',
+    'UNCLEAR_OFFER',
+    'RULES_VIOLATION',
+    'MISSING_AUTHOR_DATA',
+    'OTHER',
+]);
+
 export const driverZoneContentReportStatusSchema = z.enum([
     'OPEN',
     'RESOLVED',
@@ -255,6 +270,18 @@ export const materialRatingFormSchema = z.object({
     value: z.coerce.number().int().min(1).max(5),
 });
 
+
+export const submissionModerationFormSchema = z.object({
+    rejectionReason: z
+        .union([driverZoneSubmissionRejectionReasonSchema, z.literal('')])
+        .default(''),
+    note: z
+        .string()
+        .trim()
+        .max(500, 'Notatka może mieć maksymalnie 500 znaków.')
+        .default(''),
+});
+
 export const contentReportFormSchema = z.object({
     reason: z
         .union([driverZoneContentReportReasonSchema, z.literal('')])
@@ -270,6 +297,57 @@ export const contentReportResponseSchema = z.object({
     isReportedByMe: z.boolean(),
     reportCount: z.number().int().min(0),
     wasAutoHidden: z.boolean(),
+});
+
+
+export const driverZoneModerationSubmissionSchema = z.object({
+    uuid: z.uuid(),
+    kind: driverZonePostKindSchema,
+    kindLabel: z.string(),
+    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    statusLabel: z.string(),
+    title: z.string(),
+    excerpt: z.string(),
+    content: z.string(),
+    authorName: z.string(),
+    authorEmail: z.string(),
+    organizationName: z.string(),
+    externalUrl: z.string(),
+    contactEmail: z.string(),
+    contactPhone: z.string(),
+    city: z.string(),
+    licenseCategory: z.string(),
+    jobOfferType: z.string(),
+    jobOfferTypeLabel: z.string(),
+    jobRequirements: z.string(),
+    jobResponsibilities: z.string(),
+    jobWorkMode: z.string(),
+    jobWorkModeLabel: z.string(),
+    jobWorkSystem: z.string(),
+    jobSalary: z.string(),
+    jobSalaryMin: z.number().int().nonnegative().nullable(),
+    jobSalaryMax: z.number().int().nonnegative().nullable(),
+    jobExperienceLevel: z.string(),
+    jobExperienceLevelLabel: z.string(),
+    moderationNote: z.string(),
+    rejectionReason: z.string(),
+    rejectionReasonLabel: z.string(),
+    tags: z.array(driverZoneFilterOptionSchema),
+    createdAt: dateTimeSchema,
+    updatedAt: dateTimeSchema,
+});
+
+export const driverZoneModerationSubmissionQueueResponseSchema = z.object({
+    items: z.array(driverZoneModerationSubmissionSchema),
+    totalCount: z.number().int().min(0),
+});
+
+export const driverZoneSubmissionModerationResponseSchema = z.object({
+    uuid: z.uuid(),
+    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    statusLabel: z.string(),
+    rejectionReason: z.string(),
+    rejectionReasonLabel: z.string(),
 });
 
 export const driverZoneModerationReportSchema = z.object({
@@ -356,6 +434,12 @@ export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
 export type DriverZoneModerationAction = z.infer<
     typeof driverZoneModerationActionSchema
 >;
+export type DriverZoneSubmissionModerationAction = z.infer<
+    typeof driverZoneSubmissionModerationActionSchema
+>;
+export type DriverZoneSubmissionRejectionReason = z.infer<
+    typeof driverZoneSubmissionRejectionReasonSchema
+>;
 export type DriverZoneContentReportStatus = z.infer<
     typeof driverZoneContentReportStatusSchema
 >;
@@ -363,8 +447,20 @@ export type DriverZoneContentReportReason = z.infer<
     typeof driverZoneContentReportReasonSchema
 >;
 export type MaterialRatingFormData = z.infer<typeof materialRatingFormSchema>;
+export type SubmissionModerationFormData = z.infer<
+    typeof submissionModerationFormSchema
+>;
 export type ContentReportFormData = z.infer<typeof contentReportFormSchema>;
 export type ContentReportResponse = z.infer<typeof contentReportResponseSchema>;
+export type DriverZoneModerationSubmission = z.infer<
+    typeof driverZoneModerationSubmissionSchema
+>;
+export type DriverZoneModerationSubmissionQueueResponse = z.infer<
+    typeof driverZoneModerationSubmissionQueueResponseSchema
+>;
+export type DriverZoneSubmissionModerationResponse = z.infer<
+    typeof driverZoneSubmissionModerationResponseSchema
+>;
 export type DriverZoneModerationReport = z.infer<
     typeof driverZoneModerationReportSchema
 >;

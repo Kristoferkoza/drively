@@ -25,7 +25,7 @@ The following areas have current backend integrations and should be treated as s
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history; quick review, mistakes and category practice now share the same practice flow, practice-session view, empty states, quick-review result summary and answer-key marker/selected/correct/wrong visual states as the trial exam,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization,
-- Strefa kierowcy hub with separate published-content subpages backed by `/api/v1/driver-zone/posts/`, a moderated educational-material submission form, a structured moderated job-offer submission form, job-offer list filters for type, work mode, experience level and salary range, saved educational materials backed by `/api/v1/driver-zone/saved-materials/`, completed educational materials backed by `/api/v1/driver-zone/completed-materials/`, material ratings backed by `/api/v1/driver-zone/posts/{postUuid}/material-rating/`, and saved job offers backed by `/api/v1/driver-zone/saved-job-offers/`.
+- Strefa kierowcy hub with separate published-content subpages backed by `/api/v1/driver-zone/posts/`, a moderated educational-material submission form, a structured moderated job-offer submission form, job-offer list filters for type, work mode, experience level and salary range, saved educational materials backed by `/api/v1/driver-zone/saved-materials/`, completed educational materials backed by `/api/v1/driver-zone/completed-materials/`, material ratings backed by `/api/v1/driver-zone/posts/{postUuid}/material-rating/`, saved job offers backed by `/api/v1/driver-zone/saved-job-offers/`, and staff submission moderation backed by `/api/v1/driver-zone/moderation/submissions/`.
 
 ## Automated tests
 
@@ -33,7 +33,7 @@ The frontend now has a real `pnpm test` command for deterministic unit tests. Th
 
 ## Known placeholders
 
-There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings and saved job offers. It should be developed incrementally through moderation screens and remaining personalization features.
+There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings and saved job offers. It should be developed incrementally through remaining moderation history/statistics and personalization features.
 
 ## User-flow documentation
 
@@ -87,3 +87,5 @@ The main backend-backed user flows are now documented in dedicated domain files:
 ## Theory learning category scope
 
 The theory module now scopes dashboard counts, quick review, mistake review, category practice and trial exam sessions by the selected driving license category. The frontend uses the `licenseCategory` query param and the backend receives it as `license_category`.
+
+- Driver Zone staff moderation now has a separate pending-submission queue at `/strefa-kierowcy/moderacja/oczekujace`. Staff can publish submitted materials/job offers or reject them with a normalized rejection reason and moderator note, while reported-content moderation remains at `/strefa-kierowcy/moderacja/zgloszenia`.

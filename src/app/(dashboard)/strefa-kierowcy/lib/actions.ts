@@ -15,6 +15,7 @@ import {
     removeCompletedMaterialService,
     reportDriverZoneContentService,
     resolveDriverZoneReportsService,
+    resolveDriverZoneSubmissionService,
     removeMaterialRatingService,
     removeSavedJobOfferService,
     removeSavedMaterialService,
@@ -28,12 +29,15 @@ import {
     educationalMaterialSubmissionFormSchema,
     jobOfferSubmissionFormSchema,
     materialRatingFormSchema,
+    submissionModerationFormSchema,
     type ContentReportFormData,
     type DriverZoneModerationAction,
+    type DriverZoneSubmissionModerationAction,
     type DriverZonePostKind,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
     type MaterialRatingFormData,
+    type SubmissionModerationFormData,
 } from './schemas';
 
 const INVALID_MATERIAL_DATA_MESSAGE =
@@ -156,6 +160,20 @@ const getJobOfferSubmissionInput = (
         jobSalaryMax: getStringValue(formData, 'jobSalaryMax'),
         jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
         tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+
+const getSubmissionModerationInput = (
+    formData: FormData,
+): ValidationResult<SubmissionModerationFormData> => {
+    const parsed = submissionModerationFormSchema.safeParse({
+        rejectionReason: getStringValue(formData, 'rejectionReason'),
+        note: getStringValue(formData, 'note'),
     });
 
     if (!parsed.success) return { success: false };
@@ -385,6 +403,30 @@ export const resolveDriverZoneReports = async (
 
     revalidatePaths([
         driverZoneRoutes.moderationReports.format(),
+        driverZoneRoutes.hub.format(),
+        driverZoneRoutes.educationalMaterials.format(),
+        driverZoneRoutes.legalUpdates.format(),
+        driverZoneRoutes.jobOffers.format(),
+    ]);
+};
+
+
+export const resolveDriverZoneSubmission = async (
+    postUuid: string,
+    action: DriverZoneSubmissionModerationAction,
+    formData: FormData,
+): Promise<void> => {
+    const parsed = getSubmissionModerationInput(formData);
+    if (!parsed.success) return;
+
+    await resolveDriverZoneSubmissionService(postUuid, {
+        action,
+        rejectionReason: parsed.data.rejectionReason,
+        note: parsed.data.note,
+    });
+
+    revalidatePaths([
+        driverZoneRoutes.moderationSubmissions.format(),
         driverZoneRoutes.hub.format(),
         driverZoneRoutes.educationalMaterials.format(),
         driverZoneRoutes.legalUpdates.format(),
