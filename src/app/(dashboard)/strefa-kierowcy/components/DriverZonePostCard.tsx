@@ -2,10 +2,14 @@ import Link from 'next/link';
 
 import {
     ArrowRight,
+    BadgeCheck,
     Banknote,
+    BookOpenCheck,
     Briefcase,
     CalendarClock,
     CalendarDays,
+    CircleDollarSign,
+    GraduationCap,
     MapPin,
     Route,
     Star,
@@ -23,6 +27,7 @@ import type { DriverZonePost } from '../lib/schemas';
 import {
     getDriverZoneKindBadgeVariant,
     getDriverZoneKindIcon,
+    getDriverZoneMaterialPriceSummary,
     getDriverZonePostDetailsHref,
 } from '../lib/utils';
 import { CompletedMaterialButton } from './CompletedMaterialButton';
@@ -45,6 +50,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
         .filter(Boolean)
         .join(' · ');
     const ratingLabel = `${post.ratingAverage.toFixed(1)} (${post.ratingCount})`;
+    const priceSummary = getDriverZoneMaterialPriceSummary(post);
 
     return (
         <Card className="h-full">
@@ -53,6 +59,11 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     <BgIcon icon={Icon} color="gray" />
                     <div className="flex flex-wrap justify-end gap-2">
                         {post.isFeatured && <Badge>Polecane</Badge>}
+                        {post.commercialLabelLabel && (
+                            <Badge variant="pending">
+                                {post.commercialLabelLabel}
+                            </Badge>
+                        )}
                         <Badge
                             variant={getDriverZoneKindBadgeVariant(post.kind)}
                         >
@@ -70,11 +81,33 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     </p>
                 </div>
 
-                {(post.licenseCategory || displayTags.length > 0) && (
+                {(post.licenseCategory ||
+                    post.materialTypeLabel ||
+                    post.learningCategoryLabel ||
+                    post.courseStageLabel ||
+                    displayTags.length > 0) && (
                     <div className="flex flex-wrap gap-2">
                         {post.licenseCategory && (
                             <Badge variant="secondary">
                                 Kat. {post.licenseCategory}
+                            </Badge>
+                        )}
+
+                        {post.materialTypeLabel && (
+                            <Badge variant="secondary">
+                                {post.materialTypeLabel}
+                            </Badge>
+                        )}
+
+                        {post.learningCategoryLabel && (
+                            <Badge variant="secondary">
+                                {post.learningCategoryLabel}
+                            </Badge>
+                        )}
+
+                        {post.courseStageLabel && (
+                            <Badge variant="secondary">
+                                {post.courseStageLabel}
                             </Badge>
                         )}
 
@@ -97,6 +130,16 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         <span>{post.organizationName || post.authorName}</span>
                     </div>
 
+                    {post.authorVerificationStatusLabel && (
+                        <div className="flex items-center gap-2">
+                            <BadgeCheck
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.authorVerificationStatusLabel}</span>
+                        </div>
+                    )}
+
                     {post.city && (
                         <div className="flex items-center gap-2">
                             <MapPin
@@ -104,6 +147,38 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                 aria-hidden="true"
                             />
                             <span>{post.city}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.materialTypeLabel && (
+                            <div className="flex items-center gap-2">
+                                <BookOpenCheck
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.materialTypeLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.courseStageLabel && (
+                            <div className="flex items-center gap-2">
+                                <GraduationCap
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.courseStageLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' && priceSummary && (
+                        <div className="flex items-center gap-2">
+                            <CircleDollarSign
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{priceSummary}</span>
                         </div>
                     )}
 

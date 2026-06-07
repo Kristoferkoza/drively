@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { FormSection } from '@/components/form-controls';
 import {
+    CheckboxFormField,
     InputFormField,
     MultiSelectFormField,
     SingleSelectFormField,
@@ -25,6 +26,13 @@ import {
     educationalMaterialSubmissionFormSchema,
     type EducationalMaterialSubmissionFormData,
 } from '../lib/schemas';
+import {
+    DRIVER_ZONE_COMMERCIAL_LABEL_OPTIONS,
+    DRIVER_ZONE_COURSE_STAGE_OPTIONS,
+    DRIVER_ZONE_LEARNING_CATEGORY_OPTIONS,
+    DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS,
+    DRIVER_ZONE_MATERIAL_TYPE_OPTIONS,
+} from '../lib/utils';
 
 interface EducationalMaterialSubmissionFormProps {
     licenseCategoryOptions: SelectOption[];
@@ -40,6 +48,20 @@ const DEFAULT_FORM_VALUES: EducationalMaterialSubmissionFormData = {
     externalUrl: '',
     city: '',
     licenseCategory: '',
+    materialType: '',
+    learningCategory: '',
+    courseStage: '',
+    priceType: 'FREE',
+    priceAmount: null,
+    priceCurrency: 'PLN',
+    purchaseUrl: '',
+    isDrivelyIntermediated: false,
+    commercialLabel: '',
+    authorRole: '',
+    authorCity: '',
+    authorSchoolName: '',
+    authorUrl: '',
+    authorBio: '',
     tags: [],
 };
 
@@ -107,9 +129,30 @@ export const EducationalMaterialSubmissionForm = ({
 
                         <FormSection
                             title="Klasyfikacja"
-                            description="Ułatwia to późniejsze filtrowanie materiałów w Strefie kierowcy."
+                            description="Ułatwia to filtrowanie materiałów po formacie, temacie i etapie kursu."
                         >
                             <div className="grid gap-4 md:grid-cols-2">
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="materialType"
+                                    label="Typ materiału"
+                                    placeholder="Wybierz typ materiału"
+                                    options={DRIVER_ZONE_MATERIAL_TYPE_OPTIONS}
+                                />
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="learningCategory"
+                                    label="Temat nauki"
+                                    placeholder="Wybierz temat"
+                                    options={DRIVER_ZONE_LEARNING_CATEGORY_OPTIONS}
+                                />
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="courseStage"
+                                    label="Etap kursu"
+                                    placeholder="Wybierz etap"
+                                    options={DRIVER_ZONE_COURSE_STAGE_OPTIONS}
+                                />
                                 <SingleSelectFormField
                                     control={form.control}
                                     name="licenseCategory"
@@ -130,15 +173,66 @@ export const EducationalMaterialSubmissionForm = ({
                                     label="Tagi"
                                     placeholder="Wybierz tagi"
                                     options={tagOptions}
-                                    className="md:col-span-2"
                                     maxItemsDisplayed={2}
                                 />
                             </div>
                         </FormSection>
 
                         <FormSection
+                            title="Dostępność i oznaczenia"
+                            description="Oddziel darmowe materiały od płatnych ofert i oznacz treści partnerskie."
+                        >
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="priceType"
+                                    label="Dostępność cenowa"
+                                    placeholder="Wybierz dostępność"
+                                    options={DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS}
+                                />
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="commercialLabel"
+                                    label="Oznaczenie komercyjne"
+                                    placeholder="Brak oznaczenia"
+                                    options={DRIVER_ZONE_COMMERCIAL_LABEL_OPTIONS}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="priceAmount"
+                                    label="Cena"
+                                    placeholder="Np. 29.00"
+                                    type="number"
+                                    min={0}
+                                    step="0.01"
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="priceCurrency"
+                                    label="Waluta"
+                                    placeholder="PLN"
+                                    maxLength={3}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="purchaseUrl"
+                                    label="Link do zakupu lub oferty"
+                                    placeholder="https://..."
+                                    className="md:col-span-2"
+                                    inputMode="url"
+                                />
+                                <CheckboxFormField
+                                    control={form.control}
+                                    name="isDrivelyIntermediated"
+                                    label="Zakup lub kontakt obsługiwany przez Drively"
+                                    className="md:col-span-2"
+                                />
+                            </div>
+                        </FormSection>
+
+                        <FormSection
                             title="Autor i link"
-                            description="Te dane pomagają zweryfikować materiał. Zostaną opublikowane dopiero po akceptacji."
+                            description="Dane autora budują wiarygodność materiału i zostaną pokazane po akceptacji."
                         >
                             <div className="grid gap-4 md:grid-cols-2">
                                 <InputFormField
@@ -154,6 +248,43 @@ export const EducationalMaterialSubmissionForm = ({
                                     label="Organizacja lub marka"
                                     placeholder="Np. Instruktor niezależny"
                                     maxLength={150}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="authorRole"
+                                    label="Rola autora"
+                                    placeholder="Np. instruktor nauki jazdy"
+                                    maxLength={120}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="authorCity"
+                                    label="Miasto autora"
+                                    placeholder="Np. Warszawa"
+                                    maxLength={120}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="authorSchoolName"
+                                    label="Szkoła lub firma autora"
+                                    placeholder="Np. OSK Demo"
+                                    maxLength={150}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="authorUrl"
+                                    label="Link do profilu autora"
+                                    placeholder="https://..."
+                                    inputMode="url"
+                                />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="authorBio"
+                                    label="Krótki opis autora"
+                                    placeholder="Napisz krótko, dlaczego autor jest wiarygodny w tym temacie."
+                                    className="md:col-span-2"
+                                    textareaClassName="min-h-24"
+                                    maxLength={500}
                                 />
                                 <InputFormField
                                     control={form.control}

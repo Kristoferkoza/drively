@@ -116,6 +116,11 @@ const getStringArrayValue = (formData: FormData, name: string): string[] =>
         .map((value) => value.trim())
         .filter(Boolean);
 
+const getBooleanValue = (formData: FormData, name: string): boolean => {
+    const value = formData.get(name);
+    return value === 'true' || value === 'on';
+};
+
 const getEducationalMaterialSubmissionInput = (
     formData: FormData,
 ): ValidationResult<EducationalMaterialSubmissionFormData> => {
@@ -128,6 +133,23 @@ const getEducationalMaterialSubmissionInput = (
         externalUrl: getStringValue(formData, 'externalUrl'),
         city: getStringValue(formData, 'city'),
         licenseCategory: getStringValue(formData, 'licenseCategory'),
+        materialType: getStringValue(formData, 'materialType'),
+        learningCategory: getStringValue(formData, 'learningCategory'),
+        courseStage: getStringValue(formData, 'courseStage'),
+        priceType: getStringValue(formData, 'priceType'),
+        priceAmount: getStringValue(formData, 'priceAmount'),
+        priceCurrency: getStringValue(formData, 'priceCurrency'),
+        purchaseUrl: getStringValue(formData, 'purchaseUrl'),
+        isDrivelyIntermediated: getBooleanValue(
+            formData,
+            'isDrivelyIntermediated',
+        ),
+        commercialLabel: getStringValue(formData, 'commercialLabel'),
+        authorRole: getStringValue(formData, 'authorRole'),
+        authorCity: getStringValue(formData, 'authorCity'),
+        authorSchoolName: getStringValue(formData, 'authorSchoolName'),
+        authorUrl: getStringValue(formData, 'authorUrl'),
+        authorBio: getStringValue(formData, 'authorBio'),
         tags: getStringArrayValue(formData, 'tags'),
     });
 

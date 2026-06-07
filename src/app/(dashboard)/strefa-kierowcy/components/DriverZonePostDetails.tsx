@@ -2,15 +2,20 @@ import Link from 'next/link';
 
 import {
     ArrowUpRight,
+    BadgeCheck,
     Banknote,
+    BookOpenCheck,
     Briefcase,
     CalendarClock,
     CalendarDays,
+    CircleDollarSign,
+    GraduationCap,
     LinkIcon,
     Mail,
     MapPin,
     Phone,
     Route,
+    School,
     Star,
     UserRound,
 } from 'lucide-react';
@@ -25,6 +30,7 @@ import { formatDate } from '@/lib/formatters/date';
 import type { DriverZonePost } from '../lib/schemas';
 import {
     getDriverZoneKindBadgeVariant,
+    getDriverZoneMaterialPriceSummary,
     getDriverZonePostExternalActionLabel,
 } from '../lib/utils';
 import { CompletedMaterialButton } from './CompletedMaterialButton';
@@ -37,7 +43,7 @@ interface DriverZonePostDetailsProps {
     post: DriverZonePost;
 }
 
-interface JobOfferStructuredDetailsProps {
+interface StructuredDetailsProps {
     post: DriverZonePost;
 }
 
@@ -47,9 +53,139 @@ const getTextParagraphs = (value: string): string[] =>
         .map((paragraph) => paragraph.trim())
         .filter(Boolean);
 
-const JobOfferStructuredDetails = ({
+const EducationalMaterialStructuredDetails = ({
     post,
-}: JobOfferStructuredDetailsProps) => {
+}: StructuredDetailsProps) => {
+    if (post.kind !== 'EDUCATIONAL_MATERIAL') return null;
+
+    const priceSummary = getDriverZoneMaterialPriceSummary(post);
+    const learningDetails = [
+        post.materialTypeLabel,
+        post.learningCategoryLabel,
+        post.courseStageLabel,
+    ].filter(Boolean);
+    const authorDetails = [
+        post.authorRole,
+        post.authorCity,
+        post.authorSchoolName,
+    ].filter(Boolean);
+    const hasAuthorProfile = Boolean(
+        authorDetails.length > 0 ||
+            post.authorUrl ||
+            post.authorBio ||
+            post.authorVerificationStatusLabel ||
+            post.authorPublishedMaterialsCount > 0,
+    );
+
+    if (learningDetails.length === 0 && !priceSummary && !hasAuthorProfile) {
+        return null;
+    }
+
+    return (
+        <div className="grid gap-4 md:grid-cols-2">
+            {(learningDetails.length > 0 || priceSummary) && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                    <h2 className="text-base font-bold">Szczegóły materiału</h2>
+                    <div className="text-muted-foreground space-y-3 text-sm">
+                        {post.materialTypeLabel && (
+                            <div className="flex items-start gap-2">
+                                <BookOpenCheck
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.materialTypeLabel}</span>
+                            </div>
+                        )}
+
+                        {post.learningCategoryLabel && (
+                            <div className="flex items-start gap-2">
+                                <Route
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.learningCategoryLabel}</span>
+                            </div>
+                        )}
+
+                        {post.courseStageLabel && (
+                            <div className="flex items-start gap-2">
+                                <GraduationCap
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.courseStageLabel}</span>
+                            </div>
+                        )}
+
+                        {priceSummary && (
+                            <div className="flex items-start gap-2">
+                                <CircleDollarSign
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{priceSummary}</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {hasAuthorProfile && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                    <h2 className="text-base font-bold">Profil autora</h2>
+                    <div className="text-muted-foreground space-y-3 text-sm leading-6">
+                        {post.authorVerificationStatusLabel && (
+                            <div className="flex items-start gap-2">
+                                <BadgeCheck
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.authorVerificationStatusLabel}</span>
+                            </div>
+                        )}
+
+                        {authorDetails.length > 0 && (
+                            <div className="flex items-start gap-2">
+                                <School
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{authorDetails.join(' · ')}</span>
+                            </div>
+                        )}
+
+                        {post.authorPublishedMaterialsCount > 0 && (
+                            <p>
+                                Opublikowane materiały autora:{' '}
+                                {post.authorPublishedMaterialsCount}
+                            </p>
+                        )}
+
+                        {post.authorBio && <p>{post.authorBio}</p>}
+
+                        {post.authorUrl && (
+                            <Button asChild size="sm" variant="outline">
+                                <Link
+                                    href={post.authorUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    Profil autora
+                                    <ArrowUpRight
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
     if (post.kind !== 'JOB_OFFER') return null;
 
     const requirements = getTextParagraphs(post.jobRequirements);
@@ -142,16 +278,18 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
         post.ratingCount > 0
             ? `Ocena ${post.ratingAverage.toFixed(1)} (${post.ratingCount})`
             : 'Brak ocen';
+    const priceSummary = getDriverZoneMaterialPriceSummary(post);
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
     const hasResourceBox = Boolean(
         post.kind === 'EDUCATIONAL_MATERIAL' ||
-        post.kind === 'JOB_OFFER' ||
-        post.kind === 'LEGAL_UPDATE' ||
-        post.sourceLabel ||
-        post.sourceUrl ||
-        post.externalUrl ||
-        post.contactEmail ||
-        post.contactPhone,
+            post.kind === 'JOB_OFFER' ||
+            post.kind === 'LEGAL_UPDATE' ||
+            post.sourceLabel ||
+            post.sourceUrl ||
+            post.externalUrl ||
+            post.purchaseUrl ||
+            post.contactEmail ||
+            post.contactPhone,
     );
 
     return (
@@ -160,13 +298,43 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                 <div className="flex flex-wrap items-center gap-2">
                     {post.isFeatured && <Badge>Polecane</Badge>}
 
+                    {post.commercialLabelLabel && (
+                        <Badge variant="pending">
+                            {post.commercialLabelLabel}
+                        </Badge>
+                    )}
+
                     <Badge variant={getDriverZoneKindBadgeVariant(post.kind)}>
                         {post.kindLabel}
                     </Badge>
 
+                    {post.authorVerificationStatusLabel && (
+                        <Badge variant="success">
+                            {post.authorVerificationStatusLabel}
+                        </Badge>
+                    )}
+
                     {post.licenseCategory && (
                         <Badge variant="secondary">
                             Kat. {post.licenseCategory}
+                        </Badge>
+                    )}
+
+                    {post.materialTypeLabel && (
+                        <Badge variant="secondary">
+                            {post.materialTypeLabel}
+                        </Badge>
+                    )}
+
+                    {post.learningCategoryLabel && (
+                        <Badge variant="secondary">
+                            {post.learningCategoryLabel}
+                        </Badge>
+                    )}
+
+                    {post.courseStageLabel && (
+                        <Badge variant="secondary">
+                            {post.courseStageLabel}
                         </Badge>
                     )}
 
@@ -224,6 +392,16 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </div>
                     )}
 
+                    {post.kind === 'EDUCATIONAL_MATERIAL' && priceSummary && (
+                        <div className="flex items-center gap-2">
+                            <CircleDollarSign
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{priceSummary}</span>
+                        </div>
+                    )}
+
                     {post.kind === 'JOB_OFFER' && jobOfferType && (
                         <div className="flex items-center gap-2">
                             <Briefcase
@@ -273,6 +451,8 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                     ))}
                 </div>
 
+                <EducationalMaterialStructuredDetails post={post} />
+
                 <JobOfferStructuredDetails post={post} />
 
                 {post.kind === 'EDUCATIONAL_MATERIAL' && (
@@ -292,6 +472,13 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 />
                                 <span>Źródło: {post.sourceLabel}</span>
                             </div>
+                        )}
+
+                        {post.isDrivelyIntermediated && (
+                            <p className="text-muted-foreground text-sm">
+                                Ten materiał jest obsługiwany przez Drively jako
+                                pośrednika kontaktu lub zakupu.
+                            </p>
                         )}
 
                         <div className="flex flex-wrap gap-2">
@@ -325,6 +512,22 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                         {getDriverZonePostExternalActionLabel(
                                             post,
                                         )}
+                                        <ArrowUpRight
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {post.purchaseUrl && (
+                                <Button asChild variant="outline">
+                                    <Link
+                                        href={post.purchaseUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        Zobacz ofertę zakupu
                                         <ArrowUpRight
                                             className="size-4 shrink-0"
                                             aria-hidden="true"

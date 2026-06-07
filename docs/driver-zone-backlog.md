@@ -11,61 +11,11 @@ Ten dokument jest roboczą listą rzeczy do zrealizowania w module `Strefa kiero
 
 ## 1. Struktura główna Strefy kierowcy
 
-### 🟡 5. Wyróżnione wpisy
-
-Wpisy mają już flagę `isFeatured`, badge `Polecane` i sortowanie `Polecane`. Do domknięcia zostaje osobna sekcja/lista „Polecane” albo „Wyróżnione przez Drively” na listach i/lub hubie.
+Aktualnie nie ma otwartych punktów z tej grupy.
 
 ---
 
 ## 2. Materiały edukacyjne
-
-### ⬜ 7. Typ materiału
-
-Każdy materiał powinien mieć strukturalny typ, np. `Wideo`, `PDF`, `Artykuł`, `Kurs online`, `Checklist`, `E-book`, `Trasa egzaminacyjna`, `Ćwiczenia`.
-
-### 🟡 8. Kategorie nauki
-
-Materiały można filtrować tagami, ale nie ma jeszcze kontrolowanej taksonomii kategorii nauki. Docelowe filtry tematyczne:
-
-- teoria,
-- plac manewrowy,
-- parkowanie,
-- skrzyżowania,
-- ronda,
-- jazda po mieście,
-- pierwsza pomoc,
-- znaki drogowe,
-- stres przed egzaminem,
-- egzamin praktyczny,
-- egzamin teoretyczny.
-
-### ⬜ 10. Materiały dla etapu kursu
-
-Dobry filtr UX:
-
-- przed kursem,
-- w trakcie teorii,
-- pierwsze jazdy,
-- przed egzaminem wewnętrznym,
-- przed egzaminem państwowym,
-- po niezdanym egzaminie,
-- po zdanym egzaminie.
-
-### ⬜ 11. Materiały darmowe i płatne
-
-Pole `price_type`: darmowy, płatny, freemium. Przy płatnych materiałach: cena, waluta, link zakupu, informacja czy Drively pośredniczy, czy tylko kieruje na zewnętrzny link.
-
-### 🟡 12. Oznaczenie materiałów partnerów
-
-Istnieje ogólne oznaczenie `Polecane`, ale nie ma jeszcze osobnych etykiet komercyjnych typu `Materiał partnera`, `Oferta zewnętrzna`, `Promowane`.
-
-### 🟡 13. Profil autora materiału
-
-Wpis przechowuje podstawowe dane autora i organizacji, ale nie ma jeszcze publicznego mini-profilu autora z rolą, miastem, szkołą, linkiem, opisem i liczbą opublikowanych materiałów.
-
-### ⬜ 14. Weryfikacja autora
-
-Badge typu `Zweryfikowany instruktor`, `Zweryfikowana szkoła`, `Partner Drively`.
 
 ### ⬜ 18. Rekomendacje materiałów według problemu
 

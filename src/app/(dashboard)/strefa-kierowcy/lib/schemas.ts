@@ -43,6 +43,59 @@ export const driverZoneJobSalaryRangeSchema = z.enum([
     'FROM_12000',
 ]);
 
+export const driverZoneMaterialTypeSchema = z.enum([
+    'VIDEO',
+    'PDF',
+    'ARTICLE',
+    'ONLINE_COURSE',
+    'CHECKLIST',
+    'EBOOK',
+    'EXAM_ROUTE',
+    'EXERCISES',
+]);
+
+export const driverZoneLearningCategorySchema = z.enum([
+    'THEORY',
+    'MANEUVERING_AREA',
+    'PARKING',
+    'INTERSECTIONS',
+    'ROUNDABOUTS',
+    'CITY_DRIVING',
+    'FIRST_AID',
+    'ROAD_SIGNS',
+    'EXAM_STRESS',
+    'PRACTICAL_EXAM',
+    'THEORY_EXAM',
+]);
+
+export const driverZoneCourseStageSchema = z.enum([
+    'BEFORE_COURSE',
+    'THEORY_IN_PROGRESS',
+    'FIRST_DRIVES',
+    'BEFORE_INTERNAL_EXAM',
+    'BEFORE_STATE_EXAM',
+    'AFTER_FAILED_EXAM',
+    'AFTER_PASSED_EXAM',
+]);
+
+export const driverZoneMaterialPriceTypeSchema = z.enum([
+    'FREE',
+    'PAID',
+    'FREEMIUM',
+]);
+
+export const driverZoneCommercialLabelSchema = z.enum([
+    'PARTNER_MATERIAL',
+    'EXTERNAL_OFFER',
+    'PROMOTED',
+]);
+
+export const driverZoneAuthorVerificationStatusSchema = z.enum([
+    'VERIFIED_INSTRUCTOR',
+    'VERIFIED_SCHOOL',
+    'DRIVELY_PARTNER',
+]);
+
 export const driverZonePostSortSchema = z.enum([
     'NEWEST',
     'FEATURED',
@@ -98,6 +151,28 @@ export const driverZonePostSchema = z.object({
     contactPhone: z.string(),
     city: z.string(),
     licenseCategory: z.string(),
+    materialType: z.string(),
+    materialTypeLabel: z.string(),
+    learningCategory: z.string(),
+    learningCategoryLabel: z.string(),
+    courseStage: z.string(),
+    courseStageLabel: z.string(),
+    priceType: z.string(),
+    priceTypeLabel: z.string(),
+    priceAmount: z.number().nonnegative().nullable(),
+    priceCurrency: z.string(),
+    purchaseUrl: z.string(),
+    isDrivelyIntermediated: z.boolean(),
+    commercialLabel: z.string(),
+    commercialLabelLabel: z.string(),
+    authorRole: z.string(),
+    authorCity: z.string(),
+    authorSchoolName: z.string(),
+    authorUrl: z.string(),
+    authorBio: z.string(),
+    authorVerificationStatus: z.string(),
+    authorVerificationStatusLabel: z.string(),
+    authorPublishedMaterialsCount: z.number().int().min(0),
     jobOfferType: z.string(),
     jobOfferTypeLabel: z.string(),
     jobRequirements: z.string(),
@@ -136,6 +211,19 @@ const optionalEmailSchema = z
         message: 'Podaj poprawny adres e-mail.',
     });
 
+const optionalBooleanSchema = z.preprocess(
+    (value) => value === true || value === 'true',
+    z.boolean(),
+);
+
+const optionalPriceAmountSchema = z.preprocess(
+    (value) => (value === '' || value == null ? null : value),
+    z.coerce
+        .number()
+        .nonnegative('Cena nie może być ujemna.')
+        .nullable(),
+);
+
 const optionalSalaryAmountSchema = z.preprocess(
     (value) => (value === '' || value == null ? null : value),
     z.coerce
@@ -145,7 +233,8 @@ const optionalSalaryAmountSchema = z.preprocess(
         .nullable(),
 );
 
-export const educationalMaterialSubmissionFormSchema = z.object({
+export const educationalMaterialSubmissionFormSchema = z
+    .object({
     title: z
         .string()
         .trim()
@@ -165,8 +254,43 @@ export const educationalMaterialSubmissionFormSchema = z.object({
     externalUrl: optionalUrlSchema.default(''),
     city: z.string().trim().max(120).default(''),
     licenseCategory: z.string().trim().max(10).default(''),
-    tags: z.array(z.string()).default([]),
-});
+    materialType: z
+        .union([driverZoneMaterialTypeSchema, z.literal('')])
+        .refine(Boolean, { message: 'Wybierz typ materiału.' }),
+    learningCategory: z
+        .union([driverZoneLearningCategorySchema, z.literal('')])
+        .refine(Boolean, { message: 'Wybierz kategorię nauki.' }),
+    courseStage: z
+        .union([driverZoneCourseStageSchema, z.literal('')])
+        .refine(Boolean, { message: 'Wybierz etap kursu.' }),
+    priceType: z
+        .union([driverZoneMaterialPriceTypeSchema, z.literal('')])
+        .refine(Boolean, { message: 'Wybierz dostępność cenową.' }),
+    priceAmount: optionalPriceAmountSchema,
+    priceCurrency: z
+        .string()
+        .trim()
+        .max(3, 'Waluta może mieć maksymalnie 3 znaki.')
+        .default('PLN'),
+    purchaseUrl: optionalUrlSchema.default(''),
+    isDrivelyIntermediated: optionalBooleanSchema.default(false),
+    commercialLabel: z
+        .union([driverZoneCommercialLabelSchema, z.literal('')])
+        .default(''),
+    authorRole: z.string().trim().max(120).default(''),
+    authorCity: z.string().trim().max(120).default(''),
+    authorSchoolName: z.string().trim().max(150).default(''),
+    authorUrl: optionalUrlSchema.default(''),
+    authorBio: z.string().trim().max(500).default(''),
+        tags: z.array(z.string()).default([]),
+    })
+    .refine(
+        (value) => value.priceType === 'FREE' || value.priceAmount !== null,
+        {
+            message: 'Podaj cenę materiału płatnego albo freemium.',
+            path: ['priceAmount'],
+        },
+    );
 
 export const jobOfferSubmissionFormSchema = z
     .object({
@@ -312,6 +436,28 @@ export const driverZoneModerationSubmissionSchema = z.object({
     contactPhone: z.string(),
     city: z.string(),
     licenseCategory: z.string(),
+    materialType: z.string(),
+    materialTypeLabel: z.string(),
+    learningCategory: z.string(),
+    learningCategoryLabel: z.string(),
+    courseStage: z.string(),
+    courseStageLabel: z.string(),
+    priceType: z.string(),
+    priceTypeLabel: z.string(),
+    priceAmount: z.number().nonnegative().nullable(),
+    priceCurrency: z.string(),
+    purchaseUrl: z.string(),
+    isDrivelyIntermediated: z.boolean(),
+    commercialLabel: z.string(),
+    commercialLabelLabel: z.string(),
+    authorRole: z.string(),
+    authorCity: z.string(),
+    authorSchoolName: z.string(),
+    authorUrl: z.string(),
+    authorBio: z.string(),
+    authorVerificationStatus: z.string(),
+    authorVerificationStatusLabel: z.string(),
+    authorPublishedMaterialsCount: z.number().int().min(0),
     jobOfferType: z.string(),
     jobOfferTypeLabel: z.string(),
     jobRequirements: z.string(),
@@ -404,6 +550,10 @@ export const driverZonePostKindsResponseSchema = z.object({
 export const driverZonePostFilterOptionsSchema = z.object({
     licenseCategories: z.array(driverZoneFilterOptionSchema),
     cities: z.array(driverZoneFilterOptionSchema),
+    materialTypes: z.array(driverZoneFilterOptionSchema),
+    learningCategories: z.array(driverZoneFilterOptionSchema),
+    courseStages: z.array(driverZoneFilterOptionSchema),
+    priceTypes: z.array(driverZoneFilterOptionSchema),
     jobOfferTypes: z.array(driverZoneFilterOptionSchema),
     jobWorkModes: z.array(driverZoneFilterOptionSchema),
     jobExperienceLevels: z.array(driverZoneFilterOptionSchema),
@@ -422,6 +572,20 @@ export type DriverZoneJobExperienceLevel = z.infer<
 >;
 export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema
+>;
+export type DriverZoneMaterialType = z.infer<typeof driverZoneMaterialTypeSchema>;
+export type DriverZoneLearningCategory = z.infer<
+    typeof driverZoneLearningCategorySchema
+>;
+export type DriverZoneCourseStage = z.infer<typeof driverZoneCourseStageSchema>;
+export type DriverZoneMaterialPriceType = z.infer<
+    typeof driverZoneMaterialPriceTypeSchema
+>;
+export type DriverZoneCommercialLabel = z.infer<
+    typeof driverZoneCommercialLabelSchema
+>;
+export type DriverZoneAuthorVerificationStatus = z.infer<
+    typeof driverZoneAuthorVerificationStatusSchema
 >;
 export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
 export type DriverZoneModerationAction = z.infer<

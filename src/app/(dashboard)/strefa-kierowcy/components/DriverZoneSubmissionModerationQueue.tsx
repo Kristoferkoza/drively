@@ -18,7 +18,10 @@ import type {
     DriverZoneSubmissionModerationAction,
     DriverZoneSubmissionRejectionReason,
 } from '../lib/schemas';
-import { getDriverZoneKindBadgeVariant } from '../lib/utils';
+import {
+    getDriverZoneKindBadgeVariant,
+    getDriverZoneMaterialPriceSummary,
+} from '../lib/utils';
 
 interface DriverZoneSubmissionModerationQueueProps {
     posts: DriverZoneModerationSubmission[];
@@ -164,6 +167,7 @@ export const DriverZoneSubmissionModerationQueue = ({
             {posts.map((post) => {
                 const displayAuthor = post.organizationName || post.authorName;
                 const salaryRange = getSalaryRangeLabel(post);
+                const priceSummary = getDriverZoneMaterialPriceSummary(post);
 
                 return (
                     <Card key={post.uuid}>
@@ -184,6 +188,16 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 {post.licenseCategory && (
                                     <Badge variant="secondary">
                                         Kat. {post.licenseCategory}
+                                    </Badge>
+                                )}
+                                {post.materialTypeLabel && (
+                                    <Badge variant="secondary">
+                                        {post.materialTypeLabel}
+                                    </Badge>
+                                )}
+                                {post.commercialLabelLabel && (
+                                    <Badge variant="pending">
+                                        {post.commercialLabelLabel}
                                     </Badge>
                                 )}
                                 {post.city && <Badge>{post.city}</Badge>}
@@ -233,6 +247,42 @@ export const DriverZoneSubmissionModerationQueue = ({
                                     value={post.licenseCategory}
                                 />
                                 <SubmissionField
+                                    label="Typ materiału"
+                                    value={post.materialTypeLabel}
+                                />
+                                <SubmissionField
+                                    label="Temat nauki"
+                                    value={post.learningCategoryLabel}
+                                />
+                                <SubmissionField
+                                    label="Etap kursu"
+                                    value={post.courseStageLabel}
+                                />
+                                <SubmissionField
+                                    label="Dostępność"
+                                    value={priceSummary}
+                                />
+                                <SubmissionField
+                                    label="Oznaczenie komercyjne"
+                                    value={post.commercialLabelLabel}
+                                />
+                                <SubmissionField
+                                    label="Rola autora"
+                                    value={post.authorRole}
+                                />
+                                <SubmissionField
+                                    label="Miasto autora"
+                                    value={post.authorCity}
+                                />
+                                <SubmissionField
+                                    label="Szkoła autora"
+                                    value={post.authorSchoolName}
+                                />
+                                <SubmissionField
+                                    label="Weryfikacja autora"
+                                    value={post.authorVerificationStatusLabel}
+                                />
+                                <SubmissionField
                                     label="Typ pracy"
                                     value={post.jobOfferTypeLabel}
                                 />
@@ -266,20 +316,63 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 />
                             </div>
 
-                            {post.externalUrl && (
-                                <Button asChild size="sm">
-                                    <a
-                                        href={post.externalUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
-                                        Otwórz link zewnętrzny
-                                        <ExternalLink
-                                            className="size-4 shrink-0"
-                                            aria-hidden="true"
-                                        />
-                                    </a>
-                                </Button>
+                            <div className="flex flex-wrap gap-2">
+                                {post.externalUrl && (
+                                    <Button asChild size="sm">
+                                        <a
+                                            href={post.externalUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Otwórz link zewnętrzny
+                                            <ExternalLink
+                                                className="size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                        </a>
+                                    </Button>
+                                )}
+
+                                {post.purchaseUrl && (
+                                    <Button asChild size="sm" variant="outline">
+                                        <a
+                                            href={post.purchaseUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Otwórz link zakupu
+                                            <ExternalLink
+                                                className="size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                        </a>
+                                    </Button>
+                                )}
+
+                                {post.authorUrl && (
+                                    <Button asChild size="sm" variant="outline">
+                                        <a
+                                            href={post.authorUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Otwórz profil autora
+                                            <ExternalLink
+                                                className="size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                        </a>
+                                    </Button>
+                                )}
+                            </div>
+
+                            {post.authorBio && (
+                                <div className="space-y-2 rounded-lg border p-4 text-sm">
+                                    <h3 className="font-bold">Opis autora</h3>
+                                    <p className="text-muted-foreground leading-6 whitespace-pre-line">
+                                        {post.authorBio}
+                                    </p>
+                                </div>
                             )}
 
                             {(post.jobRequirements ||

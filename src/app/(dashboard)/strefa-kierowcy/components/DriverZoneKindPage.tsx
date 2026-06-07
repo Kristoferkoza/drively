@@ -60,6 +60,10 @@ export const DriverZoneKindPage = async ({
         kategoria,
         tag,
         miasto,
+        typMaterialu,
+        tematNauki,
+        etapKursu,
+        typCeny,
         typPracy,
         trybPracy,
         doswiadczenie,
@@ -73,6 +77,10 @@ export const DriverZoneKindPage = async ({
         kategoria ||
         tag ||
         miasto ||
+        typMaterialu ||
+        tematNauki ||
+        etapKursu ||
+        typCeny ||
         typPracy ||
         trybPracy ||
         doswiadczenie ||
@@ -87,6 +95,10 @@ export const DriverZoneKindPage = async ({
             licenseCategory: kategoria,
             tag,
             city: miasto,
+            materialType: typMaterialu,
+            learningCategory: tematNauki,
+            courseStage: etapKursu,
+            priceType: typCeny,
             jobOfferType: typPracy,
             jobWorkMode: trybPracy,
             jobExperienceLevel: doswiadczenie,

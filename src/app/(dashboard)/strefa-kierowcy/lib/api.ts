@@ -43,6 +43,11 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     licenseCategory?: string;
     tag?: string;
     city?: string;
+    materialType?: string;
+    learningCategory?: string;
+    courseStage?: string;
+    priceType?: string;
+    featuredOnly?: boolean;
     jobOfferType?: string;
     jobWorkMode?: string;
     jobExperienceLevel?: string;
@@ -64,6 +69,11 @@ const buildDriverZonePostsParams = ({
     licenseCategory,
     tag,
     city,
+    materialType,
+    learningCategory,
+    courseStage,
+    priceType,
+    featuredOnly,
     jobOfferType,
     jobWorkMode,
     jobExperienceLevel,
@@ -78,6 +88,11 @@ const buildDriverZonePostsParams = ({
     licenseCategory,
     tag,
     city,
+    materialType,
+    learningCategory,
+    courseStage,
+    priceType,
+    featuredOnly,
     jobOfferType,
     jobWorkMode,
     jobExperienceLevel,
@@ -222,6 +237,20 @@ const toEducationalMaterialSubmissionPayload = (
     externalUrl: input.externalUrl,
     city: input.city,
     licenseCategory: input.licenseCategory,
+    materialType: input.materialType,
+    learningCategory: input.learningCategory,
+    courseStage: input.courseStage,
+    priceType: input.priceType,
+    priceAmount: input.priceAmount,
+    priceCurrency: input.priceCurrency,
+    purchaseUrl: input.purchaseUrl,
+    isDrivelyIntermediated: input.isDrivelyIntermediated,
+    commercialLabel: input.commercialLabel,
+    authorRole: input.authorRole,
+    authorCity: input.authorCity,
+    authorSchoolName: input.authorSchoolName,
+    authorUrl: input.authorUrl,
+    authorBio: input.authorBio,
     tags: input.tags,
 });
 

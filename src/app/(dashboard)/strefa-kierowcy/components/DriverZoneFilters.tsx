@@ -52,6 +52,10 @@ export const DriverZoneFilters = ({
             kategoria,
             tag,
             miasto,
+            typMaterialu,
+            tematNauki,
+            etapKursu,
+            typCeny,
             typPracy,
             trybPracy,
             doswiadczenie,
@@ -65,6 +69,10 @@ export const DriverZoneFilters = ({
             kategoria: parseAsString.withDefault(''),
             tag: parseAsString.withDefault(''),
             miasto: parseAsString.withDefault(''),
+            typMaterialu: parseAsString.withDefault(''),
+            tematNauki: parseAsString.withDefault(''),
+            etapKursu: parseAsString.withDefault(''),
+            typCeny: parseAsString.withDefault(''),
             typPracy: parseAsString.withDefault(''),
             trybPracy: parseAsString.withDefault(''),
             doswiadczenie: parseAsString.withDefault(''),
@@ -83,6 +91,10 @@ export const DriverZoneFilters = ({
     const setLicenseCategory = createFilterValueSetter(setFilters, 'kategoria');
     const setTag = createFilterValueSetter(setFilters, 'tag');
     const setCity = createFilterValueSetter(setFilters, 'miasto');
+    const setMaterialType = createFilterValueSetter(setFilters, 'typMaterialu');
+    const setLearningCategory = createFilterValueSetter(setFilters, 'tematNauki');
+    const setCourseStage = createFilterValueSetter(setFilters, 'etapKursu');
+    const setPriceType = createFilterValueSetter(setFilters, 'typCeny');
     const setJobOfferType = createFilterValueSetter(setFilters, 'typPracy');
     const setJobWorkMode = createFilterValueSetter(setFilters, 'trybPracy');
     const setJobExperienceLevel = createFilterValueSetter(
@@ -95,6 +107,7 @@ export const DriverZoneFilters = ({
     );
     const setSort = createFilterValueSetter(setFilters, 'sortowanie');
     const sortOptions = getDriverZoneSortOptions(kind);
+    const showMaterialFilters = kind === 'EDUCATIONAL_MATERIAL';
     const showJobOfferFilters = kind === 'JOB_OFFER';
 
     return (
@@ -152,6 +165,54 @@ export const DriverZoneFilters = ({
                     containerClassName="min-w-0 flex-1"
                     triggerClassName="min-w-0 overflow-hidden"
                 />
+
+                {showMaterialFilters && (
+                    <>
+                        <SingleSelect
+                            label="Typ materiału"
+                            placeholder="Typ materiału"
+                            showLabel={false}
+                            options={filterOptions.materialTypes}
+                            value={typMaterialu}
+                            onValueChange={setMaterialType}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Temat nauki"
+                            placeholder="Temat nauki"
+                            showLabel={false}
+                            options={filterOptions.learningCategories}
+                            value={tematNauki}
+                            onValueChange={setLearningCategory}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Etap kursu"
+                            placeholder="Etap kursu"
+                            showLabel={false}
+                            options={filterOptions.courseStages}
+                            value={etapKursu}
+                            onValueChange={setCourseStage}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Dostępność"
+                            placeholder="Dostępność"
+                            showLabel={false}
+                            options={filterOptions.priceTypes}
+                            value={typCeny}
+                            onValueChange={setPriceType}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+                    </>
+                )}
 
                 {showJobOfferFilters && (
                     <>
