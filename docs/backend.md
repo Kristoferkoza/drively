@@ -239,4 +239,4 @@ Import service functions from `apps.theory.services` in views, tests and demo se
 
 ## Strefa kierowcy
 
-The `apps.driver_zone` app owns the moderated driver-zone content model and API. Keep read models in selectors, HTTP orchestration in views and future submission/rate-limit checks in services. Demo data belongs in `apps/common/demo_seed/driver_zone.py`.
+The `apps.driver_zone` app owns the moderated driver-zone content model and API. Keep read models in selectors, HTTP orchestration in views and submission/rate-limit checks in services. Demo data belongs in `apps/common/demo_seed/driver_zone.py`. Job-offer-specific fields stay on `DriverZonePost` as optional structured columns because the module still exposes one shared post model across content kinds.

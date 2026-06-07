@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.driver_zone.choices import DriverZonePostKind
+from apps.driver_zone.choices import DriverZoneJobWorkMode, DriverZonePostKind
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 
 
@@ -97,14 +97,76 @@ class DriverZoneJobOfferSubmissionSerializer(
     organizationName = serializers.CharField(
         source="organization_name",
         max_length=150,
+        min_length=2,
+        trim_whitespace=True,
+        error_messages={
+            "min_length": "Podaj nazwę firmy publikującej ofertę.",
+        },
+    )
+    externalUrl = serializers.URLField(
+        source="external_url",
+        allow_blank=True,
+        required=False,
+    )
+    contactEmail = serializers.EmailField(
+        source="contact_email",
+        allow_blank=True,
+        required=False,
+    )
+    contactPhone = serializers.CharField(
+        source="contact_phone",
+        max_length=40,
+        allow_blank=True,
+        required=False,
         trim_whitespace=True,
     )
-    externalUrl = serializers.URLField(source="external_url")
-    city = serializers.CharField(max_length=120, trim_whitespace=True)
+    city = serializers.CharField(
+        max_length=120,
+        min_length=2,
+        trim_whitespace=True,
+        error_messages={"min_length": "Podaj lokalizację oferty."},
+    )
     licenseCategory = serializers.CharField(
         source="license_category",
         max_length=10,
+        min_length=1,
         trim_whitespace=True,
+        error_messages={
+            "blank": "Podaj wymaganą kategorię prawa jazdy.",
+            "min_length": "Podaj wymaganą kategorię prawa jazdy.",
+        },
+    )
+    jobRequirements = serializers.CharField(
+        source="job_requirements",
+        min_length=20,
+        trim_whitespace=True,
+        error_messages={"min_length": "Wymagania muszą mieć co najmniej 20 znaków."},
+    )
+    jobResponsibilities = serializers.CharField(
+        source="job_responsibilities",
+        min_length=20,
+        trim_whitespace=True,
+        error_messages={"min_length": "Obowiązki muszą mieć co najmniej 20 znaków."},
+    )
+    jobWorkMode = serializers.ChoiceField(
+        source="job_work_mode",
+        choices=DriverZoneJobWorkMode.choices,
+    )
+    jobWorkSystem = serializers.CharField(
+        source="job_work_system",
+        max_length=120,
+        min_length=2,
+        trim_whitespace=True,
+        error_messages={"min_length": "Podaj system albo harmonogram pracy."},
+    )
+    jobSalary = serializers.CharField(
+        source="job_salary",
+        max_length=120,
+        min_length=2,
+        trim_whitespace=True,
+        error_messages={
+            "min_length": "Podaj wynagrodzenie albo wpisz, że nie podano.",
+        },
     )
     tags = serializers.ListField(
         child=serializers.SlugField(max_length=80),
@@ -131,20 +193,21 @@ class DriverZoneJobOfferSubmissionSerializer(
             )
         return value
 
-    def validate_organization_name(self, value):
-        if len(value) < 2:
-            raise serializers.ValidationError("Podaj nazwę firmy publikującej ofertę.")
-        return value
+    def validate(self, attrs):
+        if not (
+            attrs.get("external_url")
+            or attrs.get("contact_email")
+            or attrs.get("contact_phone")
+        ):
+            raise serializers.ValidationError(
+                {
+                    "nonFieldErrors": [
+                        "Podaj przynajmniej jedną metodę kontaktu do rekrutacji."
+                    ]
+                }
+            )
 
-    def validate_city(self, value):
-        if len(value) < 2:
-            raise serializers.ValidationError("Podaj lokalizację oferty.")
-        return value
-
-    def validate_license_category(self, value):
-        if len(value) < 1:
-            raise serializers.ValidationError("Podaj wymaganą kategorię prawa jazdy.")
-        return value
+        return attrs
 
 
 class DriverZoneFilterOptionSerializer(serializers.Serializer):
@@ -167,7 +230,18 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
+    contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
+    contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
     licenseCategory = serializers.CharField(source="license_category", allow_blank=True)
+    jobRequirements = serializers.CharField(source="job_requirements", allow_blank=True)
+    jobResponsibilities = serializers.CharField(
+        source="job_responsibilities",
+        allow_blank=True,
+    )
+    jobWorkMode = serializers.CharField(source="job_work_mode", allow_blank=True)
+    jobWorkModeLabel = serializers.SerializerMethodField()
+    jobWorkSystem = serializers.CharField(source="job_work_system", allow_blank=True)
+    jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -186,12 +260,26 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "sourceLabel",
             "sourceUrl",
             "externalUrl",
+            "contactEmail",
+            "contactPhone",
             "city",
             "licenseCategory",
+            "jobRequirements",
+            "jobResponsibilities",
+            "jobWorkMode",
+            "jobWorkModeLabel",
+            "jobWorkSystem",
+            "jobSalary",
             "tags",
             "publishedAt",
             "expiresAt",
         )
+
+    def get_jobWorkModeLabel(self, post):
+        if not post.job_work_mode:
+            return ""
+
+        return post.get_job_work_mode_display()
 
     def get_authorName(self, post):
         if post.author_name:

@@ -5,7 +5,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from .choices import DriverZonePostKind, DriverZonePostStatus
+from .choices import DriverZoneJobWorkMode, DriverZonePostKind, DriverZonePostStatus
 from .constants import DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS
 
 
@@ -47,8 +47,19 @@ class DriverZonePost(models.Model):
     source_label = models.CharField(max_length=120, blank=True)
     source_url = models.URLField(blank=True)
     external_url = models.URLField(blank=True)
+    contact_email = models.EmailField(blank=True)
+    contact_phone = models.CharField(max_length=40, blank=True)
     city = models.CharField(max_length=120, blank=True)
     license_category = models.CharField(max_length=10, blank=True)
+    job_requirements = models.TextField(blank=True)
+    job_responsibilities = models.TextField(blank=True)
+    job_work_mode = models.CharField(
+        max_length=32,
+        choices=DriverZoneJobWorkMode.choices,
+        blank=True,
+    )
+    job_work_system = models.CharField(max_length=120, blank=True)
+    job_salary = models.CharField(max_length=120, blank=True)
     tags = models.ManyToManyField(
         DriverZoneTag,
         related_name="posts",
@@ -83,6 +94,10 @@ class DriverZonePost(models.Model):
                 name="dz_post_license_idx",
             ),
             models.Index(fields=("status", "kind", "city"), name="dz_post_city_idx"),
+            models.Index(
+                fields=("status", "kind", "job_work_mode"),
+                name="dz_post_work_mode_idx",
+            ),
             models.Index(
                 fields=("status", "kind", "expires_at"),
                 name="dz_post_expiry_idx",

@@ -18,6 +18,8 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "status",
         "license_category",
         "city",
+        "job_work_mode",
+        "job_salary",
         "organization_name",
         "author",
         "published_at",
@@ -28,6 +30,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "status",
         "license_category",
         "city",
+        "job_work_mode",
         "published_at",
         "expires_at",
     )
@@ -36,6 +39,11 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "excerpt",
         "content",
         "organization_name",
+        "job_requirements",
+        "job_responsibilities",
+        "job_salary",
+        "contact_email",
+        "contact_phone",
         "author__email",
     )
     readonly_fields = ("uuid", "created_at", "updated_at", "reviewed_at")

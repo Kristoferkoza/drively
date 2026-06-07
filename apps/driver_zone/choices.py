@@ -7,6 +7,13 @@ class DriverZonePostKind(models.TextChoices):
     JOB_OFFER = "JOB_OFFER", "Oferta pracy"
 
 
+class DriverZoneJobWorkMode(models.TextChoices):
+    LOCAL = "LOCAL", "Lokalna"
+    NATIONAL = "NATIONAL", "Krajowa"
+    INTERNATIONAL = "INTERNATIONAL", "Międzynarodowa"
+    MIXED = "MIXED", "Mieszana"
+
+
 class DriverZonePostStatus(models.TextChoices):
     PENDING = "PENDING", "Do weryfikacji"
     PUBLISHED = "PUBLISHED", "Opublikowany"

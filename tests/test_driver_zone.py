@@ -5,7 +5,11 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
+from apps.driver_zone.choices import (
+    DriverZoneJobWorkMode,
+    DriverZonePostKind,
+    DriverZonePostStatus,
+)
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 
 pytestmark = pytest.mark.django_db
@@ -316,8 +320,20 @@ def test_user_can_submit_job_offer_for_moderation():
             ),
             "organizationName": "Weekend Delivery Demo",
             "externalUrl": "https://example.com/praca/weekend-delivery",
+            "contactEmail": "jobs@example.com",
             "city": "Warszawa",
             "licenseCategory": "B",
+            "jobRequirements": (
+                "Czynne prawo jazdy kat. B, punktualność i gotowość do pracy "
+                "w weekendy przy lokalnych dostawach."
+            ),
+            "jobResponsibilities": (
+                "Realizacja dostaw miejskich, kontakt z klientami oraz dbanie "
+                "o samochód służbowy po zakończeniu zmiany."
+            ),
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Weekendy, zmiany poranne albo popołudniowe",
+            "jobSalary": "Nie podano",
             "tags": [tag.slug],
         },
         format="json",
@@ -330,6 +346,16 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.author == user
     assert post.organization_name == "Weekend Delivery Demo"
     assert post.external_url == "https://example.com/praca/weekend-delivery"
+    assert post.contact_email == "jobs@example.com"
+    assert post.job_requirements.startswith("Czynne prawo jazdy kat. B")
+    assert post.job_responsibilities.startswith("Realizacja dostaw miejskich")
+    assert post.job_work_mode == DriverZoneJobWorkMode.LOCAL
+    assert post.job_work_system == "Weekendy, zmiany poranne albo popołudniowe"
+    assert post.job_salary == "Nie podano"
+    assert response.data["jobWorkMode"] == DriverZoneJobWorkMode.LOCAL
+    assert response.data["jobWorkModeLabel"] == "Lokalna"
+    assert response.data["jobSalary"] == "Nie podano"
+    assert response.data["contactEmail"] == "jobs@example.com"
     assert post.published_at is None
     assert post.expires_at is None
     assert post.tags.get() == tag
@@ -363,6 +389,17 @@ def test_job_offer_submission_is_rate_limited_per_author():
             "externalUrl": "https://example.com/praca/local-transport",
             "city": "Poznań",
             "licenseCategory": "B",
+            "jobRequirements": (
+                "Prawo jazdy kat. B, punktualność i aktualne dokumenty "
+                "potrzebne do bezpiecznej pracy lokalnej."
+            ),
+            "jobResponsibilities": (
+                "Codzienne przewozy lokalne, kontakt z klientem i rozliczanie "
+                "zleceń po zakończonej trasie."
+            ),
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Codziennie w domu, zmiany dzienne",
+            "jobSalary": "6 000-7 500 PLN brutto / mies.",
         },
         format="json",
     )
@@ -372,3 +409,45 @@ def test_job_offer_submission_is_rate_limited_per_author():
         author=user,
         title="Kierowca kat. B do przewozów lokalnych",
     ).count() == 0
+
+
+def test_job_offer_submission_requires_recruitment_contact():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B do przewozów miejskich",
+            "excerpt": (
+                "Oferta dla kierowcy z kategorią B, który chce pracować przy "
+                "lokalnych przewozach miejskich."
+            ),
+            "content": (
+                "Firma szuka kierowcy z kategorią B do przewozów miejskich. "
+                "Oferta opisuje konkretne warunki, wymagania oraz system pracy."
+            ),
+            "organizationName": "Contact Missing Demo",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "jobRequirements": (
+                "Prawo jazdy kat. B, punktualność i aktualne dokumenty potrzebne "
+                "do legalnej pracy jako kierowca."
+            ),
+            "jobResponsibilities": (
+                "Realizacja przewozów miejskich, kontakt z klientami i dbanie "
+                "o pojazd po każdej zmianie."
+            ),
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne od poniedziałku do piątku",
+            "jobSalary": "Nie podano",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert (
+        DriverZonePost.objects.filter(
+            title="Kierowca kat. B do przewozów miejskich"
+        ).count()
+        == 0
+    )
