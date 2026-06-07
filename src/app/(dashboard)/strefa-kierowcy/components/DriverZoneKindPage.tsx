@@ -55,9 +55,19 @@ export const DriverZoneKindPage = async ({
     searchParams,
 }: DriverZoneKindPageProps) => {
     const section = getDriverZoneSectionByKind(kind);
-    const { szukaj, kategoria, tag, miasto, limit, offset } =
-        await loadDriverZoneSearchParams(searchParams);
-    const hasActiveFilters = Boolean(szukaj || kategoria || tag || miasto);
+    const {
+        szukaj,
+        kategoria,
+        tag,
+        miasto,
+        typPracy,
+        trybPracy,
+        limit,
+        offset,
+    } = await loadDriverZoneSearchParams(searchParams);
+    const hasActiveFilters = Boolean(
+        szukaj || kategoria || tag || miasto || typPracy || trybPracy,
+    );
     const submissionAction = getDriverZoneSubmissionAction(kind);
     const [posts, filterOptions] = await Promise.all([
         getDriverZonePosts({
@@ -66,6 +76,8 @@ export const DriverZoneKindPage = async ({
             licenseCategory: kategoria,
             tag,
             city: miasto,
+            jobOfferType: typPracy,
+            jobWorkMode: trybPracy,
             limit,
             offset,
         }),
@@ -97,7 +109,7 @@ export const DriverZoneKindPage = async ({
 
             <DriverZoneModerationInfo />
 
-            <DriverZoneFilters filterOptions={filterOptions} />
+            <DriverZoneFilters kind={kind} filterOptions={filterOptions} />
 
             <DriverZoneSection
                 section={section}

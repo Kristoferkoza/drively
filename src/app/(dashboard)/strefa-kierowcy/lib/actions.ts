@@ -73,6 +73,7 @@ const getJobOfferSubmissionInput = (
         contactPhone: getStringValue(formData, 'contactPhone'),
         city: getStringValue(formData, 'city'),
         licenseCategory: getStringValue(formData, 'licenseCategory'),
+        jobOfferType: getStringValue(formData, 'jobOfferType'),
         jobRequirements: getStringValue(formData, 'jobRequirements'),
         jobResponsibilities: getStringValue(formData, 'jobResponsibilities'),
         jobWorkMode: getStringValue(formData, 'jobWorkMode'),

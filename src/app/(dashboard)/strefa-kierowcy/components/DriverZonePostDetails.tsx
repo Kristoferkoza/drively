@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {
     ArrowUpRight,
     Banknote,
+    Briefcase,
     CalendarClock,
     CalendarDays,
     LinkIcon,
@@ -45,8 +46,11 @@ const JobOfferStructuredDetails = ({ post }: JobOfferStructuredDetailsProps) => 
 
     const requirements = getTextParagraphs(post.jobRequirements);
     const responsibilities = getTextParagraphs(post.jobResponsibilities);
+    const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
-    const workDetails = [workMode, post.jobWorkSystem].filter(Boolean);
+    const workDetails = [jobOfferType, workMode, post.jobWorkSystem].filter(
+        Boolean,
+    );
 
     if (
         requirements.length === 0
@@ -114,6 +118,7 @@ const JobOfferStructuredDetails = ({ post }: JobOfferStructuredDetailsProps) => 
 export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const paragraphs = getTextParagraphs(post.content);
     const displayAuthor = post.organizationName || post.authorName;
+    const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
     const workSummary = [workMode, post.jobWorkSystem].filter(Boolean).join(' · ');
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
@@ -180,6 +185,16 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 aria-hidden="true"
                             />
                             <span>{post.city}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'JOB_OFFER' && jobOfferType && (
+                        <div className="flex items-center gap-2">
+                            <Briefcase
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{jobOfferType}</span>
                         </div>
                     )}
 

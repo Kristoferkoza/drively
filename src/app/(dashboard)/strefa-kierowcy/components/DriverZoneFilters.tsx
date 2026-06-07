@@ -10,22 +10,32 @@ import {
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
-import type { DriverZonePostFilterOptions } from '../lib/schemas';
+import type {
+    DriverZonePostFilterOptions,
+    DriverZonePostKind,
+} from '../lib/schemas';
 
 interface DriverZoneFiltersProps {
+    kind: DriverZonePostKind;
     filterOptions: DriverZonePostFilterOptions;
 }
 
 export const DriverZoneFilters = ({
+    kind,
     filterOptions,
 }: DriverZoneFiltersProps) => {
     const [pending, startTransition] = useTransition();
-    const [{ szukaj, kategoria, tag, miasto }, setFilters] = useQueryStates(
+    const [
+        { szukaj, kategoria, tag, miasto, typPracy, trybPracy },
+        setFilters,
+    ] = useQueryStates(
         {
             szukaj: parseAsString.withDefault(''),
             kategoria: parseAsString.withDefault(''),
             tag: parseAsString.withDefault(''),
             miasto: parseAsString.withDefault(''),
+            typPracy: parseAsString.withDefault(''),
+            trybPracy: parseAsString.withDefault(''),
             page: parseAsIndex.withDefault(0),
         },
         {
@@ -39,6 +49,9 @@ export const DriverZoneFilters = ({
     const setLicenseCategory = createFilterValueSetter(setFilters, 'kategoria');
     const setTag = createFilterValueSetter(setFilters, 'tag');
     const setCity = createFilterValueSetter(setFilters, 'miasto');
+    const setJobOfferType = createFilterValueSetter(setFilters, 'typPracy');
+    const setJobWorkMode = createFilterValueSetter(setFilters, 'trybPracy');
+    const showJobOfferFilters = kind === 'JOB_OFFER';
 
     return (
         <div aria-busy={pending}>
@@ -49,7 +62,7 @@ export const DriverZoneFilters = ({
                 searchValue={szukaj}
                 onSearchChange={setSearch}
                 onSearchClear={() => setSearch(null)}
-                inlineControlsClassName="flex-col items-stretch md:flex-row"
+                inlineControlsClassName="flex-col items-stretch md:flex-row md:flex-wrap"
             >
                 <SingleSelect
                     label="Kategoria prawa jazdy"
@@ -83,6 +96,32 @@ export const DriverZoneFilters = ({
                     containerClassName="min-w-0 flex-1"
                     triggerClassName="min-w-0 overflow-hidden"
                 />
+
+                {showJobOfferFilters && (
+                    <>
+                        <SingleSelect
+                            label="Typ pracy"
+                            placeholder="Typ pracy"
+                            showLabel={false}
+                            options={filterOptions.jobOfferTypes}
+                            value={typPracy}
+                            onValueChange={setJobOfferType}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Tryb pracy"
+                            placeholder="Tryb pracy"
+                            showLabel={false}
+                            options={filterOptions.jobWorkModes}
+                            value={trybPracy}
+                            onValueChange={setJobWorkMode}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+                    </>
+                )}
             </EntitySearchFilters>
         </div>
     );

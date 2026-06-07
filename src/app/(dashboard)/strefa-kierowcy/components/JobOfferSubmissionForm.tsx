@@ -31,6 +31,20 @@ interface JobOfferSubmissionFormProps {
     tagOptions: SelectOption[];
 }
 
+const JOB_OFFER_TYPE_OPTIONS: SelectOption[] = [
+    { value: 'DRIVER_CATEGORY_B', label: 'Kierowca kat. B' },
+    { value: 'DELIVERY_DRIVER', label: 'Dostawca' },
+    { value: 'COURIER', label: 'Kurier' },
+    { value: 'VAN_DRIVER', label: 'Kierowca busa' },
+    { value: 'DRIVER_CATEGORY_C', label: 'Kierowca kat. C' },
+    { value: 'DRIVER_CATEGORY_CE', label: 'Kierowca C+E' },
+    { value: 'BUS_DRIVER', label: 'Kierowca autobusu' },
+    { value: 'INTERNATIONAL_TRANSPORT', label: 'Transport międzynarodowy' },
+    { value: 'LOCAL_TRANSPORT', label: 'Transport lokalny' },
+    { value: 'SEASONAL_WORK', label: 'Praca sezonowa' },
+    { value: 'INTERNSHIP', label: 'Staż/praktyka' },
+];
+
 const JOB_WORK_MODE_OPTIONS: SelectOption[] = [
     { value: 'LOCAL', label: 'Lokalna' },
     { value: 'NATIONAL', label: 'Krajowa' },
@@ -48,6 +62,7 @@ const DEFAULT_FORM_VALUES: JobOfferSubmissionFormData = {
     contactPhone: '',
     city: '',
     licenseCategory: '',
+    jobOfferType: '',
     jobRequirements: '',
     jobResponsibilities: '',
     jobWorkMode: '',
@@ -151,6 +166,13 @@ export const JobOfferSubmissionForm = ({
                                     label="Wymagana kategoria prawa jazdy"
                                     placeholder="Wybierz kategorię"
                                     options={licenseCategoryOptions}
+                                />
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="jobOfferType"
+                                    label="Typ pracy"
+                                    placeholder="Wybierz typ pracy"
+                                    options={JOB_OFFER_TYPE_OPTIONS}
                                 />
                                 <SingleSelectFormField
                                     control={form.control}

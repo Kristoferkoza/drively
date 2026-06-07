@@ -8,6 +8,20 @@ export const driverZonePostKindSchema = z.enum([
     'JOB_OFFER',
 ]);
 
+export const driverZoneJobOfferTypeSchema = z.enum([
+    'DRIVER_CATEGORY_B',
+    'DELIVERY_DRIVER',
+    'COURIER',
+    'VAN_DRIVER',
+    'DRIVER_CATEGORY_C',
+    'DRIVER_CATEGORY_CE',
+    'BUS_DRIVER',
+    'INTERNATIONAL_TRANSPORT',
+    'LOCAL_TRANSPORT',
+    'SEASONAL_WORK',
+    'INTERNSHIP',
+]);
+
 export const driverZoneJobWorkModeSchema = z.enum([
     'LOCAL',
     'NATIONAL',
@@ -36,6 +50,8 @@ export const driverZonePostSchema = z.object({
     contactPhone: z.string(),
     city: z.string(),
     licenseCategory: z.string(),
+    jobOfferType: z.string(),
+    jobOfferTypeLabel: z.string(),
     jobRequirements: z.string(),
     jobResponsibilities: z.string(),
     jobWorkMode: z.string(),
@@ -118,6 +134,9 @@ export const jobOfferSubmissionFormSchema = z
             .trim()
             .min(1, 'Podaj wymaganą kategorię prawa jazdy.')
             .max(10, 'Kategoria prawa jazdy może mieć maksymalnie 10 znaków.'),
+        jobOfferType: z
+            .union([driverZoneJobOfferTypeSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz typ pracy.' }),
         jobRequirements: z
             .string()
             .trim()
@@ -167,11 +186,16 @@ export const driverZonePostKindsResponseSchema = z.object({
 export const driverZonePostFilterOptionsSchema = z.object({
     licenseCategories: z.array(driverZoneFilterOptionSchema),
     cities: z.array(driverZoneFilterOptionSchema),
+    jobOfferTypes: z.array(driverZoneFilterOptionSchema),
+    jobWorkModes: z.array(driverZoneFilterOptionSchema),
     tags: z.array(driverZoneFilterOptionSchema),
 });
 
 export type DriverZonePost = z.infer<typeof driverZonePostSchema>;
 export type DriverZonePostKind = z.infer<typeof driverZonePostKindSchema>;
+export type DriverZoneJobOfferType = z.infer<
+    typeof driverZoneJobOfferTypeSchema
+>;
 export type DriverZoneJobWorkMode = z.infer<
     typeof driverZoneJobWorkModeSchema
 >;

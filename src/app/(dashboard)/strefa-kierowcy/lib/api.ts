@@ -23,6 +23,8 @@ export interface DriverZonePostsParams {
     licenseCategory?: string;
     tag?: string;
     city?: string;
+    jobOfferType?: string;
+    jobWorkMode?: string;
     limit: number;
     offset: number;
 }
@@ -33,6 +35,8 @@ const buildDriverZonePostsParams = ({
     licenseCategory,
     tag,
     city,
+    jobOfferType,
+    jobWorkMode,
     limit,
     offset,
 }: DriverZonePostsParams): QueryParams => ({
@@ -41,6 +45,8 @@ const buildDriverZonePostsParams = ({
     licenseCategory,
     tag,
     city,
+    jobOfferType,
+    jobWorkMode,
     limit,
     offset,
 });
@@ -122,6 +128,7 @@ const toJobOfferSubmissionPayload = (input: JobOfferSubmissionFormData) => ({
     contactPhone: input.contactPhone,
     city: input.city,
     licenseCategory: input.licenseCategory,
+    jobOfferType: input.jobOfferType,
     jobRequirements: input.jobRequirements,
     jobResponsibilities: input.jobResponsibilities,
     jobWorkMode: input.jobWorkMode,

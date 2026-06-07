@@ -7,4 +7,6 @@ export const loadDriverZoneSearchParams = createPaginationLoader({
     kategoria: parseAsString.withDefault(''),
     tag: parseAsString.withDefault(''),
     miasto: parseAsString.withDefault(''),
+    typPracy: parseAsString.withDefault(''),
+    trybPracy: parseAsString.withDefault(''),
 });
