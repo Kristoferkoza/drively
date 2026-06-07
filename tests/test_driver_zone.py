@@ -6,7 +6,9 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.driver_zone.choices import (
+    DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
+    DriverZoneJobSalaryRange,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -99,6 +101,9 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
         license_category="B",
         job_offer_type=DriverZoneJobOfferType.DELIVERY_DRIVER,
         job_work_mode=DriverZoneJobWorkMode.LOCAL,
+        job_experience_level=DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+        job_salary_min=5500,
+        job_salary_max=7000,
         tags=[job_tag],
     )
     create_post(
@@ -108,6 +113,9 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
         license_category="C+E",
         job_offer_type=DriverZoneJobOfferType.DRIVER_CATEGORY_CE,
         job_work_mode=DriverZoneJobWorkMode.INTERNATIONAL,
+        job_experience_level=DriverZoneJobExperienceLevel.PROFESSIONAL_EXPERIENCE,
+        job_salary_min=11000,
+        job_salary_max=15000,
         tags=[job_tag],
     )
     create_post(
@@ -127,6 +135,8 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
             "tag": "praca",
             "jobOfferType": DriverZoneJobOfferType.DELIVERY_DRIVER,
             "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+            "jobSalaryRange": DriverZoneJobSalaryRange.FROM_6000_TO_9000,
         },
     )
 
@@ -146,6 +156,9 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         license_category="C",
         job_offer_type=DriverZoneJobOfferType.DRIVER_CATEGORY_C,
         job_work_mode=DriverZoneJobWorkMode.NATIONAL,
+        job_experience_level=DriverZoneJobExperienceLevel.EXPERIENCE_REQUIRED,
+        job_salary_min=7500,
+        job_salary_max=9500,
         tags=[job_tag],
     )
     client = authenticated_client()
@@ -163,6 +176,13 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
             {"value": "DRIVER_CATEGORY_C", "label": "Kierowca kat. C"}
         ],
         "jobWorkModes": [{"value": "NATIONAL", "label": "Krajowa"}],
+        "jobExperienceLevels": [
+            {"value": "EXPERIENCE_REQUIRED", "label": "Wymagane doświadczenie"}
+        ],
+        "jobSalaryRanges": [
+            {"value": "FROM_6000_TO_9000", "label": "6 000-9 000 PLN"},
+            {"value": "FROM_9000_TO_12000", "label": "9 000-12 000 PLN"},
+        ],
         "tags": [{"value": "praca", "label": "Praca"}],
     }
 
@@ -348,6 +368,9 @@ def test_user_can_submit_job_offer_for_moderation():
             "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
             "jobWorkSystem": "Weekendy, zmiany poranne albo popołudniowe",
             "jobSalary": "Nie podano",
+            "jobSalaryMin": None,
+            "jobSalaryMax": None,
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
             "tags": [tag.slug],
         },
         format="json",
@@ -367,11 +390,18 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.job_work_mode == DriverZoneJobWorkMode.LOCAL
     assert post.job_work_system == "Weekendy, zmiany poranne albo popołudniowe"
     assert post.job_salary == "Nie podano"
+    assert post.job_salary_min is None
+    assert post.job_salary_max is None
+    assert post.job_experience_level == DriverZoneJobExperienceLevel.NO_EXPERIENCE
     assert response.data["jobOfferType"] == DriverZoneJobOfferType.COURIER
     assert response.data["jobOfferTypeLabel"] == "Kurier"
     assert response.data["jobWorkMode"] == DriverZoneJobWorkMode.LOCAL
     assert response.data["jobWorkModeLabel"] == "Lokalna"
     assert response.data["jobSalary"] == "Nie podano"
+    assert response.data["jobSalaryMin"] is None
+    assert response.data["jobSalaryMax"] is None
+    assert response.data["jobExperienceLevel"] == DriverZoneJobExperienceLevel.NO_EXPERIENCE
+    assert response.data["jobExperienceLevelLabel"] == "Bez doświadczenia"
     assert response.data["contactEmail"] == "jobs@example.com"
     assert post.published_at is None
     assert post.expires_at is None
@@ -418,6 +448,9 @@ def test_job_offer_submission_is_rate_limited_per_author():
             "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
             "jobWorkSystem": "Codziennie w domu, zmiany dzienne",
             "jobSalary": "6 000-7 500 PLN brutto / mies.",
+            "jobSalaryMin": 6000,
+            "jobSalaryMax": 7500,
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.EXPERIENCE_WELCOME,
         },
         format="json",
     )
@@ -428,6 +461,49 @@ def test_job_offer_submission_is_rate_limited_per_author():
         title="Kierowca kat. B do przewozów lokalnych",
     ).count() == 0
 
+
+
+def test_job_offer_submission_rejects_invalid_salary_range():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B do stałych dostaw",
+            "excerpt": (
+                "Oferta dla kierowcy z kategorią B przy stałych dostawach "
+                "miejskich i jasnych warunkach wynagrodzenia."
+            ),
+            "content": (
+                "Firma szuka kierowcy z kategorią B do stałych dostaw miejskich. "
+                "Oferta zawiera wymagania, obowiązki oraz system pracy potrzebny "
+                "do oceny ogłoszenia przed publikacją."
+            ),
+            "organizationName": "Invalid Salary Demo",
+            "contactEmail": "jobs@example.com",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.DELIVERY_DRIVER,
+            "jobRequirements": (
+                "Prawo jazdy kat. B, punktualność i odpowiedzialność przy "
+                "realizacji stałych dostaw miejskich."
+            ),
+            "jobResponsibilities": (
+                "Realizacja dostaw, kontakt z klientami oraz dbanie o pojazd "
+                "służbowy po zakończeniu zmiany."
+            ),
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne od poniedziałku do piątku",
+            "jobSalary": "9 000-8 000 PLN brutto / mies.",
+            "jobSalaryMin": 9000,
+            "jobSalaryMax": 8000,
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.EXPERIENCE_WELCOME,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert DriverZonePost.objects.filter(title="Kierowca kat. B do stałych dostaw").count() == 0
 
 def test_job_offer_submission_requires_recruitment_contact():
     client = authenticated_client()
@@ -459,6 +535,7 @@ def test_job_offer_submission_requires_recruitment_contact():
             "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
             "jobWorkSystem": "Zmiany dzienne od poniedziałku do piątku",
             "jobSalary": "Nie podano",
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
         },
         format="json",
     )

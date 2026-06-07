@@ -10,7 +10,7 @@
 - `LEGAL_UPDATE` - legal and regulatory updates. These are admin-only editorial posts.
 - `JOB_OFFER` - job offers for drivers from transport, logistics, courier or passenger-transport companies.
 
-Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, `contact_email` and `contact_phone`.
+Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
 
 Posts have a moderation status:
 
@@ -19,7 +19,7 @@ Posts have a moderation status:
 - `REJECTED` - rejected by moderation.
 - `ARCHIVED` - hidden without deleting historical data.
 
-Published content is exposed through read-only list/detail endpoints, while user-submitted educational materials and job offers enter the same model with `PENDING` status. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content. Job-offer search also checks type, requirements, responsibilities, work system and salary summaries.
+Published content is exposed through read-only list/detail endpoints, while user-submitted educational materials and job offers enter the same model with `PENDING` status. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content. Job-offer search also checks type, requirements, responsibilities, work system, experience level and salary summaries. Salary filtering uses numeric min/max values instead of parsing the visible salary summary.
 
 ## API
 
@@ -31,12 +31,12 @@ Base path:
 
 Endpoints:
 
-- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `limit` and `offset` query params.
+- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `limit` and `offset` query params.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished, future-published or expired job-offer content.
 - `POST educational-material-submissions/` - authenticated user submission for educational materials. The endpoint creates `PENDING` posts only and applies the 5-minute cooldown.
 - `POST job-offer-submissions/` - authenticated user submission for job offers. The endpoint creates `PENDING` posts only and applies the same cooldown.
 - `GET post-kinds/` - stable list of supported kind values and labels.
-- `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes and tags scoped to the selected section.
+- `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
 
 List responses use the shared `{ items, totalCount }` shape. The endpoint requires authentication because the feature lives inside the dashboard.
 
@@ -46,7 +46,7 @@ Legal updates are expected to be created by staff/admin users only. They should 
 
 Educational materials can be submitted by authenticated dashboard users through `educational-material-submissions/`. The endpoint never publishes directly: it creates `EDUCATIONAL_MATERIAL` posts with `PENDING` status, optional `license_category`, city and existing tags. Moderation is responsible for setting `reviewed_by`, `reviewed_at`, `status` and `published_at`.
 
-Job offers can be submitted by authenticated dashboard users through `job-offer-submissions/`. The endpoint requires company name, location, required license category, job type, requirements, responsibilities, work mode, work system and salary summary. It also requires at least one recruitment contact method: external application link, contact e-mail or contact phone. Published job offers with past `expires_at` are hidden from public lists and details; `publish()` fills the default 30-day expiry when a moderated job offer is published without an explicit deadline.
+Job offers can be submitted by authenticated dashboard users through `job-offer-submissions/`. The endpoint requires company name, location, required license category, job type, requirements, responsibilities, work mode, work system, experience level and salary summary. Optional numeric salary min/max values must be provided as a pair and power salary-range filters. The endpoint also requires at least one recruitment contact method: external application link, contact e-mail or contact phone. Published job offers with past `expires_at` are hidden from public lists and details; `publish()` fills the default 30-day expiry when a moderated job offer is published without an explicit deadline.
 
 `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS` is set to 5 minutes. Submission services must call `validate_publication_cooldown()` before creating a new user-submitted post to prevent spam bursts.
 
@@ -54,4 +54,4 @@ Job offers can be submitted by authenticated dashboard users through `job-offer-
 
 `seed_demo_data` creates a broader set of demo posts through `apps/common/demo_seed/driver_zone.py` so every `/strefa-kierowcy/*` section has useful content in local environments. Demo data includes published legal updates, educational materials and non-expired job offers, plus a few non-public `PENDING`, `REJECTED` and `ARCHIVED` examples for future moderation screens.
 
-Demo posts include license categories, tags, city values, job types and structured job-offer fields so filters and job-offer cards can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.
+Demo posts include license categories, tags, city values, job types, work modes, experience levels, numeric salary ranges and structured job-offer fields so filters and job-offer cards can be checked immediately after seeding. License categories are stored only in `license_category`; demo tags must describe topics or formats and must not duplicate category badges such as `Kat. B`. The seed removes legacy category-like tag slugs (`kat-a`, `kat-b`, `kat-c`, `kat-c-e`, `kat-d`) to avoid duplicate category labels in the UI.

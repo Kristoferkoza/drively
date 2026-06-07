@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.driver_zone.choices import (
+    DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
@@ -176,6 +177,22 @@ class DriverZoneJobOfferSubmissionSerializer(
             "min_length": "Podaj wynagrodzenie albo wpisz, że nie podano.",
         },
     )
+    jobSalaryMin = serializers.IntegerField(
+        source="job_salary_min",
+        min_value=0,
+        allow_null=True,
+        required=False,
+    )
+    jobSalaryMax = serializers.IntegerField(
+        source="job_salary_max",
+        min_value=0,
+        allow_null=True,
+        required=False,
+    )
+    jobExperienceLevel = serializers.ChoiceField(
+        source="job_experience_level",
+        choices=DriverZoneJobExperienceLevel.choices,
+    )
     tags = serializers.ListField(
         child=serializers.SlugField(max_length=80),
         allow_empty=True,
@@ -211,6 +228,26 @@ class DriverZoneJobOfferSubmissionSerializer(
                 {
                     "nonFieldErrors": [
                         "Podaj przynajmniej jedną metodę kontaktu do rekrutacji."
+                    ]
+                }
+            )
+
+        salary_min = attrs.get("job_salary_min")
+        salary_max = attrs.get("job_salary_max")
+        if (salary_min is None) != (salary_max is None):
+            raise serializers.ValidationError(
+                {
+                    "jobSalaryMax": [
+                        "Podaj obie granice wynagrodzenia albo zostaw obie puste."
+                    ]
+                }
+            )
+
+        if salary_min is not None and salary_max is not None and salary_min > salary_max:
+            raise serializers.ValidationError(
+                {
+                    "jobSalaryMax": [
+                        "Górna granica wynagrodzenia nie może być niższa od dolnej."
                     ]
                 }
             )
@@ -252,6 +289,13 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     jobWorkModeLabel = serializers.SerializerMethodField()
     jobWorkSystem = serializers.CharField(source="job_work_system", allow_blank=True)
     jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
+    jobSalaryMin = serializers.IntegerField(source="job_salary_min", allow_null=True)
+    jobSalaryMax = serializers.IntegerField(source="job_salary_max", allow_null=True)
+    jobExperienceLevel = serializers.CharField(
+        source="job_experience_level",
+        allow_blank=True,
+    )
+    jobExperienceLevelLabel = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -282,6 +326,10 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "jobWorkModeLabel",
             "jobWorkSystem",
             "jobSalary",
+            "jobSalaryMin",
+            "jobSalaryMax",
+            "jobExperienceLevel",
+            "jobExperienceLevelLabel",
             "tags",
             "publishedAt",
             "expiresAt",
@@ -298,6 +346,12 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             return ""
 
         return post.get_job_work_mode_display()
+
+    def get_jobExperienceLevelLabel(self, post):
+        if not post.job_experience_level:
+            return ""
+
+        return post.get_job_experience_level_display()
 
     def get_authorName(self, post):
         if post.author_name:
@@ -336,6 +390,14 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
     )
     jobWorkModes = DriverZoneFilterOptionSerializer(
         source="job_work_modes",
+        many=True,
+    )
+    jobExperienceLevels = DriverZoneFilterOptionSerializer(
+        source="job_experience_levels",
+        many=True,
+    )
+    jobSalaryRanges = DriverZoneFilterOptionSerializer(
+        source="job_salary_ranges",
         many=True,
     )
     tags = DriverZoneFilterOptionSerializer(many=True)

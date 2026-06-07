@@ -41,6 +41,11 @@ class DriverZonePostListView(APIView):
                 city=request.query_params.get("city", ""),
                 job_offer_type=request.query_params.get("jobOfferType", ""),
                 job_work_mode=request.query_params.get("jobWorkMode", ""),
+                job_experience_level=request.query_params.get(
+                    "jobExperienceLevel",
+                    "",
+                ),
+                job_salary_range=request.query_params.get("jobSalaryRange", ""),
             ),
             offset=offset,
             limit=limit,

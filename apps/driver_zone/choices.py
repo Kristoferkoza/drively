@@ -31,6 +31,23 @@ class DriverZoneJobWorkMode(models.TextChoices):
     MIXED = "MIXED", "Mieszana"
 
 
+class DriverZoneJobExperienceLevel(models.TextChoices):
+    NO_EXPERIENCE = "NO_EXPERIENCE", "Bez doświadczenia"
+    EXPERIENCE_WELCOME = "EXPERIENCE_WELCOME", "Doświadczenie mile widziane"
+    EXPERIENCE_REQUIRED = "EXPERIENCE_REQUIRED", "Wymagane doświadczenie"
+    PROFESSIONAL_EXPERIENCE = (
+        "PROFESSIONAL_EXPERIENCE",
+        "Doświadczenie w transporcie zawodowym",
+    )
+
+
+class DriverZoneJobSalaryRange(models.TextChoices):
+    UP_TO_6000 = "UP_TO_6000", "do 6 000 PLN"
+    FROM_6000_TO_9000 = "FROM_6000_TO_9000", "6 000-9 000 PLN"
+    FROM_9000_TO_12000 = "FROM_9000_TO_12000", "9 000-12 000 PLN"
+    FROM_12000 = "FROM_12000", "powyżej 12 000 PLN"
+
+
 class DriverZonePostStatus(models.TextChoices):
     PENDING = "PENDING", "Do weryfikacji"
     PUBLISHED = "PUBLISHED", "Opublikowany"

@@ -6,6 +6,7 @@ from django.db import models
 from django.utils import timezone
 
 from .choices import (
+    DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
@@ -70,6 +71,13 @@ class DriverZonePost(models.Model):
     )
     job_work_system = models.CharField(max_length=120, blank=True)
     job_salary = models.CharField(max_length=120, blank=True)
+    job_salary_min = models.PositiveIntegerField(null=True, blank=True)
+    job_salary_max = models.PositiveIntegerField(null=True, blank=True)
+    job_experience_level = models.CharField(
+        max_length=40,
+        choices=DriverZoneJobExperienceLevel.choices,
+        blank=True,
+    )
     tags = models.ManyToManyField(
         DriverZoneTag,
         related_name="posts",
@@ -111,6 +119,18 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "job_work_mode"),
                 name="dz_post_work_mode_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "job_experience_level"),
+                name="dz_post_exp_level_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "job_salary_min"),
+                name="dz_post_salary_min_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "job_salary_max"),
+                name="dz_post_salary_max_idx",
             ),
             models.Index(
                 fields=("status", "kind", "expires_at"),

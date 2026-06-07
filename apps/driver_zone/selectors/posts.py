@@ -6,7 +6,9 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
+    DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
+    DriverZoneJobSalaryRange,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -23,6 +25,8 @@ class DriverZonePostFilters:
     city: str = ""
     job_offer_type: str = ""
     job_work_mode: str = ""
+    job_experience_level: str = ""
+    job_salary_range: str = ""
 
 
 @dataclass(frozen=True)
@@ -43,6 +47,8 @@ class DriverZoneFilterOptions:
     cities: Iterable[DriverZoneFilterOption]
     job_offer_types: Iterable[DriverZoneFilterOption]
     job_work_modes: Iterable[DriverZoneFilterOption]
+    job_experience_levels: Iterable[DriverZoneFilterOption]
+    job_salary_ranges: Iterable[DriverZoneFilterOption]
     tags: Iterable[DriverZoneFilterOption]
 
 
@@ -61,6 +67,32 @@ def published_driver_zone_posts() -> QuerySet[DriverZonePost]:
         .select_related("author")
         .prefetch_related("tags")
     )
+
+
+def filter_job_salary_range(
+    queryset: QuerySet[DriverZonePost],
+    salary_range: str,
+) -> QuerySet[DriverZonePost]:
+    if salary_range == DriverZoneJobSalaryRange.UP_TO_6000:
+        return queryset.filter(job_salary_min__lte=6000)
+
+    if salary_range == DriverZoneJobSalaryRange.FROM_6000_TO_9000:
+        return queryset.filter(job_salary_max__gte=6000, job_salary_min__lte=9000)
+
+    if salary_range == DriverZoneJobSalaryRange.FROM_9000_TO_12000:
+        return queryset.filter(job_salary_max__gte=9000, job_salary_min__lte=12000)
+
+    if salary_range == DriverZoneJobSalaryRange.FROM_12000:
+        return queryset.filter(job_salary_max__gte=12000)
+
+    return queryset
+
+
+def has_posts_in_salary_range(
+    queryset: QuerySet[DriverZonePost],
+    salary_range: str,
+) -> bool:
+    return filter_job_salary_range(queryset, salary_range).exists()
 
 
 def filter_driver_zone_posts(
@@ -84,6 +116,7 @@ def filter_driver_zone_posts(
             | Q(job_responsibilities__icontains=search)
             | Q(job_work_system__icontains=search)
             | Q(job_salary__icontains=search)
+            | Q(job_experience_level__icontains=search)
             | Q(tags__label__icontains=search)
             | Q(tags__slug__icontains=search)
         ).distinct()
@@ -101,6 +134,12 @@ def filter_driver_zone_posts(
 
     if filters.job_work_mode in DriverZoneJobWorkMode.values:
         queryset = queryset.filter(job_work_mode=filters.job_work_mode)
+
+    if filters.job_experience_level in DriverZoneJobExperienceLevel.values:
+        queryset = queryset.filter(job_experience_level=filters.job_experience_level)
+
+    if filters.job_salary_range in DriverZoneJobSalaryRange.values:
+        queryset = filter_job_salary_range(queryset, filters.job_salary_range)
 
     if filters.tag:
         queryset = queryset.filter(tags__slug=filters.tag)
@@ -166,6 +205,18 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("job_work_mode", flat=True)
         .distinct(),
     )
+    job_experience_levels = get_choice_filter_options(
+        choices=DriverZoneJobExperienceLevel,
+        values=queryset.exclude(job_experience_level="")
+        .order_by("job_experience_level")
+        .values_list("job_experience_level", flat=True)
+        .distinct(),
+    )
+    job_salary_ranges = [
+        DriverZoneFilterOption(value=value, label=label)
+        for value, label in DriverZoneJobSalaryRange.choices
+        if has_posts_in_salary_range(queryset, value)
+    ]
     post_ids = queryset.values("pk")
     tags = [
         DriverZoneFilterOption(value=tag.slug, label=tag.label)
@@ -179,6 +230,8 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         cities=cities,
         job_offer_types=job_offer_types,
         job_work_modes=job_work_modes,
+        job_experience_levels=job_experience_levels,
+        job_salary_ranges=job_salary_ranges,
         tags=tags,
     )
 

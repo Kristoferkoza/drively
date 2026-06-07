@@ -67,6 +67,9 @@ def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
         job_work_mode=data["job_work_mode"],
         job_work_system=data["job_work_system"],
         job_salary=data["job_salary"],
+        job_salary_min=data.get("job_salary_min"),
+        job_salary_max=data.get("job_salary_max"),
+        job_experience_level=data["job_experience_level"],
     )
 
     if tags:
