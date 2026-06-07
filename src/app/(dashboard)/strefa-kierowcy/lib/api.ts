@@ -25,6 +25,8 @@ export interface DriverZonePostsParams {
     city?: string;
     jobOfferType?: string;
     jobWorkMode?: string;
+    jobExperienceLevel?: string;
+    jobSalaryRange?: string;
     limit: number;
     offset: number;
 }
@@ -37,6 +39,8 @@ const buildDriverZonePostsParams = ({
     city,
     jobOfferType,
     jobWorkMode,
+    jobExperienceLevel,
+    jobSalaryRange,
     limit,
     offset,
 }: DriverZonePostsParams): QueryParams => ({
@@ -47,6 +51,8 @@ const buildDriverZonePostsParams = ({
     city,
     jobOfferType,
     jobWorkMode,
+    jobExperienceLevel,
+    jobSalaryRange,
     limit,
     offset,
 });
@@ -134,6 +140,9 @@ const toJobOfferSubmissionPayload = (input: JobOfferSubmissionFormData) => ({
     jobWorkMode: input.jobWorkMode,
     jobWorkSystem: input.jobWorkSystem,
     jobSalary: input.jobSalary,
+    jobSalaryMin: input.jobSalaryMin,
+    jobSalaryMax: input.jobSalaryMax,
+    jobExperienceLevel: input.jobExperienceLevel,
     tags: input.tags,
 });
 

@@ -52,6 +52,16 @@ const JOB_WORK_MODE_OPTIONS: SelectOption[] = [
     { value: 'MIXED', label: 'Mieszana' },
 ];
 
+const JOB_EXPERIENCE_LEVEL_OPTIONS: SelectOption[] = [
+    { value: 'NO_EXPERIENCE', label: 'Bez doświadczenia' },
+    { value: 'EXPERIENCE_WELCOME', label: 'Doświadczenie mile widziane' },
+    { value: 'EXPERIENCE_REQUIRED', label: 'Wymagane doświadczenie' },
+    {
+        value: 'PROFESSIONAL_EXPERIENCE',
+        label: 'Doświadczenie w transporcie zawodowym',
+    },
+];
+
 const DEFAULT_FORM_VALUES: JobOfferSubmissionFormData = {
     title: '',
     excerpt: '',
@@ -68,6 +78,9 @@ const DEFAULT_FORM_VALUES: JobOfferSubmissionFormData = {
     jobWorkMode: '',
     jobWorkSystem: '',
     jobSalary: '',
+    jobSalaryMin: null,
+    jobSalaryMax: null,
+    jobExperienceLevel: '',
     tags: [],
 };
 
@@ -192,10 +205,33 @@ export const JobOfferSubmissionForm = ({
                                     control={form.control}
                                     name="jobSalary"
                                     label="Wynagrodzenie"
-                                    description="Podaj widełki albo wpisz „Nie podano”."
+                                    description={
+                                        'Podaj widoczny opis wynagrodzenia albo wpisz '
+                                        + '„Nie podano”.'
+                                    }
                                     placeholder="Np. 6 000-8 000 PLN brutto / mies."
                                     className="md:col-span-2"
                                     maxLength={120}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="jobSalaryMin"
+                                    label="Wynagrodzenie od"
+                                    description="Opcjonalna kwota do filtrowania ofert."
+                                    placeholder="Np. 6000"
+                                    type="number"
+                                    min="0"
+                                    inputMode="numeric"
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="jobSalaryMax"
+                                    label="Wynagrodzenie do"
+                                    description="Zostaw puste, jeśli firma nie podaje widełek."
+                                    placeholder="Np. 8000"
+                                    type="number"
+                                    min="0"
+                                    inputMode="numeric"
                                 />
                             </div>
                         </FormSection>
@@ -208,6 +244,14 @@ export const JobOfferSubmissionForm = ({
                             }
                         >
                             <div className="grid gap-4 md:grid-cols-2">
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="jobExperienceLevel"
+                                    label="Wymagane doświadczenie"
+                                    placeholder="Wybierz poziom doświadczenia"
+                                    options={JOB_EXPERIENCE_LEVEL_OPTIONS}
+                                    className="md:col-span-2"
+                                />
                                 <TextareaFormField
                                     control={form.control}
                                     name="jobRequirements"

@@ -79,6 +79,9 @@ const getJobOfferSubmissionInput = (
         jobWorkMode: getStringValue(formData, 'jobWorkMode'),
         jobWorkSystem: getStringValue(formData, 'jobWorkSystem'),
         jobSalary: getStringValue(formData, 'jobSalary'),
+        jobSalaryMin: getStringValue(formData, 'jobSalaryMin'),
+        jobSalaryMax: getStringValue(formData, 'jobSalaryMax'),
+        jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
         tags: getStringArrayValue(formData, 'tags'),
     });
 

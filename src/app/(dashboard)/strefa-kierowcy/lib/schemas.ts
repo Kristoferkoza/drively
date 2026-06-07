@@ -29,6 +29,20 @@ export const driverZoneJobWorkModeSchema = z.enum([
     'MIXED',
 ]);
 
+export const driverZoneJobExperienceLevelSchema = z.enum([
+    'NO_EXPERIENCE',
+    'EXPERIENCE_WELCOME',
+    'EXPERIENCE_REQUIRED',
+    'PROFESSIONAL_EXPERIENCE',
+]);
+
+export const driverZoneJobSalaryRangeSchema = z.enum([
+    'UP_TO_6000',
+    'FROM_6000_TO_9000',
+    'FROM_9000_TO_12000',
+    'FROM_12000',
+]);
+
 export const driverZoneFilterOptionSchema = z.object({
     value: z.string(),
     label: z.string(),
@@ -58,6 +72,10 @@ export const driverZonePostSchema = z.object({
     jobWorkModeLabel: z.string(),
     jobWorkSystem: z.string(),
     jobSalary: z.string(),
+    jobSalaryMin: z.number().int().nonnegative().nullable(),
+    jobSalaryMax: z.number().int().nonnegative().nullable(),
+    jobExperienceLevel: z.string(),
+    jobExperienceLevelLabel: z.string(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),
@@ -76,6 +94,15 @@ const optionalEmailSchema = z
     .refine((value) => value === '' || z.email().safeParse(value).success, {
         message: 'Podaj poprawny adres e-mail.',
     });
+
+const optionalSalaryAmountSchema = z.preprocess(
+    (value) => (value === '' || value == null ? null : value),
+    z.coerce
+        .number()
+        .int('Podaj pełną kwotę bez groszy.')
+        .nonnegative('Kwota nie może być ujemna.')
+        .nullable(),
+);
 
 export const educationalMaterialSubmissionFormSchema = z.object({
     title: z
@@ -158,6 +185,11 @@ export const jobOfferSubmissionFormSchema = z
             .trim()
             .min(2, 'Podaj wynagrodzenie albo wpisz, że nie podano.')
             .max(120, 'Wynagrodzenie może mieć maksymalnie 120 znaków.'),
+        jobSalaryMin: optionalSalaryAmountSchema,
+        jobSalaryMax: optionalSalaryAmountSchema,
+        jobExperienceLevel: z
+            .union([driverZoneJobExperienceLevelSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz wymagane doświadczenie.' }),
         tags: z.array(z.string()).default([]),
     })
     .refine(
@@ -166,6 +198,24 @@ export const jobOfferSubmissionFormSchema = z
         {
             message: 'Podaj przynajmniej jedną metodę kontaktu.',
             path: ['externalUrl'],
+        },
+    )
+    .refine(
+        (value) =>
+            (value.jobSalaryMin === null) === (value.jobSalaryMax === null),
+        {
+            message: 'Podaj obie granice wynagrodzenia albo zostaw obie puste.',
+            path: ['jobSalaryMax'],
+        },
+    )
+    .refine(
+        (value) =>
+            value.jobSalaryMin === null
+            || value.jobSalaryMax === null
+            || value.jobSalaryMin <= value.jobSalaryMax,
+        {
+            message: 'Górna granica wynagrodzenia nie może być niższa od dolnej.',
+            path: ['jobSalaryMax'],
         },
     );
 
@@ -188,6 +238,8 @@ export const driverZonePostFilterOptionsSchema = z.object({
     cities: z.array(driverZoneFilterOptionSchema),
     jobOfferTypes: z.array(driverZoneFilterOptionSchema),
     jobWorkModes: z.array(driverZoneFilterOptionSchema),
+    jobExperienceLevels: z.array(driverZoneFilterOptionSchema),
+    jobSalaryRanges: z.array(driverZoneFilterOptionSchema),
     tags: z.array(driverZoneFilterOptionSchema),
 });
 
@@ -198,6 +250,12 @@ export type DriverZoneJobOfferType = z.infer<
 >;
 export type DriverZoneJobWorkMode = z.infer<
     typeof driverZoneJobWorkModeSchema
+>;
+export type DriverZoneJobExperienceLevel = z.infer<
+    typeof driverZoneJobExperienceLevelSchema
+>;
+export type DriverZoneJobSalaryRange = z.infer<
+    typeof driverZoneJobSalaryRangeSchema
 >;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema

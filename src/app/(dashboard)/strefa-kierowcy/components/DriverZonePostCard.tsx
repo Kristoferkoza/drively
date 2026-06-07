@@ -35,7 +35,11 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
     const displayTags = post.tags.slice(0, 3);
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
-    const workSummary = [workMode, post.jobWorkSystem].filter(Boolean).join(' · ');
+    const experienceLevel =
+        post.jobExperienceLevelLabel || post.jobExperienceLevel;
+    const workSummary = [workMode, post.jobWorkSystem, experienceLevel]
+        .filter(Boolean)
+        .join(' · ');
 
     return (
         <Card className="h-full">

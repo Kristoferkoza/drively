@@ -48,9 +48,14 @@ const JobOfferStructuredDetails = ({ post }: JobOfferStructuredDetailsProps) => 
     const responsibilities = getTextParagraphs(post.jobResponsibilities);
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
-    const workDetails = [jobOfferType, workMode, post.jobWorkSystem].filter(
-        Boolean,
-    );
+    const experienceLevel =
+        post.jobExperienceLevelLabel || post.jobExperienceLevel;
+    const workDetails = [
+        jobOfferType,
+        workMode,
+        post.jobWorkSystem,
+        experienceLevel,
+    ].filter(Boolean);
 
     if (
         requirements.length === 0
@@ -120,7 +125,11 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const displayAuthor = post.organizationName || post.authorName;
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
-    const workSummary = [workMode, post.jobWorkSystem].filter(Boolean).join(' · ');
+    const experienceLevel =
+        post.jobExperienceLevelLabel || post.jobExperienceLevel;
+    const workSummary = [workMode, post.jobWorkSystem, experienceLevel]
+        .filter(Boolean)
+        .join(' · ');
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
     const hasResourceBox = Boolean(
         post.sourceLabel

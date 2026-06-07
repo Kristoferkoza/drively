@@ -62,11 +62,20 @@ export const DriverZoneKindPage = async ({
         miasto,
         typPracy,
         trybPracy,
+        doswiadczenie,
+        wynagrodzenie,
         limit,
         offset,
     } = await loadDriverZoneSearchParams(searchParams);
     const hasActiveFilters = Boolean(
-        szukaj || kategoria || tag || miasto || typPracy || trybPracy,
+        szukaj
+            || kategoria
+            || tag
+            || miasto
+            || typPracy
+            || trybPracy
+            || doswiadczenie
+            || wynagrodzenie,
     );
     const submissionAction = getDriverZoneSubmissionAction(kind);
     const [posts, filterOptions] = await Promise.all([
@@ -78,6 +87,8 @@ export const DriverZoneKindPage = async ({
             city: miasto,
             jobOfferType: typPracy,
             jobWorkMode: trybPracy,
+            jobExperienceLevel: doswiadczenie,
+            jobSalaryRange: wynagrodzenie,
             limit,
             offset,
         }),

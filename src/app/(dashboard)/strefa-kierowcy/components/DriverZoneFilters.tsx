@@ -26,7 +26,16 @@ export const DriverZoneFilters = ({
 }: DriverZoneFiltersProps) => {
     const [pending, startTransition] = useTransition();
     const [
-        { szukaj, kategoria, tag, miasto, typPracy, trybPracy },
+        {
+            szukaj,
+            kategoria,
+            tag,
+            miasto,
+            typPracy,
+            trybPracy,
+            doswiadczenie,
+            wynagrodzenie,
+        },
         setFilters,
     ] = useQueryStates(
         {
@@ -36,6 +45,8 @@ export const DriverZoneFilters = ({
             miasto: parseAsString.withDefault(''),
             typPracy: parseAsString.withDefault(''),
             trybPracy: parseAsString.withDefault(''),
+            doswiadczenie: parseAsString.withDefault(''),
+            wynagrodzenie: parseAsString.withDefault(''),
             page: parseAsIndex.withDefault(0),
         },
         {
@@ -51,6 +62,14 @@ export const DriverZoneFilters = ({
     const setCity = createFilterValueSetter(setFilters, 'miasto');
     const setJobOfferType = createFilterValueSetter(setFilters, 'typPracy');
     const setJobWorkMode = createFilterValueSetter(setFilters, 'trybPracy');
+    const setJobExperienceLevel = createFilterValueSetter(
+        setFilters,
+        'doswiadczenie',
+    );
+    const setJobSalaryRange = createFilterValueSetter(
+        setFilters,
+        'wynagrodzenie',
+    );
     const showJobOfferFilters = kind === 'JOB_OFFER';
 
     return (
@@ -117,6 +136,28 @@ export const DriverZoneFilters = ({
                             options={filterOptions.jobWorkModes}
                             value={trybPracy}
                             onValueChange={setJobWorkMode}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Doświadczenie"
+                            placeholder="Doświadczenie"
+                            showLabel={false}
+                            options={filterOptions.jobExperienceLevels}
+                            value={doswiadczenie}
+                            onValueChange={setJobExperienceLevel}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Wynagrodzenie"
+                            placeholder="Wynagrodzenie"
+                            showLabel={false}
+                            options={filterOptions.jobSalaryRanges}
+                            value={wynagrodzenie}
+                            onValueChange={setJobSalaryRange}
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />
