@@ -59,6 +59,21 @@ class DriverZoneModerationAction(models.TextChoices):
     ARCHIVE = "ARCHIVE", "Zarchiwizuj"
 
 
+class DriverZoneSubmissionModerationAction(models.TextChoices):
+    PUBLISH = "PUBLISH", "Opublikuj"
+    REJECT = "REJECT", "Odrzuć"
+
+
+class DriverZoneSubmissionRejectionReason(models.TextChoices):
+    SPAM = "SPAM", "Spam"
+    LOW_QUALITY = "LOW_QUALITY", "Niska jakość"
+    WRONG_CATEGORY = "WRONG_CATEGORY", "Błędna kategoria"
+    UNCLEAR_OFFER = "UNCLEAR_OFFER", "Niejasna oferta"
+    RULES_VIOLATION = "RULES_VIOLATION", "Naruszenie regulaminu"
+    MISSING_AUTHOR_DATA = "MISSING_AUTHOR_DATA", "Brak danych autora"
+    OTHER = "OTHER", "Inny powód"
+
+
 class DriverZoneContentReportStatus(models.TextChoices):
     OPEN = "OPEN", "Otwarte"
     RESOLVED = "RESOLVED", "Rozwiązane"

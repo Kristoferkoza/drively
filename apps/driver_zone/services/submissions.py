@@ -1,7 +1,12 @@
 from django.db import transaction
+from django.utils import timezone
 from django.utils.text import slugify
 
-from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
+from apps.driver_zone.choices import (
+    DriverZonePostKind,
+    DriverZonePostStatus,
+    DriverZoneSubmissionModerationAction,
+)
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 from apps.driver_zone.services.publication import validate_publication_cooldown
 
@@ -76,3 +81,54 @@ def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
         post.tags.set(tags)
 
     return post
+
+
+@transaction.atomic
+def moderate_driver_zone_submission(
+    *,
+    moderator,
+    post: DriverZonePost,
+    action: str,
+    rejection_reason: str = "",
+    note: str = "",
+) -> DriverZonePost:
+    now = timezone.now()
+    if action == DriverZoneSubmissionModerationAction.PUBLISH:
+        post.publish(reviewer=moderator)
+        post.moderation_note = note
+        post.rejection_reason = ""
+        post.updated_at = now
+        post.save(
+            update_fields=(
+                "status",
+                "reviewed_by",
+                "reviewed_at",
+                "published_at",
+                "expires_at",
+                "moderation_note",
+                "rejection_reason",
+                "updated_at",
+            )
+        )
+        return post
+
+    if action == DriverZoneSubmissionModerationAction.REJECT:
+        post.status = DriverZonePostStatus.REJECTED
+        post.reviewed_by = moderator
+        post.reviewed_at = now
+        post.moderation_note = note
+        post.rejection_reason = rejection_reason
+        post.updated_at = now
+        post.save(
+            update_fields=(
+                "status",
+                "reviewed_by",
+                "reviewed_at",
+                "moderation_note",
+                "rejection_reason",
+                "updated_at",
+            )
+        )
+        return post
+
+    raise ValueError("Unsupported driver zone submission moderation action.")

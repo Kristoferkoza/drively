@@ -35,6 +35,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "rating_average",
         "rating_count",
         "report_count",
+        "rejection_reason",
         "is_featured",
         "organization_name",
         "author",
@@ -50,6 +51,7 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "job_work_mode",
         "job_experience_level",
         "is_featured",
+        "rejection_reason",
         "published_at",
         "expires_at",
     )

@@ -121,6 +121,7 @@ def resolve_driver_zone_post_reports(
     if action == DriverZoneModerationAction.RESTORE:
         post.publish(reviewer=moderator, published_at=post.published_at or now)
         post.moderation_note = note
+        post.rejection_reason = ""
         post.report_count = 0
         post.updated_at = now
         post.save(
@@ -131,6 +132,7 @@ def resolve_driver_zone_post_reports(
                 "published_at",
                 "expires_at",
                 "moderation_note",
+                "rejection_reason",
                 "report_count",
                 "updated_at",
             )
@@ -140,6 +142,7 @@ def resolve_driver_zone_post_reports(
         post.reviewed_by = moderator
         post.reviewed_at = now
         post.moderation_note = note
+        post.rejection_reason = ""
         post.report_count = 0
         post.updated_at = now
         post.save(
@@ -148,6 +151,7 @@ def resolve_driver_zone_post_reports(
                 "reviewed_by",
                 "reviewed_at",
                 "moderation_note",
+                "rejection_reason",
                 "report_count",
                 "updated_at",
             )

@@ -13,6 +13,7 @@ from .choices import (
     DriverZoneJobWorkMode,
     DriverZonePostKind,
     DriverZonePostStatus,
+    DriverZoneSubmissionRejectionReason,
 )
 from .constants import DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS
 
@@ -96,6 +97,11 @@ class DriverZonePost(models.Model):
         blank=True,
     )
     moderation_note = models.CharField(max_length=255, blank=True)
+    rejection_reason = models.CharField(
+        max_length=40,
+        choices=DriverZoneSubmissionRejectionReason.choices,
+        blank=True,
+    )
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField(default=0)
     report_count = models.PositiveIntegerField(default=0)
@@ -154,6 +160,10 @@ class DriverZonePost(models.Model):
                 fields=("status", "kind", "report_count"),
                 name="dz_post_reports_idx",
             ),
+            models.Index(
+                fields=("status", "kind", "created_at"),
+                name="dz_post_pending_idx",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -162,6 +172,7 @@ class DriverZonePost(models.Model):
     def publish(self, *, reviewer=None, published_at=None):
         now = timezone.now()
         self.status = DriverZonePostStatus.PUBLISHED
+        self.rejection_reason = ""
         self.reviewed_by = reviewer
         self.reviewed_at = now
         self.published_at = published_at or now

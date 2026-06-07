@@ -517,3 +517,39 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
 
 def get_published_driver_zone_post_by_uuid(post_uuid: UUID) -> DriverZonePost | None:
     return published_driver_zone_posts().filter(uuid=post_uuid).first()
+
+
+def pending_driver_zone_submissions_for_moderation() -> QuerySet[DriverZonePost]:
+    return (
+        DriverZonePost.objects.filter(
+            status=DriverZonePostStatus.PENDING,
+            report_count=0,
+        )
+        .select_related("author", "reviewed_by")
+        .prefetch_related("tags")
+        .order_by("created_at")
+    )
+
+
+def get_pending_driver_zone_submission_page_for_moderation(
+    *,
+    offset: int,
+    limit: int,
+) -> DriverZoneModerationQueuePage:
+    queryset = pending_driver_zone_submissions_for_moderation()
+    total_count = queryset.count()
+
+    return DriverZoneModerationQueuePage(
+        items=list(queryset[offset : offset + limit]),
+        total_count=total_count,
+    )
+
+
+def get_pending_driver_zone_submission_for_moderation_by_uuid(
+    post_uuid,
+) -> DriverZonePost | None:
+    return (
+        pending_driver_zone_submissions_for_moderation()
+        .filter(uuid=post_uuid)
+        .first()
+    )

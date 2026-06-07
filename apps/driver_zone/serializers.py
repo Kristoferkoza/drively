@@ -8,6 +8,8 @@ from apps.driver_zone.choices import (
     DriverZoneJobWorkMode,
     DriverZoneModerationAction,
     DriverZonePostKind,
+    DriverZoneSubmissionModerationAction,
+    DriverZoneSubmissionRejectionReason,
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
@@ -270,6 +272,41 @@ class DriverZoneJobOfferSubmissionSerializer(
         return attrs
 
 
+class DriverZoneSubmissionModerationSerializer(serializers.Serializer):
+    action = serializers.ChoiceField(
+        choices=DriverZoneSubmissionModerationAction.choices,
+    )
+    rejectionReason = serializers.ChoiceField(
+        source="rejection_reason",
+        choices=DriverZoneSubmissionRejectionReason.choices,
+        allow_blank=True,
+        required=False,
+    )
+    note = serializers.CharField(
+        max_length=500,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+
+    def validate(self, attrs):
+        action = attrs.get("action")
+        rejection_reason = attrs.get("rejection_reason", "")
+
+        if (
+            action == DriverZoneSubmissionModerationAction.REJECT
+            and not rejection_reason
+        ):
+            raise serializers.ValidationError(
+                {"rejectionReason": ["Wybierz powód odrzucenia zgłoszenia."]}
+            )
+
+        if action == DriverZoneSubmissionModerationAction.PUBLISH:
+            attrs["rejection_reason"] = ""
+
+        return attrs
+
+
 class DriverZoneContentReportSerializer(serializers.Serializer):
     reason = serializers.ChoiceField(choices=DriverZoneContentReportReason.choices)
     note = serializers.CharField(
@@ -325,7 +362,10 @@ class DriverZoneModerationPostSerializer(serializers.ModelSerializer):
         source="organization_name",
         allow_blank=True,
     )
-    licenseCategory = serializers.CharField(source="license_category", allow_blank=True)
+    licenseCategory = serializers.CharField(
+        source="license_category",
+        allow_blank=True,
+    )
     reportCount = serializers.IntegerField(source="report_count")
     moderationNote = serializers.CharField(source="moderation_note", allow_blank=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
@@ -377,6 +417,143 @@ class DriverZoneModerationQueueResponseSerializer(serializers.Serializer):
     totalCount = serializers.IntegerField(min_value=0)
 
 
+class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
+    kindLabel = serializers.CharField(source="get_kind_display")
+    statusLabel = serializers.CharField(source="get_status_display")
+    authorName = serializers.SerializerMethodField()
+    authorEmail = serializers.SerializerMethodField()
+    organizationName = serializers.CharField(
+        source="organization_name",
+        allow_blank=True,
+    )
+    externalUrl = serializers.URLField(source="external_url", allow_blank=True)
+    contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
+    contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
+    licenseCategory = serializers.CharField(
+        source="license_category",
+        allow_blank=True,
+    )
+    jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
+    jobOfferTypeLabel = serializers.SerializerMethodField()
+    jobRequirements = serializers.CharField(
+        source="job_requirements",
+        allow_blank=True,
+    )
+    jobResponsibilities = serializers.CharField(
+        source="job_responsibilities",
+        allow_blank=True,
+    )
+    jobWorkMode = serializers.CharField(source="job_work_mode", allow_blank=True)
+    jobWorkModeLabel = serializers.SerializerMethodField()
+    jobWorkSystem = serializers.CharField(source="job_work_system", allow_blank=True)
+    jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
+    jobSalaryMin = serializers.IntegerField(source="job_salary_min", allow_null=True)
+    jobSalaryMax = serializers.IntegerField(source="job_salary_max", allow_null=True)
+    jobExperienceLevel = serializers.CharField(
+        source="job_experience_level",
+        allow_blank=True,
+    )
+    jobExperienceLevelLabel = serializers.SerializerMethodField()
+    moderationNote = serializers.CharField(source="moderation_note", allow_blank=True)
+    rejectionReason = serializers.CharField(
+        source="rejection_reason",
+        allow_blank=True,
+    )
+    rejectionReasonLabel = serializers.SerializerMethodField()
+    tags = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = DriverZonePost
+        fields = (
+            "uuid",
+            "kind",
+            "kindLabel",
+            "status",
+            "statusLabel",
+            "title",
+            "excerpt",
+            "content",
+            "authorName",
+            "authorEmail",
+            "organizationName",
+            "externalUrl",
+            "contactEmail",
+            "contactPhone",
+            "city",
+            "licenseCategory",
+            "jobOfferType",
+            "jobOfferTypeLabel",
+            "jobRequirements",
+            "jobResponsibilities",
+            "jobWorkMode",
+            "jobWorkModeLabel",
+            "jobWorkSystem",
+            "jobSalary",
+            "jobSalaryMin",
+            "jobSalaryMax",
+            "jobExperienceLevel",
+            "jobExperienceLevelLabel",
+            "moderationNote",
+            "rejectionReason",
+            "rejectionReasonLabel",
+            "tags",
+            "createdAt",
+            "updatedAt",
+        )
+
+    def get_authorName(self, post):
+        if post.author_name:
+            return post.author_name
+
+        if post.author_id:
+            full_name = post.author.get_full_name().strip()
+            return full_name or post.author.email
+
+        return "Zespół Drively"
+
+    def get_authorEmail(self, post):
+        if post.author_id:
+            return post.author.email
+
+        return ""
+
+    def get_jobOfferTypeLabel(self, post):
+        return post.get_job_offer_type_display() if post.job_offer_type else ""
+
+    def get_jobWorkModeLabel(self, post):
+        return post.get_job_work_mode_display() if post.job_work_mode else ""
+
+    def get_jobExperienceLevelLabel(self, post):
+        return (
+            post.get_job_experience_level_display()
+            if post.job_experience_level
+            else ""
+        )
+
+    def get_rejectionReasonLabel(self, post):
+        return post.get_rejection_reason_display() if post.rejection_reason else ""
+
+    def get_tags(self, post):
+        return [
+            {"value": tag.slug, "label": tag.label} for tag in post.tags.all()
+        ]
+
+
+class DriverZoneModerationSubmissionQueueResponseSerializer(serializers.Serializer):
+    items = DriverZoneModerationSubmissionSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class DriverZoneSubmissionModerationResponseSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    status = serializers.CharField()
+    statusLabel = serializers.CharField()
+    rejectionReason = serializers.CharField(allow_blank=True)
+    rejectionReasonLabel = serializers.CharField(allow_blank=True)
+
+
 class DriverZoneEducationalMaterialRatingSerializer(serializers.Serializer):
     value = serializers.IntegerField(min_value=1, max_value=5)
 
@@ -403,10 +580,16 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
     contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
     contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
-    licenseCategory = serializers.CharField(source="license_category", allow_blank=True)
+    licenseCategory = serializers.CharField(
+        source="license_category",
+        allow_blank=True,
+    )
     jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
     jobOfferTypeLabel = serializers.SerializerMethodField()
-    jobRequirements = serializers.CharField(source="job_requirements", allow_blank=True)
+    jobRequirements = serializers.CharField(
+        source="job_requirements",
+        allow_blank=True,
+    )
     jobResponsibilities = serializers.CharField(
         source="job_responsibilities",
         allow_blank=True,

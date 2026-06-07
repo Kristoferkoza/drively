@@ -14,6 +14,8 @@ from apps.driver_zone.selectors.posts import (
     get_driver_zone_filter_options,
     get_driver_zone_material_rating_values,
     get_driver_zone_post_page,
+    get_pending_driver_zone_submission_for_moderation_by_uuid,
+    get_pending_driver_zone_submission_page_for_moderation,
     get_published_driver_zone_post_by_uuid,
     get_reported_driver_zone_post_for_moderation_by_uuid,
     get_reported_driver_zone_post_ids,
@@ -30,6 +32,9 @@ from apps.driver_zone.serializers import (
     DriverZoneJobOfferSubmissionSerializer,
     DriverZoneModerationQueueResponseSerializer,
     DriverZoneModerationResolveSerializer,
+    DriverZoneModerationSubmissionQueueResponseSerializer,
+    DriverZoneSubmissionModerationResponseSerializer,
+    DriverZoneSubmissionModerationSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
@@ -59,6 +64,7 @@ from apps.driver_zone.services.saved_materials import (
 from apps.driver_zone.services.submissions import (
     create_educational_material_submission,
     create_job_offer_submission,
+    moderate_driver_zone_submission,
 )
 
 
@@ -125,6 +131,31 @@ def serialize_driver_zone_moderation_queue(*, posts, total_count):
         {
             "items": list(posts),
             "totalCount": total_count,
+        }
+    )
+    return Response(serializer.data)
+
+
+def serialize_driver_zone_submission_moderation_queue(*, posts, total_count):
+    serializer = DriverZoneModerationSubmissionQueueResponseSerializer(
+        {
+            "items": list(posts),
+            "totalCount": total_count,
+        }
+    )
+    return Response(serializer.data)
+
+
+def serialize_submission_moderation_result(post):
+    serializer = DriverZoneSubmissionModerationResponseSerializer(
+        {
+            "uuid": post.uuid,
+            "status": post.status,
+            "statusLabel": post.get_status_display(),
+            "rejectionReason": post.rejection_reason,
+            "rejectionReasonLabel": (
+                post.get_rejection_reason_display() if post.rejection_reason else ""
+            ),
         }
     )
     return Response(serializer.data)
@@ -411,6 +442,42 @@ class DriverZoneModerationResolveReportsView(APIView):
                 "resolvedCount": result.resolved_count,
             }
         )
+
+
+class DriverZoneModerationSubmissionQueueView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_pending_driver_zone_submission_page_for_moderation(
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_submission_moderation_queue(
+            posts=page.items,
+            total_count=page.total_count,
+        )
+
+
+class DriverZoneModerationResolveSubmissionView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def post(self, request, post_uuid):
+        post = get_pending_driver_zone_submission_for_moderation_by_uuid(post_uuid)
+        if not post:
+            raise NotFound()
+
+        serializer = DriverZoneSubmissionModerationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = moderate_driver_zone_submission(
+            moderator=request.user,
+            post=post,
+            action=serializer.validated_data["action"],
+            rejection_reason=serializer.validated_data.get("rejection_reason", ""),
+            note=serializer.validated_data.get("note", ""),
+        )
+        return serialize_submission_moderation_result(result)
 
 
 class DriverZonePostKindListView(APIView):
