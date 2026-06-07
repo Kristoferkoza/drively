@@ -76,6 +76,7 @@ export const driverZonePostSchema = z.object({
     jobSalaryMax: z.number().int().nonnegative().nullable(),
     jobExperienceLevel: z.string(),
     jobExperienceLevelLabel: z.string(),
+    isSaved: z.boolean(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),

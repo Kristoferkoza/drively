@@ -15,12 +15,13 @@ The module is intentionally organized as one sidebar entry with separate interna
 - `/strefa-kierowcy/aktualnosci` - legal and regulatory updates published by the Drively administration.
 - `/strefa-kierowcy/aktualnosci/[postUuid]` - details of a single legal update.
 - `/strefa-kierowcy/praca` - job offers from transport, logistics and courier companies.
+- `/strefa-kierowcy/praca/zapisane` - authenticated list of the current user's saved job offers.
 - `/strefa-kierowcy/praca/zglos` - authenticated submission form for job offers.
 - `/strefa-kierowcy/praca/[postUuid]` - details of a single job offer.
 
 The hub should stay focused on choosing an area. Do not mix all posts into one default feed on `/strefa-kierowcy`; posts should be listed on the dedicated subpages so the user's intent stays clear.
 
-Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter together with URL filters. Supported list filters are `szukaj` -> backend `search`, `kategoria` -> backend `licenseCategory`, `tag`, `miasto` -> backend `city`, plus job-offer-only `typPracy` -> backend `jobOfferType`, `trybPracy` -> backend `jobWorkMode`, `doswiadczenie` -> backend `jobExperienceLevel` and `wynagrodzenie` -> backend `jobSalaryRange`. Filter option lists come from `/api/v1/driver-zone/post-filters/` through `driverZoneApiPaths.postFilters`, scoped to the current `kind`. Details pages read `/api/v1/driver-zone/posts/{postUuid}/` through `driverZoneApiPaths.postDetail` and verify that the returned post kind matches the current route before rendering. Job-offer details and cards display `expiresAt` when the backend returns an expiration date. They also render structured job-offer fields from the shared post payload: `jobOfferTypeLabel`, `jobRequirements`, `jobResponsibilities`, `jobWorkModeLabel`, `jobWorkSystem`, `jobSalary`, `jobSalaryMin`, `jobSalaryMax`, `jobExperienceLevelLabel`, `contactEmail` and `contactPhone`. The backend still owns the moderation, expiration and published-content filtering rules.
+Each list subpage reads backend data from `/api/v1/driver-zone/posts/` through `driverZoneApiPaths.posts` and passes the matching `kind` query parameter together with URL filters. Supported list filters are `szukaj` -> backend `search`, `kategoria` -> backend `licenseCategory`, `tag`, `miasto` -> backend `city`, plus job-offer-only `typPracy` -> backend `jobOfferType`, `trybPracy` -> backend `jobWorkMode`, `doswiadczenie` -> backend `jobExperienceLevel` and `wynagrodzenie` -> backend `jobSalaryRange`. Filter option lists come from `/api/v1/driver-zone/post-filters/` through `driverZoneApiPaths.postFilters`, scoped to the current `kind`. Saved job offers read `/api/v1/driver-zone/saved-job-offers/` through `driverZoneApiPaths.savedJobOffers`; save/remove actions use `/api/v1/driver-zone/posts/{postUuid}/saved-job-offer/` through `driverZoneApiPaths.savedJobOffer` and revalidate the list, details and saved-offer routes. Details pages read `/api/v1/driver-zone/posts/{postUuid}/` through `driverZoneApiPaths.postDetail` and verify that the returned post kind matches the current route before rendering. Job-offer details and cards display `expiresAt` when the backend returns an expiration date and use `isSaved` to render save/remove actions without additional per-card requests. They also render structured job-offer fields from the shared post payload: `jobOfferTypeLabel`, `jobRequirements`, `jobResponsibilities`, `jobWorkModeLabel`, `jobWorkSystem`, `jobSalary`, `jobSalaryMin`, `jobSalaryMax`, `jobExperienceLevelLabel`, `contactEmail` and `contactPhone`. The backend still owns the moderation, expiration and published-content filtering rules, including hiding expired or unpublished offers from the saved list.
 
 ## Moderation rules
 
@@ -47,6 +48,7 @@ src/app/(dashboard)/strefa-kierowcy/
 
 - `page.tsx` renders only the hub cards.
 - `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`.
+- `praca/zapisane/page.tsx` renders the current user's saved job offers through the same card and pagination components as the public job-offer list.
 - `materialy/zglos/page.tsx` renders the educational material submission form and fetches license category/tag options for the form.
 - `praca/zglos/page.tsx` renders the job-offer submission form and fetches license category/tag options for the form.
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
@@ -61,5 +63,6 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout.
 - `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
 - `JobOfferSubmissionForm` owns the client-side form composition for job-offer submissions and delegates persistence to `lib/actions.ts`.
+- `SavedJobOfferButton` owns the save/remove form for job offers and is rendered from job-offer cards and details.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.

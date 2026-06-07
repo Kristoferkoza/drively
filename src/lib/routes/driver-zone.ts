@@ -12,6 +12,7 @@ export const driverZoneRoutes = {
     legalUpdates: routePath('/strefa-kierowcy/aktualnosci'),
     legalUpdateDetails: routePath('/strefa-kierowcy/aktualnosci/{postUuid}'),
     jobOffers: routePath('/strefa-kierowcy/praca'),
+    savedJobOffers: routePath('/strefa-kierowcy/praca/zapisane'),
     jobOfferSubmission: routePath('/strefa-kierowcy/praca/zglos'),
     jobOfferDetails: routePath('/strefa-kierowcy/praca/{postUuid}'),
 } as const;

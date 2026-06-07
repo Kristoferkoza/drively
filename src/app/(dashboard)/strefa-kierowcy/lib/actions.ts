@@ -3,12 +3,15 @@
 import {
     createMutationAction,
     getApiErrorMessage,
+    revalidatePaths,
     type ValidationResult,
 } from '@/lib/actions';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    removeSavedJobOfferService,
+    saveJobOfferService,
     submitEducationalMaterialService,
     submitJobOfferService,
 } from './api';
@@ -27,6 +30,13 @@ const INVALID_JOB_OFFER_DATA_MESSAGE =
     'Nieprawidłowe dane zgłoszenia oferty pracy.';
 const UNEXPECTED_JOB_OFFER_ERROR_MESSAGE =
     'Nie udało się wysłać zgłoszenia oferty pracy.';
+
+const getJobOfferSaveRevalidationPaths = (postUuid: string): string[] => [
+    driverZoneRoutes.hub.format(),
+    driverZoneRoutes.jobOffers.format(),
+    driverZoneRoutes.savedJobOffers.format(),
+    driverZoneRoutes.jobOfferDetails.format({ postUuid }),
+];
 
 const getStringValue = (formData: FormData, name: string): string => {
     const value = formData.get(name);
@@ -159,3 +169,19 @@ export const submitJobOffer = createMutationAction<
     errorMessage: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
     logLabel: 'submitJobOffer',
 });
+
+export const saveJobOffer = async (
+    postUuid: string,
+    _formData?: FormData,
+): Promise<void> => {
+    await saveJobOfferService(postUuid);
+    revalidatePaths(getJobOfferSaveRevalidationPaths(postUuid));
+};
+
+export const removeSavedJobOffer = async (
+    postUuid: string,
+    _formData?: FormData,
+): Promise<void> => {
+    await removeSavedJobOfferService(postUuid);
+    revalidatePaths(getJobOfferSaveRevalidationPaths(postUuid));
+};

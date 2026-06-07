@@ -19,6 +19,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
+import { SavedJobOfferButton } from './SavedJobOfferButton';
+
 import {
     getDriverZoneKindBadgeVariant,
     getDriverZoneKindIcon,
@@ -150,15 +152,24 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     )}
                 </div>
 
-                <Button asChild variant="outline" size="sm">
-                    <Link href={detailsHref}>
-                        Czytaj więcej
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={detailsHref}>
+                            Czytaj więcej
+                            <ArrowRight
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+
+                    {post.kind === 'JOB_OFFER' && (
+                        <SavedJobOfferButton
+                            postUuid={post.uuid}
+                            isSaved={post.isSaved}
                         />
-                    </Link>
-                </Button>
+                    )}
+                </div>
             </CardContent>
         </Card>
     );

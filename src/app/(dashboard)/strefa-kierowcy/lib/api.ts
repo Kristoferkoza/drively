@@ -17,7 +17,12 @@ import {
     type JobOfferSubmissionFormData,
 } from './schemas';
 
-export interface DriverZonePostsParams {
+interface DriverZonePaginationParams {
+    limit: number;
+    offset: number;
+}
+
+export interface DriverZonePostsParams extends DriverZonePaginationParams {
     kind?: DriverZonePostKind;
     search?: string;
     licenseCategory?: string;
@@ -27,8 +32,6 @@ export interface DriverZonePostsParams {
     jobWorkMode?: string;
     jobExperienceLevel?: string;
     jobSalaryRange?: string;
-    limit: number;
-    offset: number;
 }
 
 const buildDriverZonePostsParams = ({
@@ -64,6 +67,16 @@ export const getDriverZonePosts = async (
         driverZoneApiPaths.posts.format(),
         driverZonePostsResponseSchema,
         { params: buildDriverZonePostsParams(params) },
+    );
+};
+
+export const getSavedDriverZoneJobOffers = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZonePostsResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.savedJobOffers.format(),
+        driverZonePostsResponseSchema,
+        { params },
     );
 };
 
@@ -157,4 +170,26 @@ export const submitJobOfferService = async (
     if (!response.ok) throw response;
 
     return driverZonePostSchema.parse(await response.json());
+};
+
+export const saveJobOfferService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.savedJobOffer.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeSavedJobOfferService = async (
+    postUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.savedJobOffer.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
 };

@@ -22,6 +22,7 @@ import { Separator } from '@/components/ui/separator';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
+import { SavedJobOfferButton } from './SavedJobOfferButton';
 import {
     getDriverZoneKindBadgeVariant,
     getDriverZonePostExternalActionLabel,
@@ -132,7 +133,8 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
         .join(' · ');
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
     const hasResourceBox = Boolean(
-        post.sourceLabel
+        post.kind === 'JOB_OFFER'
+            || post.sourceLabel
             || post.sourceUrl
             || post.externalUrl
             || post.contactEmail
@@ -263,6 +265,13 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         )}
 
                         <div className="flex flex-wrap gap-2">
+                            {post.kind === 'JOB_OFFER' && (
+                                <SavedJobOfferButton
+                                    postUuid={post.uuid}
+                                    isSaved={post.isSaved}
+                                />
+                            )}
+
                             {post.externalUrl && (
                                 <Button asChild>
                                     <Link
