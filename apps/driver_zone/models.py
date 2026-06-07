@@ -151,3 +151,35 @@ class DriverZonePost(models.Model):
             self.expires_at = self.published_at + timedelta(
                 days=DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS,
             )
+
+class DriverZoneSavedJobOffer(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="saved_driver_zone_job_offers",
+        on_delete=models.CASCADE,
+    )
+    post = models.ForeignKey(
+        DriverZonePost,
+        related_name="saved_by_users",
+        on_delete=models.CASCADE,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "post"),
+                name="uniq_driver_zone_saved_job_offer",
+            )
+        ]
+        indexes = [
+            models.Index(
+                fields=("user", "created_at"),
+                name="dz_saved_job_user_idx",
+            ),
+            models.Index(fields=("post",), name="dz_saved_job_post_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} saved {self.post_id}"

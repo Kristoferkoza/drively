@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import DriverZonePost, DriverZoneTag
+from .models import DriverZonePost, DriverZoneSavedJobOffer, DriverZoneTag
 
 
 @admin.register(DriverZoneTag)
@@ -55,3 +55,11 @@ class DriverZonePostAdmin(admin.ModelAdmin):
     )
     readonly_fields = ("uuid", "created_at", "updated_at", "reviewed_at")
     filter_horizontal = ("tags",)
+
+
+@admin.register(DriverZoneSavedJobOffer)
+class DriverZoneSavedJobOfferAdmin(admin.ModelAdmin):
+    list_display = ("user", "post", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("user__email", "post__title", "post__organization_name")
+    readonly_fields = ("created_at",)

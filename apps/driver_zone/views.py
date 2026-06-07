@@ -1,3 +1,4 @@
+from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -5,11 +6,14 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
+from apps.driver_zone.choices import DriverZonePostKind
 from apps.driver_zone.selectors.posts import (
     DriverZonePostFilters,
     get_driver_zone_filter_options,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
+    get_saved_job_offer_page,
+    get_saved_job_offer_post_ids,
 )
 from apps.driver_zone.serializers import (
     DriverZoneEducationalMaterialSubmissionSerializer,
@@ -20,10 +24,44 @@ from apps.driver_zone.serializers import (
     DriverZonePostSerializer,
     get_driver_zone_kind_payload,
 )
+from apps.driver_zone.services.saved_job_offers import (
+    remove_saved_job_offer_for_user,
+    save_job_offer_for_user,
+)
 from apps.driver_zone.services.submissions import (
     create_educational_material_submission,
     create_job_offer_submission,
 )
+
+
+def serialize_driver_zone_posts(*, request, posts, total_count):
+    items = list(posts)
+    saved_post_ids = get_saved_job_offer_post_ids(user=request.user, posts=items)
+    serializer = DriverZonePostListResponseSerializer(
+        {
+            "items": items,
+            "totalCount": total_count,
+        },
+        context={"request": request, "saved_post_ids": saved_post_ids},
+    )
+    return Response(serializer.data)
+
+
+def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200_OK):
+    saved_post_ids = get_saved_job_offer_post_ids(user=request.user, posts=[post])
+    serializer = DriverZonePostSerializer(
+        post,
+        context={"request": request, "saved_post_ids": saved_post_ids},
+    )
+    return Response(serializer.data, status=response_status)
+
+
+def get_published_job_offer_or_404(post_uuid):
+    post = get_published_driver_zone_post_by_uuid(post_uuid)
+    if not post or post.kind != DriverZonePostKind.JOB_OFFER:
+        raise NotFound()
+
+    return post
 
 
 class DriverZonePostListView(APIView):
@@ -50,13 +88,11 @@ class DriverZonePostListView(APIView):
             offset=offset,
             limit=limit,
         )
-        serializer = DriverZonePostListResponseSerializer(
-            {
-                "items": page.items,
-                "totalCount": page.total_count,
-            }
+        return serialize_driver_zone_posts(
+            request=request,
+            posts=page.items,
+            total_count=page.total_count,
         )
-        return Response(serializer.data)
 
 
 class DriverZonePostDetailView(APIView):
@@ -68,8 +104,7 @@ class DriverZonePostDetailView(APIView):
         if not post:
             raise NotFound()
 
-        serializer = DriverZonePostSerializer(post)
-        return Response(serializer.data)
+        return serialize_driver_zone_post(request=request, post=post)
 
 
 class DriverZoneEducationalMaterialSubmissionView(APIView):
@@ -85,7 +120,11 @@ class DriverZoneEducationalMaterialSubmissionView(APIView):
             data=serializer.validated_data,
         )
 
-        return Response(DriverZonePostSerializer(post).data, status=201)
+        return serialize_driver_zone_post(
+            request=request,
+            post=post,
+            response_status=status.HTTP_201_CREATED,
+        )
 
 
 class DriverZoneJobOfferSubmissionView(APIView):
@@ -99,7 +138,43 @@ class DriverZoneJobOfferSubmissionView(APIView):
             data=serializer.validated_data,
         )
 
-        return Response(DriverZonePostSerializer(post).data, status=201)
+        return serialize_driver_zone_post(
+            request=request,
+            post=post,
+            response_status=status.HTTP_201_CREATED,
+        )
+
+
+class DriverZoneSavedJobOfferListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_saved_job_offer_page(
+            user=request.user,
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_posts(
+            request=request,
+            posts=page.items,
+            total_count=page.total_count,
+        )
+
+
+class DriverZoneSavedJobOfferView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, post_uuid):
+        post = get_published_job_offer_or_404(post_uuid)
+        save_job_offer_for_user(user=request.user, post=post)
+        return serialize_driver_zone_post(request=request, post=post)
+
+    def delete(self, request, post_uuid):
+        post = get_published_job_offer_or_404(post_uuid)
+        remove_saved_job_offer_for_user(user=request.user, post=post)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DriverZonePostKindListView(APIView):

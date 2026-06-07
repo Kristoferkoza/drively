@@ -10,7 +10,7 @@
 - `LEGAL_UPDATE` - legal and regulatory updates. These are admin-only editorial posts.
 - `JOB_OFFER` - job offers for drivers from transport, logistics, courier or passenger-transport companies.
 
-Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
+Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
 
 Posts have a moderation status:
 
@@ -33,12 +33,15 @@ Endpoints:
 
 - `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `limit` and `offset` query params.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished, future-published or expired job-offer content.
+- `GET saved-job-offers/` - paginated list of the current user's saved, still-public job offers. Expired or unpublished offers are omitted from the response.
+- `POST posts/<uuid>/saved-job-offer/` - idempotently saves a published job offer for the current user. Returns `404` for non-job-offer, unpublished or expired posts.
+- `DELETE posts/<uuid>/saved-job-offer/` - removes the current user's saved job offer entry.
 - `POST educational-material-submissions/` - authenticated user submission for educational materials. The endpoint creates `PENDING` posts only and applies the 5-minute cooldown.
 - `POST job-offer-submissions/` - authenticated user submission for job offers. The endpoint creates `PENDING` posts only and applies the same cooldown.
 - `GET post-kinds/` - stable list of supported kind values and labels.
 - `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
 
-List responses use the shared `{ items, totalCount }` shape. The endpoint requires authentication because the feature lives inside the dashboard.
+List responses use the shared `{ items, totalCount }` shape. Post payloads include `isSaved` so the frontend can render save/remove actions without an additional per-card request. The endpoint requires authentication because the feature lives inside the dashboard.
 
 ## Moderation and rate limits
 
@@ -49,6 +52,10 @@ Educational materials can be submitted by authenticated dashboard users through 
 Job offers can be submitted by authenticated dashboard users through `job-offer-submissions/`. The endpoint requires company name, location, required license category, job type, requirements, responsibilities, work mode, work system, experience level and salary summary. Optional numeric salary min/max values must be provided as a pair and power salary-range filters. The endpoint also requires at least one recruitment contact method: external application link, contact e-mail or contact phone. Published job offers with past `expires_at` are hidden from public lists and details; `publish()` fills the default 30-day expiry when a moderated job offer is published without an explicit deadline.
 
 `DRIVER_ZONE_PUBLICATION_COOLDOWN_SECONDS` is set to 5 minutes. Submission services must call `validate_publication_cooldown()` before creating a new user-submitted post to prevent spam bursts.
+
+## Saved job offers
+
+Saved job offers are user-specific and intentionally limited to `JOB_OFFER` posts. The save endpoint uses the same public visibility rules as job-offer details, so users cannot save pending, rejected, archived, future-published or expired offers. The list endpoint returns only saved offers that are still public, which prevents dead recruitment links from resurfacing in the dashboard.
 
 ## Demo seed
 

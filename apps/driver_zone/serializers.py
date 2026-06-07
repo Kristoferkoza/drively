@@ -6,7 +6,7 @@ from apps.driver_zone.choices import (
     DriverZoneJobWorkMode,
     DriverZonePostKind,
 )
-from apps.driver_zone.models import DriverZonePost, DriverZoneTag
+from apps.driver_zone.models import DriverZonePost, DriverZoneSavedJobOffer, DriverZoneTag
 
 
 class DriverZoneSubmissionTagMixin:
@@ -296,6 +296,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         allow_blank=True,
     )
     jobExperienceLevelLabel = serializers.SerializerMethodField()
+    isSaved = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -330,10 +331,28 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "jobSalaryMax",
             "jobExperienceLevel",
             "jobExperienceLevelLabel",
+            "isSaved",
             "tags",
             "publishedAt",
             "expiresAt",
         )
+
+    def get_isSaved(self, post):
+        if post.kind != DriverZonePostKind.JOB_OFFER:
+            return False
+
+        saved_post_ids = self.context.get("saved_post_ids")
+        if saved_post_ids is not None:
+            return post.pk in saved_post_ids
+
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return DriverZoneSavedJobOffer.objects.filter(
+            user=request.user,
+            post=post,
+        ).exists()
 
     def get_jobOfferTypeLabel(self, post):
         if not post.job_offer_type:

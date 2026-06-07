@@ -13,7 +13,11 @@ from apps.driver_zone.choices import (
     DriverZonePostKind,
     DriverZonePostStatus,
 )
-from apps.driver_zone.models import DriverZonePost, DriverZoneTag
+from apps.driver_zone.models import (
+    DriverZonePost,
+    DriverZoneSavedJobOffer,
+    DriverZoneTag,
+)
 
 
 @dataclass(frozen=True)
@@ -93,6 +97,51 @@ def has_posts_in_salary_range(
     salary_range: str,
 ) -> bool:
     return filter_job_salary_range(queryset, salary_range).exists()
+
+
+def get_saved_job_offer_post_ids(*, user, posts: Iterable[DriverZonePost]) -> set[int]:
+    post_ids = [post.pk for post in posts if post.kind == DriverZonePostKind.JOB_OFFER]
+    if not post_ids:
+        return set()
+
+    return set(
+        DriverZoneSavedJobOffer.objects.filter(
+            user=user,
+            post_id__in=post_ids,
+        ).values_list("post_id", flat=True)
+    )
+
+
+def saved_job_offer_rows_for_user(*, user) -> QuerySet[DriverZoneSavedJobOffer]:
+    now = timezone.now()
+    return (
+        DriverZoneSavedJobOffer.objects.filter(
+            user=user,
+            post__status=DriverZonePostStatus.PUBLISHED,
+            post__kind=DriverZonePostKind.JOB_OFFER,
+            post__published_at__lte=now,
+        )
+        .filter(Q(post__expires_at__isnull=True) | Q(post__expires_at__gt=now))
+        .select_related("post", "post__author")
+        .prefetch_related("post__tags")
+        .order_by("-created_at")
+    )
+
+
+def get_saved_job_offer_page(
+    *,
+    user,
+    offset: int,
+    limit: int,
+) -> DriverZonePostPage:
+    queryset = saved_job_offer_rows_for_user(user=user)
+    total_count = queryset.count()
+    rows = list(queryset[offset : offset + limit])
+
+    return DriverZonePostPage(
+        items=[row.post for row in rows],
+        total_count=total_count,
+    )
 
 
 def filter_driver_zone_posts(
