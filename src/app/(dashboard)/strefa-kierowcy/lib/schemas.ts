@@ -43,6 +43,11 @@ export const driverZoneJobSalaryRangeSchema = z.enum([
     'FROM_12000',
 ]);
 
+export const driverZonePostSortSchema = z.enum([
+    'NEWEST',
+    'HIGHEST_RATED',
+]);
+
 export const driverZoneFilterOptionSchema = z.object({
     value: z.string(),
     label: z.string(),
@@ -266,6 +271,7 @@ export type DriverZoneJobExperienceLevel = z.infer<
 export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema
 >;
+export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
 export type MaterialRatingFormData = z.infer<typeof materialRatingFormSchema>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema

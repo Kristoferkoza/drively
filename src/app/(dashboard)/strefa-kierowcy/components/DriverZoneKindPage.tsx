@@ -64,6 +64,7 @@ export const DriverZoneKindPage = async ({
         trybPracy,
         doswiadczenie,
         wynagrodzenie,
+        sortowanie,
         limit,
         offset,
     } = await loadDriverZoneSearchParams(searchParams);
@@ -75,7 +76,8 @@ export const DriverZoneKindPage = async ({
             || typPracy
             || trybPracy
             || doswiadczenie
-            || wynagrodzenie,
+            || wynagrodzenie
+            || sortowanie !== 'NEWEST',
     );
     const submissionAction = getDriverZoneSubmissionAction(kind);
     const [posts, filterOptions] = await Promise.all([
@@ -89,6 +91,7 @@ export const DriverZoneKindPage = async ({
             jobWorkMode: trybPracy,
             jobExperienceLevel: doswiadczenie,
             jobSalaryRange: wynagrodzenie,
+            sort: sortowanie,
             limit,
             offset,
         }),

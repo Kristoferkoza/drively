@@ -11,4 +11,5 @@ export const loadDriverZoneSearchParams = createPaginationLoader({
     trybPracy: parseAsString.withDefault(''),
     doswiadczenie: parseAsString.withDefault(''),
     wynagrodzenie: parseAsString.withDefault(''),
+    sortowanie: parseAsString.withDefault('NEWEST'),
 });

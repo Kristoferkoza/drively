@@ -11,6 +11,7 @@ import {
 import { SingleSelect } from '@/components/select';
 
 import type {
+    DriverZoneFilterOption,
     DriverZonePostFilterOptions,
     DriverZonePostKind,
 } from '../lib/schemas';
@@ -19,6 +20,25 @@ interface DriverZoneFiltersProps {
     kind: DriverZonePostKind;
     filterOptions: DriverZonePostFilterOptions;
 }
+
+const driverZoneDefaultSortOptions: DriverZoneFilterOption[] = [
+    { value: 'NEWEST', label: 'Najnowsze' },
+];
+
+const driverZoneEducationalMaterialSortOptions: DriverZoneFilterOption[] = [
+    ...driverZoneDefaultSortOptions,
+    { value: 'HIGHEST_RATED', label: 'Najwyżej oceniane' },
+];
+
+const getDriverZoneSortOptions = (
+    kind: DriverZonePostKind,
+): DriverZoneFilterOption[] => {
+    if (kind === 'EDUCATIONAL_MATERIAL') {
+        return driverZoneEducationalMaterialSortOptions;
+    }
+
+    return driverZoneDefaultSortOptions;
+};
 
 export const DriverZoneFilters = ({
     kind,
@@ -35,6 +55,7 @@ export const DriverZoneFilters = ({
             trybPracy,
             doswiadczenie,
             wynagrodzenie,
+            sortowanie,
         },
         setFilters,
     ] = useQueryStates(
@@ -47,6 +68,7 @@ export const DriverZoneFilters = ({
             trybPracy: parseAsString.withDefault(''),
             doswiadczenie: parseAsString.withDefault(''),
             wynagrodzenie: parseAsString.withDefault(''),
+            sortowanie: parseAsString.withDefault('NEWEST'),
             page: parseAsIndex.withDefault(0),
         },
         {
@@ -70,6 +92,8 @@ export const DriverZoneFilters = ({
         setFilters,
         'wynagrodzenie',
     );
+    const setSort = createFilterValueSetter(setFilters, 'sortowanie');
+    const sortOptions = getDriverZoneSortOptions(kind);
     const showJobOfferFilters = kind === 'JOB_OFFER';
 
     return (
@@ -112,6 +136,18 @@ export const DriverZoneFilters = ({
                     options={filterOptions.cities}
                     value={miasto}
                     onValueChange={setCity}
+                    containerClassName="min-w-0 flex-1"
+                    triggerClassName="min-w-0 overflow-hidden"
+                />
+
+                <SingleSelect
+                    label="Sortowanie"
+                    placeholder="Sortuj"
+                    showLabel={false}
+                    options={sortOptions}
+                    value={sortowanie}
+                    onValueChange={setSort}
+                    showClearOption={false}
                     containerClassName="min-w-0 flex-1"
                     triggerClassName="min-w-0 overflow-hidden"
                 />

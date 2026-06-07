@@ -11,6 +11,7 @@ import {
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
+    type DriverZonePostSort,
     type DriverZonePostKindOption,
     type DriverZonePostsResponse,
     type EducationalMaterialSubmissionFormData,
@@ -33,6 +34,7 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     jobWorkMode?: string;
     jobExperienceLevel?: string;
     jobSalaryRange?: string;
+    sort?: DriverZonePostSort | string;
 }
 
 const buildDriverZonePaginationParams = ({
@@ -53,6 +55,7 @@ const buildDriverZonePostsParams = ({
     jobWorkMode,
     jobExperienceLevel,
     jobSalaryRange,
+    sort,
     limit,
     offset,
 }: DriverZonePostsParams): QueryParams => ({
@@ -66,6 +69,7 @@ const buildDriverZonePostsParams = ({
     jobWorkMode,
     jobExperienceLevel,
     jobSalaryRange,
+    sort,
 });
 
 export const getDriverZonePosts = async (
