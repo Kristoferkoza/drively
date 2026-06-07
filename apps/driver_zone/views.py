@@ -9,6 +9,8 @@ from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.driver_zone.choices import DriverZonePostKind
 from apps.driver_zone.selectors.posts import (
     DriverZonePostFilters,
+    get_completed_driver_zone_material_ids,
+    get_completed_educational_material_page,
     get_driver_zone_filter_options,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
@@ -24,6 +26,10 @@ from apps.driver_zone.serializers import (
     DriverZonePostListResponseSerializer,
     DriverZonePostSerializer,
     get_driver_zone_kind_payload,
+)
+from apps.driver_zone.services.completed_materials import (
+    complete_educational_material_for_user,
+    remove_completed_educational_material_for_user,
 )
 from apps.driver_zone.services.saved_job_offers import (
     remove_saved_job_offer_for_user,
@@ -42,21 +48,37 @@ from apps.driver_zone.services.submissions import (
 def serialize_driver_zone_posts(*, request, posts, total_count):
     items = list(posts)
     saved_post_ids = get_saved_driver_zone_post_ids(user=request.user, posts=items)
+    completed_post_ids = get_completed_driver_zone_material_ids(
+        user=request.user,
+        posts=items,
+    )
     serializer = DriverZonePostListResponseSerializer(
         {
             "items": items,
             "totalCount": total_count,
         },
-        context={"request": request, "saved_post_ids": saved_post_ids},
+        context={
+            "request": request,
+            "saved_post_ids": saved_post_ids,
+            "completed_post_ids": completed_post_ids,
+        },
     )
     return Response(serializer.data)
 
 
 def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200_OK):
     saved_post_ids = get_saved_driver_zone_post_ids(user=request.user, posts=[post])
+    completed_post_ids = get_completed_driver_zone_material_ids(
+        user=request.user,
+        posts=[post],
+    )
     serializer = DriverZonePostSerializer(
         post,
-        context={"request": request, "saved_post_ids": saved_post_ids},
+        context={
+            "request": request,
+            "saved_post_ids": saved_post_ids,
+            "completed_post_ids": completed_post_ids,
+        },
     )
     return Response(serializer.data, status=response_status)
 
@@ -187,6 +209,38 @@ class DriverZoneSavedEducationalMaterialView(APIView):
     def delete(self, request, post_uuid):
         post = get_published_educational_material_or_404(post_uuid)
         remove_saved_educational_material_for_user(user=request.user, post=post)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DriverZoneCompletedEducationalMaterialListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_completed_educational_material_page(
+            user=request.user,
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_posts(
+            request=request,
+            posts=page.items,
+            total_count=page.total_count,
+        )
+
+
+class DriverZoneCompletedEducationalMaterialView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, post_uuid):
+        post = get_published_educational_material_or_404(post_uuid)
+        complete_educational_material_for_user(user=request.user, post=post)
+        return serialize_driver_zone_post(request=request, post=post)
+
+    def delete(self, request, post_uuid):
+        post = get_published_educational_material_or_404(post_uuid)
+        remove_completed_educational_material_for_user(user=request.user, post=post)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

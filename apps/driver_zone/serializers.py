@@ -7,6 +7,7 @@ from apps.driver_zone.choices import (
     DriverZonePostKind,
 )
 from apps.driver_zone.models import (
+    DriverZoneCompletedEducationalMaterial,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
@@ -302,6 +303,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     )
     jobExperienceLevelLabel = serializers.SerializerMethodField()
     isSaved = serializers.SerializerMethodField()
+    isCompleted = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -337,6 +339,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "jobExperienceLevel",
             "jobExperienceLevelLabel",
             "isSaved",
+            "isCompleted",
             "tags",
             "publishedAt",
             "expiresAt",
@@ -364,6 +367,23 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             ).exists()
 
         return DriverZoneSavedJobOffer.objects.filter(
+            user=request.user,
+            post=post,
+        ).exists()
+
+    def get_isCompleted(self, post):
+        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
+            return False
+
+        completed_post_ids = self.context.get("completed_post_ids")
+        if completed_post_ids is not None:
+            return post.pk in completed_post_ids
+
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return DriverZoneCompletedEducationalMaterial.objects.filter(
             user=request.user,
             post=post,
         ).exists()

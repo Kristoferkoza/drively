@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    DriverZoneCompletedEducationalMaterial,
     DriverZonePost,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
@@ -77,3 +78,11 @@ class DriverZoneSavedJobOfferAdmin(DriverZoneSavedPostAdmin):
 @admin.register(DriverZoneSavedEducationalMaterial)
 class DriverZoneSavedEducationalMaterialAdmin(DriverZoneSavedPostAdmin):
     pass
+
+
+@admin.register(DriverZoneCompletedEducationalMaterial)
+class DriverZoneCompletedEducationalMaterialAdmin(admin.ModelAdmin):
+    list_display = ("user", "post", "completed_at")
+    list_filter = ("completed_at",)
+    search_fields = ("user__email", "post__title", "post__organization_name")
+    readonly_fields = ("completed_at",)

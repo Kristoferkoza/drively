@@ -10,7 +10,7 @@
 - `LEGAL_UPDATE` - legal and regulatory updates. These are admin-only editorial posts.
 - `JOB_OFFER` - job offers for drivers from transport, logistics, courier or passenger-transport companies.
 
-Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial`, which keeps one saved row per user and material without adding per-user state to `DriverZonePost`. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
+Educational materials can be saved for later through `DriverZoneSavedEducationalMaterial` and marked as completed through `DriverZoneCompletedEducationalMaterial`; both models keep one user-specific row per material without adding per-user state to `DriverZonePost`. Job offers also have optional `expires_at`, so published offers can disappear from public lists automatically after the recruitment window ends. Users can save published, non-expired job offers for later through `DriverZoneSavedJobOffer`, which keeps one saved row per user and job offer. They can additionally store structured recruitment data: `job_offer_type`, `job_requirements`, `job_responsibilities`, `job_work_mode`, `job_work_system`, `job_salary`, numeric `job_salary_min`/`job_salary_max`, `job_experience_level`, `contact_email` and `contact_phone`.
 
 Posts have a moderation status:
 
@@ -36,6 +36,9 @@ Endpoints:
 - `GET saved-materials/` - paginated list of the current user's saved, still-public educational materials. Unpublished materials are omitted from the response.
 - `POST posts/<uuid>/saved-material/` - idempotently saves a published educational material for the current user. Returns `404` for non-material or unpublished posts.
 - `DELETE posts/<uuid>/saved-material/` - removes the current user's saved educational material entry.
+- `GET completed-materials/` - paginated list of the current user's completed, still-public educational materials. Unpublished materials are omitted from the response.
+- `POST posts/<uuid>/completed-material/` - idempotently marks a published educational material as completed for the current user. Returns `404` for non-material or unpublished posts.
+- `DELETE posts/<uuid>/completed-material/` - removes the current user's completed educational material entry.
 - `GET saved-job-offers/` - paginated list of the current user's saved, still-public job offers. Expired or unpublished offers are omitted from the response.
 - `POST posts/<uuid>/saved-job-offer/` - idempotently saves a published job offer for the current user. Returns `404` for non-job-offer, unpublished or expired posts.
 - `DELETE posts/<uuid>/saved-job-offer/` - removes the current user's saved job offer entry.
@@ -44,7 +47,7 @@ Endpoints:
 - `GET post-kinds/` - stable list of supported kind values and labels.
 - `GET post-filters/` - available filter options for published posts. Supports optional `kind` query param and returns license categories, cities, job-offer types, work modes, experience levels, salary ranges and tags scoped to the selected section.
 
-List responses use the shared `{ items, totalCount }` shape. Post payloads include `isSaved` so the frontend can render save/remove actions without an additional per-card request. The endpoint requires authentication because the feature lives inside the dashboard.
+List responses use the shared `{ items, totalCount }` shape. Post payloads include `isSaved` and `isCompleted` so the frontend can render save/remove and completed/progress actions without an additional per-card request. The endpoint requires authentication because the feature lives inside the dashboard.
 
 ## Moderation and rate limits
 
@@ -59,6 +62,8 @@ Job offers can be submitted by authenticated dashboard users through `job-offer-
 ## Saved content
 
 Saved educational materials are user-specific and intentionally limited to `EDUCATIONAL_MATERIAL` posts. The save endpoint uses the same public visibility rules as material details, so users cannot save pending, rejected, archived or future-published materials. The list endpoint returns only saved materials that are still public.
+
+Completed educational materials are user-specific and intentionally limited to `EDUCATIONAL_MATERIAL` posts. Completion is independent from saving, so a user can keep a material on the saved list, mark it as completed, or do both. The completed list returns only materials that are still public.
 
 Saved job offers are user-specific and intentionally limited to `JOB_OFFER` posts. The save endpoint uses the same public visibility rules as job-offer details, so users cannot save pending, rejected, archived, future-published or expired offers. The list endpoint returns only saved offers that are still public, which prevents dead recruitment links from resurfacing in the dashboard.
 
