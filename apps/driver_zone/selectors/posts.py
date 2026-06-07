@@ -11,6 +11,7 @@ from apps.driver_zone.choices import (
     DriverZoneJobSalaryRange,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
+    DriverZonePostSort,
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import (
@@ -34,6 +35,7 @@ class DriverZonePostFilters:
     job_work_mode: str = ""
     job_experience_level: str = ""
     job_salary_range: str = ""
+    sort: str = DriverZonePostSort.NEWEST
 
 
 @dataclass(frozen=True)
@@ -339,6 +341,24 @@ def filter_driver_zone_posts(
     return queryset
 
 
+def sort_driver_zone_posts(
+    queryset: QuerySet[DriverZonePost],
+    filters: DriverZonePostFilters,
+) -> QuerySet[DriverZonePost]:
+    if (
+        filters.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+        and filters.sort == DriverZonePostSort.HIGHEST_RATED
+    ):
+        return queryset.order_by(
+            "-rating_average",
+            "-rating_count",
+            "-published_at",
+            "-created_at",
+        )
+
+    return queryset.order_by("-published_at", "-created_at")
+
+
 def get_choice_filter_options(*, choices, values) -> list[DriverZoneFilterOption]:
     labels = dict(choices.choices)
     return [
@@ -355,6 +375,7 @@ def get_driver_zone_post_page(
     limit: int,
 ) -> DriverZonePostPage:
     queryset = filter_driver_zone_posts(published_driver_zone_posts(), filters)
+    queryset = sort_driver_zone_posts(queryset, filters)
 
     total_count = queryset.count()
     return DriverZonePostPage(

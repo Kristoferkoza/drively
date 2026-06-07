@@ -48,6 +48,11 @@ class DriverZoneJobSalaryRange(models.TextChoices):
     FROM_12000 = "FROM_12000", "powyżej 12 000 PLN"
 
 
+class DriverZonePostSort(models.TextChoices):
+    NEWEST = "NEWEST", "Najnowsze"
+    HIGHEST_RATED = "HIGHEST_RATED", "Najwyżej oceniane"
+
+
 class DriverZonePostStatus(models.TextChoices):
     PENDING = "PENDING", "Do weryfikacji"
     PUBLISHED = "PUBLISHED", "Opublikowany"

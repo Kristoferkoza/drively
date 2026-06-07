@@ -31,7 +31,7 @@ Base path:
 
 Endpoints:
 
-- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `limit` and `offset` query params.
+- `GET posts/` - paginated list of published posts. Supports optional `kind`, `search`, `licenseCategory`, `tag`, `city`, `jobOfferType`, `jobWorkMode`, `jobExperienceLevel`, `jobSalaryRange`, `sort`, `limit` and `offset` query params. `sort=HIGHEST_RATED` is available for educational materials and orders them by aggregate rating, rating count and publish date; other sections fall back to newest-first ordering.
 - `GET posts/<uuid>/` - detail of a single published post. The endpoint uses the same visibility rules as the list and returns `404` for unpublished, future-published or expired job-offer content.
 - `GET saved-materials/` - paginated list of the current user's saved, still-public educational materials. Unpublished materials are omitted from the response.
 - `POST posts/<uuid>/saved-material/` - idempotently saves a published educational material for the current user. Returns `404` for non-material or unpublished posts.

@@ -135,6 +135,7 @@ class DriverZonePostListView(APIView):
                     "",
                 ),
                 job_salary_range=request.query_params.get("jobSalaryRange", ""),
+                sort=request.query_params.get("sort", ""),
             ),
             offset=offset,
             limit=limit,

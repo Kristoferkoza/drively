@@ -12,6 +12,7 @@ from apps.driver_zone.choices import (
     DriverZoneJobSalaryRange,
     DriverZoneJobWorkMode,
     DriverZonePostKind,
+    DriverZonePostSort,
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import (
@@ -616,6 +617,70 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
+
+
+def test_driver_zone_post_list_sorts_by_newest_by_default():
+    older_post = create_post(
+        title="Starszy wysoko oceniony materiał",
+        published_at=timezone.now() - timedelta(days=2),
+        rating_average=Decimal("5.00"),
+        rating_count=3,
+    )
+    newer_post = create_post(
+        title="Nowszy materiał edukacyjny",
+        published_at=timezone.now() - timedelta(days=1),
+        rating_average=Decimal("2.00"),
+        rating_count=1,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {"kind": DriverZonePostKind.EDUCATIONAL_MATERIAL},
+    )
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["items"]] == [
+        str(newer_post.uuid),
+        str(older_post.uuid),
+    ]
+
+
+def test_driver_zone_material_list_sorts_by_highest_rated():
+    unrated_post = create_post(
+        title="Najnowszy materiał bez ocen",
+        published_at=timezone.now(),
+        rating_average=Decimal("0.00"),
+        rating_count=0,
+    )
+    lower_rated_post = create_post(
+        title="Materiał oceniony na cztery gwiazdki",
+        published_at=timezone.now() - timedelta(days=1),
+        rating_average=Decimal("4.00"),
+        rating_count=8,
+    )
+    highest_rated_post = create_post(
+        title="Najwyżej oceniony materiał",
+        published_at=timezone.now() - timedelta(days=2),
+        rating_average=Decimal("5.00"),
+        rating_count=2,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "sort": DriverZonePostSort.HIGHEST_RATED,
+        },
+    )
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["items"]] == [
+        str(highest_rated_post.uuid),
+        str(lower_rated_post.uuid),
+        str(unrated_post.uuid),
+    ]
 
 
 def test_driver_zone_post_filters_are_scoped_to_kind():
