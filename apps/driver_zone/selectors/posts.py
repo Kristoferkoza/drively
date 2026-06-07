@@ -38,10 +38,16 @@ class DriverZoneFilterOptions:
 
 
 def published_driver_zone_posts() -> QuerySet[DriverZonePost]:
+    now = timezone.now()
     return (
         DriverZonePost.objects.filter(
             status=DriverZonePostStatus.PUBLISHED,
-            published_at__lte=timezone.now(),
+            published_at__lte=now,
+        )
+        .filter(
+            ~Q(kind=DriverZonePostKind.JOB_OFFER)
+            | Q(expires_at__isnull=True)
+            | Q(expires_at__gt=now)
         )
         .select_related("author")
         .prefetch_related("tags")

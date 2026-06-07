@@ -48,6 +48,18 @@ def remove_legacy_license_category_tags():
     DriverZoneTag.objects.filter(slug__in=DEMO_LICENSE_CATEGORY_TAG_SLUGS).delete()
 
 
+
+def get_demo_driver_zone_post_expires_at(item):
+    if item["kind"] != DriverZonePostKind.JOB_OFFER:
+        return item.get("expires_at")
+
+    published_at = item.get("published_at")
+    if not published_at:
+        return item.get("expires_at")
+
+    return item.get("expires_at", published_at + timedelta(days=30))
+
+
 def create_demo_driver_zone_posts(
     *,
     editorial_author,
@@ -495,6 +507,7 @@ def create_demo_driver_zone_posts(
                 "city": item.get("city", ""),
                 "license_category": item.get("license_category", ""),
                 "published_at": item.get("published_at"),
+                "expires_at": get_demo_driver_zone_post_expires_at(item),
                 "reviewed_by": None
                 if status == DriverZonePostStatus.PENDING
                 else editorial_author,

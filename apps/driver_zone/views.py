@@ -13,6 +13,7 @@ from apps.driver_zone.selectors.posts import (
 )
 from apps.driver_zone.serializers import (
     DriverZoneEducationalMaterialSubmissionSerializer,
+    DriverZoneJobOfferSubmissionSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
@@ -21,6 +22,7 @@ from apps.driver_zone.serializers import (
 )
 from apps.driver_zone.services.submissions import (
     create_educational_material_submission,
+    create_job_offer_submission,
 )
 
 
@@ -72,6 +74,20 @@ class DriverZoneEducationalMaterialSubmissionView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         post = create_educational_material_submission(
+            author=request.user,
+            data=serializer.validated_data,
+        )
+
+        return Response(DriverZonePostSerializer(post).data, status=201)
+
+
+class DriverZoneJobOfferSubmissionView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = DriverZoneJobOfferSubmissionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        post = create_job_offer_submission(
             author=request.user,
             data=serializer.validated_data,
         )

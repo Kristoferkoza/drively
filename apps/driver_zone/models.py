@@ -1,10 +1,12 @@
 import uuid
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
 from .choices import DriverZonePostKind, DriverZonePostStatus
+from .constants import DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS
 
 
 class DriverZoneTag(models.Model):
@@ -53,6 +55,7 @@ class DriverZonePost(models.Model):
         blank=True,
     )
     published_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -80,6 +83,10 @@ class DriverZonePost(models.Model):
                 name="dz_post_license_idx",
             ),
             models.Index(fields=("status", "kind", "city"), name="dz_post_city_idx"),
+            models.Index(
+                fields=("status", "kind", "expires_at"),
+                name="dz_post_expiry_idx",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -91,3 +98,7 @@ class DriverZonePost(models.Model):
         self.reviewed_by = reviewer
         self.reviewed_at = now
         self.published_at = published_at or now
+        if self.kind == DriverZonePostKind.JOB_OFFER and not self.expires_at:
+            self.expires_at = self.published_at + timedelta(
+                days=DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS,
+            )

@@ -241,3 +241,134 @@ def test_material_submission_rejects_unknown_tags():
 
     assert response.status_code == 400
     assert DriverZonePost.objects.count() == 0
+
+
+def test_driver_zone_post_list_hides_expired_job_offers():
+    active_post = create_post(
+        kind=DriverZonePostKind.JOB_OFFER,
+        title="Aktywna oferta pracy dla kierowcy kat. B",
+        expires_at=timezone.now() + timedelta(days=3),
+    )
+    expired_post = create_post(
+        kind=DriverZonePostKind.JOB_OFFER,
+        title="Wygasła oferta pracy dla kierowcy kat. B",
+        expires_at=timezone.now() - timedelta(days=1),
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {"kind": DriverZonePostKind.JOB_OFFER},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(active_post.uuid)
+    assert response.data["items"][0]["expiresAt"] is not None
+    assert expired_post.title not in {item["title"] for item in response.data["items"]}
+
+
+def test_driver_zone_post_detail_hides_expired_job_offer():
+    post = create_post(
+        kind=DriverZonePostKind.JOB_OFFER,
+        expires_at=timezone.now() - timedelta(days=1),
+    )
+    client = authenticated_client()
+
+    response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    assert response.status_code == 404
+
+
+def test_job_offer_publish_sets_default_expiration_date():
+    post = create_post(
+        kind=DriverZonePostKind.JOB_OFFER,
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        expires_at=None,
+    )
+    published_at = timezone.now()
+
+    post.publish(published_at=published_at)
+
+    assert post.status == DriverZonePostStatus.PUBLISHED
+    assert post.published_at == published_at
+    assert post.expires_at == published_at + timedelta(days=30)
+
+
+def test_user_can_submit_job_offer_for_moderation():
+    tag = create_tag(slug="kurier", label="Kurier")
+    user = create_user(email="job-author@example.com")
+    client = authenticated_client(user)
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B do dostaw weekendowych",
+            "excerpt": (
+                "Oferta dla kierowców z kategorią B, którzy chcą pracować "
+                "przy dostawach miejskich w weekendy."
+            ),
+            "content": (
+                "Firma szuka kierowcy do lokalnych dostaw miejskich. Wymagane "
+                "jest czynne prawo jazdy kat. B, punktualność, kultura osobista "
+                "oraz gotowość do pracy w soboty i niedziele."
+            ),
+            "organizationName": "Weekend Delivery Demo",
+            "externalUrl": "https://example.com/praca/weekend-delivery",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "tags": [tag.slug],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    post = DriverZonePost.objects.get(uuid=response.data["uuid"])
+    assert post.kind == DriverZonePostKind.JOB_OFFER
+    assert post.status == DriverZonePostStatus.PENDING
+    assert post.author == user
+    assert post.organization_name == "Weekend Delivery Demo"
+    assert post.external_url == "https://example.com/praca/weekend-delivery"
+    assert post.published_at is None
+    assert post.expires_at is None
+    assert post.tags.get() == tag
+    assert response.data["expiresAt"] is None
+
+
+def test_job_offer_submission_is_rate_limited_per_author():
+    user = create_user(email="limited-job-author@example.com")
+    create_post(
+        author=user,
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        created_at=timezone.now(),
+    )
+    client = authenticated_client(user)
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B do przewozów lokalnych",
+            "excerpt": (
+                "Oferta dla kierowcy z kategorią B w przewozach lokalnych "
+                "na terenie miasta."
+            ),
+            "content": (
+                "Firma szuka kierowcy z kategorią B do codziennych przewozów "
+                "lokalnych. Wymagane są punktualność, aktualne dokumenty "
+                "oraz bezpieczny styl jazdy."
+            ),
+            "organizationName": "Local Transport Demo",
+            "externalUrl": "https://example.com/praca/local-transport",
+            "city": "Poznań",
+            "licenseCategory": "B",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert DriverZonePost.objects.filter(
+        author=user,
+        title="Kierowca kat. B do przewozów lokalnych",
+    ).count() == 0

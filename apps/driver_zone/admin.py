@@ -21,8 +21,16 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "organization_name",
         "author",
         "published_at",
+        "expires_at",
     )
-    list_filter = ("kind", "status", "license_category", "city", "published_at")
+    list_filter = (
+        "kind",
+        "status",
+        "license_category",
+        "city",
+        "published_at",
+        "expires_at",
+    )
     search_fields = (
         "title",
         "excerpt",
