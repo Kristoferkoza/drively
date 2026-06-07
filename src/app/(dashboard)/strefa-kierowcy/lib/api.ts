@@ -118,8 +118,15 @@ const toJobOfferSubmissionPayload = (input: JobOfferSubmissionFormData) => ({
     content: input.content,
     organizationName: input.organizationName,
     externalUrl: input.externalUrl,
+    contactEmail: input.contactEmail,
+    contactPhone: input.contactPhone,
     city: input.city,
     licenseCategory: input.licenseCategory,
+    jobRequirements: input.jobRequirements,
+    jobResponsibilities: input.jobResponsibilities,
+    jobWorkMode: input.jobWorkMode,
+    jobWorkSystem: input.jobWorkSystem,
+    jobSalary: input.jobSalary,
     tags: input.tags,
 });
 

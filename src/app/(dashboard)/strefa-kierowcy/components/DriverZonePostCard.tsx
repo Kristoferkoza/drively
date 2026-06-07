@@ -2,9 +2,11 @@ import Link from 'next/link';
 
 import {
     ArrowRight,
+    Banknote,
     CalendarClock,
     CalendarDays,
     MapPin,
+    Route,
     UserRound,
 } from 'lucide-react';
 
@@ -30,6 +32,8 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
     const Icon = getDriverZoneKindIcon(post.kind);
     const detailsHref = getDriverZonePostDetailsHref(post);
     const displayTags = post.tags.slice(0, 3);
+    const workMode = post.jobWorkModeLabel || post.jobWorkMode;
+    const workSummary = [workMode, post.jobWorkSystem].filter(Boolean).join(' · ');
 
     return (
         <Card className="h-full">
@@ -84,6 +88,26 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                 aria-hidden="true"
                             />
                             <span>{post.city}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'JOB_OFFER' && post.jobSalary && (
+                        <div className="flex items-center gap-2">
+                            <Banknote
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.jobSalary}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'JOB_OFFER' && workSummary && (
+                        <div className="flex items-center gap-2">
+                            <Route
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{workSummary}</span>
                         </div>
                     )}
 

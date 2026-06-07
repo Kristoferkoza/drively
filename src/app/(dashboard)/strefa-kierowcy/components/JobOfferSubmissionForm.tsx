@@ -31,14 +31,28 @@ interface JobOfferSubmissionFormProps {
     tagOptions: SelectOption[];
 }
 
+const JOB_WORK_MODE_OPTIONS: SelectOption[] = [
+    { value: 'LOCAL', label: 'Lokalna' },
+    { value: 'NATIONAL', label: 'Krajowa' },
+    { value: 'INTERNATIONAL', label: 'Międzynarodowa' },
+    { value: 'MIXED', label: 'Mieszana' },
+];
+
 const DEFAULT_FORM_VALUES: JobOfferSubmissionFormData = {
     title: '',
     excerpt: '',
     content: '',
     organizationName: '',
     externalUrl: '',
+    contactEmail: '',
+    contactPhone: '',
     city: '',
     licenseCategory: '',
+    jobRequirements: '',
+    jobResponsibilities: '',
+    jobWorkMode: '',
+    jobWorkSystem: '',
+    jobSalary: '',
     tags: [],
 };
 
@@ -103,31 +117,27 @@ export const JobOfferSubmissionForm = ({
                                     name="content"
                                     label="Pełny opis oferty"
                                     description={
-                                        'Opisz wymagania, obowiązki, tryb pracy '
-                                        + 'i najważniejsze warunki.'
+                                        'Dodaj kontekst o firmie, typie tras i najważniejszych '
+                                        + 'warunkach, których nie mieszczą pola poniżej.'
                                     }
                                     placeholder={
-                                        'Np. wymagane uprawnienia, doświadczenie, '
-                                        + 'system pracy i sposób aplikowania.'
+                                        'Np. krótki opis firmy, floty, tras i sposobu '
+                                        + 'wdrożenia nowego kierowcy.'
                                     }
                                     className="md:col-span-2"
-                                    textareaClassName="min-h-40"
+                                    textareaClassName="min-h-36"
                                 />
                             </div>
                         </FormSection>
 
                         <FormSection
-                            title="Firma i lokalizacja"
-                            description="Te dane będą widoczne przy ofercie po jej zaakceptowaniu."
+                            title="Warunki pracy"
+                            description={
+                                'Te pola będą widoczne przy ofercie i pomagają szybko '
+                                + 'ocenić dopasowanie ogłoszenia.'
+                            }
                         >
                             <div className="grid gap-4 md:grid-cols-2">
-                                <InputFormField
-                                    control={form.control}
-                                    name="organizationName"
-                                    label="Nazwa firmy"
-                                    placeholder="Np. Demo Logistics"
-                                    maxLength={150}
-                                />
                                 <InputFormField
                                     control={form.control}
                                     name="city"
@@ -142,12 +152,101 @@ export const JobOfferSubmissionForm = ({
                                     placeholder="Wybierz kategorię"
                                     options={licenseCategoryOptions}
                                 />
+                                <SingleSelectFormField
+                                    control={form.control}
+                                    name="jobWorkMode"
+                                    label="Tryb pracy"
+                                    placeholder="Wybierz tryb"
+                                    options={JOB_WORK_MODE_OPTIONS}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="jobWorkSystem"
+                                    label="System pracy"
+                                    placeholder="Np. codziennie w domu, 2/1, weekendy"
+                                    maxLength={120}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="jobSalary"
+                                    label="Wynagrodzenie"
+                                    description="Podaj widełki albo wpisz „Nie podano”."
+                                    placeholder="Np. 6 000-8 000 PLN brutto / mies."
+                                    className="md:col-span-2"
+                                    maxLength={120}
+                                />
+                            </div>
+                        </FormSection>
+
+                        <FormSection
+                            title="Wymagania i obowiązki"
+                            description={
+                                'Rozdzielenie wymagań i obowiązków ułatwia porównywanie '
+                                + 'ofert oraz późniejszą moderację.'
+                            }
+                        >
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="jobRequirements"
+                                    label="Wymagania"
+                                    placeholder={
+                                        'Np. prawo jazdy, doświadczenie, badania, kod 95, '
+                                        + 'karta kierowcy, języki.'
+                                    }
+                                    textareaClassName="min-h-36"
+                                />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="jobResponsibilities"
+                                    label="Obowiązki"
+                                    placeholder={
+                                        'Np. dostawy miejskie, przewóz osób, kontakt z klientem, '
+                                        + 'rozliczanie tras.'
+                                    }
+                                    textareaClassName="min-h-36"
+                                />
+                            </div>
+                        </FormSection>
+
+                        <FormSection
+                            title="Firma i kontakt"
+                            description={
+                                'Podaj dane firmy oraz przynajmniej jedną metodę kontaktu: '
+                                + 'link, e-mail albo telefon.'
+                            }
+                        >
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <InputFormField
+                                    control={form.control}
+                                    name="organizationName"
+                                    label="Nazwa firmy"
+                                    placeholder="Np. Demo Logistics"
+                                    maxLength={150}
+                                />
                                 <InputFormField
                                     control={form.control}
                                     name="externalUrl"
                                     label="Link do aplikowania"
                                     placeholder="https://..."
                                     inputMode="url"
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="contactEmail"
+                                    label="E-mail rekrutacyjny"
+                                    placeholder="rekrutacja@example.com"
+                                    type="email"
+                                    inputMode="email"
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="contactPhone"
+                                    label="Telefon rekrutacyjny"
+                                    placeholder="+48 500 000 000"
+                                    type="tel"
+                                    inputMode="tel"
+                                    maxLength={40}
                                 />
                                 <MultiSelectFormField
                                     control={form.control}

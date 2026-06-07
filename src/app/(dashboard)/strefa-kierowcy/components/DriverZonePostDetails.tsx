@@ -2,10 +2,14 @@ import Link from 'next/link';
 
 import {
     ArrowUpRight,
+    Banknote,
     CalendarClock,
     CalendarDays,
     LinkIcon,
+    Mail,
     MapPin,
+    Phone,
+    Route,
     UserRound,
 } from 'lucide-react';
 
@@ -26,12 +30,100 @@ interface DriverZonePostDetailsProps {
     post: DriverZonePost;
 }
 
-export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
-    const paragraphs = post.content
+interface JobOfferStructuredDetailsProps {
+    post: DriverZonePost;
+}
+
+const getTextParagraphs = (value: string): string[] =>
+    value
         .split('\n')
         .map((paragraph) => paragraph.trim())
         .filter(Boolean);
+
+const JobOfferStructuredDetails = ({ post }: JobOfferStructuredDetailsProps) => {
+    if (post.kind !== 'JOB_OFFER') return null;
+
+    const requirements = getTextParagraphs(post.jobRequirements);
+    const responsibilities = getTextParagraphs(post.jobResponsibilities);
+    const workMode = post.jobWorkModeLabel || post.jobWorkMode;
+    const workDetails = [workMode, post.jobWorkSystem].filter(Boolean);
+
+    if (
+        requirements.length === 0
+        && responsibilities.length === 0
+        && workDetails.length === 0
+        && !post.jobSalary
+    ) {
+        return null;
+    }
+
+    return (
+        <div className="grid gap-4 md:grid-cols-2">
+            {requirements.length > 0 && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                    <h2 className="text-base font-bold">Wymagania</h2>
+                    <div className="text-muted-foreground space-y-2 text-sm leading-6">
+                        {requirements.map((paragraph) => (
+                            <p key={paragraph}>{paragraph}</p>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {responsibilities.length > 0 && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                    <h2 className="text-base font-bold">Obowiązki</h2>
+                    <div className="text-muted-foreground space-y-2 text-sm leading-6">
+                        {responsibilities.map((paragraph) => (
+                            <p key={paragraph}>{paragraph}</p>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {(workDetails.length > 0 || post.jobSalary) && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
+                    <h2 className="text-base font-bold">Warunki pracy</h2>
+                    <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
+                        {workDetails.length > 0 && (
+                            <div className="flex items-start gap-2">
+                                <Route
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{workDetails.join(' · ')}</span>
+                            </div>
+                        )}
+
+                        {post.jobSalary && (
+                            <div className="flex items-start gap-2">
+                                <Banknote
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.jobSalary}</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
+    const paragraphs = getTextParagraphs(post.content);
     const displayAuthor = post.organizationName || post.authorName;
+    const workMode = post.jobWorkModeLabel || post.jobWorkMode;
+    const workSummary = [workMode, post.jobWorkSystem].filter(Boolean).join(' · ');
+    const phoneHref = post.contactPhone.replace(/\s+/g, '');
+    const hasResourceBox = Boolean(
+        post.sourceLabel
+            || post.sourceUrl
+            || post.externalUrl
+            || post.contactEmail
+            || post.contactPhone,
+    );
 
     return (
         <Card>
@@ -91,6 +183,26 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </div>
                     )}
 
+                    {post.kind === 'JOB_OFFER' && post.jobSalary && (
+                        <div className="flex items-center gap-2">
+                            <Banknote
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.jobSalary}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'JOB_OFFER' && workSummary && (
+                        <div className="flex items-center gap-2">
+                            <Route
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{workSummary}</span>
+                        </div>
+                    )}
+
                     {post.kind === 'JOB_OFFER' && post.expiresAt && (
                         <div className="flex items-center gap-2">
                             <CalendarClock
@@ -112,7 +224,9 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                     ))}
                 </div>
 
-                {(post.sourceLabel || post.sourceUrl || post.externalUrl) && (
+                <JobOfferStructuredDetails post={post} />
+
+                {hasResourceBox && (
                     <div className="bg-muted/40 space-y-4 rounded-lg border p-4">
                         {post.sourceLabel && (
                             <div className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -136,6 +250,30 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                             post,
                                         )}
                                         <ArrowUpRight
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {post.contactEmail && (
+                                <Button asChild variant="outline">
+                                    <Link href={`mailto:${post.contactEmail}`}>
+                                        Napisz e-mail
+                                        <Mail
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {post.contactPhone && (
+                                <Button asChild variant="outline">
+                                    <Link href={`tel:${phoneHref}`}>
+                                        Zadzwoń
+                                        <Phone
                                             className="size-4 shrink-0"
                                             aria-hidden="true"
                                         />

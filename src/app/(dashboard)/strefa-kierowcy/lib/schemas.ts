@@ -8,6 +8,13 @@ export const driverZonePostKindSchema = z.enum([
     'JOB_OFFER',
 ]);
 
+export const driverZoneJobWorkModeSchema = z.enum([
+    'LOCAL',
+    'NATIONAL',
+    'INTERNATIONAL',
+    'MIXED',
+]);
+
 export const driverZoneFilterOptionSchema = z.object({
     value: z.string(),
     label: z.string(),
@@ -25,26 +32,33 @@ export const driverZonePostSchema = z.object({
     sourceLabel: z.string(),
     sourceUrl: z.string(),
     externalUrl: z.string(),
+    contactEmail: z.string(),
+    contactPhone: z.string(),
     city: z.string(),
     licenseCategory: z.string(),
+    jobRequirements: z.string(),
+    jobResponsibilities: z.string(),
+    jobWorkMode: z.string(),
+    jobWorkModeLabel: z.string(),
+    jobWorkSystem: z.string(),
+    jobSalary: z.string(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),
 });
-
-const requiredUrlSchema = z
-    .string()
-    .trim()
-    .min(1, 'Podaj link do aplikowania.')
-    .refine((value) => z.url().safeParse(value).success, {
-        message: 'Podaj poprawny adres URL.',
-    });
 
 const optionalUrlSchema = z
     .string()
     .trim()
     .refine((value) => value === '' || z.url().safeParse(value).success, {
         message: 'Podaj poprawny adres URL.',
+    });
+
+const optionalEmailSchema = z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.email().safeParse(value).success, {
+        message: 'Podaj poprawny adres e-mail.',
     });
 
 export const educationalMaterialSubmissionFormSchema = z.object({
@@ -70,39 +84,71 @@ export const educationalMaterialSubmissionFormSchema = z.object({
     tags: z.array(z.string()).default([]),
 });
 
-export const jobOfferSubmissionFormSchema = z.object({
-    title: z
-        .string()
-        .trim()
-        .min(5, 'Tytuł musi mieć co najmniej 5 znaków.')
-        .max(180, 'Tytuł może mieć maksymalnie 180 znaków.'),
-    excerpt: z
-        .string()
-        .trim()
-        .min(20, 'Krótki opis musi mieć co najmniej 20 znaków.')
-        .max(280, 'Krótki opis może mieć maksymalnie 280 znaków.'),
-    content: z
-        .string()
-        .trim()
-        .min(80, 'Opis oferty musi mieć co najmniej 80 znaków.'),
-    organizationName: z
-        .string()
-        .trim()
-        .min(2, 'Podaj nazwę firmy publikującej ofertę.')
-        .max(150, 'Nazwa firmy może mieć maksymalnie 150 znaków.'),
-    externalUrl: requiredUrlSchema,
-    city: z
-        .string()
-        .trim()
-        .min(2, 'Podaj lokalizację oferty.')
-        .max(120, 'Miasto może mieć maksymalnie 120 znaków.'),
-    licenseCategory: z
-        .string()
-        .trim()
-        .min(1, 'Podaj wymaganą kategorię prawa jazdy.')
-        .max(10, 'Kategoria prawa jazdy może mieć maksymalnie 10 znaków.'),
-    tags: z.array(z.string()).default([]),
-});
+export const jobOfferSubmissionFormSchema = z
+    .object({
+        title: z
+            .string()
+            .trim()
+            .min(5, 'Tytuł musi mieć co najmniej 5 znaków.')
+            .max(180, 'Tytuł może mieć maksymalnie 180 znaków.'),
+        excerpt: z
+            .string()
+            .trim()
+            .min(20, 'Krótki opis musi mieć co najmniej 20 znaków.')
+            .max(280, 'Krótki opis może mieć maksymalnie 280 znaków.'),
+        content: z
+            .string()
+            .trim()
+            .min(80, 'Opis oferty musi mieć co najmniej 80 znaków.'),
+        organizationName: z
+            .string()
+            .trim()
+            .min(2, 'Podaj nazwę firmy publikującej ofertę.')
+            .max(150, 'Nazwa firmy może mieć maksymalnie 150 znaków.'),
+        externalUrl: optionalUrlSchema.default(''),
+        contactEmail: optionalEmailSchema.default(''),
+        contactPhone: z.string().trim().max(40).default(''),
+        city: z
+            .string()
+            .trim()
+            .min(2, 'Podaj lokalizację oferty.')
+            .max(120, 'Miasto może mieć maksymalnie 120 znaków.'),
+        licenseCategory: z
+            .string()
+            .trim()
+            .min(1, 'Podaj wymaganą kategorię prawa jazdy.')
+            .max(10, 'Kategoria prawa jazdy może mieć maksymalnie 10 znaków.'),
+        jobRequirements: z
+            .string()
+            .trim()
+            .min(20, 'Wymagania muszą mieć co najmniej 20 znaków.'),
+        jobResponsibilities: z
+            .string()
+            .trim()
+            .min(20, 'Obowiązki muszą mieć co najmniej 20 znaków.'),
+        jobWorkMode: z
+            .union([driverZoneJobWorkModeSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz tryb pracy.' }),
+        jobWorkSystem: z
+            .string()
+            .trim()
+            .min(2, 'Podaj system albo harmonogram pracy.')
+            .max(120, 'System pracy może mieć maksymalnie 120 znaków.'),
+        jobSalary: z
+            .string()
+            .trim()
+            .min(2, 'Podaj wynagrodzenie albo wpisz, że nie podano.')
+            .max(120, 'Wynagrodzenie może mieć maksymalnie 120 znaków.'),
+        tags: z.array(z.string()).default([]),
+    })
+    .refine(
+        (value) =>
+            Boolean(value.externalUrl || value.contactEmail || value.contactPhone),
+        {
+            message: 'Podaj przynajmniej jedną metodę kontaktu.',
+            path: ['externalUrl'],
+        },
+    );
 
 export const driverZonePostsResponseSchema = z.object({
     items: z.array(driverZonePostSchema),
@@ -126,6 +172,9 @@ export const driverZonePostFilterOptionsSchema = z.object({
 
 export type DriverZonePost = z.infer<typeof driverZonePostSchema>;
 export type DriverZonePostKind = z.infer<typeof driverZonePostKindSchema>;
+export type DriverZoneJobWorkMode = z.infer<
+    typeof driverZoneJobWorkModeSchema
+>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema
 >;

@@ -69,8 +69,15 @@ const getJobOfferSubmissionInput = (
         content: getStringValue(formData, 'content'),
         organizationName: getStringValue(formData, 'organizationName'),
         externalUrl: getStringValue(formData, 'externalUrl'),
+        contactEmail: getStringValue(formData, 'contactEmail'),
+        contactPhone: getStringValue(formData, 'contactPhone'),
         city: getStringValue(formData, 'city'),
         licenseCategory: getStringValue(formData, 'licenseCategory'),
+        jobRequirements: getStringValue(formData, 'jobRequirements'),
+        jobResponsibilities: getStringValue(formData, 'jobResponsibilities'),
+        jobWorkMode: getStringValue(formData, 'jobWorkMode'),
+        jobWorkSystem: getStringValue(formData, 'jobWorkSystem'),
+        jobSalary: getStringValue(formData, 'jobSalary'),
         tags: getStringArrayValue(formData, 'tags'),
     });
 
