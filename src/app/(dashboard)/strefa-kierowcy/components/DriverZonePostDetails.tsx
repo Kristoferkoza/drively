@@ -154,6 +154,8 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
         <Card>
             <CardHeader className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
+                    {post.isFeatured && <Badge>Polecane</Badge>}
+
                     <Badge variant={getDriverZoneKindBadgeVariant(post.kind)}>
                         {post.kindLabel}
                     </Badge>

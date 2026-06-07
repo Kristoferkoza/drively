@@ -45,6 +45,7 @@ export const driverZoneJobSalaryRangeSchema = z.enum([
 
 export const driverZonePostSortSchema = z.enum([
     'NEWEST',
+    'FEATURED',
     'HIGHEST_RATED',
 ]);
 
@@ -86,6 +87,7 @@ export const driverZonePostSchema = z.object({
     ratingAverage: z.number().min(0).max(5),
     ratingCount: z.number().int().min(0),
     myRating: z.number().int().min(1).max(5).nullable(),
+    isFeatured: z.boolean(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
     expiresAt: dateTimeSchema.nullable(),

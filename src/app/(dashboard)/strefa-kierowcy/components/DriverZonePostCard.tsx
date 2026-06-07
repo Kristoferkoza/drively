@@ -52,9 +52,14 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
             <CardHeader className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                     <BgIcon icon={Icon} color="gray" />
-                    <Badge variant={getDriverZoneKindBadgeVariant(post.kind)}>
-                        {post.kindLabel}
-                    </Badge>
+                    <div className="flex flex-wrap justify-end gap-2">
+                        {post.isFeatured && <Badge>Polecane</Badge>}
+                        <Badge
+                            variant={getDriverZoneKindBadgeVariant(post.kind)}
+                        >
+                            {post.kindLabel}
+                        </Badge>
+                    </div>
                 </div>
 
                 <div className="space-y-2">

@@ -23,6 +23,7 @@ interface DriverZoneFiltersProps {
 
 const driverZoneDefaultSortOptions: DriverZoneFilterOption[] = [
     { value: 'NEWEST', label: 'Najnowsze' },
+    { value: 'FEATURED', label: 'Polecane' },
 ];
 
 const driverZoneEducationalMaterialSortOptions: DriverZoneFilterOption[] = [
