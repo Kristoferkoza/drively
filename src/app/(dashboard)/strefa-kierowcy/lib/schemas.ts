@@ -49,6 +49,16 @@ export const driverZonePostSortSchema = z.enum([
     'HIGHEST_RATED',
 ]);
 
+export const driverZoneModerationActionSchema = z.enum([
+    'RESTORE',
+    'ARCHIVE',
+]);
+
+export const driverZoneContentReportStatusSchema = z.enum([
+    'OPEN',
+    'RESOLVED',
+]);
+
 export const driverZoneContentReportReasonSchema = z.enum([
     'SPAM',
     'SCAM',
@@ -262,6 +272,48 @@ export const contentReportResponseSchema = z.object({
     wasAutoHidden: z.boolean(),
 });
 
+export const driverZoneModerationReportSchema = z.object({
+    reason: driverZoneContentReportReasonSchema,
+    reasonLabel: z.string(),
+    status: driverZoneContentReportStatusSchema,
+    statusLabel: z.string(),
+    note: z.string(),
+    userEmail: z.email(),
+    createdAt: dateTimeSchema,
+    updatedAt: dateTimeSchema,
+});
+
+export const driverZoneModerationPostSchema = z.object({
+    uuid: z.uuid(),
+    kind: driverZonePostKindSchema,
+    kindLabel: z.string(),
+    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    statusLabel: z.string(),
+    title: z.string(),
+    excerpt: z.string(),
+    authorName: z.string(),
+    organizationName: z.string(),
+    city: z.string(),
+    licenseCategory: z.string(),
+    reportCount: z.number().int().min(0),
+    moderationNote: z.string(),
+    publishedAt: dateTimeSchema.nullable(),
+    updatedAt: dateTimeSchema,
+    latestReports: z.array(driverZoneModerationReportSchema),
+});
+
+export const driverZoneModerationQueueResponseSchema = z.object({
+    items: z.array(driverZoneModerationPostSchema),
+    totalCount: z.number().int().min(0),
+});
+
+export const driverZoneModerationResolveResponseSchema = z.object({
+    uuid: z.uuid(),
+    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    statusLabel: z.string(),
+    resolvedCount: z.number().int().min(0),
+});
+
 export const driverZonePostsResponseSchema = z.object({
     items: z.array(driverZonePostSchema),
     totalCount: z.number().int().min(0),
@@ -301,12 +353,30 @@ export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema
 >;
 export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
+export type DriverZoneModerationAction = z.infer<
+    typeof driverZoneModerationActionSchema
+>;
+export type DriverZoneContentReportStatus = z.infer<
+    typeof driverZoneContentReportStatusSchema
+>;
 export type DriverZoneContentReportReason = z.infer<
     typeof driverZoneContentReportReasonSchema
 >;
 export type MaterialRatingFormData = z.infer<typeof materialRatingFormSchema>;
 export type ContentReportFormData = z.infer<typeof contentReportFormSchema>;
 export type ContentReportResponse = z.infer<typeof contentReportResponseSchema>;
+export type DriverZoneModerationReport = z.infer<
+    typeof driverZoneModerationReportSchema
+>;
+export type DriverZoneModerationPost = z.infer<
+    typeof driverZoneModerationPostSchema
+>;
+export type DriverZoneModerationQueueResponse = z.infer<
+    typeof driverZoneModerationQueueResponseSchema
+>;
+export type DriverZoneModerationResolveResponse = z.infer<
+    typeof driverZoneModerationResolveResponseSchema
+>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema
 >;

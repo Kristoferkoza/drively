@@ -19,6 +19,10 @@ export const driverZoneApiPaths = {
     contentReport: path(
         '/api/v1/driver-zone/posts/{postUuid}/report/',
     ),
+    moderationReports: path('/api/v1/driver-zone/moderation/reports/'),
+    moderationResolveReports: path(
+        '/api/v1/driver-zone/moderation/posts/{postUuid}/resolve-reports/',
+    ),
     savedJobOffers: path('/api/v1/driver-zone/saved-job-offers/'),
     savedJobOffer: path(
         '/api/v1/driver-zone/posts/{postUuid}/saved-job-offer/',

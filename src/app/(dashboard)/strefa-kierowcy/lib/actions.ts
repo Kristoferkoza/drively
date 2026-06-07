@@ -14,6 +14,7 @@ import {
     rateMaterialService,
     removeCompletedMaterialService,
     reportDriverZoneContentService,
+    resolveDriverZoneReportsService,
     removeMaterialRatingService,
     removeSavedJobOfferService,
     removeSavedMaterialService,
@@ -28,6 +29,7 @@ import {
     jobOfferSubmissionFormSchema,
     materialRatingFormSchema,
     type ContentReportFormData,
+    type DriverZoneModerationAction,
     type DriverZonePostKind,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
@@ -369,4 +371,23 @@ export const reportDriverZoneContent = async (
             message: UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
         };
     }
+};
+
+export const resolveDriverZoneReports = async (
+    postUuid: string,
+    action: DriverZoneModerationAction,
+    formData: FormData,
+): Promise<void> => {
+    await resolveDriverZoneReportsService(postUuid, {
+        action,
+        note: getStringValue(formData, 'note'),
+    });
+
+    revalidatePaths([
+        driverZoneRoutes.moderationReports.format(),
+        driverZoneRoutes.hub.format(),
+        driverZoneRoutes.educationalMaterials.format(),
+        driverZoneRoutes.legalUpdates.format(),
+        driverZoneRoutes.jobOffers.format(),
+    ]);
 };

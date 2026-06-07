@@ -5,17 +5,22 @@ import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
     contentReportResponseSchema,
+    driverZoneModerationQueueResponseSchema,
+    driverZoneModerationResolveResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
     type ContentReportFormData,
     type ContentReportResponse,
+    type DriverZoneModerationAction,
+    type DriverZoneModerationQueueResponse,
+    type DriverZoneModerationResolveResponse,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
-    type DriverZonePostSort,
     type DriverZonePostKindOption,
+    type DriverZonePostSort,
     type DriverZonePostsResponse,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
@@ -113,6 +118,30 @@ export const getSavedDriverZoneJobOffers = async (
         driverZonePostsResponseSchema,
         { params: buildDriverZonePaginationParams(params) },
     );
+};
+
+export const getDriverZoneModerationReports = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZoneModerationQueueResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.moderationReports.format(),
+        driverZoneModerationQueueResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+export const resolveDriverZoneReportsService = async (
+    postUuid: string,
+    input: { action: DriverZoneModerationAction; note: string },
+): Promise<DriverZoneModerationResolveResponse> => {
+    const response = await api.post(
+        driverZoneApiPaths.moderationResolveReports.format({ postUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZoneModerationResolveResponseSchema.parse(await response.json());
 };
 
 export const getDriverZonePost = async (
