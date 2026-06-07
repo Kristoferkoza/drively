@@ -28,8 +28,8 @@ export default async function DriverZoneJobOfferSubmissionPage() {
                 icon={Send}
                 title="Zgłoś ofertę pracy"
                 description={
-                    'Prześlij ofertę do Strefy kierowcy. Po weryfikacji '
-                    + 'przez administrację może pojawić się na liście ofert pracy.'
+                    'Prześlij ofertę do Strefy kierowcy. Po weryfikacji ' +
+                    'przez administrację może pojawić się na liście ofert pracy.'
                 }
                 iconColor="green"
                 backLinkHref={driverZoneRoutes.jobOffers.format()}

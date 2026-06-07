@@ -49,10 +49,7 @@ export const driverZonePostSortSchema = z.enum([
     'HIGHEST_RATED',
 ]);
 
-export const driverZoneModerationActionSchema = z.enum([
-    'RESTORE',
-    'ARCHIVE',
-]);
+export const driverZoneModerationActionSchema = z.enum(['RESTORE', 'ARCHIVE']);
 
 export const driverZoneSubmissionModerationActionSchema = z.enum([
     'PUBLISH',
@@ -69,10 +66,7 @@ export const driverZoneSubmissionRejectionReasonSchema = z.enum([
     'OTHER',
 ]);
 
-export const driverZoneContentReportStatusSchema = z.enum([
-    'OPEN',
-    'RESOLVED',
-]);
+export const driverZoneContentReportStatusSchema = z.enum(['OPEN', 'RESOLVED']);
 
 export const driverZoneContentReportReasonSchema = z.enum([
     'SPAM',
@@ -241,7 +235,9 @@ export const jobOfferSubmissionFormSchema = z
     })
     .refine(
         (value) =>
-            Boolean(value.externalUrl || value.contactEmail || value.contactPhone),
+            Boolean(
+                value.externalUrl || value.contactEmail || value.contactPhone,
+            ),
         {
             message: 'Podaj przynajmniej jedną metodę kontaktu.',
             path: ['externalUrl'],
@@ -257,11 +253,12 @@ export const jobOfferSubmissionFormSchema = z
     )
     .refine(
         (value) =>
-            value.jobSalaryMin === null
-            || value.jobSalaryMax === null
-            || value.jobSalaryMin <= value.jobSalaryMax,
+            value.jobSalaryMin === null ||
+            value.jobSalaryMax === null ||
+            value.jobSalaryMin <= value.jobSalaryMax,
         {
-            message: 'Górna granica wynagrodzenia nie może być niższa od dolnej.',
+            message:
+                'Górna granica wynagrodzenia nie może być niższa od dolnej.',
             path: ['jobSalaryMax'],
         },
     );
@@ -269,7 +266,6 @@ export const jobOfferSubmissionFormSchema = z
 export const materialRatingFormSchema = z.object({
     value: z.coerce.number().int().min(1).max(5),
 });
-
 
 export const submissionModerationFormSchema = z.object({
     rejectionReason: z
@@ -298,7 +294,6 @@ export const contentReportResponseSchema = z.object({
     reportCount: z.number().int().min(0),
     wasAutoHidden: z.boolean(),
 });
-
 
 export const driverZoneModerationSubmissionSchema = z.object({
     uuid: z.uuid(),
@@ -421,9 +416,7 @@ export type DriverZonePostKind = z.infer<typeof driverZonePostKindSchema>;
 export type DriverZoneJobOfferType = z.infer<
     typeof driverZoneJobOfferTypeSchema
 >;
-export type DriverZoneJobWorkMode = z.infer<
-    typeof driverZoneJobWorkModeSchema
->;
+export type DriverZoneJobWorkMode = z.infer<typeof driverZoneJobWorkModeSchema>;
 export type DriverZoneJobExperienceLevel = z.infer<
     typeof driverZoneJobExperienceLevelSchema
 >;

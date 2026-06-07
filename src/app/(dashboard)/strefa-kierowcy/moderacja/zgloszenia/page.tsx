@@ -39,7 +39,9 @@ const DriverZoneModerationReportsPage = async ({
 
             <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
-                    <Link href={driverZoneRoutes.moderationSubmissions.format()}>
+                    <Link
+                        href={driverZoneRoutes.moderationSubmissions.format()}
+                    >
                         Zobacz zgłoszenia do publikacji
                     </Link>
                 </Button>

@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react';
-
 import Link from 'next/link';
 
 import { Archive, ArrowRight, RotateCcw, ShieldAlert } from 'lucide-react';
@@ -52,7 +51,9 @@ const getModerationPostDetailsHref = (
 ): string => {
     switch (kind) {
         case 'EDUCATIONAL_MATERIAL':
-            return driverZoneRoutes.educationalMaterialDetails.format({ postUuid });
+            return driverZoneRoutes.educationalMaterialDetails.format({
+                postUuid,
+            });
         case 'LEGAL_UPDATE':
             return driverZoneRoutes.legalUpdateDetails.format({ postUuid });
         case 'JOB_OFFER':
@@ -113,7 +114,8 @@ export const DriverZoneModerationQueue = ({
                         Brak otwartych zgłoszeń
                     </h2>
                     <p className="text-muted-foreground text-sm">
-                        W kolejce nie ma wpisów wymagających ponownej weryfikacji.
+                        W kolejce nie ma wpisów wymagających ponownej
+                        weryfikacji.
                     </p>
                 </CardContent>
             </Card>
@@ -134,11 +136,15 @@ export const DriverZoneModerationQueue = ({
                         <CardHeader className="space-y-4">
                             <div className="flex flex-wrap items-center gap-2">
                                 <Badge
-                                    variant={getDriverZoneKindBadgeVariant(post.kind)}
+                                    variant={getDriverZoneKindBadgeVariant(
+                                        post.kind,
+                                    )}
                                 >
                                     {post.kindLabel}
                                 </Badge>
-                                <Badge variant={getStatusBadgeVariant(post.status)}>
+                                <Badge
+                                    variant={getStatusBadgeVariant(post.status)}
+                                >
                                     {post.statusLabel}
                                 </Badge>
                                 <Badge variant="warning">
@@ -162,7 +168,8 @@ export const DriverZoneModerationQueue = ({
                                 <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
                                     <span>Autor: {displayAuthor}</span>
                                     <span>
-                                        Aktualizacja: {formatDate(post.updatedAt)}
+                                        Aktualizacja:{' '}
+                                        {formatDate(post.updatedAt)}
                                     </span>
                                     {post.publishedAt && (
                                         <span>
@@ -214,13 +221,17 @@ export const DriverZoneModerationQueue = ({
                                                     {report.reasonLabel}
                                                 </Badge>
                                                 <span className="text-muted-foreground">
-                                                    {formatDate(report.updatedAt)}
+                                                    {formatDate(
+                                                        report.updatedAt,
+                                                    )}
                                                 </span>
                                             </div>
                                             <p className="text-muted-foreground">
                                                 {report.userEmail}
                                             </p>
-                                            {report.note && <p>{report.note}</p>}
+                                            {report.note && (
+                                                <p>{report.note}</p>
+                                            )}
                                         </div>
                                     ))}
                                 </div>

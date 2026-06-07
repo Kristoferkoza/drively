@@ -6,9 +6,7 @@ export const driverZoneApiPaths = {
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
     postFilters: path('/api/v1/driver-zone/post-filters/'),
     savedMaterials: path('/api/v1/driver-zone/saved-materials/'),
-    savedMaterial: path(
-        '/api/v1/driver-zone/posts/{postUuid}/saved-material/',
-    ),
+    savedMaterial: path('/api/v1/driver-zone/posts/{postUuid}/saved-material/'),
     completedMaterials: path('/api/v1/driver-zone/completed-materials/'),
     completedMaterial: path(
         '/api/v1/driver-zone/posts/{postUuid}/completed-material/',
@@ -16,9 +14,7 @@ export const driverZoneApiPaths = {
     materialRating: path(
         '/api/v1/driver-zone/posts/{postUuid}/material-rating/',
     ),
-    contentReport: path(
-        '/api/v1/driver-zone/posts/{postUuid}/report/',
-    ),
+    contentReport: path('/api/v1/driver-zone/posts/{postUuid}/report/'),
     moderationSubmissions: path('/api/v1/driver-zone/moderation/submissions/'),
     moderationResolveSubmission: path(
         '/api/v1/driver-zone/moderation/submissions/{postUuid}/resolve/',
@@ -34,7 +30,5 @@ export const driverZoneApiPaths = {
     educationalMaterialSubmissions: path(
         '/api/v1/driver-zone/educational-material-submissions/',
     ),
-    jobOfferSubmissions: path(
-        '/api/v1/driver-zone/job-offer-submissions/',
-    ),
+    jobOfferSubmissions: path('/api/v1/driver-zone/job-offer-submissions/'),
 } as const;

@@ -38,15 +38,15 @@ export default async function CompletedMaterialsPage({
                 <div className="flex flex-wrap gap-2">
                     <Button asChild size="sm" variant="outline">
                         <Link
-                            href={
-                                driverZoneRoutes.savedEducationalMaterials.format()
-                            }
+                            href={driverZoneRoutes.savedEducationalMaterials.format()}
                         >
                             Moja lista
                         </Link>
                     </Button>
                     <Button asChild size="sm" variant="outline">
-                        <Link href={driverZoneRoutes.educationalMaterials.format()}>
+                        <Link
+                            href={driverZoneRoutes.educationalMaterials.format()}
+                        >
                             Przeglądaj materiały
                         </Link>
                     </Button>

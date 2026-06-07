@@ -69,15 +69,15 @@ export const DriverZoneKindPage = async ({
         offset,
     } = await loadDriverZoneSearchParams(searchParams);
     const hasActiveFilters = Boolean(
-        szukaj
-            || kategoria
-            || tag
-            || miasto
-            || typPracy
-            || trybPracy
-            || doswiadczenie
-            || wynagrodzenie
-            || sortowanie !== 'NEWEST',
+        szukaj ||
+        kategoria ||
+        tag ||
+        miasto ||
+        typPracy ||
+        trybPracy ||
+        doswiadczenie ||
+        wynagrodzenie ||
+        sortowanie !== 'NEWEST',
     );
     const submissionAction = getDriverZoneSubmissionAction(kind);
     const [posts, filterOptions] = await Promise.all([
@@ -113,9 +113,7 @@ export const DriverZoneKindPage = async ({
                         <>
                             <Button asChild size="sm" variant="outline">
                                 <Link
-                                    href={
-                                        driverZoneRoutes.savedEducationalMaterials.format()
-                                    }
+                                    href={driverZoneRoutes.savedEducationalMaterials.format()}
                                 >
                                     <BookmarkCheck
                                         className="size-4 shrink-0"
@@ -126,9 +124,7 @@ export const DriverZoneKindPage = async ({
                             </Button>
                             <Button asChild size="sm" variant="outline">
                                 <Link
-                                    href={
-                                        driverZoneRoutes.completedEducationalMaterials.format()
-                                    }
+                                    href={driverZoneRoutes.completedEducationalMaterials.format()}
                                 >
                                     <CheckCircle2
                                         className="size-4 shrink-0"
@@ -142,7 +138,9 @@ export const DriverZoneKindPage = async ({
 
                     {kind === 'JOB_OFFER' && (
                         <Button asChild size="sm" variant="outline">
-                            <Link href={driverZoneRoutes.savedJobOffers.format()}>
+                            <Link
+                                href={driverZoneRoutes.savedJobOffers.format()}
+                            >
                                 <BookmarkCheck
                                     className="size-4 shrink-0"
                                     aria-hidden="true"

@@ -8,25 +8,25 @@ import {
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationResolveResponseSchema,
     driverZoneModerationSubmissionQueueResponseSchema,
-    driverZoneSubmissionModerationResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
+    driverZoneSubmissionModerationResponseSchema,
     type ContentReportFormData,
     type ContentReportResponse,
     type DriverZoneModerationAction,
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationResolveResponse,
     type DriverZoneModerationSubmissionQueueResponse,
-    type DriverZoneSubmissionModerationAction,
-    type DriverZoneSubmissionModerationResponse,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
     type DriverZonePostKindOption,
     type DriverZonePostSort,
     type DriverZonePostsResponse,
+    type DriverZoneSubmissionModerationAction,
+    type DriverZoneSubmissionModerationResponse,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
     type MaterialRatingFormData,
@@ -125,7 +125,6 @@ export const getSavedDriverZoneJobOffers = async (
     );
 };
 
-
 export const getDriverZoneModerationSubmissions = async (
     params: DriverZonePaginationParams,
 ): Promise<DriverZoneModerationSubmissionQueueResponse> => {
@@ -177,7 +176,9 @@ export const resolveDriverZoneReportsService = async (
 
     if (!response.ok) throw response;
 
-    return driverZoneModerationResolveResponseSchema.parse(await response.json());
+    return driverZoneModerationResolveResponseSchema.parse(
+        await response.json(),
+    );
 };
 
 export const getDriverZonePost = async (

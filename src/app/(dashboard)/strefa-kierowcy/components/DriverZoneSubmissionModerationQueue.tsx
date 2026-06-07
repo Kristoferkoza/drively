@@ -170,11 +170,15 @@ export const DriverZoneSubmissionModerationQueue = ({
                         <CardHeader className="space-y-4">
                             <div className="flex flex-wrap items-center gap-2">
                                 <Badge
-                                    variant={getDriverZoneKindBadgeVariant(post.kind)}
+                                    variant={getDriverZoneKindBadgeVariant(
+                                        post.kind,
+                                    )}
                                 >
                                     {post.kindLabel}
                                 </Badge>
-                                <Badge variant={getStatusBadgeVariant(post.status)}>
+                                <Badge
+                                    variant={getStatusBadgeVariant(post.status)}
+                                >
                                     {post.statusLabel}
                                 </Badge>
                                 {post.licenseCategory && (
@@ -278,7 +282,8 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 </Button>
                             )}
 
-                            {(post.jobRequirements || post.jobResponsibilities) && (
+                            {(post.jobRequirements ||
+                                post.jobResponsibilities) && (
                                 <div className="grid gap-4 lg:grid-cols-2">
                                     {post.jobRequirements && (
                                         <div className="space-y-2 rounded-lg border p-4 text-sm">

@@ -23,15 +23,15 @@ import { Separator } from '@/components/ui/separator';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
+import {
+    getDriverZoneKindBadgeVariant,
+    getDriverZonePostExternalActionLabel,
+} from '../lib/utils';
 import { CompletedMaterialButton } from './CompletedMaterialButton';
 import { DriverZoneContentReportDialog } from './DriverZoneContentReportDialog';
 import { MaterialRatingControl } from './MaterialRatingControl';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
 import { SavedMaterialButton } from './SavedMaterialButton';
-import {
-    getDriverZoneKindBadgeVariant,
-    getDriverZonePostExternalActionLabel,
-} from '../lib/utils';
 
 interface DriverZonePostDetailsProps {
     post: DriverZonePost;
@@ -47,7 +47,9 @@ const getTextParagraphs = (value: string): string[] =>
         .map((paragraph) => paragraph.trim())
         .filter(Boolean);
 
-const JobOfferStructuredDetails = ({ post }: JobOfferStructuredDetailsProps) => {
+const JobOfferStructuredDetails = ({
+    post,
+}: JobOfferStructuredDetailsProps) => {
     if (post.kind !== 'JOB_OFFER') return null;
 
     const requirements = getTextParagraphs(post.jobRequirements);
@@ -64,10 +66,10 @@ const JobOfferStructuredDetails = ({ post }: JobOfferStructuredDetailsProps) => 
     ].filter(Boolean);
 
     if (
-        requirements.length === 0
-        && responsibilities.length === 0
-        && workDetails.length === 0
-        && !post.jobSalary
+        requirements.length === 0 &&
+        responsibilities.length === 0 &&
+        workDetails.length === 0 &&
+        !post.jobSalary
     ) {
         return null;
     }
@@ -142,14 +144,14 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
             : 'Brak ocen';
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
     const hasResourceBox = Boolean(
-        post.kind === 'EDUCATIONAL_MATERIAL'
-            || post.kind === 'JOB_OFFER'
-            || post.kind === 'LEGAL_UPDATE'
-            || post.sourceLabel
-            || post.sourceUrl
-            || post.externalUrl
-            || post.contactEmail
-            || post.contactPhone,
+        post.kind === 'EDUCATIONAL_MATERIAL' ||
+        post.kind === 'JOB_OFFER' ||
+        post.kind === 'LEGAL_UPDATE' ||
+        post.sourceLabel ||
+        post.sourceUrl ||
+        post.externalUrl ||
+        post.contactEmail ||
+        post.contactPhone,
     );
 
     return (
@@ -258,9 +260,7 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            <span>
-                                Ważna do {formatDate(post.expiresAt)}
-                            </span>
+                            <span>Ważna do {formatDate(post.expiresAt)}</span>
                         </div>
                     )}
                 </div>

@@ -1,8 +1,7 @@
 'use client';
 
-import { useFormStatus } from 'react-dom';
-
 import { Bookmark, BookmarkCheck } from 'lucide-react';
+import { useFormStatus } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
 
@@ -36,11 +35,7 @@ const SavedJobOfferSubmitButton = ({
             }
         >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
-            {pending
-                ? 'Zapisywanie...'
-                : isSaved
-                  ? 'Zapisana'
-                  : 'Zapisz'}
+            {pending ? 'Zapisywanie...' : isSaved ? 'Zapisana' : 'Zapisz'}
         </Button>
     );
 };

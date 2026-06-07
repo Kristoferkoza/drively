@@ -115,8 +115,8 @@ export const JobOfferSubmissionForm = ({
                         <FormSection
                             title="Opis oferty"
                             description={
-                                'Podaj konkretne informacje, które pomogą moderatorowi '
-                                + 'ocenić ogłoszenie przed publikacją.'
+                                'Podaj konkretne informacje, które pomogą moderatorowi ' +
+                                'ocenić ogłoszenie przed publikacją.'
                             }
                         >
                             <div className="grid gap-4 md:grid-cols-2">
@@ -133,8 +133,8 @@ export const JobOfferSubmissionForm = ({
                                     name="excerpt"
                                     label="Krótki opis"
                                     placeholder={
-                                        'Jedno lub dwa zdania, które pojawią się '
-                                        + 'na karcie oferty.'
+                                        'Jedno lub dwa zdania, które pojawią się ' +
+                                        'na karcie oferty.'
                                     }
                                     className="md:col-span-2"
                                     textareaClassName="min-h-24"
@@ -145,12 +145,12 @@ export const JobOfferSubmissionForm = ({
                                     name="content"
                                     label="Pełny opis oferty"
                                     description={
-                                        'Dodaj kontekst o firmie, typie tras i najważniejszych '
-                                        + 'warunkach, których nie mieszczą pola poniżej.'
+                                        'Dodaj kontekst o firmie, typie tras i najważniejszych ' +
+                                        'warunkach, których nie mieszczą pola poniżej.'
                                     }
                                     placeholder={
-                                        'Np. krótki opis firmy, floty, tras i sposobu '
-                                        + 'wdrożenia nowego kierowcy.'
+                                        'Np. krótki opis firmy, floty, tras i sposobu ' +
+                                        'wdrożenia nowego kierowcy.'
                                     }
                                     className="md:col-span-2"
                                     textareaClassName="min-h-36"
@@ -161,8 +161,8 @@ export const JobOfferSubmissionForm = ({
                         <FormSection
                             title="Warunki pracy"
                             description={
-                                'Te pola będą widoczne przy ofercie i pomagają szybko '
-                                + 'ocenić dopasowanie ogłoszenia.'
+                                'Te pola będą widoczne przy ofercie i pomagają szybko ' +
+                                'ocenić dopasowanie ogłoszenia.'
                             }
                         >
                             <div className="grid gap-4 md:grid-cols-2">
@@ -206,8 +206,8 @@ export const JobOfferSubmissionForm = ({
                                     name="jobSalary"
                                     label="Wynagrodzenie"
                                     description={
-                                        'Podaj widoczny opis wynagrodzenia albo wpisz '
-                                        + '„Nie podano”.'
+                                        'Podaj widoczny opis wynagrodzenia albo wpisz ' +
+                                        '„Nie podano”.'
                                     }
                                     placeholder="Np. 6 000-8 000 PLN brutto / mies."
                                     className="md:col-span-2"
@@ -239,8 +239,8 @@ export const JobOfferSubmissionForm = ({
                         <FormSection
                             title="Wymagania i obowiązki"
                             description={
-                                'Rozdzielenie wymagań i obowiązków ułatwia porównywanie '
-                                + 'ofert oraz późniejszą moderację.'
+                                'Rozdzielenie wymagań i obowiązków ułatwia porównywanie ' +
+                                'ofert oraz późniejszą moderację.'
                             }
                         >
                             <div className="grid gap-4 md:grid-cols-2">
@@ -257,8 +257,8 @@ export const JobOfferSubmissionForm = ({
                                     name="jobRequirements"
                                     label="Wymagania"
                                     placeholder={
-                                        'Np. prawo jazdy, doświadczenie, badania, kod 95, '
-                                        + 'karta kierowcy, języki.'
+                                        'Np. prawo jazdy, doświadczenie, badania, kod 95, ' +
+                                        'karta kierowcy, języki.'
                                     }
                                     textareaClassName="min-h-36"
                                 />
@@ -267,8 +267,8 @@ export const JobOfferSubmissionForm = ({
                                     name="jobResponsibilities"
                                     label="Obowiązki"
                                     placeholder={
-                                        'Np. dostawy miejskie, przewóz osób, kontakt z klientem, '
-                                        + 'rozliczanie tras.'
+                                        'Np. dostawy miejskie, przewóz osób, kontakt z klientem, ' +
+                                        'rozliczanie tras.'
                                     }
                                     textareaClassName="min-h-36"
                                 />
@@ -278,8 +278,8 @@ export const JobOfferSubmissionForm = ({
                         <FormSection
                             title="Firma i kontakt"
                             description={
-                                'Podaj dane firmy oraz przynajmniej jedną metodę kontaktu: '
-                                + 'link, e-mail albo telefon.'
+                                'Podaj dane firmy oraz przynajmniej jedną metodę kontaktu: ' +
+                                'link, e-mail albo telefon.'
                             }
                         >
                             <div className="grid gap-4 md:grid-cols-2">
@@ -328,7 +328,9 @@ export const JobOfferSubmissionForm = ({
 
                         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                             <Button asChild variant="ghost">
-                                <Link href={driverZoneRoutes.jobOffers.format()}>
+                                <Link
+                                    href={driverZoneRoutes.jobOffers.format()}
+                                >
                                     Anuluj
                                 </Link>
                             </Button>

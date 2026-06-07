@@ -1,8 +1,7 @@
 'use client';
 
-import { useFormStatus } from 'react-dom';
-
 import { Star, X } from 'lucide-react';
+import { useFormStatus } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
 
@@ -67,8 +66,8 @@ export const MaterialRatingControl = ({
             <div className="space-y-1">
                 <p className="text-sm font-bold">Twoja ocena materiału</p>
                 <p className="text-muted-foreground text-sm">
-                    Oceń materiał w skali od 1 do 5. Możesz zmienić ocenę
-                    w każdej chwili.
+                    Oceń materiał w skali od 1 do 5. Możesz zmienić ocenę w
+                    każdej chwili.
                 </p>
             </div>
 

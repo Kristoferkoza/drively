@@ -20,15 +20,14 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../lib/schemas';
-import { CompletedMaterialButton } from './CompletedMaterialButton';
-import { SavedJobOfferButton } from './SavedJobOfferButton';
-import { SavedMaterialButton } from './SavedMaterialButton';
-
 import {
     getDriverZoneKindBadgeVariant,
     getDriverZoneKindIcon,
     getDriverZonePostDetailsHref,
 } from '../lib/utils';
+import { CompletedMaterialButton } from './CompletedMaterialButton';
+import { SavedJobOfferButton } from './SavedJobOfferButton';
+import { SavedMaterialButton } from './SavedMaterialButton';
 
 interface DriverZonePostCardProps {
     post: DriverZonePost;
@@ -165,9 +164,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            <span>
-                                Ważna do {formatDate(post.expiresAt)}
-                            </span>
+                            <span>Ważna do {formatDate(post.expiresAt)}</span>
                         </div>
                     )}
                 </div>

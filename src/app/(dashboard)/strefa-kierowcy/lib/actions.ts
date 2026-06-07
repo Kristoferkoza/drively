@@ -13,12 +13,12 @@ import {
     completeMaterialService,
     rateMaterialService,
     removeCompletedMaterialService,
-    reportDriverZoneContentService,
-    resolveDriverZoneReportsService,
-    resolveDriverZoneSubmissionService,
     removeMaterialRatingService,
     removeSavedJobOfferService,
     removeSavedMaterialService,
+    reportDriverZoneContentService,
+    resolveDriverZoneReportsService,
+    resolveDriverZoneSubmissionService,
     saveJobOfferService,
     saveMaterialService,
     submitEducationalMaterialService,
@@ -32,8 +32,8 @@ import {
     submissionModerationFormSchema,
     type ContentReportFormData,
     type DriverZoneModerationAction,
-    type DriverZoneSubmissionModerationAction,
     type DriverZonePostKind,
+    type DriverZoneSubmissionModerationAction,
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
     type MaterialRatingFormData,
@@ -51,8 +51,7 @@ const UNEXPECTED_JOB_OFFER_ERROR_MESSAGE =
 
 const INVALID_CONTENT_REPORT_DATA_MESSAGE =
     'Nieprawidłowe dane zgłoszenia treści.';
-const UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE =
-    'Nie udało się zgłosić treści.';
+const UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE = 'Nie udało się zgłosić treści.';
 
 const getDriverZonePostDetailsPath = (
     kind: DriverZonePostKind,
@@ -166,7 +165,6 @@ const getJobOfferSubmissionInput = (
 
     return { success: true, data: parsed.data };
 };
-
 
 const getSubmissionModerationInput = (
     formData: FormData,
@@ -355,7 +353,10 @@ export const reportDriverZoneContent = async (
     }
 
     try {
-        const result = await reportDriverZoneContentService(postUuid, parsed.data);
+        const result = await reportDriverZoneContentService(
+            postUuid,
+            parsed.data,
+        );
         revalidatePaths(getContentReportRevalidationPaths(kind, postUuid));
 
         if (result.wasAutoHidden) {
@@ -409,7 +410,6 @@ export const resolveDriverZoneReports = async (
         driverZoneRoutes.jobOffers.format(),
     ]);
 };
-
 
 export const resolveDriverZoneSubmission = async (
     postUuid: string,
