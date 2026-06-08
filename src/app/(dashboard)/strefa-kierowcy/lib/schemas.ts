@@ -280,6 +280,68 @@ export const driverZonePostSchema = z.object({
     expiresAt: dateTimeSchema.nullable(),
 });
 
+const DRIVER_ZONE_MAX_INLINE_LINKS = 3;
+const DRIVER_ZONE_INLINE_URL_PATTERN = /https?:\/\/[^\s<>()]+/gi;
+const DRIVER_ZONE_BLOCKED_LINK_DOMAINS = [
+    'bit.ly',
+    'cutt.ly',
+    'goo.gl',
+    'is.gd',
+    'ow.ly',
+    'rebrand.ly',
+    'shorturl.at',
+    't.co',
+    'tinyurl.com',
+];
+const DRIVER_ZONE_BLOCKED_SUBMISSION_PHRASES = [
+    '100% zdasz',
+    'bez egzaminu',
+    'bez kursu i egzaminu',
+    'gwarancja zdania',
+    'kup prawo jazdy',
+    'lewe dokumenty',
+    'prawo jazdy bez egzaminu',
+    'pewny egzamin',
+    'załatwię prawo jazdy',
+    'załatwimy prawo jazdy',
+];
+
+const getDriverZoneInlineUrlCount = (values: string[]): number =>
+    values.reduce(
+        (count, value) =>
+            count + (value.match(DRIVER_ZONE_INLINE_URL_PATTERN) ?? []).length,
+        0,
+    );
+
+const getDriverZoneUrlDomain = (value: string): string => {
+    try {
+        return new URL(value).hostname.toLowerCase().replace(/^www\./, '');
+    } catch {
+        return '';
+    }
+};
+
+const usesBlockedDriverZoneDomain = (value: string): boolean => {
+    const domain = getDriverZoneUrlDomain(value);
+    if (!domain) return false;
+
+    return DRIVER_ZONE_BLOCKED_LINK_DOMAINS.some(
+        (blockedDomain) =>
+            domain === blockedDomain || domain.endsWith(`.${blockedDomain}`),
+    );
+};
+
+const hasBlockedDriverZonePhrase = (value: string): boolean => {
+    const normalizedValue = value
+        .toLocaleLowerCase('pl-PL')
+        .split(/\s+/)
+        .join(' ');
+
+    return DRIVER_ZONE_BLOCKED_SUBMISSION_PHRASES.some((phrase) =>
+        normalizedValue.includes(phrase),
+    );
+};
+
 const optionalUrlSchema = z
     .string()
     .trim()
@@ -395,7 +457,68 @@ export const educationalMaterialSubmissionFormSchema = z
             message: 'Podaj cenę materiału płatnego albo freemium.',
             path: ['priceAmount'],
         },
-    );
+    )
+    .superRefine((value, ctx) => {
+        const textValues = [
+            value.title,
+            value.excerpt,
+            value.content,
+            value.learningGoal,
+            value.practiceTasks,
+            value.recommendedAfterProblem,
+            value.authorBio,
+        ];
+
+        if (
+            getDriverZoneInlineUrlCount(textValues) >
+            DRIVER_ZONE_MAX_INLINE_LINKS
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['content'],
+                message:
+                    'Zgłoszenie może zawierać maksymalnie 3 linki w opisach. Najważniejsze adresy podaj w dedykowanych polach formularza.',
+            });
+        }
+
+        (
+            [
+                ['externalUrl', value.externalUrl],
+                ['purchaseUrl', value.purchaseUrl],
+                ['authorUrl', value.authorUrl],
+            ] as const
+        ).forEach(([path, url]) => {
+            if (url && usesBlockedDriverZoneDomain(url)) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: [path],
+                    message:
+                        'Nie używaj skracaczy URL. Podaj pełny, docelowy adres strony.',
+                });
+            }
+        });
+
+        (
+            [
+                ['title', value.title],
+                ['excerpt', value.excerpt],
+                ['content', value.content],
+                ['learningGoal', value.learningGoal],
+                ['practiceTasks', value.practiceTasks],
+                ['recommendedAfterProblem', value.recommendedAfterProblem],
+                ['authorBio', value.authorBio],
+            ] as const
+        ).forEach(([path, fieldValue]) => {
+            if (fieldValue && hasBlockedDriverZonePhrase(fieldValue)) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: [path],
+                    message:
+                        'To pole zawiera obietnicę albo sformułowanie, którego nie można publikować w Strefie kierowcy.',
+                });
+            }
+        });
+    });
 
 export const jobOfferSubmissionFormSchema = z
     .object({
@@ -502,7 +625,67 @@ export const jobOfferSubmissionFormSchema = z
                 'Górna granica wynagrodzenia nie może być niższa od dolnej.',
             path: ['jobSalaryMax'],
         },
-    );
+    )
+    .superRefine((value, ctx) => {
+        const textValues = [
+            value.title,
+            value.excerpt,
+            value.content,
+            value.employerDescription,
+            value.jobRequirements,
+            value.jobResponsibilities,
+            value.jobBenefits,
+        ];
+
+        if (
+            getDriverZoneInlineUrlCount(textValues) >
+            DRIVER_ZONE_MAX_INLINE_LINKS
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['content'],
+                message:
+                    'Zgłoszenie może zawierać maksymalnie 3 linki w opisach. Najważniejsze adresy podaj w dedykowanych polach formularza.',
+            });
+        }
+
+        (
+            [
+                ['employerWebsiteUrl', value.employerWebsiteUrl],
+                ['externalUrl', value.externalUrl],
+            ] as const
+        ).forEach(([path, url]) => {
+            if (url && usesBlockedDriverZoneDomain(url)) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: [path],
+                    message:
+                        'Nie używaj skracaczy URL. Podaj pełny, docelowy adres strony.',
+                });
+            }
+        });
+
+        (
+            [
+                ['title', value.title],
+                ['excerpt', value.excerpt],
+                ['content', value.content],
+                ['employerDescription', value.employerDescription],
+                ['jobRequirements', value.jobRequirements],
+                ['jobResponsibilities', value.jobResponsibilities],
+                ['jobBenefits', value.jobBenefits],
+            ] as const
+        ).forEach(([path, fieldValue]) => {
+            if (fieldValue && hasBlockedDriverZonePhrase(fieldValue)) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: [path],
+                    message:
+                        'To pole zawiera obietnicę albo sformułowanie, którego nie można publikować w Strefie kierowcy.',
+                });
+            }
+        });
+    });
 
 export const materialRatingFormSchema = z.object({
     value: z.coerce.number().int().min(1).max(5),

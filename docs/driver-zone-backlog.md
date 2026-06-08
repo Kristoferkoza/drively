@@ -202,10 +202,6 @@ Wpisy i zgłoszenia zapisują podstawowe metadane recenzji/rozwiązania, ale nie
 
 Np. maks. 10 zgłoszeń dziennie dla zwykłego użytkownika, więcej dla zweryfikowanych partnerów.
 
-### ⬜ 77. Ograniczenia linków
-
-Na przykład: maksymalna liczba linków w treści, blokada podejrzanych domen, ostrzeżenie przy skracaczach linków.
-
 ### ⬜ 78. Status zaufania autora
 
 Nowy autor ma bardziej restrykcyjne limity. Zweryfikowany autor może publikować więcej, ale nadal przez moderację.
@@ -460,14 +456,10 @@ Czy użytkownicy wracają po pierwszym wejściu.
 
 ## 20. Bezpieczeństwo i odpowiedzialność
 
-### ⬜ 148. Weryfikacja linków
+### 🟡 148. Weryfikacja linków
 
-Automatyczne lub manualne sprawdzanie linków w zgłoszeniach.
+Zgłoszenia materiałów i ofert blokują znane skracacze URL oraz ograniczają liczbę linków w opisach. Do domknięcia zostaje pełna automatyczna weryfikacja dostępności i reputacji docelowych domen.
 
 ### 🟡 149. Blokada treści wrażliwych
 
-Istnieją zgłoszenia użytkowników i moderacja, ale nie ma jeszcze reguł blokujących spam, oszustwa, fałszywe obietnice zdania egzaminu i nielegalne oferty przed publikacją.
-
-### ⬜ 150. Regulamin publikacji
-
-Krótki regulamin dla autorów: co można dodać, czego nie, jak działa moderacja, jakie są limity.
+Zgłoszenia blokują podstawowe ryzykowne obietnice: gwarancję zdania egzaminu, kupowanie prawa jazdy, obchodzenie egzaminu lub nielegalne dokumenty. Do domknięcia zostaje szerszy system reguł antyspamowych i ewentualne wsparcie ręcznej klasyfikacji domen.

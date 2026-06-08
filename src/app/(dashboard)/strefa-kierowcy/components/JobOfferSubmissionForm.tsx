@@ -21,6 +21,8 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { driverZoneRoutes } from '@/lib/routes';
 
+import { DriverZonePublicationRules } from './DriverZonePublicationRules';
+
 import { submitJobOffer } from '../lib/actions';
 import {
     jobOfferSubmissionFormSchema,
@@ -126,6 +128,8 @@ export const JobOfferSubmissionForm = ({
                         className="space-y-8"
                         noValidate
                     >
+                        <DriverZonePublicationRules variant="jobOffer" />
+
                         <FormSection
                             title="Opis oferty"
                             description={

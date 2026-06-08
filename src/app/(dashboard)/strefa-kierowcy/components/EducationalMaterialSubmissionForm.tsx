@@ -21,6 +21,8 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { driverZoneRoutes } from '@/lib/routes';
 
+import { DriverZonePublicationRules } from './DriverZonePublicationRules';
+
 import { submitEducationalMaterial } from '../lib/actions';
 import {
     educationalMaterialSubmissionFormSchema,
@@ -99,6 +101,8 @@ export const EducationalMaterialSubmissionForm = ({
                         className="space-y-8"
                         noValidate
                     >
+                        <DriverZonePublicationRules variant="material" />
+
                         <FormSection
                             title="Opis materiału"
                             description="Podaj treść, która pomoże moderatorowi ocenić jakość i temat zgłoszenia."
