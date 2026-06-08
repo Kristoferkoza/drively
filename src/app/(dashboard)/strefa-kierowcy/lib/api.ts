@@ -52,7 +52,9 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     featuredOnly?: boolean;
     legalScope?: string;
     legalImpactLevel?: string;
+    employerVerificationStatus?: string;
     jobOfferType?: string;
+    jobContractType?: string;
     jobWorkMode?: string;
     jobExperienceLevel?: string;
     jobSalaryRange?: string;
@@ -82,7 +84,9 @@ const buildDriverZonePostsParams = ({
     featuredOnly,
     legalScope,
     legalImpactLevel,
+    employerVerificationStatus,
     jobOfferType,
+    jobContractType,
     jobWorkMode,
     jobExperienceLevel,
     jobSalaryRange,
@@ -105,7 +109,9 @@ const buildDriverZonePostsParams = ({
     featuredOnly,
     legalScope,
     legalImpactLevel,
+    employerVerificationStatus,
     jobOfferType,
+    jobContractType,
     jobWorkMode,
     jobExperienceLevel,
     jobSalaryRange,
@@ -289,12 +295,15 @@ const toJobOfferSubmissionPayload = (input: JobOfferSubmissionFormData) => ({
     excerpt: input.excerpt,
     content: input.content,
     organizationName: input.organizationName,
+    employerDescription: input.employerDescription,
+    employerWebsiteUrl: input.employerWebsiteUrl,
     externalUrl: input.externalUrl,
     contactEmail: input.contactEmail,
     contactPhone: input.contactPhone,
     city: input.city,
     licenseCategory: input.licenseCategory,
     jobOfferType: input.jobOfferType,
+    jobContractType: input.jobContractType,
     jobRequirements: input.jobRequirements,
     jobResponsibilities: input.jobResponsibilities,
     jobWorkMode: input.jobWorkMode,
@@ -302,6 +311,9 @@ const toJobOfferSubmissionPayload = (input: JobOfferSubmissionFormData) => ({
     jobSalary: input.jobSalary,
     jobSalaryMin: input.jobSalaryMin,
     jobSalaryMax: input.jobSalaryMax,
+    jobBenefits: input.jobBenefits,
+    jobApplicationDeadline: input.jobApplicationDeadline || null,
+    isRemoteRecruitment: input.isRemoteRecruitment,
     jobExperienceLevel: input.jobExperienceLevel,
     tags: input.tags,
 });

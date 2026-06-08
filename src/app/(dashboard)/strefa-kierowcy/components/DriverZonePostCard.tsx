@@ -47,6 +47,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
     const detailsHref = getDriverZonePostDetailsHref(post);
     const displayTags = post.tags.slice(0, 3);
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
+    const contractType = post.jobContractTypeLabel || post.jobContractType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
     const experienceLevel =
         post.jobExperienceLevelLabel || post.jobExperienceLevel;
@@ -93,6 +94,8 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     post.courseStageLabel ||
                     post.materialDifficultyLevelLabel ||
                     post.materialDurationRangeLabel ||
+                    post.employerVerificationStatusLabel ||
+                    post.jobContractTypeLabel ||
                     displayTags.length > 0) && (
                     <div className="flex flex-wrap gap-2">
                         {post.licenseCategory && (
@@ -143,6 +146,19 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             </Badge>
                         )}
 
+                        {post.kind === 'JOB_OFFER' &&
+                            post.employerVerificationStatusLabel && (
+                                <Badge variant="secondary">
+                                    {post.employerVerificationStatusLabel}
+                                </Badge>
+                            )}
+
+                        {post.kind === 'JOB_OFFER' && post.jobContractTypeLabel && (
+                            <Badge variant="secondary">
+                                {post.jobContractTypeLabel}
+                            </Badge>
+                        )}
+
                         {displayTags.map((tag) => (
                             <Badge key={tag.value} variant="secondary">
                                 {tag.label}
@@ -171,6 +187,17 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             <span>{post.authorVerificationStatusLabel}</span>
                         </div>
                     )}
+
+                    {post.kind === 'JOB_OFFER' &&
+                        post.employerVerificationStatusLabel && (
+                            <div className="flex items-center gap-2">
+                                <BadgeCheck
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.employerVerificationStatusLabel}</span>
+                            </div>
+                        )}
 
                     {post.city && (
                         <div className="flex items-center gap-2">
@@ -291,6 +318,16 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         </div>
                     )}
 
+                    {post.kind === 'JOB_OFFER' && contractType && (
+                        <div className="flex items-center gap-2">
+                            <Briefcase
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{contractType}</span>
+                        </div>
+                    )}
+
                     {post.kind === 'JOB_OFFER' && post.jobSalary && (
                         <div className="flex items-center gap-2">
                             <Banknote
@@ -320,6 +357,18 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             {formatDate(post.publishedAt, { long: true })}
                         </span>
                     </div>
+
+                    {post.kind === 'JOB_OFFER' && post.jobApplicationDeadline && (
+                        <div className="flex items-center gap-2">
+                            <CalendarClock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Aplikuj do {formatDate(post.jobApplicationDeadline)}
+                            </span>
+                        </div>
+                    )}
 
                     {post.kind === 'JOB_OFFER' && post.expiresAt && (
                         <div className="flex items-center gap-2">

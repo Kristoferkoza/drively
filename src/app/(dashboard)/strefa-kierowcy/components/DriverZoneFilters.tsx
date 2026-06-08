@@ -60,7 +60,9 @@ export const DriverZoneFilters = ({
             czasMaterialu,
             zakres,
             poziomWplywu,
+            statusFirmy,
             typPracy,
+            typUmowy,
             trybPracy,
             doswiadczenie,
             wynagrodzenie,
@@ -81,7 +83,9 @@ export const DriverZoneFilters = ({
             czasMaterialu: parseAsString.withDefault(''),
             zakres: parseAsString.withDefault(''),
             poziomWplywu: parseAsString.withDefault(''),
+            statusFirmy: parseAsString.withDefault(''),
             typPracy: parseAsString.withDefault(''),
+            typUmowy: parseAsString.withDefault(''),
             trybPracy: parseAsString.withDefault(''),
             doswiadczenie: parseAsString.withDefault(''),
             wynagrodzenie: parseAsString.withDefault(''),
@@ -116,7 +120,12 @@ export const DriverZoneFilters = ({
         setFilters,
         'poziomWplywu',
     );
+    const setEmployerVerificationStatus = createFilterValueSetter(
+        setFilters,
+        'statusFirmy',
+    );
     const setJobOfferType = createFilterValueSetter(setFilters, 'typPracy');
+    const setJobContractType = createFilterValueSetter(setFilters, 'typUmowy');
     const setJobWorkMode = createFilterValueSetter(setFilters, 'trybPracy');
     const setJobExperienceLevel = createFilterValueSetter(
         setFilters,
@@ -287,12 +296,34 @@ export const DriverZoneFilters = ({
                 {showJobOfferFilters && (
                     <>
                         <SingleSelect
+                            label="Status firmy"
+                            placeholder="Status firmy"
+                            showLabel={false}
+                            options={filterOptions.employerVerificationStatuses}
+                            value={statusFirmy}
+                            onValueChange={setEmployerVerificationStatus}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
                             label="Typ pracy"
                             placeholder="Typ pracy"
                             showLabel={false}
                             options={filterOptions.jobOfferTypes}
                             value={typPracy}
                             onValueChange={setJobOfferType}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Typ umowy"
+                            placeholder="Typ umowy"
+                            showLabel={false}
+                            options={filterOptions.jobContractTypes}
+                            value={typUmowy}
+                            onValueChange={setJobContractType}
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />

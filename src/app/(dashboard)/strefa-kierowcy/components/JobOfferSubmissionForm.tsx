@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { FormSection } from '@/components/form-controls';
 import {
+    CheckboxFormField,
     InputFormField,
     MultiSelectFormField,
     SingleSelectFormField,
@@ -52,6 +53,13 @@ const JOB_WORK_MODE_OPTIONS: SelectOption[] = [
     { value: 'MIXED', label: 'Mieszana' },
 ];
 
+const JOB_CONTRACT_TYPE_OPTIONS: SelectOption[] = [
+    { value: 'EMPLOYMENT_CONTRACT', label: 'Umowa o pracę' },
+    { value: 'B2B', label: 'B2B' },
+    { value: 'MANDATE_CONTRACT', label: 'Umowa zlecenie' },
+    { value: 'TEMPORARY_CONTRACT', label: 'Umowa tymczasowa' },
+];
+
 const JOB_EXPERIENCE_LEVEL_OPTIONS: SelectOption[] = [
     { value: 'NO_EXPERIENCE', label: 'Bez doświadczenia' },
     { value: 'EXPERIENCE_WELCOME', label: 'Doświadczenie mile widziane' },
@@ -67,12 +75,15 @@ const DEFAULT_FORM_VALUES: JobOfferSubmissionFormData = {
     excerpt: '',
     content: '',
     organizationName: '',
+    employerDescription: '',
+    employerWebsiteUrl: '',
     externalUrl: '',
     contactEmail: '',
     contactPhone: '',
     city: '',
     licenseCategory: '',
     jobOfferType: '',
+    jobContractType: '',
     jobRequirements: '',
     jobResponsibilities: '',
     jobWorkMode: '',
@@ -80,6 +91,9 @@ const DEFAULT_FORM_VALUES: JobOfferSubmissionFormData = {
     jobSalary: '',
     jobSalaryMin: null,
     jobSalaryMax: null,
+    jobBenefits: '',
+    jobApplicationDeadline: '',
+    isRemoteRecruitment: false,
     jobExperienceLevel: '',
     tags: [],
 };
@@ -189,6 +203,13 @@ export const JobOfferSubmissionForm = ({
                                 />
                                 <SingleSelectFormField
                                     control={form.control}
+                                    name="jobContractType"
+                                    label="Typ umowy"
+                                    placeholder="Wybierz typ umowy"
+                                    options={JOB_CONTRACT_TYPE_OPTIONS}
+                                />
+                                <SingleSelectFormField
+                                    control={form.control}
                                     name="jobWorkMode"
                                     label="Tryb pracy"
                                     placeholder="Wybierz tryb"
@@ -233,6 +254,19 @@ export const JobOfferSubmissionForm = ({
                                     min="0"
                                     inputMode="numeric"
                                 />
+                                <InputFormField
+                                    control={form.control}
+                                    name="jobApplicationDeadline"
+                                    label="Termin aplikowania"
+                                    description="Opcjonalna data widoczna przy ofercie."
+                                    type="date"
+                                />
+                                <CheckboxFormField
+                                    control={form.control}
+                                    name="isRemoteRecruitment"
+                                    label="Rekrutacja może odbyć się zdalnie"
+                                    className="items-start pt-6"
+                                />
                             </div>
                         </FormSection>
 
@@ -272,6 +306,18 @@ export const JobOfferSubmissionForm = ({
                                     }
                                     textareaClassName="min-h-36"
                                 />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="jobBenefits"
+                                    label="Benefity i wsparcie"
+                                    description="Opcjonalnie: wdrożenie, narzędzia pracy, premia, szkolenia."
+                                    placeholder={
+                                        'Np. szkolenie wdrożeniowe, samochód służbowy, telefon, ' +
+                                        'premia za terminowość.'
+                                    }
+                                    className="md:col-span-2"
+                                    textareaClassName="min-h-28"
+                                />
                             </div>
                         </FormSection>
 
@@ -289,6 +335,23 @@ export const JobOfferSubmissionForm = ({
                                     label="Nazwa firmy"
                                     placeholder="Np. Demo Logistics"
                                     maxLength={150}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="employerWebsiteUrl"
+                                    label="Strona firmy"
+                                    placeholder="https://..."
+                                    inputMode="url"
+                                />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="employerDescription"
+                                    label="Krótki opis pracodawcy"
+                                    description="Pomaga odróżnić wiarygodne ogłoszenie od anonimowej treści."
+                                    placeholder="Np. lokalna firma kurierska z flotą aut miejskich."
+                                    className="md:col-span-2"
+                                    textareaClassName="min-h-24"
+                                    maxLength={500}
                                 />
                                 <InputFormField
                                     control={form.control}

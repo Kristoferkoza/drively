@@ -168,6 +168,15 @@ export const DriverZoneSubmissionModerationQueue = ({
                 const displayAuthor = post.organizationName || post.authorName;
                 const salaryRange = getSalaryRangeLabel(post);
                 const priceSummary = getDriverZoneMaterialPriceSummary(post);
+                const applicationDeadline = post.jobApplicationDeadline
+                    ? formatDate(post.jobApplicationDeadline)
+                    : null;
+                const remoteRecruitment =
+                    post.kind === 'JOB_OFFER'
+                        ? post.isRemoteRecruitment
+                            ? 'Tak'
+                            : 'Nie'
+                        : null;
 
                 return (
                     <Card key={post.uuid}>
@@ -210,6 +219,16 @@ export const DriverZoneSubmissionModerationQueue = ({
                                         {post.commercialLabelLabel}
                                     </Badge>
                                 )}
+                                {post.employerVerificationStatusLabel && (
+                                    <Badge variant="pending">
+                                        {post.employerVerificationStatusLabel}
+                                    </Badge>
+                                )}
+                                {post.jobContractTypeLabel && (
+                                    <Badge variant="secondary">
+                                        {post.jobContractTypeLabel}
+                                    </Badge>
+                                )}
                                 {post.city && <Badge>{post.city}</Badge>}
                                 {post.tags.map((tag) => (
                                     <Badge key={tag.value}>{tag.label}</Badge>
@@ -247,6 +266,14 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 <SubmissionField
                                     label="Organizacja"
                                     value={post.organizationName}
+                                />
+                                <SubmissionField
+                                    label="Status firmy"
+                                    value={post.employerVerificationStatusLabel}
+                                />
+                                <SubmissionField
+                                    label="Strona firmy"
+                                    value={post.employerWebsiteUrl}
                                 />
                                 <SubmissionField
                                     label="Miasto"
@@ -317,6 +344,10 @@ export const DriverZoneSubmissionModerationQueue = ({
                                     value={post.jobOfferTypeLabel}
                                 />
                                 <SubmissionField
+                                    label="Typ umowy"
+                                    value={post.jobContractTypeLabel}
+                                />
+                                <SubmissionField
                                     label="Tryb pracy"
                                     value={post.jobWorkModeLabel}
                                 />
@@ -335,6 +366,14 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 <SubmissionField
                                     label="Widełki liczbowe"
                                     value={salaryRange}
+                                />
+                                <SubmissionField
+                                    label="Termin aplikowania"
+                                    value={applicationDeadline}
+                                />
+                                <SubmissionField
+                                    label="Zdalna rekrutacja"
+                                    value={remoteRecruitment}
                                 />
                                 <SubmissionField
                                     label="E-mail kontaktowy"
@@ -394,6 +433,22 @@ export const DriverZoneSubmissionModerationQueue = ({
                                         </a>
                                     </Button>
                                 )}
+
+                                {post.employerWebsiteUrl && (
+                                    <Button asChild size="sm" variant="outline">
+                                        <a
+                                            href={post.employerWebsiteUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Otwórz stronę firmy
+                                            <ExternalLink
+                                                className="size-4 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                        </a>
+                                    </Button>
+                                )}
                             </div>
 
                             {post.practiceTasks && (
@@ -410,6 +465,24 @@ export const DriverZoneSubmissionModerationQueue = ({
                                     <h3 className="font-bold">Opis autora</h3>
                                     <p className="text-muted-foreground leading-6 whitespace-pre-line">
                                         {post.authorBio}
+                                    </p>
+                                </div>
+                            )}
+
+                            {post.employerDescription && (
+                                <div className="space-y-2 rounded-lg border p-4 text-sm">
+                                    <h3 className="font-bold">Opis firmy</h3>
+                                    <p className="text-muted-foreground leading-6 whitespace-pre-line">
+                                        {post.employerDescription}
+                                    </p>
+                                </div>
+                            )}
+
+                            {post.jobBenefits && (
+                                <div className="space-y-2 rounded-lg border p-4 text-sm">
+                                    <h3 className="font-bold">Benefity</h3>
+                                    <p className="text-muted-foreground leading-6 whitespace-pre-line">
+                                        {post.jobBenefits}
                                     </p>
                                 </div>
                             )}

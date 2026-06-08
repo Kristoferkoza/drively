@@ -36,6 +36,19 @@ export const driverZoneJobExperienceLevelSchema = z.enum([
     'PROFESSIONAL_EXPERIENCE',
 ]);
 
+export const driverZoneEmployerVerificationStatusSchema = z.enum([
+    'UNVERIFIED',
+    'VERIFIED_COMPANY',
+    'DRIVELY_PARTNER',
+]);
+
+export const driverZoneJobContractTypeSchema = z.enum([
+    'EMPLOYMENT_CONTRACT',
+    'B2B',
+    'MANDATE_CONTRACT',
+    'TEMPORARY_CONTRACT',
+]);
+
 export const driverZoneJobSalaryRangeSchema = z.enum([
     'UP_TO_6000',
     'FROM_6000_TO_9000',
@@ -167,6 +180,10 @@ export const driverZonePostSchema = z.object({
     content: z.string(),
     authorName: z.string(),
     organizationName: z.string(),
+    employerVerificationStatus: z.string(),
+    employerVerificationStatusLabel: z.string(),
+    employerDescription: z.string(),
+    employerWebsiteUrl: z.string(),
     sourceLabel: z.string(),
     sourceUrl: z.string(),
     externalUrl: z.string(),
@@ -217,6 +234,8 @@ export const driverZonePostSchema = z.object({
     authorPublishedMaterialsCount: z.number().int().min(0),
     jobOfferType: z.string(),
     jobOfferTypeLabel: z.string(),
+    jobContractType: z.string(),
+    jobContractTypeLabel: z.string(),
     jobRequirements: z.string(),
     jobResponsibilities: z.string(),
     jobWorkMode: z.string(),
@@ -225,6 +244,9 @@ export const driverZonePostSchema = z.object({
     jobSalary: z.string(),
     jobSalaryMin: z.number().int().nonnegative().nullable(),
     jobSalaryMax: z.number().int().nonnegative().nullable(),
+    jobBenefits: z.string(),
+    jobApplicationDeadline: dateSchema.nullable(),
+    isRemoteRecruitment: z.boolean(),
     jobExperienceLevel: z.string(),
     jobExperienceLevelLabel: z.string(),
     isSaved: z.boolean(),
@@ -252,6 +274,13 @@ const optionalEmailSchema = z
     .trim()
     .refine((value) => value === '' || z.email().safeParse(value).success, {
         message: 'Podaj poprawny adres e-mail.',
+    });
+
+const optionalDateStringSchema = z
+    .string()
+    .trim()
+    .refine((value) => value === '' || z.iso.date().safeParse(value).success, {
+        message: 'Podaj poprawną datę.',
     });
 
 const optionalBooleanSchema = z.preprocess(
@@ -371,6 +400,12 @@ export const jobOfferSubmissionFormSchema = z
             .trim()
             .min(2, 'Podaj nazwę firmy publikującej ofertę.')
             .max(150, 'Nazwa firmy może mieć maksymalnie 150 znaków.'),
+        employerDescription: z
+            .string()
+            .trim()
+            .max(500, 'Opis pracodawcy może mieć maksymalnie 500 znaków.')
+            .default(''),
+        employerWebsiteUrl: optionalUrlSchema.default(''),
         externalUrl: optionalUrlSchema.default(''),
         contactEmail: optionalEmailSchema.default(''),
         contactPhone: z.string().trim().max(40).default(''),
@@ -387,6 +422,9 @@ export const jobOfferSubmissionFormSchema = z
         jobOfferType: z
             .union([driverZoneJobOfferTypeSchema, z.literal('')])
             .refine(Boolean, { message: 'Wybierz typ pracy.' }),
+        jobContractType: z
+            .union([driverZoneJobContractTypeSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz typ umowy.' }),
         jobRequirements: z
             .string()
             .trim()
@@ -410,6 +448,9 @@ export const jobOfferSubmissionFormSchema = z
             .max(120, 'Wynagrodzenie może mieć maksymalnie 120 znaków.'),
         jobSalaryMin: optionalSalaryAmountSchema,
         jobSalaryMax: optionalSalaryAmountSchema,
+        jobBenefits: z.string().trim().default(''),
+        jobApplicationDeadline: optionalDateStringSchema.default(''),
+        isRemoteRecruitment: optionalBooleanSchema.default(false),
         jobExperienceLevel: z
             .union([driverZoneJobExperienceLevelSchema, z.literal('')])
             .refine(Boolean, { message: 'Wybierz wymagane doświadczenie.' }),
@@ -489,6 +530,10 @@ export const driverZoneModerationSubmissionSchema = z.object({
     authorName: z.string(),
     authorEmail: z.string(),
     organizationName: z.string(),
+    employerVerificationStatus: z.string(),
+    employerVerificationStatusLabel: z.string(),
+    employerDescription: z.string(),
+    employerWebsiteUrl: z.string(),
     externalUrl: z.string(),
     legalScope: z.string(),
     legalScopeLabel: z.string(),
@@ -537,6 +582,8 @@ export const driverZoneModerationSubmissionSchema = z.object({
     authorPublishedMaterialsCount: z.number().int().min(0),
     jobOfferType: z.string(),
     jobOfferTypeLabel: z.string(),
+    jobContractType: z.string(),
+    jobContractTypeLabel: z.string(),
     jobRequirements: z.string(),
     jobResponsibilities: z.string(),
     jobWorkMode: z.string(),
@@ -545,6 +592,9 @@ export const driverZoneModerationSubmissionSchema = z.object({
     jobSalary: z.string(),
     jobSalaryMin: z.number().int().nonnegative().nullable(),
     jobSalaryMax: z.number().int().nonnegative().nullable(),
+    jobBenefits: z.string(),
+    jobApplicationDeadline: dateSchema.nullable(),
+    isRemoteRecruitment: z.boolean(),
     jobExperienceLevel: z.string(),
     jobExperienceLevelLabel: z.string(),
     moderationNote: z.string(),
@@ -637,6 +687,8 @@ export const driverZonePostFilterOptionsSchema = z.object({
     legalImpactLevels: z.array(driverZoneFilterOptionSchema),
     jobOfferTypes: z.array(driverZoneFilterOptionSchema),
     jobWorkModes: z.array(driverZoneFilterOptionSchema),
+    employerVerificationStatuses: z.array(driverZoneFilterOptionSchema),
+    jobContractTypes: z.array(driverZoneFilterOptionSchema),
     jobExperienceLevels: z.array(driverZoneFilterOptionSchema),
     jobSalaryRanges: z.array(driverZoneFilterOptionSchema),
     tags: z.array(driverZoneFilterOptionSchema),
@@ -650,6 +702,12 @@ export type DriverZoneJobOfferType = z.infer<
 export type DriverZoneJobWorkMode = z.infer<typeof driverZoneJobWorkModeSchema>;
 export type DriverZoneJobExperienceLevel = z.infer<
     typeof driverZoneJobExperienceLevelSchema
+>;
+export type DriverZoneEmployerVerificationStatus = z.infer<
+    typeof driverZoneEmployerVerificationStatusSchema
+>;
+export type DriverZoneJobContractType = z.infer<
+    typeof driverZoneJobContractTypeSchema
 >;
 export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema

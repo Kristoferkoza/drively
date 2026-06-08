@@ -60,10 +60,6 @@ Krótkie checklisty do odhaczenia, np. przed egzaminem praktycznym: dokument to�
 
 ## 4. Oferty pracy
 
-### ⬜ 39. Status firmy
-
-Firma może mieć status: niezweryfikowana, zweryfikowana, partner Drively.
-
 ### 🟡 41. Limit publikacji ofert
 
 Działa backendowy limit 5 minut między zgłoszeniami. Do domknięcia zostają limity dzienne i miesięczne, szczególnie dla firm i partnerów.
@@ -258,21 +254,21 @@ Szkoły z Drively mogą publikować/zgłaszać materiały edukacyjne, np. poradn
 
 Strona autora z opisem, zdjęciem/logo, miastem, linkami, listą materiałów.
 
-### ⬜ 88. Profil firmy
+### 🟡 88. Profil firmy
 
-Strona firmy transportowej z opisem, lokalizacją, aktywnymi ofertami pracy, statusem weryfikacji.
+Oferty pracy mają już mini-profil firmy: opis, stronę WWW, status weryfikacji, lokalizację i dane rekrutacyjne. Do domknięcia zostaje osobna strona firmy z listą aktywnych ofert.
 
 ### ⬜ 89. Weryfikacja profilu
 
 Manualna weryfikacja przez administrację: dokumenty, dane firmy, NIP, strona WWW, kontakt.
 
-### ⬜ 90. Publiczne oznaczenia profilu
+### 🟡 90. Publiczne oznaczenia profilu
 
-Badge: `Zweryfikowany`, `Partner`, `Nowy autor`, `Szkoła jazdy`, `Firma transportowa`.
+Materiały edukacyjne pokazują status weryfikacji autora, a oferty pracy pokazują status firmy: niezweryfikowana, zweryfikowana albo partner Drively. Do domknięcia zostają pełne oznaczenia na osobnych profilach autorów i firm.
 
-### ⬜ 91. Formularz kontaktowy do autora/firmy
+### 🟡 91. Formularz kontaktowy do autora/firmy
 
-Na start może to być tylko link/mail/telefon, później formularz przez Drively.
+Oferty pracy obsługują link aplikacyjny, e-mail, telefon i stronę firmy. Do domknięcia zostaje formularz kontaktowy przez Drively.
 
 ---
 
@@ -485,10 +481,6 @@ Czy użytkownicy wracają po pierwszym wejściu.
 ---
 
 ## 20. Bezpieczeństwo i odpowiedzialność
-
-### ⬜ 147. Disclaimer przy ofertach pracy
-
-Drively nie jest stroną umowy, jeśli tylko publikuje zewnętrzne ogłoszenie.
 
 ### ⬜ 148. Weryfikacja linków
 

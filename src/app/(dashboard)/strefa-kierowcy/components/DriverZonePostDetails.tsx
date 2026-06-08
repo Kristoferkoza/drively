@@ -379,11 +379,13 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
     const requirements = getTextParagraphs(post.jobRequirements);
     const responsibilities = getTextParagraphs(post.jobResponsibilities);
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
+    const contractType = post.jobContractTypeLabel || post.jobContractType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
     const experienceLevel =
         post.jobExperienceLevelLabel || post.jobExperienceLevel;
     const workDetails = [
         jobOfferType,
+        contractType,
         workMode,
         post.jobWorkSystem,
         experienceLevel,
@@ -393,7 +395,13 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
         requirements.length === 0 &&
         responsibilities.length === 0 &&
         workDetails.length === 0 &&
-        !post.jobSalary
+        !post.jobSalary &&
+        !post.jobBenefits &&
+        !post.employerDescription &&
+        !post.employerVerificationStatusLabel &&
+        !post.employerWebsiteUrl &&
+        !post.jobApplicationDeadline &&
+        !post.isRemoteRecruitment
     ) {
         return null;
     }
@@ -422,7 +430,10 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
                 </div>
             )}
 
-            {(workDetails.length > 0 || post.jobSalary) && (
+            {(workDetails.length > 0 ||
+                post.jobSalary ||
+                post.jobApplicationDeadline ||
+                post.isRemoteRecruitment) && (
                 <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
                     <h2 className="text-base font-bold">Warunki pracy</h2>
                     <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
@@ -445,9 +456,87 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
                                 <span>{post.jobSalary}</span>
                             </div>
                         )}
+
+                        {post.jobApplicationDeadline && (
+                            <div className="flex items-start gap-2">
+                                <CalendarClock
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    Termin aplikowania:{' '}
+                                    {formatDate(post.jobApplicationDeadline)}
+                                </span>
+                            </div>
+                        )}
+
+                        {post.isRemoteRecruitment && (
+                            <div className="flex items-start gap-2">
+                                <Globe2
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>Możliwa rekrutacja zdalna</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
+
+            {post.jobBenefits && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
+                    <h2 className="text-base font-bold">Benefity i wsparcie</h2>
+                    <p className="text-muted-foreground text-sm leading-6">
+                        {post.jobBenefits}
+                    </p>
+                </div>
+            )}
+
+            {(post.employerDescription ||
+                post.employerVerificationStatusLabel ||
+                post.employerWebsiteUrl) && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
+                    <h2 className="text-base font-bold">Pracodawca</h2>
+                    <div className="text-muted-foreground space-y-3 text-sm leading-6">
+                        {post.employerVerificationStatusLabel && (
+                            <div className="flex items-start gap-2">
+                                <BadgeCheck
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.employerVerificationStatusLabel}</span>
+                            </div>
+                        )}
+
+                        {post.employerDescription && <p>{post.employerDescription}</p>}
+
+                        {post.employerWebsiteUrl && (
+                            <Button asChild size="sm" variant="outline">
+                                <Link
+                                    href={post.employerWebsiteUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    Strona firmy
+                                    <ArrowUpRight
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            <div className="bg-muted/40 rounded-lg border p-4 text-sm leading-6 md:col-span-2">
+                <p className="font-bold">Informacja o rekrutacji</p>
+                <p className="text-muted-foreground mt-2">
+                    Drively prezentuje ogłoszenie informacyjnie i nie jest stroną
+                    umowy ani procesu rekrutacyjnego. Przed aplikowaniem sprawdź
+                    dane pracodawcy, warunki współpracy i sposób kontaktu.
+                </p>
+            </div>
         </div>
     );
 };
@@ -456,10 +545,11 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const paragraphs = getTextParagraphs(post.content);
     const displayAuthor = post.organizationName || post.authorName;
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
+    const contractType = post.jobContractTypeLabel || post.jobContractType;
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
     const experienceLevel =
         post.jobExperienceLevelLabel || post.jobExperienceLevel;
-    const workSummary = [workMode, post.jobWorkSystem, experienceLevel]
+    const workSummary = [contractType, workMode, post.jobWorkSystem, experienceLevel]
         .filter(Boolean)
         .join(' · ');
     const ratingSummary =
@@ -501,6 +591,13 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             {post.authorVerificationStatusLabel}
                         </Badge>
                     )}
+
+                    {post.kind === 'JOB_OFFER' &&
+                        post.employerVerificationStatusLabel && (
+                            <Badge variant="success">
+                                {post.employerVerificationStatusLabel}
+                            </Badge>
+                        )}
 
                     {post.licenseCategory && (
                         <Badge variant="secondary">
@@ -550,6 +647,12 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </Badge>
                     )}
 
+                    {post.kind === 'JOB_OFFER' && post.jobContractTypeLabel && (
+                        <Badge variant="secondary">
+                            {post.jobContractTypeLabel}
+                        </Badge>
+                    )}
+
                     {post.city && <Badge>{post.city}</Badge>}
 
                     {post.tags.map((tag) => (
@@ -573,6 +676,17 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         />
                         <span>{displayAuthor}</span>
                     </div>
+
+                    {post.kind === 'JOB_OFFER' &&
+                        post.employerVerificationStatusLabel && (
+                            <div className="flex items-center gap-2">
+                                <BadgeCheck
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.employerVerificationStatusLabel}</span>
+                            </div>
+                        )}
 
                     <div className="flex items-center gap-2">
                         <CalendarDays
@@ -706,6 +820,18 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 aria-hidden="true"
                             />
                             <span>{workSummary}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'JOB_OFFER' && post.jobApplicationDeadline && (
+                        <div className="flex items-center gap-2">
+                            <CalendarClock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Aplikuj do {formatDate(post.jobApplicationDeadline)}
+                            </span>
                         </div>
                     )}
 
