@@ -56,6 +56,8 @@ export const DriverZoneFilters = ({
             tematNauki,
             etapKursu,
             typCeny,
+            zakres,
+            poziomWplywu,
             typPracy,
             trybPracy,
             doswiadczenie,
@@ -73,6 +75,8 @@ export const DriverZoneFilters = ({
             tematNauki: parseAsString.withDefault(''),
             etapKursu: parseAsString.withDefault(''),
             typCeny: parseAsString.withDefault(''),
+            zakres: parseAsString.withDefault(''),
+            poziomWplywu: parseAsString.withDefault(''),
             typPracy: parseAsString.withDefault(''),
             trybPracy: parseAsString.withDefault(''),
             doswiadczenie: parseAsString.withDefault(''),
@@ -95,6 +99,11 @@ export const DriverZoneFilters = ({
     const setLearningCategory = createFilterValueSetter(setFilters, 'tematNauki');
     const setCourseStage = createFilterValueSetter(setFilters, 'etapKursu');
     const setPriceType = createFilterValueSetter(setFilters, 'typCeny');
+    const setLegalScope = createFilterValueSetter(setFilters, 'zakres');
+    const setLegalImpactLevel = createFilterValueSetter(
+        setFilters,
+        'poziomWplywu',
+    );
     const setJobOfferType = createFilterValueSetter(setFilters, 'typPracy');
     const setJobWorkMode = createFilterValueSetter(setFilters, 'trybPracy');
     const setJobExperienceLevel = createFilterValueSetter(
@@ -108,6 +117,7 @@ export const DriverZoneFilters = ({
     const setSort = createFilterValueSetter(setFilters, 'sortowanie');
     const sortOptions = getDriverZoneSortOptions(kind);
     const showMaterialFilters = kind === 'EDUCATIONAL_MATERIAL';
+    const showLegalUpdateFilters = kind === 'LEGAL_UPDATE';
     const showJobOfferFilters = kind === 'JOB_OFFER';
 
     return (
@@ -208,6 +218,32 @@ export const DriverZoneFilters = ({
                             options={filterOptions.priceTypes}
                             value={typCeny}
                             onValueChange={setPriceType}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+                    </>
+                )}
+
+                {showLegalUpdateFilters && (
+                    <>
+                        <SingleSelect
+                            label="Zakres aktualności"
+                            placeholder="Zakres"
+                            showLabel={false}
+                            options={filterOptions.legalScopes}
+                            value={zakres}
+                            onValueChange={setLegalScope}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Poziom wpływu"
+                            placeholder="Poziom wpływu"
+                            showLabel={false}
+                            options={filterOptions.legalImpactLevels}
+                            value={poziomWplywu}
+                            onValueChange={setLegalImpactLevel}
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />

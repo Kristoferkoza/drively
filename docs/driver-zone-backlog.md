@@ -25,31 +25,9 @@ Na przykład: jeśli kursant nie zdał egzaminu z powodu parkowania, można poka
 
 ## 3. Aktualności prawne
 
-### 🟡 24. Źródła i data aktualizacji
-
-Wpisy obsługują źródła, daty publikacji i aktualizacji na poziomie danych, ale publiczny widok aktualności nie eksponuje jeszcze pełnego standardu: data publikacji, data aktualizacji, autor/redakcja oraz źródła w jednolitym bloku.
-
-### ⬜ 25. Poziom wpływu zmiany
-
-Przy artykułach prawnych warto mieć etykietę:
-
-- informacyjna,
-- ważna dla kursantów,
-- ważna dla szkół,
-- ważna dla instruktorów,
-- ważna dla zawodowych kierowców.
-
-### ⬜ 26. Krótkie streszczenie „co to zmienia dla Ciebie?”
-
-Każda aktualność powinna mieć prosty blok: „Co to oznacza dla kursanta?”, „Co to oznacza dla szkoły?”, „Od kiedy obowiązuje?”.
-
 ### 🟡 27. Aktualności lokalne
 
-Wpisy mają pole miasta i filtr lokalizacji, ale nie ma jeszcze osobnego zakresu aktualności lokalnych ani struktury powiązanej z konkretnymi WORD-ami.
-
-### 🟡 28. Aktualności krajowe
-
-Aktualności bez miasta mogą działać jako krajowe, ale nie ma jeszcze jawnego pola zakresu `krajowe/lokalne`.
+Aktualności mają jawny zakres `krajowe/lokalne`, miasto i filtr zakresu. Do domknięcia zostaje struktura powiązana z konkretnymi WORD-ami.
 
 ### ⬜ 29. Alerty ważnych zmian
 
@@ -306,7 +284,7 @@ Działają wyszukiwanie, kategoria prawa jazdy, tag i miasto. Do domknięcia zos
 
 ### 🟡 94. Filtry aktualności
 
-Działają wyszukiwanie, tag, kategoria prawa jazdy i miasto. Do domknięcia zostają: data, jawny zakres krajowe/lokalne i ważność/poziom wpływu.
+Działają wyszukiwanie, tag, kategoria prawa jazdy, miasto, jawny zakres krajowe/lokalne i poziom wpływu. Do domknięcia zostają filtry po dacie publikacji, dacie obowiązywania i dacie ostatniej weryfikacji.
 
 ### 🟡 96. Sortowanie
 
@@ -424,10 +402,6 @@ Dla materiałów płatnych: cena, typ, autor, ocena, zakres.
 
 ## 16. Jakość treści
 
-### 🟡 121. Standard redakcyjny aktualności
-
-Aktualności mają podstawowe pola wpisu i źródła, ale nie ma jeszcze wymuszonego standardu: jasny tytuł, streszczenie, data, źródło, sekcja „co to oznacza”.
-
 ### 🟡 122. Standard materiałów edukacyjnych
 
 Materiały mają tytuł, streszczenie, treść, kategorię prawa jazdy, tagi i autora. Do domknięcia zostają strukturalne pola: cel, poziom, format i czas przerobienia.
@@ -435,14 +409,6 @@ Materiały mają tytuł, streszczenie, treść, kategorię prawa jazdy, tagi i a
 ### ⬜ 124. Oznaczanie nieaktualnych treści
 
 Treść może mieć status `nieaktualne`, ale nadal być widoczna jako archiwalna, jeśli ma wartość historyczną.
-
-### ⬜ 125. Data ostatniej weryfikacji
-
-Szczególnie dla artykułów prawnych i poradników formalnych.
-
-### ⬜ 126. Redakcyjne „sprawdzone przez”
-
-Przy ważnych poradnikach można pokazać osobę/rolę, która sprawdziła treść.
 
 ---
 
@@ -523,10 +489,6 @@ Czy użytkownicy wracają po pierwszym wejściu.
 ---
 
 ## 20. Bezpieczeństwo i odpowiedzialność
-
-### ⬜ 146. Disclaimer przy aktualnościach prawnych
-
-Krótka informacja, że treść ma charakter informacyjny i warto sprawdzać źródła urzędowe przy decyzjach formalnych.
 
 ### ⬜ 147. Disclaimer przy ofertach pracy
 

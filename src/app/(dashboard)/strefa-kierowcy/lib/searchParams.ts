@@ -11,6 +11,8 @@ export const loadDriverZoneSearchParams = createPaginationLoader({
     tematNauki: parseAsString.withDefault(''),
     etapKursu: parseAsString.withDefault(''),
     typCeny: parseAsString.withDefault(''),
+    zakres: parseAsString.withDefault(''),
+    poziomWplywu: parseAsString.withDefault(''),
     typPracy: parseAsString.withDefault(''),
     trybPracy: parseAsString.withDefault(''),
     doswiadczenie: parseAsString.withDefault(''),

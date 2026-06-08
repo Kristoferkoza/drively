@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { dateTimeSchema } from '@/lib/schemas/transforms';
+import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 export const driverZonePostKindSchema = z.enum([
     'EDUCATIONAL_MATERIAL',
@@ -96,6 +96,16 @@ export const driverZoneAuthorVerificationStatusSchema = z.enum([
     'DRIVELY_PARTNER',
 ]);
 
+export const driverZoneLegalUpdateScopeSchema = z.enum(['NATIONAL', 'LOCAL']);
+
+export const driverZoneLegalImpactLevelSchema = z.enum([
+    'INFORMATIONAL',
+    'IMPORTANT_FOR_LEARNERS',
+    'IMPORTANT_FOR_SCHOOLS',
+    'IMPORTANT_FOR_INSTRUCTORS',
+    'IMPORTANT_FOR_PROFESSIONAL_DRIVERS',
+]);
+
 export const driverZonePostSortSchema = z.enum([
     'NEWEST',
     'FEATURED',
@@ -147,6 +157,18 @@ export const driverZonePostSchema = z.object({
     sourceLabel: z.string(),
     sourceUrl: z.string(),
     externalUrl: z.string(),
+    legalScope: z.string(),
+    legalScopeLabel: z.string(),
+    legalImpactLevel: z.string(),
+    legalImpactLevelLabel: z.string(),
+    effectiveFrom: dateSchema.nullable(),
+    summaryForLearners: z.string(),
+    summaryForSchools: z.string(),
+    summaryForInstructors: z.string(),
+    summaryForProfessionalDrivers: z.string(),
+    lastVerifiedAt: dateTimeSchema.nullable(),
+    checkedByName: z.string(),
+    checkedByRole: z.string(),
     contactEmail: z.string(),
     contactPhone: z.string(),
     city: z.string(),
@@ -194,6 +216,7 @@ export const driverZonePostSchema = z.object({
     isReportedByMe: z.boolean(),
     tags: z.array(driverZoneFilterOptionSchema),
     publishedAt: dateTimeSchema.nullable(),
+    updatedAt: dateTimeSchema,
     expiresAt: dateTimeSchema.nullable(),
 });
 
@@ -432,6 +455,18 @@ export const driverZoneModerationSubmissionSchema = z.object({
     authorEmail: z.string(),
     organizationName: z.string(),
     externalUrl: z.string(),
+    legalScope: z.string(),
+    legalScopeLabel: z.string(),
+    legalImpactLevel: z.string(),
+    legalImpactLevelLabel: z.string(),
+    effectiveFrom: dateSchema.nullable(),
+    summaryForLearners: z.string(),
+    summaryForSchools: z.string(),
+    summaryForInstructors: z.string(),
+    summaryForProfessionalDrivers: z.string(),
+    lastVerifiedAt: dateTimeSchema.nullable(),
+    checkedByName: z.string(),
+    checkedByRole: z.string(),
     contactEmail: z.string(),
     contactPhone: z.string(),
     city: z.string(),
@@ -554,6 +589,8 @@ export const driverZonePostFilterOptionsSchema = z.object({
     learningCategories: z.array(driverZoneFilterOptionSchema),
     courseStages: z.array(driverZoneFilterOptionSchema),
     priceTypes: z.array(driverZoneFilterOptionSchema),
+    legalScopes: z.array(driverZoneFilterOptionSchema),
+    legalImpactLevels: z.array(driverZoneFilterOptionSchema),
     jobOfferTypes: z.array(driverZoneFilterOptionSchema),
     jobWorkModes: z.array(driverZoneFilterOptionSchema),
     jobExperienceLevels: z.array(driverZoneFilterOptionSchema),
@@ -586,6 +623,12 @@ export type DriverZoneCommercialLabel = z.infer<
 >;
 export type DriverZoneAuthorVerificationStatus = z.infer<
     typeof driverZoneAuthorVerificationStatusSchema
+>;
+export type DriverZoneLegalUpdateScope = z.infer<
+    typeof driverZoneLegalUpdateScopeSchema
+>;
+export type DriverZoneLegalImpactLevel = z.infer<
+    typeof driverZoneLegalImpactLevelSchema
 >;
 export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
 export type DriverZoneModerationAction = z.infer<

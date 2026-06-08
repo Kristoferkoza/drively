@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import {
+    AlertTriangle,
     ArrowRight,
     BadgeCheck,
     Banknote,
@@ -9,6 +10,7 @@ import {
     CalendarClock,
     CalendarDays,
     CircleDollarSign,
+    Globe2,
     GraduationCap,
     MapPin,
     Route,
@@ -82,6 +84,8 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                 </div>
 
                 {(post.licenseCategory ||
+                    post.legalScopeLabel ||
+                    post.legalImpactLevelLabel ||
                     post.materialTypeLabel ||
                     post.learningCategoryLabel ||
                     post.courseStageLabel ||
@@ -90,6 +94,18 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         {post.licenseCategory && (
                             <Badge variant="secondary">
                                 Kat. {post.licenseCategory}
+                            </Badge>
+                        )}
+
+                        {post.legalScopeLabel && (
+                            <Badge variant="secondary">
+                                {post.legalScopeLabel}
+                            </Badge>
+                        )}
+
+                        {post.legalImpactLevelLabel && (
+                            <Badge variant="secondary">
+                                {post.legalImpactLevelLabel}
                             </Badge>
                         )}
 
@@ -147,6 +163,40 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                 aria-hidden="true"
                             />
                             <span>{post.city}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'LEGAL_UPDATE' &&
+                        post.legalScopeLabel && (
+                            <div className="flex items-center gap-2">
+                                <Globe2
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.legalScopeLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'LEGAL_UPDATE' &&
+                        post.legalImpactLevelLabel && (
+                            <div className="flex items-center gap-2">
+                                <AlertTriangle
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.legalImpactLevelLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'LEGAL_UPDATE' && post.effectiveFrom && (
+                        <div className="flex items-center gap-2">
+                            <CalendarClock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Obowiązuje od {formatDate(post.effectiveFrom)}
+                            </span>
                         </div>
                     )}
 

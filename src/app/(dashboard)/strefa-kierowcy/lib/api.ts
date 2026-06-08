@@ -48,6 +48,8 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     courseStage?: string;
     priceType?: string;
     featuredOnly?: boolean;
+    legalScope?: string;
+    legalImpactLevel?: string;
     jobOfferType?: string;
     jobWorkMode?: string;
     jobExperienceLevel?: string;
@@ -74,6 +76,8 @@ const buildDriverZonePostsParams = ({
     courseStage,
     priceType,
     featuredOnly,
+    legalScope,
+    legalImpactLevel,
     jobOfferType,
     jobWorkMode,
     jobExperienceLevel,
@@ -93,6 +97,8 @@ const buildDriverZonePostsParams = ({
     courseStage,
     priceType,
     featuredOnly,
+    legalScope,
+    legalImpactLevel,
     jobOfferType,
     jobWorkMode,
     jobExperienceLevel,

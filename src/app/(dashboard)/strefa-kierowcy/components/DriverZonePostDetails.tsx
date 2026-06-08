@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import {
+    AlertTriangle,
     ArrowUpRight,
     BadgeCheck,
     Banknote,
@@ -9,6 +10,8 @@ import {
     CalendarClock,
     CalendarDays,
     CircleDollarSign,
+    FileCheck2,
+    Globe2,
     GraduationCap,
     LinkIcon,
     Mail,
@@ -185,6 +188,120 @@ const EducationalMaterialStructuredDetails = ({
     );
 };
 
+const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
+    if (post.kind !== 'LEGAL_UPDATE') return null;
+
+    const impactSummaries = [
+        { label: 'Dla kursanta', value: post.summaryForLearners },
+        { label: 'Dla szkoły', value: post.summaryForSchools },
+        { label: 'Dla instruktora', value: post.summaryForInstructors },
+        {
+            label: 'Dla kierowcy zawodowego',
+            value: post.summaryForProfessionalDrivers,
+        },
+    ].filter((item) => item.value);
+    const checkedBy = [post.checkedByName, post.checkedByRole]
+        .filter(Boolean)
+        .join(' · ');
+    const hasLegalMeta = Boolean(
+        post.legalScopeLabel ||
+            post.legalImpactLevelLabel ||
+            post.effectiveFrom ||
+            post.lastVerifiedAt ||
+            checkedBy,
+    );
+
+    return (
+        <div className="space-y-4">
+            {hasLegalMeta && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                    <h2 className="text-base font-bold">Standard aktualności</h2>
+                    <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
+                        {post.legalScopeLabel && (
+                            <div className="flex items-start gap-2">
+                                <Globe2
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>Zakres: {post.legalScopeLabel}</span>
+                            </div>
+                        )}
+
+                        {post.legalImpactLevelLabel && (
+                            <div className="flex items-start gap-2">
+                                <AlertTriangle
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>Wpływ: {post.legalImpactLevelLabel}</span>
+                            </div>
+                        )}
+
+                        {post.effectiveFrom && (
+                            <div className="flex items-start gap-2">
+                                <CalendarClock
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    Obowiązuje od {formatDate(post.effectiveFrom)}
+                                </span>
+                            </div>
+                        )}
+
+                        {post.lastVerifiedAt && (
+                            <div className="flex items-start gap-2">
+                                <FileCheck2
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    Zweryfikowano {formatDate(post.lastVerifiedAt)}
+                                </span>
+                            </div>
+                        )}
+
+                        {checkedBy && (
+                            <div className="flex items-start gap-2 md:col-span-2">
+                                <BadgeCheck
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>Sprawdzone przez: {checkedBy}</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {impactSummaries.length > 0 && (
+                <div className="grid gap-4 md:grid-cols-2">
+                    {impactSummaries.map((item) => (
+                        <div
+                            key={item.label}
+                            className="bg-muted/40 space-y-2 rounded-lg border p-4"
+                        >
+                            <h2 className="text-base font-bold">{item.label}</h2>
+                            <p className="text-muted-foreground text-sm leading-6">
+                                {item.value}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            <div className="bg-muted/40 rounded-lg border p-4 text-sm leading-6">
+                <p className="font-bold">Informacja prawna</p>
+                <p className="text-muted-foreground mt-2">
+                    Ta aktualność ma charakter informacyjny. Przy decyzjach
+                    formalnych sprawdź źródło urzędowe i datę obowiązywania
+                    komunikatu.
+                </p>
+            </div>
+        </div>
+    );
+};
+
 const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
     if (post.kind !== 'JOB_OFFER') return null;
 
@@ -320,6 +437,18 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </Badge>
                     )}
 
+                    {post.legalScopeLabel && (
+                        <Badge variant="secondary">
+                            {post.legalScopeLabel}
+                        </Badge>
+                    )}
+
+                    {post.legalImpactLevelLabel && (
+                        <Badge variant="secondary">
+                            {post.legalImpactLevelLabel}
+                        </Badge>
+                    )}
+
                     {post.materialTypeLabel && (
                         <Badge variant="secondary">
                             {post.materialTypeLabel}
@@ -379,6 +508,49 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 aria-hidden="true"
                             />
                             <span>{post.city}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'LEGAL_UPDATE' && post.legalScopeLabel && (
+                        <div className="flex items-center gap-2">
+                            <Globe2
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.legalScopeLabel}</span>
+                        </div>
+                    )}
+
+                    {post.kind === 'LEGAL_UPDATE' &&
+                        post.legalImpactLevelLabel && (
+                            <div className="flex items-center gap-2">
+                                <AlertTriangle
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.legalImpactLevelLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'LEGAL_UPDATE' && post.effectiveFrom && (
+                        <div className="flex items-center gap-2">
+                            <CalendarClock
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Obowiązuje od {formatDate(post.effectiveFrom)}
+                            </span>
+                        </div>
+                    )}
+
+                    {post.kind === 'LEGAL_UPDATE' && (
+                        <div className="flex items-center gap-2">
+                            <FileCheck2
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>Aktualizacja {formatDate(post.updatedAt)}</span>
                         </div>
                     )}
 
@@ -454,6 +626,8 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                 <EducationalMaterialStructuredDetails post={post} />
 
                 <JobOfferStructuredDetails post={post} />
+
+                <LegalUpdateStructuredDetails post={post} />
 
                 {post.kind === 'EDUCATIONAL_MATERIAL' && (
                     <MaterialRatingControl
