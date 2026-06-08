@@ -623,6 +623,11 @@ export const driverZoneModerationSubmissionQueueResponseSchema = z.object({
     totalCount: z.number().int().min(0),
 });
 
+export const driverZoneMySubmissionQueueResponseSchema = z.object({
+    items: z.array(driverZoneModerationSubmissionSchema),
+    totalCount: z.number().int().min(0),
+});
+
 export const driverZoneSubmissionModerationResponseSchema = z.object({
     uuid: z.uuid(),
     status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
@@ -780,6 +785,9 @@ export type DriverZoneModerationSubmission = z.infer<
 >;
 export type DriverZoneModerationSubmissionQueueResponse = z.infer<
     typeof driverZoneModerationSubmissionQueueResponseSchema
+>;
+export type DriverZoneMySubmissionQueueResponse = z.infer<
+    typeof driverZoneMySubmissionQueueResponseSchema
 >;
 export type DriverZoneSubmissionModerationResponse = z.infer<
     typeof driverZoneSubmissionModerationResponseSchema

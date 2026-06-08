@@ -192,11 +192,7 @@ OC, AC, assistance, przegląd, SKP, dowód rejestracyjny, CEPiK, szkoda, mandat,
 
 ### 🟡 72. Akceptacja/odrzucenie
 
-Działa publikacja i odrzucenie nowych zgłoszeń oraz przywracanie/archiwizacja zgłoszonych treści. Do domknięcia zostaje akcja „poproś o poprawki”.
-
-### 🟡 73. Powód odrzucenia
-
-Moderator wybiera powód i może dodać notatkę. Do domknięcia zostaje widok autora z powodem odrzucenia i instrukcją poprawy.
+Działa publikacja i odrzucenie nowych zgłoszeń, przywracanie/archiwizacja zgłoszonych treści oraz widok autora z informacją o statusie i powodzie odrzucenia. Do domknięcia zostaje akcja „poproś o poprawki”.
 
 ### 🟡 74. Historia zmian statusu
 
@@ -225,10 +221,6 @@ Staff ma dostęp do kolejek moderacyjnych i może publikować/odrzucać zgłosze
 ### 🟡 82. Moderator
 
 Staff może moderować, ale nie ma jeszcze osobnej roli moderatora z precyzyjnie ograniczonymi uprawnieniami.
-
-### 🟡 83. Autor zewnętrzny
-
-Zwykły użytkownik może zgłaszać materiały i oferty, ale nie ma jeszcze widoku „moje zgłoszenia” ze statusami i powodami odrzucenia.
 
 ### ⬜ 84. Firma transportowa
 

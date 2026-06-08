@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
-import { Compass } from 'lucide-react';
+import { ClipboardList, Compass } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
+
+import { driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSection';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
@@ -41,7 +45,17 @@ export default async function DriverZonePage() {
                 title="Strefa kierowcy"
                 description="Wybierz obszar, który chcesz przeglądać: materiały, aktualności prawne albo oferty pracy."
                 iconColor="green"
-            />
+            >
+                <Button asChild size="sm" variant="outline">
+                    <Link href={driverZoneRoutes.mySubmissions.format()}>
+                        <ClipboardList
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        Moje zgłoszenia
+                    </Link>
+                </Button>
+            </DashboardHeader>
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { BookmarkCheck, CheckCircle2, Plus } from 'lucide-react';
+import { BookmarkCheck, CheckCircle2, ClipboardList, Plus } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -184,15 +184,28 @@ export const DriverZoneKindPage = async ({
                     )}
 
                     {submissionAction && (
-                        <Button asChild size="sm">
-                            <Link href={submissionAction.href}>
-                                <Plus
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                {submissionAction.label}
-                            </Link>
-                        </Button>
+                        <>
+                            <Button asChild size="sm" variant="outline">
+                                <Link
+                                    href={driverZoneRoutes.mySubmissions.format()}
+                                >
+                                    <ClipboardList
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    Moje zgłoszenia
+                                </Link>
+                            </Button>
+                            <Button asChild size="sm">
+                                <Link href={submissionAction.href}>
+                                    <Plus
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    {submissionAction.label}
+                                </Link>
+                            </Button>
+                        </>
                     )}
                 </div>
             </DashboardHeader>

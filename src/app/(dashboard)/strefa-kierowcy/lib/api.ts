@@ -8,6 +8,7 @@ import {
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationResolveResponseSchema,
     driverZoneModerationSubmissionQueueResponseSchema,
+    driverZoneMySubmissionQueueResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
@@ -19,6 +20,7 @@ import {
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationResolveResponse,
     type DriverZoneModerationSubmissionQueueResponse,
+    type DriverZoneMySubmissionQueueResponse,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
@@ -167,6 +169,16 @@ export const getDriverZoneModerationSubmissions = async (
     return queryRequired(
         driverZoneApiPaths.moderationSubmissions.format(),
         driverZoneModerationSubmissionQueueResponseSchema,
+        { params: buildDriverZonePaginationParams(params) },
+    );
+};
+
+export const getDriverZoneMySubmissions = async (
+    params: DriverZonePaginationParams,
+): Promise<DriverZoneMySubmissionQueueResponse> => {
+    return queryRequired(
+        driverZoneApiPaths.mySubmissions.format(),
+        driverZoneMySubmissionQueueResponseSchema,
         { params: buildDriverZonePaginationParams(params) },
     );
 };
