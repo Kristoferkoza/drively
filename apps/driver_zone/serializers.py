@@ -30,6 +30,7 @@ from apps.driver_zone.models import (
     DriverZoneSavedJobOffer,
     DriverZoneTag,
 )
+from apps.driver_zone.validators import validate_driver_zone_submission_policy
 
 
 class DriverZoneSubmissionTagMixin:
@@ -237,14 +238,33 @@ class DriverZoneEducationalMaterialSubmissionSerializer(
             attrs["price_amount"] = None
             attrs["price_currency"] = price_currency or "PLN"
             attrs["purchase_url"] = purchase_url
-            return attrs
-
-        if price_amount is None:
+        elif price_amount is None:
             raise serializers.ValidationError(
                 {"priceAmount": ["Podaj cenę materiału płatnego albo freemium."]}
             )
+        else:
+            attrs["price_currency"] = price_currency or "PLN"
 
-        attrs["price_currency"] = price_currency or "PLN"
+        validate_driver_zone_submission_policy(
+            text_fields=[
+                ("title", "Tytuł", attrs.get("title", "")),
+                ("excerpt", "Krótki opis", attrs.get("excerpt", "")),
+                ("content", "Pełniejszy opis materiału", attrs.get("content", "")),
+                ("learningGoal", "Cel materiału", attrs.get("learning_goal", "")),
+                ("practiceTasks", "Zadania po materiale", attrs.get("practice_tasks", "")),
+                (
+                    "recommendedAfterProblem",
+                    "Polecaj po problemie",
+                    attrs.get("recommended_after_problem", ""),
+                ),
+                ("authorBio", "Bio autora", attrs.get("author_bio", "")),
+            ],
+            url_fields=[
+                ("externalUrl", "Link do materiału", attrs.get("external_url", "")),
+                ("purchaseUrl", "Link do zakupu lub oferty", purchase_url),
+                ("authorUrl", "Link do autora", attrs.get("author_url", "")),
+            ],
+        )
 
         return attrs
 
@@ -453,6 +473,34 @@ class DriverZoneJobOfferSubmissionSerializer(
                     ]
                 }
             )
+
+        validate_driver_zone_submission_policy(
+            text_fields=[
+                ("title", "Tytuł", attrs.get("title", "")),
+                ("excerpt", "Krótki opis", attrs.get("excerpt", "")),
+                ("content", "Opis oferty", attrs.get("content", "")),
+                (
+                    "employerDescription",
+                    "Krótki opis pracodawcy",
+                    attrs.get("employer_description", ""),
+                ),
+                ("jobRequirements", "Wymagania", attrs.get("job_requirements", "")),
+                (
+                    "jobResponsibilities",
+                    "Obowiązki",
+                    attrs.get("job_responsibilities", ""),
+                ),
+                ("jobBenefits", "Benefity i wsparcie", attrs.get("job_benefits", "")),
+            ],
+            url_fields=[
+                (
+                    "employerWebsiteUrl",
+                    "Strona firmy",
+                    attrs.get("employer_website_url", ""),
+                ),
+                ("externalUrl", "Link do aplikowania", attrs.get("external_url", "")),
+            ],
+        )
 
         return attrs
 

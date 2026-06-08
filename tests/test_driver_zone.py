@@ -1407,6 +1407,86 @@ def test_material_submission_rejects_unknown_tags():
     assert DriverZonePost.objects.count() == 0
 
 
+def test_material_submission_rejects_too_many_inline_links():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Zbiór materiałów o parkowaniu równoległym",
+            "excerpt": "Poradnik zbierający kilka źródeł do spokojnej nauki parkowania.",
+            "content": (
+                "Materiał opisuje plan nauki parkowania i odsyła do zbyt wielu "
+                "adresów: https://example.com/a https://example.com/b "
+                "https://example.com/c https://example.com/d."
+            ),
+            "materialType": DriverZoneMaterialType.ARTICLE,
+            "learningCategory": DriverZoneLearningCategory.PARKING,
+            "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "priceType": DriverZoneMaterialPriceType.FREE,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimatedLearningMinutes": 20,
+            "learningGoal": "Kursant wie, jak rozłożyć naukę parkowania na krótkie ćwiczenia.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "nonFieldErrors" in response.data
+    assert DriverZonePost.objects.count() == 0
+
+
+def test_material_submission_rejects_shortened_links():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Materiał wideo o obserwacji na rondach",
+            "excerpt": "Poradnik dla kursantów, którzy chcą lepiej ćwiczyć obserwację na rondach.",
+            "content": "Materiał opisuje obserwację znaków, pasów ruchu i martwych pól przed wjazdem oraz zjazdem z ronda.",
+            "externalUrl": "https://bit.ly/ronda-demo",
+            "materialType": DriverZoneMaterialType.VIDEO,
+            "learningCategory": DriverZoneLearningCategory.ROUNDABOUTS,
+            "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "priceType": DriverZoneMaterialPriceType.FREE,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimatedLearningMinutes": 20,
+            "learningGoal": "Kursant wie, jak przygotować obserwację przed wjazdem na rondo.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "externalUrl" in response.data
+    assert DriverZonePost.objects.count() == 0
+
+
+def test_material_submission_rejects_passing_guarantees():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/educational-material-submissions/",
+        {
+            "title": "Gwarancja zdania egzaminu praktycznego",
+            "excerpt": "Poradnik dla kursantów szukających uporządkowania nauki przed egzaminem.",
+            "content": "Materiał opisuje legalne sposoby przygotowania, analizę błędów i plan pracy z instruktorem przed kolejnym podejściem.",
+            "materialType": DriverZoneMaterialType.ARTICLE,
+            "learningCategory": DriverZoneLearningCategory.PRACTICAL_EXAM,
+            "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "priceType": DriverZoneMaterialPriceType.FREE,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimatedLearningMinutes": 20,
+            "learningGoal": "Kursant wie, jak uczciwie zaplanować powtórkę przed egzaminem.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "title" in response.data
+    assert DriverZonePost.objects.count() == 0
+
+
 def test_driver_zone_post_list_hides_expired_job_offers():
     active_post = create_post(
         kind=DriverZonePostKind.JOB_OFFER,
@@ -1711,6 +1791,66 @@ def test_job_offer_submission_rejects_past_application_deadline():
         ).count()
         == 0
     )
+
+
+def test_job_offer_submission_rejects_shortened_application_links():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B do dostaw miejskich",
+            "excerpt": "Oferta dla kierowców szukających lokalnej pracy w dostawach miejskich.",
+            "content": "Firma szuka kierowcy do lokalnych dostaw miejskich z jasnym grafikiem i wdrożeniem stanowiskowym dla nowych osób.",
+            "organizationName": "Demo Delivery",
+            "externalUrl": "https://tinyurl.com/rekrutacja-demo",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
+            "jobRequirements": "Prawo jazdy kat. B, punktualność i kultura osobista.",
+            "jobResponsibilities": "Realizacja dostaw miejskich i dbanie o samochód służbowy.",
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne",
+            "jobSalary": "Nie podano",
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "externalUrl" in response.data
+    assert DriverZonePost.objects.count() == 0
+
+
+def test_job_offer_submission_rejects_illegal_document_promises():
+    client = authenticated_client()
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B do dostaw miejskich",
+            "excerpt": "Oferta dla kierowców szukających lokalnej pracy w dostawach miejskich.",
+            "content": "Firma szuka kierowcy, a w ogłoszeniu nie można obiecywać usługi typu kup prawo jazdy ani obchodzenia egzaminu.",
+            "organizationName": "Demo Delivery",
+            "externalUrl": "https://example.com/rekrutacja",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
+            "jobRequirements": "Prawo jazdy kat. B, punktualność i kultura osobista.",
+            "jobResponsibilities": "Realizacja dostaw miejskich i dbanie o samochód służbowy.",
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne",
+            "jobSalary": "Nie podano",
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "content" in response.data
+    assert DriverZonePost.objects.count() == 0
 
 
 def test_user_can_list_own_driver_zone_submissions_with_status_details():
