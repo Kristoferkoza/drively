@@ -3,6 +3,9 @@ import { path } from '@/server/path';
 export const driverZoneApiPaths = {
     posts: path('/api/v1/driver-zone/posts/'),
     postDetail: path('/api/v1/driver-zone/posts/{postUuid}/'),
+    postCtaRedirect: path(
+        '/api/v1/driver-zone/posts/{postUuid}/cta-redirect/',
+    ),
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
     postFilters: path('/api/v1/driver-zone/post-filters/'),
     savedMaterials: path('/api/v1/driver-zone/saved-materials/'),

@@ -280,7 +280,7 @@ Działają wyszukiwanie, tag, kategoria prawa jazdy, miasto, jawny zakres krajow
 
 ### 🟡 96. Sortowanie
 
-Działa `Najnowsze`, `Polecane` oraz `Najwyżej oceniane` dla materiałów. Do domknięcia zostają: najpopularniejsze, najbliżej użytkownika oraz ewentualne dodatkowe sortowania zależne od analityki.
+Działa `Najnowsze`, `Polecane`, `Najpopularniejsze` oraz `Najwyżej oceniane` dla materiałów. Do domknięcia zostają: najbliżej użytkownika oraz ewentualne dodatkowe sortowania zależne od bardziej szczegółowej analityki.
 
 ---
 
@@ -450,17 +450,9 @@ Istnieją liczniki zgłoszeń i kolejki, ale nie ma jeszcze dashboardu statystyk
 
 ## 19. Analityka produktu
 
-### ⬜ 140. Liczba wyświetleń wpisu
+### 🟡 142. Konwersja ofert pracy
 
-Do sortowania popularności i oceny wartości treści.
-
-### ⬜ 141. Kliknięcia w CTA
-
-Dla materiałów i ofert pracy: ile osób kliknęło „Przejdź do materiału” albo „Aplikuj”.
-
-### ⬜ 142. Konwersja ofert pracy
-
-Ile osób otworzyło ofertę, zapisało ją, kliknęło kontakt.
+Wpisy mają już licznik wyświetleń szczegółów i kliknięć w śledzone CTA, a oferty pracy można zapisywać na później. Do domknięcia zostaje osobny widok konwersji ofert pracy i rozbicie kontaktów na typy akcji.
 
 ### ⬜ 143. Najpopularniejsze tematy
 

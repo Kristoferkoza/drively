@@ -10,6 +10,7 @@ import {
     CalendarClock,
     CalendarDays,
     CircleDollarSign,
+    Eye,
     FileCheck2,
     Gauge,
     Globe2,
@@ -17,6 +18,7 @@ import {
     LinkIcon,
     Mail,
     MapPin,
+    MousePointerClick,
     Phone,
     Route,
     School,
@@ -32,6 +34,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
 import { formatDate } from '@/lib/formatters/date';
+import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import type { DriverZonePost } from '../lib/schemas';
 import {
@@ -52,6 +55,14 @@ interface DriverZonePostDetailsProps {
 interface StructuredDetailsProps {
     post: DriverZonePost;
 }
+
+const getDriverZoneCtaRedirectHref = (
+    postUuid: string,
+    target: 'author' | 'employer' | 'external' | 'purchase' | 'source',
+): string => {
+    const baseHref = driverZoneApiPaths.postCtaRedirect.format({ postUuid });
+    return `${baseHref}?target=${target}`;
+};
 
 const getTextParagraphs = (value: string): string[] =>
     value
@@ -240,7 +251,10 @@ const EducationalMaterialStructuredDetails = ({
                         {post.authorUrl && (
                             <Button asChild size="sm" variant="outline">
                                 <Link
-                                    href={post.authorUrl}
+                                    href={getDriverZoneCtaRedirectHref(
+                                        post.uuid,
+                                        'author',
+                                    )}
                                     target="_blank"
                                     rel="noreferrer"
                                 >
@@ -540,7 +554,10 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
                         {post.employerWebsiteUrl && (
                             <Button asChild size="sm" variant="outline">
                                 <Link
-                                    href={post.employerWebsiteUrl}
+                                    href={getDriverZoneCtaRedirectHref(
+                                        post.uuid,
+                                        'employer',
+                                    )}
                                     target="_blank"
                                     rel="noreferrer"
                                 >
@@ -728,6 +745,24 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             {formatDate(post.publishedAt, { long: true })}
                         </span>
                     </div>
+
+                    <div className="flex items-center gap-2">
+                        <Eye
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span>{post.viewCount} wyświetleń</span>
+                    </div>
+
+                    {post.ctaClickCount > 0 && (
+                        <div className="flex items-center gap-2">
+                            <MousePointerClick
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.ctaClickCount} kliknięć CTA</span>
+                        </div>
+                    )}
 
                     {post.city && (
                         <div className="flex items-center gap-2">
@@ -941,7 +976,10 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             {post.externalUrl && (
                                 <Button asChild>
                                     <Link
-                                        href={post.externalUrl}
+                                        href={getDriverZoneCtaRedirectHref(
+                                        post.uuid,
+                                        'external',
+                                    )}
                                         target="_blank"
                                         rel="noreferrer"
                                     >
@@ -959,7 +997,10 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             {post.purchaseUrl && (
                                 <Button asChild variant="outline">
                                     <Link
-                                        href={post.purchaseUrl}
+                                        href={getDriverZoneCtaRedirectHref(
+                                        post.uuid,
+                                        'purchase',
+                                    )}
                                         target="_blank"
                                         rel="noreferrer"
                                     >
@@ -1005,7 +1046,10 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             {post.sourceUrl && (
                                 <Button asChild variant="outline">
                                     <Link
-                                        href={post.sourceUrl}
+                                        href={getDriverZoneCtaRedirectHref(
+                                        post.uuid,
+                                        'source',
+                                    )}
                                         target="_blank"
                                         rel="noreferrer"
                                     >

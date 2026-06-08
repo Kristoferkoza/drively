@@ -47,6 +47,12 @@ Job offers now render employer and recruitment trust metadata from the backend: 
 
 The job-offer list exposes `Status firmy` and `Typ umowy` filters. These map to `employerVerificationStatus` and `jobContractType` and use backend filter options, so the UI shows only values available for published job offers. The job-offer submission form sends the same metadata, requires a contract type and lets the author add employer description, website, benefits, application deadline and remote-recruitment information.
 
+## Implemented product analytics
+
+Public post payloads now include `viewCount` and `ctaClickCount`. Opening a detail page increments the view counter on the backend, and external CTA links on details go through the tracked backend redirect for `external`, `purchase`, `source`, `employer` and `author` targets. Cards and details show the counters so staff can quickly identify popular materials, legal updates and job offers.
+
+The list filter exposes `Najpopularniejsze`, mapped to `sort=POPULAR`. This works for every Driver Zone section and orders content by views, CTA clicks and publication date. It complements the existing `Najnowsze`, `Polecane` and material-only `Najwyżej oceniane` options.
+
 ## Moderation rules
 
 Legal updates are admin-only content. They should include a source label or source URL whenever the update references external legal information.
@@ -95,7 +101,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneFilters` owns URL-synchronized filters for list pages.
 - `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
-- `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout.
+- `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout and tracked external CTA redirect links.
 - `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
 - `JobOfferSubmissionForm` owns the client-side form composition for job-offer submissions and delegates persistence to `lib/actions.ts`.
 - `SavedMaterialButton` owns the save/remove form for educational materials and is rendered from material cards and details.

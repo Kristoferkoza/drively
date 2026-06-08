@@ -10,10 +10,12 @@ import {
     CalendarClock,
     CalendarDays,
     CircleDollarSign,
+    Eye,
     Globe2,
     GraduationCap,
     Gauge,
     MapPin,
+    MousePointerClick,
     Route,
     Star,
     TimerReset,
@@ -372,6 +374,24 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             {formatDate(post.publishedAt, { long: true })}
                         </span>
                     </div>
+
+                    <div className="flex items-center gap-2">
+                        <Eye
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span>{post.viewCount} wyświetleń</span>
+                    </div>
+
+                    {post.ctaClickCount > 0 && (
+                        <div className="flex items-center gap-2">
+                            <MousePointerClick
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.ctaClickCount} kliknięć CTA</span>
+                        </div>
+                    )}
 
                     {post.kind === 'JOB_OFFER' && post.jobApplicationDeadline && (
                         <div className="flex items-center gap-2">

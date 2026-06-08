@@ -136,6 +136,7 @@ export const driverZonePostSortSchema = z.enum([
     'NEWEST',
     'FEATURED',
     'HIGHEST_RATED',
+    'POPULAR',
 ]);
 
 export const driverZoneModerationActionSchema = z.enum(['RESTORE', 'ARCHIVE']);
@@ -257,6 +258,8 @@ export const driverZonePostSchema = z.object({
     isCompleted: z.boolean(),
     ratingAverage: z.number().min(0).max(5),
     ratingCount: z.number().int().min(0),
+    viewCount: z.number().int().min(0),
+    ctaClickCount: z.number().int().min(0),
     myRating: z.number().int().min(1).max(5).nullable(),
     isFeatured: z.boolean(),
     isReportedByMe: z.boolean(),
@@ -608,6 +611,8 @@ export const driverZoneModerationSubmissionSchema = z.object({
     moderationNote: z.string(),
     rejectionReason: z.string(),
     rejectionReasonLabel: z.string(),
+    viewCount: z.number().int().min(0),
+    ctaClickCount: z.number().int().min(0),
     tags: z.array(driverZoneFilterOptionSchema),
     createdAt: dateTimeSchema,
     updatedAt: dateTimeSchema,
@@ -650,6 +655,8 @@ export const driverZoneModerationPostSchema = z.object({
     city: z.string(),
     licenseCategory: z.string(),
     reportCount: z.number().int().min(0),
+    viewCount: z.number().int().min(0),
+    ctaClickCount: z.number().int().min(0),
     moderationNote: z.string(),
     publishedAt: dateTimeSchema.nullable(),
     updatedAt: dateTimeSchema,
