@@ -15,6 +15,8 @@ from .choices import (
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
     DriverZoneLearningCategory,
+    DriverZoneLegalImpactLevel,
+    DriverZoneLegalUpdateScope,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
@@ -61,6 +63,24 @@ class DriverZonePost(models.Model):
     organization_name = models.CharField(max_length=150, blank=True)
     source_label = models.CharField(max_length=120, blank=True)
     source_url = models.URLField(blank=True)
+    legal_scope = models.CharField(
+        max_length=20,
+        choices=DriverZoneLegalUpdateScope.choices,
+        blank=True,
+    )
+    legal_impact_level = models.CharField(
+        max_length=50,
+        choices=DriverZoneLegalImpactLevel.choices,
+        blank=True,
+    )
+    effective_from = models.DateField(null=True, blank=True)
+    summary_for_learners = models.CharField(max_length=500, blank=True)
+    summary_for_schools = models.CharField(max_length=500, blank=True)
+    summary_for_instructors = models.CharField(max_length=500, blank=True)
+    summary_for_professional_drivers = models.CharField(max_length=500, blank=True)
+    last_verified_at = models.DateTimeField(null=True, blank=True)
+    checked_by_name = models.CharField(max_length=150, blank=True)
+    checked_by_role = models.CharField(max_length=120, blank=True)
     external_url = models.URLField(blank=True)
     contact_email = models.EmailField(blank=True)
     contact_phone = models.CharField(max_length=40, blank=True)
@@ -193,6 +213,18 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "commercial_label"),
                 name="dz_post_commercial_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "legal_scope"),
+                name="dz_post_legal_scope_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "legal_impact_level"),
+                name="dz_post_legal_impact_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "effective_from"),
+                name="dz_post_effective_idx",
             ),
             models.Index(
                 fields=("status", "kind", "job_offer_type"),

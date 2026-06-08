@@ -7,6 +7,8 @@ from apps.driver_zone.choices import (
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneLearningCategory,
+    DriverZoneLegalImpactLevel,
+    DriverZoneLegalUpdateScope,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
@@ -68,6 +70,39 @@ def get_demo_driver_zone_post_expires_at(item):
         return item.get("expires_at")
 
     return item.get("expires_at", published_at + timedelta(days=30))
+
+
+def get_demo_legal_update_metadata(item, now):
+    if item["kind"] != DriverZonePostKind.LEGAL_UPDATE:
+        return {}
+
+    return {
+        "legal_scope": item.get("legal_scope", DriverZoneLegalUpdateScope.NATIONAL),
+        "legal_impact_level": item.get(
+            "legal_impact_level",
+            DriverZoneLegalImpactLevel.INFORMATIONAL,
+        ),
+        "effective_from": item.get("effective_from", (now - timedelta(days=1)).date()),
+        "summary_for_learners": item.get(
+            "summary_for_learners",
+            "Sprawdź, czy dana zmiana dotyczy Twojego etapu kursu i zachowaj link do źródła przed kontaktem z urzędem albo WORD-em.",
+        ),
+        "summary_for_schools": item.get(
+            "summary_for_schools",
+            "Szkoła może wykorzystać wpis jako przypomnienie dla kursantów i instruktorów, ale powinna zweryfikować szczegóły w źródle urzędowym.",
+        ),
+        "summary_for_instructors": item.get(
+            "summary_for_instructors",
+            "Instruktor może omówić zmianę na najbliższych jazdach, zwłaszcza jeśli wpływa na przygotowanie do egzaminu.",
+        ),
+        "summary_for_professional_drivers": item.get(
+            "summary_for_professional_drivers",
+            "Jeśli zmiana dotyczy pracy zawodowej, sprawdź dodatkowe wymagania dokumentowe i terminy w źródle pierwotnym.",
+        ),
+        "last_verified_at": item.get("last_verified_at", now),
+        "checked_by_name": item.get("checked_by_name", "Redakcja Drively"),
+        "checked_by_role": item.get("checked_by_role", "Zespół redakcyjny"),
+    }
 
 
 def get_demo_material_metadata(item):
@@ -134,6 +169,22 @@ def create_demo_driver_zone_posts(
             "organization_name": "Drively",
             "source_label": "Komunikat redakcyjny",
             "source_url": "https://www.gov.pl/web/infrastruktura",
+            "legal_scope": DriverZoneLegalUpdateScope.LOCAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+            "effective_from": (now + timedelta(days=7)).date(),
+            "summary_for_learners": (
+                "Przed zapisem na egzamin sprawdź profil PKK i dokument tożsamości, "
+                "bo brak danych może oznaczać konieczność zmiany terminu."
+            ),
+            "summary_for_schools": (
+                "Warto przypomnieć kursantom o kontroli danych przed wysłaniem ich "
+                "na egzamin państwowy."
+            ),
+            "summary_for_instructors": (
+                "Instruktor może dodać kontrolę dokumentów do rozmowy po ostatniej "
+                "jeździe przed egzaminem."
+            ),
+            "city": "Warszawa",
             "license_category": "B",
             "tags": ["formalnosci", "word", "egzamin-praktyczny"],
             "published_at": now - timedelta(days=1, hours=2),
@@ -156,6 +207,13 @@ def create_demo_driver_zone_posts(
             "organization_name": "Drively",
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.INFORMATIONAL,
+            "effective_from": (now - timedelta(days=1)).date(),
+            "summary_for_learners": (
+                "PKK jest nadal podstawowym identyfikatorem kursanta, więc przed "
+                "ważnymi etapami kursu sprawdź jego kompletność w szkole lub urzędzie."
+            ),
             "license_category": "B",
             "tags": ["formalnosci", "word"],
             "published_at": now - timedelta(days=2, hours=3),
@@ -178,6 +236,13 @@ def create_demo_driver_zone_posts(
             "organization_name": "Drively",
             "source_label": "Aktualność redakcyjna",
             "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+            "effective_from": (now - timedelta(days=4)).date(),
+            "summary_for_learners": (
+                "Zapamiętaj strukturę egzaminu i dokumenty, które musisz mieć przy "
+                "sobie, zamiast uczyć się zasad organizacyjnych w dniu egzaminu."
+            ),
             "license_category": "B",
             "tags": ["egzamin-teoretyczny", "word", "checklista"],
             "published_at": now - timedelta(days=4),
@@ -199,6 +264,13 @@ def create_demo_driver_zone_posts(
             "organization_name": "Drively",
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+            "effective_from": (now - timedelta(days=6)).date(),
+            "summary_for_learners": (
+                "Po pozytywnym wyniku zaplanuj opłatę za dokument i sprawdzaj status "
+                "sprawy, zanim zaczniesz samodzielnie jeździć."
+            ),
             "license_category": "B",
             "tags": ["po-egzaminie", "formalnosci", "bezpieczenstwo"],
             "published_at": now - timedelta(days=6, hours=4),
@@ -219,6 +291,21 @@ def create_demo_driver_zone_posts(
             "author_name": "Redakcja Drively",
             "organization_name": "Drively",
             "source_label": "Zasady publikacji Drively",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_SCHOOLS,
+            "effective_from": (now - timedelta(days=8)).date(),
+            "summary_for_learners": (
+                "Przy zmianach egzaminacyjnych najpierw sprawdź datę publikacji, "
+                "datę obowiązywania i źródło komunikatu."
+            ),
+            "summary_for_schools": (
+                "To przypomnienie, żeby materiały dla kursantów rozdzielały poradę "
+                "redakcyjną od komunikatów urzędowych."
+            ),
+            "summary_for_instructors": (
+                "Instruktorzy mogą wykorzystywać wpis jako checklistę rozmowy o tym, "
+                "jak odróżniać plotki egzaminacyjne od potwierdzonych zmian."
+            ),
             "tags": ["egzamin-praktyczny", "word"],
             "published_at": now - timedelta(days=8),
         },
@@ -680,6 +767,7 @@ def create_demo_driver_zone_posts(
         tag_slugs = item["tags"]
         status = item.get("status", DriverZonePostStatus.PUBLISHED)
         material_metadata = get_demo_material_metadata(item)
+        legal_metadata = get_demo_legal_update_metadata(item, now)
         post, _ = DriverZonePost.objects.update_or_create(
             title=item["title"],
             defaults={
@@ -692,6 +780,16 @@ def create_demo_driver_zone_posts(
                 "organization_name": item.get("organization_name", ""),
                 "source_label": item.get("source_label", ""),
                 "source_url": item.get("source_url", ""),
+                "legal_scope": legal_metadata.get("legal_scope", ""),
+                "legal_impact_level": legal_metadata.get("legal_impact_level", ""),
+                "effective_from": legal_metadata.get("effective_from"),
+                "summary_for_learners": legal_metadata.get("summary_for_learners", ""),
+                "summary_for_schools": legal_metadata.get("summary_for_schools", ""),
+                "summary_for_instructors": legal_metadata.get("summary_for_instructors", ""),
+                "summary_for_professional_drivers": legal_metadata.get("summary_for_professional_drivers", ""),
+                "last_verified_at": legal_metadata.get("last_verified_at"),
+                "checked_by_name": legal_metadata.get("checked_by_name", ""),
+                "checked_by_role": legal_metadata.get("checked_by_role", ""),
                 "external_url": item.get("external_url", ""),
                 "contact_email": item.get("contact_email", ""),
                 "contact_phone": item.get("contact_phone", ""),

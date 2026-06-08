@@ -13,6 +13,8 @@ from apps.driver_zone.choices import (
     DriverZoneJobSalaryRange,
     DriverZoneJobWorkMode,
     DriverZoneLearningCategory,
+    DriverZoneLegalImpactLevel,
+    DriverZoneLegalUpdateScope,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
@@ -41,6 +43,8 @@ class DriverZonePostFilters:
     learning_category: str = ""
     course_stage: str = ""
     price_type: str = ""
+    legal_scope: str = ""
+    legal_impact_level: str = ""
     job_offer_type: str = ""
     job_work_mode: str = ""
     job_experience_level: str = ""
@@ -75,6 +79,8 @@ class DriverZoneFilterOptions:
     learning_categories: Iterable[DriverZoneFilterOption]
     course_stages: Iterable[DriverZoneFilterOption]
     price_types: Iterable[DriverZoneFilterOption]
+    legal_scopes: Iterable[DriverZoneFilterOption]
+    legal_impact_levels: Iterable[DriverZoneFilterOption]
     job_offer_types: Iterable[DriverZoneFilterOption]
     job_work_modes: Iterable[DriverZoneFilterOption]
     job_experience_levels: Iterable[DriverZoneFilterOption]
@@ -385,6 +391,14 @@ def filter_driver_zone_posts(
             | Q(learning_category__icontains=search)
             | Q(course_stage__icontains=search)
             | Q(price_type__icontains=search)
+            | Q(legal_scope__icontains=search)
+            | Q(legal_impact_level__icontains=search)
+            | Q(summary_for_learners__icontains=search)
+            | Q(summary_for_schools__icontains=search)
+            | Q(summary_for_instructors__icontains=search)
+            | Q(summary_for_professional_drivers__icontains=search)
+            | Q(checked_by_name__icontains=search)
+            | Q(checked_by_role__icontains=search)
             | Q(job_offer_type__icontains=search)
             | Q(job_requirements__icontains=search)
             | Q(job_responsibilities__icontains=search)
@@ -417,6 +431,12 @@ def filter_driver_zone_posts(
 
     if filters.price_type in DriverZoneMaterialPriceType.values:
         queryset = queryset.filter(price_type=filters.price_type)
+
+    if filters.legal_scope in DriverZoneLegalUpdateScope.values:
+        queryset = queryset.filter(legal_scope=filters.legal_scope)
+
+    if filters.legal_impact_level in DriverZoneLegalImpactLevel.values:
+        queryset = queryset.filter(legal_impact_level=filters.legal_impact_level)
 
     if filters.job_offer_type in DriverZoneJobOfferType.values:
         queryset = queryset.filter(job_offer_type=filters.job_offer_type)
@@ -530,6 +550,20 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("price_type", flat=True)
         .distinct(),
     )
+    legal_scopes = get_choice_filter_options(
+        choices=DriverZoneLegalUpdateScope,
+        values=queryset.exclude(legal_scope="")
+        .order_by("legal_scope")
+        .values_list("legal_scope", flat=True)
+        .distinct(),
+    )
+    legal_impact_levels = get_choice_filter_options(
+        choices=DriverZoneLegalImpactLevel,
+        values=queryset.exclude(legal_impact_level="")
+        .order_by("legal_impact_level")
+        .values_list("legal_impact_level", flat=True)
+        .distinct(),
+    )
     job_offer_types = get_choice_filter_options(
         choices=DriverZoneJobOfferType,
         values=queryset.exclude(job_offer_type="")
@@ -571,6 +605,8 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         learning_categories=learning_categories,
         course_stages=course_stages,
         price_types=price_types,
+        legal_scopes=legal_scopes,
+        legal_impact_levels=legal_impact_levels,
         job_offer_types=job_offer_types,
         job_work_modes=job_work_modes,
         job_experience_levels=job_experience_levels,

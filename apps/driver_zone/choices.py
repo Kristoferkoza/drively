@@ -101,6 +101,25 @@ class DriverZoneAuthorVerificationStatus(models.TextChoices):
     DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drively"
 
 
+class DriverZoneLegalUpdateScope(models.TextChoices):
+    NATIONAL = "NATIONAL", "Krajowa"
+    LOCAL = "LOCAL", "Lokalna"
+
+
+class DriverZoneLegalImpactLevel(models.TextChoices):
+    INFORMATIONAL = "INFORMATIONAL", "Informacyjna"
+    IMPORTANT_FOR_LEARNERS = "IMPORTANT_FOR_LEARNERS", "Ważna dla kursantów"
+    IMPORTANT_FOR_SCHOOLS = "IMPORTANT_FOR_SCHOOLS", "Ważna dla szkół"
+    IMPORTANT_FOR_INSTRUCTORS = (
+        "IMPORTANT_FOR_INSTRUCTORS",
+        "Ważna dla instruktorów",
+    )
+    IMPORTANT_FOR_PROFESSIONAL_DRIVERS = (
+        "IMPORTANT_FOR_PROFESSIONAL_DRIVERS",
+        "Ważna dla kierowców zawodowych",
+    )
+
+
 class DriverZonePostSort(models.TextChoices):
     NEWEST = "NEWEST", "Najnowsze"
     FEATURED = "FEATURED", "Polecane"

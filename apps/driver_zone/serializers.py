@@ -534,6 +534,36 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
         allow_blank=True,
     )
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
+    legalScope = serializers.CharField(source="legal_scope", allow_blank=True)
+    legalScopeLabel = serializers.SerializerMethodField()
+    legalImpactLevel = serializers.CharField(
+        source="legal_impact_level",
+        allow_blank=True,
+    )
+    legalImpactLevelLabel = serializers.SerializerMethodField()
+    effectiveFrom = serializers.DateField(source="effective_from", allow_null=True)
+    summaryForLearners = serializers.CharField(
+        source="summary_for_learners",
+        allow_blank=True,
+    )
+    summaryForSchools = serializers.CharField(
+        source="summary_for_schools",
+        allow_blank=True,
+    )
+    summaryForInstructors = serializers.CharField(
+        source="summary_for_instructors",
+        allow_blank=True,
+    )
+    summaryForProfessionalDrivers = serializers.CharField(
+        source="summary_for_professional_drivers",
+        allow_blank=True,
+    )
+    lastVerifiedAt = serializers.DateTimeField(
+        source="last_verified_at",
+        allow_null=True,
+    )
+    checkedByName = serializers.CharField(source="checked_by_name", allow_blank=True)
+    checkedByRole = serializers.CharField(source="checked_by_role", allow_blank=True)
     contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
     contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
     licenseCategory = serializers.CharField(
@@ -622,6 +652,18 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "authorEmail",
             "organizationName",
             "externalUrl",
+            "legalScope",
+            "legalScopeLabel",
+            "legalImpactLevel",
+            "legalImpactLevelLabel",
+            "effectiveFrom",
+            "summaryForLearners",
+            "summaryForSchools",
+            "summaryForInstructors",
+            "summaryForProfessionalDrivers",
+            "lastVerifiedAt",
+            "checkedByName",
+            "checkedByRole",
             "contactEmail",
             "contactPhone",
             "city",
@@ -683,6 +725,15 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             return post.author.email
 
         return ""
+
+    def get_legalScopeLabel(self, post):
+        return post.get_legal_scope_display() if post.legal_scope else ""
+
+    def get_legalImpactLevelLabel(self, post):
+        if not post.legal_impact_level:
+            return ""
+
+        return post.get_legal_impact_level_display()
 
     def get_materialTypeLabel(self, post):
         return post.get_material_type_display() if post.material_type else ""
@@ -787,6 +838,36 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
+    legalScope = serializers.CharField(source="legal_scope", allow_blank=True)
+    legalScopeLabel = serializers.SerializerMethodField()
+    legalImpactLevel = serializers.CharField(
+        source="legal_impact_level",
+        allow_blank=True,
+    )
+    legalImpactLevelLabel = serializers.SerializerMethodField()
+    effectiveFrom = serializers.DateField(source="effective_from", allow_null=True)
+    summaryForLearners = serializers.CharField(
+        source="summary_for_learners",
+        allow_blank=True,
+    )
+    summaryForSchools = serializers.CharField(
+        source="summary_for_schools",
+        allow_blank=True,
+    )
+    summaryForInstructors = serializers.CharField(
+        source="summary_for_instructors",
+        allow_blank=True,
+    )
+    summaryForProfessionalDrivers = serializers.CharField(
+        source="summary_for_professional_drivers",
+        allow_blank=True,
+    )
+    lastVerifiedAt = serializers.DateTimeField(
+        source="last_verified_at",
+        allow_null=True,
+    )
+    checkedByName = serializers.CharField(source="checked_by_name", allow_blank=True)
+    checkedByRole = serializers.CharField(source="checked_by_role", allow_blank=True)
     contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
     contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
     licenseCategory = serializers.CharField(
@@ -864,6 +945,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     isReportedByMe = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
+    updatedAt = serializers.DateTimeField(source="updated_at")
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
 
     class Meta:
@@ -880,6 +962,18 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "sourceLabel",
             "sourceUrl",
             "externalUrl",
+            "legalScope",
+            "legalScopeLabel",
+            "legalImpactLevel",
+            "legalImpactLevelLabel",
+            "effectiveFrom",
+            "summaryForLearners",
+            "summaryForSchools",
+            "summaryForInstructors",
+            "summaryForProfessionalDrivers",
+            "lastVerifiedAt",
+            "checkedByName",
+            "checkedByRole",
             "contactEmail",
             "contactPhone",
             "city",
@@ -927,8 +1021,18 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "isReportedByMe",
             "tags",
             "publishedAt",
+            "updatedAt",
             "expiresAt",
         )
+
+    def get_legalScopeLabel(self, post):
+        return post.get_legal_scope_display() if post.legal_scope else ""
+
+    def get_legalImpactLevelLabel(self, post):
+        if not post.legal_impact_level:
+            return ""
+
+        return post.get_legal_impact_level_display()
 
     def get_isReportedByMe(self, post):
         reported_post_ids = self.context.get("reported_post_ids")
@@ -1112,6 +1216,14 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
     )
     priceTypes = DriverZoneFilterOptionSerializer(
         source="price_types",
+        many=True,
+    )
+    legalScopes = DriverZoneFilterOptionSerializer(
+        source="legal_scopes",
+        many=True,
+    )
+    legalImpactLevels = DriverZoneFilterOptionSerializer(
+        source="legal_impact_levels",
         many=True,
     )
     jobOfferTypes = DriverZoneFilterOptionSerializer(
