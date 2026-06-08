@@ -58,6 +58,7 @@ export const DriverZoneKindPage = async ({
     const {
         szukaj,
         kategoria,
+        aktualnoscTresci,
         tag,
         miasto,
         typMaterialu,
@@ -82,6 +83,7 @@ export const DriverZoneKindPage = async ({
     const hasActiveFilters = Boolean(
         szukaj ||
         kategoria ||
+        aktualnoscTresci ||
         tag ||
         miasto ||
         typMaterialu ||
@@ -107,6 +109,7 @@ export const DriverZoneKindPage = async ({
             kind: section.kind,
             search: szukaj,
             licenseCategory: kategoria,
+            contentFreshnessStatus: aktualnoscTresci,
             tag,
             city: miasto,
             materialType: typMaterialu,

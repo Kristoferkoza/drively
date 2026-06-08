@@ -5,6 +5,7 @@ import { createPaginationLoader } from '@/lib/pagination';
 export const loadDriverZoneSearchParams = createPaginationLoader({
     szukaj: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
+    aktualnoscTresci: parseAsString.withDefault(''),
     tag: parseAsString.withDefault(''),
     miasto: parseAsString.withDefault(''),
     typMaterialu: parseAsString.withDefault(''),

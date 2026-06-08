@@ -585,6 +585,35 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
     );
 };
 
+const ContentFreshnessNotice = ({ post }: StructuredDetailsProps) => {
+    if (post.contentFreshnessStatus === 'CURRENT') return null;
+
+    return (
+        <div className="bg-muted/40 space-y-2 rounded-lg border p-4 text-sm leading-6">
+            <div className="flex items-start gap-2">
+                <AlertTriangle
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                />
+                <div className="space-y-1">
+                    <p className="font-bold">{post.contentFreshnessStatusLabel}</p>
+                    {post.contentFreshnessNote && (
+                        <p className="text-muted-foreground">
+                            {post.contentFreshnessNote}
+                        </p>
+                    )}
+                    {post.contentLastReviewedAt && (
+                        <p className="text-muted-foreground">
+                            Ostatnio sprawdzono{' '}
+                            {formatDate(post.contentLastReviewedAt)}
+                        </p>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const paragraphs = getTextParagraphs(post.content);
     const displayAuthor = post.organizationName || post.authorName;
@@ -623,6 +652,12 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                     )}
 
                     {post.isFeatured && <Badge>Polecane</Badge>}
+
+                    {post.contentFreshnessStatus !== 'CURRENT' && (
+                        <Badge variant="warning">
+                            {post.contentFreshnessStatusLabel}
+                        </Badge>
+                    )}
 
                     {post.commercialLabelLabel && (
                         <Badge variant="pending">
@@ -745,6 +780,17 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             {formatDate(post.publishedAt, { long: true })}
                         </span>
                     </div>
+
+                    {post.contentFreshnessStatus !== 'CURRENT' &&
+                        post.contentFreshnessStatusLabel && (
+                            <div className="flex items-center gap-2">
+                                <AlertTriangle
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.contentFreshnessStatusLabel}</span>
+                            </div>
+                        )}
 
                     <div className="flex items-center gap-2">
                         <Eye
@@ -913,6 +959,8 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                 </div>
 
                 <Separator />
+
+                <ContentFreshnessNotice post={post} />
 
                 <div className="space-y-4 text-sm leading-7 md:text-base">
                     {paragraphs.map((paragraph) => (

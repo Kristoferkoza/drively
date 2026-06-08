@@ -199,6 +199,11 @@ export const DriverZoneSubmissionModerationQueue = ({
                                         Kat. {post.licenseCategory}
                                     </Badge>
                                 )}
+                                {post.contentFreshnessStatus !== 'CURRENT' && (
+                                    <Badge variant="warning">
+                                        {post.contentFreshnessStatusLabel}
+                                    </Badge>
+                                )}
                                 {post.materialTypeLabel && (
                                     <Badge variant="secondary">
                                         {post.materialTypeLabel}
@@ -282,6 +287,22 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 <SubmissionField
                                     label="Kategoria prawa jazdy"
                                     value={post.licenseCategory}
+                                />
+                                <SubmissionField
+                                    label="Aktualność treści"
+                                    value={post.contentFreshnessStatusLabel}
+                                />
+                                <SubmissionField
+                                    label="Notatka o aktualności"
+                                    value={post.contentFreshnessNote}
+                                />
+                                <SubmissionField
+                                    label="Ostatnia weryfikacja treści"
+                                    value={
+                                        post.contentLastReviewedAt
+                                            ? formatDate(post.contentLastReviewedAt)
+                                            : null
+                                    }
                                 />
                                 <SubmissionField
                                     label="Typ materiału"

@@ -132,6 +132,13 @@ export const driverZoneLegalImpactLevelSchema = z.enum([
     'IMPORTANT_FOR_PROFESSIONAL_DRIVERS',
 ]);
 
+export const driverZoneContentFreshnessStatusSchema = z.enum([
+    'CURRENT',
+    'NEEDS_REVIEW',
+    'OUTDATED',
+    'ARCHIVAL',
+]);
+
 export const driverZonePostSortSchema = z.enum([
     'NEWEST',
     'FEATURED',
@@ -181,6 +188,10 @@ export const driverZonePostSchema = z.object({
     content: z.string(),
     authorName: z.string(),
     organizationName: z.string(),
+    contentFreshnessStatus: z.string(),
+    contentFreshnessStatusLabel: z.string(),
+    contentFreshnessNote: z.string(),
+    contentLastReviewedAt: dateTimeSchema.nullable(),
     employerVerificationStatus: z.string(),
     employerVerificationStatusLabel: z.string(),
     employerDescription: z.string(),
@@ -537,6 +548,10 @@ export const driverZoneModerationSubmissionSchema = z.object({
     authorName: z.string(),
     authorEmail: z.string(),
     organizationName: z.string(),
+    contentFreshnessStatus: z.string(),
+    contentFreshnessStatusLabel: z.string(),
+    contentFreshnessNote: z.string(),
+    contentLastReviewedAt: dateTimeSchema.nullable(),
     employerVerificationStatus: z.string(),
     employerVerificationStatusLabel: z.string(),
     employerDescription: z.string(),
@@ -705,6 +720,7 @@ export const driverZonePostFilterOptionsSchema = z.object({
     materialDurationRanges: z.array(driverZoneFilterOptionSchema),
     legalScopes: z.array(driverZoneFilterOptionSchema),
     legalImpactLevels: z.array(driverZoneFilterOptionSchema),
+    contentFreshnessStatuses: z.array(driverZoneFilterOptionSchema),
     jobOfferTypes: z.array(driverZoneFilterOptionSchema),
     jobWorkModes: z.array(driverZoneFilterOptionSchema),
     employerVerificationStatuses: z.array(driverZoneFilterOptionSchema),
@@ -757,6 +773,9 @@ export type DriverZoneLegalUpdateScope = z.infer<
 >;
 export type DriverZoneLegalImpactLevel = z.infer<
     typeof driverZoneLegalImpactLevelSchema
+>;
+export type DriverZoneContentFreshnessStatus = z.infer<
+    typeof driverZoneContentFreshnessStatusSchema
 >;
 export type DriverZonePostSort = z.infer<typeof driverZonePostSortSchema>;
 export type DriverZoneModerationAction = z.infer<

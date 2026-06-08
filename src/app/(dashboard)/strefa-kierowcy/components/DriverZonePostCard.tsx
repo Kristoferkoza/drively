@@ -68,6 +68,11 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         {post.isLegalAlert && (
                             <Badge variant="warning">Alert</Badge>
                         )}
+                        {post.contentFreshnessStatus !== 'CURRENT' && (
+                            <Badge variant="warning">
+                                {post.contentFreshnessStatusLabel}
+                            </Badge>
+                        )}
                         {post.isFeatured && <Badge>Polecane</Badge>}
                         {post.commercialLabelLabel && (
                             <Badge variant="pending">
@@ -94,6 +99,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                 {(post.licenseCategory ||
                     post.legalScopeLabel ||
                     post.legalImpactLevelLabel ||
+                    post.contentFreshnessStatus !== 'CURRENT' ||
                     post.materialTypeLabel ||
                     post.learningCategoryLabel ||
                     post.courseStageLabel ||
@@ -118,6 +124,12 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         {post.legalImpactLevelLabel && (
                             <Badge variant="secondary">
                                 {post.legalImpactLevelLabel}
+                            </Badge>
+                        )}
+
+                        {post.contentFreshnessStatus !== 'CURRENT' && (
+                            <Badge variant="secondary">
+                                {post.contentFreshnessStatusLabel}
                             </Badge>
                         )}
 
@@ -192,6 +204,17 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                             <span>{post.authorVerificationStatusLabel}</span>
                         </div>
                     )}
+
+                    {post.contentFreshnessStatus !== 'CURRENT' &&
+                        post.contentFreshnessStatusLabel && (
+                            <div className="flex items-center gap-2">
+                                <CalendarClock
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.contentFreshnessStatusLabel}</span>
+                            </div>
+                        )}
 
                     {post.kind === 'JOB_OFFER' &&
                         post.employerVerificationStatusLabel && (

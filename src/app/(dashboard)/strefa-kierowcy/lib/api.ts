@@ -43,6 +43,7 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     kind?: DriverZonePostKind;
     search?: string;
     licenseCategory?: string;
+    contentFreshnessStatus?: string;
     tag?: string;
     city?: string;
     materialType?: string;
@@ -76,6 +77,7 @@ const buildDriverZonePostsParams = ({
     kind,
     search,
     licenseCategory,
+    contentFreshnessStatus,
     tag,
     city,
     materialType,
@@ -102,6 +104,7 @@ const buildDriverZonePostsParams = ({
     kind,
     search,
     licenseCategory,
+    contentFreshnessStatus,
     tag,
     city,
     materialType,

@@ -56,6 +56,7 @@ export const DriverZoneFilters = ({
         {
             szukaj,
             kategoria,
+            aktualnoscTresci,
             tag,
             miasto,
             typMaterialu,
@@ -80,6 +81,7 @@ export const DriverZoneFilters = ({
         {
             szukaj: parseAsString.withDefault(''),
             kategoria: parseAsString.withDefault(''),
+            aktualnoscTresci: parseAsString.withDefault(''),
             tag: parseAsString.withDefault(''),
             miasto: parseAsString.withDefault(''),
             typMaterialu: parseAsString.withDefault(''),
@@ -109,6 +111,10 @@ export const DriverZoneFilters = ({
 
     const setSearch = createFilterValueSetter(setFilters, 'szukaj');
     const setLicenseCategory = createFilterValueSetter(setFilters, 'kategoria');
+    const setContentFreshnessStatus = createFilterValueSetter(
+        setFilters,
+        'aktualnoscTresci',
+    );
     const setTag = createFilterValueSetter(setFilters, 'tag');
     const setCity = createFilterValueSetter(setFilters, 'miasto');
     const setMaterialType = createFilterValueSetter(setFilters, 'typMaterialu');
@@ -151,6 +157,7 @@ export const DriverZoneFilters = ({
     const showJobOfferFilters = kind === 'JOB_OFFER';
 
     const activeSheetFiltersCount = [
+        aktualnoscTresci,
         tag,
         ...(showMaterialFilters
             ? [
@@ -178,6 +185,7 @@ export const DriverZoneFilters = ({
     const clearSheetFilters = () => {
         if (showMaterialFilters) {
             setFiltersWithPageReset(setFilters, {
+                aktualnoscTresci: '',
                 tag: '',
                 miasto: '',
                 tematNauki: '',
@@ -191,6 +199,7 @@ export const DriverZoneFilters = ({
 
         if (showLegalUpdateFilters) {
             setFiltersWithPageReset(setFilters, {
+                aktualnoscTresci: '',
                 tag: '',
                 miasto: '',
                 poziomWplywu: '',
@@ -201,6 +210,7 @@ export const DriverZoneFilters = ({
 
         setFiltersWithPageReset(setFilters, {
             kategoria: '',
+            aktualnoscTresci: '',
             tag: '',
             statusFirmy: '',
             typUmowy: '',
@@ -224,6 +234,15 @@ export const DriverZoneFilters = ({
                 inlineControlsClassName="flex-col items-stretch md:flex-row"
                 sheetFilters={
                     <>
+                        <SingleSelect
+                            label="Aktualność treści"
+                            placeholder="Aktualność treści"
+                            options={filterOptions.contentFreshnessStatuses}
+                            value={aktualnoscTresci}
+                            onValueChange={setContentFreshnessStatus}
+                            containerClassName="w-full"
+                        />
+
                         {showMaterialFilters && (
                             <>
                                 <SingleSelect
