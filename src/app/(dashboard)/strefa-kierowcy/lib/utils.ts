@@ -55,6 +55,12 @@ export const DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS: SelectOption[] = [
     { value: 'FREEMIUM', label: 'Freemium' },
 ];
 
+export const DRIVER_ZONE_MATERIAL_DIFFICULTY_LEVEL_OPTIONS: SelectOption[] = [
+    { value: 'BASIC', label: 'Podstawowy' },
+    { value: 'INTERMEDIATE', label: 'Średniozaawansowany' },
+    { value: 'ADVANCED', label: 'Zaawansowany' },
+];
+
 export const DRIVER_ZONE_COMMERCIAL_LABEL_OPTIONS: SelectOption[] = [
     { value: 'PARTNER_MATERIAL', label: 'Materiał partnera' },
     { value: 'EXTERNAL_OFFER', label: 'Oferta zewnętrzna' },

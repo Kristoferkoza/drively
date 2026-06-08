@@ -56,6 +56,8 @@ export const DriverZoneFilters = ({
             tematNauki,
             etapKursu,
             typCeny,
+            poziomMaterialu,
+            czasMaterialu,
             zakres,
             poziomWplywu,
             typPracy,
@@ -75,6 +77,8 @@ export const DriverZoneFilters = ({
             tematNauki: parseAsString.withDefault(''),
             etapKursu: parseAsString.withDefault(''),
             typCeny: parseAsString.withDefault(''),
+            poziomMaterialu: parseAsString.withDefault(''),
+            czasMaterialu: parseAsString.withDefault(''),
             zakres: parseAsString.withDefault(''),
             poziomWplywu: parseAsString.withDefault(''),
             typPracy: parseAsString.withDefault(''),
@@ -99,6 +103,14 @@ export const DriverZoneFilters = ({
     const setLearningCategory = createFilterValueSetter(setFilters, 'tematNauki');
     const setCourseStage = createFilterValueSetter(setFilters, 'etapKursu');
     const setPriceType = createFilterValueSetter(setFilters, 'typCeny');
+    const setMaterialDifficultyLevel = createFilterValueSetter(
+        setFilters,
+        'poziomMaterialu',
+    );
+    const setMaterialDurationRange = createFilterValueSetter(
+        setFilters,
+        'czasMaterialu',
+    );
     const setLegalScope = createFilterValueSetter(setFilters, 'zakres');
     const setLegalImpactLevel = createFilterValueSetter(
         setFilters,
@@ -218,6 +230,28 @@ export const DriverZoneFilters = ({
                             options={filterOptions.priceTypes}
                             value={typCeny}
                             onValueChange={setPriceType}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Poziom materiału"
+                            placeholder="Poziom"
+                            showLabel={false}
+                            options={filterOptions.materialDifficultyLevels}
+                            value={poziomMaterialu}
+                            onValueChange={setMaterialDifficultyLevel}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Czas przerobienia"
+                            placeholder="Czas"
+                            showLabel={false}
+                            options={filterOptions.materialDurationRanges}
+                            value={czasMaterialu}
+                            onValueChange={setMaterialDurationRange}
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />

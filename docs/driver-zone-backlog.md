@@ -17,9 +17,9 @@ Aktualnie nie ma otwartych punktów z tej grupy.
 
 ## 2. Materiały edukacyjne
 
-### ⬜ 18. Rekomendacje materiałów według problemu
+### 🟡 18. Rekomendacje materiałów według problemu
 
-Na przykład: jeśli kursant nie zdał egzaminu z powodu parkowania, można pokazać materiały o parkowaniu. Później można to powiązać z modułem egzaminów w szkole.
+Materiały mają już strukturalne pole `Polecaj po problemie`, dzięki któremu moderator lub autor może opisać, po jakim problemie warto wrócić do danego materiału. Do domknięcia zostaje faktyczne podpięcie rekomendacji pod wyniki egzaminów, status kursu albo problemy zapisane przez instruktora.
 
 ---
 
@@ -280,7 +280,7 @@ Na start może to być tylko link/mail/telefon, później formularz przez Drivel
 
 ### 🟡 93. Filtry materiałów
 
-Działają wyszukiwanie, kategoria prawa jazdy, tag i miasto. Do domknięcia zostają strukturalne filtry materiałów: typ, cena, autor, poziom trudności i ewentualnie etap kursu.
+Działają wyszukiwanie, kategoria prawa jazdy, tag, miasto, typ materiału, temat nauki, etap kursu, typ ceny, poziom trudności i czas przerobienia. Do domknięcia zostaje filtr autora lub zweryfikowanego autora.
 
 ### 🟡 94. Filtry aktualności
 
@@ -401,10 +401,6 @@ Dla materiałów płatnych: cena, typ, autor, ocena, zakres.
 ---
 
 ## 16. Jakość treści
-
-### 🟡 122. Standard materiałów edukacyjnych
-
-Materiały mają tytuł, streszczenie, treść, kategorię prawa jazdy, tagi i autora. Do domknięcia zostają strukturalne pola: cel, poziom, format i czas przerobienia.
 
 ### ⬜ 124. Oznaczanie nieaktualnych treści
 

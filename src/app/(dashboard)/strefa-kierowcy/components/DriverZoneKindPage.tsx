@@ -64,6 +64,8 @@ export const DriverZoneKindPage = async ({
         tematNauki,
         etapKursu,
         typCeny,
+        poziomMaterialu,
+        czasMaterialu,
         zakres,
         poziomWplywu,
         typPracy,
@@ -83,6 +85,8 @@ export const DriverZoneKindPage = async ({
         tematNauki ||
         etapKursu ||
         typCeny ||
+        poziomMaterialu ||
+        czasMaterialu ||
         zakres ||
         poziomWplywu ||
         typPracy ||
@@ -103,6 +107,8 @@ export const DriverZoneKindPage = async ({
             learningCategory: tematNauki,
             courseStage: etapKursu,
             priceType: typCeny,
+            materialDifficultyLevel: poziomMaterialu,
+            materialDurationRange: czasMaterialu,
             legalScope: zakres,
             legalImpactLevel: poziomWplywu,
             jobOfferType: typPracy,

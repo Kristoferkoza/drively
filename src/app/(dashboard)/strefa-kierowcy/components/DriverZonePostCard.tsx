@@ -12,9 +12,11 @@ import {
     CircleDollarSign,
     Globe2,
     GraduationCap,
+    Gauge,
     MapPin,
     Route,
     Star,
+    TimerReset,
     UserRound,
 } from 'lucide-react';
 
@@ -89,6 +91,8 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     post.materialTypeLabel ||
                     post.learningCategoryLabel ||
                     post.courseStageLabel ||
+                    post.materialDifficultyLevelLabel ||
+                    post.materialDurationRangeLabel ||
                     displayTags.length > 0) && (
                     <div className="flex flex-wrap gap-2">
                         {post.licenseCategory && (
@@ -124,6 +128,18 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         {post.courseStageLabel && (
                             <Badge variant="secondary">
                                 {post.courseStageLabel}
+                            </Badge>
+                        )}
+
+                        {post.materialDifficultyLevelLabel && (
+                            <Badge variant="secondary">
+                                {post.materialDifficultyLevelLabel}
+                            </Badge>
+                        )}
+
+                        {post.materialDurationRangeLabel && (
+                            <Badge variant="secondary">
+                                {post.materialDurationRangeLabel}
                             </Badge>
                         )}
 
@@ -219,6 +235,28 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                     aria-hidden="true"
                                 />
                                 <span>{post.courseStageLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.materialDifficultyLevelLabel && (
+                            <div className="flex items-center gap-2">
+                                <Gauge
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.materialDifficultyLevelLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.estimatedLearningMinutes && (
+                            <div className="flex items-center gap-2">
+                                <TimerReset
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.estimatedLearningMinutes} min</span>
                             </div>
                         )}
 

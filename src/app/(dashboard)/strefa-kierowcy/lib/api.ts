@@ -47,6 +47,8 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     learningCategory?: string;
     courseStage?: string;
     priceType?: string;
+    materialDifficultyLevel?: string;
+    materialDurationRange?: string;
     featuredOnly?: boolean;
     legalScope?: string;
     legalImpactLevel?: string;
@@ -75,6 +77,8 @@ const buildDriverZonePostsParams = ({
     learningCategory,
     courseStage,
     priceType,
+    materialDifficultyLevel,
+    materialDurationRange,
     featuredOnly,
     legalScope,
     legalImpactLevel,
@@ -96,6 +100,8 @@ const buildDriverZonePostsParams = ({
     learningCategory,
     courseStage,
     priceType,
+    materialDifficultyLevel,
+    materialDurationRange,
     featuredOnly,
     legalScope,
     legalImpactLevel,
@@ -247,6 +253,11 @@ const toEducationalMaterialSubmissionPayload = (
     learningCategory: input.learningCategory,
     courseStage: input.courseStage,
     priceType: input.priceType,
+    materialDifficultyLevel: input.materialDifficultyLevel,
+    estimatedLearningMinutes: input.estimatedLearningMinutes,
+    learningGoal: input.learningGoal,
+    practiceTasks: input.practiceTasks,
+    recommendedAfterProblem: input.recommendedAfterProblem,
     priceAmount: input.priceAmount,
     priceCurrency: input.priceCurrency,
     purchaseUrl: input.purchaseUrl,

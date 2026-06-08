@@ -11,6 +11,7 @@ import {
     CalendarDays,
     CircleDollarSign,
     FileCheck2,
+    Gauge,
     Globe2,
     GraduationCap,
     LinkIcon,
@@ -20,6 +21,8 @@ import {
     Route,
     School,
     Star,
+    Target,
+    TimerReset,
     UserRound,
 } from 'lucide-react';
 
@@ -66,6 +69,8 @@ const EducationalMaterialStructuredDetails = ({
         post.materialTypeLabel,
         post.learningCategoryLabel,
         post.courseStageLabel,
+        post.materialDifficultyLevelLabel,
+        post.materialDurationRangeLabel,
     ].filter(Boolean);
     const authorDetails = [
         post.authorRole,
@@ -80,7 +85,14 @@ const EducationalMaterialStructuredDetails = ({
             post.authorPublishedMaterialsCount > 0,
     );
 
-    if (learningDetails.length === 0 && !priceSummary && !hasAuthorProfile) {
+    if (
+        learningDetails.length === 0 &&
+        !priceSummary &&
+        !post.learningGoal &&
+        !post.practiceTasks &&
+        !post.recommendedAfterProblem &&
+        !hasAuthorProfile
+    ) {
         return null;
     }
 
@@ -120,6 +132,26 @@ const EducationalMaterialStructuredDetails = ({
                             </div>
                         )}
 
+                        {post.materialDifficultyLevelLabel && (
+                            <div className="flex items-start gap-2">
+                                <Gauge
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.materialDifficultyLevelLabel}</span>
+                            </div>
+                        )}
+
+                        {post.estimatedLearningMinutes && (
+                            <div className="flex items-start gap-2">
+                                <TimerReset
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.estimatedLearningMinutes} min</span>
+                            </div>
+                        )}
+
                         {priceSummary && (
                             <div className="flex items-start gap-2">
                                 <CircleDollarSign
@@ -127,6 +159,45 @@ const EducationalMaterialStructuredDetails = ({
                                     aria-hidden="true"
                                 />
                                 <span>{priceSummary}</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {(post.learningGoal ||
+                post.practiceTasks ||
+                post.recommendedAfterProblem) && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
+                    <h2 className="text-base font-bold">Efekt po materiale</h2>
+                    <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
+                        {post.learningGoal && (
+                            <div className="flex items-start gap-2">
+                                <Target
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.learningGoal}</span>
+                            </div>
+                        )}
+
+                        {post.recommendedAfterProblem && (
+                            <div className="flex items-start gap-2">
+                                <Route
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>Pomaga przy: {post.recommendedAfterProblem}</span>
+                            </div>
+                        )}
+
+                        {post.practiceTasks && (
+                            <div className="flex items-start gap-2 md:col-span-2">
+                                <BookOpenCheck
+                                    className="mt-0.5 size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.practiceTasks}</span>
                             </div>
                         )}
                     </div>
@@ -467,6 +538,18 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </Badge>
                     )}
 
+                    {post.materialDifficultyLevelLabel && (
+                        <Badge variant="secondary">
+                            {post.materialDifficultyLevelLabel}
+                        </Badge>
+                    )}
+
+                    {post.materialDurationRangeLabel && (
+                        <Badge variant="secondary">
+                            {post.materialDurationRangeLabel}
+                        </Badge>
+                    )}
+
                     {post.city && <Badge>{post.city}</Badge>}
 
                     {post.tags.map((tag) => (
@@ -563,6 +646,28 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                             <span>{ratingSummary}</span>
                         </div>
                     )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.materialDifficultyLevelLabel && (
+                            <div className="flex items-center gap-2">
+                                <Gauge
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.materialDifficultyLevelLabel}</span>
+                            </div>
+                        )}
+
+                    {post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.estimatedLearningMinutes && (
+                            <div className="flex items-center gap-2">
+                                <TimerReset
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>{post.estimatedLearningMinutes} min</span>
+                            </div>
+                        )}
 
                     {post.kind === 'EDUCATIONAL_MATERIAL' && priceSummary && (
                         <div className="flex items-center gap-2">

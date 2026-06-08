@@ -30,6 +30,7 @@ import {
     DRIVER_ZONE_COMMERCIAL_LABEL_OPTIONS,
     DRIVER_ZONE_COURSE_STAGE_OPTIONS,
     DRIVER_ZONE_LEARNING_CATEGORY_OPTIONS,
+    DRIVER_ZONE_MATERIAL_DIFFICULTY_LEVEL_OPTIONS,
     DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS,
     DRIVER_ZONE_MATERIAL_TYPE_OPTIONS,
 } from '../lib/utils';
@@ -52,6 +53,11 @@ const DEFAULT_FORM_VALUES: EducationalMaterialSubmissionFormData = {
     learningCategory: '',
     courseStage: '',
     priceType: 'FREE',
+    materialDifficultyLevel: '',
+    estimatedLearningMinutes: 20,
+    learningGoal: '',
+    practiceTasks: '',
+    recommendedAfterProblem: '',
     priceAmount: null,
     priceCurrency: 'PLN',
     purchaseUrl: '',
@@ -155,6 +161,23 @@ export const EducationalMaterialSubmissionForm = ({
                                 />
                                 <SingleSelectFormField
                                     control={form.control}
+                                    name="materialDifficultyLevel"
+                                    label="Poziom materiału"
+                                    placeholder="Wybierz poziom"
+                                    options={DRIVER_ZONE_MATERIAL_DIFFICULTY_LEVEL_OPTIONS}
+                                />
+                                <InputFormField
+                                    control={form.control}
+                                    name="estimatedLearningMinutes"
+                                    label="Czas przerobienia w minutach"
+                                    placeholder="Np. 20"
+                                    type="number"
+                                    min={5}
+                                    max={600}
+                                    step="1"
+                                />
+                                <SingleSelectFormField
+                                    control={form.control}
                                     name="licenseCategory"
                                     label="Kategoria prawa jazdy"
                                     placeholder="Wybierz kategorię"
@@ -166,6 +189,33 @@ export const EducationalMaterialSubmissionForm = ({
                                     label="Miasto"
                                     placeholder="Np. Warszawa"
                                     maxLength={120}
+                                />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="learningGoal"
+                                    label="Cel materiału"
+                                    description="Napisz, co użytkownik ma umieć albo rozumieć po przerobieniu materiału."
+                                    placeholder="Np. Kursant potrafi samodzielnie rozplanować parkowanie równoległe."
+                                    className="md:col-span-2"
+                                    textareaClassName="min-h-24"
+                                    maxLength={300}
+                                />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="practiceTasks"
+                                    label="Zadania po materiale"
+                                    placeholder="Np. Wykonaj trzy powtórzenia manewru i zapisz, gdzie pojawia się błąd."
+                                    className="md:col-span-2"
+                                    textareaClassName="min-h-24"
+                                />
+                                <TextareaFormField
+                                    control={form.control}
+                                    name="recommendedAfterProblem"
+                                    label="Polecaj po problemie"
+                                    placeholder="Np. Nieudane parkowanie równoległe albo stres przed egzaminem."
+                                    className="md:col-span-2"
+                                    textareaClassName="min-h-24"
+                                    maxLength={250}
                                 />
                                 <MultiSelectFormField
                                     control={form.control}

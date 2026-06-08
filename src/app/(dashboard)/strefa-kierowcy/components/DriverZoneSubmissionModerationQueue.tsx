@@ -195,6 +195,16 @@ export const DriverZoneSubmissionModerationQueue = ({
                                         {post.materialTypeLabel}
                                     </Badge>
                                 )}
+                                {post.materialDifficultyLevelLabel && (
+                                    <Badge variant="secondary">
+                                        {post.materialDifficultyLevelLabel}
+                                    </Badge>
+                                )}
+                                {post.materialDurationRangeLabel && (
+                                    <Badge variant="secondary">
+                                        {post.materialDurationRangeLabel}
+                                    </Badge>
+                                )}
                                 {post.commercialLabelLabel && (
                                     <Badge variant="pending">
                                         {post.commercialLabelLabel}
@@ -257,6 +267,26 @@ export const DriverZoneSubmissionModerationQueue = ({
                                 <SubmissionField
                                     label="Etap kursu"
                                     value={post.courseStageLabel}
+                                />
+                                <SubmissionField
+                                    label="Poziom materiału"
+                                    value={post.materialDifficultyLevelLabel}
+                                />
+                                <SubmissionField
+                                    label="Czas przerobienia"
+                                    value={
+                                        post.estimatedLearningMinutes
+                                            ? `${post.estimatedLearningMinutes} min`
+                                            : null
+                                    }
+                                />
+                                <SubmissionField
+                                    label="Cel materiału"
+                                    value={post.learningGoal}
+                                />
+                                <SubmissionField
+                                    label="Polecaj po problemie"
+                                    value={post.recommendedAfterProblem}
                                 />
                                 <SubmissionField
                                     label="Dostępność"
@@ -365,6 +395,15 @@ export const DriverZoneSubmissionModerationQueue = ({
                                     </Button>
                                 )}
                             </div>
+
+                            {post.practiceTasks && (
+                                <div className="space-y-2 rounded-lg border p-4 text-sm">
+                                    <h3 className="font-bold">Zadania po materiale</h3>
+                                    <p className="text-muted-foreground leading-6 whitespace-pre-line">
+                                        {post.practiceTasks}
+                                    </p>
+                                </div>
+                            )}
 
                             {post.authorBio && (
                                 <div className="space-y-2 rounded-lg border p-4 text-sm">

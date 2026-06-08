@@ -84,6 +84,19 @@ export const driverZoneMaterialPriceTypeSchema = z.enum([
     'FREEMIUM',
 ]);
 
+export const driverZoneMaterialDifficultyLevelSchema = z.enum([
+    'BASIC',
+    'INTERMEDIATE',
+    'ADVANCED',
+]);
+
+export const driverZoneMaterialDurationRangeSchema = z.enum([
+    'UP_TO_15',
+    'FROM_15_TO_30',
+    'FROM_30_TO_60',
+    'FROM_60',
+]);
+
 export const driverZoneCommercialLabelSchema = z.enum([
     'PARTNER_MATERIAL',
     'EXTERNAL_OFFER',
@@ -181,6 +194,13 @@ export const driverZonePostSchema = z.object({
     courseStageLabel: z.string(),
     priceType: z.string(),
     priceTypeLabel: z.string(),
+    materialDifficultyLevel: z.string(),
+    materialDifficultyLevelLabel: z.string(),
+    estimatedLearningMinutes: z.number().int().positive().nullable(),
+    materialDurationRangeLabel: z.string(),
+    learningGoal: z.string(),
+    practiceTasks: z.string(),
+    recommendedAfterProblem: z.string(),
     priceAmount: z.number().nonnegative().nullable(),
     priceCurrency: z.string(),
     purchaseUrl: z.string(),
@@ -258,53 +278,68 @@ const optionalSalaryAmountSchema = z.preprocess(
 
 export const educationalMaterialSubmissionFormSchema = z
     .object({
-    title: z
-        .string()
-        .trim()
-        .min(5, 'Tytuł musi mieć co najmniej 5 znaków.')
-        .max(180, 'Tytuł może mieć maksymalnie 180 znaków.'),
-    excerpt: z
-        .string()
-        .trim()
-        .min(20, 'Krótki opis musi mieć co najmniej 20 znaków.')
-        .max(280, 'Krótki opis może mieć maksymalnie 280 znaków.'),
-    content: z
-        .string()
-        .trim()
-        .min(80, 'Opis materiału musi mieć co najmniej 80 znaków.'),
-    authorName: z.string().trim().max(150).default(''),
-    organizationName: z.string().trim().max(150).default(''),
-    externalUrl: optionalUrlSchema.default(''),
-    city: z.string().trim().max(120).default(''),
-    licenseCategory: z.string().trim().max(10).default(''),
-    materialType: z
-        .union([driverZoneMaterialTypeSchema, z.literal('')])
-        .refine(Boolean, { message: 'Wybierz typ materiału.' }),
-    learningCategory: z
-        .union([driverZoneLearningCategorySchema, z.literal('')])
-        .refine(Boolean, { message: 'Wybierz kategorię nauki.' }),
-    courseStage: z
-        .union([driverZoneCourseStageSchema, z.literal('')])
-        .refine(Boolean, { message: 'Wybierz etap kursu.' }),
-    priceType: z
-        .union([driverZoneMaterialPriceTypeSchema, z.literal('')])
-        .refine(Boolean, { message: 'Wybierz dostępność cenową.' }),
-    priceAmount: optionalPriceAmountSchema,
-    priceCurrency: z
-        .string()
-        .trim()
-        .max(3, 'Waluta może mieć maksymalnie 3 znaki.')
-        .default('PLN'),
-    purchaseUrl: optionalUrlSchema.default(''),
-    isDrivelyIntermediated: optionalBooleanSchema.default(false),
-    commercialLabel: z
-        .union([driverZoneCommercialLabelSchema, z.literal('')])
-        .default(''),
-    authorRole: z.string().trim().max(120).default(''),
-    authorCity: z.string().trim().max(120).default(''),
-    authorSchoolName: z.string().trim().max(150).default(''),
-    authorUrl: optionalUrlSchema.default(''),
-    authorBio: z.string().trim().max(500).default(''),
+        title: z
+            .string()
+            .trim()
+            .min(5, 'Tytuł musi mieć co najmniej 5 znaków.')
+            .max(180, 'Tytuł może mieć maksymalnie 180 znaków.'),
+        excerpt: z
+            .string()
+            .trim()
+            .min(20, 'Krótki opis musi mieć co najmniej 20 znaków.')
+            .max(280, 'Krótki opis może mieć maksymalnie 280 znaków.'),
+        content: z
+            .string()
+            .trim()
+            .min(80, 'Opis materiału musi mieć co najmniej 80 znaków.'),
+        authorName: z.string().trim().max(150).default(''),
+        organizationName: z.string().trim().max(150).default(''),
+        externalUrl: optionalUrlSchema.default(''),
+        city: z.string().trim().max(120).default(''),
+        licenseCategory: z.string().trim().max(10).default(''),
+        materialType: z
+            .union([driverZoneMaterialTypeSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz typ materiału.' }),
+        learningCategory: z
+            .union([driverZoneLearningCategorySchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz kategorię nauki.' }),
+        courseStage: z
+            .union([driverZoneCourseStageSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz etap kursu.' }),
+        priceType: z
+            .union([driverZoneMaterialPriceTypeSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz dostępność cenową.' }),
+        materialDifficultyLevel: z
+            .union([driverZoneMaterialDifficultyLevelSchema, z.literal('')])
+            .refine(Boolean, { message: 'Wybierz poziom materiału.' }),
+        estimatedLearningMinutes: z.coerce
+            .number()
+            .int('Podaj pełną liczbę minut.')
+            .min(5, 'Czas przerobienia musi mieć co najmniej 5 minut.')
+            .max(600, 'Czas przerobienia może mieć maksymalnie 600 minut.'),
+        learningGoal: z
+            .string()
+            .trim()
+            .min(20, 'Cel materiału musi mieć co najmniej 20 znaków.')
+            .max(300, 'Cel materiału może mieć maksymalnie 300 znaków.'),
+        practiceTasks: z.string().trim().default(''),
+        recommendedAfterProblem: z.string().trim().max(250).default(''),
+        priceAmount: optionalPriceAmountSchema,
+        priceCurrency: z
+            .string()
+            .trim()
+            .max(3, 'Waluta może mieć maksymalnie 3 znaki.')
+            .default('PLN'),
+        purchaseUrl: optionalUrlSchema.default(''),
+        isDrivelyIntermediated: optionalBooleanSchema.default(false),
+        commercialLabel: z
+            .union([driverZoneCommercialLabelSchema, z.literal('')])
+            .default(''),
+        authorRole: z.string().trim().max(120).default(''),
+        authorCity: z.string().trim().max(120).default(''),
+        authorSchoolName: z.string().trim().max(150).default(''),
+        authorUrl: optionalUrlSchema.default(''),
+        authorBio: z.string().trim().max(500).default(''),
         tags: z.array(z.string()).default([]),
     })
     .refine(
@@ -479,6 +514,13 @@ export const driverZoneModerationSubmissionSchema = z.object({
     courseStageLabel: z.string(),
     priceType: z.string(),
     priceTypeLabel: z.string(),
+    materialDifficultyLevel: z.string(),
+    materialDifficultyLevelLabel: z.string(),
+    estimatedLearningMinutes: z.number().int().positive().nullable(),
+    materialDurationRangeLabel: z.string(),
+    learningGoal: z.string(),
+    practiceTasks: z.string(),
+    recommendedAfterProblem: z.string(),
     priceAmount: z.number().nonnegative().nullable(),
     priceCurrency: z.string(),
     purchaseUrl: z.string(),
@@ -589,6 +631,8 @@ export const driverZonePostFilterOptionsSchema = z.object({
     learningCategories: z.array(driverZoneFilterOptionSchema),
     courseStages: z.array(driverZoneFilterOptionSchema),
     priceTypes: z.array(driverZoneFilterOptionSchema),
+    materialDifficultyLevels: z.array(driverZoneFilterOptionSchema),
+    materialDurationRanges: z.array(driverZoneFilterOptionSchema),
     legalScopes: z.array(driverZoneFilterOptionSchema),
     legalImpactLevels: z.array(driverZoneFilterOptionSchema),
     jobOfferTypes: z.array(driverZoneFilterOptionSchema),
@@ -617,6 +661,12 @@ export type DriverZoneLearningCategory = z.infer<
 export type DriverZoneCourseStage = z.infer<typeof driverZoneCourseStageSchema>;
 export type DriverZoneMaterialPriceType = z.infer<
     typeof driverZoneMaterialPriceTypeSchema
+>;
+export type DriverZoneMaterialDifficultyLevel = z.infer<
+    typeof driverZoneMaterialDifficultyLevelSchema
+>;
+export type DriverZoneMaterialDurationRange = z.infer<
+    typeof driverZoneMaterialDurationRangeSchema
 >;
 export type DriverZoneCommercialLabel = z.infer<
     typeof driverZoneCommercialLabelSchema
