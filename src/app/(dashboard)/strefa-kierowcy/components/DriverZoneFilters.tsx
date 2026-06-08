@@ -7,6 +7,7 @@ import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 import {
     EntitySearchFilters,
     createFilterValueSetter,
+    setFiltersWithPageReset,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
@@ -30,6 +31,10 @@ const driverZoneDefaultSortOptions: DriverZoneFilterOption[] = [
 const driverZoneEducationalMaterialSortOptions: DriverZoneFilterOption[] = [
     ...driverZoneDefaultSortOptions,
     { value: 'HIGHEST_RATED', label: 'Najwyżej oceniane' },
+];
+
+const legalAlertFilterOptions: DriverZoneFilterOption[] = [
+    { value: 'true', label: 'Tylko alerty' },
 ];
 
 const getDriverZoneSortOptions = (
@@ -145,6 +150,66 @@ export const DriverZoneFilters = ({
     const showLegalUpdateFilters = kind === 'LEGAL_UPDATE';
     const showJobOfferFilters = kind === 'JOB_OFFER';
 
+    const activeSheetFiltersCount = [
+        tag,
+        ...(showMaterialFilters
+            ? [
+                  miasto,
+                  tematNauki,
+                  etapKursu,
+                  typCeny,
+                  poziomMaterialu,
+                  czasMaterialu,
+              ]
+            : []),
+        ...(showLegalUpdateFilters ? [miasto, poziomWplywu, alerty] : []),
+        ...(showJobOfferFilters
+            ? [
+                  kategoria,
+                  statusFirmy,
+                  typUmowy,
+                  trybPracy,
+                  doswiadczenie,
+                  wynagrodzenie,
+              ]
+            : []),
+    ].filter(Boolean).length;
+
+    const clearSheetFilters = () => {
+        if (showMaterialFilters) {
+            setFiltersWithPageReset(setFilters, {
+                tag: '',
+                miasto: '',
+                tematNauki: '',
+                etapKursu: '',
+                typCeny: '',
+                poziomMaterialu: '',
+                czasMaterialu: '',
+            });
+            return;
+        }
+
+        if (showLegalUpdateFilters) {
+            setFiltersWithPageReset(setFilters, {
+                tag: '',
+                miasto: '',
+                poziomWplywu: '',
+                alerty: '',
+            });
+            return;
+        }
+
+        setFiltersWithPageReset(setFilters, {
+            kategoria: '',
+            tag: '',
+            statusFirmy: '',
+            typUmowy: '',
+            trybPracy: '',
+            doswiadczenie: '',
+            wynagrodzenie: '',
+        });
+    };
+
     return (
         <div aria-busy={pending}>
             <EntitySearchFilters
@@ -154,55 +219,206 @@ export const DriverZoneFilters = ({
                 searchValue={szukaj}
                 onSearchChange={setSearch}
                 onSearchClear={() => setSearch(null)}
-                inlineControlsClassName="flex-col items-stretch md:flex-row md:flex-wrap"
+                activeFiltersCount={activeSheetFiltersCount}
+                onClearSheetFilters={clearSheetFilters}
+                inlineControlsClassName="flex-col items-stretch md:flex-row"
+                sheetFilters={
+                    <>
+                        {showMaterialFilters && (
+                            <>
+                                <SingleSelect
+                                    label="Tag"
+                                    placeholder="Tag"
+                                    options={filterOptions.tags}
+                                    value={tag}
+                                    onValueChange={setTag}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Miasto"
+                                    placeholder="Miasto"
+                                    options={filterOptions.cities}
+                                    value={miasto}
+                                    onValueChange={setCity}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Temat nauki"
+                                    placeholder="Temat nauki"
+                                    options={filterOptions.learningCategories}
+                                    value={tematNauki}
+                                    onValueChange={setLearningCategory}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Etap kursu"
+                                    placeholder="Etap kursu"
+                                    options={filterOptions.courseStages}
+                                    value={etapKursu}
+                                    onValueChange={setCourseStage}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Dostępność"
+                                    placeholder="Dostępność"
+                                    options={filterOptions.priceTypes}
+                                    value={typCeny}
+                                    onValueChange={setPriceType}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Poziom materiału"
+                                    placeholder="Poziom"
+                                    options={
+                                        filterOptions.materialDifficultyLevels
+                                    }
+                                    value={poziomMaterialu}
+                                    onValueChange={setMaterialDifficultyLevel}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Czas przerobienia"
+                                    placeholder="Czas"
+                                    options={filterOptions.materialDurationRanges}
+                                    value={czasMaterialu}
+                                    onValueChange={setMaterialDurationRange}
+                                    containerClassName="w-full"
+                                />
+                            </>
+                        )}
+
+                        {showLegalUpdateFilters && (
+                            <>
+                                <SingleSelect
+                                    label="Tag"
+                                    placeholder="Tag"
+                                    options={filterOptions.tags}
+                                    value={tag}
+                                    onValueChange={setTag}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Miasto"
+                                    placeholder="Miasto"
+                                    options={filterOptions.cities}
+                                    value={miasto}
+                                    onValueChange={setCity}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Poziom wpływu"
+                                    placeholder="Poziom wpływu"
+                                    options={filterOptions.legalImpactLevels}
+                                    value={poziomWplywu}
+                                    onValueChange={setLegalImpactLevel}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Alerty"
+                                    placeholder="Alerty"
+                                    options={legalAlertFilterOptions}
+                                    value={alerty}
+                                    onValueChange={setLegalAlertOnly}
+                                    containerClassName="w-full"
+                                />
+                            </>
+                        )}
+
+                        {showJobOfferFilters && (
+                            <>
+                                <SingleSelect
+                                    label="Kategoria prawa jazdy"
+                                    placeholder="Kategoria"
+                                    options={filterOptions.licenseCategories}
+                                    value={kategoria}
+                                    onValueChange={setLicenseCategory}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Tag"
+                                    placeholder="Tag"
+                                    options={filterOptions.tags}
+                                    value={tag}
+                                    onValueChange={setTag}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Status firmy"
+                                    placeholder="Status firmy"
+                                    options={
+                                        filterOptions.employerVerificationStatuses
+                                    }
+                                    value={statusFirmy}
+                                    onValueChange={
+                                        setEmployerVerificationStatus
+                                    }
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Typ umowy"
+                                    placeholder="Typ umowy"
+                                    options={filterOptions.jobContractTypes}
+                                    value={typUmowy}
+                                    onValueChange={setJobContractType}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Tryb pracy"
+                                    placeholder="Tryb pracy"
+                                    options={filterOptions.jobWorkModes}
+                                    value={trybPracy}
+                                    onValueChange={setJobWorkMode}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Doświadczenie"
+                                    placeholder="Doświadczenie"
+                                    options={filterOptions.jobExperienceLevels}
+                                    value={doswiadczenie}
+                                    onValueChange={setJobExperienceLevel}
+                                    containerClassName="w-full"
+                                />
+
+                                <SingleSelect
+                                    label="Wynagrodzenie"
+                                    placeholder="Wynagrodzenie"
+                                    options={filterOptions.jobSalaryRanges}
+                                    value={wynagrodzenie}
+                                    onValueChange={setJobSalaryRange}
+                                    containerClassName="w-full"
+                                />
+                            </>
+                        )}
+                    </>
+                }
             >
-                <SingleSelect
-                    label="Kategoria prawa jazdy"
-                    placeholder="Kategoria"
-                    showLabel={false}
-                    options={filterOptions.licenseCategories}
-                    value={kategoria}
-                    onValueChange={setLicenseCategory}
-                    containerClassName="min-w-0 flex-1"
-                    triggerClassName="min-w-0 overflow-hidden"
-                />
-
-                <SingleSelect
-                    label="Tag"
-                    placeholder="Tag"
-                    showLabel={false}
-                    options={filterOptions.tags}
-                    value={tag}
-                    onValueChange={setTag}
-                    containerClassName="min-w-0 flex-1"
-                    triggerClassName="min-w-0 overflow-hidden"
-                />
-
-                <SingleSelect
-                    label="Miasto"
-                    placeholder="Miasto"
-                    showLabel={false}
-                    options={filterOptions.cities}
-                    value={miasto}
-                    onValueChange={setCity}
-                    containerClassName="min-w-0 flex-1"
-                    triggerClassName="min-w-0 overflow-hidden"
-                />
-
-                <SingleSelect
-                    label="Sortowanie"
-                    placeholder="Sortuj"
-                    showLabel={false}
-                    options={sortOptions}
-                    value={sortowanie}
-                    onValueChange={setSort}
-                    showClearOption={false}
-                    containerClassName="min-w-0 flex-1"
-                    triggerClassName="min-w-0 overflow-hidden"
-                />
-
                 {showMaterialFilters && (
                     <>
+                        <SingleSelect
+                            label="Kategoria prawa jazdy"
+                            placeholder="Kategoria"
+                            showLabel={false}
+                            options={filterOptions.licenseCategories}
+                            value={kategoria}
+                            onValueChange={setLicenseCategory}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
                         <SingleSelect
                             label="Typ materiału"
                             placeholder="Typ materiału"
@@ -213,66 +429,22 @@ export const DriverZoneFilters = ({
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />
-
-                        <SingleSelect
-                            label="Temat nauki"
-                            placeholder="Temat nauki"
-                            showLabel={false}
-                            options={filterOptions.learningCategories}
-                            value={tematNauki}
-                            onValueChange={setLearningCategory}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Etap kursu"
-                            placeholder="Etap kursu"
-                            showLabel={false}
-                            options={filterOptions.courseStages}
-                            value={etapKursu}
-                            onValueChange={setCourseStage}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Dostępność"
-                            placeholder="Dostępność"
-                            showLabel={false}
-                            options={filterOptions.priceTypes}
-                            value={typCeny}
-                            onValueChange={setPriceType}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Poziom materiału"
-                            placeholder="Poziom"
-                            showLabel={false}
-                            options={filterOptions.materialDifficultyLevels}
-                            value={poziomMaterialu}
-                            onValueChange={setMaterialDifficultyLevel}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Czas przerobienia"
-                            placeholder="Czas"
-                            showLabel={false}
-                            options={filterOptions.materialDurationRanges}
-                            value={czasMaterialu}
-                            onValueChange={setMaterialDurationRange}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
                     </>
                 )}
 
                 {showLegalUpdateFilters && (
                     <>
+                        <SingleSelect
+                            label="Kategoria prawa jazdy"
+                            placeholder="Kategoria"
+                            showLabel={false}
+                            options={filterOptions.licenseCategories}
+                            value={kategoria}
+                            onValueChange={setLicenseCategory}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
                         <SingleSelect
                             label="Zakres aktualności"
                             placeholder="Zakres"
@@ -283,40 +455,18 @@ export const DriverZoneFilters = ({
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />
-
-                        <SingleSelect
-                            label="Poziom wpływu"
-                            placeholder="Poziom wpływu"
-                            showLabel={false}
-                            options={filterOptions.legalImpactLevels}
-                            value={poziomWplywu}
-                            onValueChange={setLegalImpactLevel}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Alerty"
-                            placeholder="Alerty"
-                            showLabel={false}
-                            options={[{ value: 'true', label: 'Tylko alerty' }]}
-                            value={alerty}
-                            onValueChange={setLegalAlertOnly}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
                     </>
                 )}
 
                 {showJobOfferFilters && (
                     <>
                         <SingleSelect
-                            label="Status firmy"
-                            placeholder="Status firmy"
+                            label="Miasto"
+                            placeholder="Miasto"
                             showLabel={false}
-                            options={filterOptions.employerVerificationStatuses}
-                            value={statusFirmy}
-                            onValueChange={setEmployerVerificationStatus}
+                            options={filterOptions.cities}
+                            value={miasto}
+                            onValueChange={setCity}
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />
@@ -331,52 +481,20 @@ export const DriverZoneFilters = ({
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />
-
-                        <SingleSelect
-                            label="Typ umowy"
-                            placeholder="Typ umowy"
-                            showLabel={false}
-                            options={filterOptions.jobContractTypes}
-                            value={typUmowy}
-                            onValueChange={setJobContractType}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Tryb pracy"
-                            placeholder="Tryb pracy"
-                            showLabel={false}
-                            options={filterOptions.jobWorkModes}
-                            value={trybPracy}
-                            onValueChange={setJobWorkMode}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Doświadczenie"
-                            placeholder="Doświadczenie"
-                            showLabel={false}
-                            options={filterOptions.jobExperienceLevels}
-                            value={doswiadczenie}
-                            onValueChange={setJobExperienceLevel}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
-
-                        <SingleSelect
-                            label="Wynagrodzenie"
-                            placeholder="Wynagrodzenie"
-                            showLabel={false}
-                            options={filterOptions.jobSalaryRanges}
-                            value={wynagrodzenie}
-                            onValueChange={setJobSalaryRange}
-                            containerClassName="min-w-0 flex-1"
-                            triggerClassName="min-w-0 overflow-hidden"
-                        />
                     </>
                 )}
+
+                <SingleSelect
+                    label="Sortowanie"
+                    placeholder="Sortuj"
+                    showLabel={false}
+                    options={sortOptions}
+                    value={sortowanie}
+                    onValueChange={setSort}
+                    showClearOption={false}
+                    containerClassName="min-w-0 flex-1 md:max-w-56"
+                    triggerClassName="min-w-0 overflow-hidden"
+                />
             </EntitySearchFilters>
         </div>
     );

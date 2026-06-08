@@ -272,15 +272,15 @@ Oferty pracy obsługują link aplikacyjny, e-mail, telefon i stronę firmy. Do d
 
 ### 🟡 93. Filtry materiałów
 
-Działają wyszukiwanie, kategoria prawa jazdy, tag, miasto, typ materiału, temat nauki, etap kursu, typ ceny, poziom trudności i czas przerobienia. Do domknięcia zostaje filtr autora lub zweryfikowanego autora.
+Działają wyszukiwanie, kategoria prawa jazdy, tag, miasto, typ materiału, temat nauki, etap kursu, typ ceny, poziom trudności i czas przerobienia. Widok listy pokazuje wyszukiwarkę, kategorię, typ materiału i sortowanie inline, a pozostałe filtry przenosi do sheeta po prawej stronie. Do domknięcia zostaje filtr autora lub zweryfikowanego autora.
 
 ### 🟡 94. Filtry aktualności
 
-Działają wyszukiwanie, tag, kategoria prawa jazdy, miasto, jawny zakres krajowe/lokalne, poziom wpływu i filtr aktywnych alertów. Do domknięcia zostają filtry po dacie publikacji, dacie obowiązywania i dacie ostatniej weryfikacji.
+Działają wyszukiwanie, tag, kategoria prawa jazdy, miasto, jawny zakres krajowe/lokalne, poziom wpływu i filtr aktywnych alertów. Widok listy pokazuje wyszukiwarkę, kategorię, zakres i sortowanie inline, a pozostałe filtry przenosi do sheeta po prawej stronie. Do domknięcia zostają filtry po dacie publikacji, dacie obowiązywania i dacie ostatniej weryfikacji.
 
 ### 🟡 96. Sortowanie
 
-Działa `Najnowsze`, `Polecane`, `Najpopularniejsze` oraz `Najwyżej oceniane` dla materiałów. Do domknięcia zostają: najbliżej użytkownika oraz ewentualne dodatkowe sortowania zależne od bardziej szczegółowej analityki.
+Działa `Najnowsze`, `Polecane`, `Najpopularniejsze` oraz `Najwyżej oceniane` dla materiałów. Sortowanie jest stałym kontrolerem inline obok wyszukiwarki i najważniejszych filtrów danej sekcji. Do domknięcia zostają: najbliżej użytkownika oraz ewentualne dodatkowe sortowania zależne od bardziej szczegółowej analityki.
 
 ---
 
