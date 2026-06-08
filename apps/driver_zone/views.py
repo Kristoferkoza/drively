@@ -204,6 +204,7 @@ class DriverZonePostListView(APIView):
                 ),
                 legal_scope=request.query_params.get("legalScope", ""),
                 legal_impact_level=request.query_params.get("legalImpactLevel", ""),
+                legal_alert_only=request.query_params.get("legalAlertOnly") == "true",
                 employer_verification_status=request.query_params.get(
                     "employerVerificationStatus",
                     "",

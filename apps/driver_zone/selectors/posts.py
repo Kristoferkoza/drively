@@ -51,6 +51,7 @@ class DriverZonePostFilters:
     material_duration_range: str = ""
     legal_scope: str = ""
     legal_impact_level: str = ""
+    legal_alert_only: bool = False
     employer_verification_status: str = ""
     job_offer_type: str = ""
     job_contract_type: str = ""
@@ -173,6 +174,18 @@ def has_posts_in_material_duration_range(
     duration_range: str,
 ) -> bool:
     return filter_material_duration_range(queryset, duration_range).exists()
+
+
+def active_legal_alert_posts(
+    queryset: QuerySet[DriverZonePost],
+) -> QuerySet[DriverZonePost]:
+    now = timezone.now()
+    return queryset.filter(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        is_legal_alert=True,
+    ).filter(
+        Q(legal_alert_expires_at__isnull=True) | Q(legal_alert_expires_at__gt=now)
+    )
 
 
 def get_reported_driver_zone_post_ids(
@@ -444,6 +457,8 @@ def filter_driver_zone_posts(
             | Q(recommended_after_problem__icontains=search)
             | Q(legal_scope__icontains=search)
             | Q(legal_impact_level__icontains=search)
+            | Q(legal_alert_title__icontains=search)
+            | Q(legal_alert_summary__icontains=search)
             | Q(summary_for_learners__icontains=search)
             | Q(summary_for_schools__icontains=search)
             | Q(summary_for_instructors__icontains=search)
@@ -501,6 +516,9 @@ def filter_driver_zone_posts(
 
     if filters.legal_impact_level in DriverZoneLegalImpactLevel.values:
         queryset = queryset.filter(legal_impact_level=filters.legal_impact_level)
+
+    if filters.legal_alert_only:
+        queryset = active_legal_alert_posts(queryset)
 
     if filters.employer_verification_status in DriverZoneEmployerVerificationStatus.values:
         queryset = queryset.filter(

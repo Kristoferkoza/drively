@@ -797,6 +797,50 @@ def test_driver_zone_legal_update_list_filters_by_scope_and_impact():
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
 
 
+def test_driver_zone_legal_update_list_filters_active_alerts():
+    matching_post = create_post(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title="Pilny alert o dokumentach przed egzaminem",
+        is_legal_alert=True,
+        legal_alert_title="Sprawdź dokumenty przed egzaminem",
+        legal_alert_summary="Brak dokumentu może oznaczać zmianę terminu.",
+        legal_alert_expires_at=timezone.now() + timedelta(days=3),
+    )
+    create_post(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title="Zwykła aktualność bez alertu",
+        is_legal_alert=False,
+    )
+    create_post(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title="Wygaszony alert prawny",
+        is_legal_alert=True,
+        legal_alert_expires_at=timezone.now() - timedelta(days=1),
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "legalAlertOnly": "true",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
+    assert response.data["items"][0]["isLegalAlert"] is True
+    assert (
+        response.data["items"][0]["legalAlertTitle"]
+        == "Sprawdź dokumenty przed egzaminem"
+    )
+    assert response.data["items"][0]["legalAlertSummary"].startswith(
+        "Brak dokumentu"
+    )
+    assert response.data["items"][0]["legalAlertExpiresAt"] is not None
+
+
 def test_driver_zone_legal_update_filter_options_include_scope_and_impact():
     create_post(
         kind=DriverZonePostKind.LEGAL_UPDATE,

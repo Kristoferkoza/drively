@@ -105,6 +105,10 @@ def get_demo_legal_update_metadata(item, now):
         "last_verified_at": item.get("last_verified_at", now),
         "checked_by_name": item.get("checked_by_name", "Redakcja Drively"),
         "checked_by_role": item.get("checked_by_role", "Zespół redakcyjny"),
+        "is_legal_alert": item.get("is_legal_alert", False),
+        "legal_alert_title": item.get("legal_alert_title", ""),
+        "legal_alert_summary": item.get("legal_alert_summary", ""),
+        "legal_alert_expires_at": item.get("legal_alert_expires_at"),
     }
 
 
@@ -202,6 +206,12 @@ def create_demo_driver_zone_posts(
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "title": "Nowe zasady dokumentów wymaganych przed egzaminem WORD",
             "is_featured": True,
+            "is_legal_alert": True,
+            "legal_alert_title": "Sprawdź dokumenty przed zapisem do WORD",
+            "legal_alert_summary": (
+                "Zmiana jest oznaczona jako alert, bo może wpłynąć na termin egzaminu praktycznego."
+            ),
+            "legal_alert_expires_at": now + timedelta(days=10),
             "excerpt": (
                 "Krótki przegląd dokumentów, które warto sprawdzić przed zapisem "
                 "na egzamin państwowy, żeby uniknąć odwołania terminu."

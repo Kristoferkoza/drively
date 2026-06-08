@@ -655,6 +655,19 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
     )
     checkedByName = serializers.CharField(source="checked_by_name", allow_blank=True)
     checkedByRole = serializers.CharField(source="checked_by_role", allow_blank=True)
+    isLegalAlert = serializers.BooleanField(source="is_legal_alert")
+    legalAlertTitle = serializers.CharField(
+        source="legal_alert_title",
+        allow_blank=True,
+    )
+    legalAlertSummary = serializers.CharField(
+        source="legal_alert_summary",
+        allow_blank=True,
+    )
+    legalAlertExpiresAt = serializers.DateTimeField(
+        source="legal_alert_expires_at",
+        allow_null=True,
+    )
     contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
     contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
     licenseCategory = serializers.CharField(
@@ -783,6 +796,10 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "lastVerifiedAt",
             "checkedByName",
             "checkedByRole",
+            "isLegalAlert",
+            "legalAlertTitle",
+            "legalAlertSummary",
+            "legalAlertExpiresAt",
             "contactEmail",
             "contactPhone",
             "city",
@@ -1005,6 +1022,14 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         allow_blank=True,
     )
     employerVerificationStatusLabel = serializers.SerializerMethodField()
+    employerDescription = serializers.CharField(
+        source="employer_description",
+        allow_blank=True,
+    )
+    employerWebsiteUrl = serializers.URLField(
+        source="employer_website_url",
+        allow_blank=True,
+    )
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
@@ -1038,6 +1063,19 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     )
     checkedByName = serializers.CharField(source="checked_by_name", allow_blank=True)
     checkedByRole = serializers.CharField(source="checked_by_role", allow_blank=True)
+    isLegalAlert = serializers.BooleanField(source="is_legal_alert")
+    legalAlertTitle = serializers.CharField(
+        source="legal_alert_title",
+        allow_blank=True,
+    )
+    legalAlertSummary = serializers.CharField(
+        source="legal_alert_summary",
+        allow_blank=True,
+    )
+    legalAlertExpiresAt = serializers.DateTimeField(
+        source="legal_alert_expires_at",
+        allow_null=True,
+    )
     contactEmail = serializers.EmailField(source="contact_email", allow_blank=True)
     contactPhone = serializers.CharField(source="contact_phone", allow_blank=True)
     licenseCategory = serializers.CharField(
@@ -1155,6 +1193,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "organizationName",
             "employerVerificationStatus",
             "employerVerificationStatusLabel",
+            "employerDescription",
+            "employerWebsiteUrl",
             "sourceLabel",
             "sourceUrl",
             "externalUrl",
@@ -1170,6 +1210,10 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "lastVerifiedAt",
             "checkedByName",
             "checkedByRole",
+            "isLegalAlert",
+            "legalAlertTitle",
+            "legalAlertSummary",
+            "legalAlertExpiresAt",
             "contactEmail",
             "contactPhone",
             "city",

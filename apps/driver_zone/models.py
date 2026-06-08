@@ -91,6 +91,10 @@ class DriverZonePost(models.Model):
     last_verified_at = models.DateTimeField(null=True, blank=True)
     checked_by_name = models.CharField(max_length=150, blank=True)
     checked_by_role = models.CharField(max_length=120, blank=True)
+    is_legal_alert = models.BooleanField(default=False)
+    legal_alert_title = models.CharField(max_length=150, blank=True)
+    legal_alert_summary = models.CharField(max_length=300, blank=True)
+    legal_alert_expires_at = models.DateTimeField(null=True, blank=True)
     external_url = models.URLField(blank=True)
     contact_email = models.EmailField(blank=True)
     contact_phone = models.CharField(max_length=40, blank=True)
@@ -263,6 +267,14 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "effective_from"),
                 name="dz_post_effective_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "is_legal_alert"),
+                name="dz_post_legal_alert_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "legal_alert_expires_at"),
+                name="dz_post_alert_exp_idx",
             ),
             models.Index(
                 fields=("status", "kind", "employer_verification_status"),
