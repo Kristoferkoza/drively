@@ -52,6 +52,7 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     featuredOnly?: boolean;
     legalScope?: string;
     legalImpactLevel?: string;
+    legalAlertOnly?: boolean;
     employerVerificationStatus?: string;
     jobOfferType?: string;
     jobContractType?: string;
@@ -84,6 +85,7 @@ const buildDriverZonePostsParams = ({
     featuredOnly,
     legalScope,
     legalImpactLevel,
+    legalAlertOnly,
     employerVerificationStatus,
     jobOfferType,
     jobContractType,
@@ -109,6 +111,7 @@ const buildDriverZonePostsParams = ({
     featuredOnly,
     legalScope,
     legalImpactLevel,
+    legalAlertOnly,
     employerVerificationStatus,
     jobOfferType,
     jobContractType,

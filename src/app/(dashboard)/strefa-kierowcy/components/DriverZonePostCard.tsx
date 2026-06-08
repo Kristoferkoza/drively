@@ -63,6 +63,9 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                 <div className="flex items-start justify-between gap-3">
                     <BgIcon icon={Icon} color="gray" />
                     <div className="flex flex-wrap justify-end gap-2">
+                        {post.isLegalAlert && (
+                            <Badge variant="warning">Alert</Badge>
+                        )}
                         {post.isFeatured && <Badge>Polecane</Badge>}
                         {post.commercialLabelLabel && (
                             <Badge variant="pending">
@@ -230,6 +233,18 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                 <span>{post.legalImpactLevelLabel}</span>
                             </div>
                         )}
+
+                    {post.kind === 'LEGAL_UPDATE' && post.isLegalAlert && (
+                        <div className="flex items-center gap-2">
+                            <AlertTriangle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                {post.legalAlertTitle || 'Ważny alert prawny'}
+                            </span>
+                        </div>
+                    )}
 
                     {post.kind === 'LEGAL_UPDATE' && post.effectiveFrom && (
                         <div className="flex items-center gap-2">

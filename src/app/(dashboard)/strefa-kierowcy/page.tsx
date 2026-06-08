@@ -6,6 +6,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSection';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
+import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
 import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
 import { getDriverZonePosts } from './lib/api';
 import { DRIVER_ZONE_SECTIONS } from './lib/utils';
@@ -17,12 +18,21 @@ export const metadata: Metadata = {
 };
 
 export default async function DriverZonePage() {
-    const featuredPosts = await getDriverZonePosts({
-        featuredOnly: true,
-        sort: 'FEATURED',
-        limit: 3,
-        offset: 0,
-    });
+    const [legalAlerts, featuredPosts] = await Promise.all([
+        getDriverZonePosts({
+            kind: 'LEGAL_UPDATE',
+            legalAlertOnly: true,
+            sort: 'NEWEST',
+            limit: 2,
+            offset: 0,
+        }),
+        getDriverZonePosts({
+            featuredOnly: true,
+            sort: 'FEATURED',
+            limit: 3,
+            offset: 0,
+        }),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -34,6 +44,8 @@ export default async function DriverZonePage() {
             />
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
+
+            <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
 
             <DriverZoneFeaturedSection posts={featuredPosts.items} />
 

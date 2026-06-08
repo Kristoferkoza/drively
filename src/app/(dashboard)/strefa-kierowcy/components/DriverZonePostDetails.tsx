@@ -284,6 +284,33 @@ const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
 
     return (
         <div className="space-y-4">
+            {post.isLegalAlert && (
+                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                    <div className="flex items-start gap-2">
+                        <AlertTriangle
+                            className="mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <div className="space-y-1">
+                            <h2 className="text-base font-bold">
+                                {post.legalAlertTitle || 'Ważny alert prawny'}
+                            </h2>
+                            {post.legalAlertSummary && (
+                                <p className="text-muted-foreground text-sm leading-6">
+                                    {post.legalAlertSummary}
+                                </p>
+                            )}
+                            {post.legalAlertExpiresAt && (
+                                <p className="text-muted-foreground text-sm">
+                                    Alert widoczny do{' '}
+                                    {formatDate(post.legalAlertExpiresAt)}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {hasLegalMeta && (
                 <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
                     <h2 className="text-base font-bold">Standard aktualności</h2>
@@ -574,6 +601,10 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
         <Card>
             <CardHeader className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
+                    {post.isLegalAlert && (
+                        <Badge variant="warning">Alert</Badge>
+                    )}
+
                     {post.isFeatured && <Badge>Polecane</Badge>}
 
                     {post.commercialLabelLabel && (

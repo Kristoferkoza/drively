@@ -15,6 +15,7 @@ export const loadDriverZoneSearchParams = createPaginationLoader({
     czasMaterialu: parseAsString.withDefault(''),
     zakres: parseAsString.withDefault(''),
     poziomWplywu: parseAsString.withDefault(''),
+    alerty: parseAsString.withDefault(''),
     statusFirmy: parseAsString.withDefault(''),
     typPracy: parseAsString.withDefault(''),
     typUmowy: parseAsString.withDefault(''),

@@ -60,6 +60,7 @@ export const DriverZoneFilters = ({
             czasMaterialu,
             zakres,
             poziomWplywu,
+            alerty,
             statusFirmy,
             typPracy,
             typUmowy,
@@ -83,6 +84,7 @@ export const DriverZoneFilters = ({
             czasMaterialu: parseAsString.withDefault(''),
             zakres: parseAsString.withDefault(''),
             poziomWplywu: parseAsString.withDefault(''),
+            alerty: parseAsString.withDefault(''),
             statusFirmy: parseAsString.withDefault(''),
             typPracy: parseAsString.withDefault(''),
             typUmowy: parseAsString.withDefault(''),
@@ -120,6 +122,7 @@ export const DriverZoneFilters = ({
         setFilters,
         'poziomWplywu',
     );
+    const setLegalAlertOnly = createFilterValueSetter(setFilters, 'alerty');
     const setEmployerVerificationStatus = createFilterValueSetter(
         setFilters,
         'statusFirmy',
@@ -287,6 +290,17 @@ export const DriverZoneFilters = ({
                             options={filterOptions.legalImpactLevels}
                             value={poziomWplywu}
                             onValueChange={setLegalImpactLevel}
+                            containerClassName="min-w-0 flex-1"
+                            triggerClassName="min-w-0 overflow-hidden"
+                        />
+
+                        <SingleSelect
+                            label="Alerty"
+                            placeholder="Alerty"
+                            showLabel={false}
+                            options={[{ value: 'true', label: 'Tylko alerty' }]}
+                            value={alerty}
+                            onValueChange={setLegalAlertOnly}
                             containerClassName="min-w-0 flex-1"
                             triggerClassName="min-w-0 overflow-hidden"
                         />

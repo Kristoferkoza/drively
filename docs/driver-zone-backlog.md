@@ -29,10 +29,6 @@ Materiały mają już strukturalne pole `Polecaj po problemie`, dzięki któremu
 
 Aktualności mają jawny zakres `krajowe/lokalne`, miasto i filtr zakresu. Do domknięcia zostaje struktura powiązana z konkretnymi WORD-ami.
 
-### ⬜ 29. Alerty ważnych zmian
-
-Jeżeli zmiana jest istotna, użytkownik może zobaczyć alert na dashboardzie, nie tylko w Strefie kierowcy.
-
 ### ⬜ 30. Newsletter/powiadomienia o zmianach
 
 Użytkownik może zapisać się na powiadomienia typu: „informuj mnie o zmianach dotyczących kat. B” albo „informuj mnie o zmianach dla kierowców zawodowych”.
@@ -280,7 +276,7 @@ Działają wyszukiwanie, kategoria prawa jazdy, tag, miasto, typ materiału, tem
 
 ### 🟡 94. Filtry aktualności
 
-Działają wyszukiwanie, tag, kategoria prawa jazdy, miasto, jawny zakres krajowe/lokalne i poziom wpływu. Do domknięcia zostają filtry po dacie publikacji, dacie obowiązywania i dacie ostatniej weryfikacji.
+Działają wyszukiwanie, tag, kategoria prawa jazdy, miasto, jawny zakres krajowe/lokalne, poziom wpływu i filtr aktywnych alertów. Do domknięcia zostają filtry po dacie publikacji, dacie obowiązywania i dacie ostatniej weryfikacji.
 
 ### 🟡 96. Sortowanie
 
@@ -326,9 +322,9 @@ Autor dostaje powód odrzucenia i może poprawić zgłoszenie.
 
 Użytkownik dostaje powiadomienie, jeśli pojawi się oferta pasująca do filtrów.
 
-### ⬜ 106. Alert ważnych zmian prawnych
+### 🟡 106. Alert ważnych zmian prawnych
 
-Admin może oznaczyć aktualność jako ważną i wysłać powiadomienie do odpowiednich użytkowników.
+Admin może oznaczyć aktualność jako alert, dodać tytuł, opis i datę wygaśnięcia, a użytkownik widzi aktywne alerty na dashboardzie oraz w Strefie kierowcy. Do domknięcia zostaje wysyłanie powiadomień do odpowiednich użytkowników.
 
 ### ⬜ 107. Digest tygodniowy
 

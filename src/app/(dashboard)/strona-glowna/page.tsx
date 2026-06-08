@@ -1,5 +1,8 @@
 import { getCurrentUser } from '@/server';
 
+import { DriverZoneLegalAlertsSection } from '../strefa-kierowcy/components/DriverZoneLegalAlertsSection';
+import { getDriverZonePosts } from '../strefa-kierowcy/lib/api';
+
 import { DrivingProgressCard } from './components/DrivingProgressCard';
 import { MotivationBanner } from './components/MotivationBanner';
 import { QuickActions } from './components/QuickActions';
@@ -19,7 +22,16 @@ const getWelcomeName = (
 };
 
 export default async function DashboardPage() {
-    const currentUser = await getCurrentUser();
+    const [currentUser, legalAlerts] = await Promise.all([
+        getCurrentUser(),
+        getDriverZonePosts({
+            kind: 'LEGAL_UPDATE',
+            legalAlertOnly: true,
+            sort: 'NEWEST',
+            limit: 2,
+            offset: 0,
+        }),
+    ]);
     const userData = getUserData({ name: getWelcomeName(currentUser) });
 
     return (
@@ -33,6 +45,8 @@ export default async function DashboardPage() {
                 streak={userData.streak}
                 nextMilestone={userData.nextMilestone}
             />
+
+            <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
 
             <div className="space-y-4">
                 <TheoryProgressCard

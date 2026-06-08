@@ -68,6 +68,7 @@ export const DriverZoneKindPage = async ({
         czasMaterialu,
         zakres,
         poziomWplywu,
+        alerty,
         statusFirmy,
         typPracy,
         typUmowy,
@@ -91,6 +92,7 @@ export const DriverZoneKindPage = async ({
         czasMaterialu ||
         zakres ||
         poziomWplywu ||
+        alerty ||
         statusFirmy ||
         typPracy ||
         typUmowy ||
@@ -115,6 +117,7 @@ export const DriverZoneKindPage = async ({
             materialDurationRange: czasMaterialu,
             legalScope: zakres,
             legalImpactLevel: poziomWplywu,
+            legalAlertOnly: alerty === 'true',
             employerVerificationStatus: statusFirmy,
             jobOfferType: typPracy,
             jobContractType: typUmowy,
