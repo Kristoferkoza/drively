@@ -231,6 +231,10 @@ class DriverZonePostListView(APIView):
                 kind=request.query_params.get("kind"),
                 search=request.query_params.get("search", ""),
                 license_category=request.query_params.get("licenseCategory", ""),
+                content_freshness_status=request.query_params.get(
+                    "contentFreshnessStatus",
+                    "",
+                ),
                 tag=request.query_params.get("tag", ""),
                 city=request.query_params.get("city", ""),
                 material_type=request.query_params.get("materialType", ""),

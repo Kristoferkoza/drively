@@ -10,6 +10,7 @@ from .choices import (
     DriverZoneCommercialLabel,
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
+    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
@@ -73,6 +74,13 @@ class DriverZonePost(models.Model):
     employer_website_url = models.URLField(blank=True)
     source_label = models.CharField(max_length=120, blank=True)
     source_url = models.URLField(blank=True)
+    content_freshness_status = models.CharField(
+        max_length=32,
+        choices=DriverZoneContentFreshnessStatus.choices,
+        default=DriverZoneContentFreshnessStatus.CURRENT,
+    )
+    content_freshness_note = models.CharField(max_length=300, blank=True)
+    content_last_reviewed_at = models.DateTimeField(null=True, blank=True)
     legal_scope = models.CharField(
         max_length=20,
         choices=DriverZoneLegalUpdateScope.choices,
@@ -228,6 +236,14 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "license_category"),
                 name="dz_post_license_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "content_freshness_status"),
+                name="dz_post_fresh_status_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "content_last_reviewed_at"),
+                name="dz_post_content_review_idx",
             ),
             models.Index(fields=("status", "kind", "city"), name="dz_post_city_idx"),
             models.Index(

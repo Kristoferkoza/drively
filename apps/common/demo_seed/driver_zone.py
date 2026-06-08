@@ -3,6 +3,7 @@ from datetime import timedelta
 from apps.driver_zone.choices import (
     DriverZoneAuthorVerificationStatus,
     DriverZoneCommercialLabel,
+    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
@@ -74,6 +75,19 @@ def get_demo_driver_zone_post_expires_at(item):
         return item.get("expires_at")
 
     return item.get("expires_at", published_at + timedelta(days=30))
+
+
+
+
+def get_demo_content_freshness_metadata(item, now):
+    return {
+        "content_freshness_status": item.get(
+            "content_freshness_status",
+            DriverZoneContentFreshnessStatus.CURRENT,
+        ),
+        "content_freshness_note": item.get("content_freshness_note", ""),
+        "content_last_reviewed_at": item.get("content_last_reviewed_at", now),
+    }
 
 
 def get_demo_legal_update_metadata(item, now):
@@ -250,6 +264,9 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "title": "Jak działa numer PKK i kiedy trzeba go uzupełnić",
+            "content_freshness_status": DriverZoneContentFreshnessStatus.NEEDS_REVIEW,
+            "content_freshness_note": "Redakcja powinna sprawdzić ten poradnik przy kolejnej zmianie procesu PKK.",
+            "content_last_reviewed_at": now - timedelta(days=45),
             "excerpt": (
                 "Praktyczne przypomnienie, po co kursantowi profil kandydata na "
                 "kierowcę i kiedy warto sprawdzić jego kompletność."
@@ -336,6 +353,9 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "title": "Jak czytać komunikaty o zmianach w egzaminach praktycznych",
+            "content_freshness_status": DriverZoneContentFreshnessStatus.ARCHIVAL,
+            "content_freshness_note": "Wpis zostaje widoczny jako materiał wyjaśniający zasady redakcyjne, ale nie opisuje bieżącej zmiany prawnej.",
+            "content_last_reviewed_at": now - timedelta(days=60),
             "excerpt": (
                 "Wyjaśniamy, dlaczego w Drively aktualności prawne będą publikowane "
                 "wyłącznie przez administrację i będą wskazywać źródła."
@@ -480,6 +500,9 @@ def create_demo_driver_zone_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Ronda na egzaminie praktycznym",
+            "content_freshness_status": DriverZoneContentFreshnessStatus.NEEDS_REVIEW,
+            "content_freshness_note": "Warto zweryfikować przykłady rond po aktualizacji lokalnych tras egzaminacyjnych.",
+            "content_last_reviewed_at": now - timedelta(days=30),
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
@@ -909,6 +932,7 @@ def create_demo_driver_zone_posts(
         status = item.get("status", DriverZonePostStatus.PUBLISHED)
         material_metadata = get_demo_material_metadata(item)
         legal_metadata = get_demo_legal_update_metadata(item, now)
+        content_freshness_metadata = get_demo_content_freshness_metadata(item, now)
         job_metadata = get_demo_job_offer_metadata(item, now)
         has_external_cta = bool(
             item.get("external_url")
@@ -935,6 +959,9 @@ def create_demo_driver_zone_posts(
                 "employer_website_url": job_metadata.get("employer_website_url", ""),
                 "source_label": item.get("source_label", ""),
                 "source_url": item.get("source_url", ""),
+                "content_freshness_status": content_freshness_metadata.get("content_freshness_status"),
+                "content_freshness_note": content_freshness_metadata.get("content_freshness_note", ""),
+                "content_last_reviewed_at": content_freshness_metadata.get("content_last_reviewed_at"),
                 "legal_scope": legal_metadata.get("legal_scope", ""),
                 "legal_impact_level": legal_metadata.get("legal_impact_level", ""),
                 "effective_from": legal_metadata.get("effective_from"),

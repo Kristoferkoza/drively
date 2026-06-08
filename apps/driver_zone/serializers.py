@@ -615,6 +615,18 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
         source="organization_name",
         allow_blank=True,
     )
+    contentFreshnessStatus = serializers.CharField(
+        source="content_freshness_status",
+    )
+    contentFreshnessStatusLabel = serializers.SerializerMethodField()
+    contentFreshnessNote = serializers.CharField(
+        source="content_freshness_note",
+        allow_blank=True,
+    )
+    contentLastReviewedAt = serializers.DateTimeField(
+        source="content_last_reviewed_at",
+        allow_null=True,
+    )
     employerVerificationStatus = serializers.CharField(
         source="employer_verification_status",
         allow_blank=True,
@@ -785,6 +797,10 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "authorName",
             "authorEmail",
             "organizationName",
+            "contentFreshnessStatus",
+            "contentFreshnessStatusLabel",
+            "contentFreshnessNote",
+            "contentLastReviewedAt",
             "employerVerificationStatus",
             "employerVerificationStatusLabel",
             "employerDescription",
@@ -944,6 +960,12 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             organization_name=post.organization_name,
         ).count()
 
+    def get_contentFreshnessStatusLabel(self, post):
+        if not post.content_freshness_status:
+            return ""
+
+        return post.get_content_freshness_status_display()
+
     def get_employerVerificationStatusLabel(self, post):
         if not post.employer_verification_status:
             return ""
@@ -1042,6 +1064,18 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     employerWebsiteUrl = serializers.URLField(
         source="employer_website_url",
         allow_blank=True,
+    )
+    contentFreshnessStatus = serializers.CharField(
+        source="content_freshness_status",
+    )
+    contentFreshnessStatusLabel = serializers.SerializerMethodField()
+    contentFreshnessNote = serializers.CharField(
+        source="content_freshness_note",
+        allow_blank=True,
+    )
+    contentLastReviewedAt = serializers.DateTimeField(
+        source="content_last_reviewed_at",
+        allow_null=True,
     )
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
@@ -1206,6 +1240,10 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "content",
             "authorName",
             "organizationName",
+            "contentFreshnessStatus",
+            "contentFreshnessStatusLabel",
+            "contentFreshnessNote",
+            "contentLastReviewedAt",
             "employerVerificationStatus",
             "employerVerificationStatusLabel",
             "employerDescription",
@@ -1293,6 +1331,12 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "updatedAt",
             "expiresAt",
         )
+
+    def get_contentFreshnessStatusLabel(self, post):
+        if not post.content_freshness_status:
+            return ""
+
+        return post.get_content_freshness_status_display()
 
     def get_legalScopeLabel(self, post):
         return post.get_legal_scope_display() if post.legal_scope else ""
@@ -1519,6 +1563,10 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
     )
     legalImpactLevels = DriverZoneFilterOptionSerializer(
         source="legal_impact_levels",
+        many=True,
+    )
+    contentFreshnessStatuses = DriverZoneFilterOptionSerializer(
+        source="content_freshness_statuses",
         many=True,
     )
     employerVerificationStatuses = DriverZoneFilterOptionSerializer(

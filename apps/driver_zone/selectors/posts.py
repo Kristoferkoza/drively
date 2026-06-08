@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.driver_zone.choices import (
     DriverZoneContentReportStatus,
+    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
@@ -41,6 +42,7 @@ class DriverZonePostFilters:
     kind: str | None = None
     search: str = ""
     license_category: str = ""
+    content_freshness_status: str = ""
     tag: str = ""
     city: str = ""
     material_type: str = ""
@@ -92,6 +94,7 @@ class DriverZoneFilterOptions:
     material_duration_ranges: Iterable[DriverZoneFilterOption]
     legal_scopes: Iterable[DriverZoneFilterOption]
     legal_impact_levels: Iterable[DriverZoneFilterOption]
+    content_freshness_statuses: Iterable[DriverZoneFilterOption]
     employer_verification_statuses: Iterable[DriverZoneFilterOption]
     job_offer_types: Iterable[DriverZoneFilterOption]
     job_contract_types: Iterable[DriverZoneFilterOption]
@@ -468,6 +471,8 @@ def filter_driver_zone_posts(
             | Q(content__icontains=search)
             | Q(author_name__icontains=search)
             | Q(organization_name__icontains=search)
+            | Q(content_freshness_status__icontains=search)
+            | Q(content_freshness_note__icontains=search)
             | Q(employer_description__icontains=search)
             | Q(employer_website_url__icontains=search)
             | Q(employer_verification_status__icontains=search)
@@ -512,6 +517,11 @@ def filter_driver_zone_posts(
 
     if filters.featured_only:
         queryset = queryset.filter(is_featured=True)
+
+    if filters.content_freshness_status in DriverZoneContentFreshnessStatus.values:
+        queryset = queryset.filter(
+            content_freshness_status=filters.content_freshness_status
+        )
 
     if filters.material_type in DriverZoneMaterialType.values:
         queryset = queryset.filter(material_type=filters.material_type)
@@ -699,6 +709,12 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("legal_impact_level", flat=True)
         .distinct(),
     )
+    content_freshness_statuses = get_choice_filter_options(
+        choices=DriverZoneContentFreshnessStatus,
+        values=queryset.order_by("content_freshness_status")
+        .values_list("content_freshness_status", flat=True)
+        .distinct(),
+    )
     employer_verification_statuses = get_choice_filter_options(
         choices=DriverZoneEmployerVerificationStatus,
         values=queryset.exclude(employer_verification_status="")
@@ -758,6 +774,7 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         material_duration_ranges=material_duration_ranges,
         legal_scopes=legal_scopes,
         legal_impact_levels=legal_impact_levels,
+        content_freshness_statuses=content_freshness_statuses,
         employer_verification_statuses=employer_verification_statuses,
         job_offer_types=job_offer_types,
         job_contract_types=job_contract_types,

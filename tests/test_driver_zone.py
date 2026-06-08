@@ -11,6 +11,7 @@ from apps.driver_zone.choices import (
     DriverZoneCommercialLabel,
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
+    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
@@ -124,6 +125,10 @@ def test_user_can_read_published_driver_zone_post_detail():
     assert response.data["priceType"] == DriverZoneMaterialPriceType.FREE
     assert response.data["priceCurrency"] == "PLN"
     assert response.data["authorPublishedMaterialsCount"] == 1
+    assert response.data["contentFreshnessStatus"] == DriverZoneContentFreshnessStatus.CURRENT
+    assert response.data["contentFreshnessStatusLabel"] == "Aktualne"
+    assert response.data["contentFreshnessNote"] == ""
+    assert response.data["contentLastReviewedAt"] is None
     assert response.data["isFeatured"] is False
     assert response.data["tags"] == [{"value": "manewry", "label": "Manewry"}]
 
@@ -979,6 +984,60 @@ def test_driver_zone_post_list_filters_featured_only():
     assert response.data["items"][0]["uuid"] == str(featured_post.uuid)
 
 
+def test_driver_zone_post_list_filters_by_content_freshness_status():
+    matching_post = create_post(
+        title="Nieaktualna aktualność o formalnościach",
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        content_freshness_status=DriverZoneContentFreshnessStatus.OUTDATED,
+        content_freshness_note="Zasady opisane we wpisie zostały zastąpione nowszym komunikatem.",
+        content_last_reviewed_at=timezone.now() - timedelta(days=20),
+    )
+    create_post(
+        title="Aktualny poradnik o formalnościach",
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        content_freshness_status=DriverZoneContentFreshnessStatus.CURRENT,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "contentFreshnessStatus": DriverZoneContentFreshnessStatus.OUTDATED,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
+    assert response.data["items"][0]["contentFreshnessStatusLabel"] == "Nieaktualne"
+    assert response.data["items"][0]["contentFreshnessNote"].startswith("Zasady")
+    assert response.data["items"][0]["contentLastReviewedAt"] is not None
+
+
+def test_driver_zone_post_filter_options_include_content_freshness_statuses():
+    create_post(
+        title="Materiał do ponownej weryfikacji",
+        content_freshness_status=DriverZoneContentFreshnessStatus.NEEDS_REVIEW,
+    )
+    create_post(
+        title="Aktualny materiał",
+        content_freshness_status=DriverZoneContentFreshnessStatus.CURRENT,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/post-filters/",
+        {"kind": DriverZonePostKind.EDUCATIONAL_MATERIAL},
+    )
+
+    assert response.status_code == 200
+    assert response.data["contentFreshnessStatuses"] == [
+        {"value": "CURRENT", "label": "Aktualne"},
+        {"value": "NEEDS_REVIEW", "label": "Wymaga weryfikacji"},
+    ]
+
+
 def test_driver_zone_material_list_filters_by_material_metadata():
     matching_post = create_post(
         title="Płatne wideo o parkowaniu przed egzaminem",
@@ -1153,6 +1212,7 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         "materialDurationRanges": [],
         "legalScopes": [],
         "legalImpactLevels": [],
+        "contentFreshnessStatuses": [{"value": "CURRENT", "label": "Aktualne"}],
         "employerVerificationStatuses": [
             {"value": "VERIFIED_COMPANY", "label": "Zweryfikowana firma"}
         ],

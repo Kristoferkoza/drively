@@ -146,6 +146,15 @@ class DriverZoneLegalImpactLevel(models.TextChoices):
     )
 
 
+
+
+class DriverZoneContentFreshnessStatus(models.TextChoices):
+    CURRENT = "CURRENT", "Aktualne"
+    NEEDS_REVIEW = "NEEDS_REVIEW", "Wymaga weryfikacji"
+    OUTDATED = "OUTDATED", "Nieaktualne"
+    ARCHIVAL = "ARCHIVAL", "Archiwalne"
+
+
 class DriverZonePostSort(models.TextChoices):
     NEWEST = "NEWEST", "Najnowsze"
     FEATURED = "FEATURED", "Polecane"
