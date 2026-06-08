@@ -208,6 +208,8 @@ class DriverZonePost(models.Model):
     )
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField(default=0)
+    view_count = models.PositiveIntegerField(default=0)
+    cta_click_count = models.PositiveIntegerField(default=0)
     report_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
 
@@ -315,6 +317,14 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "rating_average"),
                 name="dz_post_rating_avg_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "view_count"),
+                name="dz_post_view_count_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "cta_click_count"),
+                name="dz_post_cta_click_idx",
             ),
             models.Index(
                 fields=("status", "kind", "is_featured"),

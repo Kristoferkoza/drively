@@ -552,6 +552,8 @@ class DriverZoneModerationPostSerializer(serializers.ModelSerializer):
         allow_blank=True,
     )
     reportCount = serializers.IntegerField(source="report_count")
+    viewCount = serializers.IntegerField(source="view_count")
+    ctaClickCount = serializers.IntegerField(source="cta_click_count")
     moderationNote = serializers.CharField(source="moderation_note", allow_blank=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     updatedAt = serializers.DateTimeField(source="updated_at")
@@ -572,6 +574,8 @@ class DriverZoneModerationPostSerializer(serializers.ModelSerializer):
             "city",
             "licenseCategory",
             "reportCount",
+            "viewCount",
+            "ctaClickCount",
             "moderationNote",
             "publishedAt",
             "updatedAt",
@@ -761,6 +765,8 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
         allow_blank=True,
     )
     rejectionReasonLabel = serializers.SerializerMethodField()
+    viewCount = serializers.IntegerField(source="view_count")
+    ctaClickCount = serializers.IntegerField(source="cta_click_count")
     tags = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
@@ -853,6 +859,8 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "moderationNote",
             "rejectionReason",
             "rejectionReasonLabel",
+            "viewCount",
+            "ctaClickCount",
             "tags",
             "createdAt",
             "updatedAt",
@@ -1172,6 +1180,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         coerce_to_string=False,
     )
     ratingCount = serializers.IntegerField(source="rating_count")
+    viewCount = serializers.IntegerField(source="view_count")
+    ctaClickCount = serializers.IntegerField(source="cta_click_count")
     myRating = serializers.SerializerMethodField()
     isFeatured = serializers.BooleanField(source="is_featured")
     isReportedByMe = serializers.SerializerMethodField()
@@ -1268,6 +1278,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "isCompleted",
             "ratingAverage",
             "ratingCount",
+            "viewCount",
+            "ctaClickCount",
             "myRating",
             "isFeatured",
             "isReportedByMe",

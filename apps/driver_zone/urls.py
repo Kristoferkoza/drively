@@ -12,6 +12,7 @@ from apps.driver_zone.views import (
     DriverZoneModerationResolveSubmissionView,
     DriverZoneModerationSubmissionQueueView,
     DriverZonePostDetailView,
+    DriverZonePostCtaRedirectView,
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
     DriverZonePostListView,
@@ -27,6 +28,11 @@ urlpatterns = [
         "posts/<uuid:post_uuid>/",
         DriverZonePostDetailView.as_view(),
         name="driver-zone-post-detail",
+    ),
+    path(
+        "posts/<uuid:post_uuid>/cta-redirect/",
+        DriverZonePostCtaRedirectView.as_view(),
+        name="driver-zone-post-cta-redirect",
     ),
     path(
         "saved-materials/",

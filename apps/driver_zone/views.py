@@ -1,3 +1,5 @@
+from django.shortcuts import redirect
+
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
@@ -41,6 +43,10 @@ from apps.driver_zone.serializers import (
     DriverZonePostSerializer,
     get_driver_zone_kind_payload,
 )
+from apps.driver_zone.services.analytics import (
+    increment_driver_zone_post_cta_click,
+    increment_driver_zone_post_view,
+)
 from apps.driver_zone.services.completed_materials import (
     complete_educational_material_for_user,
     remove_completed_educational_material_for_user,
@@ -66,6 +72,31 @@ from apps.driver_zone.services.submissions import (
     create_job_offer_submission,
     moderate_driver_zone_submission,
 )
+
+
+def get_driver_zone_post_cta_url(post, target: str = "") -> str:
+    if target == "external":
+        return post.external_url
+
+    if target == "purchase":
+        return post.purchase_url
+
+    if target == "source":
+        return post.source_url
+
+    if target == "employer":
+        return post.employer_website_url
+
+    if target == "author":
+        return post.author_url
+
+    if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL:
+        return post.purchase_url or post.external_url or post.author_url
+
+    if post.kind == DriverZonePostKind.JOB_OFFER:
+        return post.external_url or post.employer_website_url
+
+    return post.source_url or post.external_url
 
 
 def serialize_driver_zone_posts(*, request, posts, total_count):
@@ -239,7 +270,29 @@ class DriverZonePostDetailView(APIView):
         if not post:
             raise NotFound()
 
+        increment_driver_zone_post_view(post)
+
         return serialize_driver_zone_post(request=request, post=post)
+
+
+class DriverZonePostCtaRedirectView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, post_uuid):
+        post = get_published_driver_zone_post_by_uuid(post_uuid)
+        if not post:
+            raise NotFound()
+
+        target_url = get_driver_zone_post_cta_url(
+            post,
+            request.query_params.get("target", ""),
+        )
+        if not target_url:
+            raise NotFound()
+
+        increment_driver_zone_post_cta_click(post)
+
+        return redirect(target_url)
 
 
 class DriverZoneEducationalMaterialSubmissionView(APIView):

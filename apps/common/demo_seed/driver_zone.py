@@ -902,12 +902,22 @@ def create_demo_driver_zone_posts(
         },
     ]
 
-    for item in demo_posts:
+    for index, item in enumerate(demo_posts):
         tag_slugs = item["tags"]
         status = item.get("status", DriverZonePostStatus.PUBLISHED)
         material_metadata = get_demo_material_metadata(item)
         legal_metadata = get_demo_legal_update_metadata(item, now)
         job_metadata = get_demo_job_offer_metadata(item, now)
+        has_external_cta = bool(
+            item.get("external_url")
+            or item.get("source_url")
+            or material_metadata.get("purchase_url")
+            or material_metadata.get("author_url")
+            or job_metadata.get("employer_website_url")
+        )
+        default_view_count = max(0, 240 - index * 9)
+        default_cta_click_count = max(0, 48 - index * 3) if has_external_cta else 0
+
         post, _ = DriverZonePost.objects.update_or_create(
             title=item["title"],
             defaults={
@@ -978,6 +988,8 @@ def create_demo_driver_zone_posts(
                 "job_experience_level": item.get("job_experience_level", ""),
                 "rating_average": item.get("rating_average", 0),
                 "rating_count": item.get("rating_count", 0),
+                "view_count": item.get("view_count", default_view_count),
+                "cta_click_count": item.get("cta_click_count", default_cta_click_count),
                 "is_featured": item.get("is_featured", False),
                 "published_at": item.get("published_at"),
                 "expires_at": get_demo_driver_zone_post_expires_at(item),

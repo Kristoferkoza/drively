@@ -128,6 +128,53 @@ def test_user_can_read_published_driver_zone_post_detail():
     assert response.data["tags"] == [{"value": "manewry", "label": "Manewry"}]
 
 
+def test_driver_zone_post_detail_increments_view_count():
+    post = create_post(view_count=7)
+    client = authenticated_client()
+
+    first_response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+    second_response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    post.refresh_from_db()
+    assert first_response.status_code == 200
+    assert first_response.data["viewCount"] == 8
+    assert second_response.status_code == 200
+    assert second_response.data["viewCount"] == 9
+    assert post.view_count == 9
+
+
+def test_driver_zone_post_cta_redirect_increments_click_count():
+    post = create_post(
+        external_url="https://example.com/material/o-parkowaniu",
+        cta_click_count=3,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        f"/api/v1/driver-zone/posts/{post.uuid}/cta-redirect/",
+        {"target": "external"},
+    )
+
+    post.refresh_from_db()
+    assert response.status_code == 302
+    assert response["Location"] == "https://example.com/material/o-parkowaniu"
+    assert post.cta_click_count == 4
+
+
+def test_driver_zone_post_cta_redirect_requires_available_target_url():
+    post = create_post()
+    client = authenticated_client()
+
+    response = client.get(
+        f"/api/v1/driver-zone/posts/{post.uuid}/cta-redirect/",
+        {"target": "source"},
+    )
+
+    post.refresh_from_db()
+    assert response.status_code == 404
+    assert post.cta_click_count == 0
+
+
 def test_driver_zone_post_detail_hides_unpublished_posts():
     post = create_post(status=DriverZonePostStatus.PENDING, published_at=None)
     client = authenticated_client()
@@ -725,6 +772,45 @@ def test_driver_zone_post_list_sorts_featured_posts_first():
         str(newest_regular_post.uuid),
     ]
     assert response.data["items"][0]["isFeatured"] is True
+
+
+def test_driver_zone_post_list_sorts_by_popularity():
+    least_popular_post = create_post(
+        title="Najmniej popularny poradnik",
+        published_at=timezone.now(),
+        view_count=12,
+        cta_click_count=8,
+    )
+    most_popular_post = create_post(
+        title="Najpopularniejszy poradnik",
+        published_at=timezone.now() - timedelta(days=1),
+        view_count=80,
+        cta_click_count=2,
+    )
+    middle_popular_post = create_post(
+        title="Średnio popularny poradnik",
+        published_at=timezone.now() - timedelta(days=2),
+        view_count=40,
+        cta_click_count=12,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "sort": DriverZonePostSort.POPULAR,
+        },
+    )
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["items"]] == [
+        str(most_popular_post.uuid),
+        str(middle_popular_post.uuid),
+        str(least_popular_post.uuid),
+    ]
+    assert response.data["items"][0]["viewCount"] == 80
+    assert response.data["items"][0]["ctaClickCount"] == 2
 
 
 def test_driver_zone_legal_update_detail_includes_editorial_metadata():

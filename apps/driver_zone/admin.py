@@ -48,6 +48,8 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "is_remote_recruitment",
         "rating_average",
         "rating_count",
+        "view_count",
+        "cta_click_count",
         "report_count",
         "rejection_reason",
         "is_featured",
@@ -111,6 +113,8 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "reviewed_at",
         "rating_average",
         "rating_count",
+        "view_count",
+        "cta_click_count",
         "report_count",
     )
     filter_horizontal = ("tags",)
