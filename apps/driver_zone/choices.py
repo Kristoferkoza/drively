@@ -41,6 +41,19 @@ class DriverZoneJobExperienceLevel(models.TextChoices):
     )
 
 
+class DriverZoneEmployerVerificationStatus(models.TextChoices):
+    UNVERIFIED = "UNVERIFIED", "Niezweryfikowana"
+    VERIFIED_COMPANY = "VERIFIED_COMPANY", "Zweryfikowana firma"
+    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drively"
+
+
+class DriverZoneJobContractType(models.TextChoices):
+    EMPLOYMENT_CONTRACT = "EMPLOYMENT_CONTRACT", "Umowa o pracę"
+    B2B = "B2B", "B2B"
+    MANDATE_CONTRACT = "MANDATE_CONTRACT", "Umowa zlecenie"
+    TEMPORARY_CONTRACT = "TEMPORARY_CONTRACT", "Umowa tymczasowa"
+
+
 class DriverZoneJobSalaryRange(models.TextChoices):
     UP_TO_6000 = "UP_TO_6000", "do 6 000 PLN"
     FROM_6000_TO_9000 = "FROM_6000_TO_9000", "6 000-9 000 PLN"

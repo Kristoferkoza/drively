@@ -8,6 +8,8 @@ from django.utils import timezone
 from apps.driver_zone.choices import (
     DriverZoneContentReportStatus,
     DriverZoneCourseStage,
+    DriverZoneEmployerVerificationStatus,
+    DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobSalaryRange,
@@ -49,7 +51,9 @@ class DriverZonePostFilters:
     material_duration_range: str = ""
     legal_scope: str = ""
     legal_impact_level: str = ""
+    employer_verification_status: str = ""
     job_offer_type: str = ""
+    job_contract_type: str = ""
     job_work_mode: str = ""
     job_experience_level: str = ""
     job_salary_range: str = ""
@@ -87,7 +91,9 @@ class DriverZoneFilterOptions:
     material_duration_ranges: Iterable[DriverZoneFilterOption]
     legal_scopes: Iterable[DriverZoneFilterOption]
     legal_impact_levels: Iterable[DriverZoneFilterOption]
+    employer_verification_statuses: Iterable[DriverZoneFilterOption]
     job_offer_types: Iterable[DriverZoneFilterOption]
+    job_contract_types: Iterable[DriverZoneFilterOption]
     job_work_modes: Iterable[DriverZoneFilterOption]
     job_experience_levels: Iterable[DriverZoneFilterOption]
     job_salary_ranges: Iterable[DriverZoneFilterOption]
@@ -424,6 +430,9 @@ def filter_driver_zone_posts(
             | Q(content__icontains=search)
             | Q(author_name__icontains=search)
             | Q(organization_name__icontains=search)
+            | Q(employer_description__icontains=search)
+            | Q(employer_website_url__icontains=search)
+            | Q(employer_verification_status__icontains=search)
             | Q(city__icontains=search)
             | Q(material_type__icontains=search)
             | Q(learning_category__icontains=search)
@@ -442,10 +451,12 @@ def filter_driver_zone_posts(
             | Q(checked_by_name__icontains=search)
             | Q(checked_by_role__icontains=search)
             | Q(job_offer_type__icontains=search)
+            | Q(job_contract_type__icontains=search)
             | Q(job_requirements__icontains=search)
             | Q(job_responsibilities__icontains=search)
             | Q(job_work_system__icontains=search)
             | Q(job_salary__icontains=search)
+            | Q(job_benefits__icontains=search)
             | Q(job_experience_level__icontains=search)
             | Q(tags__label__icontains=search)
             | Q(tags__slug__icontains=search)
@@ -491,8 +502,16 @@ def filter_driver_zone_posts(
     if filters.legal_impact_level in DriverZoneLegalImpactLevel.values:
         queryset = queryset.filter(legal_impact_level=filters.legal_impact_level)
 
+    if filters.employer_verification_status in DriverZoneEmployerVerificationStatus.values:
+        queryset = queryset.filter(
+            employer_verification_status=filters.employer_verification_status
+        )
+
     if filters.job_offer_type in DriverZoneJobOfferType.values:
         queryset = queryset.filter(job_offer_type=filters.job_offer_type)
+
+    if filters.job_contract_type in DriverZoneJobContractType.values:
+        queryset = queryset.filter(job_contract_type=filters.job_contract_type)
 
     if filters.job_work_mode in DriverZoneJobWorkMode.values:
         queryset = queryset.filter(job_work_mode=filters.job_work_mode)
@@ -629,11 +648,25 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("legal_impact_level", flat=True)
         .distinct(),
     )
+    employer_verification_statuses = get_choice_filter_options(
+        choices=DriverZoneEmployerVerificationStatus,
+        values=queryset.exclude(employer_verification_status="")
+        .order_by("employer_verification_status")
+        .values_list("employer_verification_status", flat=True)
+        .distinct(),
+    )
     job_offer_types = get_choice_filter_options(
         choices=DriverZoneJobOfferType,
         values=queryset.exclude(job_offer_type="")
         .order_by("job_offer_type")
         .values_list("job_offer_type", flat=True)
+        .distinct(),
+    )
+    job_contract_types = get_choice_filter_options(
+        choices=DriverZoneJobContractType,
+        values=queryset.exclude(job_contract_type="")
+        .order_by("job_contract_type")
+        .values_list("job_contract_type", flat=True)
         .distinct(),
     )
     job_work_modes = get_choice_filter_options(
@@ -674,7 +707,9 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         material_duration_ranges=material_duration_ranges,
         legal_scopes=legal_scopes,
         legal_impact_levels=legal_impact_levels,
+        employer_verification_statuses=employer_verification_statuses,
         job_offer_types=job_offer_types,
+        job_contract_types=job_contract_types,
         job_work_modes=job_work_modes,
         job_experience_levels=job_experience_levels,
         job_salary_ranges=job_salary_ranges,

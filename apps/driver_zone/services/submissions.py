@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.driver_zone.choices import (
+    DriverZoneEmployerVerificationStatus,
     DriverZonePostKind,
     DriverZonePostStatus,
     DriverZoneSubmissionModerationAction,
@@ -80,12 +81,16 @@ def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
         content=data["content"],
         author=author,
         organization_name=data["organization_name"],
+        employer_verification_status=DriverZoneEmployerVerificationStatus.UNVERIFIED,
+        employer_description=data.get("employer_description", ""),
+        employer_website_url=data.get("employer_website_url", ""),
         external_url=data.get("external_url", ""),
         contact_email=data.get("contact_email", ""),
         contact_phone=data.get("contact_phone", ""),
         city=data["city"],
         license_category=data["license_category"],
         job_offer_type=data["job_offer_type"],
+        job_contract_type=data["job_contract_type"],
         job_requirements=data["job_requirements"],
         job_responsibilities=data["job_responsibilities"],
         job_work_mode=data["job_work_mode"],
@@ -93,6 +98,9 @@ def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
         job_salary=data["job_salary"],
         job_salary_min=data.get("job_salary_min"),
         job_salary_max=data.get("job_salary_max"),
+        job_benefits=data.get("job_benefits", ""),
+        job_application_deadline=data.get("job_application_deadline"),
+        is_remote_recruitment=data.get("is_remote_recruitment", False),
         job_experience_level=data["job_experience_level"],
     )
 

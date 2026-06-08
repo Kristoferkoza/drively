@@ -6,6 +6,8 @@ from apps.driver_zone.choices import (
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
     DriverZoneCourseStage,
+    DriverZoneEmployerVerificationStatus,
+    DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
@@ -268,6 +270,18 @@ class DriverZoneJobOfferSubmissionSerializer(
         allow_blank=True,
         required=False,
     )
+    employerDescription = serializers.CharField(
+        source="employer_description",
+        max_length=500,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    employerWebsiteUrl = serializers.URLField(
+        source="employer_website_url",
+        allow_blank=True,
+        required=False,
+    )
     contactEmail = serializers.EmailField(
         source="contact_email",
         allow_blank=True,
@@ -299,6 +313,10 @@ class DriverZoneJobOfferSubmissionSerializer(
     jobOfferType = serializers.ChoiceField(
         source="job_offer_type",
         choices=DriverZoneJobOfferType.choices,
+    )
+    jobContractType = serializers.ChoiceField(
+        source="job_contract_type",
+        choices=DriverZoneJobContractType.choices,
     )
     jobRequirements = serializers.CharField(
         source="job_requirements",
@@ -342,6 +360,21 @@ class DriverZoneJobOfferSubmissionSerializer(
         source="job_salary_max",
         min_value=0,
         allow_null=True,
+        required=False,
+    )
+    jobBenefits = serializers.CharField(
+        source="job_benefits",
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    jobApplicationDeadline = serializers.DateField(
+        source="job_application_deadline",
+        allow_null=True,
+        required=False,
+    )
+    isRemoteRecruitment = serializers.BooleanField(
+        source="is_remote_recruitment",
         required=False,
     )
     jobExperienceLevel = serializers.ChoiceField(
@@ -407,6 +440,16 @@ class DriverZoneJobOfferSubmissionSerializer(
                 {
                     "jobSalaryMax": [
                         "Górna granica wynagrodzenia nie może być niższa od dolnej."
+                    ]
+                }
+            )
+
+        application_deadline = attrs.get("job_application_deadline")
+        if application_deadline and application_deadline < timezone.localdate():
+            raise serializers.ValidationError(
+                {
+                    "jobApplicationDeadline": [
+                        "Termin aplikowania nie może być z przeszłości."
                     ]
                 }
             )
@@ -568,6 +611,19 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
         source="organization_name",
         allow_blank=True,
     )
+    employerVerificationStatus = serializers.CharField(
+        source="employer_verification_status",
+        allow_blank=True,
+    )
+    employerVerificationStatusLabel = serializers.SerializerMethodField()
+    employerDescription = serializers.CharField(
+        source="employer_description",
+        allow_blank=True,
+    )
+    employerWebsiteUrl = serializers.URLField(
+        source="employer_website_url",
+        allow_blank=True,
+    )
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
     legalScope = serializers.CharField(source="legal_scope", allow_blank=True)
     legalScopeLabel = serializers.SerializerMethodField()
@@ -659,6 +715,8 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
     authorPublishedMaterialsCount = serializers.SerializerMethodField()
     jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
     jobOfferTypeLabel = serializers.SerializerMethodField()
+    jobContractType = serializers.CharField(source="job_contract_type", allow_blank=True)
+    jobContractTypeLabel = serializers.SerializerMethodField()
     jobRequirements = serializers.CharField(
         source="job_requirements",
         allow_blank=True,
@@ -673,6 +731,12 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
     jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
     jobSalaryMin = serializers.IntegerField(source="job_salary_min", allow_null=True)
     jobSalaryMax = serializers.IntegerField(source="job_salary_max", allow_null=True)
+    jobBenefits = serializers.CharField(source="job_benefits", allow_blank=True)
+    jobApplicationDeadline = serializers.DateField(
+        source="job_application_deadline",
+        allow_null=True,
+    )
+    isRemoteRecruitment = serializers.BooleanField(source="is_remote_recruitment")
     jobExperienceLevel = serializers.CharField(
         source="job_experience_level",
         allow_blank=True,
@@ -702,6 +766,10 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "authorName",
             "authorEmail",
             "organizationName",
+            "employerVerificationStatus",
+            "employerVerificationStatusLabel",
+            "employerDescription",
+            "employerWebsiteUrl",
             "externalUrl",
             "legalScope",
             "legalScopeLabel",
@@ -750,6 +818,8 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "authorPublishedMaterialsCount",
             "jobOfferType",
             "jobOfferTypeLabel",
+            "jobContractType",
+            "jobContractTypeLabel",
             "jobRequirements",
             "jobResponsibilities",
             "jobWorkMode",
@@ -758,6 +828,9 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "jobSalary",
             "jobSalaryMin",
             "jobSalaryMax",
+            "jobBenefits",
+            "jobApplicationDeadline",
+            "isRemoteRecruitment",
             "jobExperienceLevel",
             "jobExperienceLevelLabel",
             "moderationNote",
@@ -846,8 +919,17 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             organization_name=post.organization_name,
         ).count()
 
+    def get_employerVerificationStatusLabel(self, post):
+        if not post.employer_verification_status:
+            return ""
+
+        return post.get_employer_verification_status_display()
+
     def get_jobOfferTypeLabel(self, post):
         return post.get_job_offer_type_display() if post.job_offer_type else ""
+
+    def get_jobContractTypeLabel(self, post):
+        return post.get_job_contract_type_display() if post.job_contract_type else ""
 
     def get_jobWorkModeLabel(self, post):
         return post.get_job_work_mode_display() if post.job_work_mode else ""
@@ -918,6 +1000,11 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         source="organization_name",
         allow_blank=True,
     )
+    employerVerificationStatus = serializers.CharField(
+        source="employer_verification_status",
+        allow_blank=True,
+    )
+    employerVerificationStatusLabel = serializers.SerializerMethodField()
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
@@ -1011,6 +1098,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     authorPublishedMaterialsCount = serializers.SerializerMethodField()
     jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
     jobOfferTypeLabel = serializers.SerializerMethodField()
+    jobContractType = serializers.CharField(source="job_contract_type", allow_blank=True)
+    jobContractTypeLabel = serializers.SerializerMethodField()
     jobRequirements = serializers.CharField(
         source="job_requirements",
         allow_blank=True,
@@ -1025,6 +1114,12 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
     jobSalaryMin = serializers.IntegerField(source="job_salary_min", allow_null=True)
     jobSalaryMax = serializers.IntegerField(source="job_salary_max", allow_null=True)
+    jobBenefits = serializers.CharField(source="job_benefits", allow_blank=True)
+    jobApplicationDeadline = serializers.DateField(
+        source="job_application_deadline",
+        allow_null=True,
+    )
+    isRemoteRecruitment = serializers.BooleanField(source="is_remote_recruitment")
     jobExperienceLevel = serializers.CharField(
         source="job_experience_level",
         allow_blank=True,
@@ -1058,6 +1153,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "content",
             "authorName",
             "organizationName",
+            "employerVerificationStatus",
+            "employerVerificationStatusLabel",
             "sourceLabel",
             "sourceUrl",
             "externalUrl",
@@ -1108,6 +1205,8 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "authorPublishedMaterialsCount",
             "jobOfferType",
             "jobOfferTypeLabel",
+            "jobContractType",
+            "jobContractTypeLabel",
             "jobRequirements",
             "jobResponsibilities",
             "jobWorkMode",
@@ -1116,6 +1215,9 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "jobSalary",
             "jobSalaryMin",
             "jobSalaryMax",
+            "jobBenefits",
+            "jobApplicationDeadline",
+            "isRemoteRecruitment",
             "jobExperienceLevel",
             "jobExperienceLevelLabel",
             "isSaved",
@@ -1268,11 +1370,20 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             organization_name=post.organization_name,
         ).count()
 
+    def get_employerVerificationStatusLabel(self, post):
+        if not post.employer_verification_status:
+            return ""
+
+        return post.get_employer_verification_status_display()
+
     def get_jobOfferTypeLabel(self, post):
         if not post.job_offer_type:
             return ""
 
         return post.get_job_offer_type_display()
+
+    def get_jobContractTypeLabel(self, post):
+        return post.get_job_contract_type_display() if post.job_contract_type else ""
 
     def get_jobWorkModeLabel(self, post):
         if not post.job_work_mode:
@@ -1349,8 +1460,16 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
         source="legal_impact_levels",
         many=True,
     )
+    employerVerificationStatuses = DriverZoneFilterOptionSerializer(
+        source="employer_verification_statuses",
+        many=True,
+    )
     jobOfferTypes = DriverZoneFilterOptionSerializer(
         source="job_offer_types",
+        many=True,
+    )
+    jobContractTypes = DriverZoneFilterOptionSerializer(
+        source="job_contract_types",
         many=True,
     )
     jobWorkModes = DriverZoneFilterOptionSerializer(

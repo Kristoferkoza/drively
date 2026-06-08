@@ -12,6 +12,8 @@ from apps.driver_zone.choices import (
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
     DriverZoneCourseStage,
+    DriverZoneEmployerVerificationStatus,
+    DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobSalaryRange,
@@ -617,7 +619,9 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
         title="Kierowca kat. B do dostaw miejskich",
         city="Warszawa",
         license_category="B",
+        employer_verification_status=DriverZoneEmployerVerificationStatus.DRIVELY_PARTNER,
         job_offer_type=DriverZoneJobOfferType.DELIVERY_DRIVER,
+        job_contract_type=DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
         job_work_mode=DriverZoneJobWorkMode.LOCAL,
         job_experience_level=DriverZoneJobExperienceLevel.NO_EXPERIENCE,
         job_salary_min=5500,
@@ -651,7 +655,9 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
             "licenseCategory": "B",
             "city": "Warszawa",
             "tag": "praca",
+            "employerVerificationStatus": DriverZoneEmployerVerificationStatus.DRIVELY_PARTNER,
             "jobOfferType": DriverZoneJobOfferType.DELIVERY_DRIVER,
+            "jobContractType": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
             "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
             "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
             "jobSalaryRange": DriverZoneJobSalaryRange.FROM_6000_TO_9000,
@@ -989,7 +995,9 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         title="Kierowca kat. C w firmie transportowej",
         city="Gdańsk",
         license_category="C",
+        employer_verification_status=DriverZoneEmployerVerificationStatus.VERIFIED_COMPANY,
         job_offer_type=DriverZoneJobOfferType.DRIVER_CATEGORY_C,
+        job_contract_type=DriverZoneJobContractType.B2B,
         job_work_mode=DriverZoneJobWorkMode.NATIONAL,
         job_experience_level=DriverZoneJobExperienceLevel.EXPERIENCE_REQUIRED,
         job_salary_min=7500,
@@ -1015,9 +1023,13 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         "materialDurationRanges": [],
         "legalScopes": [],
         "legalImpactLevels": [],
+        "employerVerificationStatuses": [
+            {"value": "VERIFIED_COMPANY", "label": "Zweryfikowana firma"}
+        ],
         "jobOfferTypes": [
             {"value": "DRIVER_CATEGORY_C", "label": "Kierowca kat. C"}
         ],
+        "jobContractTypes": [{"value": "B2B", "label": "B2B"}],
         "jobWorkModes": [{"value": "NATIONAL", "label": "Krajowa"}],
         "jobExperienceLevels": [
             {"value": "EXPERIENCE_REQUIRED", "label": "Wymagane doświadczenie"}
@@ -1262,6 +1274,7 @@ def test_user_can_submit_job_offer_for_moderation():
     tag = create_tag(slug="kurier", label="Kurier")
     user = create_user(email="job-author@example.com")
     client = authenticated_client(user)
+    application_deadline = (timezone.now() + timedelta(days=7)).date()
 
     response = client.post(
         "/api/v1/driver-zone/job-offer-submissions/",
@@ -1277,11 +1290,14 @@ def test_user_can_submit_job_offer_for_moderation():
                 "oraz gotowość do pracy w soboty i niedziele."
             ),
             "organizationName": "Weekend Delivery Demo",
+            "employerDescription": "Firma demonstracyjna obsługująca weekendowe dostawy miejskie.",
+            "employerWebsiteUrl": "https://example.com/weekend-delivery",
             "externalUrl": "https://example.com/praca/weekend-delivery",
             "contactEmail": "jobs@example.com",
             "city": "Warszawa",
             "licenseCategory": "B",
             "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.MANDATE_CONTRACT,
             "jobRequirements": (
                 "Czynne prawo jazdy kat. B, punktualność i gotowość do pracy "
                 "w weekendy przy lokalnych dostawach."
@@ -1295,6 +1311,9 @@ def test_user_can_submit_job_offer_for_moderation():
             "jobSalary": "Nie podano",
             "jobSalaryMin": None,
             "jobSalaryMax": None,
+            "jobBenefits": "Elastyczny grafik, wdrożenie i samochód służbowy na zmianie.",
+            "jobApplicationDeadline": application_deadline.isoformat(),
+            "isRemoteRecruitment": True,
             "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
             "tags": [tag.slug],
         },
@@ -1307,9 +1326,13 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.status == DriverZonePostStatus.PENDING
     assert post.author == user
     assert post.organization_name == "Weekend Delivery Demo"
+    assert post.employer_verification_status == DriverZoneEmployerVerificationStatus.UNVERIFIED
+    assert post.employer_description == "Firma demonstracyjna obsługująca weekendowe dostawy miejskie."
+    assert post.employer_website_url == "https://example.com/weekend-delivery"
     assert post.external_url == "https://example.com/praca/weekend-delivery"
     assert post.contact_email == "jobs@example.com"
     assert post.job_offer_type == DriverZoneJobOfferType.COURIER
+    assert post.job_contract_type == DriverZoneJobContractType.MANDATE_CONTRACT
     assert post.job_requirements.startswith("Czynne prawo jazdy kat. B")
     assert post.job_responsibilities.startswith("Realizacja dostaw miejskich")
     assert post.job_work_mode == DriverZoneJobWorkMode.LOCAL
@@ -1317,14 +1340,26 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.job_salary == "Nie podano"
     assert post.job_salary_min is None
     assert post.job_salary_max is None
+    assert post.job_benefits == "Elastyczny grafik, wdrożenie i samochód służbowy na zmianie."
+    assert post.job_application_deadline == application_deadline
+    assert post.is_remote_recruitment is True
     assert post.job_experience_level == DriverZoneJobExperienceLevel.NO_EXPERIENCE
+    assert response.data["employerVerificationStatus"] == DriverZoneEmployerVerificationStatus.UNVERIFIED
+    assert response.data["employerVerificationStatusLabel"] == "Niezweryfikowana"
+    assert response.data["employerDescription"] == "Firma demonstracyjna obsługująca weekendowe dostawy miejskie."
+    assert response.data["employerWebsiteUrl"] == "https://example.com/weekend-delivery"
     assert response.data["jobOfferType"] == DriverZoneJobOfferType.COURIER
     assert response.data["jobOfferTypeLabel"] == "Kurier"
+    assert response.data["jobContractType"] == DriverZoneJobContractType.MANDATE_CONTRACT
+    assert response.data["jobContractTypeLabel"] == "Umowa zlecenie"
     assert response.data["jobWorkMode"] == DriverZoneJobWorkMode.LOCAL
     assert response.data["jobWorkModeLabel"] == "Lokalna"
     assert response.data["jobSalary"] == "Nie podano"
     assert response.data["jobSalaryMin"] is None
     assert response.data["jobSalaryMax"] is None
+    assert response.data["jobBenefits"] == "Elastyczny grafik, wdrożenie i samochód służbowy na zmianie."
+    assert response.data["jobApplicationDeadline"] == application_deadline.isoformat()
+    assert response.data["isRemoteRecruitment"] is True
     assert response.data["jobExperienceLevel"] == DriverZoneJobExperienceLevel.NO_EXPERIENCE
     assert response.data["jobExperienceLevelLabel"] == "Bez doświadczenia"
     assert response.data["contactEmail"] == "jobs@example.com"
@@ -1362,6 +1397,7 @@ def test_job_offer_submission_is_rate_limited_per_author():
             "city": "Poznań",
             "licenseCategory": "B",
             "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.MANDATE_CONTRACT,
             "jobRequirements": (
                 "Prawo jazdy kat. B, punktualność i aktualne dokumenty "
                 "potrzebne do bezpiecznej pracy lokalnej."
@@ -1409,6 +1445,7 @@ def test_job_offer_submission_rejects_invalid_salary_range():
             "city": "Warszawa",
             "licenseCategory": "B",
             "jobOfferType": DriverZoneJobOfferType.DELIVERY_DRIVER,
+            "jobContractType": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
             "jobRequirements": (
                 "Prawo jazdy kat. B, punktualność i odpowiedzialność przy "
                 "realizacji stałych dostaw miejskich."
@@ -1428,7 +1465,63 @@ def test_job_offer_submission_rejects_invalid_salary_range():
     )
 
     assert response.status_code == 400
-    assert DriverZonePost.objects.filter(title="Kierowca kat. B do stałych dostaw").count() == 0
+    assert (
+        DriverZonePost.objects.filter(
+            title="Kierowca kat. B do stałych dostaw"
+        ).count()
+        == 0
+    )
+
+
+def test_job_offer_submission_rejects_past_application_deadline():
+    client = authenticated_client()
+    past_deadline = (timezone.now() - timedelta(days=1)).date()
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B z zakończoną rekrutacją",
+            "excerpt": (
+                "Oferta dla kierowcy z kategorią B, która nie powinna przejść "
+                "moderacji z terminem aplikowania z przeszłości."
+            ),
+            "content": (
+                "Firma szuka kierowcy z kategorią B do pracy lokalnej, ale "
+                "zgłoszenie zawiera nieaktualny termin aplikowania i powinno "
+                "zostać odrzucone przez walidację formularza."
+            ),
+            "organizationName": "Past Deadline Demo",
+            "contactEmail": "jobs@example.com",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.MANDATE_CONTRACT,
+            "jobRequirements": (
+                "Prawo jazdy kat. B, punktualność i gotowość do pracy "
+                "przy lokalnych dostawach miejskich."
+            ),
+            "jobResponsibilities": (
+                "Realizacja przewozów miejskich, kontakt z klientami i dbanie "
+                "o pojazd po każdej zmianie."
+            ),
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne od poniedziałku do piątku",
+            "jobSalary": "Nie podano",
+            "jobApplicationDeadline": past_deadline.isoformat(),
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "jobApplicationDeadline" in response.data
+    assert (
+        DriverZonePost.objects.filter(
+            title="Kierowca kat. B z zakończoną rekrutacją"
+        ).count()
+        == 0
+    )
+
 
 def test_job_offer_submission_requires_recruitment_contact():
     client = authenticated_client()
@@ -1449,6 +1542,7 @@ def test_job_offer_submission_requires_recruitment_contact():
             "city": "Warszawa",
             "licenseCategory": "B",
             "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.MANDATE_CONTRACT,
             "jobRequirements": (
                 "Prawo jazdy kat. B, punktualność i aktualne dokumenty potrzebne "
                 "do legalnej pracy jako kierowca."

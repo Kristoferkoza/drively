@@ -204,7 +204,12 @@ class DriverZonePostListView(APIView):
                 ),
                 legal_scope=request.query_params.get("legalScope", ""),
                 legal_impact_level=request.query_params.get("legalImpactLevel", ""),
+                employer_verification_status=request.query_params.get(
+                    "employerVerificationStatus",
+                    "",
+                ),
                 job_offer_type=request.query_params.get("jobOfferType", ""),
+                job_contract_type=request.query_params.get("jobContractType", ""),
                 job_work_mode=request.query_params.get("jobWorkMode", ""),
                 job_experience_level=request.query_params.get(
                     "jobExperienceLevel",

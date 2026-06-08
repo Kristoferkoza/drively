@@ -4,6 +4,8 @@ from apps.driver_zone.choices import (
     DriverZoneAuthorVerificationStatus,
     DriverZoneCommercialLabel,
     DriverZoneCourseStage,
+    DriverZoneEmployerVerificationStatus,
+    DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneLearningCategory,
@@ -153,6 +155,36 @@ def get_demo_material_metadata(item):
             "author_verification_status",
             DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR,
         ),
+    }
+
+
+def get_demo_job_offer_metadata(item, now):
+    if item["kind"] != DriverZonePostKind.JOB_OFFER:
+        return {}
+
+    return {
+        "employer_verification_status": item.get(
+            "employer_verification_status",
+            DriverZoneEmployerVerificationStatus.UNVERIFIED,
+        ),
+        "employer_description": item.get(
+            "employer_description",
+            "Pracodawca demonstracyjny używany w seedzie Drively do testowania ofert pracy i prezentacji filtrów w Strefie kierowcy.",
+        ),
+        "employer_website_url": item.get("employer_website_url", ""),
+        "job_contract_type": item.get(
+            "job_contract_type",
+            DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
+        ),
+        "job_benefits": item.get(
+            "job_benefits",
+            "Wdrożenie stanowiskowe, podstawowe narzędzia pracy i jasne zasady rozliczania tras.",
+        ),
+        "job_application_deadline": item.get(
+            "job_application_deadline",
+            (now + timedelta(days=21)).date(),
+        ),
+        "is_remote_recruitment": item.get("is_remote_recruitment", False),
     }
 
 
@@ -553,11 +585,15 @@ def create_demo_driver_zone_posts(
             "author": job_author,
             "author_name": "Marta Manager",
             "organization_name": "Demo Logistics",
+            "employer_verification_status": DriverZoneEmployerVerificationStatus.DRIVELY_PARTNER,
+            "employer_description": "Partner Drively prowadzący miejskie dostawy dla sklepów i restauracji w dużych miastach.",
+            "employer_website_url": "https://example.com/demo-logistics",
             "city": "Warszawa",
             "external_url": "https://example.com/praca/kierowca-kat-b-warszawa",
             "contact_email": "rekrutacja@demo-logistics.example",
             "license_category": "B",
             "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_B,
+            "job_contract_type": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
             "job_requirements": (
                 "Prawo jazdy kat. B, podstawowa znajomość topografii miasta, "
                 "punktualność i gotowość do pracy zmianowej."
@@ -571,6 +607,9 @@ def create_demo_driver_zone_posts(
             "job_salary": "5 500-7 000 PLN brutto / mies.",
             "job_salary_min": 5500,
             "job_salary_max": 7000,
+            "job_benefits": "Szkolenie z aplikacji kurierskiej, telefon służbowy, karta paliwowa i premia za terminowość.",
+            "job_application_deadline": (now + timedelta(days=14)).date(),
+            "is_remote_recruitment": True,
             "job_experience_level": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
             "tags": ["praca-kierowcy", "dostawy-miejskie", "kurier"],
             "published_at": now - timedelta(days=3, hours=4),
@@ -590,11 +629,14 @@ def create_demo_driver_zone_posts(
             "author": job_author,
             "author_name": "Marta Manager",
             "organization_name": "City Delivery Demo",
+            "employer_verification_status": DriverZoneEmployerVerificationStatus.VERIFIED_COMPANY,
+            "employer_description": "Zweryfikowana firma dostawcza z flotą samochodów miejskich i elastycznym grafikiem zmian.",
             "city": "Kraków",
             "external_url": "https://example.com/praca/kurier-krakow",
             "contact_phone": "+48 500 000 101",
             "license_category": "B",
             "job_offer_type": DriverZoneJobOfferType.COURIER,
+            "job_contract_type": DriverZoneJobContractType.MANDATE_CONTRACT,
             "job_requirements": (
                 "Prawo jazdy kat. B, dyspozycyjność w wybrane dni tygodnia "
                 "i ostrożny styl jazdy w ruchu miejskim."
@@ -608,6 +650,9 @@ def create_demo_driver_zone_posts(
             "job_salary": "Stawka godzinowa + premia, szczegóły u pracodawcy",
             "job_salary_min": 4500,
             "job_salary_max": 6500,
+            "job_benefits": "Elastyczny grafik, wypłaty tygodniowe i możliwość pracy w wybrane weekendy.",
+            "job_application_deadline": (now + timedelta(days=10)).date(),
+            "is_remote_recruitment": True,
             "job_experience_level": DriverZoneJobExperienceLevel.EXPERIENCE_WELCOME,
             "tags": ["praca-kierowcy", "kurier", "dostawy-miejskie"],
             "published_at": now - timedelta(days=4, hours=6),
@@ -664,11 +709,14 @@ def create_demo_driver_zone_posts(
             "author": job_author,
             "author_name": "Marta Manager",
             "organization_name": "Regional Cargo Demo",
+            "employer_verification_status": DriverZoneEmployerVerificationStatus.VERIFIED_COMPANY,
+            "employer_description": "Regionalny przewoźnik obsługujący stałe trasy dystrybucyjne z codziennym powrotem do bazy.",
             "city": "Wrocław",
             "external_url": "https://example.com/praca/kierowca-c-wroclaw",
             "contact_email": "cargo@regional-demo.example",
             "license_category": "C",
             "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_C,
+            "job_contract_type": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
             "job_requirements": (
                 "Prawo jazdy kat. C, aktualne badania, kod 95 i odpowiedzialność "
                 "przy pracy z dokumentami przewozowymi."
@@ -701,11 +749,14 @@ def create_demo_driver_zone_posts(
             "author": job_author,
             "author_name": "Marta Manager",
             "organization_name": "Euro Cargo Demo",
+            "employer_verification_status": DriverZoneEmployerVerificationStatus.DRIVELY_PARTNER,
+            "employer_description": "Partner Drively publikujący oferty dla kierowców C+E zainteresowanych transportem międzynarodowym.",
             "city": "Gdańsk",
             "external_url": "https://example.com/praca/kierowca-ce-gdansk",
             "contact_email": "ce@euro-cargo.example",
             "license_category": "C+E",
             "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_CE,
+            "job_contract_type": DriverZoneJobContractType.B2B,
             "job_requirements": (
                 "Prawo jazdy kat. C+E, karta kierowcy, kod 95 i gotowość do "
                 "wyjazdów w trasach międzynarodowych."
@@ -846,6 +897,7 @@ def create_demo_driver_zone_posts(
         status = item.get("status", DriverZonePostStatus.PUBLISHED)
         material_metadata = get_demo_material_metadata(item)
         legal_metadata = get_demo_legal_update_metadata(item, now)
+        job_metadata = get_demo_job_offer_metadata(item, now)
         post, _ = DriverZonePost.objects.update_or_create(
             title=item["title"],
             defaults={
@@ -856,6 +908,9 @@ def create_demo_driver_zone_posts(
                 "author": item["author"],
                 "author_name": item["author_name"],
                 "organization_name": item.get("organization_name", ""),
+                "employer_verification_status": job_metadata.get("employer_verification_status", ""),
+                "employer_description": job_metadata.get("employer_description", ""),
+                "employer_website_url": job_metadata.get("employer_website_url", ""),
                 "source_label": item.get("source_label", ""),
                 "source_url": item.get("source_url", ""),
                 "legal_scope": legal_metadata.get("legal_scope", ""),
@@ -899,6 +954,7 @@ def create_demo_driver_zone_posts(
                 "author_bio": material_metadata.get("author_bio", ""),
                 "author_verification_status": material_metadata.get("author_verification_status", ""),
                 "job_offer_type": item.get("job_offer_type", ""),
+                "job_contract_type": job_metadata.get("job_contract_type", ""),
                 "job_requirements": item.get("job_requirements", ""),
                 "job_responsibilities": item.get("job_responsibilities", ""),
                 "job_work_mode": item.get("job_work_mode", ""),
@@ -906,6 +962,9 @@ def create_demo_driver_zone_posts(
                 "job_salary": item.get("job_salary", ""),
                 "job_salary_min": item.get("job_salary_min"),
                 "job_salary_max": item.get("job_salary_max"),
+                "job_benefits": job_metadata.get("job_benefits", ""),
+                "job_application_deadline": job_metadata.get("job_application_deadline"),
+                "is_remote_recruitment": job_metadata.get("is_remote_recruitment", False),
                 "job_experience_level": item.get("job_experience_level", ""),
                 "rating_average": item.get("rating_average", 0),
                 "rating_count": item.get("rating_count", 0),

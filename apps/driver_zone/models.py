@@ -11,6 +11,8 @@ from .choices import (
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
     DriverZoneCourseStage,
+    DriverZoneEmployerVerificationStatus,
+    DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
@@ -62,6 +64,13 @@ class DriverZonePost(models.Model):
     )
     author_name = models.CharField(max_length=150, blank=True)
     organization_name = models.CharField(max_length=150, blank=True)
+    employer_verification_status = models.CharField(
+        max_length=40,
+        choices=DriverZoneEmployerVerificationStatus.choices,
+        blank=True,
+    )
+    employer_description = models.CharField(max_length=500, blank=True)
+    employer_website_url = models.URLField(blank=True)
     source_label = models.CharField(max_length=120, blank=True)
     source_url = models.URLField(blank=True)
     legal_scope = models.CharField(
@@ -148,6 +157,11 @@ class DriverZonePost(models.Model):
         choices=DriverZoneJobOfferType.choices,
         blank=True,
     )
+    job_contract_type = models.CharField(
+        max_length=40,
+        choices=DriverZoneJobContractType.choices,
+        blank=True,
+    )
     job_requirements = models.TextField(blank=True)
     job_responsibilities = models.TextField(blank=True)
     job_work_mode = models.CharField(
@@ -159,6 +173,9 @@ class DriverZonePost(models.Model):
     job_salary = models.CharField(max_length=120, blank=True)
     job_salary_min = models.PositiveIntegerField(null=True, blank=True)
     job_salary_max = models.PositiveIntegerField(null=True, blank=True)
+    job_benefits = models.TextField(blank=True)
+    job_application_deadline = models.DateField(null=True, blank=True)
+    is_remote_recruitment = models.BooleanField(default=False)
     job_experience_level = models.CharField(
         max_length=40,
         choices=DriverZoneJobExperienceLevel.choices,
@@ -248,8 +265,16 @@ class DriverZonePost(models.Model):
                 name="dz_post_effective_idx",
             ),
             models.Index(
+                fields=("status", "kind", "employer_verification_status"),
+                name="dz_post_emp_status_idx",
+            ),
+            models.Index(
                 fields=("status", "kind", "job_offer_type"),
                 name="dz_post_job_type_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "job_contract_type"),
+                name="dz_post_job_contract_idx",
             ),
             models.Index(
                 fields=("status", "kind", "job_work_mode"),
@@ -266,6 +291,10 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "job_salary_max"),
                 name="dz_post_salary_max_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "job_application_deadline"),
+                name="dz_post_job_deadline_idx",
             ),
             models.Index(
                 fields=("status", "kind", "expires_at"),
