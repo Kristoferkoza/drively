@@ -19,6 +19,8 @@ from apps.driver_zone.choices import (
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
+    DriverZoneMaterialDifficultyLevel,
+    DriverZoneMaterialDurationRange,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZoneModerationAction,
@@ -77,6 +79,15 @@ def create_post(**overrides):
         )
         defaults.setdefault("course_stage", DriverZoneCourseStage.BEFORE_STATE_EXAM)
         defaults.setdefault("price_type", DriverZoneMaterialPriceType.FREE)
+        defaults.setdefault(
+            "material_difficulty_level",
+            DriverZoneMaterialDifficultyLevel.BASIC,
+        )
+        defaults.setdefault("estimated_learning_minutes", 20)
+        defaults.setdefault(
+            "learning_goal",
+            "Kursant wie, jak wykorzystać materiał podczas kolejnej jazdy.",
+        )
         defaults.setdefault("price_currency", "PLN")
 
     post = DriverZonePost.objects.create(**defaults)
@@ -840,6 +851,9 @@ def test_driver_zone_material_list_filters_by_material_metadata():
         course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
         price_type=DriverZoneMaterialPriceType.PAID,
         price_amount=Decimal("39.00"),
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=45,
+        learning_goal="Kursant wie, jak zaplanować jazdę miejską po materiale.",
     )
     create_post(
         title="Darmowa checklista przed pierwszą jazdą",
@@ -858,6 +872,7 @@ def test_driver_zone_material_list_filters_by_material_metadata():
             "learningCategory": DriverZoneLearningCategory.PARKING,
             "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "priceType": DriverZoneMaterialPriceType.PAID,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
         },
     )
 
@@ -865,6 +880,67 @@ def test_driver_zone_material_list_filters_by_material_metadata():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
     assert response.data["items"][0]["priceAmount"] == Decimal("39.00")
+
+
+def test_driver_zone_material_list_filters_by_quality_metadata():
+    matching_post = create_post(
+        title="Średni materiał o parkowaniu",
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=35,
+        learning_goal="Kursant potrafi przećwiczyć parkowanie według checklisty.",
+        recommended_after_problem="Błędy przy parkowaniu równoległym.",
+    )
+    create_post(
+        title="Krótka checklista dla początkujących",
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.BASIC,
+        estimated_learning_minutes=12,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "materialDurationRange": DriverZoneMaterialDurationRange.FROM_30_TO_60,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
+    assert response.data["items"][0]["materialDifficultyLevelLabel"] == "Średniozaawansowany"
+    assert response.data["items"][0]["materialDurationRangeLabel"] == "30-60 min"
+    assert response.data["items"][0]["learningGoal"].startswith("Kursant potrafi")
+
+
+def test_driver_zone_material_filter_options_include_quality_metadata():
+    create_post(
+        title="Krótki materiał podstawowy",
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.BASIC,
+        estimated_learning_minutes=12,
+    )
+    create_post(
+        title="Dłuższy materiał średni",
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=45,
+    )
+    client = authenticated_client()
+
+    response = client.get(
+        "/api/v1/driver-zone/post-filters/",
+        {"kind": DriverZonePostKind.EDUCATIONAL_MATERIAL},
+    )
+
+    assert response.status_code == 200
+    assert response.data["materialDifficultyLevels"] == [
+        {"value": "BASIC", "label": "Podstawowy"},
+        {"value": "INTERMEDIATE", "label": "Średniozaawansowany"},
+    ]
+    assert response.data["materialDurationRanges"] == [
+        {"value": "UP_TO_15", "label": "do 15 min"},
+        {"value": "FROM_30_TO_60", "label": "30-60 min"},
+    ]
 
 
 def test_driver_zone_material_list_sorts_by_highest_rated():
@@ -935,6 +1011,8 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         "learningCategories": [],
         "courseStages": [],
         "priceTypes": [],
+        "materialDifficultyLevels": [],
+        "materialDurationRanges": [],
         "legalScopes": [],
         "legalImpactLevels": [],
         "jobOfferTypes": [
@@ -972,6 +1050,11 @@ def test_user_can_submit_educational_material_for_moderation():
             "learningCategory": DriverZoneLearningCategory.PARKING,
             "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "priceType": DriverZoneMaterialPriceType.FREEMIUM,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimatedLearningMinutes": 35,
+            "learningGoal": "Kursant potrafi rozłożyć parkowanie równoległe na proste punkty kontrolne.",
+            "practiceTasks": "Wykonaj trzy powtórzenia manewru i zapisz, gdzie pojawia się największa korekta.",
+            "recommendedAfterProblem": "Nieudane parkowanie równoległe albo brak kontroli toru jazdy.",
             "priceAmount": "29.00",
             "priceCurrency": "pln",
             "purchaseUrl": "https://example.com/parkowanie-kup",
@@ -997,6 +1080,11 @@ def test_user_can_submit_educational_material_for_moderation():
     assert post.learning_category == DriverZoneLearningCategory.PARKING
     assert post.course_stage == DriverZoneCourseStage.BEFORE_STATE_EXAM
     assert post.price_type == DriverZoneMaterialPriceType.FREEMIUM
+    assert post.material_difficulty_level == DriverZoneMaterialDifficultyLevel.INTERMEDIATE
+    assert post.estimated_learning_minutes == 35
+    assert post.learning_goal.startswith("Kursant potrafi")
+    assert post.practice_tasks.startswith("Wykonaj trzy")
+    assert post.recommended_after_problem.startswith("Nieudane parkowanie")
     assert post.price_amount == Decimal("29.00")
     assert post.price_currency == "PLN"
     assert post.purchase_url == "https://example.com/parkowanie-kup"
@@ -1009,6 +1097,9 @@ def test_user_can_submit_educational_material_for_moderation():
     assert post.author_bio.startswith("Instruktor specjalizujący")
     assert post.tags.get() == tag
     assert response.data["materialType"] == DriverZoneMaterialType.VIDEO
+    assert response.data["materialDifficultyLevel"] == DriverZoneMaterialDifficultyLevel.INTERMEDIATE
+    assert response.data["estimatedLearningMinutes"] == 35
+    assert response.data["materialDurationRangeLabel"] == "30-60 min"
     assert response.data["priceType"] == DriverZoneMaterialPriceType.FREEMIUM
     assert response.data["publishedAt"] is None
 
@@ -1033,6 +1124,9 @@ def test_material_submission_is_rate_limited_per_author():
             "learningCategory": DriverZoneLearningCategory.INTERSECTIONS,
             "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "priceType": DriverZoneMaterialPriceType.FREE,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimatedLearningMinutes": 15,
+            "learningGoal": "Kursant wie, jak ćwiczyć obserwację na najbliższej jeździe.",
         },
         format="json",
     )
@@ -1074,6 +1168,9 @@ def test_material_submission_requires_price_for_paid_materials():
             "learningCategory": DriverZoneLearningCategory.CITY_DRIVING,
             "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "priceType": DriverZoneMaterialPriceType.PAID,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimatedLearningMinutes": 40,
+            "learningGoal": "Kursant potrafi zaplanować bezpieczną jazdę miejską.",
         },
         format="json",
     )
@@ -1096,6 +1193,9 @@ def test_material_submission_rejects_unknown_tags():
             "learningCategory": DriverZoneLearningCategory.CITY_DRIVING,
             "courseStage": DriverZoneCourseStage.FIRST_DRIVES,
             "priceType": DriverZoneMaterialPriceType.FREE,
+            "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimatedLearningMinutes": 20,
+            "learningGoal": "Kursant wie, jak świadomie ćwiczyć zmianę pasa ruchu.",
             "tags": ["nieistniejacy-tag"],
         },
         format="json",

@@ -9,6 +9,7 @@ from apps.driver_zone.choices import (
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
+    DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
@@ -120,6 +121,20 @@ def get_demo_material_metadata(item):
             DriverZoneCourseStage.BEFORE_STATE_EXAM,
         ),
         "price_type": item.get("price_type", DriverZoneMaterialPriceType.FREE),
+        "material_difficulty_level": item.get(
+            "material_difficulty_level",
+            DriverZoneMaterialDifficultyLevel.BASIC,
+        ),
+        "estimated_learning_minutes": item.get("estimated_learning_minutes", 20),
+        "learning_goal": item.get(
+            "learning_goal",
+            "Po przerobieniu materiału kursant wie, co powtórzyć na najbliższej jeździe i jak ocenić własne przygotowanie.",
+        ),
+        "practice_tasks": item.get(
+            "practice_tasks",
+            "Zapisz trzy najważniejsze wnioski i omów je z instruktorem podczas kolejnej jazdy.",
+        ),
+        "recommended_after_problem": item.get("recommended_after_problem", ""),
         "price_amount": item.get("price_amount"),
         "price_currency": item.get("price_currency", "PLN"),
         "purchase_url": item.get("purchase_url", ""),
@@ -316,6 +331,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
             "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 18,
+            "learning_goal": (
+                "Kursant rozumie kolejność przygotowania auta i zna punkty kontrolne najczęstszych manewrów na placu."
+            ),
+            "practice_tasks": (
+                "Przed kolejną jazdą wypisz kolejność czynności przy łuku i ruszaniu pod górę, a potem poproś instruktora o krótką symulację egzaminacyjną."
+            ),
+            "recommended_after_problem": "Problemy z łukiem, ruszaniem pod górę albo przygotowaniem pojazdu.",
             "is_featured": True,
             "excerpt": (
                 "Zestaw krótkich nagrań pokazujących przygotowanie auta, łuk, "
@@ -343,6 +367,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
             "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 12,
+            "learning_goal": (
+                "Kursant wie, co przygotować przed pierwszą jazdą i jakie pytania warto zadać instruktorowi."
+            ),
+            "practice_tasks": (
+                "Zaznacz elementy, które masz już gotowe, i dopisz dwie obawy do omówienia z instruktorem przed startem jazdy."
+            ),
+            "recommended_after_problem": "Stres przed pierwszym spotkaniem z instruktorem albo brak jasnej listy przygotowań.",
             "excerpt": (
                 "Lista rzeczy do sprawdzenia przed pierwszym spotkaniem z instruktorem: "
                 "dokumenty, strój, pytania i podstawowe nastawienie."
@@ -369,6 +402,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.PARKING,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "price_type": DriverZoneMaterialPriceType.FREEMIUM,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimated_learning_minutes": 35,
+            "learning_goal": (
+                "Kursant potrafi podzielić parkowanie równoległe na punkty obserwacyjne i unikać korekt wykonywanych na ślepo."
+            ),
+            "practice_tasks": (
+                "Na placu lub spokojnej ulicy przećwicz trzy powtórzenia z nazwaniem punktów obserwacyjnych przed każdym ruchem kierownicą."
+            ),
+            "recommended_after_problem": "Nieudane parkowanie równoległe, za późne skręcanie albo brak kontroli toru jazdy.",
             "price_amount": "29.00",
             "purchase_url": "https://example.com/materialy/parkowanie-rownolegle/premium",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
@@ -399,6 +441,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimated_learning_minutes": 28,
+            "learning_goal": (
+                "Kursant rozpoznaje typowe układy rond i wie, kiedy obserwować znaki, pasy oraz zachowanie innych kierowców."
+            ),
+            "practice_tasks": (
+                "Po obejrzeniu materiału wybierz dwa ronda z miasta egzaminacyjnego i opisz właściwy tor jazdy oraz moment sygnalizacji zjazdu."
+            ),
+            "recommended_after_problem": "Błędy na rondach, zły pas ruchu albo niepewność przy kierunkowskazach.",
             "excerpt": (
                 "Omówienie najczęstszych sytuacji na rondach: pasy, kierunkowskazy, "
                 "obserwacja i wybór właściwego zjazdu."
@@ -425,6 +476,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 16,
+            "learning_goal": (
+                "Kursant ma prosty plan ostatnich dni przed egzaminem i potrafi ograniczyć chaos organizacyjny."
+            ),
+            "practice_tasks": (
+                "Ułóż własną checklistę dnia egzaminu i zaplanuj godzinę wyjścia z domu z zapasem czasu."
+            ),
+            "recommended_after_problem": "Silny stres egzaminacyjny, chaos w dniu egzaminu albo trudność z odpoczynkiem przed terminem.",
             "excerpt": (
                 "Prosty zestaw ćwiczeń i zasad organizacyjnych na ostatnie dni przed "
                 "egzaminem państwowym."
@@ -449,6 +509,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
             "price_type": DriverZoneMaterialPriceType.PAID,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimated_learning_minutes": 45,
+            "learning_goal": (
+                "Kandydat na kategorię A rozumie podstawową pracę sprzęgłem, gazem i wzrokiem przed ćwiczeniami placowymi."
+            ),
+            "practice_tasks": (
+                "Przed jazdą przypomnij sobie trzy zasady pracy wzrokiem i omów z instruktorem najczęstsze błędy przy wolnych manewrach."
+            ),
+            "recommended_after_problem": "Trudności z równowagą, sprzęgłem albo płynną jazdą w wolnych manewrach motocyklowych.",
             "price_amount": "49.00",
             "purchase_url": "https://example.com/materialy/podstawy-motocykla/kup",
             "excerpt": (
@@ -704,6 +773,15 @@ def create_demo_driver_zone_posts(
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.ADVANCED,
+            "estimated_learning_minutes": 60,
+            "learning_goal": (
+                "Kursant potrafi przeanalizować trudne rondo i zaplanować właściwy tor jazdy przed jazdą egzaminacyjną."
+            ),
+            "practice_tasks": (
+                "Wybierz jedno trudne rondo z mapy i opisz w punktach pas, obserwację, sygnalizację oraz możliwe błędy."
+            ),
+            "recommended_after_problem": "Powtarzające się błędy na rondach i niepewność na trasach egzaminacyjnych.",
             "excerpt": (
                 "Przykładowe zgłoszenie oczekujące na moderację, niewidoczne na "
                 "publicznych listach Strefy kierowcy."
@@ -799,6 +877,11 @@ def create_demo_driver_zone_posts(
                 "learning_category": material_metadata.get("learning_category", ""),
                 "course_stage": material_metadata.get("course_stage", ""),
                 "price_type": material_metadata.get("price_type", ""),
+                "material_difficulty_level": material_metadata.get("material_difficulty_level", ""),
+                "estimated_learning_minutes": material_metadata.get("estimated_learning_minutes"),
+                "learning_goal": material_metadata.get("learning_goal", ""),
+                "practice_tasks": material_metadata.get("practice_tasks", ""),
+                "recommended_after_problem": material_metadata.get("recommended_after_problem", ""),
                 "price_amount": material_metadata.get("price_amount"),
                 "price_currency": material_metadata.get("price_currency", ""),
                 "purchase_url": material_metadata.get("purchase_url", ""),

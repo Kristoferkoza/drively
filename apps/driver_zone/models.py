@@ -17,6 +17,7 @@ from .choices import (
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
+    DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
@@ -106,6 +107,18 @@ class DriverZonePost(models.Model):
         choices=DriverZoneMaterialPriceType.choices,
         blank=True,
     )
+    material_difficulty_level = models.CharField(
+        max_length=32,
+        choices=DriverZoneMaterialDifficultyLevel.choices,
+        blank=True,
+    )
+    estimated_learning_minutes = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+    )
+    learning_goal = models.CharField(max_length=300, blank=True)
+    practice_tasks = models.TextField(blank=True)
+    recommended_after_problem = models.CharField(max_length=250, blank=True)
     price_amount = models.DecimalField(
         max_digits=8,
         decimal_places=2,
@@ -209,6 +222,14 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "price_type"),
                 name="dz_post_price_type_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "material_difficulty_level"),
+                name="dz_post_mat_diff_idx",
+            ),
+            models.Index(
+                fields=("status", "kind", "estimated_learning_minutes"),
+                name="dz_post_mat_minutes_idx",
             ),
             models.Index(
                 fields=("status", "kind", "commercial_label"),

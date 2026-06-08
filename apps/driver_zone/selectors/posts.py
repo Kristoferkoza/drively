@@ -15,6 +15,8 @@ from apps.driver_zone.choices import (
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
+    DriverZoneMaterialDifficultyLevel,
+    DriverZoneMaterialDurationRange,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
@@ -43,6 +45,8 @@ class DriverZonePostFilters:
     learning_category: str = ""
     course_stage: str = ""
     price_type: str = ""
+    material_difficulty_level: str = ""
+    material_duration_range: str = ""
     legal_scope: str = ""
     legal_impact_level: str = ""
     job_offer_type: str = ""
@@ -79,6 +83,8 @@ class DriverZoneFilterOptions:
     learning_categories: Iterable[DriverZoneFilterOption]
     course_stages: Iterable[DriverZoneFilterOption]
     price_types: Iterable[DriverZoneFilterOption]
+    material_difficulty_levels: Iterable[DriverZoneFilterOption]
+    material_duration_ranges: Iterable[DriverZoneFilterOption]
     legal_scopes: Iterable[DriverZoneFilterOption]
     legal_impact_levels: Iterable[DriverZoneFilterOption]
     job_offer_types: Iterable[DriverZoneFilterOption]
@@ -129,6 +135,38 @@ def has_posts_in_salary_range(
     salary_range: str,
 ) -> bool:
     return filter_job_salary_range(queryset, salary_range).exists()
+
+
+def filter_material_duration_range(
+    queryset: QuerySet[DriverZonePost],
+    duration_range: str,
+) -> QuerySet[DriverZonePost]:
+    if duration_range == DriverZoneMaterialDurationRange.UP_TO_15:
+        return queryset.filter(estimated_learning_minutes__lte=15)
+
+    if duration_range == DriverZoneMaterialDurationRange.FROM_15_TO_30:
+        return queryset.filter(
+            estimated_learning_minutes__gt=15,
+            estimated_learning_minutes__lte=30,
+        )
+
+    if duration_range == DriverZoneMaterialDurationRange.FROM_30_TO_60:
+        return queryset.filter(
+            estimated_learning_minutes__gt=30,
+            estimated_learning_minutes__lte=60,
+        )
+
+    if duration_range == DriverZoneMaterialDurationRange.FROM_60:
+        return queryset.filter(estimated_learning_minutes__gt=60)
+
+    return queryset
+
+
+def has_posts_in_material_duration_range(
+    queryset: QuerySet[DriverZonePost],
+    duration_range: str,
+) -> bool:
+    return filter_material_duration_range(queryset, duration_range).exists()
 
 
 def get_reported_driver_zone_post_ids(
@@ -391,6 +429,10 @@ def filter_driver_zone_posts(
             | Q(learning_category__icontains=search)
             | Q(course_stage__icontains=search)
             | Q(price_type__icontains=search)
+            | Q(material_difficulty_level__icontains=search)
+            | Q(learning_goal__icontains=search)
+            | Q(practice_tasks__icontains=search)
+            | Q(recommended_after_problem__icontains=search)
             | Q(legal_scope__icontains=search)
             | Q(legal_impact_level__icontains=search)
             | Q(summary_for_learners__icontains=search)
@@ -431,6 +473,17 @@ def filter_driver_zone_posts(
 
     if filters.price_type in DriverZoneMaterialPriceType.values:
         queryset = queryset.filter(price_type=filters.price_type)
+
+    if filters.material_difficulty_level in DriverZoneMaterialDifficultyLevel.values:
+        queryset = queryset.filter(
+            material_difficulty_level=filters.material_difficulty_level
+        )
+
+    if filters.material_duration_range in DriverZoneMaterialDurationRange.values:
+        queryset = filter_material_duration_range(
+            queryset,
+            filters.material_duration_range,
+        )
 
     if filters.legal_scope in DriverZoneLegalUpdateScope.values:
         queryset = queryset.filter(legal_scope=filters.legal_scope)
@@ -550,6 +603,18 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("price_type", flat=True)
         .distinct(),
     )
+    material_difficulty_levels = get_choice_filter_options(
+        choices=DriverZoneMaterialDifficultyLevel,
+        values=queryset.exclude(material_difficulty_level="")
+        .order_by("material_difficulty_level")
+        .values_list("material_difficulty_level", flat=True)
+        .distinct(),
+    )
+    material_duration_ranges = [
+        DriverZoneFilterOption(value=value, label=label)
+        for value, label in DriverZoneMaterialDurationRange.choices
+        if has_posts_in_material_duration_range(queryset, value)
+    ]
     legal_scopes = get_choice_filter_options(
         choices=DriverZoneLegalUpdateScope,
         values=queryset.exclude(legal_scope="")
@@ -605,6 +670,8 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         learning_categories=learning_categories,
         course_stages=course_stages,
         price_types=price_types,
+        material_difficulty_levels=material_difficulty_levels,
+        material_duration_ranges=material_duration_ranges,
         legal_scopes=legal_scopes,
         legal_impact_levels=legal_impact_levels,
         job_offer_types=job_offer_types,

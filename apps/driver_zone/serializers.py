@@ -10,6 +10,7 @@ from apps.driver_zone.choices import (
     DriverZoneJobOfferType,
     DriverZoneJobWorkMode,
     DriverZoneLearningCategory,
+    DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZoneModerationAction,
@@ -102,6 +103,33 @@ class DriverZoneEducationalMaterialSubmissionSerializer(
         source="price_type",
         choices=DriverZoneMaterialPriceType.choices,
     )
+    materialDifficultyLevel = serializers.ChoiceField(
+        source="material_difficulty_level",
+        choices=DriverZoneMaterialDifficultyLevel.choices,
+    )
+    estimatedLearningMinutes = serializers.IntegerField(
+        source="estimated_learning_minutes",
+        min_value=5,
+        max_value=600,
+    )
+    learningGoal = serializers.CharField(
+        source="learning_goal",
+        max_length=300,
+        trim_whitespace=True,
+    )
+    practiceTasks = serializers.CharField(
+        source="practice_tasks",
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
+    recommendedAfterProblem = serializers.CharField(
+        source="recommended_after_problem",
+        max_length=250,
+        allow_blank=True,
+        required=False,
+        trim_whitespace=True,
+    )
     priceAmount = serializers.DecimalField(
         source="price_amount",
         max_digits=8,
@@ -186,6 +214,13 @@ class DriverZoneEducationalMaterialSubmissionSerializer(
         if len(value) < 80:
             raise serializers.ValidationError(
                 "Opis materiału musi mieć co najmniej 80 znaków."
+            )
+        return value
+
+    def validate_learning_goal(self, value):
+        if len(value) < 20:
+            raise serializers.ValidationError(
+                "Cel materiału musi mieć co najmniej 20 znaków."
             )
         return value
 
@@ -578,6 +613,22 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
     courseStageLabel = serializers.SerializerMethodField()
     priceType = serializers.CharField(source="price_type", allow_blank=True)
     priceTypeLabel = serializers.SerializerMethodField()
+    materialDifficultyLevel = serializers.CharField(
+        source="material_difficulty_level",
+        allow_blank=True,
+    )
+    materialDifficultyLevelLabel = serializers.SerializerMethodField()
+    estimatedLearningMinutes = serializers.IntegerField(
+        source="estimated_learning_minutes",
+        allow_null=True,
+    )
+    materialDurationRangeLabel = serializers.SerializerMethodField()
+    learningGoal = serializers.CharField(source="learning_goal", allow_blank=True)
+    practiceTasks = serializers.CharField(source="practice_tasks", allow_blank=True)
+    recommendedAfterProblem = serializers.CharField(
+        source="recommended_after_problem",
+        allow_blank=True,
+    )
     priceAmount = serializers.DecimalField(
         source="price_amount",
         max_digits=8,
@@ -676,6 +727,13 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "courseStageLabel",
             "priceType",
             "priceTypeLabel",
+            "materialDifficultyLevel",
+            "materialDifficultyLevelLabel",
+            "estimatedLearningMinutes",
+            "materialDurationRangeLabel",
+            "learningGoal",
+            "practiceTasks",
+            "recommendedAfterProblem",
             "priceAmount",
             "priceCurrency",
             "purchaseUrl",
@@ -746,6 +804,15 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
 
     def get_priceTypeLabel(self, post):
         return post.get_price_type_display() if post.price_type else ""
+
+    def get_materialDifficultyLevelLabel(self, post):
+        if not post.material_difficulty_level:
+            return ""
+
+        return post.get_material_difficulty_level_display()
+
+    def get_materialDurationRangeLabel(self, post):
+        return get_material_duration_range_label(post.estimated_learning_minutes)
 
     def get_commercialLabelLabel(self, post):
         return post.get_commercial_label_display() if post.commercial_label else ""
@@ -828,6 +895,22 @@ class DriverZoneTagSerializer(serializers.Serializer):
     label = serializers.CharField()
 
 
+def get_material_duration_range_label(minutes):
+    if minutes is None:
+        return ""
+
+    if minutes <= 15:
+        return "do 15 min"
+
+    if minutes <= 30:
+        return "15-30 min"
+
+    if minutes <= 60:
+        return "30-60 min"
+
+    return "powyżej 60 min"
+
+
 class DriverZonePostSerializer(serializers.ModelSerializer):
     kindLabel = serializers.CharField(source="get_kind_display")
     authorName = serializers.SerializerMethodField()
@@ -882,6 +965,22 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     courseStageLabel = serializers.SerializerMethodField()
     priceType = serializers.CharField(source="price_type", allow_blank=True)
     priceTypeLabel = serializers.SerializerMethodField()
+    materialDifficultyLevel = serializers.CharField(
+        source="material_difficulty_level",
+        allow_blank=True,
+    )
+    materialDifficultyLevelLabel = serializers.SerializerMethodField()
+    estimatedLearningMinutes = serializers.IntegerField(
+        source="estimated_learning_minutes",
+        allow_null=True,
+    )
+    materialDurationRangeLabel = serializers.SerializerMethodField()
+    learningGoal = serializers.CharField(source="learning_goal", allow_blank=True)
+    practiceTasks = serializers.CharField(source="practice_tasks", allow_blank=True)
+    recommendedAfterProblem = serializers.CharField(
+        source="recommended_after_problem",
+        allow_blank=True,
+    )
     priceAmount = serializers.DecimalField(
         source="price_amount",
         max_digits=8,
@@ -986,6 +1085,13 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "courseStageLabel",
             "priceType",
             "priceTypeLabel",
+            "materialDifficultyLevel",
+            "materialDifficultyLevelLabel",
+            "estimatedLearningMinutes",
+            "materialDurationRangeLabel",
+            "learningGoal",
+            "practiceTasks",
+            "recommendedAfterProblem",
             "priceAmount",
             "priceCurrency",
             "purchaseUrl",
@@ -1121,6 +1227,15 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     def get_priceTypeLabel(self, post):
         return post.get_price_type_display() if post.price_type else ""
 
+    def get_materialDifficultyLevelLabel(self, post):
+        if not post.material_difficulty_level:
+            return ""
+
+        return post.get_material_difficulty_level_display()
+
+    def get_materialDurationRangeLabel(self, post):
+        return get_material_duration_range_label(post.estimated_learning_minutes)
+
     def get_commercialLabelLabel(self, post):
         return post.get_commercial_label_display() if post.commercial_label else ""
 
@@ -1216,6 +1331,14 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
     )
     priceTypes = DriverZoneFilterOptionSerializer(
         source="price_types",
+        many=True,
+    )
+    materialDifficultyLevels = DriverZoneFilterOptionSerializer(
+        source="material_difficulty_levels",
+        many=True,
+    )
+    materialDurationRanges = DriverZoneFilterOptionSerializer(
+        source="material_duration_ranges",
         many=True,
     )
     legalScopes = DriverZoneFilterOptionSerializer(

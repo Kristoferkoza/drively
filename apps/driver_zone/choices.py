@@ -89,6 +89,19 @@ class DriverZoneMaterialPriceType(models.TextChoices):
     FREEMIUM = "FREEMIUM", "Freemium"
 
 
+class DriverZoneMaterialDifficultyLevel(models.TextChoices):
+    BASIC = "BASIC", "Podstawowy"
+    INTERMEDIATE = "INTERMEDIATE", "Średniozaawansowany"
+    ADVANCED = "ADVANCED", "Zaawansowany"
+
+
+class DriverZoneMaterialDurationRange(models.TextChoices):
+    UP_TO_15 = "UP_TO_15", "do 15 min"
+    FROM_15_TO_30 = "FROM_15_TO_30", "15-30 min"
+    FROM_30_TO_60 = "FROM_30_TO_60", "30-60 min"
+    FROM_60 = "FROM_60", "powyżej 60 min"
+
+
 class DriverZoneCommercialLabel(models.TextChoices):
     PARTNER_MATERIAL = "PARTNER_MATERIAL", "Materiał partnera"
     EXTERNAL_OFFER = "EXTERNAL_OFFER", "Oferta zewnętrzna"
