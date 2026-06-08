@@ -16,6 +16,7 @@ from apps.driver_zone.choices import (
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
+    DriverZoneSubmissionRejectionReason,
 )
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 
@@ -878,6 +879,7 @@ def create_demo_driver_zone_posts(
             "job_experience_level": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
             "tags": ["praca-kierowcy"],
             "published_at": None,
+            "rejection_reason": DriverZoneSubmissionRejectionReason.MISSING_AUTHOR_DATA,
             "moderation_note": "Brak danych firmy i konkretnego kontaktu do rekrutacji.",
         },
         {
@@ -997,6 +999,7 @@ def create_demo_driver_zone_posts(
                 if status == DriverZonePostStatus.PENDING
                 else editorial_author,
                 "reviewed_at": None if status == DriverZonePostStatus.PENDING else now,
+                "rejection_reason": item.get("rejection_reason", ""),
                 "moderation_note": item.get("moderation_note", ""),
             },
         )

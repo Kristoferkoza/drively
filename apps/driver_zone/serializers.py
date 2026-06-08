@@ -980,6 +980,11 @@ class DriverZoneModerationSubmissionQueueResponseSerializer(serializers.Serializ
     totalCount = serializers.IntegerField(min_value=0)
 
 
+class DriverZoneUserSubmissionQueueResponseSerializer(serializers.Serializer):
+    items = DriverZoneModerationSubmissionSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
 class DriverZoneSubmissionModerationResponseSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     status = serializers.CharField()

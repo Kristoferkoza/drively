@@ -11,6 +11,7 @@ from apps.driver_zone.views import (
     DriverZoneModerationResolveReportsView,
     DriverZoneModerationResolveSubmissionView,
     DriverZoneModerationSubmissionQueueView,
+    DriverZoneMySubmissionListView,
     DriverZonePostDetailView,
     DriverZonePostCtaRedirectView,
     DriverZonePostFilterOptionsView,
@@ -78,6 +79,11 @@ urlpatterns = [
         "job-offer-submissions/",
         DriverZoneJobOfferSubmissionView.as_view(),
         name="driver-zone-job-offer-submission",
+    ),
+    path(
+        "my-submissions/",
+        DriverZoneMySubmissionListView.as_view(),
+        name="driver-zone-my-submission-list",
     ),
     path(
         "posts/<uuid:post_uuid>/report/",

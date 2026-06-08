@@ -25,6 +25,7 @@ from apps.driver_zone.selectors.posts import (
     get_saved_driver_zone_post_ids,
     get_saved_educational_material_page,
     get_saved_job_offer_page,
+    get_user_driver_zone_submission_page,
 )
 from apps.driver_zone.serializers import (
     DriverZoneContentReportResponseSerializer,
@@ -37,6 +38,7 @@ from apps.driver_zone.serializers import (
     DriverZoneModerationSubmissionQueueResponseSerializer,
     DriverZoneSubmissionModerationResponseSerializer,
     DriverZoneSubmissionModerationSerializer,
+    DriverZoneUserSubmissionQueueResponseSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
@@ -169,6 +171,16 @@ def serialize_driver_zone_moderation_queue(*, posts, total_count):
 
 def serialize_driver_zone_submission_moderation_queue(*, posts, total_count):
     serializer = DriverZoneModerationSubmissionQueueResponseSerializer(
+        {
+            "items": list(posts),
+            "totalCount": total_count,
+        }
+    )
+    return Response(serializer.data)
+
+
+def serialize_driver_zone_user_submission_queue(*, posts, total_count):
+    serializer = DriverZoneUserSubmissionQueueResponseSerializer(
         {
             "items": list(posts),
             "totalCount": total_count,
@@ -330,6 +342,23 @@ class DriverZoneJobOfferSubmissionView(APIView):
             request=request,
             post=post,
             response_status=status.HTTP_201_CREATED,
+        )
+
+
+class DriverZoneMySubmissionListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_user_driver_zone_submission_page(
+            user=request.user,
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_user_submission_queue(
+            posts=page.items,
+            total_count=page.total_count,
         )
 
 

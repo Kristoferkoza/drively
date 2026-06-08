@@ -1653,6 +1653,64 @@ def test_job_offer_submission_rejects_past_application_deadline():
     )
 
 
+def test_user_can_list_own_driver_zone_submissions_with_status_details():
+    user = create_user(email="my-submissions@example.com")
+    other_user = create_user(email="other-submitter@example.com")
+    pending_post = create_post(
+        author=user,
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        title="Materiał oczekujący na moderację",
+    )
+    rejected_post = create_post(
+        author=user,
+        status=DriverZonePostStatus.REJECTED,
+        published_at=None,
+        title="Odrzucony materiał z powodem",
+        rejection_reason=DriverZoneSubmissionRejectionReason.LOW_QUALITY,
+        moderation_note="Dopisz konkretny plan ćwiczeń dla kursanta.",
+    )
+    published_post = create_post(
+        author=user,
+        status=DriverZonePostStatus.PUBLISHED,
+        title="Opublikowany materiał autora",
+    )
+    create_post(
+        author=other_user,
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        title="Cudze zgłoszenie niewidoczne dla autora",
+    )
+    archived_post = create_post(
+        author=user,
+        status=DriverZonePostStatus.ARCHIVED,
+        published_at=None,
+        title="Zarchiwizowane zgłoszenie",
+    )
+    client = authenticated_client(user)
+
+    response = client.get("/api/v1/driver-zone/my-submissions/")
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 3
+    item_uuids = {item["uuid"] for item in response.data["items"]}
+    assert item_uuids == {
+        str(pending_post.uuid),
+        str(rejected_post.uuid),
+        str(published_post.uuid),
+    }
+    assert str(archived_post.uuid) not in item_uuids
+
+    rejected_item = next(
+        item for item in response.data["items"] if item["uuid"] == str(rejected_post.uuid)
+    )
+    assert rejected_item["status"] == DriverZonePostStatus.REJECTED
+    assert rejected_item["statusLabel"] == "Odrzucony"
+    assert rejected_item["rejectionReason"] == DriverZoneSubmissionRejectionReason.LOW_QUALITY
+    assert rejected_item["rejectionReasonLabel"] == "Niska jakość"
+    assert rejected_item["moderationNote"] == "Dopisz konkretny plan ćwiczeń dla kursanta."
+
+
 def test_job_offer_submission_requires_recruitment_contact():
     client = authenticated_client()
 
