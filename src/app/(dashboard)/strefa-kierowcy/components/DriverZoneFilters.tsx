@@ -118,7 +118,10 @@ export const DriverZoneFilters = ({
     const setTag = createFilterValueSetter(setFilters, 'tag');
     const setCity = createFilterValueSetter(setFilters, 'miasto');
     const setMaterialType = createFilterValueSetter(setFilters, 'typMaterialu');
-    const setLearningCategory = createFilterValueSetter(setFilters, 'tematNauki');
+    const setLearningCategory = createFilterValueSetter(
+        setFilters,
+        'tematNauki',
+    );
     const setCourseStage = createFilterValueSetter(setFilters, 'etapKursu');
     const setPriceType = createFilterValueSetter(setFilters, 'typCeny');
     const setMaterialDifficultyLevel = createFilterValueSetter(
@@ -304,7 +307,9 @@ export const DriverZoneFilters = ({
                                 <SingleSelect
                                     label="Czas przerobienia"
                                     placeholder="Czas"
-                                    options={filterOptions.materialDurationRanges}
+                                    options={
+                                        filterOptions.materialDurationRanges
+                                    }
                                     value={czasMaterialu}
                                     onValueChange={setMaterialDurationRange}
                                     containerClassName="w-full"

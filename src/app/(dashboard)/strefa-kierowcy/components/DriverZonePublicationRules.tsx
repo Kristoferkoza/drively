@@ -23,19 +23,19 @@ export const DriverZonePublicationRules = ({
     const rules = isMaterial ? MATERIAL_RULES : JOB_OFFER_RULES;
 
     return (
-        <Card className="border-dashed bg-muted/30">
+        <Card className="bg-muted/30 border-dashed">
             <CardContent className="space-y-3 pt-6">
                 <div className="space-y-1">
-                    <h2 className="text-base font-bold text-foreground">
+                    <h2 className="text-foreground text-base font-bold">
                         Zasady publikacji w Strefie kierowcy
                     </h2>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                         {isMaterial
                             ? 'Zgłoszenie trafi do moderacji. Moderator sprawdzi jakość materiału, autora, linki oraz zgodność z zasadami bezpieczeństwa.'
                             : 'Oferta trafi do moderacji. Moderator sprawdzi kompletność danych, wiarygodność kontaktu i zgodność ogłoszenia z zasadami bezpieczeństwa.'}
                     </p>
                 </div>
-                <ul className="space-y-2 text-sm text-muted-foreground">
+                <ul className="text-muted-foreground space-y-2 text-sm">
                     {rules.map((rule) => (
                         <li key={rule} className="flex gap-2">
                             <span aria-hidden="true">•</span>

@@ -97,7 +97,10 @@ export const DriverZoneLegalAlertsSection = ({
                     href={`${driverZoneRoutes.legalUpdates.format()}?alerty=true`}
                 >
                     Pokaż wszystkie alerty prawne
-                    <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    <ArrowRight
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
                 </Link>
             </Button>
         </section>

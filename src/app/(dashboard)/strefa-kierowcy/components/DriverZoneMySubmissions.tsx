@@ -103,7 +103,8 @@ const getSubmissionSummary = (
     const summary: string[] = [];
 
     if (submission.kind === 'EDUCATIONAL_MATERIAL') {
-        if (submission.materialTypeLabel) summary.push(submission.materialTypeLabel);
+        if (submission.materialTypeLabel)
+            summary.push(submission.materialTypeLabel);
         if (submission.learningCategoryLabel) {
             summary.push(submission.learningCategoryLabel);
         }
@@ -112,16 +113,19 @@ const getSubmissionSummary = (
     }
 
     if (submission.kind === 'JOB_OFFER') {
-        if (submission.organizationName) summary.push(submission.organizationName);
+        if (submission.organizationName)
+            summary.push(submission.organizationName);
         if (submission.city) summary.push(submission.city);
-        if (submission.jobOfferTypeLabel) summary.push(submission.jobOfferTypeLabel);
+        if (submission.jobOfferTypeLabel)
+            summary.push(submission.jobOfferTypeLabel);
         if (submission.jobContractTypeLabel) {
             summary.push(submission.jobContractTypeLabel);
         }
     }
 
     if (submission.kind === 'LEGAL_UPDATE') {
-        if (submission.legalScopeLabel) summary.push(submission.legalScopeLabel);
+        if (submission.legalScopeLabel)
+            summary.push(submission.legalScopeLabel);
         if (submission.legalImpactLevelLabel) {
             summary.push(submission.legalImpactLevelLabel);
         }
@@ -143,8 +147,8 @@ export const DriverZoneMySubmissions = ({
                     />
                     <h2 className="text-lg font-bold">Brak zgłoszeń</h2>
                     <p className="text-muted-foreground text-sm">
-                        Po zgłoszeniu materiału albo oferty pracy zobaczysz tutaj
-                        status moderacji oraz ewentualne uwagi moderatora.
+                        Po zgłoszeniu materiału albo oferty pracy zobaczysz
+                        tutaj status moderacji oraz ewentualne uwagi moderatora.
                     </p>
                 </CardContent>
             </Card>
@@ -253,7 +257,9 @@ export const DriverZoneMySubmissions = ({
                                         {submission.statusLabel}
                                     </p>
                                     <p className="text-muted-foreground leading-6">
-                                        {getSubmissionStatusDescription(submission)}
+                                        {getSubmissionStatusDescription(
+                                            submission,
+                                        )}
                                     </p>
                                 </div>
                             </div>
@@ -262,12 +268,14 @@ export const DriverZoneMySubmissions = ({
                                 submission.status === 'CHANGES_REQUESTED') && (
                                 <div className="space-y-2 rounded-lg border p-4 text-sm">
                                     <h3 className="font-bold">
-                                        {submission.status === 'CHANGES_REQUESTED'
+                                        {submission.status ===
+                                        'CHANGES_REQUESTED'
                                             ? 'Co poprawić?'
                                             : 'Powód odrzucenia'}
                                     </h3>
                                     <p className="text-muted-foreground leading-6">
-                                        {submission.status === 'CHANGES_REQUESTED'
+                                        {submission.status ===
+                                        'CHANGES_REQUESTED'
                                             ? 'Moderator zostawił wskazówki do poprawy zgłoszenia.'
                                             : submission.rejectionReasonLabel ||
                                               'Moderator nie wybrał strukturalnego powodu.'}

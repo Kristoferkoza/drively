@@ -90,10 +90,10 @@ const EducationalMaterialStructuredDetails = ({
     ].filter(Boolean);
     const hasAuthorProfile = Boolean(
         authorDetails.length > 0 ||
-            post.authorUrl ||
-            post.authorBio ||
-            post.authorVerificationStatusLabel ||
-            post.authorPublishedMaterialsCount > 0,
+        post.authorUrl ||
+        post.authorBio ||
+        post.authorVerificationStatusLabel ||
+        post.authorPublishedMaterialsCount > 0,
     );
 
     if (
@@ -198,7 +198,9 @@ const EducationalMaterialStructuredDetails = ({
                                     className="mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                <span>Pomaga przy: {post.recommendedAfterProblem}</span>
+                                <span>
+                                    Pomaga przy: {post.recommendedAfterProblem}
+                                </span>
                             </div>
                         )}
 
@@ -225,7 +227,9 @@ const EducationalMaterialStructuredDetails = ({
                                     className="mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                <span>{post.authorVerificationStatusLabel}</span>
+                                <span>
+                                    {post.authorVerificationStatusLabel}
+                                </span>
                             </div>
                         )}
 
@@ -290,10 +294,10 @@ const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
         .join(' · ');
     const hasLegalMeta = Boolean(
         post.legalScopeLabel ||
-            post.legalImpactLevelLabel ||
-            post.effectiveFrom ||
-            post.lastVerifiedAt ||
-            checkedBy,
+        post.legalImpactLevelLabel ||
+        post.effectiveFrom ||
+        post.lastVerifiedAt ||
+        checkedBy,
     );
 
     return (
@@ -327,7 +331,9 @@ const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
 
             {hasLegalMeta && (
                 <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
-                    <h2 className="text-base font-bold">Standard aktualności</h2>
+                    <h2 className="text-base font-bold">
+                        Standard aktualności
+                    </h2>
                     <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
                         {post.legalScopeLabel && (
                             <div className="flex items-start gap-2">
@@ -356,7 +362,8 @@ const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
                                     aria-hidden="true"
                                 />
                                 <span>
-                                    Obowiązuje od {formatDate(post.effectiveFrom)}
+                                    Obowiązuje od{' '}
+                                    {formatDate(post.effectiveFrom)}
                                 </span>
                             </div>
                         )}
@@ -368,7 +375,8 @@ const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
                                     aria-hidden="true"
                                 />
                                 <span>
-                                    Zweryfikowano {formatDate(post.lastVerifiedAt)}
+                                    Zweryfikowano{' '}
+                                    {formatDate(post.lastVerifiedAt)}
                                 </span>
                             </div>
                         )}
@@ -393,7 +401,9 @@ const LegalUpdateStructuredDetails = ({ post }: StructuredDetailsProps) => {
                             key={item.label}
                             className="bg-muted/40 space-y-2 rounded-lg border p-4"
                         >
-                            <h2 className="text-base font-bold">{item.label}</h2>
+                            <h2 className="text-base font-bold">
+                                {item.label}
+                            </h2>
                             <p className="text-muted-foreground text-sm leading-6">
                                 {item.value}
                             </p>
@@ -545,11 +555,15 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
                                     className="mt-0.5 size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                <span>{post.employerVerificationStatusLabel}</span>
+                                <span>
+                                    {post.employerVerificationStatusLabel}
+                                </span>
                             </div>
                         )}
 
-                        {post.employerDescription && <p>{post.employerDescription}</p>}
+                        {post.employerDescription && (
+                            <p>{post.employerDescription}</p>
+                        )}
 
                         {post.employerWebsiteUrl && (
                             <Button asChild size="sm" variant="outline">
@@ -576,9 +590,10 @@ const JobOfferStructuredDetails = ({ post }: StructuredDetailsProps) => {
             <div className="bg-muted/40 rounded-lg border p-4 text-sm leading-6 md:col-span-2">
                 <p className="font-bold">Informacja o rekrutacji</p>
                 <p className="text-muted-foreground mt-2">
-                    Drively prezentuje ogłoszenie informacyjnie i nie jest stroną
-                    umowy ani procesu rekrutacyjnego. Przed aplikowaniem sprawdź
-                    dane pracodawcy, warunki współpracy i sposób kontaktu.
+                    Drively prezentuje ogłoszenie informacyjnie i nie jest
+                    stroną umowy ani procesu rekrutacyjnego. Przed aplikowaniem
+                    sprawdź dane pracodawcy, warunki współpracy i sposób
+                    kontaktu.
                 </p>
             </div>
         </div>
@@ -596,7 +611,9 @@ const ContentFreshnessNotice = ({ post }: StructuredDetailsProps) => {
                     aria-hidden="true"
                 />
                 <div className="space-y-1">
-                    <p className="font-bold">{post.contentFreshnessStatusLabel}</p>
+                    <p className="font-bold">
+                        {post.contentFreshnessStatusLabel}
+                    </p>
                     {post.contentFreshnessNote && (
                         <p className="text-muted-foreground">
                             {post.contentFreshnessNote}
@@ -622,7 +639,12 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const workMode = post.jobWorkModeLabel || post.jobWorkMode;
     const experienceLevel =
         post.jobExperienceLevelLabel || post.jobExperienceLevel;
-    const workSummary = [contractType, workMode, post.jobWorkSystem, experienceLevel]
+    const workSummary = [
+        contractType,
+        workMode,
+        post.jobWorkSystem,
+        experienceLevel,
+    ]
         .filter(Boolean)
         .join(' · ');
     const ratingSummary =
@@ -633,14 +655,14 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
     const hasResourceBox = Boolean(
         post.kind === 'EDUCATIONAL_MATERIAL' ||
-            post.kind === 'JOB_OFFER' ||
-            post.kind === 'LEGAL_UPDATE' ||
-            post.sourceLabel ||
-            post.sourceUrl ||
-            post.externalUrl ||
-            post.purchaseUrl ||
-            post.contactEmail ||
-            post.contactPhone,
+        post.kind === 'JOB_OFFER' ||
+        post.kind === 'LEGAL_UPDATE' ||
+        post.sourceLabel ||
+        post.sourceUrl ||
+        post.externalUrl ||
+        post.purchaseUrl ||
+        post.contactEmail ||
+        post.contactPhone,
     );
 
     return (
@@ -767,7 +789,9 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                     className="size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                <span>{post.employerVerificationStatusLabel}</span>
+                                <span>
+                                    {post.employerVerificationStatusLabel}
+                                </span>
                             </div>
                         )}
 
@@ -793,10 +817,7 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         )}
 
                     <div className="flex items-center gap-2">
-                        <Eye
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
+                        <Eye className="size-4 shrink-0" aria-hidden="true" />
                         <span>{post.viewCount} wyświetleń</span>
                     </div>
 
@@ -859,7 +880,9 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            <span>Aktualizacja {formatDate(post.updatedAt)}</span>
+                            <span>
+                                Aktualizacja {formatDate(post.updatedAt)}
+                            </span>
                         </div>
                     )}
 
@@ -935,17 +958,19 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                         </div>
                     )}
 
-                    {post.kind === 'JOB_OFFER' && post.jobApplicationDeadline && (
-                        <div className="flex items-center gap-2">
-                            <CalendarClock
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <span>
-                                Aplikuj do {formatDate(post.jobApplicationDeadline)}
-                            </span>
-                        </div>
-                    )}
+                    {post.kind === 'JOB_OFFER' &&
+                        post.jobApplicationDeadline && (
+                            <div className="flex items-center gap-2">
+                                <CalendarClock
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    Aplikuj do{' '}
+                                    {formatDate(post.jobApplicationDeadline)}
+                                </span>
+                            </div>
+                        )}
 
                     {post.kind === 'JOB_OFFER' && post.expiresAt && (
                         <div className="flex items-center gap-2">
@@ -1025,9 +1050,9 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 <Button asChild>
                                     <Link
                                         href={getDriverZoneCtaRedirectHref(
-                                        post.uuid,
-                                        'external',
-                                    )}
+                                            post.uuid,
+                                            'external',
+                                        )}
                                         target="_blank"
                                         rel="noreferrer"
                                     >
@@ -1046,9 +1071,9 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 <Button asChild variant="outline">
                                     <Link
                                         href={getDriverZoneCtaRedirectHref(
-                                        post.uuid,
-                                        'purchase',
-                                    )}
+                                            post.uuid,
+                                            'purchase',
+                                        )}
                                         target="_blank"
                                         rel="noreferrer"
                                     >
@@ -1095,9 +1120,9 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 <Button asChild variant="outline">
                                     <Link
                                         href={getDriverZoneCtaRedirectHref(
-                                        post.uuid,
-                                        'source',
-                                    )}
+                                            post.uuid,
+                                            'source',
+                                        )}
                                         target="_blank"
                                         rel="noreferrer"
                                     >

@@ -315,7 +315,9 @@ export const DriverZoneSubmissionModerationQueue = ({
                                     label="Ostatnia weryfikacja treści"
                                     value={
                                         post.contentLastReviewedAt
-                                            ? formatDate(post.contentLastReviewedAt)
+                                            ? formatDate(
+                                                  post.contentLastReviewedAt,
+                                              )
                                             : null
                                     }
                                 />
@@ -489,7 +491,9 @@ export const DriverZoneSubmissionModerationQueue = ({
 
                             {post.practiceTasks && (
                                 <div className="space-y-2 rounded-lg border p-4 text-sm">
-                                    <h3 className="font-bold">Zadania po materiale</h3>
+                                    <h3 className="font-bold">
+                                        Zadania po materiale
+                                    </h3>
                                     <p className="text-muted-foreground leading-6 whitespace-pre-line">
                                         {post.practiceTasks}
                                     </p>

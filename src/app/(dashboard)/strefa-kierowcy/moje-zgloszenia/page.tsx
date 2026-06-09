@@ -46,7 +46,9 @@ const DriverZoneMySubmissionsPage = async ({
                         </Link>
                     </Button>
                     <Button asChild size="sm" variant="outline">
-                        <Link href={driverZoneRoutes.jobOfferSubmission.format()}>
+                        <Link
+                            href={driverZoneRoutes.jobOfferSubmission.format()}
+                        >
                             <Plus
                                 className="size-4 shrink-0"
                                 aria-hidden="true"

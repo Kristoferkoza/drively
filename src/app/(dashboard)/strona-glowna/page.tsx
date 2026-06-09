@@ -2,7 +2,6 @@ import { getCurrentUser } from '@/server';
 
 import { DriverZoneLegalAlertsSection } from '../strefa-kierowcy/components/DriverZoneLegalAlertsSection';
 import { getDriverZonePosts } from '../strefa-kierowcy/lib/api';
-
 import { DrivingProgressCard } from './components/DrivingProgressCard';
 import { MotivationBanner } from './components/MotivationBanner';
 import { QuickActions } from './components/QuickActions';

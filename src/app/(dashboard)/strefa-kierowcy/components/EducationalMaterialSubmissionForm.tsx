@@ -21,8 +21,6 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { DriverZonePublicationRules } from './DriverZonePublicationRules';
-
 import { submitEducationalMaterial } from '../lib/actions';
 import {
     educationalMaterialSubmissionFormSchema,
@@ -36,6 +34,7 @@ import {
     DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS,
     DRIVER_ZONE_MATERIAL_TYPE_OPTIONS,
 } from '../lib/utils';
+import { DriverZonePublicationRules } from './DriverZonePublicationRules';
 
 interface EducationalMaterialSubmissionFormProps {
     licenseCategoryOptions: SelectOption[];
@@ -154,7 +153,9 @@ export const EducationalMaterialSubmissionForm = ({
                                     name="learningCategory"
                                     label="Temat nauki"
                                     placeholder="Wybierz temat"
-                                    options={DRIVER_ZONE_LEARNING_CATEGORY_OPTIONS}
+                                    options={
+                                        DRIVER_ZONE_LEARNING_CATEGORY_OPTIONS
+                                    }
                                 />
                                 <SingleSelectFormField
                                     control={form.control}
@@ -168,7 +169,9 @@ export const EducationalMaterialSubmissionForm = ({
                                     name="materialDifficultyLevel"
                                     label="Poziom materiału"
                                     placeholder="Wybierz poziom"
-                                    options={DRIVER_ZONE_MATERIAL_DIFFICULTY_LEVEL_OPTIONS}
+                                    options={
+                                        DRIVER_ZONE_MATERIAL_DIFFICULTY_LEVEL_OPTIONS
+                                    }
                                 />
                                 <InputFormField
                                     control={form.control}
@@ -242,14 +245,18 @@ export const EducationalMaterialSubmissionForm = ({
                                     name="priceType"
                                     label="Dostępność cenowa"
                                     placeholder="Wybierz dostępność"
-                                    options={DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS}
+                                    options={
+                                        DRIVER_ZONE_MATERIAL_PRICE_TYPE_OPTIONS
+                                    }
                                 />
                                 <SingleSelectFormField
                                     control={form.control}
                                     name="commercialLabel"
                                     label="Oznaczenie komercyjne"
                                     placeholder="Brak oznaczenia"
-                                    options={DRIVER_ZONE_COMMERCIAL_LABEL_OPTIONS}
+                                    options={
+                                        DRIVER_ZONE_COMMERCIAL_LABEL_OPTIONS
+                                    }
                                 />
                                 <InputFormField
                                     control={form.control}

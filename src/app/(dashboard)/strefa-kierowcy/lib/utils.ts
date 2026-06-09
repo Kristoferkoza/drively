@@ -13,7 +13,6 @@ import { driverZoneRoutes } from '@/lib/routes';
 
 import type { DriverZonePost, DriverZonePostKind } from './schemas';
 
-
 export const DRIVER_ZONE_MATERIAL_TYPE_OPTIONS: SelectOption[] = [
     { value: 'VIDEO', label: 'Wideo' },
     { value: 'PDF', label: 'PDF' },

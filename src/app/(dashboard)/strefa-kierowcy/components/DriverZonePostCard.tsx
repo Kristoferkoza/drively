@@ -11,9 +11,9 @@ import {
     CalendarDays,
     CircleDollarSign,
     Eye,
+    Gauge,
     Globe2,
     GraduationCap,
-    Gauge,
     MapPin,
     MousePointerClick,
     Route,
@@ -170,11 +170,12 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                 </Badge>
                             )}
 
-                        {post.kind === 'JOB_OFFER' && post.jobContractTypeLabel && (
-                            <Badge variant="secondary">
-                                {post.jobContractTypeLabel}
-                            </Badge>
-                        )}
+                        {post.kind === 'JOB_OFFER' &&
+                            post.jobContractTypeLabel && (
+                                <Badge variant="secondary">
+                                    {post.jobContractTypeLabel}
+                                </Badge>
+                            )}
 
                         {displayTags.map((tag) => (
                             <Badge key={tag.value} variant="secondary">
@@ -223,7 +224,9 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                                     className="size-4 shrink-0"
                                     aria-hidden="true"
                                 />
-                                <span>{post.employerVerificationStatusLabel}</span>
+                                <span>
+                                    {post.employerVerificationStatusLabel}
+                                </span>
                             </div>
                         )}
 
@@ -237,16 +240,15 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         </div>
                     )}
 
-                    {post.kind === 'LEGAL_UPDATE' &&
-                        post.legalScopeLabel && (
-                            <div className="flex items-center gap-2">
-                                <Globe2
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                <span>{post.legalScopeLabel}</span>
-                            </div>
-                        )}
+                    {post.kind === 'LEGAL_UPDATE' && post.legalScopeLabel && (
+                        <div className="flex items-center gap-2">
+                            <Globe2
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{post.legalScopeLabel}</span>
+                        </div>
+                    )}
 
                     {post.kind === 'LEGAL_UPDATE' &&
                         post.legalImpactLevelLabel && (
@@ -399,10 +401,7 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Eye
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
+                        <Eye className="size-4 shrink-0" aria-hidden="true" />
                         <span>{post.viewCount} wyświetleń</span>
                     </div>
 
@@ -416,17 +415,19 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                         </div>
                     )}
 
-                    {post.kind === 'JOB_OFFER' && post.jobApplicationDeadline && (
-                        <div className="flex items-center gap-2">
-                            <CalendarClock
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <span>
-                                Aplikuj do {formatDate(post.jobApplicationDeadline)}
-                            </span>
-                        </div>
-                    )}
+                    {post.kind === 'JOB_OFFER' &&
+                        post.jobApplicationDeadline && (
+                            <div className="flex items-center gap-2">
+                                <CalendarClock
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    Aplikuj do{' '}
+                                    {formatDate(post.jobApplicationDeadline)}
+                                </span>
+                            </div>
+                        )}
 
                     {post.kind === 'JOB_OFFER' && post.expiresAt && (
                         <div className="flex items-center gap-2">
