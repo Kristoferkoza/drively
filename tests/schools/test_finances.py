@@ -278,3 +278,93 @@ def test_school_finances_export_requires_finance_permission():
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/csv")
     assert "Kursant" in response.content.decode("utf-8-sig")
+
+
+def test_school_finance_settlement_lists_transactions_and_requests_payout():
+    manager = create_user("settlement-manager@example.com")
+    student = create_user("settlement-student@example.com")
+    school = create_school("OSK Rozliczenia")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions={"canViewFinances": True},
+    )
+    product = PaymentProduct.objects.create(
+        code="settlement-course-enrollment",
+        name="Zapis na kurs",
+        product_type=PaymentProductType.COURSE_ENROLLMENT,
+        access_mode=PaymentAccessMode.ONE_TIME,
+    )
+    seller_account = ensure_school_seller_account(school)
+    PaymentCheckoutSession.objects.create(
+        user=student,
+        product=product,
+        provider=PaymentProvider.DEMO,
+        provider_reference="DEMO-SETTLEMENT-PAID",
+        scenario=PaymentScenario.SUCCESS,
+        status=CheckoutSessionStatus.SUCCEEDED,
+        amount=4000,
+        platform_fee_amount=80,
+        seller_amount=3920,
+        seller_account=seller_account,
+        platform_commission_rate="2.00",
+        source_type="course_enrollment",
+        source_label="Kurs kategorii B",
+        completed_at=timezone.now(),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    details_response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/settlement/"
+    )
+
+    assert details_response.status_code == 200
+    assert details_response.data["summary"]["pendingPayoutAmount"] == 3920
+    assert details_response.data["summary"]["scheduledPayoutAmount"] == 0
+    assert details_response.data["transactionsTotalCount"] == 1
+    assert details_response.data["transactions"][0]["sellerAmount"] == 3920
+
+    payout_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/payout-request/",
+        {"notes": "Proszę o wypłatę po rozliczeniu miesiąca."},
+        format="json",
+    )
+
+    assert payout_response.status_code == 201
+    assert payout_response.data["payout"]["status"] == "PENDING"
+    assert payout_response.data["payout"]["payoutAmount"] == 3920
+    assert (
+        payout_response.data["payout"]["notes"]
+        == "Proszę o wypłatę po rozliczeniu miesiąca."
+    )
+    assert payout_response.data["settlement"]["scheduledPayoutAmount"] == 3920
+    assert payout_response.data["settlement"]["pendingPayoutAmount"] == 0
+    assert PaymentPayout.objects.filter(
+        seller_account=seller_account,
+        status=PaymentPayoutStatus.PENDING,
+        payout_amount=3920,
+    ).exists()
+
+
+def test_school_finance_payout_request_requires_available_balance():
+    manager = create_user("empty-settlement-manager@example.com")
+    school = create_school("OSK Brak Sald")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions={"canViewFinances": True},
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/payout-request/",
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["code"] == "payout-not-available"

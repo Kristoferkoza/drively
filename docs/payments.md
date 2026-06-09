@@ -17,9 +17,10 @@ Centralny system obejmuje:
 7. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
 8. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
 9. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-10. konta sprzedających (`PaymentSellerAccount`) i pierwsze demo wypłat (`PaymentPayout`) dla rozliczeń szkół oraz autorów materiałów.
+10. konta sprzedających (`PaymentSellerAccount`) i pierwsze demo wypłat (`PaymentPayout`) dla rozliczeń szkół oraz autorów materiałów,
+11. szczegółowy widok rozliczeń szkoły z historią wypłat, transakcjami i mockowym wnioskiem o wypłatę dostępnych środków.
 
-Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani automatycznego zlecania wypłat do operatora. Te elementy zostają kolejnymi etapami z backlogu.
+Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani automatycznego zlecania wypłat do operatora. Wniosek o wypłatę tworzy rekord `PaymentPayout` w statusie `PENDING`, ale nie wysyła pieniędzy poza platformę. Te elementy zostają kolejnymi etapami z backlogu.
 
 ## Produkty MVP
 
@@ -136,7 +137,7 @@ Domyślna prowizja platformy od zapisu na kurs wynosi `2%`. Dla każdej sesji ut
 
 Dzięki temu późniejsza zmiana polityki prowizji nie zmieni historycznych rozliczeń. Panel finansów szkoły czyta powiązaną sesję checkoutu po `provider_reference` i pokazuje osobno kwotę brutto, prowizję Drively oraz kwotę netto do wypłaty. Dla starszych płatności bez centralnej sesji checkoutu kwota netto jest równa kwocie płatności, a prowizja wynosi `0`.
 
-Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Dzięki temu panel finansów może pokazać sumę należną szkole, kwotę już wypłaconą i kwotę oczekującą na wypłatę bez mieszania tej logiki z `CoursePayment`. Seed demo tworzy również przykładowe wypłaty, żeby panel finansowy miał dane prezentacyjne.
+Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Dzięki temu panel finansów może pokazać sumę należną szkole, kwotę już wypłaconą, kwotę zarezerwowaną w oczekujących wnioskach i kwotę dostępną do nowej wypłaty bez mieszania tej logiki z `CoursePayment`. Seed demo tworzy również przykładowe wypłaty, żeby panel finansowy miał dane prezentacyjne.
 
 ## Strefa kierowcy
 
@@ -160,6 +161,8 @@ Serializer postów zwraca pola:
 
 `PaymentPayout` zapisuje demo wypłatę za okres rozliczeniowy: kwotę brutto, prowizję platformy, przyszłą opłatę operatora, kwotę należną sprzedawcy i faktyczną kwotę wypłaty. Na tym etapie nie zlecamy wypłat do operatora; rekord służy do prezentacji i przygotowuje model pod realne rozliczenia.
 
+Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/schools/memberships/<school_uuid>/finances/settlement/`. Widok pokazuje historię wypłat, transakcje składające się na saldo oraz rozbicie: wypłacono, wnioski w toku i dostępne do wypłaty. `POST /api/v1/schools/memberships/<school_uuid>/finances/payout-request/` tworzy mockowy wniosek o wypłatę w statusie `PENDING` na całą aktualnie dostępną kwotę.
+
 ## Prowizje
 
 Pierwszy etap utrwala prowizję jako snapshot na sesji checkoutu:
@@ -168,4 +171,4 @@ Pierwszy etap utrwala prowizję jako snapshot na sesji checkoutu:
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
-Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto do wypłaty oraz agregat konta sprzedającego. Docelowe modele `CommissionPolicy`, automatyczne wypłaty operatora i `Refund` pozostają do wdrożenia w kolejnych etapach.
+Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto do wypłaty oraz agregat konta sprzedającego. Osobna strona rozliczeń pozwala w mockowym wariancie złożyć wniosek o wypłatę dostępnego salda. Docelowe modele `CommissionPolicy`, automatyczne wypłaty operatora i `Refund` pozostają do wdrożenia w kolejnych etapach.

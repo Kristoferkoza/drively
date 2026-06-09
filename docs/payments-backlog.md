@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę wypłat, listę transakcji i mockowy wniosek o wypłatę dostępnych środków. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -387,7 +387,7 @@ Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statuse
 
 ### ✅ 50. Panel szkoły: prowizje i wypłaty
 
-Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, kwotę należną szkole, wypłaconą kwotę i kwotę oczekującą na wypłatę. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
+Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, kwotę należną szkole, wypłaconą kwotę, wnioski w toku i kwotę dostępną do wypłaty. Osobny widok rozliczeń pokazuje historię wypłat, transakcje składające się na saldo i pozwala złożyć mockowy wniosek o wypłatę. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
 
 ---
 
@@ -482,7 +482,7 @@ Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obec
 
 ### 🟡 64. Etap 5 - prowizje i wypłaty
 
-Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów.
+Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów. Wariant szkolny ma już szczegółowy widok rozliczeń i mockowy wniosek o wypłatę; panel autora, polityki prowizji, korekty i realne zlecanie wypłat pozostają do wdrożenia.
 
 ### ⬜ 65. Etap 6 - realny operator
 

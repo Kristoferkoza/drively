@@ -6,8 +6,11 @@ from django.utils import timezone
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.payments.models import PaymentCheckoutSession
 from apps.payments.services import (
+    build_seller_settlement_details,
     build_seller_settlement_summary,
     ensure_school_seller_account,
+    request_seller_payout,
+    serialize_payout_for_summary,
 )
 
 from ..models import CoursePaymentStatus
@@ -242,6 +245,20 @@ def build_school_finance_overview_payload(school, request):
         "categoryTotals": build_finance_category_totals(rows),
         "payments": rows[offset : offset + limit],
         "paymentsTotalCount": total_count,
+        "settlement": build_seller_settlement_summary(seller_account),
+    }
+
+
+def build_school_finance_settlement_payload(school):
+    seller_account = ensure_school_seller_account(school)
+    return build_seller_settlement_details(seller_account)
+
+
+def request_school_finance_payout(school, *, notes: str = "") -> dict:
+    seller_account = ensure_school_seller_account(school)
+    payout = request_seller_payout(seller_account=seller_account, notes=notes)
+    return {
+        "payout": serialize_payout_for_summary(payout),
         "settlement": build_seller_settlement_summary(seller_account),
     }
 

@@ -570,32 +570,52 @@ def get_succeeded_checkout_sessions_for_seller(seller_account):
     )
 
 
-def build_seller_settlement_summary(seller_account) -> dict:
-    if seller_account is None:
-        return {
-            "sellerAccountUuid": None,
-            "sellerName": "",
-            "sellerStatus": "",
-            "currency": "PLN",
-            "grossAmount": 0,
-            "platformFeeAmount": 0,
-            "sellerAmount": 0,
-            "paidPayoutAmount": 0,
-            "pendingPayoutAmount": 0,
-            "lastPayout": None,
-        }
-
-    checkout_totals = get_succeeded_checkout_sessions_for_seller(seller_account).aggregate(
+def get_seller_checkout_totals(seller_account) -> dict:
+    return get_succeeded_checkout_sessions_for_seller(seller_account).aggregate(
         gross_amount=models.Sum("amount"),
         platform_fee_amount=models.Sum("platform_fee_amount"),
         seller_amount=models.Sum("seller_amount"),
     )
-    paid_payout_amount = (
+
+
+def get_seller_payout_amount(seller_account, *statuses: str) -> int:
+    return (
         PaymentPayout.objects.filter(
             seller_account=seller_account,
-            status=PaymentPayoutStatus.PAID,
+            status__in=statuses,
         ).aggregate(payout_amount=models.Sum("payout_amount"))["payout_amount"]
         or 0
+    )
+
+
+def build_empty_seller_settlement_summary() -> dict:
+    return {
+        "sellerAccountUuid": None,
+        "sellerName": "",
+        "sellerStatus": "",
+        "currency": "PLN",
+        "grossAmount": 0,
+        "platformFeeAmount": 0,
+        "sellerAmount": 0,
+        "paidPayoutAmount": 0,
+        "scheduledPayoutAmount": 0,
+        "pendingPayoutAmount": 0,
+        "lastPayout": None,
+    }
+
+
+def build_seller_settlement_summary(seller_account) -> dict:
+    if seller_account is None:
+        return build_empty_seller_settlement_summary()
+
+    checkout_totals = get_seller_checkout_totals(seller_account)
+    paid_payout_amount = get_seller_payout_amount(
+        seller_account,
+        PaymentPayoutStatus.PAID,
+    )
+    scheduled_payout_amount = get_seller_payout_amount(
+        seller_account,
+        PaymentPayoutStatus.PENDING,
     )
     seller_amount = checkout_totals["seller_amount"] or 0
     last_payout = (
@@ -613,7 +633,11 @@ def build_seller_settlement_summary(seller_account) -> dict:
         "platformFeeAmount": checkout_totals["platform_fee_amount"] or 0,
         "sellerAmount": seller_amount,
         "paidPayoutAmount": paid_payout_amount,
-        "pendingPayoutAmount": max(0, seller_amount - paid_payout_amount),
+        "scheduledPayoutAmount": scheduled_payout_amount,
+        "pendingPayoutAmount": max(
+            0,
+            seller_amount - paid_payout_amount - scheduled_payout_amount,
+        ),
         "lastPayout": serialize_payout_for_summary(last_payout),
     }
 
@@ -632,5 +656,96 @@ def serialize_payout_for_summary(payout) -> dict | None:
         "sellerAmount": payout.seller_amount,
         "payoutAmount": payout.payout_amount,
         "currency": payout.currency,
+        "scheduledAt": payout.scheduled_at,
         "paidAt": payout.paid_at,
+        "notes": payout.notes,
     }
+
+
+def serialize_checkout_session_for_settlement(session: PaymentCheckoutSession) -> dict:
+    return {
+        "uuid": session.uuid,
+        "providerReference": session.provider_reference,
+        "productName": session.product.name,
+        "sourceType": session.source_type,
+        "sourceLabel": session.source_label,
+        "amount": session.amount,
+        "platformFeeAmount": session.platform_fee_amount,
+        "sellerAmount": session.seller_amount,
+        "currency": session.currency,
+        "completedAt": session.completed_at,
+    }
+
+
+def build_seller_settlement_details(
+    seller_account,
+    *,
+    transactions_limit=20,
+    payouts_limit=20,
+) -> dict:
+    if seller_account is None:
+        return {
+            "summary": build_empty_seller_settlement_summary(),
+            "payouts": [],
+            "payoutsTotalCount": 0,
+            "transactions": [],
+            "transactionsTotalCount": 0,
+        }
+
+    payouts = PaymentPayout.objects.filter(seller_account=seller_account).order_by(
+        "-period_end",
+        "-created_at",
+    )
+    transactions = (
+        get_succeeded_checkout_sessions_for_seller(seller_account)
+        .select_related("product")
+        .order_by("-completed_at", "-created_at")
+    )
+
+    return {
+        "summary": build_seller_settlement_summary(seller_account),
+        "payouts": [
+            serialize_payout_for_summary(payout) for payout in payouts[:payouts_limit]
+        ],
+        "payoutsTotalCount": payouts.count(),
+        "transactions": [
+            serialize_checkout_session_for_settlement(session)
+            for session in transactions[:transactions_limit]
+        ],
+        "transactionsTotalCount": transactions.count(),
+    }
+
+
+@transaction.atomic
+def request_seller_payout(*, seller_account, notes: str = "") -> PaymentPayout:
+    summary = build_seller_settlement_summary(seller_account)
+    payout_amount = summary["pendingPayoutAmount"]
+    if payout_amount <= 0:
+        raise PaymentCheckoutError("Brak środków dostępnych do wypłaty.")
+
+    transactions = get_succeeded_checkout_sessions_for_seller(seller_account)
+    period_start = (
+        timezone.localtime(transactions.order_by("completed_at").first().completed_at).date()
+        if transactions.exists()
+        else timezone.localdate()
+    )
+    period_end = timezone.localdate()
+
+    return PaymentPayout.objects.create(
+        seller_account=seller_account,
+        status=PaymentPayoutStatus.PENDING,
+        period_start=period_start,
+        period_end=period_end,
+        gross_amount=summary["grossAmount"],
+        platform_fee_amount=summary["platformFeeAmount"],
+        seller_amount=summary["sellerAmount"],
+        payout_amount=payout_amount,
+        currency=summary["currency"],
+        payout_reference=f"DEMO-PAYOUT-{uuid.uuid4().hex[:10].upper()}",
+        scheduled_at=timezone.now(),
+        notes=notes.strip()[:255],
+        metadata={
+            "paidPayoutAmount": summary["paidPayoutAmount"],
+            "scheduledPayoutAmountBeforeRequest": summary["scheduledPayoutAmount"],
+        },
+    )

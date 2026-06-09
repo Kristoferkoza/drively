@@ -11,7 +11,12 @@ from ..api.dashboard import (
     SchoolMembershipDetailView,
     SchoolMembershipListView,
 )
-from ..api.finances import SchoolFinanceExportView, SchoolFinanceOverviewView
+from ..api.finances import (
+    SchoolFinanceExportView,
+    SchoolFinanceOverviewView,
+    SchoolFinancePayoutRequestView,
+    SchoolFinanceSettlementView,
+)
 from ..api.join_requests import (
     SchoolStaffJoinRequestApproveView,
     SchoolStaffJoinRequestListView,
@@ -90,6 +95,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/finances/export/",
         SchoolFinanceExportView.as_view(),
         name="school-finance-export",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/settlement/",
+        SchoolFinanceSettlementView.as_view(),
+        name="school-finance-settlement",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/finances/payout-request/",
+        SchoolFinancePayoutRequestView.as_view(),
+        name="school-finance-payout-request",
     ),
     path(
         "memberships/<uuid:school_uuid>/vehicles/",
