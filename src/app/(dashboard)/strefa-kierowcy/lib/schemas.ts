@@ -150,6 +150,7 @@ export const driverZoneModerationActionSchema = z.enum(['RESTORE', 'ARCHIVE']);
 
 export const driverZoneSubmissionModerationActionSchema = z.enum([
     'PUBLISH',
+    'REQUEST_CHANGES',
     'REJECT',
 ]);
 
@@ -723,7 +724,13 @@ export const driverZoneModerationSubmissionSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
     kindLabel: z.string(),
-    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    status: z.enum([
+        'PENDING',
+        'CHANGES_REQUESTED',
+        'PUBLISHED',
+        'REJECTED',
+        'ARCHIVED',
+    ]),
     statusLabel: z.string(),
     title: z.string(),
     excerpt: z.string(),
@@ -828,7 +835,13 @@ export const driverZoneMySubmissionQueueResponseSchema = z.object({
 
 export const driverZoneSubmissionModerationResponseSchema = z.object({
     uuid: z.uuid(),
-    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    status: z.enum([
+        'PENDING',
+        'CHANGES_REQUESTED',
+        'PUBLISHED',
+        'REJECTED',
+        'ARCHIVED',
+    ]),
     statusLabel: z.string(),
     rejectionReason: z.string(),
     rejectionReasonLabel: z.string(),
@@ -849,7 +862,13 @@ export const driverZoneModerationPostSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
     kindLabel: z.string(),
-    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    status: z.enum([
+        'PENDING',
+        'CHANGES_REQUESTED',
+        'PUBLISHED',
+        'REJECTED',
+        'ARCHIVED',
+    ]),
     statusLabel: z.string(),
     title: z.string(),
     excerpt: z.string(),
@@ -873,7 +892,13 @@ export const driverZoneModerationQueueResponseSchema = z.object({
 
 export const driverZoneModerationResolveResponseSchema = z.object({
     uuid: z.uuid(),
-    status: z.enum(['PENDING', 'PUBLISHED', 'REJECTED', 'ARCHIVED']),
+    status: z.enum([
+        'PENDING',
+        'CHANGES_REQUESTED',
+        'PUBLISHED',
+        'REJECTED',
+        'ARCHIVED',
+    ]),
     statusLabel: z.string(),
     resolvedCount: z.number().int().min(0),
 });

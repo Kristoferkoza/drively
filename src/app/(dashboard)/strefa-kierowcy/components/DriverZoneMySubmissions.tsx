@@ -1,6 +1,13 @@
 import Link from 'next/link';
 
-import { CheckCircle2, ClipboardList, Clock, FileText, XCircle } from 'lucide-react';
+import {
+    CheckCircle2,
+    ClipboardList,
+    Clock,
+    FileText,
+    PencilLine,
+    XCircle,
+} from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,6 +29,7 @@ interface DriverZoneMySubmissionsProps {
 const getStatusBadgeVariant = (status: string): BadgeVariant => {
     if (status === 'PUBLISHED') return 'success';
     if (status === 'REJECTED' || status === 'ARCHIVED') return 'destructive';
+    if (status === 'CHANGES_REQUESTED') return 'warning';
     return 'pending';
 };
 
@@ -36,6 +44,13 @@ const getSubmissionStatusDescription = (
         return (
             'Zgłoszenie zostało odrzucone. Sprawdź powód i notatkę moderatora ' +
             'przed ponownym przygotowaniem treści.'
+        );
+    }
+
+    if (submission.status === 'CHANGES_REQUESTED') {
+        return (
+            'Moderator poprosił o poprawki przed publikacją. Sprawdź notatkę, ' +
+            'uzupełnij treść i przygotuj poprawioną wersję zgłoszenia.'
         );
     }
 
@@ -77,6 +92,7 @@ const getSubmissionDetailsHref = (
 
 const getSubmissionIcon = (status: string) => {
     if (status === 'PUBLISHED') return CheckCircle2;
+    if (status === 'CHANGES_REQUESTED') return PencilLine;
     if (status === 'REJECTED' || status === 'ARCHIVED') return XCircle;
     return Clock;
 };
@@ -242,14 +258,19 @@ export const DriverZoneMySubmissions = ({
                                 </div>
                             </div>
 
-                            {submission.status === 'REJECTED' && (
+                            {(submission.status === 'REJECTED' ||
+                                submission.status === 'CHANGES_REQUESTED') && (
                                 <div className="space-y-2 rounded-lg border p-4 text-sm">
                                     <h3 className="font-bold">
-                                        Powód odrzucenia
+                                        {submission.status === 'CHANGES_REQUESTED'
+                                            ? 'Co poprawić?'
+                                            : 'Powód odrzucenia'}
                                     </h3>
                                     <p className="text-muted-foreground leading-6">
-                                        {submission.rejectionReasonLabel ||
-                                            'Moderator nie wybrał strukturalnego powodu.'}
+                                        {submission.status === 'CHANGES_REQUESTED'
+                                            ? 'Moderator zostawił wskazówki do poprawy zgłoszenia.'
+                                            : submission.rejectionReasonLabel ||
+                                              'Moderator nie wybrał strukturalnego powodu.'}
                                     </p>
                                     {submission.moderationNote && (
                                         <p

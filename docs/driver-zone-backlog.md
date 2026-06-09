@@ -190,13 +190,9 @@ OC, AC, assistance, przegląd, SKP, dowód rejestracyjny, CEPiK, szkoda, mandat,
 
 ## 8. Moderacja i antyspam
 
-### 🟡 72. Akceptacja/odrzucenie
-
-Działa publikacja i odrzucenie nowych zgłoszeń, przywracanie/archiwizacja zgłoszonych treści oraz widok autora z informacją o statusie i powodzie odrzucenia. Do domknięcia zostaje akcja „poproś o poprawki”.
-
 ### 🟡 74. Historia zmian statusu
 
-Wpisy i zgłoszenia zapisują podstawowe metadane recenzji/rozwiązania, ale nie ma jeszcze osobnej historii zmian statusu z pełnym audytem.
+Wpisy i zgłoszenia zapisują podstawowe metadane recenzji/rozwiązania oraz obsługują status `Wymaga poprawek`, ale nie ma jeszcze osobnej historii zmian statusu z pełnym audytem.
 
 ### ⬜ 76. Limity dzienne
 

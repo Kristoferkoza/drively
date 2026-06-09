@@ -1,6 +1,12 @@
 import type { ComponentType } from 'react';
 
-import { ArchiveX, CheckCircle2, Clock, ExternalLink } from 'lucide-react';
+import {
+    ArchiveX,
+    CheckCircle2,
+    Clock,
+    ExternalLink,
+    PencilLine,
+} from 'lucide-react';
 
 import { SingleSelect } from '@/components/select';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
@@ -33,8 +39,9 @@ interface SubmissionModerationActionFormProps {
     label: string;
     description: string;
     icon: ComponentType<{ className?: string }>;
-    variant: 'default' | 'destructive';
+    variant: 'default' | 'destructive' | 'outline';
     requiresRejectionReason?: boolean;
+    requiresNote?: boolean;
 }
 
 const REJECTION_REASON_OPTIONS: Array<{
@@ -52,6 +59,8 @@ const REJECTION_REASON_OPTIONS: Array<{
 
 const PUBLISH_SUBMISSION_DESCRIPTION =
     'Zweryfikuj zgłoszenie i opublikuj wpis w odpowiedniej sekcji.';
+const REQUEST_CHANGES_SUBMISSION_DESCRIPTION =
+    'Oddaj zgłoszenie autorowi z konkretną listą poprawek przed publikacją.';
 const REJECT_SUBMISSION_DESCRIPTION =
     'Odrzuć zgłoszenie, zapisując powód i krótką notatkę dla historii moderacji.';
 
@@ -69,6 +78,7 @@ const SubmissionModerationActionForm = ({
     icon: Icon,
     variant,
     requiresRejectionReason = false,
+    requiresNote = false,
 }: SubmissionModerationActionFormProps) => (
     <form
         action={resolveDriverZoneSubmission.bind(null, postUuid, action)}
@@ -100,7 +110,12 @@ const SubmissionModerationActionForm = ({
                 id={`${postUuid}-${action}-note`}
                 name="note"
                 maxLength={500}
-                placeholder="Dodaj krótkie uzasadnienie decyzji."
+                placeholder={
+                    requiresNote
+                        ? 'Wypisz konkretnie, co autor powinien poprawić.'
+                        : 'Dodaj krótkie uzasadnienie decyzji.'
+                }
+                required={requiresNote}
             />
         </div>
 
@@ -536,7 +551,7 @@ export const DriverZoneSubmissionModerationQueue = ({
 
                             <Separator />
 
-                            <div className="grid gap-4 lg:grid-cols-2">
+                            <div className="grid gap-4 xl:grid-cols-3">
                                 <SubmissionModerationActionForm
                                     postUuid={post.uuid}
                                     action="PUBLISH"
@@ -544,6 +559,17 @@ export const DriverZoneSubmissionModerationQueue = ({
                                     description={PUBLISH_SUBMISSION_DESCRIPTION}
                                     icon={CheckCircle2}
                                     variant="default"
+                                />
+                                <SubmissionModerationActionForm
+                                    postUuid={post.uuid}
+                                    action="REQUEST_CHANGES"
+                                    label="Poproś o poprawki"
+                                    description={
+                                        REQUEST_CHANGES_SUBMISSION_DESCRIPTION
+                                    }
+                                    icon={PencilLine}
+                                    variant="outline"
+                                    requiresNote
                                 />
                                 <SubmissionModerationActionForm
                                     postUuid={post.uuid}
