@@ -23,7 +23,8 @@ Wdrożony frontend obejmuje:
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
-16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu.
+16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
+17. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności.
 
 Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
 
@@ -119,6 +120,7 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - ostatni status transakcji operatora,
 - ważność checkoutu,
 - informację, czy backend nadał dostęp,
+- politykę prowizji i jej stawkę,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.

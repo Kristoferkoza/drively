@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza status checkoutu o oczekiwanie, wymagane działanie, anulowanie i wygaśnięcie, pokazuje status ostatniej transakcji operatora na stronie `/platnosci/[sessionUuid]` oraz przekazuje klucze idempotencji przy tworzeniu checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza status checkoutu o oczekiwanie, wymagane działanie, anulowanie i wygaśnięcie, pokazuje status ostatniej transakcji operatora i politykę prowizji na stronie `/platnosci/[sessionUuid]` oraz przekazuje klucze idempotencji przy tworzeniu checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -259,7 +259,7 @@ Dodać spójne komunikaty dla:
 - braku dostępu mimo opłacenia,
 - nieudanego odnowienia subskrypcji.
 
-Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
+Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania oraz politykę prowizji zwróconą przez backend. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
 
 ### 🟡 32. Odświeżanie statusu
 

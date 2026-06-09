@@ -28,6 +28,15 @@ export const paymentProductSchema = z.object({
 
 export const paymentProductListSchema = z.array(paymentProductSchema);
 
+export const paymentCommissionPolicySnapshotSchema = z.object({
+    policyCode: z.string(),
+    policyName: z.string(),
+    rate: z.string(),
+    fixedFeeAmount: z.number().int().nonnegative(),
+    minFeeAmount: z.number().int().nonnegative(),
+    maxFeeAmount: z.number().int().nonnegative().nullable(),
+});
+
 export const paymentCheckoutSessionSchema = z.object({
     uuid: z.uuid(),
     productCode: z.string().min(1),
@@ -51,6 +60,8 @@ export const paymentCheckoutSessionSchema = z.object({
     platformFeeAmount: z.number().int().nonnegative(),
     sellerAmount: z.number().int().nonnegative(),
     platformCommissionRate: z.number().nonnegative(),
+    commissionPolicyCode: z.string().nullable(),
+    commissionPolicySnapshot: paymentCommissionPolicySnapshotSchema,
     sourceType: z.string(),
     sourceId: z.string(),
     sourceLabel: z.string(),

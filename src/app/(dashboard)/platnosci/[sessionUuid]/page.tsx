@@ -113,6 +113,10 @@ export default async function PaymentResultPage({
 
     const currentStatus = statusConfig[session.status];
     const Icon = currentStatus.icon;
+    const commissionPolicyLabel =
+        session.commissionPolicySnapshot.policyName ||
+        session.commissionPolicyCode ||
+        'Brak';
 
     return (
         <div className="space-y-6">
@@ -185,7 +189,7 @@ export default async function PaymentResultPage({
                         </div>
                     </div>
 
-                    <div className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
+                    <div className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-4">
                         <div>
                             <p className="text-muted-foreground">
                                 Transakcja operatora
@@ -210,6 +214,15 @@ export default async function PaymentResultPage({
                                 {session.accessGranted
                                     ? 'Nadany'
                                     : 'Nie nadano'}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">
+                                Polityka prowizji
+                            </p>
+                            <p className="font-bold">{commissionPolicyLabel}</p>
+                            <p className="text-muted-foreground">
+                                {session.commissionPolicySnapshot.rate}%
                             </p>
                         </div>
                     </div>
