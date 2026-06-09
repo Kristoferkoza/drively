@@ -44,3 +44,10 @@ class PaymentEntitlementStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywne"
     EXPIRED = "EXPIRED", "Wygasłe"
     REVOKED = "REVOKED", "Cofnięte"
+
+
+class PaymentSubscriptionStatus(models.TextChoices):
+    ACTIVE = "ACTIVE", "Aktywna"
+    CANCELLED = "CANCELLED", "Anulowana"
+    EXPIRED = "EXPIRED", "Wygasła"
+    PAST_DUE = "PAST_DUE", "Wymaga płatności"

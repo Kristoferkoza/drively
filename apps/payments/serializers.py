@@ -8,9 +8,16 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 
 from .choices import PaymentScenario
-from .models import PaymentCheckoutSession, PaymentEntitlement, PaymentPrice, PaymentProduct
+from .models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentPrice,
+    PaymentProduct,
+    PaymentSubscription,
+)
 from .services import (
     PaymentCheckoutError,
+    cancel_subscription_at_period_end,
     create_checkout_session_for_price,
     create_driver_zone_material_checkout,
     get_theory_access_status,
@@ -132,6 +139,60 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
             "productCode",
             "checkoutSessionUuid",
         )
+
+
+class PaymentSubscriptionSerializer(serializers.ModelSerializer):
+    productCode = serializers.CharField(source="product.code")
+    productName = serializers.CharField(source="product.name")
+    productType = serializers.CharField(source="product.product_type")
+    priceCode = serializers.CharField(source="price.code")
+    priceLabel = serializers.CharField(source="price.label")
+    checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
+    currentPeriodStart = serializers.DateTimeField(source="current_period_start")
+    currentPeriodEnd = serializers.DateTimeField(source="current_period_end")
+    cancelAtPeriodEnd = serializers.BooleanField(source="cancel_at_period_end")
+    cancelledAt = serializers.DateTimeField(source="cancelled_at", allow_null=True)
+    cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
+    amount = serializers.IntegerField(source="price.amount")
+    currency = serializers.CharField(source="price.currency")
+    billingPeriod = serializers.CharField(source="price.billing_period")
+
+    class Meta:
+        model = PaymentSubscription
+        fields = (
+            "uuid",
+            "productCode",
+            "productName",
+            "productType",
+            "priceCode",
+            "priceLabel",
+            "checkoutSessionUuid",
+            "status",
+            "currentPeriodStart",
+            "currentPeriodEnd",
+            "cancelAtPeriodEnd",
+            "cancelledAt",
+            "cancellationReason",
+            "amount",
+            "currency",
+            "billingPeriod",
+        )
+
+
+class PaymentSubscriptionCancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+    def save(self, **kwargs):
+        request = self.context["request"]
+        subscription_uuid = self.context["subscription_uuid"]
+        try:
+            return cancel_subscription_at_period_end(
+                user=request.user,
+                subscription_uuid=subscription_uuid,
+                reason=self.validated_data.get("reason", ""),
+            )
+        except PaymentCheckoutError as exc:
+            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
 
 class PaymentAccessSummarySerializer(serializers.Serializer):

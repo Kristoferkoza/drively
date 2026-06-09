@@ -11,12 +11,13 @@ Centralny system obejmuje:
 1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
 2. sesje checkoutu (`PaymentCheckoutSession`),
 3. uprawnienia użytkownika (`PaymentEntitlement`),
-4. mock provider z kontrolowanym scenariuszem sukcesu albo odrzucenia,
-5. snapshot prowizji platformy na checkout session,
-6. API produktów, checkoutów, uprawnień i podsumowania dostępu,
-7. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy.
+4. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
+5. mock provider z kontrolowanym scenariuszem sukcesu albo odrzucenia,
+6. snapshot prowizji platformy na checkout session,
+7. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+8. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy.
 
-Nie ma jeszcze realnego operatora, webhooków, odnowień subskrypcji, zwrotów ani wypłat do sprzedających. Te elementy zostają kolejnymi etapami z backlogu.
+Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani wypłat do sprzedających. Te elementy zostają kolejnymi etapami z backlogu.
 
 ## Produkty MVP
 
@@ -47,9 +48,12 @@ Endpointy centralnego systemu:
 
 ```text
 GET  /api/v1/payments/products/
+GET  /api/v1/payments/checkout-sessions/
 POST /api/v1/payments/checkout-sessions/
 GET  /api/v1/payments/checkout-sessions/<uuid>/
 GET  /api/v1/payments/entitlements/
+GET  /api/v1/payments/subscriptions/
+POST /api/v1/payments/subscriptions/<uuid>/cancel/
 GET  /api/v1/payments/access/
 ```
 
@@ -89,6 +93,19 @@ Płatność nie powinna bezpośrednio sterować UI. Udany checkout tworzy uprawn
 - `course.enrollment.<uuid>` - audytowe uprawnienie powiązane z zapisem na kurs.
 
 Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczególnie dla modułu teorii i płatnych materiałów.
+
+## Subskrypcje
+
+Udany checkout produktu z `access_mode = SUBSCRIPTION` tworzy rekord `PaymentSubscription`. Subskrypcja zapisuje:
+
+- użytkownika, produkt i cenę,
+- źródłową sesję checkoutu,
+- bieżący okres rozliczeniowy,
+- status,
+- flagę `cancel_at_period_end`,
+- datę i powód anulowania odnowienia.
+
+Anulowanie w mocku nie odbiera dostępu natychmiast. Użytkownik zachowuje aktywne uprawnienie do końca opłaconego okresu, a rekord subskrypcji jest oznaczany jako anulowany przy końcu okresu. Docelowe automatyczne odnowienia i komunikacja z operatorem zostają w adapterze providerowym.
 
 ## Moduł teorii
 

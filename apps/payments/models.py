@@ -12,6 +12,7 @@ from .choices import (
     PaymentProductType,
     PaymentProvider,
     PaymentScenario,
+    PaymentSubscriptionStatus,
 )
 
 
@@ -192,3 +193,57 @@ class PaymentEntitlement(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id}: {self.code}"
+
+
+class PaymentSubscription(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="payment_subscriptions",
+        on_delete=models.CASCADE,
+    )
+    product = models.ForeignKey(
+        PaymentProduct,
+        related_name="subscriptions",
+        on_delete=models.PROTECT,
+    )
+    price = models.ForeignKey(
+        PaymentPrice,
+        related_name="subscriptions",
+        on_delete=models.PROTECT,
+    )
+    checkout_session = models.OneToOneField(
+        PaymentCheckoutSession,
+        related_name="subscription",
+        on_delete=models.CASCADE,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=PaymentSubscriptionStatus.choices,
+        default=PaymentSubscriptionStatus.ACTIVE,
+    )
+    current_period_start = models.DateTimeField(default=timezone.now)
+    current_period_end = models.DateTimeField()
+    cancel_at_period_end = models.BooleanField(default=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.CharField(max_length=255, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=("user", "status", "current_period_end")),
+            models.Index(fields=("product", "status")),
+            models.Index(fields=("cancel_at_period_end", "current_period_end")),
+        ]
+
+    @property
+    def is_active_now(self) -> bool:
+        return self.status == PaymentSubscriptionStatus.ACTIVE and (
+            self.current_period_end > timezone.now()
+        )
+
+    def __str__(self) -> str:
+        return f"{self.user_id}: {self.product.code} - {self.status}"

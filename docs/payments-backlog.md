@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, konta sprzedających, wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, konta sprzedających, wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -230,7 +230,7 @@ Zwrot za kurs albo materiał musi korygować prowizję i potencjalnie przyszłą
 
 ## 6. Subskrypcje i dostęp czasowy
 
-### ⬜ 26. Plany subskrypcji teorii
+### ✅ 26. Plany subskrypcji teorii
 
 Wprowadzić cztery podstawowe plany:
 
@@ -256,7 +256,7 @@ Nie mieszać premium z pojedynczym zakupem materiału; oba scenariusze powinny t
 
 Subskrypcja powinna mieć okresy rozliczeniowe. Dostęp kończy się zgodnie z opłaconym okresem, a nie na podstawie samego statusu płatności. Nieudane odnowienie powinno oznaczać subskrypcję jako wymagającą działania i wygasić albo ograniczyć dostęp po okresie karencji.
 
-### ⬜ 29. Anulowanie subskrypcji
+### 🟡 29. Anulowanie subskrypcji
 
 Użytkownik powinien móc anulować odnowienie, zachowując dostęp do końca opłaconego okresu. W backendzie potrzebne są pola `cancel_at_period_end`, `cancelled_at` i powód anulowania.
 
@@ -381,7 +381,7 @@ Dodać wspólne komponenty:
 
 Komponenty powinny być prezentacyjne; decyzja o dostępie pochodzi z backendu.
 
-### ⬜ 49. Konto użytkownika: płatności i subskrypcje
+### 🟡 49. Konto użytkownika: płatności i subskrypcje
 
 Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statusem subskrypcji, anulowaniem odnowienia i linkami do faktur/rachunków, gdy będą dostępne.
 
@@ -427,7 +427,7 @@ Spinać system płatności z istniejącymi powiadomieniami:
 
 ## 12. Seed, testy i dane demo
 
-### ⬜ 55. Seed planów i produktów
+### 🟡 55. Seed planów i produktów
 
 Rozbudować seed o:
 
@@ -468,19 +468,19 @@ Dodać testy powtórzonego webhooka, webhooka w złej kolejności, nieznanego pr
 
 ## 13. Kolejność wdrażania
 
-### ⬜ 60. Etap 1 - fundament mock
+### ✅ 60. Etap 1 - fundament mock
 
 Najpierw zbudować centralne modele produktów, cen, checkoutu, transakcji i uprawnień z demo providerem. Nie przepinać jeszcze wszystkich modułów naraz.
 
-### ⬜ 61. Etap 2 - teoria i limity
+### ✅ 61. Etap 2 - teoria i limity
 
 Podłączyć plany teorii, darmowy limit jednego egzaminu próbnego dziennie i paywall dla płatnych funkcji teorii.
 
-### ⬜ 62. Etap 3 - płatne materiały
+### ✅ 62. Etap 3 - płatne materiały
 
 Podłączyć zakup pojedynczego materiału i dostęp premium do wybranych materiałów.
 
-### ⬜ 63. Etap 4 - zapis na kurs
+### ✅ 63. Etap 4 - zapis na kurs
 
 Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obecny UX i panel finansów.
 

@@ -9,10 +9,12 @@ from django.utils import timezone
 from .catalog import get_catalog_items
 from .choices import (
     CheckoutSessionStatus,
+    PaymentAccessMode,
     PaymentEntitlementStatus,
     PaymentProductType,
     PaymentProvider,
     PaymentScenario,
+    PaymentSubscriptionStatus,
 )
 from .constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
@@ -22,7 +24,13 @@ from .constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
 )
-from .models import PaymentCheckoutSession, PaymentEntitlement, PaymentPrice, PaymentProduct
+from .models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentPrice,
+    PaymentProduct,
+    PaymentSubscription,
+)
 
 
 @dataclass(frozen=True)
@@ -275,8 +283,75 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
         session.access_granted = True
         session.save(update_fields=("access_granted", "updated_at"))
 
+    create_subscription_for_session(session=session, expires_at=expires_at)
+
     return entitlements
 
+
+
+def create_subscription_for_session(
+    *,
+    session: PaymentCheckoutSession,
+    expires_at,
+) -> PaymentSubscription | None:
+    if session.product.access_mode != PaymentAccessMode.SUBSCRIPTION:
+        return None
+    if not session.price_id or not expires_at:
+        return None
+
+    subscription, _created = PaymentSubscription.objects.update_or_create(
+        checkout_session=session,
+        defaults={
+            "user": session.user,
+            "product": session.product,
+            "price": session.price,
+            "status": PaymentSubscriptionStatus.ACTIVE,
+            "current_period_start": session.completed_at or timezone.now(),
+            "current_period_end": expires_at,
+            "cancel_at_period_end": False,
+            "cancelled_at": None,
+            "cancellation_reason": "",
+            "metadata": {
+                "provider": session.provider,
+                "providerReference": session.provider_reference,
+                "sourceType": session.source_type,
+                "sourceId": session.source_id,
+            },
+        },
+    )
+    return subscription
+
+
+def cancel_subscription_at_period_end(
+    *,
+    user,
+    subscription_uuid,
+    reason: str = "",
+) -> PaymentSubscription:
+    try:
+        subscription = PaymentSubscription.objects.select_related(
+            "product",
+            "price",
+            "checkout_session",
+        ).get(uuid=subscription_uuid, user=user)
+    except PaymentSubscription.DoesNotExist as exc:
+        raise PaymentCheckoutError("Subskrypcja nie jest dostępna.") from exc
+
+    if subscription.cancel_at_period_end:
+        return subscription
+
+    subscription.cancel_at_period_end = True
+    subscription.cancelled_at = timezone.now()
+    subscription.cancellation_reason = reason.strip()[:255]
+    subscription.save(
+        update_fields=(
+            "cancel_at_period_end",
+            "cancelled_at",
+            "cancellation_reason",
+            "updated_at",
+        )
+    )
+    return subscription
 
 def create_entitlement(
     *,

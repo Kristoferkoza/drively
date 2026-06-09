@@ -2,18 +2,20 @@ from django.urls import path
 
 from .views import (
     PaymentAccessSummaryView,
-    PaymentCheckoutSessionCreateView,
     PaymentCheckoutSessionDetailView,
+    PaymentCheckoutSessionListCreateView,
     PaymentEntitlementListView,
     PaymentProductListView,
+    PaymentSubscriptionCancelView,
+    PaymentSubscriptionListView,
 )
 
 urlpatterns = [
     path("products/", PaymentProductListView.as_view(), name="payment-product-list"),
     path(
         "checkout-sessions/",
-        PaymentCheckoutSessionCreateView.as_view(),
-        name="payment-checkout-session-create",
+        PaymentCheckoutSessionListCreateView.as_view(),
+        name="payment-checkout-session-list-create",
     ),
     path(
         "checkout-sessions/<uuid:session_uuid>/",
@@ -21,5 +23,11 @@ urlpatterns = [
         name="payment-checkout-session-detail",
     ),
     path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
+    path("subscriptions/", PaymentSubscriptionListView.as_view(), name="payment-subscription-list"),
+    path(
+        "subscriptions/<uuid:subscription_uuid>/cancel/",
+        PaymentSubscriptionCancelView.as_view(),
+        name="payment-subscription-cancel",
+    ),
     path("access/", PaymentAccessSummaryView.as_view(), name="payment-access-summary"),
 ]

@@ -3,13 +3,20 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import PaymentCheckoutSession, PaymentEntitlement, PaymentProduct
+from .models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentProduct,
+    PaymentSubscription,
+)
 from .serializers import (
     PaymentAccessSummaryResponseSerializer,
     PaymentCheckoutSessionCreateSerializer,
     PaymentCheckoutSessionSerializer,
     PaymentEntitlementSerializer,
     PaymentProductSerializer,
+    PaymentSubscriptionCancelSerializer,
+    PaymentSubscriptionSerializer,
     serialize_payment_access_summary,
 )
 
@@ -26,8 +33,18 @@ class PaymentProductListView(generics.ListAPIView):
         )
 
 
-class PaymentCheckoutSessionCreateView(APIView):
+class PaymentCheckoutSessionListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        return PaymentCheckoutSession.objects.filter(user=self.request.user).select_related(
+            "product",
+            "price",
+        )
+
+    def get(self, request):
+        serializer = PaymentCheckoutSessionSerializer(self.get_queryset(), many=True)
+        return Response(serializer.data)
 
     def post(self, request):
         serializer = PaymentCheckoutSessionCreateSerializer(
@@ -38,6 +55,35 @@ class PaymentCheckoutSessionCreateView(APIView):
         session = serializer.save()
         response_serializer = PaymentCheckoutSessionSerializer(session)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class PaymentSubscriptionListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = PaymentSubscriptionSerializer
+
+    def get_queryset(self):
+        return PaymentSubscription.objects.filter(user=self.request.user).select_related(
+            "product",
+            "price",
+            "checkout_session",
+        )
+
+
+class PaymentSubscriptionCancelView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, subscription_uuid):
+        serializer = PaymentSubscriptionCancelSerializer(
+            data=request.data,
+            context={
+                "request": request,
+                "subscription_uuid": subscription_uuid,
+            },
+        )
+        serializer.is_valid(raise_exception=True)
+        subscription = serializer.save()
+        response_serializer = PaymentSubscriptionSerializer(subscription)
+        return Response(response_serializer.data)
 
 
 class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
