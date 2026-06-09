@@ -8,9 +8,9 @@ from django.utils import timezone
 from .choices import (
     DriverZoneAuthorVerificationStatus,
     DriverZoneCommercialLabel,
+    DriverZoneContentFreshnessStatus,
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
-    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,

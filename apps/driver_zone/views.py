@@ -1,5 +1,4 @@
 from django.shortcuts import redirect
-
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
@@ -7,7 +6,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
-
 from apps.driver_zone.choices import DriverZonePostKind
 from apps.driver_zone.selectors.posts import (
     DriverZonePostFilters,
@@ -35,16 +33,16 @@ from apps.driver_zone.serializers import (
     DriverZoneEducationalMaterialSubmissionSerializer,
     DriverZoneJobOfferSubmissionSerializer,
     DriverZoneModerationQueueResponseSerializer,
-    DriverZoneModerationStatsSerializer,
     DriverZoneModerationResolveSerializer,
+    DriverZoneModerationStatsSerializer,
     DriverZoneModerationSubmissionQueueResponseSerializer,
-    DriverZoneSubmissionModerationResponseSerializer,
-    DriverZoneSubmissionModerationSerializer,
-    DriverZoneUserSubmissionQueueResponseSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostListResponseSerializer,
     DriverZonePostSerializer,
+    DriverZoneSubmissionModerationResponseSerializer,
+    DriverZoneSubmissionModerationSerializer,
+    DriverZoneUserSubmissionQueueResponseSerializer,
     get_driver_zone_kind_payload,
 )
 from apps.driver_zone.services.analytics import (

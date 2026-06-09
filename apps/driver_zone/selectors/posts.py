@@ -6,8 +6,8 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
-    DriverZoneContentReportStatus,
     DriverZoneContentFreshnessStatus,
+    DriverZoneContentReportStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,

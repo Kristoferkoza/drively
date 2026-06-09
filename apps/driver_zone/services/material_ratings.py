@@ -5,7 +5,6 @@ from django.db.models import Avg, Count
 
 from apps.driver_zone.models import DriverZoneEducationalMaterialRating, DriverZonePost
 
-
 RATING_PRECISION = Decimal("0.01")
 
 

@@ -6,7 +6,6 @@ from apps.driver_zone.choices import (
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
     DriverZoneCourseStage,
-    DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
     DriverZoneJobOfferType,

@@ -63,7 +63,6 @@ def get_driver_zone_average_review_hours(*, since) -> float | None:
 
 
 def get_driver_zone_pending_by_kind() -> list[DriverZoneModerationBreakdownItem]:
-    labels = dict(DriverZonePostKind.choices)
     counts = {
         row["kind"]: row["count"]
         for row in DriverZonePost.objects.filter(
@@ -88,7 +87,6 @@ def get_driver_zone_rejection_reason_breakdown(
     *,
     since,
 ) -> list[DriverZoneModerationBreakdownItem]:
-    labels = dict(DriverZoneSubmissionRejectionReason.choices)
     counts = {
         row["rejection_reason"]: row["count"]
         for row in DriverZonePost.objects.filter(

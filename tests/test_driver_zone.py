@@ -7,11 +7,10 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.driver_zone.choices import (
-    DriverZoneAuthorVerificationStatus,
     DriverZoneCommercialLabel,
+    DriverZoneContentFreshnessStatus,
     DriverZoneContentReportReason,
     DriverZoneContentReportStatus,
-    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
@@ -2480,18 +2479,18 @@ def test_non_staff_user_cannot_read_driver_zone_moderation_stats():
 
 def test_staff_user_can_read_driver_zone_moderation_stats():
     now = timezone.now()
-    pending_material = create_post(
+    create_post(
         title="Materiał czekający w statystykach",
         status=DriverZonePostStatus.PENDING,
         published_at=None,
     )
-    pending_job_offer = create_post(
+    create_post(
         kind=DriverZonePostKind.JOB_OFFER,
         title="Oferta czekająca w statystykach",
         status=DriverZonePostStatus.PENDING,
         published_at=None,
     )
-    changes_requested_post = create_post(
+    create_post(
         title="Materiał oddany do poprawek w statystykach",
         status=DriverZonePostStatus.CHANGES_REQUESTED,
         published_at=None,
