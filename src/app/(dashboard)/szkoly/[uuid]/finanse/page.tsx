@@ -13,6 +13,7 @@ import { FinancesChart } from '../(finances)/components/FinancesChart';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { FinanceCategoryTotals } from './components/FinanceCategoryTotals';
 import { FinancePaymentsSection } from './components/FinancePaymentsSection';
+import { FinanceSettlementCard } from './components/FinanceSettlementCard';
 import { FinanceSummaryCards } from './components/FinanceSummaryCards';
 import { getSchoolFinances } from './lib/api';
 import { loadSchoolFinancesSearchParams } from './lib/searchParams';
@@ -103,6 +104,7 @@ export default async function FinancePage({
             </DashboardHeader>
 
             <FinanceSummaryCards summary={finances.summary} />
+            <FinanceSettlementCard settlement={finances.settlement} />
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.65fr)]">
                 <div className="rounded-lg border bg-white p-4">

@@ -17,9 +17,10 @@ Wdrożony frontend obejmuje:
 7. paywall kategorii, szybkiej powtórki i błędów w teorii,
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
-10. mockowe anulowanie odnowienia subskrypcji z panelu profilu.
+10. mockowe anulowanie odnowienia subskrypcji z panelu profilu,
+11. panel finansów szkoły z agregatem konta sprzedającego: oczekujące wypłaty, wypłacona kwota, ostatnia wypłata i prowizja Drively.
 
-Realny operator, faktury, zwroty, automatyczne odnowienia i panele rozliczeń pozostają do wdrożenia.
+Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i automatyczne zlecanie wypłat pozostają do wdrożenia.
 
 ## Checkout z frontendu
 
@@ -114,11 +115,14 @@ Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kszta
 
 ## Panel finansów szkoły
 
-Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z centralnego checkoutu kursów:
+Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z centralnego checkoutu kursów i konta sprzedającego szkoły:
 
 - kwotę brutto płatności,
 - prowizję Drively,
 - kwotę netto do wypłaty szkole,
-- te same wartości w podsumowaniu i eksporcie CSV.
+- te same wartości w podsumowaniu i eksporcie CSV,
+- kwotę oczekującą na wypłatę,
+- kwotę już wypłaconą,
+- status i datę ostatniej wypłaty demo.
 
-Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję `0`, a kwota netto jest równa kwocie płatności. Status wypłaty pozostaje kolejnym etapem po dodaniu modeli sprzedawców i wypłat.
+Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję `0`, a kwota netto jest równa kwocie płatności. Automatyczne zlecanie wypłaty do realnego operatora pozostaje kolejnym etapem.

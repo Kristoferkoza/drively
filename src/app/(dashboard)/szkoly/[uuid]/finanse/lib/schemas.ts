@@ -56,12 +56,41 @@ export const financeSummarySchema = z.object({
     overdueCount: z.number().int().min(0),
 });
 
+
+export const financeLastPayoutSchema = z.object({
+    uuid: z.uuid(),
+    status: z.string(),
+    periodStart: dateSchema,
+    periodEnd: dateSchema,
+    grossAmount: z.number().int().min(0),
+    platformFeeAmount: z.number().int().min(0),
+    providerFeeAmount: z.number().int().min(0),
+    sellerAmount: z.number().int().min(0),
+    payoutAmount: z.number().int().min(0),
+    currency: z.string(),
+    paidAt: dateTimeSchema.nullable(),
+});
+
+export const financeSettlementSchema = z.object({
+    sellerAccountUuid: z.uuid().nullable(),
+    sellerName: z.string(),
+    sellerStatus: z.string(),
+    currency: z.string(),
+    grossAmount: z.number().int().min(0),
+    platformFeeAmount: z.number().int().min(0),
+    sellerAmount: z.number().int().min(0),
+    paidPayoutAmount: z.number().int().min(0),
+    pendingPayoutAmount: z.number().int().min(0),
+    lastPayout: financeLastPayoutSchema.nullable(),
+});
+
 export const financeOverviewSchema = z.object({
     summary: financeSummarySchema,
     monthlyRevenue: z.array(monthlyIncomeSchema),
     categoryTotals: z.array(financeCategoryTotalSchema),
     payments: z.array(financePaymentSchema),
     paymentsTotalCount: z.number().int().min(0),
+    settlement: financeSettlementSchema,
 });
 
 export const rawFinanceOverviewSchema = createRawSchema(financeOverviewSchema);
@@ -70,3 +99,4 @@ export type FinanceOverview = z.infer<typeof financeOverviewSchema>;
 export type FinancePayment = z.infer<typeof financePaymentSchema>;
 export type FinancePaymentStatus = z.infer<typeof financePaymentStatusSchema>;
 export type FinanceCategoryTotal = z.infer<typeof financeCategoryTotalSchema>;
+export type FinanceSettlement = z.infer<typeof financeSettlementSchema>;
