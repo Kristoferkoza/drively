@@ -10,8 +10,11 @@ from .choices import (
     PaymentBillingPeriod,
     PaymentEntitlementStatus,
     PaymentProductType,
+    PaymentPayoutStatus,
     PaymentProvider,
     PaymentScenario,
+    PaymentSellerAccountStatus,
+    PaymentSellerAccountType,
     PaymentSubscriptionStatus,
 )
 
@@ -74,6 +77,39 @@ class PaymentPrice(models.Model):
         return f"{self.product.name} - {self.label}"
 
 
+class PaymentSellerAccount(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    account_type = models.CharField(max_length=20, choices=PaymentSellerAccountType.choices)
+    source_type = models.CharField(max_length=60)
+    source_id = models.CharField(max_length=120)
+    display_name = models.CharField(max_length=180)
+    status = models.CharField(
+        max_length=24,
+        choices=PaymentSellerAccountStatus.choices,
+        default=PaymentSellerAccountStatus.ACTIVE,
+    )
+    currency = models.CharField(max_length=3, default="PLN")
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("account_type", "display_name")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("source_type", "source_id"),
+                name="uniq_payment_seller_account_source",
+            )
+        ]
+        indexes = [
+            models.Index(fields=("account_type", "status")),
+            models.Index(fields=("source_type", "source_id")),
+        ]
+
+    def __str__(self) -> str:
+        return self.display_name
+
+
 class PaymentCheckoutSession(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(
@@ -113,6 +149,13 @@ class PaymentCheckoutSession(models.Model):
     currency = models.CharField(max_length=3, default="PLN")
     platform_fee_amount = models.PositiveIntegerField(default=0)
     seller_amount = models.PositiveIntegerField(default=0)
+    seller_account = models.ForeignKey(
+        PaymentSellerAccount,
+        related_name="checkout_sessions",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     platform_commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
     source_type = models.CharField(max_length=60, blank=True)
     source_id = models.CharField(max_length=120, blank=True)
@@ -130,6 +173,7 @@ class PaymentCheckoutSession(models.Model):
         indexes = [
             models.Index(fields=("user", "status", "created_at")),
             models.Index(fields=("product", "status")),
+            models.Index(fields=("seller_account", "status", "completed_at")),
             models.Index(fields=("source_type", "source_id")),
             models.Index(fields=("completed_at",)),
         ]
@@ -247,3 +291,42 @@ class PaymentSubscription(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id}: {self.product.code} - {self.status}"
+
+
+class PaymentPayout(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    seller_account = models.ForeignKey(
+        PaymentSellerAccount,
+        related_name="payouts",
+        on_delete=models.CASCADE,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=PaymentPayoutStatus.choices,
+        default=PaymentPayoutStatus.DRAFT,
+    )
+    period_start = models.DateField()
+    period_end = models.DateField()
+    gross_amount = models.PositiveIntegerField(default=0)
+    platform_fee_amount = models.PositiveIntegerField(default=0)
+    provider_fee_amount = models.PositiveIntegerField(default=0)
+    seller_amount = models.PositiveIntegerField(default=0)
+    payout_amount = models.PositiveIntegerField(default=0)
+    currency = models.CharField(max_length=3, default="PLN")
+    payout_reference = models.CharField(max_length=120, blank=True)
+    scheduled_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    notes = models.CharField(max_length=255, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-period_end", "-created_at")
+        indexes = [
+            models.Index(fields=("seller_account", "status", "period_end")),
+            models.Index(fields=("paid_at",)),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.seller_account} - {self.status} - {self.payout_amount}"

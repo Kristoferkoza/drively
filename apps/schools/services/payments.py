@@ -5,6 +5,10 @@ from django.utils import timezone
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.payments.models import PaymentCheckoutSession
+from apps.payments.services import (
+    build_seller_settlement_summary,
+    ensure_school_seller_account,
+)
 
 from ..models import CoursePaymentStatus
 from ..presenters.dates import MONTH_LABELS
@@ -227,6 +231,7 @@ def build_finance_summary(rows):
 
 def build_school_finance_overview_payload(school, request):
     rows = build_school_finance_rows(school, request)
+    seller_account = ensure_school_seller_account(school)
     total_count = len(rows)
     offset = get_offset_query_param(request)
     limit = get_limit_query_param(request, default=10)
@@ -237,6 +242,7 @@ def build_school_finance_overview_payload(school, request):
         "categoryTotals": build_finance_category_totals(rows),
         "payments": rows[offset : offset + limit],
         "paymentsTotalCount": total_count,
+        "settlement": build_seller_settlement_summary(seller_account),
     }
 
 

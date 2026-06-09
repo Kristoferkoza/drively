@@ -2,7 +2,7 @@
 
 The backend is a Django application using Django REST Framework. School-related APIs are grouped in `apps/schools`.
 
-`apps/payments` owns the central payment MVP: product and price catalog, demo checkout sessions, entitlement grants, mock subscriptions, access summaries, platform-fee snapshots and the integrations used by course enrollment, theory learning and paid Driver Zone materials. Keep new payment provider work in this app instead of growing course-enrollment serializers or Driver Zone serializers.
+`apps/payments` owns the central payment MVP: product and price catalog, demo checkout sessions, entitlement grants, mock subscriptions, access summaries, platform-fee snapshots, seller accounts, demo payouts and the integrations used by course enrollment, theory learning and paid Driver Zone materials. Keep new payment provider work in this app instead of growing course-enrollment serializers or Driver Zone serializers.
 
 ## School API structure
 

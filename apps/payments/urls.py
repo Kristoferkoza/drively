@@ -23,7 +23,11 @@ urlpatterns = [
         name="payment-checkout-session-detail",
     ),
     path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
-    path("subscriptions/", PaymentSubscriptionListView.as_view(), name="payment-subscription-list"),
+    path(
+        "subscriptions/",
+        PaymentSubscriptionListView.as_view(),
+        name="payment-subscription-list",
+    ),
     path(
         "subscriptions/<uuid:subscription_uuid>/cancel/",
         PaymentSubscriptionCancelView.as_view(),

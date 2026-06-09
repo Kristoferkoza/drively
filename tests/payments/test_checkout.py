@@ -16,7 +16,11 @@ from apps.payments.constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
 )
-from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentSellerAccount,
+)
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -137,6 +141,7 @@ def test_driver_zone_material_checkout_grants_lifetime_access(user):
     assert response.data["status"] == "SUCCEEDED"
     assert response.data["amount"] == 39
     assert response.data["platformFeeAmount"] == 4
+    assert response.data["sellerAccountName"] == "Autor materiałów"
     assert PaymentEntitlement.objects.filter(
         user=user,
         code=f"driver_zone.material.{post.uuid}",
@@ -176,4 +181,11 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
     assert checkout.product.code == "course-enrollment"
     assert checkout.platform_fee_amount == 80
     assert checkout.seller_amount == 3920
+    assert checkout.seller_account is not None
+    assert checkout.seller_account.source_type == "school"
+    assert checkout.seller_account.source_id == str(school.uuid)
+    assert PaymentSellerAccount.objects.filter(
+        source_type="school",
+        source_id=str(school.uuid),
+    ).exists()
     assert payment.status == CoursePaymentStatus.SUCCEEDED

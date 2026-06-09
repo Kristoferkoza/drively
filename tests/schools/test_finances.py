@@ -7,11 +7,13 @@ from rest_framework.test import APIClient
 from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
+    PaymentPayoutStatus,
     PaymentProductType,
     PaymentProvider,
     PaymentScenario,
 )
-from apps.payments.models import PaymentCheckoutSession, PaymentProduct
+from apps.payments.models import PaymentCheckoutSession, PaymentPayout, PaymentProduct
+from apps.payments.services import ensure_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -26,7 +28,11 @@ pytestmark = pytest.mark.django_db
 def test_school_finances_overview_lists_payments_and_summaries():
     manager = create_user("finance-manager@example.com")
     paid_student = create_user("finance-paid@example.com", first_name="Jan", last_name="Kowalski")
-    missing_student = create_user("finance-missing@example.com", first_name="Anna", last_name="Nowak")
+    missing_student = create_user(
+        "finance-missing@example.com",
+        first_name="Anna",
+        last_name="Nowak",
+    )
     school = create_school("OSK Finanse")
     category_b = get_category("B")
     category_a = get_category("A")
@@ -76,6 +82,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         product_type=PaymentProductType.COURSE_ENROLLMENT,
         access_mode=PaymentAccessMode.ONE_TIME,
     )
+    seller_account = ensure_school_seller_account(school)
     PaymentCheckoutSession.objects.create(
         user=paid_student,
         product=payment_product,
@@ -86,8 +93,20 @@ def test_school_finances_overview_lists_payments_and_summaries():
         amount=3200,
         platform_fee_amount=64,
         seller_amount=3136,
+        seller_account=seller_account,
         platform_commission_rate="2.00",
         completed_at=timezone.now(),
+    )
+    PaymentPayout.objects.create(
+        seller_account=seller_account,
+        status=PaymentPayoutStatus.PAID,
+        period_start=date(2026, 1, 1),
+        period_end=date(2026, 1, 31),
+        gross_amount=1000,
+        platform_fee_amount=20,
+        seller_amount=980,
+        payout_amount=980,
+        paid_at=timezone.now(),
     )
     CourseEnrollment.objects.create(
         user=missing_student,
@@ -112,6 +131,13 @@ def test_school_finances_overview_lists_payments_and_summaries():
     assert response.data["summary"]["outstandingAmount"] == 2600
     assert response.data["summary"]["paidCount"] == 1
     assert response.data["summary"]["overdueCount"] == 1
+    assert response.data["settlement"]["sellerName"] == school.name
+    assert response.data["settlement"]["grossAmount"] == 3200
+    assert response.data["settlement"]["platformFeeAmount"] == 64
+    assert response.data["settlement"]["sellerAmount"] == 3136
+    assert response.data["settlement"]["paidPayoutAmount"] == 980
+    assert response.data["settlement"]["pendingPayoutAmount"] == 2156
+    assert response.data["settlement"]["lastPayout"]["status"] == "PAID"
     assert {item["status"] for item in response.data["payments"]} == {
         "SUCCEEDED",
         "MISSING",

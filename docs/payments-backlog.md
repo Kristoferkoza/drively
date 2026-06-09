@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, konta sprzedających, wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -207,13 +207,13 @@ Przygotować osobne domyślne polityki dla:
 
 Subskrypcje Drively mogą mieć `seller = platform`, więc nie zawsze występuje wypłata do zewnętrznego sprzedającego.
 
-### ⬜ 23. Konto sprzedającego
+### 🟡 23. Konto sprzedającego
 
-Dodać `SellerAccount` dla szkół, autorów i firm. Konto powinno przechowywać status rozliczeniowy, dane wymagane do wypłat, status weryfikacji, walutę rozliczeń i powiązanie z kontem operatora.
+Dodać `SellerAccount` dla szkół, autorów i firm. Konto powinno przechowywać status rozliczeniowy, dane wymagane do wypłat, status weryfikacji, walutę rozliczeń i powiązanie z kontem operatora. Pierwszy wariant `PaymentSellerAccount` przechowuje typ konta, źródło, nazwę, status i walutę; integracja z kontem operatora pozostaje kolejnym krokiem.
 
-### ⬜ 24. Wypłaty
+### 🟡 24. Wypłaty
 
-Wprowadzić model wypłat do sprzedających. Na początku mogą to być tylko rekordy demo/manualne, ale docelowo system powinien rozróżniać:
+Wprowadzić model wypłat do sprzedających. Pierwszy wariant `PaymentPayout` jest rekordem demo/manualnym używanym w panelu finansów szkoły. Docelowo system powinien rozróżniać:
 
 - środki oczekujące,
 - środki dostępne,
@@ -328,9 +328,9 @@ Wybrane materiały mogą być dostępne w ramach premium. Model powinien wspiera
 
 Darmowy użytkownik powinien widzieć kartę, opis, autora, spis treści i ograniczony fragment. Pełna treść, pliki, wideo albo zadania praktyczne są dostępne po zakupie lub subskrypcji.
 
-### ⬜ 41. Rozliczenie autora materiału
+### 🟡 41. Rozliczenie autora materiału
 
-Zakup materiału zewnętrznego autora powinien tworzyć prowizję platformy i przyszłą wypłatę do autora albo szkoły. Materiały własne Drively nie tworzą wypłaty do zewnętrznego sprzedającego.
+Zakup materiału zewnętrznego autora tworzy checkout przypisany do konta autora w statusie wymagającym weryfikacji. Przyszła wypłata do autora albo szkoły nadal wymaga panelu autora i automatycznych rozliczeń. Materiały własne Drively nie tworzą wypłaty do zewnętrznego sprzedającego.
 
 ---
 
@@ -385,9 +385,9 @@ Komponenty powinny być prezentacyjne; decyzja o dostępie pochodzi z backendu.
 
 Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statusem subskrypcji, anulowaniem odnowienia i linkami do faktur/rachunków, gdy będą dostępne.
 
-### 🟡 50. Panel szkoły: prowizje i wypłaty
+### ✅ 50. Panel szkoły: prowizje i wypłaty
 
-Panel finansów szkoły rozróżnia już kwotę zapłaconą przez kursanta, prowizję platformy i kwotę należną szkole dla zapisów obsługiwanych przez centralny checkout. Do wdrożenia zostają opłata operatora i status wypłaty po dodaniu docelowych modeli sprzedawców i wypłat.
+Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, kwotę należną szkole, wypłaconą kwotę i kwotę oczekującą na wypłatę. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
 
 ---
 
@@ -421,7 +421,7 @@ Spinać system płatności z istniejącymi powiadomieniami:
 
 ## 12. Seed, testy i dane demo
 
-### 🟡 55. Seed planów i produktów
+### 🟡 55. Seed planów, produktów i wypłat
 
 Rozbudować seed o:
 
@@ -434,6 +434,8 @@ Rozbudować seed o:
 - przykładowe subskrypcje aktywne/wygasłe,
 - płatności udane/odrzucone/oczekujące,
 - przykładowe wypłaty.
+
+Seed demo tworzy już centralne checkouty dla udanych płatności kursowych i przykładowe wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
 
 ### ⬜ 56. Testy modeli płatności
 
@@ -478,7 +480,7 @@ Podłączyć zakup pojedynczego materiału i dostęp premium do wybranych materi
 
 Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obecny UX i panel finansów.
 
-### ⬜ 64. Etap 5 - prowizje i wypłaty
+### 🟡 64. Etap 5 - prowizje i wypłaty
 
 Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów.
 

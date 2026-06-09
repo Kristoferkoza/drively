@@ -3,8 +3,10 @@ from django.contrib import admin
 from .models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
+    PaymentPayout,
     PaymentPrice,
     PaymentProduct,
+    PaymentSellerAccount,
     PaymentSubscription,
 )
 
@@ -60,10 +62,17 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "amount",
         "platform_fee_amount",
         "seller_amount",
+        "seller_account",
         "source_type",
         "completed_at",
     )
-    list_filter = ("status", "provider", "product__product_type", "source_type")
+    list_filter = (
+        "status",
+        "provider",
+        "product__product_type",
+        "seller_account__account_type",
+        "source_type",
+    )
     search_fields = ("provider_reference", "user__email", "source_label", "source_id")
     readonly_fields = ("uuid", "provider_reference", "created_at", "updated_at")
 
@@ -93,4 +102,37 @@ class PaymentSubscriptionAdmin(admin.ModelAdmin):
         "price__code",
         "checkout_session__provider_reference",
     )
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
+@admin.register(PaymentSellerAccount)
+class PaymentSellerAccountAdmin(admin.ModelAdmin):
+    list_display = (
+        "display_name",
+        "account_type",
+        "status",
+        "currency",
+        "source_type",
+        "source_id",
+    )
+    list_filter = ("account_type", "status", "currency")
+    search_fields = ("display_name", "source_type", "source_id")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
+@admin.register(PaymentPayout)
+class PaymentPayoutAdmin(admin.ModelAdmin):
+    list_display = (
+        "seller_account",
+        "status",
+        "period_start",
+        "period_end",
+        "gross_amount",
+        "platform_fee_amount",
+        "provider_fee_amount",
+        "payout_amount",
+        "paid_at",
+    )
+    list_filter = ("status", "currency", "seller_account__account_type")
+    search_fields = ("seller_account__display_name", "payout_reference", "notes")
     readonly_fields = ("uuid", "created_at", "updated_at")

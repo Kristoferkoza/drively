@@ -51,3 +51,23 @@ class PaymentSubscriptionStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Anulowana"
     EXPIRED = "EXPIRED", "Wygasła"
     PAST_DUE = "PAST_DUE", "Wymaga płatności"
+
+
+class PaymentSellerAccountType(models.TextChoices):
+    PLATFORM = "PLATFORM", "Drively"
+    SCHOOL = "SCHOOL", "Szkoła jazdy"
+    AUTHOR = "AUTHOR", "Autor materiałów"
+
+
+class PaymentSellerAccountStatus(models.TextChoices):
+    ACTIVE = "ACTIVE", "Aktywne"
+    NEEDS_VERIFICATION = "NEEDS_VERIFICATION", "Wymaga weryfikacji"
+    DISABLED = "DISABLED", "Wyłączone"
+
+
+class PaymentPayoutStatus(models.TextChoices):
+    DRAFT = "DRAFT", "Szkic"
+    PENDING = "PENDING", "Oczekuje"
+    PAID = "PAID", "Wypłacona"
+    FAILED = "FAILED", "Odrzucona"
+    CANCELLED = "CANCELLED", "Anulowana"

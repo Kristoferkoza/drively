@@ -3,17 +3,21 @@ from dataclasses import dataclass
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
+from django.utils.text import slugify
 
 from .catalog import get_catalog_items
 from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
     PaymentEntitlementStatus,
+    PaymentPayoutStatus,
     PaymentProductType,
     PaymentProvider,
     PaymentScenario,
+    PaymentSellerAccountStatus,
+    PaymentSellerAccountType,
     PaymentSubscriptionStatus,
 )
 from .constants import (
@@ -27,8 +31,10 @@ from .constants import (
 from .models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
+    PaymentPayout,
     PaymentPrice,
     PaymentProduct,
+    PaymentSellerAccount,
     PaymentSubscription,
 )
 
@@ -66,6 +72,58 @@ def calculate_platform_fee(amount: int, commission_rate: Decimal) -> int:
         rounding=ROUND_HALF_UP,
     )
     return int(fee)
+
+
+def ensure_platform_seller_account() -> PaymentSellerAccount:
+    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
+        source_type="platform",
+        source_id="drively",
+        defaults={
+            "account_type": PaymentSellerAccountType.PLATFORM,
+            "display_name": "Drively",
+            "status": PaymentSellerAccountStatus.ACTIVE,
+            "currency": "PLN",
+        },
+    )
+    return seller_account
+
+
+def ensure_school_seller_account(school) -> PaymentSellerAccount:
+    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
+        source_type="school",
+        source_id=str(school.uuid),
+        defaults={
+            "account_type": PaymentSellerAccountType.SCHOOL,
+            "display_name": school.name,
+            "status": PaymentSellerAccountStatus.ACTIVE,
+            "currency": "PLN",
+            "metadata": {
+                "schoolUuid": str(school.uuid),
+                "city": getattr(school, "city", ""),
+            },
+        },
+    )
+    return seller_account
+
+
+def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
+    author_name = (post.author_name or "Autor materiałów").strip()
+    source_id = slugify(author_name) or str(post.uuid)
+    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
+        source_type="driver_zone_author",
+        source_id=source_id,
+        defaults={
+            "account_type": PaymentSellerAccountType.AUTHOR,
+            "display_name": author_name,
+            "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
+            "currency": "PLN",
+            "metadata": {
+                "authorName": author_name,
+                "samplePostUuid": str(post.uuid),
+            },
+        },
+    )
+    return seller_account
 
 
 def sync_payment_catalog():
@@ -125,6 +183,7 @@ def create_checkout_session_for_price(
     source_type: str = "",
     source_id: str = "",
     source_label: str = "",
+    seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
 ) -> CheckoutResult:
     price = get_price_or_raise(price_code)
@@ -139,6 +198,7 @@ def create_checkout_session_for_price(
         source_type=source_type,
         source_id=source_id,
         source_label=source_label or price.label,
+        seller_account=seller_account,
         metadata=metadata,
     )
 
@@ -153,6 +213,7 @@ def create_dynamic_checkout_session(
     source_type: str,
     source_id: str,
     source_label: str,
+    seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
 ) -> CheckoutResult:
     product = get_product_or_raise(product_code)
@@ -167,6 +228,7 @@ def create_dynamic_checkout_session(
         source_type=source_type,
         source_id=source_id,
         source_label=source_label,
+        seller_account=seller_account,
         metadata=metadata,
     )
 
@@ -184,6 +246,7 @@ def create_checkout_session(
     source_type: str = "",
     source_id: str = "",
     source_label: str = "",
+    seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
 ) -> CheckoutResult:
     scenario = normalize_payment_scenario(scenario)
@@ -208,6 +271,7 @@ def create_checkout_session(
         currency=currency,
         platform_fee_amount=platform_fee_amount,
         seller_amount=amount - platform_fee_amount,
+        seller_account=seller_account,
         platform_commission_rate=commission_rate,
         source_type=source_type,
         source_id=source_id,
@@ -353,6 +417,7 @@ def cancel_subscription_at_period_end(
     )
     return subscription
 
+
 def create_entitlement(
     *,
     session: PaymentCheckoutSession,
@@ -393,9 +458,7 @@ def get_active_entitlement_codes(user) -> set[str]:
 
 
 def models_active_entitlement_filter(now):
-    from django.db.models import Q
-
-    return Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+    return models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=now)
 
 
 def user_has_active_entitlement(user, *codes: str) -> bool:
@@ -468,6 +531,7 @@ def create_course_enrollment_checkout(
         source_type="course_enrollment",
         source_id=str(course_offer.uuid),
         source_label=course_offer.display_name,
+        seller_account=ensure_school_seller_account(course_offer.school),
         metadata={
             "schoolUuid": str(course_offer.school.uuid),
             "courseOfferUuid": str(course_offer.uuid),
@@ -476,7 +540,12 @@ def create_course_enrollment_checkout(
     )
 
 
-def create_driver_zone_material_checkout(*, user, post, scenario=PaymentScenario.SUCCESS) -> CheckoutResult:
+def create_driver_zone_material_checkout(
+    *,
+    user,
+    post,
+    scenario=PaymentScenario.SUCCESS,
+) -> CheckoutResult:
     if not post.price_amount:
         raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
 
@@ -489,5 +558,79 @@ def create_driver_zone_material_checkout(*, user, post, scenario=PaymentScenario
         source_type="driver_zone_material",
         source_id=str(post.uuid),
         source_label=post.title,
+        seller_account=ensure_driver_zone_material_seller_account(post),
         metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
     )
+
+
+def get_succeeded_checkout_sessions_for_seller(seller_account):
+    return PaymentCheckoutSession.objects.filter(
+        seller_account=seller_account,
+        status=CheckoutSessionStatus.SUCCEEDED,
+    )
+
+
+def build_seller_settlement_summary(seller_account) -> dict:
+    if seller_account is None:
+        return {
+            "sellerAccountUuid": None,
+            "sellerName": "",
+            "sellerStatus": "",
+            "currency": "PLN",
+            "grossAmount": 0,
+            "platformFeeAmount": 0,
+            "sellerAmount": 0,
+            "paidPayoutAmount": 0,
+            "pendingPayoutAmount": 0,
+            "lastPayout": None,
+        }
+
+    checkout_totals = get_succeeded_checkout_sessions_for_seller(seller_account).aggregate(
+        gross_amount=models.Sum("amount"),
+        platform_fee_amount=models.Sum("platform_fee_amount"),
+        seller_amount=models.Sum("seller_amount"),
+    )
+    paid_payout_amount = (
+        PaymentPayout.objects.filter(
+            seller_account=seller_account,
+            status=PaymentPayoutStatus.PAID,
+        ).aggregate(payout_amount=models.Sum("payout_amount"))["payout_amount"]
+        or 0
+    )
+    seller_amount = checkout_totals["seller_amount"] or 0
+    last_payout = (
+        PaymentPayout.objects.filter(seller_account=seller_account)
+        .order_by("-paid_at", "-created_at")
+        .first()
+    )
+
+    return {
+        "sellerAccountUuid": seller_account.uuid,
+        "sellerName": seller_account.display_name,
+        "sellerStatus": seller_account.status,
+        "currency": seller_account.currency,
+        "grossAmount": checkout_totals["gross_amount"] or 0,
+        "platformFeeAmount": checkout_totals["platform_fee_amount"] or 0,
+        "sellerAmount": seller_amount,
+        "paidPayoutAmount": paid_payout_amount,
+        "pendingPayoutAmount": max(0, seller_amount - paid_payout_amount),
+        "lastPayout": serialize_payout_for_summary(last_payout),
+    }
+
+
+def serialize_payout_for_summary(payout) -> dict | None:
+    if payout is None:
+        return None
+    return {
+        "uuid": payout.uuid,
+        "status": payout.status,
+        "periodStart": payout.period_start,
+        "periodEnd": payout.period_end,
+        "grossAmount": payout.gross_amount,
+        "platformFeeAmount": payout.platform_fee_amount,
+        "providerFeeAmount": payout.provider_fee_amount,
+        "sellerAmount": payout.seller_amount,
+        "payoutAmount": payout.payout_amount,
+        "currency": payout.currency,
+        "paidAt": payout.paid_at,
+    }

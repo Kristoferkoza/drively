@@ -40,6 +40,7 @@ class PaymentCheckoutSessionListCreateView(APIView):
         return PaymentCheckoutSession.objects.filter(user=self.request.user).select_related(
             "product",
             "price",
+            "seller_account",
         )
 
     def get(self, request):
@@ -96,6 +97,7 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
         return PaymentCheckoutSession.objects.filter(user=self.request.user).select_related(
             "product",
             "price",
+            "seller_account",
         )
 
 

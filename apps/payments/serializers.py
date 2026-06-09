@@ -13,6 +13,7 @@ from .models import (
     PaymentEntitlement,
     PaymentPrice,
     PaymentProduct,
+    PaymentSellerAccount,
     PaymentSubscription,
 )
 from .services import (
@@ -66,6 +67,25 @@ class PaymentProductSerializer(serializers.ModelSerializer):
         )
 
 
+class PaymentSellerAccountSerializer(serializers.ModelSerializer):
+    accountType = serializers.CharField(source="account_type")
+    sourceType = serializers.CharField(source="source_type")
+    sourceId = serializers.CharField(source="source_id")
+    displayName = serializers.CharField(source="display_name")
+
+    class Meta:
+        model = PaymentSellerAccount
+        fields = (
+            "uuid",
+            "accountType",
+            "sourceType",
+            "sourceId",
+            "displayName",
+            "status",
+            "currency",
+        )
+
+
 class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     productCode = serializers.CharField(source="product.code")
     productName = serializers.CharField(source="product.name")
@@ -80,6 +100,11 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         max_digits=5,
         decimal_places=2,
         coerce_to_string=False,
+    )
+    sellerAccountUuid = serializers.UUIDField(source="seller_account.uuid", allow_null=True)
+    sellerAccountName = serializers.CharField(
+        source="seller_account.display_name",
+        allow_null=True,
     )
     sourceType = serializers.CharField(source="source_type", allow_blank=True)
     sourceId = serializers.CharField(source="source_id", allow_blank=True)
@@ -107,6 +132,8 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "platformFeeAmount",
             "sellerAmount",
             "platformCommissionRate",
+            "sellerAccountUuid",
+            "sellerAccountName",
             "sourceType",
             "sourceId",
             "sourceLabel",
@@ -263,7 +290,9 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
 
     def create_material_checkout(self, *, user, source_uuid, scenario):
         if not source_uuid:
-            raise serializers.ValidationError({"sourceUuid": [self.error_messages["missing_source"]]})
+            raise serializers.ValidationError(
+                {"sourceUuid": [self.error_messages["missing_source"]]}
+            )
 
         post = (
             DriverZonePost.objects.filter(
@@ -279,7 +308,9 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             .first()
         )
         if not post:
-            raise serializers.ValidationError({"sourceUuid": [self.error_messages["invalid_material"]]})
+            raise serializers.ValidationError(
+                {"sourceUuid": [self.error_messages["invalid_material"]]}
+            )
 
         return create_driver_zone_material_checkout(
             user=user,
