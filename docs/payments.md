@@ -19,7 +19,10 @@ Wdrożony frontend obejmuje:
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu,
 11. panel finansów szkoły z agregatem konta sprzedającego: dostępne wypłaty, wnioski w toku, wypłacona kwota, ostatnia wypłata i prowizja Drively,
-12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat, transakcjami rozliczeniowymi i mockowym wnioskiem o wypłatę.
+12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat, transakcjami rozliczeniowymi i mockowym wnioskiem o wypłatę,
+13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
+14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
+15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały.
 
 Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i automatyczne zlecanie wypłat poza aplikacją pozostają do wdrożenia.
 
@@ -35,7 +38,7 @@ Przykład wyboru planu:
 
 ```json
 {
-  "priceCode": "theory-monthly"
+    "priceCode": "theory-monthly"
 }
 ```
 
@@ -43,8 +46,8 @@ Przykład zakupu materiału:
 
 ```json
 {
-  "sourceType": "driver_zone_material",
-  "sourceUuid": "..."
+    "sourceType": "driver_zone_material",
+    "sourceUuid": "..."
 }
 ```
 
@@ -52,14 +55,29 @@ Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `check
 
 ## Moduł teorii
 
-Dashboard `/teoria` pobiera produkty i podsumowanie dostępu z centralnego API płatności. Karta `TheoryAccessCard` pokazuje:
+Dashboard `/teoria` pobiera produkty i podsumowanie dostępu z centralnego API płatności. Karta `TheoryAccessCard` pokazuje skrócony wybór planów oraz linki do pełnego porównania `/teoria/plany` i strony `/premium`.
+
+Strona `/teoria/plany` pokazuje:
 
 - dzienny darmowy limit egzaminu próbnego,
+- status aktywnego dostępu,
 - plany teorii: 2 tygodnie, miesiąc, 3 miesiące i rok,
 - plany Drively Premium,
-- status aktywnej subskrypcji.
+- tabelę porównującą plan darmowy, teorię i premium.
 
 `TheoryQuickModesSection` korzysta z backendowego `access` i blokuje szybkie tryby, gdy użytkownik nie ma subskrypcji. Egzamin próbny zostaje dostępny tylko wtedy, gdy backend zwróci `canCreateExamSession=true`. `TheoryCategoriesSection` pokazuje paywall zamiast linków do kategorii, gdy użytkownik nie ma dostępu do teorii.
+
+## Drively Premium
+
+Strona `/premium` korzysta z tego samego katalogu produktów i pokazuje:
+
+- status aktywnego Premium,
+- plany premium miesięczny i roczny,
+- zakres korzyści produktowych,
+- przykładowe materiały premium ze Strefy kierowcy oznaczone tagiem `material-premium`,
+- linki do porównania planów teorii oraz porównywarki materiałów.
+
+Premium technicznie pozostaje uprawnieniem backendowym. Frontend nie zakłada dostępu samodzielnie, tylko prezentuje dane zwrócone z centralnego API płatności.
 
 ## Strefa kierowcy
 
@@ -112,7 +130,6 @@ POST /api/v1/schools/course-offers/{course_uuid}/enroll/
 ```
 
 Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kształt odpowiedzi, więc frontend kursu nie potrzebuje dodatkowego kodu kompatybilności.
-
 
 ## Panel finansów szkoły
 

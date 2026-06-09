@@ -1,9 +1,8 @@
-'use client';
-
-import { useState, useTransition } from 'react';
+import Link from 'next/link';
 
 import { CheckCircle2, LockKeyhole, Sparkles } from 'lucide-react';
 
+import { PaymentCheckoutButton } from '@/components/payments/PaymentCheckoutButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +13,12 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { formatMoney } from '@/lib/formatters/money';
-import type { PaymentAccessSummary, PaymentPrice, PaymentProduct } from '@/lib/payments/schemas';
+import type {
+    PaymentAccessSummary,
+    PaymentPrice,
+    PaymentProduct,
+} from '@/lib/payments/schemas';
+import { paymentRoutes, theoryRoutes } from '@/lib/routes';
 
 interface TheoryAccessCardProps {
     access: PaymentAccessSummary['theory'];
@@ -25,44 +29,35 @@ const getTheoryPrices = (products: PaymentProduct[]): PaymentPrice[] =>
     products.find((product) => product.code === 'theory-access')?.prices ?? [];
 
 const getPremiumPrices = (products: PaymentProduct[]): PaymentPrice[] =>
-    products.find((product) => product.code === 'drively-premium')?.prices ?? [];
+    products.find((product) => product.code === 'drively-premium')?.prices ??
+    [];
 
 const getPlanDescription = (price: PaymentPrice): string => {
-    if (price.code === 'theory-14-days') return 'Dobry wybór na ostatni etap przed egzaminem.';
-    if (price.code === 'theory-monthly') return 'Najlepszy start do regularnej nauki teorii.';
-    if (price.code === 'theory-quarterly') return 'Spokojne tempo nauki przez cały kurs.';
+    if (price.code === 'theory-14-days') {
+        return 'Dobry wybór na ostatni etap przed egzaminem.';
+    }
+    if (price.code === 'theory-monthly') {
+        return 'Najlepszy start do regularnej nauki teorii.';
+    }
+    if (price.code === 'theory-quarterly') {
+        return 'Spokojne tempo nauki przez cały kurs.';
+    }
     if (price.code === 'theory-yearly') {
         return 'Długi dostęp dla osób uczących się kilku kategorii.';
     }
-    if (price.code === 'premium-monthly') return 'Teoria plus dostęp do materiałów premium.';
+    if (price.code === 'premium-monthly') {
+        return 'Teoria plus dostęp do materiałów premium.';
+    }
     return 'Najpełniejszy pakiet z teorią i materiałami premium.';
 };
 
-export const TheoryAccessCard = ({ access, products }: TheoryAccessCardProps) => {
-    const [isPending, startTransition] = useTransition();
-    const [error, setError] = useState('');
+export const TheoryAccessCard = ({
+    access,
+    products,
+}: TheoryAccessCardProps) => {
     const theoryPrices = getTheoryPrices(products);
     const premiumPrices = getPremiumPrices(products);
     const isUnlocked = access.hasTheoryAccess;
-
-    const startCheckout = (priceCode: string) => {
-        setError('');
-        startTransition(async () => {
-            const response = await fetch('/api/payments/checkout-sessions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ priceCode }),
-            });
-
-            const data = await response.json().catch(() => null);
-            if (!response.ok || !data?.checkoutUrl) {
-                setError(data?.message || 'Nie udało się utworzyć płatności.');
-                return;
-            }
-
-            window.location.assign(data.checkoutUrl);
-        });
-    };
 
     return (
         <Card className="overflow-hidden">
@@ -79,8 +74,8 @@ export const TheoryAccessCard = ({ access, products }: TheoryAccessCardProps) =>
                         </CardTitle>
                         <CardDescription>
                             Darmowo możesz wykonać 1 egzamin próbny dziennie.
-                            Ćwiczenia, szybka powtórka, błędy i kolejne
-                            egzaminy odblokowuje subskrypcja.
+                            Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy
+                            odblokowuje subskrypcja.
                         </CardDescription>
                     </div>
 
@@ -109,7 +104,9 @@ export const TheoryAccessCard = ({ access, products }: TheoryAccessCardProps) =>
                                     className="flex flex-col gap-3 rounded-lg border p-4"
                                 >
                                     <div className="space-y-1">
-                                        <p className="font-bold">{price.label}</p>
+                                        <p className="font-bold">
+                                            {price.label}
+                                        </p>
                                         <p className="text-muted-foreground text-sm">
                                             {getPlanDescription(price)}
                                         </p>
@@ -119,14 +116,12 @@ export const TheoryAccessCard = ({ access, products }: TheoryAccessCardProps) =>
                                             currency: price.currency,
                                         })}
                                     </p>
-                                    <Button
-                                        type="button"
+                                    <PaymentCheckoutButton
+                                        priceCode={price.code}
                                         size="sm"
-                                        disabled={isPending}
-                                        onClick={() => startCheckout(price.code)}
                                     >
                                         Wybierz
-                                    </Button>
+                                    </PaymentCheckoutButton>
                                 </div>
                             ))}
                         </div>
@@ -136,10 +131,13 @@ export const TheoryAccessCard = ({ access, products }: TheoryAccessCardProps) =>
                                 <div className="mb-4 flex items-start gap-3">
                                     <Sparkles className="text-primary mt-0.5 size-5 shrink-0" />
                                     <div>
-                                        <p className="font-bold">Drively Premium</p>
+                                        <p className="font-bold">
+                                            Drively Premium
+                                        </p>
                                         <p className="text-muted-foreground text-sm">
-                                            Premium zawiera moduł teorii oraz materiały
-                                            edukacyjne sprzedawane przez Drively.
+                                            Premium zawiera moduł teorii oraz
+                                            materiały edukacyjne sprzedawane
+                                            przez Drively.
                                         </p>
                                     </div>
                                 </div>
@@ -150,32 +148,39 @@ export const TheoryAccessCard = ({ access, products }: TheoryAccessCardProps) =>
                                             key={price.code}
                                             className="flex flex-col gap-3 rounded-lg border p-4"
                                         >
-                                            <p className="font-bold">{price.label}</p>
+                                            <p className="font-bold">
+                                                {price.label}
+                                            </p>
                                             <p className="text-2xl font-bold">
                                                 {formatMoney(price.amount, {
                                                     currency: price.currency,
                                                 })}
                                             </p>
-                                            <Button
-                                                type="button"
+                                            <PaymentCheckoutButton
+                                                priceCode={price.code}
                                                 size="sm"
                                                 variant="outline"
-                                                disabled={isPending}
-                                                onClick={() => startCheckout(price.code)}
                                             >
                                                 Wybierz Premium
-                                            </Button>
+                                            </PaymentCheckoutButton>
                                         </div>
                                     ))}
                                 </div>
                             </div>
                         )}
 
-                        {error && (
-                            <p className="text-destructive text-sm font-bold">
-                                {error}
-                            </p>
-                        )}
+                        <div className="flex flex-wrap gap-2">
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={theoryRoutes.plans.format()}>
+                                    Porównaj plany
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={paymentRoutes.premium.format()}>
+                                    Zobacz Premium
+                                </Link>
+                            </Button>
+                        </div>
                     </div>
                 )}
             </CardContent>

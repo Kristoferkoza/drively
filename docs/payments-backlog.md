@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Aktualny etap dodaje stronę `/szkoly/[uuid]/rozliczenia`, listę wypłat, listę transakcji i mockowy wniosek o wypłatę. Do kolejnych etapów zostają pełna strona porównania planów, faktury, zwroty, panel autora oraz automatyczne zlecanie wypłat.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę wypłat, listę transakcji i mockowy wniosek o wypłatę. Aktualny etap dodaje pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz automatyczne zlecanie wypłat.
 
 ## 1. Założenia UX
 
@@ -63,17 +63,9 @@ Wydzielić checkout podobny do obecnego `CourseCheckout`, ale niezależny od kur
 - regulaminy,
 - przekierowanie do operatora albo mockowy sukces.
 
-### 🟡 6. Komponenty planów
+### ✅ 6. Komponenty planów
 
-Dodać:
-
-- `PlanComparison`,
-- `PlanCard`,
-- `BillingPeriodBadge`,
-- `SubscriptionStatusCard`,
-- `PremiumIncludedMaterialsCard`.
-
-Stosować tylko `font-normal` i `font-bold`.
+Dodano pierwszy wariant porównania planów na `/teoria/plany`, karty planów i stronę `/premium` z materiałami premium. Do dopracowania zostają jeszcze drobniejsze komponenty typu `BillingPeriodBadge` oraz szersze wykorzystanie ich poza tymi stronami. Stosować tylko `font-normal` i `font-bold`.
 
 ### 🟡 7. Komponenty paywalla
 
@@ -100,7 +92,7 @@ Darmowy użytkownik może wykonać jedno podejście do egzaminu próbnego dzienn
 - że aktywna sesja nie zużywa kolejnego podejścia,
 - CTA do subskrypcji, gdy limit jest wyczerpany.
 
-### 🟡 9. Strona wyboru planu teorii
+### ✅ 9. Strona wyboru planu teorii
 
 Dodać stronę z planami:
 
@@ -149,15 +141,11 @@ Na dashboardzie teorii pokazać małą kartę statusu:
 
 ## 4. Premium Drively
 
-### ⬜ 13. Strona premium
+### ✅ 13. Strona premium
 
-Dodać dedykowaną stronę premium, która jasno pokazuje różnicę między:
+Dodano dedykowaną stronę `/premium`, która pokazuje różnicę między teorią, Premium i pojedynczym zakupem materiału. Widok korzysta z centralnych produktów płatniczych oraz przykładowych materiałów premium ze Strefy kierowcy.
 
-- samą subskrypcją teorii,
-- premium z teorią i materiałami,
-- pojedynczym zakupem materiału.
-
-### 🟡 14. Materiały dostępne w premium
+### ✅ 14. Materiały dostępne w premium
 
 Na kartach materiałów pokazywać oznaczenia:
 
@@ -283,7 +271,7 @@ Po sukcesie płatności od razu odświeżyć dane użytkownika albo rewalidować
 
 ## 10. Testy i dokumentacja
 
-### 🟡 34. Testy route builderów
+### ✅ 34. Testy route builderów
 
 Dodać testy nowych tras płatności i planów.
 

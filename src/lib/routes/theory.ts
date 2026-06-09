@@ -7,6 +7,7 @@ export const theoryRoutes = {
     mistakes: routePath('/teoria/twoje-bledy'),
     exam: routePath('/teoria/egzamin-probny'),
     examHistory: routePath('/teoria/historia-egzaminow'),
+    plans: routePath('/teoria/plany'),
 } as const;
 
 export const getTheoryDashboardPath = (

@@ -120,3 +120,7 @@ Videos are rendered through the native `<video>` element, so they do not need `n
 - Quick review behaves like a short untimed exam: the user answers 5 questions one by one and sees the result/review only after the last answer.
 - When question media is present on wide screens, the answer/actions column should be vertically centered against the media frame so large videos and images do not make the answers look pinned to the top.
 - Learning categories are intentionally more granular than the original MVP split. Keep the frontend category schema in sync with backend `THEORY_CATEGORY_CONFIG` whenever a category id is added or renamed.
+
+## Plany i Premium
+
+Strona `/teoria/plany` pokazuje pełniejsze porównanie planu darmowego, subskrypcji teorii i Drively Premium. Dashboard `/teoria` nadal pokazuje skróconą kartę dostępu, ale prowadzi użytkownika do pełnego porównania planów oraz strony `/premium`. Decyzja o dostępie nadal pochodzi z backendowego podsumowania płatności, nie z samego UI.

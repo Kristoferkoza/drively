@@ -100,6 +100,7 @@ describe('application route builders', () => {
             '/platnosci/session%20uuid',
         );
         assert.equal(paymentRoutes.account.format(), '/profil/platnosci');
+        assert.equal(paymentRoutes.premium.format(), '/premium');
     });
 
     it('formats theory routes with license category query', () => {
@@ -107,6 +108,7 @@ describe('application route builders', () => {
             theoryRoutes.category.format({ categoryId: 'basic' }),
             '/teoria/kategorie/basic',
         );
+        assert.equal(theoryRoutes.plans.format(), '/teoria/plany');
         assert.equal(getTheoryDashboardPath('B'), '/teoria?licenseCategory=B');
     });
 
