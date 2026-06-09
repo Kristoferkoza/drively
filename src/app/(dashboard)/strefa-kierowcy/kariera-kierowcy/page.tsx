@@ -156,7 +156,8 @@ const qualifications: Qualification[] = [
 const comparisonRows: ComparisonRow[] = [
     {
         path: 'Kat. B',
-        requirements: 'Prawo jazdy B, dobra organizacja dnia, znajomość miasta.',
+        requirements:
+            'Prawo jazdy B, dobra organizacja dnia, znajomość miasta.',
         entryCost: 'Niski',
         timeline: 'Najszybszy start po zdobyciu prawa jazdy.',
         workType: 'Dostawy, kurierka, trasy lokalne.',
@@ -172,7 +173,8 @@ const comparisonRows: ComparisonRow[] = [
     },
     {
         path: 'Kat. C+E',
-        requirements: 'Kategoria C+E, kwalifikacje, karta kierowcy i praca z tachografem.',
+        requirements:
+            'Kategoria C+E, kwalifikacje, karta kierowcy i praca z tachografem.',
         entryCost: 'Wysoki',
         timeline: 'Najdłuższe wejście, ale największy zakres ofert.',
         workType: 'Zestawy, transport ciężki i międzynarodowy.',
@@ -180,9 +182,11 @@ const comparisonRows: ComparisonRow[] = [
     },
     {
         path: 'Kat. D',
-        requirements: 'Kategoria D, kwalifikacje, badania i odpowiedzialność za pasażerów.',
+        requirements:
+            'Kategoria D, kwalifikacje, badania i odpowiedzialność za pasażerów.',
         entryCost: 'Wysoki',
-        timeline: 'Dodatkowy kurs i formalności podobne do transportu zawodowego.',
+        timeline:
+            'Dodatkowy kurs i formalności podobne do transportu zawodowego.',
         workType: 'Autobusy miejskie, linie lokalne, przewozy specjalne.',
         strengths: 'Czytelne standardy pracy i stabilne zapotrzebowanie.',
     },
@@ -333,8 +337,9 @@ export default async function DriverZoneCareerGuidePage() {
                         Przewodnik kariery po kategoriach
                     </h2>
                     <p className="text-muted-foreground max-w-3xl text-sm">
-                        Każda karta prowadzi do powiązanych ofert albo materiałów,
-                        ale samo porównanie zostaje widoczne już na tej stronie.
+                        Każda karta prowadzi do powiązanych ofert albo
+                        materiałów, ale samo porównanie zostaje widoczne już na
+                        tej stronie.
                     </p>
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
@@ -395,7 +400,9 @@ export default async function DriverZoneCareerGuidePage() {
                         </p>
                     </div>
                     <Button asChild size="sm" variant="outline">
-                        <Link href={createMaterialHref({ tag: 'kwalifikacje' })}>
+                        <Link
+                            href={createMaterialHref({ tag: 'kwalifikacje' })}
+                        >
                             Materiały o kwalifikacjach
                         </Link>
                     </Button>
@@ -465,8 +472,8 @@ export default async function DriverZoneCareerGuidePage() {
                             Pierwsza praca jako kierowca
                         </h2>
                         <p className="text-muted-foreground text-sm">
-                            Przed aplikowaniem przygotuj dokumenty, sprawdź
-                            typ umowy, system pracy, sposób rozliczania tras,
+                            Przed aplikowaniem przygotuj dokumenty, sprawdź typ
+                            umowy, system pracy, sposób rozliczania tras,
                             wymagane badania oraz to, czy firma jasno opisuje
                             wdrożenie na stanowisku.
                         </p>

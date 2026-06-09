@@ -40,15 +40,15 @@ export const TheoryCategoriesSection = ({
                         Kategorie są częścią płatnego modułu teorii
                     </CardTitle>
                     <CardDescription>
-                        Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka po
-                        kategoriach, szybka powtórka i praca na błędach wymagają
-                        aktywnej subskrypcji.
+                        Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka
+                        po kategoriach, szybka powtórka i praca na błędach
+                        wymagają aktywnej subskrypcji.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground text-sm">
-                        Wybierz jeden z planów powyżej, aby odblokować pełną naukę
-                        teorii dla wybranej kategorii prawa jazdy.
+                        Wybierz jeden z planów powyżej, aby odblokować pełną
+                        naukę teorii dla wybranej kategorii prawa jazdy.
                     </p>
                 </CardContent>
             </Card>
@@ -68,7 +68,8 @@ export const TheoryCategoriesSection = ({
         ) : (
             <div className="border-border bg-card rounded-lg border p-4">
                 <p className="text-muted-foreground text-sm">
-                    Nie udało się pobrać kategorii pytań. Spróbuj ponownie za chwilę.
+                    Nie udało się pobrać kategorii pytań. Spróbuj ponownie za
+                    chwilę.
                 </p>
             </div>
         )}

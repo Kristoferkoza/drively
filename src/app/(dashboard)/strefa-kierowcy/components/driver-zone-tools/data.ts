@@ -169,7 +169,8 @@ const theoryTopics: TheoryTopic[] = [
     {
         id: 'priority',
         label: 'Pierwszeństwo i skrzyżowania',
-        description: 'Reguły kolejności przejazdu, sygnały i znaki przy skrzyżowaniach.',
+        description:
+            'Reguły kolejności przejazdu, sygnały i znaki przy skrzyżowaniach.',
         tasks: [
             'Rozwiąż serię pytań tylko z pierwszeństwa i zapisz trzy pomyłki.',
             'Narysuj dwa skrzyżowania, w których najczęściej zmieniasz odpowiedź.',
@@ -189,7 +190,8 @@ const theoryTopics: TheoryTopic[] = [
     {
         id: 'speed',
         label: 'Prędkość i sytuacje szczególne',
-        description: 'Limity, warunki jazdy, piesi, przejazdy kolejowe i strefy zamieszkania.',
+        description:
+            'Limity, warunki jazdy, piesi, przejazdy kolejowe i strefy zamieszkania.',
         tasks: [
             'Wypisz limity prędkości, które zależą od miejsca i typu drogi.',
             'Przerób pytania o pieszych, przejazdy kolejowe i strefę zamieszkania.',
@@ -199,7 +201,8 @@ const theoryTopics: TheoryTopic[] = [
     {
         id: 'technical',
         label: 'Pojazd, światła i wyposażenie',
-        description: 'Kontrolki, światła, obowiązkowe wyposażenie i podstawowe czynności kierowcy.',
+        description:
+            'Kontrolki, światła, obowiązkowe wyposażenie i podstawowe czynności kierowcy.',
         tasks: [
             'Powtórz kontrolki i światła, które mogą pojawić się w pytaniach podstawowych.',
             'Sprawdź różnicę między usterką wymagającą zatrzymania a informacją ostrzegawczą.',
@@ -209,7 +212,8 @@ const theoryTopics: TheoryTopic[] = [
     {
         id: 'firstAid',
         label: 'Pierwsza pomoc i bezpieczeństwo',
-        description: 'Postępowanie po wypadku, zabezpieczenie miejsca i podstawowe zasady pomocy.',
+        description:
+            'Postępowanie po wypadku, zabezpieczenie miejsca i podstawowe zasady pomocy.',
         tasks: [
             'Powtórz kolejność działań po zauważeniu wypadku.',
             'Rozwiąż pytania o zabezpieczenie miejsca i wezwanie pomocy.',

@@ -49,22 +49,24 @@ export default async function SchoolSettlementsPage({
                 <CardHeader>
                     <CardTitle>Model rozliczeń marketplace</CardTitle>
                     <CardDescription>
-                        Operator płatności rozdziela środki między szkołę jazdy i Drively.
+                        Operator płatności rozdziela środki między szkołę jazdy
+                        i Drively.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <CardContent className="text-muted-foreground space-y-3 text-sm">
                     <p>
-                        Drively nie przyjmuje pieniędzy szkoły na własny rachunek i nie
-                        udostępnia wniosków o wypłatę. Panel pokazuje tylko statusy i kwoty
-                        zsynchronizowane z operatorem płatności.
+                        Drively nie przyjmuje pieniędzy szkoły na własny
+                        rachunek i nie udostępnia wniosków o wypłatę. Panel
+                        pokazuje tylko statusy i kwoty zsynchronizowane z
+                        operatorem płatności.
                     </p>
                     <p>
                         Konto operatora:{' '}
-                        <span className="font-bold text-foreground">
+                        <span className="text-foreground font-bold">
                             {settlement.summary.providerAccountId || 'demo'}
                         </span>{' '}
                         · onboarding:{' '}
-                        <span className="font-bold text-foreground">
+                        <span className="text-foreground font-bold">
                             {settlement.summary.onboardingStatus || 'ACTIVE'}
                         </span>
                     </p>

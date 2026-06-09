@@ -3,8 +3,8 @@ import { Calculator } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import type { CostInput } from './data';
 import { DriverZoneAmountInput } from './DriverZoneAmountInput';
+import type { CostInput } from './data';
 import { formatCurrency } from './utils';
 
 interface DriverZoneCostCalculatorsProps {

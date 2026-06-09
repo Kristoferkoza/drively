@@ -140,9 +140,7 @@ const FreshDriverTermCard = ({ item }: { item: FreshDriverTerm }) => (
                 />
                 <h3 className="font-bold">{item.term}</h3>
             </div>
-            <p className="text-muted-foreground text-sm">
-                {item.description}
-            </p>
+            <p className="text-muted-foreground text-sm">{item.description}</p>
         </CardHeader>
     </Card>
 );
@@ -234,8 +232,8 @@ export default async function DriverZoneAfterPassingPage() {
                 <div className="space-y-1">
                     <h2 className="text-xl font-bold">Pierwsze kroki</h2>
                     <p className="text-muted-foreground max-w-3xl text-sm">
-                        Widok zbiera najważniejsze tematy po egzaminie i
-                        kieruje do list materiałów z gotowymi filtrami.
+                        Widok zbiera najważniejsze tematy po egzaminie i kieruje
+                        do list materiałów z gotowymi filtrami.
                     </p>
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -266,7 +264,9 @@ export default async function DriverZoneAfterPassingPage() {
                             </p>
                         </div>
                         <Button asChild size="sm" variant="outline">
-                            <Link href={createLegalHref({ tag: 'po-egzaminie' })}>
+                            <Link
+                                href={createLegalHref({ tag: 'po-egzaminie' })}
+                            >
                                 Zobacz wszystkie
                             </Link>
                         </Button>
@@ -335,7 +335,8 @@ export default async function DriverZoneAfterPassingPage() {
                         <p className="text-muted-foreground text-sm">
                             Ten widok daje bazę dla świeżego kierowcy. W
                             kolejnych iteracjach można dodać przypomnienia o OC,
-                            przeglądzie, oponach i terminach ważności dokumentów.
+                            przeglądzie, oponach i terminach ważności
+                            dokumentów.
                         </p>
                     </div>
                 </div>

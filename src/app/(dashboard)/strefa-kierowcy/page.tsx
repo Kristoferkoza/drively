@@ -11,8 +11,8 @@ import { driverZoneRoutes } from '@/lib/routes';
 import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSection';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
-import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
+import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { getDriverZonePosts } from './lib/api';
 import { DRIVER_ZONE_SECTIONS, DRIVER_ZONE_TOPICS } from './lib/utils';
 

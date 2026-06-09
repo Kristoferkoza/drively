@@ -56,7 +56,6 @@ export const financeSummarySchema = z.object({
     overdueCount: z.number().int().min(0),
 });
 
-
 export const financePayoutSchema = z.object({
     uuid: z.uuid(),
     status: z.string(),
@@ -115,7 +114,6 @@ export const financeSettlementDetailSchema = z.object({
     transactions: z.array(financeSettlementTransactionSchema),
     transactionsTotalCount: z.number().int().min(0),
 });
-
 
 export const financeOverviewSchema = z.object({
     summary: financeSummarySchema,

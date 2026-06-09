@@ -136,7 +136,7 @@ const ExamMistakeCard = ({ mistake }: { mistake: ExamMistake }) => (
             <CardHeader className="space-y-2">
                 <div className="flex items-center gap-2">
                     <AlertTriangle
-                        className="text-yellow-700 size-4 shrink-0"
+                        className="size-4 shrink-0 text-yellow-700"
                         aria-hidden="true"
                     />
                     <h3 className="font-bold">{mistake.title}</h3>
@@ -343,8 +343,7 @@ export default async function DriverZoneExamPage() {
                                 href={appendQueryString(
                                     driverZoneRoutes.legalUpdates.format(),
                                     new URLSearchParams({
-                                        poziomWplywu:
-                                            'IMPORTANT_FOR_LEARNERS',
+                                        poziomWplywu: 'IMPORTANT_FOR_LEARNERS',
                                     }),
                                 )}
                             >
@@ -367,15 +366,12 @@ export default async function DriverZoneExamPage() {
                         aria-hidden="true"
                     />
                     <div className="space-y-1">
-                        <h2 className="font-bold">
-                            Następny krok produktowy
-                        </h2>
+                        <h2 className="font-bold">Następny krok produktowy</h2>
                         <p className="text-muted-foreground text-sm">
                             Ten widok porządkuje treści egzaminacyjne. W
                             kolejnych iteracjach można podpiąć tu wynik
                             egzaminu, rekomendacje po problemie oraz
-                            interaktywne checklisty odhaczane przez
-                            użytkownika.
+                            interaktywne checklisty odhaczane przez użytkownika.
                         </p>
                     </div>
                 </div>

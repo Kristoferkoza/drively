@@ -42,7 +42,7 @@ const DriverZoneChecklistRow = ({
             />
             <span className="space-y-1">
                 <span className="block font-bold">{item.label}</span>
-                <span className="block text-muted-foreground text-sm">
+                <span className="text-muted-foreground block text-sm">
                     {item.description}
                 </span>
             </span>

@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { driverZoneRoutes } from './driver-zone';
 import { myCourseRoutes } from './my-courses';
-import { paymentRoutes } from './payments';
 import { appendQueryString, routePath } from './path';
+import { paymentRoutes } from './payments';
 import { schoolRoutes } from './schools';
 import { searchRoutes } from './search';
 import { getTheoryDashboardPath, theoryRoutes } from './theory';

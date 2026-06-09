@@ -8,6 +8,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import type {
@@ -87,7 +88,7 @@ const getSubscriptionStatusLabel = (status: PaymentSubscription['status']) => {
 };
 
 const EmptyState = ({ children }: { children: React.ReactNode }) => (
-    <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+    <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
         {children}
     </div>
 );

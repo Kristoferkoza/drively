@@ -82,7 +82,10 @@ const formalityShortcuts: FormalityShortcut[] = [
         title: 'Checklisty dokumentów',
         description:
             'Krótkie listy kontrolne na start kursu, przed teorią, przed praktyką i po wyniku egzaminu.',
-        href: createMaterialHref({ tag: 'formalnosci', typMaterialu: 'CHECKLIST' }),
+        href: createMaterialHref({
+            tag: 'formalnosci',
+            typMaterialu: 'CHECKLIST',
+        }),
         icon: ListChecks,
         color: 'green',
         badge: 'Checklisty',
@@ -141,9 +144,7 @@ const FormalityGlossaryCard = ({ item }: { item: FormalityGlossaryItem }) => (
                 />
                 <h3 className="font-bold">{item.term}</h3>
             </div>
-            <p className="text-muted-foreground text-sm">
-                {item.description}
-            </p>
+            <p className="text-muted-foreground text-sm">{item.description}</p>
         </CardHeader>
     </Card>
 );
@@ -226,8 +227,8 @@ export default async function DriverZoneFormalitiesPage() {
                     <h2 className="text-xl font-bold">Kroki formalne</h2>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         Każda karta prowadzi do istniejących list Strefy
-                        kierowcy z gotowym filtrem, więc użytkownik może od
-                        razu przejść do szczegółowych wpisów.
+                        kierowcy z gotowym filtrem, więc użytkownik może od razu
+                        przejść do szczegółowych wpisów.
                     </p>
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -296,14 +297,12 @@ export default async function DriverZoneFormalitiesPage() {
                         aria-hidden="true"
                     />
                     <div className="space-y-1">
-                        <h2 className="font-bold">
-                            Następny krok produktowy
-                        </h2>
+                        <h2 className="font-bold">Następny krok produktowy</h2>
                         <p className="text-muted-foreground text-sm">
                             Ten widok porządkuje formalności na bazie wpisów i
-                            checklist. Docelowo można rozwinąć go w
-                            interaktywne checklisty powiązane ze statusem kursu
-                            i dokumentami kursanta.
+                            checklist. Docelowo można rozwinąć go w interaktywne
+                            checklisty powiązane ze statusem kursu i dokumentami
+                            kursanta.
                         </p>
                     </div>
                 </div>

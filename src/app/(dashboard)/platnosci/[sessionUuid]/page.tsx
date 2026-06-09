@@ -14,6 +14,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+
 import { formatMoney } from '@/lib/formatters/money';
 import { getPaymentCheckoutSession } from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
@@ -38,7 +39,9 @@ export default async function PaymentResultPage({
     params,
 }: PaymentResultPageProps) {
     const { sessionUuid } = await params;
-    const session = await getPaymentCheckoutSession(sessionUuid).catch(() => null);
+    const session = await getPaymentCheckoutSession(sessionUuid).catch(
+        () => null,
+    );
 
     if (!session) notFound();
 
@@ -66,7 +69,9 @@ export default async function PaymentResultPage({
                             </CardDescription>
                         </div>
 
-                        <Badge variant={isSucceeded ? 'success' : 'destructive'}>
+                        <Badge
+                            variant={isSucceeded ? 'success' : 'destructive'}
+                        >
                             {statusLabels[session.status]}
                         </Badge>
                     </div>
@@ -75,7 +80,9 @@ export default async function PaymentResultPage({
                 <CardContent className="space-y-5">
                     <div className="grid gap-3 sm:grid-cols-3">
                         <div className="rounded-lg border p-4">
-                            <p className="text-muted-foreground text-sm">Kwota</p>
+                            <p className="text-muted-foreground text-sm">
+                                Kwota
+                            </p>
                             <p className="text-xl font-bold">
                                 {formatMoney(session.amount, {
                                     currency: session.currency,

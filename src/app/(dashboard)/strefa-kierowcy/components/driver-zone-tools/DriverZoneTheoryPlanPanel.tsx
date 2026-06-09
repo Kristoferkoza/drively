@@ -122,7 +122,7 @@ const DriverZoneTheoryPlanPanel = ({
                                         <span className="block font-bold">
                                             {topic.label}
                                         </span>
-                                        <span className="block text-muted-foreground text-sm">
+                                        <span className="text-muted-foreground block text-sm">
                                             {topic.description}
                                         </span>
                                     </span>

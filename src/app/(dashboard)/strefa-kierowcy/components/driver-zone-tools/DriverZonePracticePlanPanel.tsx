@@ -67,7 +67,10 @@ const DriverZonePracticePlanPanel = ({
                     </div>
                     <div className="space-y-4">
                         {selectedTopics.map((topic) => (
-                            <div key={topic.id} className="rounded-xl border p-4">
+                            <div
+                                key={topic.id}
+                                className="rounded-xl border p-4"
+                            >
                                 <h3 className="font-bold">{topic.label}</h3>
                                 <ol className="text-muted-foreground mt-3 list-decimal space-y-2 pl-5 text-sm">
                                     {topic.plan.map((item) => (

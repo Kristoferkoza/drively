@@ -36,12 +36,16 @@ export const SettlementPayoutsList = ({
         </CardHeader>
         <CardContent className="space-y-3">
             {payouts.length === 0 ? (
-                <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                    Nie ma jeszcze żadnych rozliczeń przesłanych przez operatora płatności.
+                <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
+                    Nie ma jeszcze żadnych rozliczeń przesłanych przez operatora
+                    płatności.
                 </div>
             ) : (
                 payouts.map((payout) => (
-                    <article key={payout.uuid} className="rounded-lg border p-4">
+                    <article
+                        key={payout.uuid}
+                        className="rounded-lg border p-4"
+                    >
                         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -50,7 +54,11 @@ export const SettlementPayoutsList = ({
                                             currency: payout.currency,
                                         })}
                                     </h3>
-                                    <Badge variant={getPayoutVariant(payout.status)}>
+                                    <Badge
+                                        variant={getPayoutVariant(
+                                            payout.status,
+                                        )}
+                                    >
                                         {PROVIDER_PAYOUT_STATUS_LABELS[
                                             payout.status
                                         ] ?? payout.status}
@@ -63,7 +71,7 @@ export const SettlementPayoutsList = ({
                                 {payout.payoutReference && (
                                     <p className="text-muted-foreground text-sm">
                                         Referencja operatora:{' '}
-                                        <span className="font-bold text-foreground">
+                                        <span className="text-foreground font-bold">
                                             {payout.payoutReference}
                                         </span>
                                     </p>

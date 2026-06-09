@@ -45,10 +45,12 @@ export const FinanceCategoryTotals = ({
                                     {formatMoney(item.revenue)}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Należne szkole: {formatMoney(item.sellerAmount)}
+                                    Należne szkole:{' '}
+                                    {formatMoney(item.sellerAmount)}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Prowizja: {formatMoney(item.platformFeeAmount)}
+                                    Prowizja:{' '}
+                                    {formatMoney(item.platformFeeAmount)}
                                 </p>
                                 <p className="text-muted-foreground text-sm">
                                     Zaległości:{' '}

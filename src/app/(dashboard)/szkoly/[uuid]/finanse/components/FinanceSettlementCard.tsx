@@ -49,7 +49,9 @@ export const FinanceSettlementCard = ({
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle>Rozliczenia operatora</CardTitle>
                 <Button asChild variant="outline" size="sm">
-                    <Link href={schoolRoutes.settlements.format({ schoolUuid })}>
+                    <Link
+                        href={schoolRoutes.settlements.format({ schoolUuid })}
+                    >
                         <Landmark className="size-4" aria-hidden="true" />
                         Szczegóły rozliczeń
                     </Link>
@@ -59,8 +61,8 @@ export const FinanceSettlementCard = ({
                 <div className="grid gap-3 md:grid-cols-4">
                     <div className="rounded-lg border p-4">
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                            <Clock3 className="size-4" aria-hidden="true" />
-                            U operatora
+                            <Clock3 className="size-4" aria-hidden="true" />U
+                            operatora
                         </div>
                         <p className="mt-2 text-2xl font-bold tabular-nums">
                             {formatMoney(settlement.providerPendingAmount, {
@@ -81,7 +83,10 @@ export const FinanceSettlementCard = ({
                     </div>
                     <div className="rounded-lg border p-4">
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                            <CheckCircle2 className="size-4" aria-hidden="true" />
+                            <CheckCircle2
+                                className="size-4"
+                                aria-hidden="true"
+                            />
                             Rozliczone
                         </div>
                         <p className="mt-2 text-2xl font-bold tabular-nums">
@@ -108,8 +113,9 @@ export const FinanceSettlementCard = ({
                         <div>
                             <p className="font-bold">{settlement.sellerName}</p>
                             <p className="text-muted-foreground text-sm">
-                                Konto sprzedawcy u operatora płatności. Drively nie
-                                przechowuje środków szkoły na własnym rachunku.
+                                Konto sprzedawcy u operatora płatności. Drively
+                                nie przechowuje środków szkoły na własnym
+                                rachunku.
                             </p>
                         </div>
                         <Badge showIcon={false}>
@@ -119,7 +125,9 @@ export const FinanceSettlementCard = ({
                     </div>
                     <div className="mt-4 grid gap-3 text-sm md:grid-cols-4">
                         <div>
-                            <p className="text-muted-foreground">Prowizja Drively</p>
+                            <p className="text-muted-foreground">
+                                Prowizja Drively
+                            </p>
                             <p className="font-bold tabular-nums">
                                 {formatMoney(settlement.platformFeeAmount, {
                                     currency: settlement.currency,
@@ -127,7 +135,9 @@ export const FinanceSettlementCard = ({
                             </p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Należne szkole</p>
+                            <p className="text-muted-foreground">
+                                Należne szkole
+                            </p>
                             <p className="font-bold tabular-nums">
                                 {formatMoney(settlement.sellerAmount, {
                                     currency: settlement.currency,
@@ -143,11 +153,14 @@ export const FinanceSettlementCard = ({
                             </p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Ostatnie rozliczenie</p>
+                            <p className="text-muted-foreground">
+                                Ostatnie rozliczenie
+                            </p>
                             {lastPayout ? (
                                 <p className="font-bold">
-                                    {PROVIDER_PAYOUT_STATUS_LABELS[lastPayout.status] ??
-                                        lastPayout.status}{' '}
+                                    {PROVIDER_PAYOUT_STATUS_LABELS[
+                                        lastPayout.status
+                                    ] ?? lastPayout.status}{' '}
                                     · {formatDate(lastPayout.paidAt)}
                                 </p>
                             ) : (

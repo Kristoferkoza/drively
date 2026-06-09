@@ -381,7 +381,9 @@ export const DriverZoneMaterialComparison = ({
                                             {material.requiresPayment ? (
                                                 <DriverZoneMaterialCheckoutButton
                                                     postUuid={material.uuid}
-                                                    hasAccess={material.hasAccess}
+                                                    hasAccess={
+                                                        material.hasAccess
+                                                    }
                                                     size="sm"
                                                     variant="outline"
                                                 />

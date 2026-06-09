@@ -20,15 +20,18 @@ export const SettlementTransactionsList = ({
         </CardHeader>
         <CardContent>
             {transactions.length === 0 ? (
-                <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                    Brak zakończonych transakcji przypisanych do tego sprzedawcy.
+                <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
+                    Brak zakończonych transakcji przypisanych do tego
+                    sprzedawcy.
                 </div>
             ) : (
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[48rem] text-sm">
                         <thead>
-                            <tr className="border-b text-left text-muted-foreground">
-                                <th className="py-3 pr-4 font-normal">Źródło</th>
+                            <tr className="text-muted-foreground border-b text-left">
+                                <th className="py-3 pr-4 font-normal">
+                                    Źródło
+                                </th>
                                 <th className="px-4 py-3 font-normal">Data</th>
                                 <th className="px-4 py-3 text-right font-normal">
                                     Brutto
@@ -54,7 +57,9 @@ export const SettlementTransactionsList = ({
                                         </p>
                                     </td>
                                     <td className="px-4 py-3">
-                                        {formatDateTime(transaction.completedAt)}
+                                        {formatDateTime(
+                                            transaction.completedAt,
+                                        )}
                                     </td>
                                     <td className="px-4 py-3 text-right tabular-nums">
                                         {formatMoney(transaction.amount, {
@@ -79,8 +84,9 @@ export const SettlementTransactionsList = ({
                 </div>
             )}
             {transactionsTotalCount > transactions.length && (
-                <p className="mt-3 text-muted-foreground text-sm">
-                    Pokazano {transactions.length} z {transactionsTotalCount} transakcji.
+                <p className="text-muted-foreground mt-3 text-sm">
+                    Pokazano {transactions.length} z {transactionsTotalCount}{' '}
+                    transakcji.
                 </p>
             )}
         </CardContent>
