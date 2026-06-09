@@ -99,6 +99,8 @@ Good service responsibilities:
 - build finance CSV output,
 - create in-app notifications.
 
+Panel finansów szkoły prezentuje również dane rozliczeniowe z centralnego systemu płatności: prowizję platformy i kwotę netto do wypłaty. Dane są wyciągane z `PaymentCheckoutSession` po `provider_reference`, a starsze płatności bez centralnego checkoutu są traktowane jako bezprowizyjne.
+
 Course readiness lives in `apps/schools/services/readiness/`:
 
 - `requirements.py` calculates minor/category-dependent requirements and required document types,

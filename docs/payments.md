@@ -15,7 +15,8 @@ Centralny system obejmuje:
 5. mock provider z kontrolowanym scenariuszem sukcesu albo odrzucenia,
 6. snapshot prowizji platformy na checkout session,
 7. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
-8. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy.
+8. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+9. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV.
 
 Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani wypłat do sprzedających. Te elementy zostają kolejnymi etapami z backlogu.
 
@@ -132,7 +133,7 @@ Domyślna prowizja platformy od zapisu na kurs wynosi `2%`. Dla każdej sesji ut
 - `platform_fee_amount`,
 - `seller_amount`.
 
-Dzięki temu późniejsza zmiana polityki prowizji nie zmieni historycznych rozliczeń.
+Dzięki temu późniejsza zmiana polityki prowizji nie zmieni historycznych rozliczeń. Panel finansów szkoły czyta powiązaną sesję checkoutu po `provider_reference` i pokazuje osobno kwotę brutto, prowizję Drively oraz kwotę netto do wypłaty. Dla starszych płatności bez centralnej sesji checkoutu kwota netto jest równa kwocie płatności, a prowizja wynosi `0`.
 
 ## Strefa kierowcy
 
@@ -152,4 +153,4 @@ Pierwszy etap utrwala prowizję jako snapshot na sesji checkoutu:
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
-Docelowe modele `CommissionPolicy`, `SellerAccount`, `Payout` i `Refund` pozostają do wdrożenia w kolejnych etapach.
+Aktualny panel finansów szkoły pokazuje już snapshot prowizji i kwotę netto do wypłaty dla zapisów na kurs. Docelowe modele `CommissionPolicy`, `SellerAccount`, `Payout` i `Refund` pozostają do wdrożenia w kolejnych etapach.

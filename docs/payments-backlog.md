@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, konta sprzedających, wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, konta sprzedających, wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -385,15 +385,9 @@ Komponenty powinny być prezentacyjne; decyzja o dostępie pochodzi z backendu.
 
 Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statusem subskrypcji, anulowaniem odnowienia i linkami do faktur/rachunków, gdy będą dostępne.
 
-### ⬜ 50. Panel szkoły: prowizje i wypłaty
+### 🟡 50. Panel szkoły: prowizje i wypłaty
 
-Panel finansów szkoły powinien rozróżniać:
-
-- kwotę zapłaconą przez kursanta,
-- prowizję platformy,
-- opłatę operatora,
-- kwotę należną szkole,
-- status wypłaty.
+Panel finansów szkoły rozróżnia już kwotę zapłaconą przez kursanta, prowizję platformy i kwotę należną szkole dla zapisów obsługiwanych przez centralny checkout. Do wdrożenia zostają opłata operatora i status wypłaty po dodaniu docelowych modeli sprzedawców i wypłat.
 
 ---
 

@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.payments.models import PaymentCheckoutSession
 
 from ..models import CoursePaymentStatus
 from ..presenters.dates import MONTH_LABELS
@@ -20,7 +21,9 @@ FINANCE_CSV_COLUMNS = (
     "Kategoria",
     "Kurs",
     "Status",
-    "Kwota",
+    "Kwota brutto",
+    "Prowizja platformy",
+    "Do wyplaty",
     "Zaleglosc",
     "Data platnosci",
     "Data rozpoczecia",
@@ -55,10 +58,42 @@ def get_enrollment_category_name(enrollment):
     return f"Kategoria {enrollment.category}"
 
 
-def build_finance_payment_row(enrollment):
+def get_checkout_sessions_by_provider_reference(enrollments):
+    provider_references = [
+        enrollment.payment.provider_reference
+        for enrollment in enrollments
+        if getattr(enrollment, "payment", None) is not None
+    ]
+    if not provider_references:
+        return {}
+
+    return {
+        session.provider_reference: session
+        for session in PaymentCheckoutSession.objects.filter(
+            provider_reference__in=provider_references
+        )
+    }
+
+
+def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
     payment = getattr(enrollment, "payment", None)
+    checkout_session = (
+        checkout_sessions_by_reference.get(payment.provider_reference)
+        if payment is not None
+        else None
+    )
     status_value = get_finance_payment_status(enrollment)
     amount = get_finance_payment_amount(enrollment)
+    platform_fee_amount = 0
+    seller_amount = 0
+
+    if status_value == CoursePaymentStatus.SUCCEEDED:
+        if checkout_session is not None:
+            platform_fee_amount = checkout_session.platform_fee_amount
+            seller_amount = checkout_session.seller_amount
+        else:
+            seller_amount = amount
+
     return {
         "uuid": enrollment.uuid,
         "enrollmentUuid": enrollment.uuid,
@@ -70,6 +105,8 @@ def build_finance_payment_row(enrollment):
         "categoryName": get_enrollment_category_name(enrollment),
         "status": status_value,
         "amount": amount,
+        "platformFeeAmount": platform_fee_amount,
+        "sellerAmount": seller_amount,
         "outstandingAmount": 0
         if status_value == CoursePaymentStatus.SUCCEEDED
         else amount,
@@ -80,7 +117,11 @@ def build_finance_payment_row(enrollment):
 
 
 def build_finance_payment_rows(enrollments):
-    return [build_finance_payment_row(enrollment) for enrollment in enrollments]
+    checkout_sessions_by_reference = get_checkout_sessions_by_provider_reference(enrollments)
+    return [
+        build_finance_payment_row(enrollment, checkout_sessions_by_reference)
+        for enrollment in enrollments
+    ]
 
 
 def build_school_finance_rows(school, request):
@@ -125,6 +166,8 @@ def build_finance_category_totals(rows):
                 "category": row["category"],
                 "categoryName": row["categoryName"],
                 "revenue": 0,
+                "platformFeeAmount": 0,
+                "sellerAmount": 0,
                 "outstandingAmount": 0,
                 "paymentsCount": 0,
             }
@@ -133,6 +176,8 @@ def build_finance_category_totals(rows):
         totals[key]["outstandingAmount"] += row["outstandingAmount"]
         if row["status"] == CoursePaymentStatus.SUCCEEDED:
             totals[key]["revenue"] += row["amount"]
+            totals[key]["platformFeeAmount"] += row["platformFeeAmount"]
+            totals[key]["sellerAmount"] += row["sellerAmount"]
 
     return sorted(totals.values(), key=lambda item: item["category"])
 
@@ -141,7 +186,11 @@ def build_finance_summary(rows):
     current_month = timezone.localdate().month
     current_year = timezone.localdate().year
     total_revenue = 0
+    total_platform_fee_amount = 0
+    total_seller_amount = 0
     monthly_revenue = 0
+    monthly_platform_fee_amount = 0
+    monthly_seller_amount = 0
     paid_count = 0
     overdue_count = 0
     outstanding_amount = 0
@@ -151,17 +200,25 @@ def build_finance_summary(rows):
         if row["status"] == CoursePaymentStatus.SUCCEEDED:
             paid_count += 1
             total_revenue += row["amount"]
+            total_platform_fee_amount += row["platformFeeAmount"]
+            total_seller_amount += row["sellerAmount"]
             paid_at = row["paidAt"]
             if paid_at is not None:
                 local_paid_at = timezone.localtime(paid_at)
                 if local_paid_at.year == current_year and local_paid_at.month == current_month:
                     monthly_revenue += row["amount"]
+                    monthly_platform_fee_amount += row["platformFeeAmount"]
+                    monthly_seller_amount += row["sellerAmount"]
         else:
             overdue_count += 1
 
     return {
         "monthlyRevenue": monthly_revenue,
+        "monthlyPlatformFeeAmount": monthly_platform_fee_amount,
+        "monthlySellerAmount": monthly_seller_amount,
         "totalRevenue": total_revenue,
+        "totalPlatformFeeAmount": total_platform_fee_amount,
+        "totalSellerAmount": total_seller_amount,
         "outstandingAmount": outstanding_amount,
         "paidCount": paid_count,
         "overdueCount": overdue_count,
@@ -211,6 +268,8 @@ def build_school_finance_csv_response(school, request):
                 row["courseLabel"],
                 finance_csv_status_label(row["status"]),
                 row["amount"],
+                row["platformFeeAmount"],
+                row["sellerAmount"],
                 row["outstandingAmount"],
                 timezone.localtime(paid_at).date().isoformat()
                 if paid_at is not None

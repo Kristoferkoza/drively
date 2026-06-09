@@ -4,6 +4,14 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.payments.choices import (
+    CheckoutSessionStatus,
+    PaymentAccessMode,
+    PaymentProductType,
+    PaymentProvider,
+    PaymentScenario,
+)
+from apps.payments.models import PaymentCheckoutSession, PaymentProduct
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -53,7 +61,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         started_at=date(2026, 1, 10),
         total_price=3200,
     )
-    CoursePayment.objects.create(
+    payment = CoursePayment.objects.create(
         user=paid_student,
         course_offer=offer_b,
         enrollment=paid_enrollment,
@@ -61,6 +69,25 @@ def test_school_finances_overview_lists_payments_and_summaries():
         provider_reference="DEMO-FINANCE-PAID",
         status="SUCCEEDED",
         paid_at=timezone.now(),
+    )
+    payment_product = PaymentProduct.objects.create(
+        code="finance-course-enrollment",
+        name="Zapis na kurs",
+        product_type=PaymentProductType.COURSE_ENROLLMENT,
+        access_mode=PaymentAccessMode.ONE_TIME,
+    )
+    PaymentCheckoutSession.objects.create(
+        user=paid_student,
+        product=payment_product,
+        provider=PaymentProvider.DEMO,
+        provider_reference=payment.provider_reference,
+        scenario=PaymentScenario.SUCCESS,
+        status=CheckoutSessionStatus.SUCCEEDED,
+        amount=3200,
+        platform_fee_amount=64,
+        seller_amount=3136,
+        platform_commission_rate="2.00",
+        completed_at=timezone.now(),
     )
     CourseEnrollment.objects.create(
         user=missing_student,
@@ -80,6 +107,8 @@ def test_school_finances_overview_lists_payments_and_summaries():
 
     assert response.status_code == 200
     assert response.data["summary"]["totalRevenue"] == 3200
+    assert response.data["summary"]["totalPlatformFeeAmount"] == 64
+    assert response.data["summary"]["totalSellerAmount"] == 3136
     assert response.data["summary"]["outstandingAmount"] == 2600
     assert response.data["summary"]["paidCount"] == 1
     assert response.data["summary"]["overdueCount"] == 1
@@ -87,8 +116,18 @@ def test_school_finances_overview_lists_payments_and_summaries():
         "SUCCEEDED",
         "MISSING",
     }
+    paid_payment = next(
+        item for item in response.data["payments"] if item["status"] == "SUCCEEDED"
+    )
+    assert paid_payment["platformFeeAmount"] == 64
+    assert paid_payment["sellerAmount"] == 3136
     assert response.data["paymentsTotalCount"] == 2
     assert {item["category"] for item in response.data["categoryTotals"]} == {"A", "B"}
+    category_b_total = next(
+        item for item in response.data["categoryTotals"] if item["category"] == "B"
+    )
+    assert category_b_total["platformFeeAmount"] == 64
+    assert category_b_total["sellerAmount"] == 3136
 
     filtered_response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/finances/",
