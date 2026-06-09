@@ -28,35 +28,46 @@ def get_demo_driver_zone_tags(slugs: list[str]):
     tag_labels = {
         "aplikowanie": "Aplikowanie",
         "bezpieczenstwo": "Bezpieczeństwo",
+        "bezpieczna-jazda": "Bezpieczna jazda",
         "bledy-egzaminacyjne": "Błędy egzaminacyjne",
         "checklista": "Checklista",
         "dostawy-miejskie": "Dostawy miejskie",
         "egzamin-praktyczny": "Egzamin praktyczny",
         "egzamin": "Egzamin",
         "egzamin-teoretyczny": "Egzamin teoretyczny",
+        "eksploatacja": "Eksploatacja",
         "formalnosci": "Formalności",
+        "pkk": "PKK",
         "kariera": "Kariera",
         "karta-kierowcy": "Karta kierowcy",
         "kod-95": "Kod 95",
         "kwalifikacje": "Kwalifikacje",
         "kurier": "Kurier",
+        "niezdany-egzamin": "Niezdany egzamin",
         "manewry": "Manewry",
         "material-pdf": "PDF",
         "material-wideo": "Wideo",
         "motocykle": "Motocykle",
+        "oc": "OC",
         "parkowanie": "Parkowanie",
         "pierwsza-jazda": "Pierwsza jazda",
         "pierwsza-praca": "Pierwsza praca",
+        "pierwszy-samochod": "Pierwszy samochód",
         "plan-nauki": "Plan nauki",
         "po-egzaminie": "Po egzaminie",
+        "po-zdaniu": "Po zdaniu",
         "praca-kierowcy": "Praca kierowcy",
+        "przeglad": "Przegląd",
         "przewoz-osob": "Przewóz osób",
         "ronda": "Ronda",
+        "slownik": "Słownik",
         "stres": "Stres",
         "transport-ciezki": "Transport ciężki",
         "transport-miedzynarodowy": "Transport międzynarodowy",
         "trasy-egzaminacyjne": "Trasy egzaminacyjne",
+        "ubezpieczenie": "Ubezpieczenie",
         "word": "WORD",
+        "zapis-na-egzamin": "Zapis na egzamin",
     }
 
     return [
@@ -390,6 +401,116 @@ def create_demo_driver_zone_posts(
             ),
             "tags": ["egzamin-praktyczny", "word"],
             "published_at": now - timedelta(days=8),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Jak wyrobić PKK przed kursem prawa jazdy",
+            "excerpt": (
+                "Przewodnik formalny po profilu kandydata na kierowcę: badania, "
+                "zdjęcie, urząd i dane, które warto sprawdzić przed wyborem OSK."
+            ),
+            "content": (
+                "Wpis demonstracyjny porządkuje pierwszy formalny etap kursu. "
+                "Pokazuje, że Strefa kierowcy może prowadzić kursanta od decyzji "
+                "o kursie do kompletnego profilu PKK bez mieszania tej treści z "
+                "ofertą konkretnej szkoły jazdy."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Poradnik redakcyjny",
+            "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+            "effective_from": (now - timedelta(days=3)).date(),
+            "summary_for_learners": (
+                "Przed zapisem do szkoły przygotuj badanie, zdjęcie i dane potrzebne "
+                "do profilu PKK, a potem sprawdź, czy kategoria jest poprawna."
+            ),
+            "summary_for_schools": (
+                "Szkoła może kierować nowych kursantów do wpisu jako neutralnej "
+                "checklisty startowej przed pierwszym kontaktem z biurem."
+            ),
+            "summary_for_instructors": (
+                "Instruktorzy mogą wykorzystać wpis do wyjaśnienia, dlaczego bez "
+                "poprawnego PKK nie warto odkładać formalności na ostatnią chwilę."
+            ),
+            "license_category": "B",
+            "tags": ["formalnosci", "pkk", "checklista"],
+            "published_at": now - timedelta(days=3, hours=4),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Jak zapisać się na egzamin w WORD bez chaosu",
+            "excerpt": (
+                "Krok po kroku: potwierdzenie gotowości, dokumenty, wybór terminu, "
+                "opłata i sprawdzenie danych przed egzaminem państwowym."
+            ),
+            "content": (
+                "Wpis pokazuje przykładowy poradnik organizacyjny dla osób, które "
+                "kończą kurs i chcą zapisać się do WORD. Rozdziela kwestie formalne "
+                "od samego przygotowania merytorycznego do egzaminu."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Poradnik redakcyjny",
+            "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+            "effective_from": (now - timedelta(days=2)).date(),
+            "summary_for_learners": (
+                "Przed wyborem terminu upewnij się, że szkoła potwierdziła gotowość, "
+                "dane w PKK są poprawne, a Ty znasz zasady odwołania lub zmiany terminu."
+            ),
+            "summary_for_schools": (
+                "Biuro szkoły może używać wpisu jako neutralnej listy rzeczy do "
+                "przypomnienia kursantom przed wysłaniem ich do WORD."
+            ),
+            "summary_for_instructors": (
+                "Instruktor może dodać rozmowę o terminie i dojeździe do ostatniej "
+                "jazdy kontrolnej przed egzaminem."
+            ),
+            "city": "Warszawa",
+            "license_category": "B",
+            "tags": ["formalnosci", "zapis-na-egzamin", "word"],
+            "published_at": now - timedelta(days=2, hours=5),
+        },
+        {
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "title": "Co zrobić po niezdanym egzaminie państwowym",
+            "excerpt": (
+                "Spokojny plan po wyniku negatywnym: analiza arkusza, rozmowa z "
+                "instruktorem, dobór jazd dodatkowych i ponowny termin."
+            ),
+            "content": (
+                "Wpis pokazuje, jak Strefa kierowcy może wspierać użytkownika także "
+                "po niezdanym egzaminie. Nie obiecuje szybkiego sukcesu, tylko porządkuje "
+                "kolejność działań i zachęca do pracy na konkretnych błędach."
+            ),
+            "author": editorial_author,
+            "author_name": "Redakcja Drively",
+            "organization_name": "Drively",
+            "source_label": "Poradnik redakcyjny",
+            "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
+            "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
+            "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+            "effective_from": (now - timedelta(days=5)).date(),
+            "summary_for_learners": (
+                "Najpierw zapisz konkretny powód wyniku negatywnego, a dopiero potem "
+                "dobierz jazdy dodatkowe i kolejny termin egzaminu."
+            ),
+            "summary_for_schools": (
+                "Szkoła może proponować wpis jako punkt startowy do rozmowy z kursantem "
+                "po wyniku negatywnym."
+            ),
+            "summary_for_instructors": (
+                "Instruktor może przełożyć wynik egzaminu na dwie lub trzy sytuacje do "
+                "przećwiczenia zamiast powtarzać cały kurs bez planu."
+            ),
+            "license_category": "B",
+            "tags": ["po-egzaminie", "niezdany-egzamin", "formalnosci"],
+            "published_at": now - timedelta(days=5, hours=2),
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -819,6 +940,217 @@ def create_demo_driver_zone_posts(
             "published_at": now - timedelta(days=13, hours=2),
             "rating_average": "4.00",
             "rating_count": 7,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Checklista formalna przed startem kursu",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.THEORY,
+            "course_stage": DriverZoneCourseStage.BEFORE_COURSE,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 15,
+            "learning_goal": (
+                "Kandydat wie, jakie formalności sprawdzić przed pierwszym kontaktem ze szkołą jazdy."
+            ),
+            "practice_tasks": (
+                "Przygotuj badanie, zdjęcie, numer PKK, dane kontaktowe i listę pytań do biura szkoły."
+            ),
+            "recommended_after_problem": "Brak jasności, co przygotować przed zapisem do szkoły jazdy.",
+            "excerpt": (
+                "Lista startowa: badanie, zdjęcie, PKK, wybór kategorii, pytania do "
+                "szkoły i dokumenty potrzebne przed rozpoczęciem kursu."
+            ),
+            "content": (
+                "Materiał uzupełnia formalny przewodnik o krótką listę rzeczy do "
+                "sprawdzenia przed kursem. W demo pozwala przetestować stronę "
+                "Formalności i filtrowanie checklist po tagu formalności."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/checklista-start-kursu",
+            "license_category": "B",
+            "tags": ["formalnosci", "pkk", "checklista"],
+            "published_at": now - timedelta(days=2, hours=6),
+            "rating_average": "4.60",
+            "rating_count": 16,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Po zdanym egzaminie - checklista dokumentu i pierwszej jazdy",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 16,
+            "learning_goal": (
+                "Świeży kierowca wie, co sprawdzić między wynikiem pozytywnym a pierwszą samodzielną jazdą."
+            ),
+            "practice_tasks": (
+                "Sprawdź status dokumentu, opłatę, odbiór prawa jazdy, ubezpieczenie auta i zaplanuj pierwszą trasę bez pośpiechu."
+            ),
+            "recommended_after_problem": "Użytkownik zdał egzamin i nie wie, kiedy może bezpiecznie zacząć samodzielną jazdę.",
+            "excerpt": (
+                "Checklista po wyniku pozytywnym: dokument, opłata, status sprawy, "
+                "auto, OC i spokojny plan pierwszej jazdy."
+            ),
+            "content": (
+                "Materiał pokazuje zakres widoku Po zdaniu. Łączy formalności z "
+                "pierwszymi decyzjami praktycznymi, ale nadal odsyła do źródeł i "
+                "przypomina, żeby nie traktować wyniku egzaminu jako końca nauki."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/po-zdanym-egzaminie-checklista",
+            "license_category": "B",
+            "tags": ["po-zdaniu", "po-egzaminie", "checklista", "formalnosci"],
+            "published_at": now - timedelta(days=3, hours=7),
+            "rating_average": "4.90",
+            "rating_count": 28,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Pierwszy samochód świeżego kierowcy - koszty i kontrola",
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.THEORY,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 25,
+            "learning_goal": (
+                "Świeży kierowca potrafi porównać pierwszy samochód przez koszty, bezpieczeństwo i formalności, a nie tylko cenę zakupu."
+            ),
+            "practice_tasks": (
+                "Przygotuj tabelę kosztów: zakup, OC, przegląd, podstawowy serwis, opony, paliwo i rezerwa na pierwsze naprawy."
+            ),
+            "recommended_after_problem": "Planowanie pierwszego auta bez kontroli kosztów utrzymania i historii pojazdu.",
+            "excerpt": (
+                "Poradnik zakupowy dla świeżego kierowcy: budżet, OC, historia auta, "
+                "przegląd, stan opon i realne koszty pierwszych miesięcy."
+            ),
+            "content": (
+                "Materiał wspiera etap po kursie i pokazuje, że Strefa kierowcy może "
+                "pomagać także po odebraniu dokumentu. Skupia się na decyzjach, które "
+                "mają wpływ na bezpieczeństwo i koszty, nie na promowaniu konkretnych aut."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/pierwszy-samochod-swiezy-kierowca",
+            "license_category": "B",
+            "tags": ["pierwszy-samochod", "po-zdaniu", "oc", "ubezpieczenie"],
+            "published_at": now - timedelta(days=6, hours=1),
+            "rating_average": "4.40",
+            "rating_count": 12,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Podstawy eksploatacji auta po kursie",
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 20,
+            "learning_goal": (
+                "Świeży kierowca zna podstawowe kontrole auta i wie, kiedy nie odkładać wizyty w serwisie."
+            ),
+            "practice_tasks": (
+                "Sprawdź ciśnienie w oponach, poziom płynu do spryskiwaczy, światła, termin przeglądu i podstawowe kontrolki w instrukcji auta."
+            ),
+            "recommended_after_problem": "Pierwsze auto w domu i brak nawyku regularnego sprawdzania podstawowych elementów.",
+            "excerpt": (
+                "Checklista eksploatacji: opony, płyny, światła, akumulator, kontrolki, "
+                "przegląd i rzeczy, które warto mieć w bagażniku."
+            ),
+            "content": (
+                "Materiał nie zastępuje instrukcji pojazdu ani serwisu, ale pomaga "
+                "zbudować podstawowy rytuał kontroli auta po kursie."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/podstawy-eksploatacji-auta",
+            "license_category": "B",
+            "tags": ["eksploatacja", "po-zdaniu", "przeglad", "checklista"],
+            "published_at": now - timedelta(days=7, hours=3),
+            "rating_average": "4.30",
+            "rating_count": 10,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Bezpieczna jazda po kursie: pierwsze trasy bez instruktora",
+            "material_type": DriverZoneMaterialType.EXERCISES,
+            "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 22,
+            "learning_goal": (
+                "Świeży kierowca planuje pierwsze trasy tak, żeby stopniowo zwiększać trudność zamiast od razu testować wszystkie sytuacje."
+            ),
+            "practice_tasks": (
+                "Zaplanuj trzy trasy: krótka znana okolica, spokojna trasa poza miastem i jazda po zmroku z doświadczonym pasażerem."
+            ),
+            "recommended_after_problem": "Stres przed pierwszymi jazdami bez instruktora albo zbyt ambitne planowanie tras po kursie.",
+            "excerpt": (
+                "Plan pierwszych samodzielnych tras: noc, deszcz, autostrada, pasażerowie, "
+                "przerwy i spokojne zwiększanie trudności."
+            ),
+            "content": (
+                "Materiał przenosi akcent z samego zdania egzaminu na bezpieczne "
+                "budowanie doświadczenia po kursie. Zachęca do planowania tras i "
+                "unikania presji pasażerów w pierwszych tygodniach jazdy."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/bezpieczna-jazda-po-kursie",
+            "license_category": "B",
+            "tags": ["bezpieczna-jazda", "po-zdaniu", "bezpieczenstwo"],
+            "published_at": now - timedelta(days=8, hours=4),
+            "rating_average": "4.50",
+            "rating_count": 15,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Słownik świeżego kierowcy: OC, AC, SKP i CEPiK",
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.THEORY,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 18,
+            "learning_goal": (
+                "Świeży kierowca rozumie podstawowe pojęcia związane z autem, ubezpieczeniem i badaniem technicznym."
+            ),
+            "practice_tasks": (
+                "Wybierz pięć pojęć ze słownika i sprawdź, gdzie pojawiają się w dokumentach Twojego auta lub ofercie ubezpieczenia."
+            ),
+            "recommended_after_problem": "Pierwszy samochód i niepewność, czym różni się OC, AC, assistance, SKP albo CEPiK.",
+            "excerpt": (
+                "Krótki słownik po kursie: OC, AC, assistance, przegląd, SKP, "
+                "dowód rejestracyjny, CEPiK, szkoda, mandat i punkty."
+            ),
+            "content": (
+                "Materiał uzupełnia statyczny słownik w widoku Po zdaniu i pokazuje, "
+                "że definicje mogą być także normalnymi materiałami edukacyjnymi z "
+                "autorem, oceną i możliwością zapisania na później."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/slownik-swiezy-kierowca",
+            "license_category": "B",
+            "tags": ["slownik", "po-zdaniu", "oc", "ubezpieczenie"],
+            "published_at": now - timedelta(days=9, hours=5),
+            "rating_average": "4.20",
+            "rating_count": 9,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
