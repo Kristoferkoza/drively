@@ -169,6 +169,7 @@ class DriverZoneModerationAction(models.TextChoices):
 
 class DriverZoneSubmissionModerationAction(models.TextChoices):
     PUBLISH = "PUBLISH", "Opublikuj"
+    REQUEST_CHANGES = "REQUEST_CHANGES", "Poproś o poprawki"
     REJECT = "REJECT", "Odrzuć"
 
 
@@ -198,6 +199,7 @@ class DriverZoneContentReportReason(models.TextChoices):
 
 class DriverZonePostStatus(models.TextChoices):
     PENDING = "PENDING", "Do weryfikacji"
+    CHANGES_REQUESTED = "CHANGES_REQUESTED", "Wymaga poprawek"
     PUBLISHED = "PUBLISHED", "Opublikowany"
     REJECTED = "REJECTED", "Odrzucony"
     ARCHIVED = "ARCHIVED", "Zarchiwizowany"

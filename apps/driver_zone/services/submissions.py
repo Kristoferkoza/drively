@@ -139,6 +139,25 @@ def moderate_driver_zone_submission(
         )
         return post
 
+    if action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES:
+        post.status = DriverZonePostStatus.CHANGES_REQUESTED
+        post.reviewed_by = moderator
+        post.reviewed_at = now
+        post.moderation_note = note
+        post.rejection_reason = ""
+        post.updated_at = now
+        post.save(
+            update_fields=(
+                "status",
+                "reviewed_by",
+                "reviewed_at",
+                "moderation_note",
+                "rejection_reason",
+                "updated_at",
+            )
+        )
+        return post
+
     if action == DriverZoneSubmissionModerationAction.REJECT:
         post.status = DriverZonePostStatus.REJECTED
         post.reviewed_by = moderator

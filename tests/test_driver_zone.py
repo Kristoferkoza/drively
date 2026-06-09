@@ -1870,6 +1870,13 @@ def test_user_can_list_own_driver_zone_submissions_with_status_details():
         rejection_reason=DriverZoneSubmissionRejectionReason.LOW_QUALITY,
         moderation_note="Dopisz konkretny plan ćwiczeń dla kursanta.",
     )
+    changes_requested_post = create_post(
+        author=user,
+        status=DriverZonePostStatus.CHANGES_REQUESTED,
+        published_at=None,
+        title="Materiał wymagający poprawek",
+        moderation_note="Dopisz konkretne ćwiczenia po obejrzeniu materiału.",
+    )
     published_post = create_post(
         author=user,
         status=DriverZonePostStatus.PUBLISHED,
@@ -1892,11 +1899,12 @@ def test_user_can_list_own_driver_zone_submissions_with_status_details():
     response = client.get("/api/v1/driver-zone/my-submissions/")
 
     assert response.status_code == 200
-    assert response.data["totalCount"] == 3
+    assert response.data["totalCount"] == 4
     item_uuids = {item["uuid"] for item in response.data["items"]}
     assert item_uuids == {
         str(pending_post.uuid),
         str(rejected_post.uuid),
+        str(changes_requested_post.uuid),
         str(published_post.uuid),
     }
     assert str(archived_post.uuid) not in item_uuids
@@ -1909,6 +1917,17 @@ def test_user_can_list_own_driver_zone_submissions_with_status_details():
     assert rejected_item["rejectionReason"] == DriverZoneSubmissionRejectionReason.LOW_QUALITY
     assert rejected_item["rejectionReasonLabel"] == "Niska jakość"
     assert rejected_item["moderationNote"] == "Dopisz konkretny plan ćwiczeń dla kursanta."
+
+    changes_requested_item = next(
+        item
+        for item in response.data["items"]
+        if item["uuid"] == str(changes_requested_post.uuid)
+    )
+    assert changes_requested_item["status"] == DriverZonePostStatus.CHANGES_REQUESTED
+    assert changes_requested_item["statusLabel"] == "Wymaga poprawek"
+    assert changes_requested_item["moderationNote"] == (
+        "Dopisz konkretne ćwiczenia po obejrzeniu materiału."
+    )
 
 
 def test_job_offer_submission_requires_recruitment_contact():
@@ -2341,6 +2360,89 @@ def test_staff_user_can_reject_pending_driver_zone_submission_with_reason():
     assert post.reviewed_at is not None
     assert post.rejection_reason == DriverZoneSubmissionRejectionReason.WRONG_CATEGORY
     assert post.moderation_note == "Materiał nie pasuje do wybranej kategorii."
+
+
+def test_staff_user_can_request_changes_for_pending_driver_zone_submission():
+    moderator = create_user(
+        email="changes-submission-moderator@example.com",
+        is_staff=True,
+    )
+    post = create_post(
+        title="Materiał wymagający doprecyzowania",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        reviewed_at=None,
+        reviewed_by=None,
+        rejection_reason=DriverZoneSubmissionRejectionReason.LOW_QUALITY,
+    )
+    client = authenticated_client(moderator)
+
+    response = client.post(
+        f"/api/v1/driver-zone/moderation/submissions/{post.uuid}/resolve/",
+        {
+            "action": DriverZoneSubmissionModerationAction.REQUEST_CHANGES,
+            "note": "Dopisz konkretny cel materiału i usuń ogólny opis oferty.",
+        },
+        format="json",
+    )
+
+    post.refresh_from_db()
+    assert response.status_code == 200
+    assert response.data["status"] == DriverZonePostStatus.CHANGES_REQUESTED
+    assert response.data["statusLabel"] == "Wymaga poprawek"
+    assert response.data["rejectionReason"] == ""
+    assert post.status == DriverZonePostStatus.CHANGES_REQUESTED
+    assert post.reviewed_by == moderator
+    assert post.reviewed_at is not None
+    assert post.rejection_reason == ""
+    assert post.moderation_note == (
+        "Dopisz konkretny cel materiału i usuń ogólny opis oferty."
+    )
+
+
+def test_staff_user_cannot_request_changes_without_note():
+    moderator = create_user(email="changes-no-note@example.com", is_staff=True)
+    post = create_post(
+        title="Materiał bez notatki do poprawek",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+    )
+    client = authenticated_client(moderator)
+
+    response = client.post(
+        f"/api/v1/driver-zone/moderation/submissions/{post.uuid}/resolve/",
+        {"action": DriverZoneSubmissionModerationAction.REQUEST_CHANGES},
+        format="json",
+    )
+
+    post.refresh_from_db()
+    assert response.status_code == 400
+    assert "note" in response.data
+    assert post.status == DriverZonePostStatus.PENDING
+
+
+def test_staff_submission_queue_excludes_changes_requested_submissions():
+    pending_post = create_post(
+        title="Materiał nadal do decyzji",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+    )
+    changes_requested_post = create_post(
+        title="Materiał oddany autorowi do poprawek",
+        status=DriverZonePostStatus.CHANGES_REQUESTED,
+        published_at=None,
+        moderation_note="Doprecyzuj opis i prześlij ponownie.",
+    )
+    client = authenticated_client(
+        create_user(email="staff-changes-queue@example.com", is_staff=True)
+    )
+
+    response = client.get("/api/v1/driver-zone/moderation/submissions/")
+
+    assert response.status_code == 200
+    item_uuids = {item["uuid"] for item in response.data["items"]}
+    assert str(pending_post.uuid) in item_uuids
+    assert str(changes_requested_post.uuid) not in item_uuids
 
 
 def test_staff_user_cannot_reject_pending_submission_without_reason():

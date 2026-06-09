@@ -525,6 +525,7 @@ class DriverZoneSubmissionModerationSerializer(serializers.Serializer):
     def validate(self, attrs):
         action = attrs.get("action")
         rejection_reason = attrs.get("rejection_reason", "")
+        note = attrs.get("note", "")
 
         if (
             action == DriverZoneSubmissionModerationAction.REJECT
@@ -534,7 +535,18 @@ class DriverZoneSubmissionModerationSerializer(serializers.Serializer):
                 {"rejectionReason": ["Wybierz powód odrzucenia zgłoszenia."]}
             )
 
-        if action == DriverZoneSubmissionModerationAction.PUBLISH:
+        if (
+            action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES
+            and not note
+        ):
+            raise serializers.ValidationError(
+                {"note": ["Napisz, co autor powinien poprawić przed ponowną publikacją."]}
+            )
+
+        if action in (
+            DriverZoneSubmissionModerationAction.PUBLISH,
+            DriverZoneSubmissionModerationAction.REQUEST_CHANGES,
+        ):
             attrs["rejection_reason"] = ""
 
         return attrs
