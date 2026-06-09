@@ -33,6 +33,7 @@ DEMO_DRIVER_ZONE_TAG_LABELS = {
     "pkk": "PKK",
     "plan-jazd": "Plan jazd",
     "plan-nauki": "Plan nauki",
+    "plan-nauki-teorii": "Plan nauki teorii",
     "po-egzaminie": "Po egzaminie",
     "po-zdaniu": "Po zdaniu",
     "praca-kierowcy": "Praca kierowcy",

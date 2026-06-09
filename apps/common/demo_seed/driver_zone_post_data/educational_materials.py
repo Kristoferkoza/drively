@@ -767,6 +767,42 @@ def build_demo_educational_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Plan nauki teorii na ostatnie dwa tygodnie",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 20,
+            "learning_goal": (
+                "Kursant potrafi rozbić powtórkę teorii na krótkie bloki tematyczne i kontrolować błędy z testów próbnych."
+            ),
+            "practice_tasks": (
+                "Wybierz w narzędziu planu teorii dwa tematy ryzyka, ustaw realny czas dzienny i po każdej sesji zapisz trzy najczęstsze pomyłki."
+            ),
+            "recommended_after_problem": "Brak planu powtórki teorii, chaotyczne rozwiązywanie testów albo powtarzające się błędy z pierwszeństwa i znaków.",
+            "excerpt": (
+                "Praktyczny materiał do planu nauki teorii: diagnoza błędów, "
+                "bloki tematyczne, egzaminy próbne i spokojna końcówka przed terminem."
+            ),
+            "content": (
+                "Materiał uzupełnia narzędzie planowania teorii w Strefie kierowcy. "
+                "Pokazuje, jak ustalić priorytety, jak wracać do błędnych odpowiedzi "
+                "i kiedy zakończyć intensywną naukę, żeby nie budować chaosu przed egzaminem."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/plan-nauki-teorii",
+            "license_category": "B",
+            "tags": ["narzedzia", "plan-nauki", "plan-nauki-teorii", "egzamin-teoretyczny"],
+            "published_at": now - timedelta(days=3, hours=4),
+            "rating_average": "4.60",
+            "rating_count": 16,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Podstawy jazdy motocyklem przed placem manewrowym",
             "material_type": DriverZoneMaterialType.VIDEO,
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
