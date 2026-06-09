@@ -12,6 +12,8 @@ from .choices import (
     PaymentPayoutStatus,
     PaymentProductType,
     PaymentProvider,
+    PaymentProviderEventStatus,
+    PaymentProviderEventType,
     PaymentScenario,
     PaymentSellerAccountStatus,
     PaymentSellerAccountType,
@@ -155,6 +157,7 @@ class PaymentCheckoutSession(models.Model):
         default=PaymentProvider.DEMO,
     )
     provider_reference = models.CharField(max_length=80, unique=True)
+    idempotency_key = models.CharField(max_length=120, blank=True)
     scenario = models.CharField(
         max_length=20,
         choices=PaymentScenario.choices,
@@ -190,8 +193,16 @@ class PaymentCheckoutSession(models.Model):
 
     class Meta:
         ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "idempotency_key"),
+                condition=~models.Q(idempotency_key=""),
+                name="uniq_payment_checkout_idempotency_key",
+            )
+        ]
         indexes = [
             models.Index(fields=("user", "status", "created_at")),
+            models.Index(fields=("user", "idempotency_key")),
             models.Index(fields=("product", "status")),
             models.Index(fields=("seller_account", "status", "completed_at")),
             models.Index(fields=("source_type", "source_id")),
@@ -200,6 +211,7 @@ class PaymentCheckoutSession(models.Model):
 
     def __str__(self) -> str:
         return f"{self.provider_reference} - {self.status}"
+
 
 class PaymentTransaction(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -237,6 +249,55 @@ class PaymentTransaction(models.Model):
 
     def __str__(self) -> str:
         return f"{self.provider_reference} - {self.status}"
+
+
+class PaymentProviderEvent(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    provider = models.CharField(
+        max_length=32,
+        choices=PaymentProvider.choices,
+        default=PaymentProvider.DEMO,
+    )
+    event_type = models.CharField(
+        max_length=40,
+        choices=PaymentProviderEventType.choices,
+    )
+    event_id = models.CharField(max_length=160, unique=True)
+    status = models.CharField(
+        max_length=20,
+        choices=PaymentProviderEventStatus.choices,
+        default=PaymentProviderEventStatus.PROCESSED,
+    )
+    checkout_session = models.ForeignKey(
+        PaymentCheckoutSession,
+        related_name="provider_events",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    transaction = models.ForeignKey(
+        PaymentTransaction,
+        related_name="provider_events",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    processed_at = models.DateTimeField(null=True, blank=True)
+    payload = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=("provider", "event_id")),
+            models.Index(fields=("status", "created_at")),
+            models.Index(fields=("event_type", "created_at")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.provider}:{self.event_id}"
 
 
 class PaymentEntitlement(models.Model):

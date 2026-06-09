@@ -4,14 +4,26 @@ from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentPayoutStatus,
     PaymentProvider,
+    PaymentProviderEventType,
     PaymentScenario,
+    PaymentTransactionStatus,
 )
 from apps.payments.constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
     COURSE_ENROLLMENT_PRODUCT_CODE,
 )
-from apps.payments.models import PaymentCheckoutSession, PaymentPayout, PaymentProduct
-from apps.payments.services import calculate_platform_fee, ensure_school_seller_account
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentPayout,
+    PaymentProduct,
+    PaymentTransaction,
+)
+from apps.payments.services import (
+    build_provider_event_id,
+    calculate_platform_fee,
+    ensure_school_seller_account,
+    record_provider_event,
+)
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 
 from .constants import FRESH_USER_EMAIL
@@ -58,6 +70,54 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
                 "courseOfferUuid": str(enrollment.course_offer.uuid),
                 "demoSeed": True,
             },
+        },
+    )
+    record_provider_event(
+        event_type=PaymentProviderEventType.CHECKOUT_CREATED,
+        event_id=build_provider_event_id(
+            provider_reference=checkout_session.provider_reference,
+            event_type=PaymentProviderEventType.CHECKOUT_CREATED,
+        ),
+        checkout_session=checkout_session,
+        payload={
+            "status": checkout_session.status,
+            "scenario": checkout_session.scenario,
+            "amount": checkout_session.amount,
+            "currency": checkout_session.currency,
+            "demoSeed": True,
+        },
+    )
+    payment_transaction, _created = PaymentTransaction.objects.update_or_create(
+        provider_reference=f"{checkout_session.provider_reference}-TXN-1",
+        defaults={
+            "checkout_session": checkout_session,
+            "provider": checkout_session.provider,
+            "status": PaymentTransactionStatus.SUCCEEDED,
+            "amount": checkout_session.amount,
+            "currency": checkout_session.currency,
+            "failure_reason": "",
+            "processed_at": payment.paid_at,
+            "metadata": {
+                "scenario": checkout_session.scenario,
+                "sourceType": checkout_session.source_type,
+                "sourceId": checkout_session.source_id,
+                "demoSeed": True,
+            },
+        },
+    )
+    record_provider_event(
+        event_type=PaymentProviderEventType.TRANSACTION_CREATED,
+        event_id=build_provider_event_id(
+            provider_reference=payment_transaction.provider_reference,
+            event_type=PaymentProviderEventType.TRANSACTION_CREATED,
+        ),
+        checkout_session=checkout_session,
+        payment_transaction=payment_transaction,
+        payload={
+            "status": payment_transaction.status,
+            "amount": payment_transaction.amount,
+            "currency": payment_transaction.currency,
+            "demoSeed": True,
         },
     )
     return checkout_session

@@ -15,6 +15,8 @@ from .choices import (
     PaymentPayoutStatus,
     PaymentProductType,
     PaymentProvider,
+    PaymentProviderEventStatus,
+    PaymentProviderEventType,
     PaymentScenario,
     PaymentSellerAccountStatus,
     PaymentSellerAccountType,
@@ -36,6 +38,7 @@ from .models import (
     PaymentEntitlement,
     PaymentPayout,
     PaymentPrice,
+    PaymentProviderEvent,
     PaymentProduct,
     PaymentSellerAccount,
     PaymentSubscription,
@@ -60,6 +63,75 @@ def build_provider_reference() -> str:
     now = timezone.now().strftime("%Y%m%d%H%M%S")
     suffix = uuid.uuid4().hex[:8].upper()
     return f"DEMO-{now}-{suffix}"
+
+
+def normalize_idempotency_key(value) -> str:
+    return str(value or "").strip()[:120]
+
+
+def build_provider_event_id(*, provider_reference: str, event_type: str) -> str:
+    return f"{provider_reference}:{event_type}"
+
+
+def record_provider_event(
+    *,
+    event_type: str,
+    event_id: str,
+    checkout_session: PaymentCheckoutSession | None = None,
+    payment_transaction: PaymentTransaction | None = None,
+    payload: dict | None = None,
+    status: str = PaymentProviderEventStatus.PROCESSED,
+    error: str = "",
+) -> PaymentProviderEvent:
+    provider = (
+        checkout_session.provider
+        if checkout_session is not None
+        else payment_transaction.provider
+        if payment_transaction is not None
+        else PaymentProvider.DEMO
+    )
+    event, _created = PaymentProviderEvent.objects.update_or_create(
+        event_id=event_id,
+        defaults={
+            "provider": provider,
+            "event_type": event_type,
+            "status": status,
+            "checkout_session": checkout_session,
+            "transaction": payment_transaction,
+            "processed_at": (
+                timezone.now()
+                if status == PaymentProviderEventStatus.PROCESSED
+                else None
+            ),
+            "payload": payload or {},
+            "error": error,
+        },
+    )
+    return event
+
+
+def ensure_idempotent_checkout_matches_request(
+    *,
+    session: PaymentCheckoutSession,
+    product: PaymentProduct,
+    price: PaymentPrice | None,
+    amount: int,
+    currency: str,
+    source_type: str,
+    source_id: str,
+) -> None:
+    price_id = price.id if price is not None else None
+    if (
+        session.product_id != product.id
+        or session.price_id != price_id
+        or session.amount != amount
+        or session.currency != currency
+        or session.source_type != source_type
+        or session.source_id != source_id
+    ):
+        raise PaymentCheckoutError(
+            "Klucz idempotencji został już użyty dla innej płatności."
+        )
 
 
 def normalize_payment_scenario(value) -> str:
@@ -206,6 +278,7 @@ def create_checkout_session_for_price(
     source_label: str = "",
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
+    idempotency_key: str = "",
 ) -> CheckoutResult:
     price = get_price_or_raise(price_code)
     return create_checkout_session(
@@ -221,6 +294,7 @@ def create_checkout_session_for_price(
         source_label=source_label or price.label,
         seller_account=seller_account,
         metadata=metadata,
+        idempotency_key=idempotency_key,
     )
 
 
@@ -236,6 +310,7 @@ def create_dynamic_checkout_session(
     source_label: str,
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
+    idempotency_key: str = "",
 ) -> CheckoutResult:
     product = get_product_or_raise(product_code)
     return create_checkout_session(
@@ -251,6 +326,7 @@ def create_dynamic_checkout_session(
         source_label=source_label,
         seller_account=seller_account,
         metadata=metadata,
+        idempotency_key=idempotency_key,
     )
 
 
@@ -269,8 +345,33 @@ def create_checkout_session(
     source_label: str = "",
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
+    idempotency_key: str = "",
 ) -> CheckoutResult:
     scenario = normalize_payment_scenario(scenario)
+    idempotency_key = normalize_idempotency_key(idempotency_key)
+    if idempotency_key:
+        existing_session = (
+            PaymentCheckoutSession.objects.select_related(
+                "product",
+                "price",
+                "seller_account",
+            )
+            .prefetch_related("transactions")
+            .filter(user=user, idempotency_key=idempotency_key)
+            .first()
+        )
+        if existing_session is not None:
+            ensure_idempotent_checkout_matches_request(
+                session=existing_session,
+                product=product,
+                price=price,
+                amount=amount,
+                currency=currency,
+                source_type=source_type,
+                source_id=source_id,
+            )
+            return CheckoutResult(session=existing_session)
+
     platform_fee_amount = calculate_platform_fee(amount, commission_rate)
     provider_status = get_demo_provider_status_for_scenario(scenario)
 
@@ -280,6 +381,7 @@ def create_checkout_session(
         price=price,
         provider=PaymentProvider.DEMO,
         provider_reference=build_provider_reference(),
+        idempotency_key=idempotency_key,
         scenario=scenario,
         status=provider_status["checkout_status"],
         amount=amount,
@@ -295,6 +397,21 @@ def create_checkout_session(
         completed_at=provider_status["completed_at"],
         expires_at=timezone.now() + timedelta(minutes=30),
         metadata=metadata or {},
+    )
+    record_provider_event(
+        event_type=PaymentProviderEventType.CHECKOUT_CREATED,
+        event_id=build_provider_event_id(
+            provider_reference=session.provider_reference,
+            event_type=PaymentProviderEventType.CHECKOUT_CREATED,
+        ),
+        checkout_session=session,
+        payload={
+            "status": session.status,
+            "scenario": session.scenario,
+            "amount": session.amount,
+            "currency": session.currency,
+            "idempotencyKey": session.idempotency_key,
+        },
     )
     create_transaction_for_session(session, provider_status=provider_status)
 
@@ -361,7 +478,7 @@ def create_transaction_for_session(
     *,
     provider_status: dict,
 ) -> PaymentTransaction:
-    return PaymentTransaction.objects.create(
+    payment_transaction = PaymentTransaction.objects.create(
         checkout_session=session,
         provider=session.provider,
         provider_reference=f"{session.provider_reference}-TXN-1",
@@ -376,6 +493,22 @@ def create_transaction_for_session(
             "sourceId": session.source_id,
         },
     )
+    record_provider_event(
+        event_type=PaymentProviderEventType.TRANSACTION_CREATED,
+        event_id=build_provider_event_id(
+            provider_reference=payment_transaction.provider_reference,
+            event_type=PaymentProviderEventType.TRANSACTION_CREATED,
+        ),
+        checkout_session=session,
+        payment_transaction=payment_transaction,
+        payload={
+            "status": payment_transaction.status,
+            "amount": payment_transaction.amount,
+            "currency": payment_transaction.currency,
+            "failureReason": payment_transaction.failure_reason,
+        },
+    )
+    return payment_transaction
 
 
 def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
@@ -442,7 +575,6 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
     return entitlements
 
 
-
 def create_subscription_for_session(
     *,
     session: PaymentCheckoutSession,
@@ -453,7 +585,7 @@ def create_subscription_for_session(
     if not session.price_id or not expires_at:
         return None
 
-    subscription, _created = PaymentSubscription.objects.update_or_create(
+    subscription, created = PaymentSubscription.objects.update_or_create(
         checkout_session=session,
         defaults={
             "user": session.user,
@@ -473,6 +605,20 @@ def create_subscription_for_session(
             },
         },
     )
+    if created:
+        record_provider_event(
+            event_type=PaymentProviderEventType.SUBSCRIPTION_CREATED,
+            event_id=build_provider_event_id(
+                provider_reference=session.provider_reference,
+                event_type=PaymentProviderEventType.SUBSCRIPTION_CREATED,
+            ),
+            checkout_session=session,
+            payload={
+                "subscriptionUuid": str(subscription.uuid),
+                "priceCode": session.price.code if session.price_id else "",
+                "currentPeriodEnd": subscription.current_period_end.isoformat(),
+            },
+        )
     return subscription
 
 
@@ -515,7 +661,7 @@ def create_entitlement(
     label: str,
     expires_at,
 ) -> PaymentEntitlement:
-    entitlement, _created = PaymentEntitlement.objects.update_or_create(
+    entitlement, created = PaymentEntitlement.objects.update_or_create(
         user=session.user,
         code=code,
         checkout_session=session,
@@ -528,6 +674,24 @@ def create_entitlement(
             "metadata": {"sourceType": session.source_type, "sourceId": session.source_id},
         },
     )
+    if created:
+        record_provider_event(
+            event_type=PaymentProviderEventType.ENTITLEMENT_GRANTED,
+            event_id=(
+                f"{session.provider_reference}:"
+                f"{PaymentProviderEventType.ENTITLEMENT_GRANTED}:{code}"
+            ),
+            checkout_session=session,
+            payload={
+                "entitlementUuid": str(entitlement.uuid),
+                "code": code,
+                "expiresAt": (
+                    entitlement.expires_at.isoformat()
+                    if entitlement.expires_at
+                    else None
+                ),
+            },
+        )
     return entitlement
 
 
@@ -611,6 +775,7 @@ def create_course_enrollment_checkout(
     course_offer,
     amount: int,
     scenario=PaymentScenario.SUCCESS,
+    idempotency_key: str = "",
 ) -> CheckoutResult:
     return create_dynamic_checkout_session(
         user=user,
@@ -627,6 +792,7 @@ def create_course_enrollment_checkout(
             "courseOfferUuid": str(course_offer.uuid),
             "commissionPolicy": "course_default_1_5_percent",
         },
+        idempotency_key=idempotency_key,
     )
 
 
@@ -635,6 +801,7 @@ def create_driver_zone_material_checkout(
     user,
     post,
     scenario=PaymentScenario.SUCCESS,
+    idempotency_key: str = "",
 ) -> CheckoutResult:
     if not post.price_amount:
         raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
@@ -650,6 +817,7 @@ def create_driver_zone_material_checkout(
         source_label=post.title,
         seller_account=ensure_driver_zone_material_seller_account(post),
         metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
+        idempotency_key=idempotency_key,
     )
 
 

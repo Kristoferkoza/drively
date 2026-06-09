@@ -5,6 +5,7 @@ from .models import (
     PaymentEntitlement,
     PaymentPayout,
     PaymentPrice,
+    PaymentProviderEvent,
     PaymentProduct,
     PaymentSellerAccount,
     PaymentSubscription,
@@ -57,6 +58,7 @@ class PaymentPriceAdmin(admin.ModelAdmin):
 class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
     list_display = (
         "provider_reference",
+        "idempotency_key",
         "user",
         "product",
         "status",
@@ -74,7 +76,13 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "seller_account__account_type",
         "source_type",
     )
-    search_fields = ("provider_reference", "user__email", "source_label", "source_id")
+    search_fields = (
+        "provider_reference",
+        "idempotency_key",
+        "user__email",
+        "source_label",
+        "source_id",
+    )
     readonly_fields = ("uuid", "provider_reference", "created_at", "updated_at")
 
 
@@ -94,6 +102,27 @@ class PaymentTransactionAdmin(admin.ModelAdmin):
         "provider_reference",
         "checkout_session__provider_reference",
         "checkout_session__user__email",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
+@admin.register(PaymentProviderEvent)
+class PaymentProviderEventAdmin(admin.ModelAdmin):
+    list_display = (
+        "event_id",
+        "event_type",
+        "provider",
+        "status",
+        "checkout_session",
+        "transaction",
+        "processed_at",
+    )
+    list_filter = ("event_type", "status", "provider")
+    search_fields = (
+        "event_id",
+        "checkout_session__provider_reference",
+        "transaction__provider_reference",
+        "error",
     )
     readonly_fields = ("uuid", "created_at", "updated_at")
 

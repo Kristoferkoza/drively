@@ -99,3 +99,17 @@ class PaymentPayoutStatus(models.TextChoices):
     PAID = "PAID", "Wypłacona"
     FAILED = "FAILED", "Odrzucona"
     CANCELLED = "CANCELLED", "Anulowana"
+
+
+class PaymentProviderEventStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    PROCESSED = "PROCESSED", "Przetworzone"
+    SKIPPED = "SKIPPED", "Pominięte"
+    FAILED = "FAILED", "Błąd"
+
+
+class PaymentProviderEventType(models.TextChoices):
+    CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
+    TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
+    ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
+    SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"

@@ -102,6 +102,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     priceCode = serializers.CharField(source="price.code", allow_null=True)
     priceLabel = serializers.CharField(source="price.label", allow_null=True)
     providerReference = serializers.CharField(source="provider_reference")
+    idempotencyKey = serializers.CharField(source="idempotency_key", allow_blank=True)
     platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
     sellerAmount = serializers.IntegerField(source="seller_amount")
     platformCommissionRate = serializers.DecimalField(
@@ -137,6 +138,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "priceLabel",
             "provider",
             "providerReference",
+            "idempotencyKey",
             "status",
             "amount",
             "currency",
@@ -258,6 +260,13 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         required=False,
     )
     sourceUuid = serializers.UUIDField(required=False, allow_null=True)
+    idempotencyKey = serializers.CharField(
+        max_length=120,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+        write_only=True,
+    )
     paymentScenario = serializers.ChoiceField(
         choices=PaymentScenario.choices,
         default=PaymentScenario.SUCCESS,
@@ -288,6 +297,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         scenario = validated_data.get("paymentScenario", PaymentScenario.SUCCESS)
         price_code = validated_data.get("priceCode", "")
+        idempotency_key = validated_data.get("idempotencyKey", "")
 
         try:
             if price_code:
@@ -295,17 +305,19 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     user=request.user,
                     price_code=price_code,
                     scenario=scenario,
+                    idempotency_key=idempotency_key,
                 ).session
 
             return self.create_material_checkout(
                 user=request.user,
                 source_uuid=validated_data.get("sourceUuid"),
                 scenario=scenario,
+                idempotency_key=idempotency_key,
             )
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
-    def create_material_checkout(self, *, user, source_uuid, scenario):
+    def create_material_checkout(self, *, user, source_uuid, scenario, idempotency_key):
         if not source_uuid:
             raise serializers.ValidationError(
                 {"sourceUuid": [self.error_messages["missing_source"]]}
@@ -333,6 +345,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             user=user,
             post=post,
             scenario=scenario,
+            idempotency_key=idempotency_key,
         ).session
 
 

@@ -9,17 +9,18 @@ Szerszy plan dalszego rozwoju jest w `docs/payments-backlog.md`.
 Centralny system obejmuje:
 
 1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
-2. sesje checkoutu (`PaymentCheckoutSession`),
+2. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
 3. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-4. uprawnienia użytkownika (`PaymentEntitlement`),
-5. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
-6. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-7. snapshot prowizji platformy na checkout session,
-8. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
-9. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-10. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-11. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-12. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+4. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, transakcji, nadań dostępu i subskrypcji,
+5. uprawnienia użytkownika (`PaymentEntitlement`),
+6. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
+7. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+8. snapshot prowizji platformy na checkout session,
+9. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+10. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+11. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+12. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+13. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
 Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani synchronizacji realnych payoutów.
 
@@ -80,7 +81,8 @@ Checkout planu subskrypcyjnego:
 
 ```json
 {
-  "priceCode": "theory-monthly"
+  "priceCode": "theory-monthly",
+  "idempotencyKey": "checkout-unique-click-id"
 }
 ```
 
@@ -89,7 +91,8 @@ Checkout płatnego materiału w Strefie kierowcy:
 ```json
 {
   "sourceType": "driver_zone_material",
-  "sourceUuid": "..."
+  "sourceUuid": "...",
+  "idempotencyKey": "checkout-unique-click-id"
 }
 ```
 
@@ -103,6 +106,20 @@ W testach i seedach można wymusić scenariusz mockowej płatności:
 ```
 
 Obsługiwane wartości `paymentScenario` dla centralnego checkoutu: `success`, `failure`, `pending`, `requires_action`, `cancelled`, `expired`. Zapis na kurs nadal przyjmuje tylko `success` i `failure`, dopóki nie powstanie osobny flow rezerwacji miejsca przed potwierdzeniem płatności.
+
+
+## Idempotencja i zdarzenia operatora
+
+`POST /api/v1/payments/checkout-sessions/` przyjmuje opcjonalne pole `idempotencyKey`. Jeśli ten sam użytkownik ponowi żądanie z tym samym kluczem, backend zwróci istniejącą sesję checkoutu zamiast tworzyć drugi checkout, drugą transakcję, drugą subskrypcję albo zdublowane uprawnienie. Klucz jest unikalny w obrębie użytkownika i nie jest wymagany dla starszych albo ręcznych wywołań.
+
+Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
+
+- utworzenia checkoutu,
+- utworzenia transakcji,
+- nadania uprawnienia,
+- utworzenia subskrypcji.
+
+Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Na tym etapie zdarzenia pochodzą z demo providera i seeda, więc nie mają jeszcze weryfikacji podpisu ani kolejki ponownego przetwarzania.
 
 ## Uprawnienia
 

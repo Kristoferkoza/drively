@@ -12,7 +12,7 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
-from apps.payments.choices import PaymentTransactionStatus
+from apps.payments.choices import PaymentProviderEventType, PaymentTransactionStatus
 from apps.payments.constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
@@ -20,6 +20,7 @@ from apps.payments.constants import (
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
+    PaymentProviderEvent,
     PaymentSellerAccount,
     PaymentTransaction,
 )
@@ -132,6 +133,100 @@ def test_non_success_checkout_scenarios_create_transaction_without_access(
     ).exists()
     assert not PaymentEntitlement.objects.filter(user=user).exists()
 
+
+
+def test_checkout_session_uses_idempotency_key_for_repeated_request(user):
+    client = authenticated_client(user)
+    payload = {
+        "priceCode": "theory-monthly",
+        "idempotencyKey": "theory-monthly-click-1",
+    }
+
+    first_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        payload,
+        format="json",
+    )
+    second_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        payload,
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+    assert second_response.data["uuid"] == first_response.data["uuid"]
+    assert second_response.data["idempotencyKey"] == "theory-monthly-click-1"
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 1
+    assert PaymentTransaction.objects.filter(checkout_session__user=user).count() == 1
+    assert PaymentEntitlement.objects.filter(user=user).count() == 1
+
+
+
+def test_reused_idempotency_key_for_different_checkout_is_rejected(user):
+    client = authenticated_client(user)
+
+    first_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-14-days", "idempotencyKey": "reused-key"},
+        format="json",
+    )
+    second_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly", "idempotencyKey": "reused-key"},
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 400
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 1
+
+def test_checkout_without_idempotency_key_can_create_new_sessions(user):
+    client = authenticated_client(user)
+
+    first_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-14-days"},
+        format="json",
+    )
+    second_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-14-days"},
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+    assert second_response.data["uuid"] != first_response.data["uuid"]
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 2
+
+
+def test_checkout_creation_records_provider_events(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly", "idempotencyKey": "provider-events-demo"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    event_types = set(
+        PaymentProviderEvent.objects.filter(
+            checkout_session__uuid=response.data["uuid"],
+        ).values_list("event_type", flat=True)
+    )
+    assert event_types == {
+        PaymentProviderEventType.CHECKOUT_CREATED,
+        PaymentProviderEventType.TRANSACTION_CREATED,
+        PaymentProviderEventType.ENTITLEMENT_GRANTED,
+        PaymentProviderEventType.SUBSCRIPTION_CREATED,
+    }
+
+    checkout_event = PaymentProviderEvent.objects.get(
+        checkout_session__uuid=response.data["uuid"],
+        event_type=PaymentProviderEventType.CHECKOUT_CREATED,
+    )
+    assert checkout_event.payload["idempotencyKey"] == "provider-events-demo"
+    assert checkout_event.payload["status"] == "SUCCEEDED"
 
 def test_premium_checkout_grants_premium_and_theory_access(user):
     response = authenticated_client(user).post(
