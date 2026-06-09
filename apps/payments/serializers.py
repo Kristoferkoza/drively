@@ -72,6 +72,10 @@ class PaymentSellerAccountSerializer(serializers.ModelSerializer):
     sourceType = serializers.CharField(source="source_type")
     sourceId = serializers.CharField(source="source_id")
     displayName = serializers.CharField(source="display_name")
+    providerAccountId = serializers.CharField(source="provider_account_id")
+    onboardingStatus = serializers.CharField(source="onboarding_status")
+    settlementModel = serializers.CharField(source="settlement_model")
+    payoutsManagedByProvider = serializers.BooleanField(source="payouts_managed_by_provider")
 
     class Meta:
         model = PaymentSellerAccount
@@ -82,6 +86,11 @@ class PaymentSellerAccountSerializer(serializers.ModelSerializer):
             "sourceId",
             "displayName",
             "status",
+            "provider",
+            "providerAccountId",
+            "onboardingStatus",
+            "settlementModel",
+            "payoutsManagedByProvider",
             "currency",
         )
 

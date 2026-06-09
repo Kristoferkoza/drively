@@ -91,10 +91,10 @@ def test_school_finances_overview_lists_payments_and_summaries():
         scenario=PaymentScenario.SUCCESS,
         status=CheckoutSessionStatus.SUCCEEDED,
         amount=3200,
-        platform_fee_amount=64,
-        seller_amount=3136,
+        platform_fee_amount=48,
+        seller_amount=3152,
         seller_account=seller_account,
-        platform_commission_rate="2.00",
+        platform_commission_rate="1.50",
         completed_at=timezone.now(),
     )
     PaymentPayout.objects.create(
@@ -126,18 +126,18 @@ def test_school_finances_overview_lists_payments_and_summaries():
 
     assert response.status_code == 200
     assert response.data["summary"]["totalRevenue"] == 3200
-    assert response.data["summary"]["totalPlatformFeeAmount"] == 64
-    assert response.data["summary"]["totalSellerAmount"] == 3136
+    assert response.data["summary"]["totalPlatformFeeAmount"] == 48
+    assert response.data["summary"]["totalSellerAmount"] == 3152
     assert response.data["summary"]["outstandingAmount"] == 2600
     assert response.data["summary"]["paidCount"] == 1
     assert response.data["summary"]["overdueCount"] == 1
     assert response.data["settlement"]["sellerName"] == school.name
     assert response.data["settlement"]["grossAmount"] == 3200
-    assert response.data["settlement"]["platformFeeAmount"] == 64
-    assert response.data["settlement"]["sellerAmount"] == 3136
-    assert response.data["settlement"]["paidPayoutAmount"] == 980
-    assert response.data["settlement"]["pendingPayoutAmount"] == 2156
-    assert response.data["settlement"]["lastPayout"]["status"] == "PAID"
+    assert response.data["settlement"]["platformFeeAmount"] == 48
+    assert response.data["settlement"]["sellerAmount"] == 3152
+    assert response.data["settlement"]["providerPaidAmount"] == 980
+    assert response.data["settlement"]["providerPendingAmount"] == 2172
+    assert response.data["settlement"]["lastProviderPayout"]["status"] == "PAID"
     assert {item["status"] for item in response.data["payments"]} == {
         "SUCCEEDED",
         "MISSING",
@@ -145,15 +145,15 @@ def test_school_finances_overview_lists_payments_and_summaries():
     paid_payment = next(
         item for item in response.data["payments"] if item["status"] == "SUCCEEDED"
     )
-    assert paid_payment["platformFeeAmount"] == 64
-    assert paid_payment["sellerAmount"] == 3136
+    assert paid_payment["platformFeeAmount"] == 48
+    assert paid_payment["sellerAmount"] == 3152
     assert response.data["paymentsTotalCount"] == 2
     assert {item["category"] for item in response.data["categoryTotals"]} == {"A", "B"}
     category_b_total = next(
         item for item in response.data["categoryTotals"] if item["category"] == "B"
     )
-    assert category_b_total["platformFeeAmount"] == 64
-    assert category_b_total["sellerAmount"] == 3136
+    assert category_b_total["platformFeeAmount"] == 48
+    assert category_b_total["sellerAmount"] == 3152
 
     filtered_response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/finances/",
@@ -280,7 +280,7 @@ def test_school_finances_export_requires_finance_permission():
     assert "Kursant" in response.content.decode("utf-8-sig")
 
 
-def test_school_finance_settlement_lists_transactions_and_requests_payout():
+def test_school_finance_settlement_lists_provider_transactions_and_payouts():
     manager = create_user("settlement-manager@example.com")
     student = create_user("settlement-student@example.com")
     school = create_school("OSK Rozliczenia")
@@ -304,10 +304,10 @@ def test_school_finance_settlement_lists_transactions_and_requests_payout():
         scenario=PaymentScenario.SUCCESS,
         status=CheckoutSessionStatus.SUCCEEDED,
         amount=4000,
-        platform_fee_amount=80,
-        seller_amount=3920,
+        platform_fee_amount=60,
+        seller_amount=3940,
         seller_account=seller_account,
-        platform_commission_rate="2.00",
+        platform_commission_rate="1.50",
         source_type="course_enrollment",
         source_label="Kurs kategorii B",
         completed_at=timezone.now(),
@@ -321,34 +321,17 @@ def test_school_finance_settlement_lists_transactions_and_requests_payout():
     )
 
     assert details_response.status_code == 200
-    assert details_response.data["summary"]["pendingPayoutAmount"] == 3920
-    assert details_response.data["summary"]["scheduledPayoutAmount"] == 0
+    assert details_response.data["summary"]["provider"] == "DEMO"
+    assert details_response.data["summary"]["settlementModel"] == "PROVIDER_SPLIT"
+    assert details_response.data["summary"]["payoutsManagedByProvider"] is True
+    assert details_response.data["summary"]["providerPendingAmount"] == 3940
+    assert details_response.data["summary"]["providerScheduledAmount"] == 0
+    assert details_response.data["providerPayoutsTotalCount"] == 0
     assert details_response.data["transactionsTotalCount"] == 1
-    assert details_response.data["transactions"][0]["sellerAmount"] == 3920
-
-    payout_response = client.post(
-        f"/api/v1/schools/memberships/{school.uuid}/finances/payout-request/",
-        {"notes": "Proszę o wypłatę po rozliczeniu miesiąca."},
-        format="json",
-    )
-
-    assert payout_response.status_code == 201
-    assert payout_response.data["payout"]["status"] == "PENDING"
-    assert payout_response.data["payout"]["payoutAmount"] == 3920
-    assert (
-        payout_response.data["payout"]["notes"]
-        == "Proszę o wypłatę po rozliczeniu miesiąca."
-    )
-    assert payout_response.data["settlement"]["scheduledPayoutAmount"] == 3920
-    assert payout_response.data["settlement"]["pendingPayoutAmount"] == 0
-    assert PaymentPayout.objects.filter(
-        seller_account=seller_account,
-        status=PaymentPayoutStatus.PENDING,
-        payout_amount=3920,
-    ).exists()
+    assert details_response.data["transactions"][0]["sellerAmount"] == 3940
 
 
-def test_school_finance_payout_request_requires_available_balance():
+def test_school_finance_does_not_accept_drively_payout_requests():
     manager = create_user("empty-settlement-manager@example.com")
     school = create_school("OSK Brak Sald")
     SchoolStaffMembership.objects.create(
@@ -366,5 +349,4 @@ def test_school_finance_payout_request_requires_available_balance():
         format="json",
     )
 
-    assert response.status_code == 400
-    assert response.data["code"] == "payout-not-available"
+    assert response.status_code == 404

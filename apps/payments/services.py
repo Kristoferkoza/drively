@@ -18,6 +18,8 @@ from .choices import (
     PaymentScenario,
     PaymentSellerAccountStatus,
     PaymentSellerAccountType,
+    PaymentSellerOnboardingStatus,
+    PaymentSettlementModel,
     PaymentSubscriptionStatus,
 )
 from .constants import (
@@ -82,6 +84,11 @@ def ensure_platform_seller_account() -> PaymentSellerAccount:
             "account_type": PaymentSellerAccountType.PLATFORM,
             "display_name": "Drively",
             "status": PaymentSellerAccountStatus.ACTIVE,
+            "provider": PaymentProvider.DEMO,
+            "provider_account_id": "demo_platform_drively",
+            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
+            "settlement_model": PaymentSettlementModel.PLATFORM_DIRECT,
+            "payouts_managed_by_provider": False,
             "currency": "PLN",
         },
     )
@@ -96,10 +103,16 @@ def ensure_school_seller_account(school) -> PaymentSellerAccount:
             "account_type": PaymentSellerAccountType.SCHOOL,
             "display_name": school.name,
             "status": PaymentSellerAccountStatus.ACTIVE,
+            "provider": PaymentProvider.DEMO,
+            "provider_account_id": f"demo_school_{school.uuid}",
+            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
+            "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
+            "payouts_managed_by_provider": True,
             "currency": "PLN",
             "metadata": {
                 "schoolUuid": str(school.uuid),
                 "city": getattr(school, "city", ""),
+                "settlementNote": "Środki szkoły są rozdzielane przez operatora płatności.",
             },
         },
     )
@@ -116,10 +129,16 @@ def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
             "account_type": PaymentSellerAccountType.AUTHOR,
             "display_name": author_name,
             "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
+            "provider": PaymentProvider.DEMO,
+            "provider_account_id": f"demo_author_{source_id}",
+            "onboarding_status": PaymentSellerOnboardingStatus.PENDING,
+            "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
+            "payouts_managed_by_provider": True,
             "currency": "PLN",
             "metadata": {
                 "authorName": author_name,
                 "samplePostUuid": str(post.uuid),
+                "settlementNote": "Środki autora są rozdzielane przez operatora płatności.",
             },
         },
     )
@@ -535,7 +554,7 @@ def create_course_enrollment_checkout(
         metadata={
             "schoolUuid": str(course_offer.school.uuid),
             "courseOfferUuid": str(course_offer.uuid),
-            "commissionPolicy": "course_default_2_percent",
+            "commissionPolicy": "course_default_1_5_percent",
         },
     )
 
@@ -593,14 +612,19 @@ def build_empty_seller_settlement_summary() -> dict:
         "sellerAccountUuid": None,
         "sellerName": "",
         "sellerStatus": "",
+        "provider": "",
+        "providerAccountId": "",
+        "onboardingStatus": "",
+        "settlementModel": "",
+        "payoutsManagedByProvider": True,
         "currency": "PLN",
         "grossAmount": 0,
         "platformFeeAmount": 0,
         "sellerAmount": 0,
-        "paidPayoutAmount": 0,
-        "scheduledPayoutAmount": 0,
-        "pendingPayoutAmount": 0,
-        "lastPayout": None,
+        "providerPaidAmount": 0,
+        "providerScheduledAmount": 0,
+        "providerPendingAmount": 0,
+        "lastProviderPayout": None,
     }
 
 
@@ -609,11 +633,11 @@ def build_seller_settlement_summary(seller_account) -> dict:
         return build_empty_seller_settlement_summary()
 
     checkout_totals = get_seller_checkout_totals(seller_account)
-    paid_payout_amount = get_seller_payout_amount(
+    provider_paid_amount = get_seller_payout_amount(
         seller_account,
         PaymentPayoutStatus.PAID,
     )
-    scheduled_payout_amount = get_seller_payout_amount(
+    provider_scheduled_amount = get_seller_payout_amount(
         seller_account,
         PaymentPayoutStatus.PENDING,
     )
@@ -628,17 +652,22 @@ def build_seller_settlement_summary(seller_account) -> dict:
         "sellerAccountUuid": seller_account.uuid,
         "sellerName": seller_account.display_name,
         "sellerStatus": seller_account.status,
+        "provider": seller_account.provider,
+        "providerAccountId": seller_account.provider_account_id,
+        "onboardingStatus": seller_account.onboarding_status,
+        "settlementModel": seller_account.settlement_model,
+        "payoutsManagedByProvider": seller_account.payouts_managed_by_provider,
         "currency": seller_account.currency,
         "grossAmount": checkout_totals["gross_amount"] or 0,
         "platformFeeAmount": checkout_totals["platform_fee_amount"] or 0,
         "sellerAmount": seller_amount,
-        "paidPayoutAmount": paid_payout_amount,
-        "scheduledPayoutAmount": scheduled_payout_amount,
-        "pendingPayoutAmount": max(
+        "providerPaidAmount": provider_paid_amount,
+        "providerScheduledAmount": provider_scheduled_amount,
+        "providerPendingAmount": max(
             0,
-            seller_amount - paid_payout_amount - scheduled_payout_amount,
+            seller_amount - provider_paid_amount - provider_scheduled_amount,
         ),
-        "lastPayout": serialize_payout_for_summary(last_payout),
+        "lastProviderPayout": serialize_payout_for_summary(last_payout),
     }
 
 
@@ -656,6 +685,7 @@ def serialize_payout_for_summary(payout) -> dict | None:
         "sellerAmount": payout.seller_amount,
         "payoutAmount": payout.payout_amount,
         "currency": payout.currency,
+        "payoutReference": payout.payout_reference,
         "scheduledAt": payout.scheduled_at,
         "paidAt": payout.paid_at,
         "notes": payout.notes,
@@ -686,8 +716,8 @@ def build_seller_settlement_details(
     if seller_account is None:
         return {
             "summary": build_empty_seller_settlement_summary(),
-            "payouts": [],
-            "payoutsTotalCount": 0,
+            "providerPayouts": [],
+            "providerPayoutsTotalCount": 0,
             "transactions": [],
             "transactionsTotalCount": 0,
         }
@@ -704,48 +734,13 @@ def build_seller_settlement_details(
 
     return {
         "summary": build_seller_settlement_summary(seller_account),
-        "payouts": [
+        "providerPayouts": [
             serialize_payout_for_summary(payout) for payout in payouts[:payouts_limit]
         ],
-        "payoutsTotalCount": payouts.count(),
+        "providerPayoutsTotalCount": payouts.count(),
         "transactions": [
             serialize_checkout_session_for_settlement(session)
             for session in transactions[:transactions_limit]
         ],
         "transactionsTotalCount": transactions.count(),
     }
-
-
-@transaction.atomic
-def request_seller_payout(*, seller_account, notes: str = "") -> PaymentPayout:
-    summary = build_seller_settlement_summary(seller_account)
-    payout_amount = summary["pendingPayoutAmount"]
-    if payout_amount <= 0:
-        raise PaymentCheckoutError("Brak środków dostępnych do wypłaty.")
-
-    transactions = get_succeeded_checkout_sessions_for_seller(seller_account)
-    period_start = (
-        timezone.localtime(transactions.order_by("completed_at").first().completed_at).date()
-        if transactions.exists()
-        else timezone.localdate()
-    )
-    period_end = timezone.localdate()
-
-    return PaymentPayout.objects.create(
-        seller_account=seller_account,
-        status=PaymentPayoutStatus.PENDING,
-        period_start=period_start,
-        period_end=period_end,
-        gross_amount=summary["grossAmount"],
-        platform_fee_amount=summary["platformFeeAmount"],
-        seller_amount=summary["sellerAmount"],
-        payout_amount=payout_amount,
-        currency=summary["currency"],
-        payout_reference=f"DEMO-PAYOUT-{uuid.uuid4().hex[:10].upper()}",
-        scheduled_at=timezone.now(),
-        notes=notes.strip()[:255],
-        metadata={
-            "paidPayoutAmount": summary["paidPayoutAmount"],
-            "scheduledPayoutAmountBeforeRequest": summary["scheduledPayoutAmount"],
-        },
-    )

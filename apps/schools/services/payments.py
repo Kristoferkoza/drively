@@ -9,8 +9,6 @@ from apps.payments.services import (
     build_seller_settlement_details,
     build_seller_settlement_summary,
     ensure_school_seller_account,
-    request_seller_payout,
-    serialize_payout_for_summary,
 )
 
 from ..models import CoursePaymentStatus
@@ -30,7 +28,7 @@ FINANCE_CSV_COLUMNS = (
     "Status",
     "Kwota brutto",
     "Prowizja platformy",
-    "Do wyplaty",
+    "Nalezne szkole",
     "Zaleglosc",
     "Data platnosci",
     "Data rozpoczecia",
@@ -252,15 +250,6 @@ def build_school_finance_overview_payload(school, request):
 def build_school_finance_settlement_payload(school):
     seller_account = ensure_school_seller_account(school)
     return build_seller_settlement_details(seller_account)
-
-
-def request_school_finance_payout(school, *, notes: str = "") -> dict:
-    seller_account = ensure_school_seller_account(school)
-    payout = request_seller_payout(seller_account=seller_account, notes=notes)
-    return {
-        "payout": serialize_payout_for_summary(payout),
-        "settlement": build_seller_settlement_summary(seller_account),
-    }
 
 
 def finance_csv_status_label(status_value):

@@ -179,8 +179,8 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
     payment = CoursePayment.objects.get(enrollment=enrollment)
     checkout = PaymentCheckoutSession.objects.get(provider_reference=payment.provider_reference)
     assert checkout.product.code == "course-enrollment"
-    assert checkout.platform_fee_amount == 80
-    assert checkout.seller_amount == 3920
+    assert checkout.platform_fee_amount == 60
+    assert checkout.seller_amount == 3940
     assert checkout.seller_account is not None
     assert checkout.seller_account.source_type == "school"
     assert checkout.seller_account.source_id == str(school.uuid)

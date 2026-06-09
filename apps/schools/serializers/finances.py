@@ -55,6 +55,7 @@ class SchoolFinancePayoutSerializer(serializers.Serializer):
     currency = serializers.CharField()
     scheduledAt = serializers.DateTimeField(allow_null=True)
     paidAt = serializers.DateTimeField(allow_null=True)
+    payoutReference = serializers.CharField(allow_blank=True)
     notes = serializers.CharField(allow_blank=True)
 
 
@@ -66,14 +67,19 @@ class SchoolFinanceSettlementSerializer(serializers.Serializer):
     sellerAccountUuid = serializers.UUIDField(allow_null=True)
     sellerName = serializers.CharField(allow_blank=True)
     sellerStatus = serializers.CharField(allow_blank=True)
+    provider = serializers.CharField(allow_blank=True)
+    providerAccountId = serializers.CharField(allow_blank=True)
+    onboardingStatus = serializers.CharField(allow_blank=True)
+    settlementModel = serializers.CharField(allow_blank=True)
+    payoutsManagedByProvider = serializers.BooleanField()
     currency = serializers.CharField()
     grossAmount = serializers.IntegerField(min_value=0)
     platformFeeAmount = serializers.IntegerField(min_value=0)
     sellerAmount = serializers.IntegerField(min_value=0)
-    paidPayoutAmount = serializers.IntegerField(min_value=0)
-    scheduledPayoutAmount = serializers.IntegerField(min_value=0)
-    pendingPayoutAmount = serializers.IntegerField(min_value=0)
-    lastPayout = SchoolFinanceLastPayoutSerializer(allow_null=True)
+    providerPaidAmount = serializers.IntegerField(min_value=0)
+    providerScheduledAmount = serializers.IntegerField(min_value=0)
+    providerPendingAmount = serializers.IntegerField(min_value=0)
+    lastProviderPayout = SchoolFinanceLastPayoutSerializer(allow_null=True)
 
 
 class SchoolFinanceOverviewSerializer(serializers.Serializer):
@@ -100,16 +106,7 @@ class SchoolFinanceSettlementTransactionSerializer(serializers.Serializer):
 
 class SchoolFinanceSettlementDetailSerializer(serializers.Serializer):
     summary = SchoolFinanceSettlementSerializer()
-    payouts = SchoolFinancePayoutSerializer(many=True)
-    payoutsTotalCount = serializers.IntegerField(min_value=0)
+    providerPayouts = SchoolFinancePayoutSerializer(many=True)
+    providerPayoutsTotalCount = serializers.IntegerField(min_value=0)
     transactions = SchoolFinanceSettlementTransactionSerializer(many=True)
     transactionsTotalCount = serializers.IntegerField(min_value=0)
-
-
-class SchoolFinancePayoutRequestSerializer(serializers.Serializer):
-    notes = serializers.CharField(max_length=255, required=False, allow_blank=True)
-
-
-class SchoolFinancePayoutRequestResponseSerializer(serializers.Serializer):
-    payout = SchoolFinancePayoutSerializer()
-    settlement = SchoolFinanceSettlementSerializer()

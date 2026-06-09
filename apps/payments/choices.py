@@ -65,6 +65,18 @@ class PaymentSellerAccountStatus(models.TextChoices):
     DISABLED = "DISABLED", "Wyłączone"
 
 
+class PaymentSellerOnboardingStatus(models.TextChoices):
+    NOT_STARTED = "NOT_STARTED", "Nie rozpoczęto"
+    PENDING = "PENDING", "W toku"
+    ACTIVE = "ACTIVE", "Aktywny"
+    RESTRICTED = "RESTRICTED", "Ograniczony"
+
+
+class PaymentSettlementModel(models.TextChoices):
+    PROVIDER_SPLIT = "PROVIDER_SPLIT", "Split payment u operatora"
+    PLATFORM_DIRECT = "PLATFORM_DIRECT", "Sprzedaż własna Drively"
+
+
 class PaymentPayoutStatus(models.TextChoices):
     DRAFT = "DRAFT", "Szkic"
     PENDING = "PENDING", "Oczekuje"

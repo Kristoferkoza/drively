@@ -63,7 +63,7 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
     return checkout_session
 
 
-def create_demo_school_payouts(*, enrollments, now):
+def create_demo_provider_payouts(*, enrollments, now):
     seller_accounts = {
         ensure_school_seller_account(enrollment.school)
         for enrollment in enrollments
@@ -93,9 +93,9 @@ def create_demo_school_payouts(*, enrollments, now):
                 "seller_amount": seller_amount,
                 "payout_amount": min(seller_amount, max(0, seller_amount - 1200)),
                 "currency": seller_account.currency,
-                "payout_reference": f"DEMO-PAYOUT-{seller_account.source_id[:8]}",
+                "payout_reference": f"DEMO-PROVIDER-PAYOUT-{seller_account.source_id[:8]}",
                 "paid_at": now - timedelta(days=1),
-                "notes": "Demo payout for school finance presentation.",
+                "notes": "Demo provider settlement for school finance presentation.",
                 "metadata": {"demoSeed": True},
             },
         )
@@ -131,4 +131,4 @@ def create_demo_payments(*, enrollments, now):
             now=now,
         )
 
-    create_demo_school_payouts(enrollments=enrollments, now=now)
+    create_demo_provider_payouts(enrollments=enrollments, now=now)

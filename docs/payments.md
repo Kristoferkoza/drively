@@ -17,10 +17,10 @@ Centralny system obejmuje:
 7. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
 8. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
 9. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-10. konta sprzedających (`PaymentSellerAccount`) i pierwsze demo wypłat (`PaymentPayout`) dla rozliczeń szkół oraz autorów materiałów,
-11. szczegółowy widok rozliczeń szkoły z historią wypłat, transakcjami i mockowym wnioskiem o wypłatę dostępnych środków.
+10. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+11. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani automatycznego zlecania wypłat do operatora. Wniosek o wypłatę tworzy rekord `PaymentPayout` w statusie `PENDING`, ale nie wysyła pieniędzy poza platformę. Te elementy zostają kolejnymi etapami z backlogu.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani synchronizacji realnych payoutów.
 
 ## Produkty MVP
 
@@ -35,10 +35,10 @@ Aktualne produkty:
 
 Aktualne ceny teorii:
 
-- `theory-14-days` - 2 tygodnie,
-- `theory-monthly` - miesiąc,
-- `theory-quarterly` - 3 miesiące,
-- `theory-yearly` - rok.
+- `theory-14-days` - 2 tygodnie, 10 PLN,
+- `theory-monthly` - miesiąc, 15 PLN,
+- `theory-quarterly` - 3 miesiące, 30 PLN,
+- `theory-yearly` - rok, 75 PLN.
 
 Aktualne ceny premium:
 
@@ -129,7 +129,7 @@ Funkcje płatne wymagające `theory.full_access` albo `premium.full_access`:
 
 Publiczny zapis na kurs używa teraz centralnego checkoutu przez `create_course_enrollment_checkout()`. `CoursePayment` pozostaje projekcją finansową dla istniejącego panelu szkoły i historii zapisów.
 
-Domyślna prowizja platformy od zapisu na kurs wynosi `2%`. Dla każdej sesji utrwalany jest snapshot:
+Domyślna prowizja platformy od zapisu na kurs wynosi `1,5%`. Dla każdej sesji utrwalany jest snapshot:
 
 - `platform_commission_rate`,
 - `platform_fee_amount`,
@@ -137,7 +137,7 @@ Domyślna prowizja platformy od zapisu na kurs wynosi `2%`. Dla każdej sesji ut
 
 Dzięki temu późniejsza zmiana polityki prowizji nie zmieni historycznych rozliczeń. Panel finansów szkoły czyta powiązaną sesję checkoutu po `provider_reference` i pokazuje osobno kwotę brutto, prowizję Drively oraz kwotę netto do wypłaty. Dla starszych płatności bez centralnej sesji checkoutu kwota netto jest równa kwocie płatności, a prowizja wynosi `0`.
 
-Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Dzięki temu panel finansów może pokazać sumę należną szkole, kwotę już wypłaconą, kwotę zarezerwowaną w oczekujących wnioskach i kwotę dostępną do nowej wypłaty bez mieszania tej logiki z `CoursePayment`. Seed demo tworzy również przykładowe wypłaty, żeby panel finansowy miał dane prezentacyjne.
+Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Konto przechowuje demo identyfikator konta operatora, status onboardingu i model `PROVIDER_SPLIT`, żeby od początku komunikować, że środki szkoły rozdziela operator płatności, a nie Drively. Panel finansów pokazuje sprzedaż brutto, prowizję Drively, kwotę należną szkole i providerowe statusy rozliczeń bez wniosku o wypłatę z Drively.
 
 ## Strefa kierowcy
 
@@ -151,24 +151,26 @@ Serializer postów zwraca pola:
 
 ## Prowizje
 
-## Konta sprzedających i wypłaty
+## Konta sprzedających i rozliczenia operatora
 
-`PaymentSellerAccount` jest centralnym kontem rozliczeniowym sprzedawcy. Aktualnie obsługuje typy:
+`PaymentSellerAccount` jest centralnym kontem rozliczeniowym sprzedawcy u operatora płatności. Aktualnie obsługuje typy:
 
 - `PLATFORM` - Drively jako właściciel produktu,
-- `SCHOOL` - szkoła jazdy otrzymująca wypłatę za zapis na kurs,
+- `SCHOOL` - szkoła jazdy otrzymująca swoją część płatności za kurs,
 - `AUTHOR` - autor materiałów w Strefie kierowcy.
 
-`PaymentPayout` zapisuje demo wypłatę za okres rozliczeniowy: kwotę brutto, prowizję platformy, przyszłą opłatę operatora, kwotę należną sprzedawcy i faktyczną kwotę wypłaty. Na tym etapie nie zlecamy wypłat do operatora; rekord służy do prezentacji i przygotowuje model pod realne rozliczenia.
+Konto sprzedawcy przechowuje też `provider`, `provider_account_id`, `onboarding_status`, `settlement_model` i flagę `payouts_managed_by_provider`. Dla szkół i autorów ustawiamy model `PROVIDER_SPLIT`: operator płatności rozdziela środki między sprzedawcę i Drively, więc Drively nie przyjmuje pieniędzy sprzedawcy na własny rachunek.
 
-Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/schools/memberships/<school_uuid>/finances/settlement/`. Widok pokazuje historię wypłat, transakcje składające się na saldo oraz rozbicie: wypłacono, wnioski w toku i dostępne do wypłaty. `POST /api/v1/schools/memberships/<school_uuid>/finances/payout-request/` tworzy mockowy wniosek o wypłatę w statusie `PENDING` na całą aktualnie dostępną kwotę.
+`PaymentPayout` zapisuje providerowe rozliczenie za okres: kwotę brutto, prowizję platformy, przyszłą opłatę operatora, kwotę należną sprzedawcy i kwotę rozliczoną przez operatora. Rekord jest lokalną kopią/statusowym snapshotem z operatora, a nie wnioskiem szkoły o wypłatę z Drively.
+
+Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/schools/memberships/<school_uuid>/finances/settlement/`. Widok pokazuje providerowe rozliczenia, transakcje składające się na saldo, status onboardingu konta operatora i rozbicie: rozliczone przez operatora, zaplanowane przez operatora i oczekujące po stronie operatora. Nie ma endpointu wniosku o wypłatę z Drively.
 
 ## Prowizje
 
 Pierwszy etap utrwala prowizję jako snapshot na sesji checkoutu:
 
-- zapisy na kurs: `2%`,
+- zapisy na kurs: `1,5%`,
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
-Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto do wypłaty oraz agregat konta sprzedającego. Osobna strona rozliczeń pozwala w mockowym wariancie złożyć wniosek o wypłatę dostępnego salda. Docelowe modele `CommissionPolicy`, automatyczne wypłaty operatora i `Refund` pozostają do wdrożenia w kolejnych etapach.
+Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto oraz providerowy agregat konta sprzedającego. Docelowe modele `CommissionPolicy`, provider fees, zwroty i pełna synchronizacja settlementów operatora pozostają do wdrożenia w kolejnych etapach.

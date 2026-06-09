@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę wypłat, listę transakcji i mockowy wniosek o wypłatę dostępnych środków. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -192,7 +192,7 @@ Dodać `CommissionPolicy`, którą można przypisać do typu produktu, szkoły, 
 
 ### ✅ 21. Domyślna prowizja od kursów
 
-Przyjąć jako pierwszy scenariusz produktowy: `2%` wartości zapisu na kurs trafia do Drively, a reszta do szkoły. W modelu nie zapisywać samego procentu jako jedynego źródła prawdy; dla każdej płatności utrwalać snapshot: kwota brutto, prowizja platformy, opłata operatora, kwota netto dla sprzedającego.
+Przyjąć jako pierwszy scenariusz produktowy: `1,5%` wartości zapisu na kurs trafia do Drively, a reszta do szkoły przez operatora płatności. W modelu nie zapisywać samego procentu jako jedynego źródła prawdy; dla każdej płatności utrwalać snapshot: kwota brutto, prowizja platformy, opłata operatora, kwota netto dla sprzedającego.
 
 ### ⬜ 22. Różne prowizje dla typów produktów
 
@@ -209,11 +209,11 @@ Subskrypcje Drively mogą mieć `seller = platform`, więc nie zawsze występuje
 
 ### 🟡 23. Konto sprzedającego
 
-Dodać `SellerAccount` dla szkół, autorów i firm. Konto powinno przechowywać status rozliczeniowy, dane wymagane do wypłat, status weryfikacji, walutę rozliczeń i powiązanie z kontem operatora. Pierwszy wariant `PaymentSellerAccount` przechowuje typ konta, źródło, nazwę, status i walutę; integracja z kontem operatora pozostaje kolejnym krokiem.
+Dodać `SellerAccount` dla szkół, autorów i firm. Konto powinno przechowywać status rozliczeniowy, dane wymagane do wypłat, status weryfikacji, walutę rozliczeń i powiązanie z kontem operatora. Pierwszy wariant `PaymentSellerAccount` przechowuje typ konta, źródło, nazwę, status, walutę, identyfikator konta operatora, status onboardingu i model rozliczenia.
 
 ### 🟡 24. Wypłaty
 
-Wprowadzić model wypłat do sprzedających. Pierwszy wariant `PaymentPayout` jest rekordem demo/manualnym używanym w panelu finansów szkoły. Docelowo system powinien rozróżniać:
+Wprowadzić model wypłat do sprzedających. Pierwszy wariant `PaymentPayout` jest providerowym snapshotem rozliczenia używanym w panelu finansów szkoły. Docelowo system powinien rozróżniać:
 
 - środki oczekujące,
 - środki dostępne,
@@ -387,7 +387,7 @@ Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statuse
 
 ### ✅ 50. Panel szkoły: prowizje i wypłaty
 
-Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, kwotę należną szkole, wypłaconą kwotę, wnioski w toku i kwotę dostępną do wypłaty. Osobny widok rozliczeń pokazuje historię wypłat, transakcje składające się na saldo i pozwala złożyć mockowy wniosek o wypłatę. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
+Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, kwotę należną szkole, providerowe rozliczenia i kwotę oczekującą po stronie operatora. Osobny widok rozliczeń pokazuje historię providerowych payoutów i transakcje składające się na saldo. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
 
 ---
 
@@ -482,7 +482,7 @@ Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obec
 
 ### 🟡 64. Etap 5 - prowizje i wypłaty
 
-Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów. Wariant szkolny ma już szczegółowy widok rozliczeń i mockowy wniosek o wypłatę; panel autora, polityki prowizji, korekty i realne zlecanie wypłat pozostają do wdrożenia.
+Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów. Wariant szkolny ma już szczegółowy widok rozliczeń operatora; panel autora, polityki prowizji, korekty i realna synchronizacja settlementów pozostają do wdrożenia.
 
 ### ⬜ 65. Etap 6 - realny operator
 

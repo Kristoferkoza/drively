@@ -14,6 +14,8 @@ from .choices import (
     PaymentProvider,
     PaymentScenario,
     PaymentSellerAccountStatus,
+    PaymentSellerOnboardingStatus,
+    PaymentSettlementModel,
     PaymentSellerAccountType,
     PaymentSubscriptionStatus,
 )
@@ -88,6 +90,23 @@ class PaymentSellerAccount(models.Model):
         choices=PaymentSellerAccountStatus.choices,
         default=PaymentSellerAccountStatus.ACTIVE,
     )
+    provider = models.CharField(
+        max_length=32,
+        choices=PaymentProvider.choices,
+        default=PaymentProvider.DEMO,
+    )
+    provider_account_id = models.CharField(max_length=120, blank=True)
+    onboarding_status = models.CharField(
+        max_length=24,
+        choices=PaymentSellerOnboardingStatus.choices,
+        default=PaymentSellerOnboardingStatus.ACTIVE,
+    )
+    settlement_model = models.CharField(
+        max_length=32,
+        choices=PaymentSettlementModel.choices,
+        default=PaymentSettlementModel.PROVIDER_SPLIT,
+    )
+    payouts_managed_by_provider = models.BooleanField(default=True)
     currency = models.CharField(max_length=3, default="PLN")
     metadata = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

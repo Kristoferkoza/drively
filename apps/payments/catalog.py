@@ -12,7 +12,7 @@ DEFAULT_PAYMENT_CATALOG = [
             {
                 "code": "theory-14-days",
                 "label": "2 tygodnie",
-                "amount": 29,
+                "amount": 10,
                 "billing_period": PaymentBillingPeriod.TWO_WEEKS,
                 "duration_days": 14,
                 "platform_commission_rate": PLATFORM_COMMISSION_RATE,
@@ -21,7 +21,7 @@ DEFAULT_PAYMENT_CATALOG = [
             {
                 "code": "theory-monthly",
                 "label": "Miesiąc",
-                "amount": 49,
+                "amount": 15,
                 "billing_period": PaymentBillingPeriod.MONTHLY,
                 "duration_days": 30,
                 "platform_commission_rate": PLATFORM_COMMISSION_RATE,
@@ -30,7 +30,7 @@ DEFAULT_PAYMENT_CATALOG = [
             {
                 "code": "theory-quarterly",
                 "label": "3 miesiące",
-                "amount": 119,
+                "amount": 30,
                 "billing_period": PaymentBillingPeriod.QUARTERLY,
                 "duration_days": 90,
                 "platform_commission_rate": PLATFORM_COMMISSION_RATE,
@@ -39,7 +39,7 @@ DEFAULT_PAYMENT_CATALOG = [
             {
                 "code": "theory-yearly",
                 "label": "Rok",
-                "amount": 299,
+                "amount": 75,
                 "billing_period": PaymentBillingPeriod.YEARLY,
                 "duration_days": 365,
                 "platform_commission_rate": PLATFORM_COMMISSION_RATE,

@@ -111,12 +111,22 @@ class PaymentSellerAccountAdmin(admin.ModelAdmin):
         "display_name",
         "account_type",
         "status",
+        "onboarding_status",
+        "settlement_model",
+        "provider",
         "currency",
         "source_type",
         "source_id",
     )
-    list_filter = ("account_type", "status", "currency")
-    search_fields = ("display_name", "source_type", "source_id")
+    list_filter = (
+        "account_type",
+        "status",
+        "onboarding_status",
+        "settlement_model",
+        "provider",
+        "currency",
+    )
+    search_fields = ("display_name", "source_type", "source_id", "provider_account_id")
     readonly_fields = ("uuid", "created_at", "updated_at")
 
 
