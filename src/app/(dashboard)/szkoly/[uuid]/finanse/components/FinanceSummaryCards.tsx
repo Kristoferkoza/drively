@@ -1,6 +1,7 @@
 import {
     AlertTriangle,
     CheckCircle2,
+    Landmark,
     TrendingUp,
     WalletCards,
 } from 'lucide-react';
@@ -27,6 +28,12 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: WalletCards,
                 label: 'Przychód łącznie',
                 value: formatMoney(summary.totalRevenue),
+            },
+            {
+                icon: Landmark,
+                label: 'Do wypłaty szkołom',
+                value: formatMoney(summary.totalSellerAmount),
+                helper: `${formatMoney(summary.totalPlatformFeeAmount)} prowizji`,
             },
             {
                 icon: AlertTriangle,

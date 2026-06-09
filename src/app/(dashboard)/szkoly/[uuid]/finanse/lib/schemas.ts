@@ -26,6 +26,8 @@ export const financePaymentSchema = z.object({
     categoryName: z.string(),
     status: financePaymentStatusSchema,
     amount: z.number().int().min(0),
+    platformFeeAmount: z.number().int().min(0),
+    sellerAmount: z.number().int().min(0),
     outstandingAmount: z.number().int().min(0),
     totalPrice: z.number().int().min(0),
     paidAt: dateTimeSchema.nullable(),
@@ -36,13 +38,19 @@ export const financeCategoryTotalSchema = z.object({
     category: licenseCategoryCodeSchema,
     categoryName: z.string(),
     revenue: z.number().int().min(0),
+    platformFeeAmount: z.number().int().min(0),
+    sellerAmount: z.number().int().min(0),
     outstandingAmount: z.number().int().min(0),
     paymentsCount: z.number().int().min(0),
 });
 
 export const financeSummarySchema = z.object({
     monthlyRevenue: z.number().int().min(0),
+    monthlyPlatformFeeAmount: z.number().int().min(0),
+    monthlySellerAmount: z.number().int().min(0),
     totalRevenue: z.number().int().min(0),
+    totalPlatformFeeAmount: z.number().int().min(0),
+    totalSellerAmount: z.number().int().min(0),
     outstandingAmount: z.number().int().min(0),
     paidCount: z.number().int().min(0),
     overdueCount: z.number().int().min(0),

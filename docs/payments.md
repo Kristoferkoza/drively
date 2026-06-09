@@ -110,3 +110,15 @@ POST /api/v1/schools/course-offers/{course_uuid}/enroll/
 ```
 
 Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kształt odpowiedzi, więc frontend kursu nie potrzebuje dodatkowego kodu kompatybilności.
+
+
+## Panel finansów szkoły
+
+Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z centralnego checkoutu kursów:
+
+- kwotę brutto płatności,
+- prowizję Drively,
+- kwotę netto do wypłaty szkole,
+- te same wartości w podsumowaniu i eksporcie CSV.
+
+Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję `0`, a kwota netto jest równa kwocie płatności. Status wypłaty pozostaje kolejnym etapem po dodaniu modeli sprzedawców i wypłat.

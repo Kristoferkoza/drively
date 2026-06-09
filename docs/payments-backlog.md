@@ -206,15 +206,9 @@ Checkout kursu działa jako mock płatności i zapisuje kursanta po sukcesie. Do
 
 Realny operator może wymagać przekierowania albo potwierdzenia. UI powinien obsłużyć stan oczekiwania, powrót z operatora i odświeżenie statusu zamówienia.
 
-### ⬜ 22. Prowizja w panelu szkoły
+### 🟡 22. Prowizja w panelu szkoły
 
-W panelu finansów szkoły pokazać:
-
-- kwotę brutto od kursanta,
-- prowizję Drively,
-- opłatę operatora,
-- kwotę należną szkole,
-- status wypłaty.
+Panel finansów szkoły pokazuje już kwotę brutto od kursanta, prowizję Drively i kwotę należną szkole. Do wdrożenia zostają opłata operatora i status wypłaty po dodaniu docelowych modeli sprzedawców i wypłat.
 
 ### ⬜ 23. Komunikaty po zapisie
 
@@ -250,9 +244,9 @@ Dodać miejsce na informacje o polityce zwrotów i statusie zwrotu. Nie implemen
 
 ## 8. Panel szkoły, autorzy i partnerzy
 
-### ⬜ 28. Widok prowizji i wypłat
+### 🟡 28. Widok prowizji i wypłat
 
-Szkoły i autorzy powinni widzieć rozliczenia swoich sprzedaży, prowizje i wypłaty, ale bez danych płatności innych sprzedających.
+Szkoły widzą już prowizje i kwoty netto dla zapisów na kurs w panelu finansów. Autorzy, pełne wypłaty i izolowany widok wszystkich sprzedaży sprzedającego pozostają kolejnymi etapami.
 
 ### ⬜ 29. Produkty autora
 

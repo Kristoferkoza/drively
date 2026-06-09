@@ -34,8 +34,22 @@ export const financePaymentColumns = [
     }),
     createColumn<FinancePayment, number>({
         accessorKey: 'amount',
-        header: 'Kwota',
+        header: 'Kwota brutto',
         cell: (_payment, amount) => formatMoney(amount),
+        cellClassName: 'font-bold tabular-nums',
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'platformFeeAmount',
+        header: 'Prowizja',
+        cell: (_payment, platformFeeAmount) =>
+            platformFeeAmount > 0 ? formatMoney(platformFeeAmount) : '—',
+        cellClassName: 'tabular-nums',
+    }),
+    createColumn<FinancePayment, number>({
+        accessorKey: 'sellerAmount',
+        header: 'Do wypłaty',
+        cell: (_payment, sellerAmount) =>
+            sellerAmount > 0 ? formatMoney(sellerAmount) : '—',
         cellClassName: 'font-bold tabular-nums',
     }),
     createColumn<FinancePayment, Date | null>({
