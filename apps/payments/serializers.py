@@ -120,7 +120,9 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     accessGranted = serializers.BooleanField(source="access_granted")
     failureReason = serializers.CharField(source="failure_reason", allow_blank=True)
+    latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
+    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
     completedAt = serializers.DateTimeField(source="completed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
 
@@ -148,10 +150,16 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "sourceLabel",
             "accessGranted",
             "failureReason",
+            "latestTransactionStatus",
             "checkoutUrl",
+            "expiresAt",
             "completedAt",
             "createdAt",
         )
+
+    def get_latestTransactionStatus(self, session):
+        transaction = session.transactions.first()
+        return transaction.status if transaction else None
 
     def get_checkoutUrl(self, session):
         return f"/platnosci/{session.uuid}"

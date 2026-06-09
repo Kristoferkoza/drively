@@ -28,7 +28,10 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     acceptedTerms = serializers.BooleanField(write_only=True)
     acceptedPolicy = serializers.BooleanField(write_only=True)
     paymentScenario = serializers.ChoiceField(
-        choices=PaymentScenario.choices,
+        choices=(
+            (PaymentScenario.SUCCESS, PaymentScenario.SUCCESS.label),
+            (PaymentScenario.FAILURE, PaymentScenario.FAILURE.label),
+        ),
         default=PaymentScenario.SUCCESS.value,
         required=False,
         write_only=True,

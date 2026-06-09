@@ -31,13 +31,29 @@ class PaymentProvider(models.TextChoices):
 class PaymentScenario(models.TextChoices):
     SUCCESS = "success", "Sukces"
     FAILURE = "failure", "Odrzucona"
+    PENDING = "pending", "Oczekuje"
+    REQUIRES_ACTION = "requires_action", "Wymaga działania"
+    CANCELLED = "cancelled", "Anulowana"
+    EXPIRED = "expired", "Wygasła"
 
 
 class CheckoutSessionStatus(models.TextChoices):
     PENDING = "PENDING", "Oczekuje"
+    REQUIRES_ACTION = "REQUIRES_ACTION", "Wymaga działania"
     SUCCEEDED = "SUCCEEDED", "Opłacona"
     FAILED = "FAILED", "Odrzucona"
     CANCELLED = "CANCELLED", "Anulowana"
+    EXPIRED = "EXPIRED", "Wygasła"
+
+
+class PaymentTransactionStatus(models.TextChoices):
+    CREATED = "CREATED", "Utworzona"
+    REQUIRES_ACTION = "REQUIRES_ACTION", "Wymaga działania"
+    SUCCEEDED = "SUCCEEDED", "Udana"
+    FAILED = "FAILED", "Nieudana"
+    CANCELLED = "CANCELLED", "Anulowana"
+    EXPIRED = "EXPIRED", "Wygasła"
+    REFUNDED = "REFUNDED", "Zwrócona"
 
 
 class PaymentEntitlementStatus(models.TextChoices):

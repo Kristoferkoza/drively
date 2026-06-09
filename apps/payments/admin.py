@@ -8,6 +8,7 @@ from .models import (
     PaymentProduct,
     PaymentSellerAccount,
     PaymentSubscription,
+    PaymentTransaction,
 )
 
 
@@ -75,6 +76,26 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
     )
     search_fields = ("provider_reference", "user__email", "source_label", "source_id")
     readonly_fields = ("uuid", "provider_reference", "created_at", "updated_at")
+
+
+@admin.register(PaymentTransaction)
+class PaymentTransactionAdmin(admin.ModelAdmin):
+    list_display = (
+        "provider_reference",
+        "checkout_session",
+        "provider",
+        "status",
+        "amount",
+        "currency",
+        "processed_at",
+    )
+    list_filter = ("status", "provider", "currency")
+    search_fields = (
+        "provider_reference",
+        "checkout_session__provider_reference",
+        "checkout_session__user__email",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")
 
 
 @admin.register(PaymentEntitlement)

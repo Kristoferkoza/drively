@@ -10,15 +10,16 @@ Centralny system obejmuje:
 
 1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
 2. sesje checkoutu (`PaymentCheckoutSession`),
-3. uprawnienia użytkownika (`PaymentEntitlement`),
-4. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
-5. mock provider z kontrolowanym scenariuszem sukcesu albo odrzucenia,
-6. snapshot prowizji platformy na checkout session,
-7. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
-8. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-9. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-10. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-11. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+3. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
+4. uprawnienia użytkownika (`PaymentEntitlement`),
+5. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
+6. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+7. snapshot prowizji platformy na checkout session,
+8. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+9. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+10. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+11. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+12. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
 Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani synchronizacji realnych payoutów.
 
@@ -44,6 +45,21 @@ Aktualne ceny premium:
 
 - `premium-monthly` - miesiąc,
 - `premium-yearly` - rok.
+
+## Status checkoutu i transakcje
+
+`PaymentCheckoutSession` opisuje intencję checkoutu i wynik potrzebny produktom Drively. `PaymentTransaction` opisuje pojedynczą próbę płatności u operatora. W mocku tworzymy jedną transakcję dla każdej sesji, ale model jest przygotowany pod późniejsze ponowienia płatności i webhooki.
+
+Obsługiwane statusy checkoutu:
+
+- `PENDING` - checkout czeka na potwierdzenie operatora,
+- `REQUIRES_ACTION` - operator wymaga dodatkowego działania użytkownika,
+- `SUCCEEDED` - płatność zakończona sukcesem i można nadać uprawnienia,
+- `FAILED` - płatność odrzucona,
+- `CANCELLED` - użytkownik przerwał checkout,
+- `EXPIRED` - sesja wygasła bez płatności.
+
+Uprawnienia i subskrypcje powstają tylko dla statusu `SUCCEEDED`. Statusy oczekujące, anulowane, wygasłe i odrzucone zostawiają dostęp zablokowany.
 
 ## API
 
@@ -77,7 +93,7 @@ Checkout płatnego materiału w Strefie kierowcy:
 }
 ```
 
-W testach i seedach można wymusić scenariusz odrzucenia płatności:
+W testach i seedach można wymusić scenariusz mockowej płatności:
 
 ```json
 {
@@ -85,6 +101,8 @@ W testach i seedach można wymusić scenariusz odrzucenia płatności:
   "paymentScenario": "failure"
 }
 ```
+
+Obsługiwane wartości `paymentScenario` dla centralnego checkoutu: `success`, `failure`, `pending`, `requires_action`, `cancelled`, `expired`. Zapis na kurs nadal przyjmuje tylko `success` i `failure`, dopóki nie powstanie osobny flow rezerwacji miejsca przed potwierdzeniem płatności.
 
 ## Uprawnienia
 

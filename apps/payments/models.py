@@ -18,6 +18,7 @@ from .choices import (
     PaymentSellerOnboardingStatus,
     PaymentSettlementModel,
     PaymentSubscriptionStatus,
+    PaymentTransactionStatus,
 )
 
 
@@ -195,6 +196,43 @@ class PaymentCheckoutSession(models.Model):
             models.Index(fields=("seller_account", "status", "completed_at")),
             models.Index(fields=("source_type", "source_id")),
             models.Index(fields=("completed_at",)),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.provider_reference} - {self.status}"
+
+class PaymentTransaction(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    checkout_session = models.ForeignKey(
+        PaymentCheckoutSession,
+        related_name="transactions",
+        on_delete=models.CASCADE,
+    )
+    provider = models.CharField(
+        max_length=32,
+        choices=PaymentProvider.choices,
+        default=PaymentProvider.DEMO,
+    )
+    provider_reference = models.CharField(max_length=120, unique=True)
+    status = models.CharField(
+        max_length=24,
+        choices=PaymentTransactionStatus.choices,
+        default=PaymentTransactionStatus.CREATED,
+    )
+    amount = models.PositiveIntegerField()
+    currency = models.CharField(max_length=3, default="PLN")
+    failure_reason = models.CharField(max_length=255, blank=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=("checkout_session", "status")),
+            models.Index(fields=("provider", "provider_reference")),
+            models.Index(fields=("status", "processed_at")),
         ]
 
     def __str__(self) -> str:

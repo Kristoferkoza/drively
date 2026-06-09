@@ -111,14 +111,14 @@ Zaplanować modele:
 
 Pierwszy etap może wdrożyć tylko część modeli, ale nazewnictwo powinno od początku pasować do całego przepływu.
 
-### ⬜ 12. Statusy zamówienia i transakcji
+### 🟡 12. Statusy zamówienia i transakcji
 
 Rozdzielić status zamówienia od statusu transakcji:
 
 - zamówienie: `DRAFT`, `PENDING_PAYMENT`, `PAID`, `CANCELLED`, `EXPIRED`, `REFUNDED`, `PARTIALLY_REFUNDED`,
 - transakcja: `CREATED`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `REFUNDED`.
 
-Dzięki temu jedno zamówienie może mieć kilka prób płatności.
+Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy krok dodał `PaymentTransaction` i statusy checkoutu `PENDING`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `EXPIRED`. Pełne `PaymentOrder` i wiele prób płatności na jednym zamówieniu pozostają do wdrożenia.
 
 ### ⬜ 13. Idempotencja
 
@@ -159,6 +159,8 @@ Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale 
 - webhook po czasie,
 - nieudane odnowienie subskrypcji,
 - zwrot.
+
+Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie i wygaśnięcie. Scenariusze odnowień oraz zwrotu zostają na etap automatycznych subskrypcji i refundów.
 
 ### ⬜ 18. Bramka realna jako adapter
 

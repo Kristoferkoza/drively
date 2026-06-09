@@ -37,10 +37,14 @@ class PaymentCheckoutSessionListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
-        return PaymentCheckoutSession.objects.filter(user=self.request.user).select_related(
-            "product",
-            "price",
-            "seller_account",
+        return (
+            PaymentCheckoutSession.objects.filter(user=self.request.user)
+            .select_related(
+                "product",
+                "price",
+                "seller_account",
+            )
+            .prefetch_related("transactions")
         )
 
     def get(self, request):
@@ -94,10 +98,14 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
     lookup_url_kwarg = "session_uuid"
 
     def get_queryset(self):
-        return PaymentCheckoutSession.objects.filter(user=self.request.user).select_related(
-            "product",
-            "price",
-            "seller_account",
+        return (
+            PaymentCheckoutSession.objects.filter(user=self.request.user)
+            .select_related(
+                "product",
+                "price",
+                "seller_account",
+            )
+            .prefetch_related("transactions")
         )
 
 

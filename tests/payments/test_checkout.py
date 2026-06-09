@@ -12,6 +12,7 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
+from apps.payments.choices import PaymentTransactionStatus
 from apps.payments.constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
@@ -20,6 +21,7 @@ from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
     PaymentSellerAccount,
+    PaymentTransaction,
 )
 from apps.schools.models import (
     CourseEnrollment,
@@ -64,6 +66,7 @@ def test_checkout_session_for_theory_plan_grants_entitlement(user):
 
     assert response.status_code == 201
     assert response.data["status"] == "SUCCEEDED"
+    assert response.data["latestTransactionStatus"] == "SUCCEEDED"
     assert response.data["checkoutUrl"].startswith("/platnosci/")
     assert PaymentEntitlement.objects.filter(
         user=user,
@@ -81,6 +84,52 @@ def test_failed_checkout_session_does_not_grant_entitlement(user):
 
     assert response.status_code == 201
     assert response.data["status"] == "FAILED"
+    assert response.data["latestTransactionStatus"] == "FAILED"
+    assert not PaymentEntitlement.objects.filter(user=user).exists()
+
+
+def test_checkout_session_pending_scenario_keeps_access_locked(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly", "paymentScenario": "pending"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "PENDING"
+    assert response.data["latestTransactionStatus"] == PaymentTransactionStatus.CREATED
+    assert response.data["accessGranted"] is False
+    assert response.data["expiresAt"] is not None
+    assert not PaymentEntitlement.objects.filter(user=user).exists()
+
+
+@pytest.mark.parametrize(
+    ("scenario", "checkout_status", "transaction_status"),
+    (
+        ("requires_action", "REQUIRES_ACTION", PaymentTransactionStatus.REQUIRES_ACTION),
+        ("cancelled", "CANCELLED", PaymentTransactionStatus.CANCELLED),
+        ("expired", "EXPIRED", PaymentTransactionStatus.EXPIRED),
+    ),
+)
+def test_non_success_checkout_scenarios_create_transaction_without_access(
+    user,
+    scenario,
+    checkout_status,
+    transaction_status,
+):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "premium-monthly", "paymentScenario": scenario},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == checkout_status
+    assert response.data["latestTransactionStatus"] == transaction_status
+    assert PaymentTransaction.objects.filter(
+        checkout_session__uuid=response.data["uuid"],
+        status=transaction_status,
+    ).exists()
     assert not PaymentEntitlement.objects.filter(user=user).exists()
 
 

@@ -21,6 +21,7 @@ from .choices import (
     PaymentSellerOnboardingStatus,
     PaymentSettlementModel,
     PaymentSubscriptionStatus,
+    PaymentTransactionStatus,
 )
 from .constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
@@ -38,6 +39,7 @@ from .models import (
     PaymentProduct,
     PaymentSellerAccount,
     PaymentSubscription,
+    PaymentTransaction,
 )
 
 
@@ -270,13 +272,7 @@ def create_checkout_session(
 ) -> CheckoutResult:
     scenario = normalize_payment_scenario(scenario)
     platform_fee_amount = calculate_platform_fee(amount, commission_rate)
-    status = CheckoutSessionStatus.SUCCEEDED
-    failure_reason = ""
-    completed_at = timezone.now()
-    if scenario == PaymentScenario.FAILURE:
-        status = CheckoutSessionStatus.FAILED
-        failure_reason = "Płatność testowa została odrzucona."
-        completed_at = None
+    provider_status = get_demo_provider_status_for_scenario(scenario)
 
     session = PaymentCheckoutSession.objects.create(
         user=user,
@@ -285,7 +281,7 @@ def create_checkout_session(
         provider=PaymentProvider.DEMO,
         provider_reference=build_provider_reference(),
         scenario=scenario,
-        status=status,
+        status=provider_status["checkout_status"],
         amount=amount,
         currency=currency,
         platform_fee_amount=platform_fee_amount,
@@ -295,16 +291,91 @@ def create_checkout_session(
         source_type=source_type,
         source_id=source_id,
         source_label=source_label,
-        failure_reason=failure_reason,
-        completed_at=completed_at,
+        failure_reason=provider_status["failure_reason"],
+        completed_at=provider_status["completed_at"],
         expires_at=timezone.now() + timedelta(minutes=30),
         metadata=metadata or {},
     )
+    create_transaction_for_session(session, provider_status=provider_status)
 
     if session.status == CheckoutSessionStatus.SUCCEEDED:
         grant_entitlements_for_session(session)
 
     return CheckoutResult(session=session)
+
+
+def get_demo_provider_status_for_scenario(scenario: str) -> dict:
+    now = timezone.now()
+    if scenario == PaymentScenario.FAILURE:
+        return {
+            "checkout_status": CheckoutSessionStatus.FAILED,
+            "transaction_status": PaymentTransactionStatus.FAILED,
+            "failure_reason": "Płatność testowa została odrzucona.",
+            "completed_at": None,
+            "processed_at": now,
+        }
+    if scenario == PaymentScenario.PENDING:
+        return {
+            "checkout_status": CheckoutSessionStatus.PENDING,
+            "transaction_status": PaymentTransactionStatus.CREATED,
+            "failure_reason": "",
+            "completed_at": None,
+            "processed_at": None,
+        }
+    if scenario == PaymentScenario.REQUIRES_ACTION:
+        return {
+            "checkout_status": CheckoutSessionStatus.REQUIRES_ACTION,
+            "transaction_status": PaymentTransactionStatus.REQUIRES_ACTION,
+            "failure_reason": "Operator wymaga dodatkowego potwierdzenia płatności.",
+            "completed_at": None,
+            "processed_at": None,
+        }
+    if scenario == PaymentScenario.CANCELLED:
+        return {
+            "checkout_status": CheckoutSessionStatus.CANCELLED,
+            "transaction_status": PaymentTransactionStatus.CANCELLED,
+            "failure_reason": "Checkout został anulowany przed opłaceniem.",
+            "completed_at": None,
+            "processed_at": now,
+        }
+    if scenario == PaymentScenario.EXPIRED:
+        return {
+            "checkout_status": CheckoutSessionStatus.EXPIRED,
+            "transaction_status": PaymentTransactionStatus.EXPIRED,
+            "failure_reason": "Sesja checkoutu wygasła przed opłaceniem.",
+            "completed_at": None,
+            "processed_at": now,
+        }
+
+    return {
+        "checkout_status": CheckoutSessionStatus.SUCCEEDED,
+        "transaction_status": PaymentTransactionStatus.SUCCEEDED,
+        "failure_reason": "",
+        "completed_at": now,
+        "processed_at": now,
+    }
+
+
+def create_transaction_for_session(
+    session: PaymentCheckoutSession,
+    *,
+    provider_status: dict,
+) -> PaymentTransaction:
+    return PaymentTransaction.objects.create(
+        checkout_session=session,
+        provider=session.provider,
+        provider_reference=f"{session.provider_reference}-TXN-1",
+        status=provider_status["transaction_status"],
+        amount=session.amount,
+        currency=session.currency,
+        failure_reason=provider_status["failure_reason"],
+        processed_at=provider_status["processed_at"],
+        metadata={
+            "scenario": session.scenario,
+            "sourceType": session.source_type,
+            "sourceId": session.source_id,
+        },
+    )
 
 
 def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
