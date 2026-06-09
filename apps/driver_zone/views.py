@@ -27,6 +27,7 @@ from apps.driver_zone.selectors.posts import (
     get_saved_job_offer_page,
     get_user_driver_zone_submission_page,
 )
+from apps.driver_zone.selectors.stats import get_driver_zone_moderation_stats
 from apps.driver_zone.serializers import (
     DriverZoneContentReportResponseSerializer,
     DriverZoneContentReportSerializer,
@@ -34,6 +35,7 @@ from apps.driver_zone.serializers import (
     DriverZoneEducationalMaterialSubmissionSerializer,
     DriverZoneJobOfferSubmissionSerializer,
     DriverZoneModerationQueueResponseSerializer,
+    DriverZoneModerationStatsSerializer,
     DriverZoneModerationResolveSerializer,
     DriverZoneModerationSubmissionQueueResponseSerializer,
     DriverZoneSubmissionModerationResponseSerializer,
@@ -506,6 +508,16 @@ class DriverZoneContentReportView(APIView):
             }
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class DriverZoneModerationStatsView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request):
+        serializer = DriverZoneModerationStatsSerializer(
+            get_driver_zone_moderation_stats()
+        )
+        return Response(serializer.data)
 
 
 class DriverZoneModerationReportQueueView(APIView):

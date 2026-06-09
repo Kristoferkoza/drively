@@ -11,6 +11,7 @@ from apps.driver_zone.views import (
     DriverZoneModerationResolveReportsView,
     DriverZoneModerationResolveSubmissionView,
     DriverZoneModerationSubmissionQueueView,
+    DriverZoneModerationStatsView,
     DriverZoneMySubmissionListView,
     DriverZonePostDetailView,
     DriverZonePostCtaRedirectView,
@@ -89,6 +90,11 @@ urlpatterns = [
         "posts/<uuid:post_uuid>/report/",
         DriverZoneContentReportView.as_view(),
         name="driver-zone-content-report",
+    ),
+    path(
+        "moderation/stats/",
+        DriverZoneModerationStatsView.as_view(),
+        name="driver-zone-moderation-stats",
     ),
     path(
         "moderation/submissions/",
