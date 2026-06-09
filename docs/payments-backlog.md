@@ -1,0 +1,488 @@
+# Backlog systemu płatności
+
+Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. Backlog jest celowo szerszy niż pierwszy mock, żeby od początku rozdzielić płatności za kursy, dostęp do teorii, płatne materiały, subskrypcje, prowizje platformy i przyszłe wypłaty do sprzedających.
+
+## Legenda
+
+- `🟡 Częściowo` - istnieje już fragment modelu, API albo UI, ale nie spełnia docelowego założenia centralnego systemu płatności.
+- `⬜ Do zrobienia` - funkcja nie ma jeszcze docelowego wsparcia.
+
+---
+
+## 1. Założenia produktowe
+
+### 🟡 1. Centralizacja płatności
+
+Aktualnie płatność jest powiązana z zapisem na kurs przez `CoursePayment` w module `schools`. Docelowo potrzebny jest osobny moduł `payments`, który obsłuży każdy płatny przypadek: zapis na kurs, zakup materiału, subskrypcję teorii, subskrypcję premium, wyróżnienia ofert i przyszłe płatne funkcje dla szkół.
+
+### ⬜ 2. Jeden katalog produktów i cen
+
+Wprowadzić wspólny katalog produktów, np. `PaymentProduct` i `PaymentPrice`, z typami:
+
+- `COURSE_ENROLLMENT` - zapis na kurs,
+- `THEORY_ACCESS` - dostęp do modułu teorii,
+- `PREMIUM_ACCESS` - pakiet premium,
+- `DRIVER_ZONE_MATERIAL` - pojedynczy materiał edukacyjny,
+- `SCHOOL_PROMOTION` - wyróżnienia dla szkół,
+- `JOB_OFFER_PROMOTION` - płatne wyróżnienie ofert pracy,
+- `AUTHOR_TOOLING` - przyszłe narzędzia dla autorów.
+
+Cena powinna mieć kwotę w groszach, walutę, okres rozliczeniowy albo oznaczenie jednorazowości, status aktywności i opcjonalne daty obowiązywania.
+
+### ⬜ 3. Rozdzielenie produktu od uprawnienia
+
+Zakup nie powinien bezpośrednio odblokowywać UI. Płatność powinna tworzyć uprawnienie, np. `Entitlement`, które opisuje, do czego użytkownik ma dostęp i do kiedy. Dzięki temu frontend i backend mogą sprawdzać dostęp tak samo dla płatności jednorazowych, subskrypcji, kodów promocyjnych, ręcznych grantów i darmowych limitów.
+
+### ⬜ 4. Kwoty i waluty
+
+Wszystkie kwoty w modelach płatności przechowywać jako integer w najmniejszej jednostce waluty, np. grosze dla PLN. Nie dodawać lokalnych formatowań kwot w logice domenowej; formatowanie zostaje po stronie presenterów/serializerów albo frontendu.
+
+### ⬜ 5. Jawna semantyka dostępu dożywotniego
+
+Dla płatności jednorazowych rozróżniać:
+
+- zakup pojedynczego materiału,
+- zakup pakietu materiałów,
+- dożywotni dostęp do konkretnego produktu,
+- jednorazową usługę, np. zapis na kurs, która nie tworzy stałego dostępu do treści.
+
+---
+
+## 2. Obecny stan aplikacji do uwzględnienia
+
+### 🟡 6. Istniejący mock płatności za kurs
+
+`CoursePayment` i `DemoPaymentProvider` obsługują sukces/porażkę przy zapisie na kurs. Do domknięcia zostaje przeniesienie tej logiki do centralnego modułu bez utraty obecnego przepływu zapisu.
+
+### 🟡 7. Finanse szkoły
+
+Panel szkoły pokazuje podsumowanie płatności z kursów. Po centralizacji panel finansów powinien czytać dane z ogólnego systemu płatności, ale nadal prezentować szkołom tylko ich przychody, prowizje i wypłaty.
+
+### 🟡 8. Płatne materiały w Strefie kierowcy
+
+Materiały edukacyjne mają już metadane ceny, `priceType`, `priceAmount`, `purchaseUrl` i flagę pośrednictwa Drively. Do domknięcia zostaje powiązanie materiału z produktem płatniczym oraz obsługa zakupu przez platformę zamiast wyłącznie zewnętrznego linku.
+
+### ⬜ 9. Brak limitów w module teorii
+
+Moduł teorii nie sprawdza aktualnie planu użytkownika ani dziennych limitów. Docelowo backend teorii musi blokować płatne akcje niezależnie od UI.
+
+---
+
+## 3. Architektura backendu
+
+### ⬜ 10. Nowa aplikacja `payments`
+
+Dodać osobną aplikację Django `payments`, która będzie odpowiedzialna za:
+
+- produkty i ceny,
+- zamówienia i sesje checkout,
+- płatności i zdarzenia operatora,
+- subskrypcje,
+- uprawnienia,
+- prowizje,
+- rozliczenia sprzedających,
+- zwroty i korekty.
+
+Nie rozwijać ogólnego systemu płatności w `apps.schools`, żeby zapis na kurs był tylko jednym z użyć systemu.
+
+### ⬜ 11. Modele bazowe płatności
+
+Zaplanować modele:
+
+- `PaymentProduct`,
+- `PaymentPrice`,
+- `CheckoutSession`,
+- `PaymentOrder`,
+- `PaymentOrderLine`,
+- `PaymentTransaction`,
+- `PaymentProviderEvent`,
+- `PaymentEntitlement`,
+- `Subscription`,
+- `SubscriptionPeriod`,
+- `CommissionPolicy`,
+- `SellerAccount`,
+- `Payout`,
+- `Refund`.
+
+Pierwszy etap może wdrożyć tylko część modeli, ale nazewnictwo powinno od początku pasować do całego przepływu.
+
+### ⬜ 12. Statusy zamówienia i transakcji
+
+Rozdzielić status zamówienia od statusu transakcji:
+
+- zamówienie: `DRAFT`, `PENDING_PAYMENT`, `PAID`, `CANCELLED`, `EXPIRED`, `REFUNDED`, `PARTIALLY_REFUNDED`,
+- transakcja: `CREATED`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `REFUNDED`.
+
+Dzięki temu jedno zamówienie może mieć kilka prób płatności.
+
+### ⬜ 13. Idempotencja
+
+Dodać klucze idempotencji dla tworzenia checkoutu, przyjmowania webhooków i finalizacji uprawnień. Ponowne wywołanie tego samego scenariusza nie może tworzyć podwójnego dostępu ani podwójnej płatności.
+
+### ⬜ 14. Audit trail
+
+Każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
+
+### ⬜ 15. Bezpieczne przechowywanie danych operatora
+
+Nie przechowywać danych karty ani wrażliwych danych płatniczych. W aplikacji trzymać tylko identyfikatory klienta, sesji, subskrypcji, transakcji i bezpieczne tokeny/operator references.
+
+---
+
+## 4. Provider płatności i mock
+
+### 🟡 16. Provider-neutral API
+
+Istnieje provider dla kursów. Docelowo wspólny `PaymentProvider` powinien obsługiwać:
+
+- utworzenie sesji płatności,
+- płatność jednorazową,
+- start subskrypcji,
+- anulowanie subskrypcji,
+- odnowienie subskrypcji,
+- zwrot,
+- obsługę webhooka,
+- przekazanie metadanych prowizji i sprzedającego.
+
+### ⬜ 17. Demo provider dla całego systemu
+
+Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale na poziomie `payments`, z kontrolowanymi scenariuszami:
+
+- sukces,
+- odrzucenie,
+- oczekiwanie na potwierdzenie,
+- webhook po czasie,
+- nieudane odnowienie subskrypcji,
+- zwrot.
+
+### ⬜ 18. Bramka realna jako adapter
+
+Docelowy operator nie powinien przeciekać do serializerów kursów, teorii ani Strefy kierowcy. Integracja z realnym PSP powinna być adapterem za providerem, a frontend powinien dostawać tylko znormalizowane pola typu `checkoutUrl`, `clientSecret`, `status`, `returnUrl`.
+
+### ⬜ 19. Webhooki operatora
+
+Wprowadzić endpoint webhooków z:
+
+- weryfikacją podpisu,
+- idempotencją,
+- kolejką zdarzeń do przetworzenia,
+- statusem przetworzenia,
+- logiem błędów,
+- testami wielokrotnego dostarczenia tego samego eventu.
+
+---
+
+## 5. Prowizje platformy i rozliczenia sprzedających
+
+### ⬜ 20. Polityki prowizji
+
+Dodać `CommissionPolicy`, którą można przypisać do typu produktu, szkoły, autora albo kampanii. Polityka powinna obsługiwać:
+
+- procent od kwoty brutto,
+- stałą opłatę,
+- minimalną i maksymalną prowizję,
+- datę obowiązywania,
+- priorytet reguł,
+- wyłączenie prowizji dla wybranych partnerów.
+
+### ⬜ 21. Domyślna prowizja od kursów
+
+Przyjąć jako pierwszy scenariusz produktowy: `2%` wartości zapisu na kurs trafia do Drively, a reszta do szkoły. W modelu nie zapisywać samego procentu jako jedynego źródła prawdy; dla każdej płatności utrwalać snapshot: kwota brutto, prowizja platformy, opłata operatora, kwota netto dla sprzedającego.
+
+### ⬜ 22. Różne prowizje dla typów produktów
+
+Przygotować osobne domyślne polityki dla:
+
+- kursów,
+- płatnych materiałów autorów,
+- materiałów szkół,
+- subskrypcji Drively,
+- promocji i wyróżnień,
+- pakietów premium.
+
+Subskrypcje Drively mogą mieć `seller = platform`, więc nie zawsze występuje wypłata do zewnętrznego sprzedającego.
+
+### ⬜ 23. Konto sprzedającego
+
+Dodać `SellerAccount` dla szkół, autorów i firm. Konto powinno przechowywać status rozliczeniowy, dane wymagane do wypłat, status weryfikacji, walutę rozliczeń i powiązanie z kontem operatora.
+
+### ⬜ 24. Wypłaty
+
+Wprowadzić model wypłat do sprzedających. Na początku mogą to być tylko rekordy demo/manualne, ale docelowo system powinien rozróżniać:
+
+- środki oczekujące,
+- środki dostępne,
+- wypłatę zleconą,
+- wypłatę zrealizowaną,
+- wypłatę odrzuconą,
+- korektę po zwrocie.
+
+### ⬜ 25. Rozliczenia po zwrotach
+
+Zwrot za kurs albo materiał musi korygować prowizję i potencjalnie przyszłą wypłatę. Nie usuwać starych rekordów; dodawać korekty księgowe.
+
+---
+
+## 6. Subskrypcje i dostęp czasowy
+
+### ⬜ 26. Plany subskrypcji teorii
+
+Wprowadzić cztery podstawowe plany:
+
+- `THEORY_14_DAYS` - dostęp dwutygodniowy,
+- `THEORY_MONTHLY` - dostęp miesięczny,
+- `THEORY_QUARTERLY` - dostęp trzymiesięczny,
+- `THEORY_YEARLY` - dostęp roczny.
+
+Każdy plan powinien tworzyć uprawnienie `theory.full_access` z datą końca dostępu.
+
+### ⬜ 27. Premium Drively
+
+Wprowadzić plan premium, który obejmuje:
+
+- pełny dostęp do modułu teorii,
+- dostęp do wybranej biblioteki płatnych materiałów,
+- ewentualne zniżki albo kredyty na pojedyncze materiały,
+- priorytetowe rekomendacje i raporty postępów.
+
+Nie mieszać premium z pojedynczym zakupem materiału; oba scenariusze powinny tworzyć różne uprawnienia.
+
+### ⬜ 28. Odnowienia i wygasanie
+
+Subskrypcja powinna mieć okresy rozliczeniowe. Dostęp kończy się zgodnie z opłaconym okresem, a nie na podstawie samego statusu płatności. Nieudane odnowienie powinno oznaczać subskrypcję jako wymagającą działania i wygasić albo ograniczyć dostęp po okresie karencji.
+
+### ⬜ 29. Anulowanie subskrypcji
+
+Użytkownik powinien móc anulować odnowienie, zachowując dostęp do końca opłaconego okresu. W backendzie potrzebne są pola `cancel_at_period_end`, `cancelled_at` i powód anulowania.
+
+### ⬜ 30. Ręczne granty i promocje
+
+Administracja powinna móc ręcznie nadać dostęp, np. do testów, promocji albo obsługi reklamacji. Grant musi być widoczny w audycie i odróżniony od dostępu kupionego.
+
+---
+
+## 7. Paywall modułu teorii
+
+### ⬜ 31. Darmowy limit egzaminu próbnego
+
+Darmowy użytkownik może wykonać jedno podejście do egzaminu próbnego dziennie. Limit powinien być sprawdzany w backendzie przy tworzeniu `ExamSession`, najlepiej przez centralną usługę limitów/uprawnień, nie przez frontend.
+
+### ⬜ 32. Reset limitu dziennego
+
+Ustalić, czy limit resetuje się według lokalnej daty użytkownika, daty serwera czy strefy `Europe/Warsaw`. Dla prostoty projektu przyjąć `Europe/Warsaw` i zapisać to w testach.
+
+### ⬜ 33. Płatne funkcje teorii
+
+Za subskrypcją teorii ukryć:
+
+- nielimitowane egzaminy próbne,
+- tryb `Twoje błędy`,
+- szczegółową historię egzaminów,
+- statystyki kategorii i trendów,
+- spersonalizowany plan nauki,
+- rekomendacje materiałów po błędach,
+- eksport albo raport PDF,
+- trudniejsze zestawy powtórkowe.
+
+### ⬜ 34. Darmowe funkcje teorii
+
+Darmowe powinny pozostać:
+
+- dashboard teorii z ogólnym postępem,
+- jedno podejście do egzaminu próbnego dziennie,
+- ograniczona szybka powtórka,
+- podgląd kategorii,
+- kilka przykładowych pytań w każdej kategorii,
+- zachęta do subskrypcji z jasnym opisem różnic.
+
+### ⬜ 35. Uprawnienia na poziomie API
+
+Endpointy teorii muszą zwracać jednoznaczne informacje o ograniczeniach, np. `requiresPayment`, `requiredEntitlement`, `remainingFreeAttempts`, `nextFreeAttemptAt`. Nie opierać bezpieczeństwa na ukrywaniu linków w UI.
+
+### ⬜ 36. Zachowanie aktywnej sesji egzaminu
+
+Jeśli darmowy użytkownik rozpoczął jedyne dzienne podejście, odświeżenie strony albo powrót do aktywnej sesji nie powinny zużywać drugiego podejścia. Limit powinien liczyć utworzone podejścia, nie każde pobranie sesji.
+
+---
+
+## 8. Płatne materiały i pakiety
+
+### 🟡 37. Pojedynczy zakup materiału
+
+Materiał edukacyjny z `priceType = PAID` powinien mieć możliwość zakupu przez Drively. Po zakupie użytkownik dostaje uprawnienie do tego konkretnego materiału bez daty końca albo z datą zgodną z konfiguracją produktu.
+
+### ⬜ 38. Dostęp miesięczny do materiałów autora
+
+Autor albo szkoła może sprzedawać bibliotekę materiałów jako subskrypcję miesięczną. Wymaga to produktu typu biblioteka/autorski pakiet oraz uprawnienia do listy materiałów, a nie tylko do pojedynczego wpisu.
+
+### ⬜ 39. Materiały w premium
+
+Wybrane materiały mogą być dostępne w ramach premium. Model powinien wspierać regułę: `kupione bezpośrednio`, `dostępne z premium`, `dostępne z subskrypcji autora`.
+
+### ⬜ 40. Preview materiału
+
+Darmowy użytkownik powinien widzieć kartę, opis, autora, spis treści i ograniczony fragment. Pełna treść, pliki, wideo albo zadania praktyczne są dostępne po zakupie lub subskrypcji.
+
+### ⬜ 41. Rozliczenie autora materiału
+
+Zakup materiału zewnętrznego autora powinien tworzyć prowizję platformy i przyszłą wypłatę do autora albo szkoły. Materiały własne Drively nie tworzą wypłaty do zewnętrznego sprzedającego.
+
+---
+
+## 9. Zapis na kurs jako użycie centralnych płatności
+
+### 🟡 42. Migracja `CoursePayment`
+
+Obecny `CoursePayment` powinien zostać zastąpiony albo spięty z centralnym `PaymentOrder`. W pierwszym etapie można zostawić pole kompatybilne tylko jako odczytowy most dla panelu finansów, ale nowe płatności powinny powstawać w module `payments`.
+
+### ⬜ 43. Zamówienie kursu z pozycjami
+
+Zapis na kurs powinien tworzyć zamówienie z pozycjami:
+
+- cena bazowa kursu,
+- wybrane dodatki,
+- ewentualny rabat,
+- prowizja platformy jako rozliczenie wewnętrzne, nie pozycja płacona przez użytkownika.
+
+### ⬜ 44. Rezerwacja miejsca przed płatnością
+
+Przemyśleć, czy zapis tworzy enrollment dopiero po sukcesie płatności, czy rezerwację z czasem wygaśnięcia. Obecny flow tworzy enrollment po sukcesie; przy realnym operatorze przyda się `CheckoutSession` z TTL.
+
+### ⬜ 45. Zwroty za kurs
+
+Dodać statusy i zasady zwrotów: pełny zwrot, częściowy zwrot, brak zwrotu po rozpoczęciu kursu, ręczna korekta. Nie implementować logiki prawnej na sztywno bez osobnej polityki konfiguracyjnej.
+
+---
+
+## 10. Frontend i UX
+
+### ⬜ 46. Wspólny checkout UI
+
+Frontend powinien mieć jeden wzorzec checkoutu dla kursów, subskrypcji i materiałów. Różnić powinien się opis produktu, pozycje koszyka i return URL, a nie mechanizm płatności.
+
+### ⬜ 47. Ekran wyboru planu teorii
+
+Dodać stronę wyboru planu z wariantami: 14 dni, miesiąc, 3 miesiące, rok oraz premium. Strona powinna jasno pokazywać, co zostaje darmowe, a co jest płatne.
+
+### ⬜ 48. Paywall komponenty
+
+Dodać wspólne komponenty:
+
+- `PaywallCard`,
+- `PlanComparison`,
+- `SubscriptionStatusCard`,
+- `EntitlementGate`,
+- `UpgradeCTA`.
+
+Komponenty powinny być prezentacyjne; decyzja o dostępie pochodzi z backendu.
+
+### ⬜ 49. Konto użytkownika: płatności i subskrypcje
+
+Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statusem subskrypcji, anulowaniem odnowienia i linkami do faktur/rachunków, gdy będą dostępne.
+
+### ⬜ 50. Panel szkoły: prowizje i wypłaty
+
+Panel finansów szkoły powinien rozróżniać:
+
+- kwotę zapłaconą przez kursanta,
+- prowizję platformy,
+- opłatę operatora,
+- kwotę należną szkole,
+- status wypłaty.
+
+---
+
+## 11. Administracja i operacje
+
+### ⬜ 51. Panel administracyjny płatności
+
+W Django Admin albo dedykowanym panelu dodać listy: zamówienia, transakcje, subskrypcje, uprawnienia, prowizje, wypłaty, zdarzenia operatora i zwroty.
+
+### ⬜ 52. Ręczne oznaczanie płatności
+
+Dla trybu manualnego/adminowego umożliwić ręczne oznaczenie płatności jako opłaconej, odrzuconej albo zwróconej z obowiązkowym powodem.
+
+### ⬜ 53. Monitoring błędów płatności
+
+Dodać mechanizm wykrywania checkoutów bez finalizacji, webhooków z błędem, subskrypcji z nieudanym odnowieniem i płatności oczekujących zbyt długo.
+
+### ⬜ 54. Powiadomienia
+
+Spinać system płatności z istniejącymi powiadomieniami:
+
+- płatność udana,
+- płatność odrzucona,
+- subskrypcja kończy się niedługo,
+- odnowienie nieudane,
+- dostęp wygasł,
+- zwrot wykonany,
+- wypłata do szkoły/autora zrealizowana.
+
+---
+
+## 12. Seed, testy i dane demo
+
+### ⬜ 55. Seed planów i produktów
+
+Rozbudować seed o:
+
+- plany teorii,
+- premium,
+- płatne materiały,
+- kursy z prowizją,
+- szkoły z różnymi politykami prowizji,
+- demo sprzedających,
+- przykładowe subskrypcje aktywne/wygasłe,
+- płatności udane/odrzucone/oczekujące,
+- przykładowe wypłaty.
+
+### ⬜ 56. Testy modeli płatności
+
+Dodać testy produktów, cen, zamówień, transakcji, prowizji, uprawnień, subskrypcji i zwrotów. Od początku podzielić je na katalog `tests/payments/`, żeby nie stworzyć jednego dużego pliku.
+
+### ⬜ 57. Testy paywalla teorii
+
+Dodać testy:
+
+- darmowy użytkownik może rozpocząć jedno podejście dziennie,
+- drugie podejście tego samego dnia wymaga płatności,
+- subskrybent ma nielimitowane podejścia,
+- powrót do aktywnej sesji nie zużywa limitu,
+- dostęp wygasa po końcu okresu,
+- premium odblokowuje teorię i materiały premium.
+
+### ⬜ 58. Testy prowizji
+
+Dodać testy obliczania prowizji dla kursów, materiałów i promocji. Testować zaokrąglenia w groszach, minimalną prowizję, maksymalną prowizję i snapshot polityki na transakcji.
+
+### ⬜ 59. Testy webhooków i idempotencji
+
+Dodać testy powtórzonego webhooka, webhooka w złej kolejności, nieznanego provider reference, błędnego podpisu i ponownego przetworzenia po naprawieniu błędu.
+
+---
+
+## 13. Kolejność wdrażania
+
+### ⬜ 60. Etap 1 - fundament mock
+
+Najpierw zbudować centralne modele produktów, cen, checkoutu, transakcji i uprawnień z demo providerem. Nie przepinać jeszcze wszystkich modułów naraz.
+
+### ⬜ 61. Etap 2 - teoria i limity
+
+Podłączyć plany teorii, darmowy limit jednego egzaminu próbnego dziennie i paywall dla płatnych funkcji teorii.
+
+### ⬜ 62. Etap 3 - płatne materiały
+
+Podłączyć zakup pojedynczego materiału i dostęp premium do wybranych materiałów.
+
+### ⬜ 63. Etap 4 - zapis na kurs
+
+Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obecny UX i panel finansów.
+
+### ⬜ 64. Etap 5 - prowizje i wypłaty
+
+Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów.
+
+### ⬜ 65. Etap 6 - realny operator
+
+Dopiero po stabilnym mocku podłączyć realnego operatora płatności przez adapter. Realny operator nie powinien wymuszać zmian w teorii, kursach ani Strefie kierowcy.

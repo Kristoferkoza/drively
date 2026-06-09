@@ -2,6 +2,8 @@
 
 Drively currently supports course-enrollment payments through an internal provider abstraction. The checkout flow is intentionally provider-neutral so a real gateway can be added later without changing the enrollment API shape.
 
+A broader central payment-system backlog is tracked in `docs/payments-backlog.md`. It covers one-off purchases, subscriptions, theory-module paywalls, paid Driver Zone materials, platform commissions and future seller payouts.
+
 ## Current scope
 
 The current implementation covers the initial payment required before a `CourseEnrollment` is created:
