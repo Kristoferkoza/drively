@@ -4,18 +4,23 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Legenda
 
+- `✅ Zrobione` - funkcja ma pierwszy działający wariant zgodny z obecnym etapem projektu.
 - `🟡 Częściowo` - istnieje już fragment modelu, API albo UI, ale nie spełnia docelowego założenia centralnego systemu płatności.
 - `⬜ Do zrobienia` - funkcja nie ma jeszcze docelowego wsparcia.
 
 ---
 
+## Stan po pierwszej implementacji technicznej
+
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Nadal do dopracowania zostają realny operator, webhooki, pełne zamówienia i transakcje, rozbudowane polityki prowizji, konta sprzedających, wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+
 ## 1. Założenia produktowe
 
-### 🟡 1. Centralizacja płatności
+### ✅ 1. Centralizacja płatności
 
 Aktualnie płatność jest powiązana z zapisem na kurs przez `CoursePayment` w module `schools`. Docelowo potrzebny jest osobny moduł `payments`, który obsłuży każdy płatny przypadek: zapis na kurs, zakup materiału, subskrypcję teorii, subskrypcję premium, wyróżnienia ofert i przyszłe płatne funkcje dla szkół.
 
-### ⬜ 2. Jeden katalog produktów i cen
+### 🟡 2. Jeden katalog produktów i cen
 
 Wprowadzić wspólny katalog produktów, np. `PaymentProduct` i `PaymentPrice`, z typami:
 
@@ -29,7 +34,7 @@ Wprowadzić wspólny katalog produktów, np. `PaymentProduct` i `PaymentPrice`, 
 
 Cena powinna mieć kwotę w groszach, walutę, okres rozliczeniowy albo oznaczenie jednorazowości, status aktywności i opcjonalne daty obowiązywania.
 
-### ⬜ 3. Rozdzielenie produktu od uprawnienia
+### ✅ 3. Rozdzielenie produktu od uprawnienia
 
 Zakup nie powinien bezpośrednio odblokowywać UI. Płatność powinna tworzyć uprawnienie, np. `Entitlement`, które opisuje, do czego użytkownik ma dostęp i do kiedy. Dzięki temu frontend i backend mogą sprawdzać dostęp tak samo dla płatności jednorazowych, subskrypcji, kodów promocyjnych, ręcznych grantów i darmowych limitów.
 
@@ -50,7 +55,7 @@ Dla płatności jednorazowych rozróżniać:
 
 ## 2. Obecny stan aplikacji do uwzględnienia
 
-### 🟡 6. Istniejący mock płatności za kurs
+### ✅ 6. Istniejący mock płatności za kurs
 
 `CoursePayment` i `DemoPaymentProvider` obsługują sukces/porażkę przy zapisie na kurs. Do domknięcia zostaje przeniesienie tej logiki do centralnego modułu bez utraty obecnego przepływu zapisu.
 
@@ -58,11 +63,11 @@ Dla płatności jednorazowych rozróżniać:
 
 Panel szkoły pokazuje podsumowanie płatności z kursów. Po centralizacji panel finansów powinien czytać dane z ogólnego systemu płatności, ale nadal prezentować szkołom tylko ich przychody, prowizje i wypłaty.
 
-### 🟡 8. Płatne materiały w Strefie kierowcy
+### ✅ 8. Płatne materiały w Strefie kierowcy
 
 Materiały edukacyjne mają już metadane ceny, `priceType`, `priceAmount`, `purchaseUrl` i flagę pośrednictwa Drively. Do domknięcia zostaje powiązanie materiału z produktem płatniczym oraz obsługa zakupu przez platformę zamiast wyłącznie zewnętrznego linku.
 
-### ⬜ 9. Brak limitów w module teorii
+### ✅ 9. Brak limitów w module teorii
 
 Moduł teorii nie sprawdza aktualnie planu użytkownika ani dziennych limitów. Docelowo backend teorii musi blokować płatne akcje niezależnie od UI.
 
@@ -70,7 +75,7 @@ Moduł teorii nie sprawdza aktualnie planu użytkownika ani dziennych limitów. 
 
 ## 3. Architektura backendu
 
-### ⬜ 10. Nowa aplikacja `payments`
+### ✅ 10. Nowa aplikacja `payments`
 
 Dodać osobną aplikację Django `payments`, która będzie odpowiedzialna za:
 
@@ -85,7 +90,7 @@ Dodać osobną aplikację Django `payments`, która będzie odpowiedzialna za:
 
 Nie rozwijać ogólnego systemu płatności w `apps.schools`, żeby zapis na kurs był tylko jednym z użyć systemu.
 
-### ⬜ 11. Modele bazowe płatności
+### 🟡 11. Modele bazowe płatności
 
 Zaplanować modele:
 
@@ -144,7 +149,7 @@ Istnieje provider dla kursów. Docelowo wspólny `PaymentProvider` powinien obs�
 - obsługę webhooka,
 - przekazanie metadanych prowizji i sprzedającego.
 
-### ⬜ 17. Demo provider dla całego systemu
+### 🟡 17. Demo provider dla całego systemu
 
 Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale na poziomie `payments`, z kontrolowanymi scenariuszami:
 
@@ -174,7 +179,7 @@ Wprowadzić endpoint webhooków z:
 
 ## 5. Prowizje platformy i rozliczenia sprzedających
 
-### ⬜ 20. Polityki prowizji
+### 🟡 20. Polityki prowizji
 
 Dodać `CommissionPolicy`, którą można przypisać do typu produktu, szkoły, autora albo kampanii. Polityka powinna obsługiwać:
 
@@ -185,7 +190,7 @@ Dodać `CommissionPolicy`, którą można przypisać do typu produktu, szkoły, 
 - priorytet reguł,
 - wyłączenie prowizji dla wybranych partnerów.
 
-### ⬜ 21. Domyślna prowizja od kursów
+### ✅ 21. Domyślna prowizja od kursów
 
 Przyjąć jako pierwszy scenariusz produktowy: `2%` wartości zapisu na kurs trafia do Drively, a reszta do szkoły. W modelu nie zapisywać samego procentu jako jedynego źródła prawdy; dla każdej płatności utrwalać snapshot: kwota brutto, prowizja platformy, opłata operatora, kwota netto dla sprzedającego.
 

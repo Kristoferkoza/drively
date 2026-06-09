@@ -2,12 +2,13 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.theory.models import TheoryPracticeAnswer
-from tests.helpers.theory import get_wrong_option_key
+from tests.helpers.theory import get_wrong_option_key, grant_theory_access
 
 pytestmark = pytest.mark.django_db
 
 
 def test_quick_review_endpoint_returns_five_questions_without_answers(user, seeded_questions):
+    grant_theory_access(user)
     client = APIClient()
     client.force_authenticate(user=user)
 
@@ -20,6 +21,7 @@ def test_quick_review_endpoint_returns_five_questions_without_answers(user, seed
 
 
 def test_quick_review_randomizes_mistakes_and_unanswered_pool(user, seeded_questions, monkeypatch):
+    grant_theory_access(user)
     question = seeded_questions.prefetch_related("options").first()
     assert question is not None
     wrong_answer = get_wrong_option_key(question)
@@ -45,6 +47,7 @@ def test_quick_review_randomizes_mistakes_and_unanswered_pool(user, seeded_quest
 
 
 def test_quick_review_answer_is_saved_as_practice_answer(user, seeded_questions):
+    grant_theory_access(user)
     question = seeded_questions.prefetch_related("options").first()
     assert question is not None
 

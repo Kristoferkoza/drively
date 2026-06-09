@@ -1,8 +1,11 @@
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from apps.payments.services import get_theory_access_status, user_has_theory_access
 
 from .constants import (
     DEFAULT_LICENSE_CATEGORY_CODE,
@@ -49,6 +52,18 @@ def get_license_category_code(request) -> str:
     return code
 
 
+def ensure_theory_paid_access(request):
+    if user_has_theory_access(request.user):
+        return
+
+    raise PermissionDenied(
+        {
+            "code": "theory-subscription-required",
+            "detail": "Ta funkcja wymaga aktywnej subskrypcji teorii.",
+        }
+    )
+
+
 class TheoryLicenseCategoryListView(APIView):
     def get(self, request):
         return Response(get_license_categories())
@@ -67,6 +82,10 @@ class TheoryCategoryListView(APIView):
 class TheoryCategoryQuestionListView(generics.ListAPIView):
     serializer_class = QuestionListSerializer
 
+    def list(self, request, *args, **kwargs):
+        ensure_theory_paid_access(request)
+        return super().list(request, *args, **kwargs)
+
     def get_queryset(self):
         category_id = self.kwargs["category_id"]
         if category_id not in THEORY_CATEGORY_IDS:
@@ -81,6 +100,7 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
 
 class TheoryCategoryQuestionAnswerView(APIView):
     def post(self, request, category_id, question_external_id):
+        ensure_theory_paid_access(request)
         if category_id not in THEORY_CATEGORY_IDS:
             raise Http404
 
@@ -108,6 +128,7 @@ class TheoryCategoryQuestionAnswerView(APIView):
 
 class TheoryQuickReviewListView(APIView):
     def get(self, request):
+        ensure_theory_paid_access(request)
         return Response(
             get_quick_review_questions(
                 request.user,
@@ -118,6 +139,7 @@ class TheoryQuickReviewListView(APIView):
 
 class TheoryQuickReviewAnswerView(APIView):
     def post(self, request, question_external_id):
+        ensure_theory_paid_access(request)
         serializer = SubmitMistakeAnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -151,6 +173,7 @@ class TheorySummaryView(APIView):
 
 class TheoryMistakeListView(APIView):
     def get(self, request):
+        ensure_theory_paid_access(request)
         return Response(
             get_theory_mistakes(
                 request.user,
@@ -161,6 +184,7 @@ class TheoryMistakeListView(APIView):
 
 class TheoryMistakeAnswerView(APIView):
     def post(self, request, question_external_id):
+        ensure_theory_paid_access(request)
         serializer = SubmitMistakeAnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -194,6 +218,17 @@ class QuestionListView(generics.ListAPIView):
 
 class ExamSessionCreateView(APIView):
     def post(self, request):
+        access_status = get_theory_access_status(request.user)
+        if not access_status["canCreateExamSession"]:
+            return Response(
+                {
+                    "code": "theory-daily-free-exam-limit",
+                    "detail": "Darmowy limit jednego egzaminu próbnego dziennie został wykorzystany.",
+                    "access": access_status,
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = CreateExamSessionSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
 

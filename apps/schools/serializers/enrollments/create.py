@@ -1,8 +1,10 @@
-from ...services.payment_providers import (
-    PaymentScenario,
-    create_course_enrollment_payment,
+from apps.payments.choices import PaymentScenario
+from apps.payments.services import (
+    create_course_enrollment_checkout,
     normalize_payment_scenario,
 )
+
+from ...models import CoursePayment
 from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
@@ -26,7 +28,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     acceptedTerms = serializers.BooleanField(write_only=True)
     acceptedPolicy = serializers.BooleanField(write_only=True)
     paymentScenario = serializers.ChoiceField(
-        choices=PaymentScenario.choices(),
+        choices=PaymentScenario.choices,
         default=PaymentScenario.SUCCESS.value,
         required=False,
         write_only=True,
@@ -116,11 +118,21 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         )
         total_price = validated_data["totalPrice"]
 
-        payment = create_course_enrollment_payment(
+        checkout = create_course_enrollment_checkout(
             user=request.user,
             course_offer=offer,
             amount=total_price,
             scenario=payment_scenario,
+        ).session
+        payment = CoursePayment.objects.create(
+            user=request.user,
+            course_offer=offer,
+            amount=checkout.amount,
+            provider=checkout.provider,
+            provider_reference=checkout.provider_reference,
+            status=checkout.status,
+            failure_reason=checkout.failure_reason,
+            paid_at=checkout.completed_at,
         )
 
         if payment.status == CoursePaymentStatus.FAILED:

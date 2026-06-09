@@ -1,0 +1,194 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from .choices import (
+    CheckoutSessionStatus,
+    PaymentAccessMode,
+    PaymentBillingPeriod,
+    PaymentEntitlementStatus,
+    PaymentProductType,
+    PaymentProvider,
+    PaymentScenario,
+)
+
+
+class PaymentProduct(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    code = models.SlugField(max_length=100, unique=True)
+    name = models.CharField(max_length=160)
+    description = models.TextField(blank=True)
+    product_type = models.CharField(max_length=40, choices=PaymentProductType.choices)
+    access_mode = models.CharField(max_length=20, choices=PaymentAccessMode.choices)
+    is_active = models.BooleanField(default=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("product_type", "name")
+        indexes = [
+            models.Index(fields=("product_type", "is_active")),
+            models.Index(fields=("access_mode", "is_active")),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class PaymentPrice(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    product = models.ForeignKey(
+        PaymentProduct,
+        related_name="prices",
+        on_delete=models.CASCADE,
+    )
+    code = models.SlugField(max_length=120, unique=True)
+    label = models.CharField(max_length=120)
+    amount = models.PositiveIntegerField()
+    currency = models.CharField(max_length=3, default="PLN")
+    billing_period = models.CharField(
+        max_length=20,
+        choices=PaymentBillingPeriod.choices,
+        default=PaymentBillingPeriod.ONE_TIME,
+    )
+    duration_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    platform_commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("product__product_type", "sort_order", "amount")
+        indexes = [
+            models.Index(fields=("product", "is_active")),
+            models.Index(fields=("billing_period", "is_active")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.product.name} - {self.label}"
+
+
+class PaymentCheckoutSession(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="payment_checkout_sessions",
+        on_delete=models.CASCADE,
+    )
+    product = models.ForeignKey(
+        PaymentProduct,
+        related_name="checkout_sessions",
+        on_delete=models.PROTECT,
+    )
+    price = models.ForeignKey(
+        PaymentPrice,
+        related_name="checkout_sessions",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    provider = models.CharField(
+        max_length=32,
+        choices=PaymentProvider.choices,
+        default=PaymentProvider.DEMO,
+    )
+    provider_reference = models.CharField(max_length=80, unique=True)
+    scenario = models.CharField(
+        max_length=20,
+        choices=PaymentScenario.choices,
+        default=PaymentScenario.SUCCESS,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=CheckoutSessionStatus.choices,
+        default=CheckoutSessionStatus.PENDING,
+    )
+    amount = models.PositiveIntegerField()
+    currency = models.CharField(max_length=3, default="PLN")
+    platform_fee_amount = models.PositiveIntegerField(default=0)
+    seller_amount = models.PositiveIntegerField(default=0)
+    platform_commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
+    source_type = models.CharField(max_length=60, blank=True)
+    source_id = models.CharField(max_length=120, blank=True)
+    source_label = models.CharField(max_length=180, blank=True)
+    access_granted = models.BooleanField(default=False)
+    failure_reason = models.CharField(max_length=255, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=("user", "status", "created_at")),
+            models.Index(fields=("product", "status")),
+            models.Index(fields=("source_type", "source_id")),
+            models.Index(fields=("completed_at",)),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.provider_reference} - {self.status}"
+
+
+class PaymentEntitlement(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="payment_entitlements",
+        on_delete=models.CASCADE,
+    )
+    product = models.ForeignKey(
+        PaymentProduct,
+        related_name="entitlements",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    checkout_session = models.ForeignKey(
+        PaymentCheckoutSession,
+        related_name="entitlements",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    code = models.CharField(max_length=160)
+    label = models.CharField(max_length=160)
+    status = models.CharField(
+        max_length=20,
+        choices=PaymentEntitlementStatus.choices,
+        default=PaymentEntitlementStatus.ACTIVE,
+    )
+    starts_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "code", "checkout_session"),
+                name="uniq_payment_entitlement_source",
+            )
+        ]
+        indexes = [
+            models.Index(fields=("user", "code", "status")),
+            models.Index(fields=("expires_at",)),
+        ]
+
+    @property
+    def is_active_now(self) -> bool:
+        return self.status == PaymentEntitlementStatus.ACTIVE and (
+            self.expires_at is None or self.expires_at > timezone.now()
+        )
+
+    def __str__(self) -> str:
+        return f"{self.user_id}: {self.code}"

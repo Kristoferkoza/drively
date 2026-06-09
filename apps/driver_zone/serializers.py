@@ -30,6 +30,7 @@ from apps.driver_zone.models import (
     DriverZoneTag,
 )
 from apps.driver_zone.validators import validate_driver_zone_submission_policy
+from apps.payments.services import user_has_driver_zone_material_access
 
 
 class DriverZoneSubmissionTagMixin:
@@ -785,6 +786,9 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
     isDrivelyIntermediated = serializers.BooleanField(
         source="is_drively_intermediated",
     )
+    requiresPayment = serializers.SerializerMethodField()
+    hasAccess = serializers.SerializerMethodField()
+    paymentSourceType = serializers.SerializerMethodField()
     commercialLabel = serializers.CharField(source="commercial_label", allow_blank=True)
     commercialLabelLabel = serializers.SerializerMethodField()
     authorRole = serializers.CharField(source="author_role", allow_blank=True)
@@ -904,6 +908,9 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "priceCurrency",
             "purchaseUrl",
             "isDrivelyIntermediated",
+            "requiresPayment",
+            "hasAccess",
+            "paymentSourceType",
             "commercialLabel",
             "commercialLabelLabel",
             "authorRole",
@@ -1019,6 +1026,40 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             organization_name=post.organization_name,
         ).count()
 
+
+    def get_requiresPayment(self, post):
+        return (
+            post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+            and post.is_drively_intermediated
+            and post.price_type in (
+                DriverZoneMaterialPriceType.PAID,
+                DriverZoneMaterialPriceType.FREEMIUM,
+            )
+            and bool(post.price_amount)
+        )
+
+    def get_hasAccess(self, post):
+        if not self.get_requiresPayment(post):
+            return True
+
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return user_has_driver_zone_material_access(request.user, str(post.uuid))
+
+    def get_paymentSourceType(self, post):
+        if not self.get_requiresPayment(post):
+            return ""
+
+        return "driver_zone_material"
+
+    def get_content(self, post):
+        if self.get_requiresPayment(post) and not self.get_hasAccess(post):
+            return post.excerpt
+
+        return post.content
+
     def get_contentFreshnessStatusLabel(self, post):
         if not post.content_freshness_status:
             return ""
@@ -1106,6 +1147,7 @@ def get_material_duration_range_label(minutes):
 
 class DriverZonePostSerializer(serializers.ModelSerializer):
     kindLabel = serializers.CharField(source="get_kind_display")
+    content = serializers.SerializerMethodField()
     authorName = serializers.SerializerMethodField()
     organizationName = serializers.CharField(
         source="organization_name",
@@ -1224,6 +1266,9 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     isDrivelyIntermediated = serializers.BooleanField(
         source="is_drively_intermediated",
     )
+    requiresPayment = serializers.SerializerMethodField()
+    hasAccess = serializers.SerializerMethodField()
+    paymentSourceType = serializers.SerializerMethodField()
     commercialLabel = serializers.CharField(source="commercial_label", allow_blank=True)
     commercialLabelLabel = serializers.SerializerMethodField()
     authorRole = serializers.CharField(source="author_role", allow_blank=True)
@@ -1349,6 +1394,9 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "priceCurrency",
             "purchaseUrl",
             "isDrivelyIntermediated",
+            "requiresPayment",
+            "hasAccess",
+            "paymentSourceType",
             "commercialLabel",
             "commercialLabelLabel",
             "authorRole",
@@ -1390,6 +1438,40 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "updatedAt",
             "expiresAt",
         )
+
+
+    def get_requiresPayment(self, post):
+        return (
+            post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+            and post.is_drively_intermediated
+            and post.price_type in (
+                DriverZoneMaterialPriceType.PAID,
+                DriverZoneMaterialPriceType.FREEMIUM,
+            )
+            and bool(post.price_amount)
+        )
+
+    def get_hasAccess(self, post):
+        if not self.get_requiresPayment(post):
+            return True
+
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return user_has_driver_zone_material_access(request.user, str(post.uuid))
+
+    def get_paymentSourceType(self, post):
+        if not self.get_requiresPayment(post):
+            return ""
+
+        return "driver_zone_material"
+
+    def get_content(self, post):
+        if self.get_requiresPayment(post) and not self.get_hasAccess(post):
+            return post.excerpt
+
+        return post.content
 
     def get_contentFreshnessStatusLabel(self, post):
         if not post.content_freshness_status:

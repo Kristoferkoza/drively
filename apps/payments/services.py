@@ -1,0 +1,418 @@
+import uuid
+from dataclasses import dataclass
+from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
+
+from django.db import transaction
+from django.utils import timezone
+
+from .catalog import get_catalog_items
+from .choices import (
+    CheckoutSessionStatus,
+    PaymentEntitlementStatus,
+    PaymentProductType,
+    PaymentProvider,
+    PaymentScenario,
+)
+from .constants import (
+    COURSE_ENROLLMENT_COMMISSION_RATE,
+    COURSE_ENROLLMENT_PRODUCT_CODE,
+    DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
+    DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
+    PREMIUM_ACCESS_ENTITLEMENT,
+    THEORY_ACCESS_ENTITLEMENT,
+)
+from .models import PaymentCheckoutSession, PaymentEntitlement, PaymentPrice, PaymentProduct
+
+
+@dataclass(frozen=True)
+class CheckoutResult:
+    session: PaymentCheckoutSession
+
+    @property
+    def succeeded(self) -> bool:
+        return self.session.status == CheckoutSessionStatus.SUCCEEDED
+
+
+class PaymentCheckoutError(ValueError):
+    pass
+
+
+def build_provider_reference() -> str:
+    now = timezone.now().strftime("%Y%m%d%H%M%S")
+    suffix = uuid.uuid4().hex[:8].upper()
+    return f"DEMO-{now}-{suffix}"
+
+
+def normalize_payment_scenario(value) -> str:
+    if value in (None, ""):
+        return PaymentScenario.SUCCESS
+    if value not in PaymentScenario.values:
+        raise PaymentCheckoutError("Nieobsługiwany scenariusz płatności testowej.")
+    return value
+
+
+def calculate_platform_fee(amount: int, commission_rate: Decimal) -> int:
+    fee = (Decimal(amount) * commission_rate / Decimal("100")).quantize(
+        Decimal("1"),
+        rounding=ROUND_HALF_UP,
+    )
+    return int(fee)
+
+
+def sync_payment_catalog():
+    for item in get_catalog_items():
+        product, _created = PaymentProduct.objects.update_or_create(
+            code=item["code"],
+            defaults={
+                "name": item["name"],
+                "description": item["description"],
+                "product_type": item["product_type"],
+                "access_mode": item["access_mode"],
+                "is_active": True,
+                "metadata": item.get("metadata", {}),
+            },
+        )
+        for price_data in item["prices"]:
+            PaymentPrice.objects.update_or_create(
+                code=price_data["code"],
+                defaults={
+                    "product": product,
+                    "label": price_data["label"],
+                    "amount": price_data["amount"],
+                    "currency": price_data.get("currency", "PLN"),
+                    "billing_period": price_data["billing_period"],
+                    "duration_days": price_data.get("duration_days"),
+                    "platform_commission_rate": price_data["platform_commission_rate"],
+                    "is_active": price_data.get("is_active", True),
+                    "sort_order": price_data.get("sort_order", 0),
+                    "metadata": price_data.get("metadata", {}),
+                },
+            )
+
+
+def get_product_or_raise(code: str) -> PaymentProduct:
+    try:
+        return PaymentProduct.objects.get(code=code, is_active=True)
+    except PaymentProduct.DoesNotExist as exc:
+        raise PaymentCheckoutError("Produkt płatniczy nie jest dostępny.") from exc
+
+
+def get_price_or_raise(code: str) -> PaymentPrice:
+    try:
+        return PaymentPrice.objects.select_related("product").get(
+            code=code,
+            is_active=True,
+            product__is_active=True,
+        )
+    except PaymentPrice.DoesNotExist as exc:
+        raise PaymentCheckoutError("Cena płatnicza nie jest dostępna.") from exc
+
+
+def create_checkout_session_for_price(
+    *,
+    user,
+    price_code: str,
+    scenario=PaymentScenario.SUCCESS,
+    source_type: str = "",
+    source_id: str = "",
+    source_label: str = "",
+    metadata: dict | None = None,
+) -> CheckoutResult:
+    price = get_price_or_raise(price_code)
+    return create_checkout_session(
+        user=user,
+        product=price.product,
+        price=price,
+        amount=price.amount,
+        currency=price.currency,
+        commission_rate=price.platform_commission_rate,
+        scenario=scenario,
+        source_type=source_type,
+        source_id=source_id,
+        source_label=source_label or price.label,
+        metadata=metadata,
+    )
+
+
+def create_dynamic_checkout_session(
+    *,
+    user,
+    product_code: str,
+    amount: int,
+    commission_rate: Decimal,
+    scenario=PaymentScenario.SUCCESS,
+    source_type: str,
+    source_id: str,
+    source_label: str,
+    metadata: dict | None = None,
+) -> CheckoutResult:
+    product = get_product_or_raise(product_code)
+    return create_checkout_session(
+        user=user,
+        product=product,
+        price=None,
+        amount=amount,
+        currency="PLN",
+        commission_rate=commission_rate,
+        scenario=scenario,
+        source_type=source_type,
+        source_id=source_id,
+        source_label=source_label,
+        metadata=metadata,
+    )
+
+
+@transaction.atomic
+def create_checkout_session(
+    *,
+    user,
+    product: PaymentProduct,
+    price: PaymentPrice | None,
+    amount: int,
+    currency: str,
+    commission_rate: Decimal,
+    scenario=PaymentScenario.SUCCESS,
+    source_type: str = "",
+    source_id: str = "",
+    source_label: str = "",
+    metadata: dict | None = None,
+) -> CheckoutResult:
+    scenario = normalize_payment_scenario(scenario)
+    platform_fee_amount = calculate_platform_fee(amount, commission_rate)
+    status = CheckoutSessionStatus.SUCCEEDED
+    failure_reason = ""
+    completed_at = timezone.now()
+    if scenario == PaymentScenario.FAILURE:
+        status = CheckoutSessionStatus.FAILED
+        failure_reason = "Płatność testowa została odrzucona."
+        completed_at = None
+
+    session = PaymentCheckoutSession.objects.create(
+        user=user,
+        product=product,
+        price=price,
+        provider=PaymentProvider.DEMO,
+        provider_reference=build_provider_reference(),
+        scenario=scenario,
+        status=status,
+        amount=amount,
+        currency=currency,
+        platform_fee_amount=platform_fee_amount,
+        seller_amount=amount - platform_fee_amount,
+        platform_commission_rate=commission_rate,
+        source_type=source_type,
+        source_id=source_id,
+        source_label=source_label,
+        failure_reason=failure_reason,
+        completed_at=completed_at,
+        expires_at=timezone.now() + timedelta(minutes=30),
+        metadata=metadata or {},
+    )
+
+    if session.status == CheckoutSessionStatus.SUCCEEDED:
+        grant_entitlements_for_session(session)
+
+    return CheckoutResult(session=session)
+
+
+def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
+    if session.access_granted:
+        return list(session.entitlements.all())
+
+    product = session.product
+    entitlements = []
+    now = timezone.now()
+    duration_days = session.price.duration_days if session.price_id else None
+    expires_at = now + timedelta(days=duration_days) if duration_days else None
+
+    if product.product_type == PaymentProductType.THEORY_ACCESS:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=THEORY_ACCESS_ENTITLEMENT,
+                label="Pełny dostęp do nauki teorii",
+                expires_at=expires_at,
+            )
+        )
+    elif product.product_type == PaymentProductType.PREMIUM_ACCESS:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=PREMIUM_ACCESS_ENTITLEMENT,
+                label="Drively Premium",
+                expires_at=expires_at,
+            )
+        )
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=THEORY_ACCESS_ENTITLEMENT,
+                label="Pełny dostęp do nauki teorii",
+                expires_at=expires_at,
+            )
+        )
+    elif product.product_type == PaymentProductType.DRIVER_ZONE_MATERIAL:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=get_driver_zone_material_entitlement_code(session.source_id),
+                label=session.source_label or "Materiał edukacyjny premium",
+                expires_at=None,
+            )
+        )
+    elif product.product_type == PaymentProductType.COURSE_ENROLLMENT and session.source_id:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=f"course.enrollment.{session.source_id}",
+                label=session.source_label or "Zapis na kurs prawa jazdy",
+                expires_at=None,
+            )
+        )
+
+    if entitlements:
+        session.access_granted = True
+        session.save(update_fields=("access_granted", "updated_at"))
+
+    return entitlements
+
+
+def create_entitlement(
+    *,
+    session: PaymentCheckoutSession,
+    code: str,
+    label: str,
+    expires_at,
+) -> PaymentEntitlement:
+    entitlement, _created = PaymentEntitlement.objects.update_or_create(
+        user=session.user,
+        code=code,
+        checkout_session=session,
+        defaults={
+            "product": session.product,
+            "label": label,
+            "status": PaymentEntitlementStatus.ACTIVE,
+            "starts_at": session.completed_at or timezone.now(),
+            "expires_at": expires_at,
+            "metadata": {"sourceType": session.source_type, "sourceId": session.source_id},
+        },
+    )
+    return entitlement
+
+
+def get_driver_zone_material_entitlement_code(source_id: str) -> str:
+    return f"driver_zone.material.{source_id}"
+
+
+def get_active_entitlement_codes(user) -> set[str]:
+    now = timezone.now()
+    return set(
+        PaymentEntitlement.objects.filter(
+            user=user,
+            status=PaymentEntitlementStatus.ACTIVE,
+        )
+        .filter(models_active_entitlement_filter(now))
+        .values_list("code", flat=True)
+    )
+
+
+def models_active_entitlement_filter(now):
+    from django.db.models import Q
+
+    return Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+
+
+def user_has_active_entitlement(user, *codes: str) -> bool:
+    if not codes:
+        return False
+
+    now = timezone.now()
+    return PaymentEntitlement.objects.filter(
+        user=user,
+        code__in=codes,
+        status=PaymentEntitlementStatus.ACTIVE,
+    ).filter(models_active_entitlement_filter(now)).exists()
+
+
+def user_has_theory_access(user) -> bool:
+    return user_has_active_entitlement(
+        user,
+        THEORY_ACCESS_ENTITLEMENT,
+        PREMIUM_ACCESS_ENTITLEMENT,
+    )
+
+
+def user_has_driver_zone_material_access(user, source_id: str) -> bool:
+    return user_has_active_entitlement(
+        user,
+        PREMIUM_ACCESS_ENTITLEMENT,
+        get_driver_zone_material_entitlement_code(source_id),
+    )
+
+
+def get_theory_free_exam_attempts_remaining(user, *, today=None) -> int:
+    if user_has_theory_access(user):
+        return 999
+
+    from apps.theory.models import ExamSession
+
+    current_day = today or timezone.localdate()
+    used_attempts = ExamSession.objects.filter(
+        user=user,
+        started_at__date=current_day,
+    ).count()
+    return max(0, 1 - used_attempts)
+
+
+def get_theory_access_status(user) -> dict:
+    has_access = user_has_theory_access(user)
+    remaining = get_theory_free_exam_attempts_remaining(user)
+    return {
+        "hasTheoryAccess": has_access,
+        "hasPremiumAccess": user_has_active_entitlement(user, PREMIUM_ACCESS_ENTITLEMENT),
+        "freeExamAttemptsPerDay": 1,
+        "freeExamAttemptsRemainingToday": remaining if not has_access else 999,
+        "canCreateExamSession": has_access or remaining > 0,
+    }
+
+
+def create_course_enrollment_checkout(
+    *,
+    user,
+    course_offer,
+    amount: int,
+    scenario=PaymentScenario.SUCCESS,
+) -> CheckoutResult:
+    return create_dynamic_checkout_session(
+        user=user,
+        product_code=COURSE_ENROLLMENT_PRODUCT_CODE,
+        amount=amount,
+        commission_rate=COURSE_ENROLLMENT_COMMISSION_RATE,
+        scenario=scenario,
+        source_type="course_enrollment",
+        source_id=str(course_offer.uuid),
+        source_label=course_offer.display_name,
+        metadata={
+            "schoolUuid": str(course_offer.school.uuid),
+            "courseOfferUuid": str(course_offer.uuid),
+            "commissionPolicy": "course_default_2_percent",
+        },
+    )
+
+
+def create_driver_zone_material_checkout(*, user, post, scenario=PaymentScenario.SUCCESS) -> CheckoutResult:
+    if not post.price_amount:
+        raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
+
+    return create_dynamic_checkout_session(
+        user=user,
+        product_code=DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
+        amount=int(post.price_amount),
+        commission_rate=DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
+        scenario=scenario,
+        source_type="driver_zone_material",
+        source_id=str(post.uuid),
+        source_label=post.title,
+        metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
+    )

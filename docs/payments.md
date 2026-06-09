@@ -1,68 +1,138 @@
 # Payments
 
-Drively currently supports course-enrollment payments through an internal provider abstraction. The checkout flow is intentionally provider-neutral so a real gateway can be added later without changing the enrollment API shape.
+Drively ma teraz centralny moduł płatności w `apps/payments`. Pierwsza implementacja jest nadal mockiem developerskim, ale kontrakt jest wspólny dla zapisu na kurs, subskrypcji teorii, Drively Premium i płatnych materiałów w Strefie kierowcy.
 
-A broader central payment-system backlog is tracked in `docs/payments-backlog.md`. It covers one-off purchases, subscriptions, theory-module paywalls, paid Driver Zone materials, platform commissions and future seller payouts.
+Szerszy plan dalszego rozwoju jest w `docs/payments-backlog.md`.
 
-## Current scope
+## Aktualny zakres
 
-The current implementation covers the initial payment required before a `CourseEnrollment` is created:
+Centralny system obejmuje:
 
-1. The student confirms checkout terms and policy.
-2. The enrollment serializer calculates the final amount from the offer and selected extras.
-3. The payment service calls the active provider through `BasePaymentProvider`.
-4. The normalized result is persisted as `CoursePayment`.
-5. A successful payment creates the enrollment and links the payment to it.
-6. A failed payment keeps the payment record for audit/debugging but does not create the enrollment.
+1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
+2. sesje checkoutu (`PaymentCheckoutSession`),
+3. uprawnienia użytkownika (`PaymentEntitlement`),
+4. mock provider z kontrolowanym scenariuszem sukcesu albo odrzucenia,
+5. snapshot prowizji platformy na checkout session,
+6. API produktów, checkoutów, uprawnień i podsumowania dostępu,
+7. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy.
 
-## Provider abstraction
+Nie ma jeszcze realnego operatora, webhooków, odnowień subskrypcji, zwrotów ani wypłat do sprzedających. Te elementy zostają kolejnymi etapami z backlogu.
 
-Provider integration code lives in:
+## Produkty MVP
+
+Katalog jest seedowany migracją `apps/payments/migrations/0001_initial.py` i synchronizowany w seedzie demo przez `sync_payment_catalog()`.
+
+Aktualne produkty:
+
+- `course-enrollment` - jednorazowy zapis na kurs prawa jazdy,
+- `theory-access` - subskrypcja modułu teorii,
+- `drively-premium` - subskrypcja premium obejmująca teorię i materiały premium,
+- `driver-zone-material-lifetime` - jednorazowy zakup materiału edukacyjnego przez Drively.
+
+Aktualne ceny teorii:
+
+- `theory-14-days` - 2 tygodnie,
+- `theory-monthly` - miesiąc,
+- `theory-quarterly` - 3 miesiące,
+- `theory-yearly` - rok.
+
+Aktualne ceny premium:
+
+- `premium-monthly` - miesiąc,
+- `premium-yearly` - rok.
+
+## API
+
+Endpointy centralnego systemu:
 
 ```text
-apps/schools/services/payment_providers.py
+GET  /api/v1/payments/products/
+POST /api/v1/payments/checkout-sessions/
+GET  /api/v1/payments/checkout-sessions/<uuid>/
+GET  /api/v1/payments/entitlements/
+GET  /api/v1/payments/access/
 ```
 
-The important contracts are:
-
-- `PaymentProviderRequest` - checkout input passed to a provider,
-- `PaymentProviderResult` - normalized result stored by Drively,
-- `BasePaymentProvider` - interface for future provider implementations,
-- `DemoPaymentProvider` - local/demo implementation used today,
-- `create_course_enrollment_payment()` - domain helper used by checkout.
-
-`CoursePayment.provider` is now a provider code instead of a hard-coded mock marker. Supported codes are:
-
-- `DEMO` - local/demo provider used for development and manual tests,
-- `MANUAL` - reserved for future staff-recorded payments,
-- `EXTERNAL` - reserved for future external gateway integrations.
-
-## Demo scenarios
-
-The public checkout UI does not expose provider controls. For development and tests, the enrollment API accepts an optional `paymentScenario` field:
+Checkout planu subskrypcyjnego:
 
 ```json
 {
+  "priceCode": "theory-monthly"
+}
+```
+
+Checkout płatnego materiału w Strefie kierowcy:
+
+```json
+{
+  "sourceType": "driver_zone_material",
+  "sourceUuid": "..."
+}
+```
+
+W testach i seedach można wymusić scenariusz odrzucenia płatności:
+
+```json
+{
+  "priceCode": "theory-monthly",
   "paymentScenario": "failure"
 }
 ```
 
-Supported values:
+## Uprawnienia
 
-- `success` - creates a successful demo payment,
-- `failure` - creates a failed demo payment and rejects enrollment.
+Płatność nie powinna bezpośrednio sterować UI. Udany checkout tworzy uprawnienia:
 
-If the field is omitted, `success` is used.
+- `theory.full_access` - pełny dostęp do modułu teorii,
+- `premium.full_access` - Drively Premium,
+- `driver_zone.material.<uuid>` - dożywotni dostęp do konkretnego materiału,
+- `course.enrollment.<uuid>` - audytowe uprawnienie powiązane z zapisem na kurs.
 
-## Future provider integration
+Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczególnie dla modułu teorii i płatnych materiałów.
 
-A real provider should be added by implementing `BasePaymentProvider` and selecting it in `get_course_enrollment_payment_provider()`. The provider should return only normalized data in `PaymentProviderResult`; gateway-specific payloads should be stored in a separate audit/event model if needed instead of leaking into enrollment serializers.
+## Moduł teorii
 
-Future work may add:
+Darmowy użytkownik może wykonać jedno podejście do egzaminu próbnego dziennie. Po wykorzystaniu limitu `POST /api/v1/theory/exam-sessions/` zwraca `403` z kodem `theory-daily-free-exam-limit`.
 
-- external payment sessions and redirect URLs,
-- webhooks,
-- manual reconciliation,
-- installments,
-- invoices,
-- refunds and corrections.
+Funkcje płatne wymagające `theory.full_access` albo `premium.full_access`:
+
+- pytania w kategoriach,
+- odpowiedzi w quizach kategorii,
+- szybka powtórka,
+- odpowiedzi w szybkiej powtórce,
+- lista błędów,
+- poprawianie błędów.
+
+`GET /api/v1/payments/access/` zwraca aktualny stan dostępu i dzienny limit darmowego egzaminu próbnego.
+
+## Zapis na kurs
+
+Publiczny zapis na kurs używa teraz centralnego checkoutu przez `create_course_enrollment_checkout()`. `CoursePayment` pozostaje projekcją finansową dla istniejącego panelu szkoły i historii zapisów.
+
+Domyślna prowizja platformy od zapisu na kurs wynosi `2%`. Dla każdej sesji utrwalany jest snapshot:
+
+- `platform_commission_rate`,
+- `platform_fee_amount`,
+- `seller_amount`.
+
+Dzięki temu późniejsza zmiana polityki prowizji nie zmieni historycznych rozliczeń.
+
+## Strefa kierowcy
+
+Materiały edukacyjne oznaczone jako płatne albo freemium i pośredniczone przez Drively (`isDrivelyIntermediated`) mogą być kupowane przez centralny checkout. Po zakupie użytkownik dostaje uprawnienie `driver_zone.material.<uuid>`. Aktywne `premium.full_access` odblokowuje również płatne materiały premium obsługiwane przez platformę.
+
+Serializer postów zwraca pola:
+
+- `requiresPayment`,
+- `hasAccess`,
+- `paymentSourceType`.
+
+## Prowizje
+
+Pierwszy etap utrwala prowizję jako snapshot na sesji checkoutu:
+
+- zapisy na kurs: `2%`,
+- materiały Strefy kierowcy: `10%`,
+- subskrypcje teorii i premium: `0%`, bo są produktami platformy.
+
+Docelowe modele `CommissionPolicy`, `SellerAccount`, `Payout` i `Refund` pozostają do wdrożenia w kolejnych etapach.

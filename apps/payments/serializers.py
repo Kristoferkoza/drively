@@ -1,0 +1,235 @@
+from rest_framework import serializers
+
+from apps.driver_zone.choices import (
+    DriverZoneMaterialPriceType,
+    DriverZonePostKind,
+    DriverZonePostStatus,
+)
+from apps.driver_zone.models import DriverZonePost
+
+from .choices import PaymentScenario
+from .models import PaymentCheckoutSession, PaymentEntitlement, PaymentPrice, PaymentProduct
+from .services import (
+    PaymentCheckoutError,
+    create_checkout_session_for_price,
+    create_driver_zone_material_checkout,
+    get_theory_access_status,
+)
+
+
+class PaymentPriceSerializer(serializers.ModelSerializer):
+    billingPeriod = serializers.CharField(source="billing_period")
+    durationDays = serializers.IntegerField(source="duration_days", allow_null=True)
+    platformCommissionRate = serializers.DecimalField(
+        source="platform_commission_rate",
+        max_digits=5,
+        decimal_places=2,
+        coerce_to_string=False,
+    )
+
+    class Meta:
+        model = PaymentPrice
+        fields = (
+            "uuid",
+            "code",
+            "label",
+            "amount",
+            "currency",
+            "billingPeriod",
+            "durationDays",
+            "platformCommissionRate",
+        )
+
+
+class PaymentProductSerializer(serializers.ModelSerializer):
+    productType = serializers.CharField(source="product_type")
+    accessMode = serializers.CharField(source="access_mode")
+    prices = PaymentPriceSerializer(many=True)
+
+    class Meta:
+        model = PaymentProduct
+        fields = (
+            "uuid",
+            "code",
+            "name",
+            "description",
+            "productType",
+            "accessMode",
+            "prices",
+        )
+
+
+class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
+    productCode = serializers.CharField(source="product.code")
+    productName = serializers.CharField(source="product.name")
+    productType = serializers.CharField(source="product.product_type")
+    priceCode = serializers.CharField(source="price.code", allow_null=True)
+    priceLabel = serializers.CharField(source="price.label", allow_null=True)
+    providerReference = serializers.CharField(source="provider_reference")
+    platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
+    sellerAmount = serializers.IntegerField(source="seller_amount")
+    platformCommissionRate = serializers.DecimalField(
+        source="platform_commission_rate",
+        max_digits=5,
+        decimal_places=2,
+        coerce_to_string=False,
+    )
+    sourceType = serializers.CharField(source="source_type", allow_blank=True)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True)
+    sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
+    accessGranted = serializers.BooleanField(source="access_granted")
+    failureReason = serializers.CharField(source="failure_reason", allow_blank=True)
+    checkoutUrl = serializers.SerializerMethodField()
+    completedAt = serializers.DateTimeField(source="completed_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = PaymentCheckoutSession
+        fields = (
+            "uuid",
+            "productCode",
+            "productName",
+            "productType",
+            "priceCode",
+            "priceLabel",
+            "provider",
+            "providerReference",
+            "status",
+            "amount",
+            "currency",
+            "platformFeeAmount",
+            "sellerAmount",
+            "platformCommissionRate",
+            "sourceType",
+            "sourceId",
+            "sourceLabel",
+            "accessGranted",
+            "failureReason",
+            "checkoutUrl",
+            "completedAt",
+            "createdAt",
+        )
+
+    def get_checkoutUrl(self, session):
+        return f"/platnosci/{session.uuid}"
+
+
+class PaymentEntitlementSerializer(serializers.ModelSerializer):
+    startsAt = serializers.DateTimeField(source="starts_at")
+    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
+    productCode = serializers.CharField(source="product.code", allow_null=True)
+    checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid", allow_null=True)
+
+    class Meta:
+        model = PaymentEntitlement
+        fields = (
+            "uuid",
+            "code",
+            "label",
+            "status",
+            "startsAt",
+            "expiresAt",
+            "productCode",
+            "checkoutSessionUuid",
+        )
+
+
+class PaymentAccessSummarySerializer(serializers.Serializer):
+    hasTheoryAccess = serializers.BooleanField()
+    hasPremiumAccess = serializers.BooleanField()
+    freeExamAttemptsPerDay = serializers.IntegerField()
+    freeExamAttemptsRemainingToday = serializers.IntegerField()
+    canCreateExamSession = serializers.BooleanField()
+
+
+class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
+    priceCode = serializers.SlugField(max_length=120, required=False, allow_blank=True)
+    sourceType = serializers.ChoiceField(
+        choices=(
+            ("", "Brak"),
+            ("driver_zone_material", "Materiał w Strefie kierowcy"),
+        ),
+        default="",
+        required=False,
+    )
+    sourceUuid = serializers.UUIDField(required=False, allow_null=True)
+    paymentScenario = serializers.ChoiceField(
+        choices=PaymentScenario.choices,
+        default=PaymentScenario.SUCCESS,
+        required=False,
+        write_only=True,
+    )
+
+    default_error_messages = {
+        "missing_product": "Wybierz plan albo płatny materiał.",
+        "missing_source": "Wybierz materiał do zakupu.",
+        "invalid_material": "Materiał nie jest dostępny do zakupu przez Drively.",
+    }
+
+    def validate(self, attrs):
+        price_code = attrs.get("priceCode", "")
+        source_type = attrs.get("sourceType", "")
+        source_uuid = attrs.get("sourceUuid")
+
+        if price_code:
+            return attrs
+
+        if source_type == "driver_zone_material" and source_uuid:
+            return attrs
+
+        raise serializers.ValidationError(self.error_messages["missing_product"])
+
+    def create(self, validated_data):
+        request = self.context["request"]
+        scenario = validated_data.get("paymentScenario", PaymentScenario.SUCCESS)
+        price_code = validated_data.get("priceCode", "")
+
+        try:
+            if price_code:
+                return create_checkout_session_for_price(
+                    user=request.user,
+                    price_code=price_code,
+                    scenario=scenario,
+                ).session
+
+            return self.create_material_checkout(
+                user=request.user,
+                source_uuid=validated_data.get("sourceUuid"),
+                scenario=scenario,
+            )
+        except PaymentCheckoutError as exc:
+            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+
+    def create_material_checkout(self, *, user, source_uuid, scenario):
+        if not source_uuid:
+            raise serializers.ValidationError({"sourceUuid": [self.error_messages["missing_source"]]})
+
+        post = (
+            DriverZonePost.objects.filter(
+                uuid=source_uuid,
+                kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+                status=DriverZonePostStatus.PUBLISHED,
+                price_type__in=(
+                    DriverZoneMaterialPriceType.PAID,
+                    DriverZoneMaterialPriceType.FREEMIUM,
+                ),
+                is_drively_intermediated=True,
+            )
+            .first()
+        )
+        if not post:
+            raise serializers.ValidationError({"sourceUuid": [self.error_messages["invalid_material"]]})
+
+        return create_driver_zone_material_checkout(
+            user=user,
+            post=post,
+            scenario=scenario,
+        ).session
+
+
+class PaymentAccessSummaryResponseSerializer(serializers.Serializer):
+    theory = PaymentAccessSummarySerializer()
+
+
+def serialize_payment_access_summary(user):
+    return {"theory": get_theory_access_status(user)}

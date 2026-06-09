@@ -5,6 +5,7 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.payments.services import create_checkout_session_for_price, sync_payment_catalog
 from apps.theory.constants import TOTAL_QUESTIONS
 
 from .driver_zone import create_demo_driver_zone_posts
@@ -32,6 +33,7 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         )
 
     reset_demo_users()
+    sync_payment_catalog()
     now = timezone.now()
     users = create_demo_users()
 
@@ -82,6 +84,12 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         questions=questions,
         started_at=now - timedelta(days=2, minutes=22),
         wrong_orders=set(),
+    )
+    create_checkout_session_for_price(
+        user=users["perfect"],
+        price_code="premium-yearly",
+        source_type="demo_seed",
+        source_label="Demo Premium",
     )
 
     if with_admin:

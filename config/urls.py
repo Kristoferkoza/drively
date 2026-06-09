@@ -11,6 +11,7 @@ urlpatterns = [
     path("api/v1/auth/", include("apps.users.urls")),
     path("api/v1/theory/", include("apps.theory.urls")),
     path("api/v1/licensing/", include("apps.licensing.urls")),
+    path("api/v1/payments/", include("apps.payments.urls")),
     path("api/v1/schools/", include("apps.schools.urls")),
     path("api/v1/dashboard/", include("apps.schools.dashboard_urls")),
     path("api/v1/driver-zone/", include("apps.driver_zone.urls")),

@@ -1,0 +1,179 @@
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.driver_zone.choices import (
+    DriverZoneCourseStage,
+    DriverZoneLearningCategory,
+    DriverZoneMaterialDifficultyLevel,
+    DriverZoneMaterialPriceType,
+    DriverZoneMaterialType,
+    DriverZonePostKind,
+    DriverZonePostStatus,
+)
+from apps.driver_zone.models import DriverZonePost
+from apps.payments.constants import (
+    PREMIUM_ACCESS_ENTITLEMENT,
+    THEORY_ACCESS_ENTITLEMENT,
+)
+from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement
+from apps.schools.models import (
+    CourseEnrollment,
+    CoursePayment,
+    CoursePaymentStatus,
+    DrivingSchool,
+    SchoolCourseOffer,
+)
+from tests.helpers.schools import get_category
+
+pytestmark = pytest.mark.django_db
+
+
+def authenticated_client(user):
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client
+
+
+def test_payment_products_list_exposes_theory_and_premium_plans(user):
+    response = authenticated_client(user).get("/api/v1/payments/products/")
+
+    assert response.status_code == 200
+    product_codes = {item["code"] for item in response.data}
+    assert "theory-access" in product_codes
+    assert "drively-premium" in product_codes
+    theory = next(item for item in response.data if item["code"] == "theory-access")
+    assert {price["code"] for price in theory["prices"]} == {
+        "theory-14-days",
+        "theory-monthly",
+        "theory-quarterly",
+        "theory-yearly",
+    }
+
+
+def test_checkout_session_for_theory_plan_grants_entitlement(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "SUCCEEDED"
+    assert response.data["checkoutUrl"].startswith("/platnosci/")
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        expires_at__gt=timezone.now(),
+    ).exists()
+
+
+def test_failed_checkout_session_does_not_grant_entitlement(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly", "paymentScenario": "failure"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "FAILED"
+    assert not PaymentEntitlement.objects.filter(user=user).exists()
+
+
+def test_premium_checkout_grants_premium_and_theory_access(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "premium-yearly"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert {
+        entitlement.code for entitlement in PaymentEntitlement.objects.filter(user=user)
+    } == {PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT}
+
+
+def test_driver_zone_material_checkout_grants_lifetime_access(user):
+    post = DriverZonePost.objects.create(
+        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+        status=DriverZonePostStatus.PUBLISHED,
+        title="Premium: parkowanie równoległe",
+        excerpt="Praktyczny materiał premium dla kursantów.",
+        content="Pełna treść premium dla kursantów przygotowujących się do egzaminu." * 3,
+        material_type=DriverZoneMaterialType.ARTICLE,
+        learning_category=DriverZoneLearningCategory.PRACTICAL_EXAM,
+        course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
+        price_type=DriverZoneMaterialPriceType.PAID,
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=45,
+        learning_goal="Przygotować manewr parkowania.",
+        price_amount=39,
+        price_currency="PLN",
+        is_drively_intermediated=True,
+        published_at=timezone.now(),
+    )
+
+    client = authenticated_client(user)
+    locked_response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        {
+            "sourceType": "driver_zone_material",
+            "sourceUuid": str(post.uuid),
+        },
+        format="json",
+    )
+    unlocked_response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    assert locked_response.status_code == 200
+    assert locked_response.data["requiresPayment"] is True
+    assert locked_response.data["hasAccess"] is False
+    assert locked_response.data["content"] == post.excerpt
+    assert unlocked_response.status_code == 200
+    assert unlocked_response.data["hasAccess"] is True
+    assert unlocked_response.data["content"] == post.content
+    assert response.status_code == 201
+    assert response.data["status"] == "SUCCEEDED"
+    assert response.data["amount"] == 39
+    assert response.data["platformFeeAmount"] == 4
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        code=f"driver_zone.material.{post.uuid}",
+        expires_at__isnull=True,
+    ).exists()
+
+
+def test_course_enrollment_uses_central_checkout_session(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="central-course@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    school = DrivingSchool.objects.create(name="OSK Centralne Platnosci", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=get_category("B"),
+        base_price=4000,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    response = authenticated_client(user).post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    payment = CoursePayment.objects.get(enrollment=enrollment)
+    checkout = PaymentCheckoutSession.objects.get(provider_reference=payment.provider_reference)
+    assert checkout.product.code == "course-enrollment"
+    assert checkout.platform_fee_amount == 80
+    assert checkout.seller_amount == 3920
+    assert payment.status == CoursePaymentStatus.SUCCEEDED

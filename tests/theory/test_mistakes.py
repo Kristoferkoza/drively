@@ -7,12 +7,13 @@ from apps.theory.services import (
     finish_exam_session,
     submit_exam_answer,
 )
-from tests.helpers.theory import get_wrong_snapshot_option_key
+from tests.helpers.theory import get_wrong_snapshot_option_key, grant_theory_access
 
 pytestmark = pytest.mark.django_db
 
 
 def test_theory_mistakes_endpoint_returns_quiz_questions_without_answers(user, seeded_questions):
+    grant_theory_access(user)
     session = create_exam_session(user)
     first_question = session.session_questions.all()[0]
     wrong_answer = get_wrong_snapshot_option_key(first_question)
@@ -49,6 +50,7 @@ def test_theory_mistakes_endpoint_returns_quiz_questions_without_answers(user, s
 
 
 def test_correct_mistake_quiz_answer_removes_question_from_active_mistakes(user, seeded_questions):
+    grant_theory_access(user)
     session = create_exam_session(user)
     first_question = session.session_questions.all()[0]
     wrong_answer = get_wrong_snapshot_option_key(first_question)
@@ -86,6 +88,7 @@ def test_correct_mistake_quiz_answer_removes_question_from_active_mistakes(user,
 
 
 def test_theory_mistakes_endpoint_hides_other_users_mistakes(user, seeded_questions):
+    grant_theory_access(user)
     other_user = user.__class__.objects.create_user(
         email="other-mistakes@example.com",
         password="StrongPass123!",

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.theory",
     "apps.licensing",
+    "apps.payments",
     "apps.schools",
     "apps.driver_zone",
 ]
