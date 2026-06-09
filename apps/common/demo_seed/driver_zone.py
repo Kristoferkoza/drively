@@ -28,13 +28,17 @@ def get_demo_driver_zone_tags(slugs: list[str]):
     tag_labels = {
         "aplikowanie": "Aplikowanie",
         "bezpieczenstwo": "Bezpieczeństwo",
+        "bledy-egzaminacyjne": "Błędy egzaminacyjne",
         "checklista": "Checklista",
         "dostawy-miejskie": "Dostawy miejskie",
         "egzamin-praktyczny": "Egzamin praktyczny",
+        "egzamin": "Egzamin",
         "egzamin-teoretyczny": "Egzamin teoretyczny",
         "formalnosci": "Formalności",
+        "kariera": "Kariera",
         "karta-kierowcy": "Karta kierowcy",
         "kod-95": "Kod 95",
+        "kwalifikacje": "Kwalifikacje",
         "kurier": "Kurier",
         "manewry": "Manewry",
         "material-pdf": "PDF",
@@ -42,6 +46,8 @@ def get_demo_driver_zone_tags(slugs: list[str]):
         "motocykle": "Motocykle",
         "parkowanie": "Parkowanie",
         "pierwsza-jazda": "Pierwsza jazda",
+        "pierwsza-praca": "Pierwsza praca",
+        "plan-nauki": "Plan nauki",
         "po-egzaminie": "Po egzaminie",
         "praca-kierowcy": "Praca kierowcy",
         "przewoz-osob": "Przewóz osób",
@@ -75,8 +81,6 @@ def get_demo_driver_zone_post_expires_at(item):
         return item.get("expires_at")
 
     return item.get("expires_at", published_at + timedelta(days=30))
-
-
 
 
 def get_demo_content_freshness_metadata(item, now):
@@ -567,6 +571,254 @@ def create_demo_driver_zone_posts(
             "license_category": "B",
             "tags": ["stres", "egzamin-praktyczny", "checklista"],
             "published_at": now - timedelta(days=9, hours=3),
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Checklist przed egzaminem teoretycznym",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 12,
+            "learning_goal": (
+                "Kursant wie, co sprawdzić przed wejściem na egzamin teoretyczny i jak rozplanować krótką powtórkę."
+            ),
+            "practice_tasks": (
+                "Sprawdź dokument tożsamości, godzinę egzaminu, zasady logowania na stanowisku i trzy działy teorii, które najczęściej mylisz."
+            ),
+            "recommended_after_problem": "Niepewność przed teorią, brak planu powtórki albo pomyłki w pytaniach z pierwszeństwa.",
+            "excerpt": (
+                "Krótka lista rzeczy do sprawdzenia przed teorią: dokument, "
+                "czas, zasady egzaminu i ostatnia powtórka tematów ryzykownych."
+            ),
+            "content": (
+                "Checklist pomaga kursantowi ograniczyć chaos przed egzaminem "
+                "teoretycznym. Zawiera kroki organizacyjne, krótką powtórkę "
+                "najważniejszych zasad i wskazówki, czego nie zostawiać na ostatnią chwilę."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/checklist-egzamin-teoretyczny",
+            "license_category": "B",
+            "tags": ["egzamin", "egzamin-teoretyczny", "checklista"],
+            "published_at": now - timedelta(days=4, hours=6),
+            "rating_average": "4.70",
+            "rating_count": 24,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Checklist przed egzaminem praktycznym",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 14,
+            "learning_goal": (
+                "Kursant ma uporządkowaną listę dokumentów, zasad dojazdu i tematów do powtórzenia z instruktorem przed praktyką."
+            ),
+            "practice_tasks": (
+                "Dzień przed egzaminem przygotuj dokument, okulary lub soczewki, potwierdź godzinę i zapisz trzy manewry do krótkiej powtórki."
+            ),
+            "recommended_after_problem": "Stres organizacyjny, brak dokumentów albo niepewność co zabrać na egzamin praktyczny.",
+            "excerpt": (
+                "Praktyczna lista kontrolna przed jazdą egzaminacyjną: dokumenty, "
+                "dojazd, okulary, przygotowanie auta i krótka powtórka manewrów."
+            ),
+            "content": (
+                "Materiał porządkuje ostatnie przygotowania do egzaminu praktycznego. "
+                "Może być używany przez kursanta samodzielnie albo jako punkt rozmowy "
+                "z instruktorem podczas jazdy kontrolnej."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/checklist-egzamin-praktyczny",
+            "license_category": "B",
+            "tags": ["egzamin", "egzamin-praktyczny", "checklista"],
+            "published_at": now - timedelta(days=4, hours=3),
+            "rating_average": "4.80",
+            "rating_count": 31,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Najczęstsze błędy na egzaminie praktycznym",
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimated_learning_minutes": 26,
+            "learning_goal": (
+                "Kursant rozpoznaje najczęstsze błędy egzaminacyjne i wie, które sytuacje omówić z instruktorem na jeździe kontrolnej."
+            ),
+            "practice_tasks": (
+                "Wybierz dwa błędy z listy i poproś instruktora o celowe przećwiczenie ich w ruchu miejskim lub na placu."
+            ),
+            "recommended_after_problem": "Niezdany egzamin praktyczny, błąd na rondzie, wymuszenie pierwszeństwa albo zbyt późna obserwacja.",
+            "excerpt": (
+                "Baza typowych problemów: pierwszeństwo, obserwacja, ronda, "
+                "parkowanie, przygotowanie do jazdy i tor jazdy."
+            ),
+            "content": (
+                "Materiał jest punktem startowym do rozmowy po niezdanym egzaminie "
+                "albo przed jazdą kontrolną. Każdy błąd opisuje objaw, możliwą "
+                "przyczynę i praktyczny sposób przećwiczenia z instruktorem."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/najczestsze-bledy-egzaminacyjne",
+            "license_category": "B",
+            "tags": ["bledy-egzaminacyjne", "egzamin-praktyczny", "stres"],
+            "published_at": now - timedelta(days=6, hours=5),
+            "rating_average": "4.50",
+            "rating_count": 17,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Plan ostatniego tygodnia przed egzaminem",
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 18,
+            "learning_goal": (
+                "Kursant potrafi rozłożyć powtórkę teorii, jazdę kontrolną, sen i formalności w ostatnim tygodniu przed terminem."
+            ),
+            "practice_tasks": (
+                "Wpisz w kalendarzu dzień powtórki teorii, jazdę kontrolną, przygotowanie dokumentów i godzinę spokojnego dojazdu."
+            ),
+            "recommended_after_problem": "Chaos w ostatnich dniach, zbyt dużo powtórek naraz albo brak czasu na odpoczynek przed egzaminem.",
+            "excerpt": (
+                "Gotowy harmonogram na siedem dni przed egzaminem: teoria, "
+                "jazda kontrolna, dokumenty, sen i spokojny dojazd."
+            ),
+            "content": (
+                "Plan nie zastępuje indywidualnych zaleceń instruktora, ale pomaga "
+                "rozłożyć przygotowanie na kilka mniejszych kroków. Dzięki temu "
+                "ostatnie dni nie są tylko nerwową powtórką wszystkiego naraz."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/ostatni-tydzien-przed-egzaminem",
+            "license_category": "B",
+            "tags": ["plan-nauki", "egzamin", "checklista"],
+            "published_at": now - timedelta(days=8, hours=7),
+            "rating_average": "4.30",
+            "rating_count": 9,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Jak zostać kierowcą zawodowym po kategorii B",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 24,
+            "learning_goal": (
+                "Użytkownik rozumie różnicę między prostymi ofertami po kat. B a ścieżką do kategorii C, C+E lub D."
+            ),
+            "practice_tasks": (
+                "Porównaj trzy oferty pracy i wypisz wymagania, których jeszcze nie spełniasz: kategoria, doświadczenie, badania albo dokumenty."
+            ),
+            "recommended_after_problem": "Użytkownik zdał egzamin i chce wejść w pracę za kierownicą, ale nie wie od czego zacząć.",
+            "excerpt": (
+                "Przewodnik po pierwszych decyzjach zawodowych: dostawy, kurierka, "
+                "transport ciężki, przewóz osób i kwalifikacje dodatkowe."
+            ),
+            "content": (
+                "Materiał pokazuje możliwe ścieżki po zdobyciu prawa jazdy. "
+                "Porównuje szybki start na kat. B z dalszym rozwojem przez kategorie "
+                "C, C+E i D oraz wskazuje dokumenty, które pojawiają się w ofertach pracy."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/jak-zostac-kierowca-zawodowym",
+            "license_category": "B",
+            "tags": ["kariera", "praca-kierowcy", "pierwsza-praca"],
+            "published_at": now - timedelta(days=10, hours=1),
+            "rating_average": "4.20",
+            "rating_count": 14,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Kod 95, karta kierowcy i kwalifikacje zawodowe",
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.THEORY,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimated_learning_minutes": 32,
+            "learning_goal": (
+                "Użytkownik zna podstawowe pojęcia związane z kwalifikacjami zawodowymi i wie, o co pytać szkołę lub pracodawcę."
+            ),
+            "practice_tasks": (
+                "Zapisz trzy dokumenty, które pojawiają się w interesujących Cię ofertach, i sprawdź, czy dotyczą kategorii C, C+E lub D."
+            ),
+            "recommended_after_problem": "Kandydat widzi wymagania typu kod 95 albo karta kierowcy i nie wie, co oznaczają w praktyce.",
+            "excerpt": (
+                "Słownik kwalifikacji zawodowych: kod 95, karta kierowcy, "
+                "badania, kwalifikacja wstępna i szkolenie okresowe."
+            ),
+            "content": (
+                "Materiał zbiera najważniejsze pojęcia potrzebne przy planowaniu "
+                "pracy zawodowej w transporcie. Nie zastępuje porady formalnej, "
+                "ale pomaga zadać właściwe pytania przed wyborem kursu lub oferty pracy."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/kwalifikacje-zawodowe-kierowcy",
+            "license_category": "C",
+            "tags": ["kariera", "kwalifikacje", "kod-95", "karta-kierowcy"],
+            "published_at": now - timedelta(days=12, hours=2),
+            "rating_average": "4.10",
+            "rating_count": 11,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Pierwsza praca jako kierowca - dokumenty i rozmowa",
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
+            "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 20,
+            "learning_goal": (
+                "Użytkownik wie, jak przygotować dokumenty, pytania do rekrutera i listę warunków do sprawdzenia w pierwszej pracy."
+            ),
+            "practice_tasks": (
+                "Przed rozmową wypisz pytania o typ umowy, system pracy, wdrożenie, rozliczanie tras, auto służbowe i wymagane dokumenty."
+            ),
+            "recommended_after_problem": "Pierwsza aplikacja do pracy kierowcy, brak doświadczenia albo niepewność jak czytać ofertę.",
+            "excerpt": (
+                "Checklista pierwszej aplikacji: dokumenty, pytania do firmy, "
+                "typ umowy, system pracy i elementy, na które warto uważać."
+            ),
+            "content": (
+                "Materiał wspiera osoby, które po kursie chcą wejść w pierwszą pracę "
+                "za kierownicą. Pomaga przygotować rozmowę, porównać oferty i zwrócić "
+                "uwagę na warunki, które często decydują o jakości pracy."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/pierwsza-praca-kierowcy",
+            "license_category": "B",
+            "tags": ["kariera", "pierwsza-praca", "aplikowanie"],
+            "published_at": now - timedelta(days=13, hours=2),
+            "rating_average": "4.00",
+            "rating_count": 7,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
