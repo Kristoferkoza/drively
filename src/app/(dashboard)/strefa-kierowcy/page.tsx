@@ -11,9 +11,10 @@ import { driverZoneRoutes } from '@/lib/routes';
 import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSection';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
+import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
 import { getDriverZonePosts } from './lib/api';
-import { DRIVER_ZONE_SECTIONS } from './lib/utils';
+import { DRIVER_ZONE_SECTIONS, DRIVER_ZONE_TOPICS } from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Strefa kierowcy',
@@ -58,6 +59,8 @@ export default async function DriverZonePage() {
             </DashboardHeader>
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
+
+            <DriverZoneTopicGrid topics={DRIVER_ZONE_TOPICS} />
 
             <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
 

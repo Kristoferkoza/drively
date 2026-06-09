@@ -1,7 +1,9 @@
 import {
     BriefcaseBusiness,
+    ClipboardCheck,
     FileText,
     GraduationCap,
+    Route,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -90,6 +92,16 @@ export interface DriverZoneSectionDefinition {
     actionLabel: string;
     emptyTitle: string;
     emptyDescription: string;
+}
+
+export interface DriverZoneTopicDefinition {
+    id: string;
+    title: string;
+    description: string;
+    icon: LucideIcon;
+    color: BgIconColor;
+    href: string;
+    actionLabel: string;
 }
 
 export const getDriverZoneKindLabel = (kind: DriverZonePostKind): string => {
@@ -224,6 +236,33 @@ const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {
     emptyDescription:
         'Po akceptacji przez moderację nowe oferty pracy pojawią się w tej sekcji.',
 };
+
+const DRIVER_ZONE_EXAM_TOPIC: DriverZoneTopicDefinition = {
+    id: 'exam',
+    title: 'Egzamin',
+    description:
+        'Checklisty, najczęstsze błędy, plan ostatniego tygodnia i materiały do teorii oraz praktyki w jednym miejscu.',
+    icon: ClipboardCheck,
+    color: 'blue',
+    href: driverZoneRoutes.exam.format(),
+    actionLabel: 'Przejdź do egzaminu',
+};
+
+const DRIVER_ZONE_CAREER_TOPIC: DriverZoneTopicDefinition = {
+    id: 'career',
+    title: 'Kariera kierowcy',
+    description:
+        'Ścieżki zawodowe po kategoriach, kwalifikacje dodatkowe i pierwsze kroki w pracy kierowcy.',
+    icon: Route,
+    color: 'green',
+    href: driverZoneRoutes.careerGuide.format(),
+    actionLabel: 'Zobacz ścieżki kariery',
+};
+
+export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
+    DRIVER_ZONE_EXAM_TOPIC,
+    DRIVER_ZONE_CAREER_TOPIC,
+];
 
 export const DRIVER_ZONE_SECTIONS: DriverZoneSectionDefinition[] = [
     DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION,

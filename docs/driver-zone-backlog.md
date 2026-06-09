@@ -72,35 +72,13 @@ Użytkownik ustawia alert, np. „kat. B, Warszawa, praca weekendowa” albo „
 
 Jeśli użytkownik ma w profilu kategorię prawa jazdy, miasto i status kursu, można pokazywać mu trafniejsze oferty.
 
-### ⬜ 47. Sekcja „Jak zostać kierowcą zawodowym?”
-
-Osobna podstrona w Strefie kierowcy z wyjaśnieniem ścieżki wejścia w zawodowe prowadzenie pojazdów.
-
 ---
 
 ## 5. Ścieżki kariery kierowcy
 
-### ⬜ 48. Przewodnik kariery po kategoriach
-
-Opis ścieżek:
-
-- kat. B → dostawca/kurier/przedstawiciel,
-- kat. C → kierowca ciężarówki,
-- kat. C+E → transport ciężki/międzynarodowy,
-- kat. D → kierowca autobusu,
-- kat. T → rolnictwo/specjalistyczne.
-
 ### ⬜ 49. Kalkulator „co muszę zdobyć?”
 
 Użytkownik wybiera cel, np. „chcę jeździć ciężarówką za granicą”, a system pokazuje wymagania: kategoria, kwalifikacje, badania, dokumenty.
-
-### ⬜ 50. Porównanie ścieżek zawodowych
-
-Tabela: wymagania, koszt wejścia, czas zdobycia uprawnień, potencjalne zarobki, typ pracy, plusy/minusy.
-
-### ⬜ 51. Baza kwalifikacji dodatkowych
-
-Opis: kod 95, karta kierowcy, kwalifikacja wstępna, szkolenie okresowe, badania psychologiczne, badania lekarskie.
 
 ### ⬜ 52. Checklisty dla kandydatów do pracy
 
@@ -114,21 +92,9 @@ Poradniki praktyczne: jak wygląda dzień pracy, jak przygotować auto, jak rozm
 
 ## 6. Egzamin i przygotowanie praktyczne
 
-### ⬜ 54. Sekcja „Egzamin”
+### 🟡 57. Baza najczęstszych błędów
 
-Docelowo osobny kafelek w hubie. Zawiera poradniki, checklisty, błędy, materiały i statystyki.
-
-### ⬜ 55. Checklist przed egzaminem teoretycznym
-
-Co trzeba mieć, jak wygląda egzamin, ile trwa, jaka jest struktura pytań.
-
-### ⬜ 56. Checklist przed egzaminem praktycznym
-
-Dokumenty, okulary/soczewki jeśli wymagane, przyjazd wcześniej, przygotowanie mentalne, rzeczy zabronione.
-
-### ⬜ 57. Baza najczęstszych błędów
-
-Artykuły i krótkie karty: wymuszenie pierwszeństwa, zła obserwacja, złe przygotowanie do jazdy, nieprawidłowy tor jazdy, błędy na rondach, parkowanie.
+Sekcja `Egzamin` pokazuje karty najczęstszych błędów i seed zawiera materiał zbiorczy. Do domknięcia zostaje osobna edytowalna baza artykułów/kart błędów z możliwością rozbudowy przez moderatorów albo autorów.
 
 ### ⬜ 58. Mapy trudnych miejsc egzaminacyjnych
 
@@ -141,10 +107,6 @@ Materiały edukacyjne z trasami i opisem trudnych punktów.
 ### ⬜ 60. Symulacja „czy jestem gotowy?”
 
 Krótka ankieta: liczba godzin, opanowane manewry, błędy, stres, opinia instruktora. Wynik: gotowość niska/średnia/wysoka i sugestie materiałów.
-
-### ⬜ 61. Plan ostatniego tygodnia przed egzaminem
-
-Gotowy harmonogram: powtórka teorii, jazda próbna, sen, dokumenty, najczęstsze błędy.
 
 ### ⬜ 62. Po niezdanym egzaminie
 
