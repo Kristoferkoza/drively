@@ -1,0 +1,49 @@
+import { NextResponse } from 'next/server';
+
+import { z } from 'zod';
+
+import { parseApiErrorMessage } from '@/lib/api-errors';
+import { paymentCheckoutSessionSchema } from '@/lib/payments/schemas';
+import { api } from '@/server';
+import { paymentsApiPaths } from '@/server/api-paths/payments';
+
+export const dynamic = 'force-dynamic';
+
+const checkoutSessionRequestSchema = z.object({
+    priceCode: z.string().min(1).optional(),
+    sourceType: z.enum(['driver_zone_material']).optional(),
+    sourceUuid: z.uuid().optional(),
+    paymentScenario: z.enum(['success', 'failure']).optional(),
+});
+
+export async function POST(request: Request) {
+    const body = await request.json().catch(() => null);
+    const parsedBody = checkoutSessionRequestSchema.safeParse(body);
+
+    if (!parsedBody.success) {
+        return NextResponse.json(
+            { message: 'Nieprawidłowe dane płatności.' },
+            { status: 400 },
+        );
+    }
+
+    const response = await api.post(
+        paymentsApiPaths.checkoutSessions.format(),
+        parsedBody.data,
+    );
+
+    if (!response.ok) {
+        return NextResponse.json(
+            {
+                message: await parseApiErrorMessage(
+                    response,
+                    'Nie udało się utworzyć płatności.',
+                ),
+            },
+            { status: response.status },
+        );
+    }
+
+    const data = await response.json();
+    return NextResponse.json(paymentCheckoutSessionSchema.parse(data));
+}

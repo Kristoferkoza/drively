@@ -29,6 +29,7 @@ import {
     getDriverZoneMaterialPriceSummary,
     getDriverZonePostDetailsHref,
 } from '../lib/utils';
+import { DriverZoneMaterialCheckoutButton } from './DriverZoneMaterialCheckoutButton';
 
 interface DriverZoneMaterialComparisonProps {
     materials: DriverZonePost[];
@@ -167,25 +168,35 @@ const MaterialMobileCard = ({ material }: { material: DriverZonePost }) => (
                     </Link>
                 </Button>
 
-                {material.purchaseUrl && (
-                    <Button
-                        asChild
+                {material.requiresPayment ? (
+                    <DriverZoneMaterialCheckoutButton
+                        postUuid={material.uuid}
+                        hasAccess={material.hasAccess}
                         size="sm"
                         variant="outline"
                         className="w-full sm:w-auto"
-                    >
-                        <a
-                            href={material.purchaseUrl}
-                            target="_blank"
-                            rel="noreferrer"
+                    />
+                ) : (
+                    material.purchaseUrl && (
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="w-full sm:w-auto"
                         >
-                            Przejdź do oferty
-                            <ExternalLink
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </a>
-                    </Button>
+                            <a
+                                href={material.purchaseUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                Przejdź do oferty
+                                <ExternalLink
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            </a>
+                        </Button>
+                    )
                 )}
             </div>
         </CardContent>
@@ -367,22 +378,31 @@ export const DriverZoneMaterialComparison = ({
                                                     Szczegóły
                                                 </Link>
                                             </Button>
-                                            {material.purchaseUrl && (
-                                                <Button
-                                                    asChild
+                                            {material.requiresPayment ? (
+                                                <DriverZoneMaterialCheckoutButton
+                                                    postUuid={material.uuid}
+                                                    hasAccess={material.hasAccess}
                                                     size="sm"
                                                     variant="outline"
-                                                >
-                                                    <a
-                                                        href={
-                                                            material.purchaseUrl
-                                                        }
-                                                        target="_blank"
-                                                        rel="noreferrer"
+                                                />
+                                            ) : (
+                                                material.purchaseUrl && (
+                                                    <Button
+                                                        asChild
+                                                        size="sm"
+                                                        variant="outline"
                                                     >
-                                                        Oferta
-                                                    </a>
-                                                </Button>
+                                                        <a
+                                                            href={
+                                                                material.purchaseUrl
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
+                                                            Oferta
+                                                        </a>
+                                                    </Button>
+                                                )
                                             )}
                                         </div>
                                     </TableCell>

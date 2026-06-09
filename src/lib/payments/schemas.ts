@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+export const paymentPriceSchema = z.object({
+    uuid: z.uuid(),
+    code: z.string().min(1),
+    label: z.string().min(1),
+    amount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    billingPeriod: z.string().min(1),
+    durationDays: z.number().int().positive().nullable(),
+    platformCommissionRate: z.number().nonnegative(),
+});
+
+export const paymentProductSchema = z.object({
+    uuid: z.uuid(),
+    code: z.string().min(1),
+    name: z.string().min(1),
+    description: z.string(),
+    productType: z.enum([
+        'COURSE_ENROLLMENT',
+        'THEORY_ACCESS',
+        'PREMIUM_ACCESS',
+        'DRIVER_ZONE_MATERIAL',
+    ]),
+    accessMode: z.enum(['ONE_TIME', 'LIFETIME', 'SUBSCRIPTION']),
+    prices: z.array(paymentPriceSchema),
+});
+
+export const paymentProductListSchema = z.array(paymentProductSchema);
+
+export const paymentCheckoutSessionSchema = z.object({
+    uuid: z.uuid(),
+    productCode: z.string().min(1),
+    productName: z.string().min(1),
+    productType: z.string().min(1),
+    priceCode: z.string().nullable(),
+    priceLabel: z.string().nullable(),
+    provider: z.string().min(1),
+    providerReference: z.string().min(1),
+    status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED']),
+    amount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    platformFeeAmount: z.number().int().nonnegative(),
+    sellerAmount: z.number().int().nonnegative(),
+    platformCommissionRate: z.number().nonnegative(),
+    sourceType: z.string(),
+    sourceId: z.string(),
+    sourceLabel: z.string(),
+    accessGranted: z.boolean(),
+    failureReason: z.string(),
+    checkoutUrl: z.string().min(1),
+    completedAt: z.string().nullable(),
+    createdAt: z.string().min(1),
+});
+
+export const paymentAccessSummarySchema = z.object({
+    theory: z.object({
+        hasTheoryAccess: z.boolean(),
+        hasPremiumAccess: z.boolean(),
+        freeExamAttemptsPerDay: z.number().int().nonnegative(),
+        freeExamAttemptsRemainingToday: z.number().int().nonnegative(),
+        canCreateExamSession: z.boolean(),
+    }),
+});
+
+export type PaymentPrice = z.infer<typeof paymentPriceSchema>;
+export type PaymentProduct = z.infer<typeof paymentProductSchema>;
+export type PaymentCheckoutSession = z.infer<
+    typeof paymentCheckoutSessionSchema
+>;
+export type PaymentAccessSummary = z.infer<typeof paymentAccessSummarySchema>;

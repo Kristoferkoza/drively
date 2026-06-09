@@ -1,4 +1,14 @@
+import { LockKeyhole } from 'lucide-react';
+
 import { SectionHeader } from '@/components/SectionHeader';
+import { Badge } from '@/components/ui/badge';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 
 import { getTheoryCategoryHref } from '../lib/categories';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
@@ -8,16 +18,41 @@ import { CategoryListItem } from './CategoryListItem';
 interface TheoryCategoriesSectionProps {
     modules: TheoryModule[];
     licenseCategoryCode: string;
+    hasTheoryAccess: boolean;
 }
 
 export const TheoryCategoriesSection = ({
     modules,
     licenseCategoryCode,
+    hasTheoryAccess,
 }: TheoryCategoriesSectionProps) => (
     <div className="space-y-3">
-        <SectionHeader label="Kategorie pytań" />
+        <div className="flex items-center justify-between gap-3">
+            <SectionHeader label="Kategorie pytań" />
+            {!hasTheoryAccess && <Badge variant="secondary">Subskrypcja</Badge>}
+        </div>
 
-        {modules.length > 0 ? (
+        {!hasTheoryAccess ? (
+            <Card>
+                <CardHeader className="gap-1">
+                    <CardTitle className="flex items-center gap-2">
+                        <LockKeyhole className="text-primary size-5 shrink-0" />
+                        Kategorie są częścią płatnego modułu teorii
+                    </CardTitle>
+                    <CardDescription>
+                        Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka po
+                        kategoriach, szybka powtórka i praca na błędach wymagają
+                        aktywnej subskrypcji.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground text-sm">
+                        Wybierz jeden z planów powyżej, aby odblokować pełną naukę
+                        teorii dla wybranej kategorii prawa jazdy.
+                    </p>
+                </CardContent>
+            </Card>
+        ) : modules.length > 0 ? (
             <div className="space-y-2">
                 {modules.map((module) => (
                     <CategoryListItem
@@ -33,8 +68,7 @@ export const TheoryCategoriesSection = ({
         ) : (
             <div className="border-border bg-card rounded-lg border p-4">
                 <p className="text-muted-foreground text-sm">
-                    Nie udało się pobrać kategorii pytań. Spróbuj ponownie za
-                    chwilę.
+                    Nie udało się pobrać kategorii pytań. Spróbuj ponownie za chwilę.
                 </p>
             </div>
         )}

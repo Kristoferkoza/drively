@@ -4,18 +4,23 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Legenda
 
+- `✅ Zrobione` - funkcja ma pierwszy działający wariant zgodny z obecnym etapem projektu.
 - `🟡 Częściowo` - istnieje już fragment UI, API helper albo dokumentacji, ale nie spełnia jeszcze docelowego wymagania.
 - `⬜ Do zrobienia` - funkcja nie ma jeszcze docelowego wsparcia.
 
 ---
 
+## Stan po pierwszej implementacji technicznej
+
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Do kolejnych etapów zostają pełna strona porównania planów, historia płatności, zarządzanie subskrypcją, anulowania, faktury, zwroty i panele rozliczeń dla szkół oraz autorów.
+
 ## 1. Założenia UX
 
-### 🟡 1. Provider-neutral checkout
+### ✅ 1. Provider-neutral checkout
 
 Aktualny checkout kursu jest provider-neutral i nie pokazuje wyboru operatora. Do domknięcia zostaje wydzielenie wspólnego checkoutu używanego przez kursy, subskrypcje teorii, premium i płatne materiały.
 
-### ⬜ 2. Jeden wzorzec płatnego dostępu
+### 🟡 2. Jeden wzorzec płatnego dostępu
 
 Wprowadzić wspólny sposób prezentacji płatnych funkcji:
 
@@ -26,7 +31,7 @@ Wprowadzić wspólny sposób prezentacji płatnych funkcji:
 - status aktywnej subskrypcji,
 - link do historii płatności.
 
-### ⬜ 3. Backend jako źródło decyzji o dostępie
+### ✅ 3. Backend jako źródło decyzji o dostępie
 
 Frontend może ukrywać lub wygaszać elementy UI, ale decyzja o tym, czy użytkownik ma dostęp, musi pochodzić z backendu. Komponenty powinny czytać pola typu `hasAccess`, `requiresPayment`, `requiredEntitlement`, `remainingFreeAttempts`, `nextFreeAttemptAt`.
 
@@ -34,7 +39,7 @@ Frontend może ukrywać lub wygaszać elementy UI, ale decyzja o tym, czy użytk
 
 ## 2. Wspólne komponenty i routing
 
-### ⬜ 4. Trasy płatności
+### 🟡 4. Trasy płatności
 
 Dodać spójne route builders dla:
 
@@ -46,7 +51,7 @@ Dodać spójne route builders dla:
 - historii płatności użytkownika,
 - zarządzania subskrypcją.
 
-### ⬜ 5. Wspólny checkout
+### 🟡 5. Wspólny checkout
 
 Wydzielić checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
 
@@ -58,7 +63,7 @@ Wydzielić checkout podobny do obecnego `CourseCheckout`, ale niezależny od kur
 - regulaminy,
 - przekierowanie do operatora albo mockowy sukces.
 
-### ⬜ 6. Komponenty planów
+### 🟡 6. Komponenty planów
 
 Dodać:
 
@@ -70,7 +75,7 @@ Dodać:
 
 Stosować tylko `font-normal` i `font-bold`.
 
-### ⬜ 7. Komponenty paywalla
+### 🟡 7. Komponenty paywalla
 
 Dodać:
 
@@ -86,7 +91,7 @@ Komponenty powinny przyjmować dane z API, a nie same wyliczać uprawnienia.
 
 ## 3. Nauka teorii - darmowe i płatne funkcje
 
-### ⬜ 8. Darmowy limit egzaminu próbnego
+### ✅ 8. Darmowy limit egzaminu próbnego
 
 Darmowy użytkownik może wykonać jedno podejście do egzaminu próbnego dziennie. Na stronie `/teoria` i `/teoria/egzamin-probny` pokazać:
 
@@ -95,7 +100,7 @@ Darmowy użytkownik może wykonać jedno podejście do egzaminu próbnego dzienn
 - że aktywna sesja nie zużywa kolejnego podejścia,
 - CTA do subskrypcji, gdy limit jest wyczerpany.
 
-### ⬜ 9. Strona wyboru planu teorii
+### 🟡 9. Strona wyboru planu teorii
 
 Dodać stronę z planami:
 
@@ -107,7 +112,7 @@ Dodać stronę z planami:
 
 Tabela powinna porównywać dostęp do egzaminów, błędów, kategorii, historii, statystyk, planu nauki i materiałów premium.
 
-### ⬜ 10. Płatne funkcje teorii
+### 🟡 10. Płatne funkcje teorii
 
 Za subskrypcją ukryć albo ograniczyć:
 
@@ -130,7 +135,7 @@ Darmowe powinny pozostać:
 - przykładowe pytania,
 - podstawowy wynik ostatnich podejść.
 
-### ⬜ 12. Status subskrypcji w teorii
+### 🟡 12. Status subskrypcji w teorii
 
 Na dashboardzie teorii pokazać małą kartę statusu:
 
@@ -152,7 +157,7 @@ Dodać dedykowaną stronę premium, która jasno pokazuje różnicę między:
 - premium z teorią i materiałami,
 - pojedynczym zakupem materiału.
 
-### ⬜ 14. Materiały dostępne w premium
+### 🟡 14. Materiały dostępne w premium
 
 Na kartach materiałów pokazywać oznaczenia:
 
@@ -169,11 +174,11 @@ Dodać widok listujący materiały dostępne w premium, z filtrami po typie mate
 
 ## 5. Płatne materiały w Strefie kierowcy
 
-### 🟡 16. Porównywarka materiałów
+### ✅ 16. Porównywarka materiałów
 
 Porównywarka pokazuje płatne i freemium materiały, ceny i linki CTA. Do domknięcia zostaje podpięcie platformowego checkoutu i statusu dostępu użytkownika.
 
-### ⬜ 17. Szczegóły płatnego materiału
+### ✅ 17. Szczegóły płatnego materiału
 
 Na szczegółach materiału pokazywać preview, cenę, autora, status weryfikacji, warunki dostępu i CTA:
 

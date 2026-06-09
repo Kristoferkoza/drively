@@ -44,6 +44,7 @@ import {
 } from '../lib/utils';
 import { CompletedMaterialButton } from './CompletedMaterialButton';
 import { DriverZoneContentReportDialog } from './DriverZoneContentReportDialog';
+import { DriverZoneMaterialCheckoutButton } from './DriverZoneMaterialCheckoutButton';
 import { MaterialRatingControl } from './MaterialRatingControl';
 import { SavedJobOfferButton } from './SavedJobOfferButton';
 import { SavedMaterialButton } from './SavedMaterialButton';
@@ -1067,7 +1068,14 @@ export const DriverZonePostDetails = ({ post }: DriverZonePostDetailsProps) => {
                                 </Button>
                             )}
 
-                            {post.purchaseUrl && (
+                            {post.requiresPayment && (
+                                <DriverZoneMaterialCheckoutButton
+                                    postUuid={post.uuid}
+                                    hasAccess={post.hasAccess}
+                                />
+                            )}
+
+                            {post.purchaseUrl && !post.requiresPayment && (
                                 <Button asChild variant="outline">
                                     <Link
                                         href={getDriverZoneCtaRedirectHref(

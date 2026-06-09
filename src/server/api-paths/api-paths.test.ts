@@ -6,6 +6,7 @@ import { dashboardApiPaths } from './dashboard';
 import { driverZoneApiPaths } from './driver-zone';
 import { licensingApiPaths } from './licensing';
 import { myCoursesApiPaths } from './my-courses';
+import { paymentsApiPaths } from './payments';
 import { schoolsApiPaths } from './schools';
 import { theoryApiPaths } from './theory';
 
@@ -41,6 +42,19 @@ describe('api path builders', () => {
         assert.equal(
             licensingApiPaths.categories.format(),
             '/api/v1/licensing/categories/',
+        );
+    });
+
+    it('formats payment paths', () => {
+        assert.equal(
+            paymentsApiPaths.products.format(),
+            '/api/v1/payments/products/',
+        );
+        assert.equal(
+            paymentsApiPaths.checkoutSession.format({
+                sessionUuid: 'session-uuid',
+            }),
+            '/api/v1/payments/checkout-sessions/session-uuid/',
         );
     });
 

@@ -2,13 +2,19 @@
 
 The theory module lives under `src/app/(dashboard)/teoria/` and covers four user-facing flows:
 
-Payment-related theory access is planned in `docs/payments-backlog.md`: free users should keep one trial-exam attempt per day, while unlimited exams, deeper mistake review, advanced statistics, study plans and premium material access should be guarded by backend-provided entitlements.
+Payment-related theory access is implemented through central payment helpers. The dashboard reads `getPaymentAccessSummary()` and `getPaymentProducts()`: free users keep one trial-exam attempt per day, while category practice, quick review, mistake review and additional exam attempts require `theory.full_access` or `premium.full_access` returned by the backend.
 
 - `/teoria` dashboard with progress, quick modes, categories and exam attempt history,
 - `/teoria/egzamin-probny` timed trial exam,
 - `/teoria/szybka-powtorka` adaptive quick review,
 - `/teoria/twoje-bledy` active mistake review,
 - `/teoria/kategorie/[categoryId]` category-scoped practice.
+
+## Payment access UI
+
+`TheoryAccessCard` renders the current access state, remaining daily free exam attempt and available theory/premium plans. Browser checkout calls go through `POST /api/payments/checkout-sessions`; the component only uses backend product data and the returned `checkoutUrl`.
+
+`TheoryQuickModesSection` receives the backend access summary and disables paid modes when the user has no active entitlement. `TheoryCategoriesSection` renders a paywall card instead of category links for free users, because the backend also blocks those endpoints.
 
 ## Backend-backed flows
 

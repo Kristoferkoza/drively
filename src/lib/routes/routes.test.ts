@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { driverZoneRoutes } from './driver-zone';
 import { myCourseRoutes } from './my-courses';
+import { paymentRoutes } from './payments';
 import { appendQueryString, routePath } from './path';
 import { schoolRoutes } from './schools';
 import { searchRoutes } from './search';
@@ -84,6 +85,13 @@ describe('application route builders', () => {
                 courseUuid: 'course-uuid',
             }),
             '/wyszukiwarka/kursy/course-uuid/platnosc/sukces',
+        );
+    });
+
+    it('formats payment routes', () => {
+        assert.equal(
+            paymentRoutes.checkoutResult.format({ sessionUuid: 'session uuid' }),
+            '/platnosci/session%20uuid',
         );
     });
 

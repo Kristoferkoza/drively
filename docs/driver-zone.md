@@ -136,3 +136,7 @@ src/app/(dashboard)/strefa-kierowcy/
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.
 
 The remaining product backlog is tracked in [`driver-zone-backlog.md`](driver-zone-backlog.md). Update it in the same patch that completes or starts a Driver Zone backlog item.
+
+## Payments integration
+
+Paid or freemium materials that are sold through Drively now use the central payments frontend. Post schemas expose `requiresPayment`, `hasAccess` and `paymentSourceType`. `DriverZoneMaterialCheckoutButton` calls `POST /api/payments/checkout-sessions` for platform purchases, while external `purchaseUrl` buttons remain only for materials that are not handled by Drively checkout. The comparison page and material details both use the same purchase boundary.

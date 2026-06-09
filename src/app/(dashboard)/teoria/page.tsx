@@ -4,11 +4,14 @@ import { BookOpen } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { getPaymentAccessSummary, getPaymentProducts } from '@/lib/payments';
+
 import { ProgressCard } from './components/ProgressCard';
 import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
 import { TheoryExamAttemptsSection } from './components/TheoryExamAttemptsSection';
 import { TheoryLicenseCategorySelect } from './components/TheoryLicenseCategorySelect';
 import { TheoryQuickModesSection } from './components/TheoryQuickModesSection';
+import { TheoryAccessCard } from './components/payments/TheoryAccessCard';
 import { getTheoryCategories } from './lib/categories';
 import { getExamAttempts } from './lib/exam-attempts';
 import {
@@ -35,11 +38,14 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
             licenseCategories,
         );
 
-    const [summary, examAttempts, categories] = await Promise.all([
-        getTheorySummary(selectedLicenseCategoryCode),
-        getExamAttempts(selectedLicenseCategoryCode),
-        getTheoryCategories(selectedLicenseCategoryCode),
-    ]);
+    const [summary, examAttempts, categories, paymentAccess, paymentProducts] =
+        await Promise.all([
+            getTheorySummary(selectedLicenseCategoryCode),
+            getExamAttempts(selectedLicenseCategoryCode),
+            getTheoryCategories(selectedLicenseCategoryCode),
+            getPaymentAccessSummary(),
+            getPaymentProducts(),
+        ]);
 
     return (
         <div className="space-y-6">
@@ -60,9 +66,15 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
                 accuracy={summary.accuracy}
             />
 
+            <TheoryAccessCard
+                access={paymentAccess.theory}
+                products={paymentProducts}
+            />
+
             <TheoryQuickModesSection
                 mistakesCount={summary.mistakesCount}
                 licenseCategoryCode={selectedLicenseCategoryCode}
+                access={paymentAccess.theory}
             />
 
             <TheoryExamAttemptsSection
@@ -73,6 +85,7 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
             <TheoryCategoriesSection
                 modules={categories}
                 licenseCategoryCode={selectedLicenseCategoryCode}
+                hasTheoryAccess={paymentAccess.theory.hasTheoryAccess}
             />
         </div>
     );

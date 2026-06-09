@@ -1,53 +1,98 @@
 # Payments
 
-The frontend checkout remains provider-neutral. The public payment page does not expose a provider selector or demo controls; it submits the student's course selection and consent state to the backend enrollment endpoint.
+Frontend korzysta teraz z centralnego mock checkoutu backendowego. Płatności są provider-neutral: UI nie zna szczegółów operatora, tylko tworzy checkout i przechodzi na zwrócony `checkoutUrl`.
 
-A broader frontend payment backlog is tracked in `docs/payments-backlog.md`. It covers reusable checkout UI, theory paywalls, subscription plan pages, premium access, paid Driver Zone materials, user billing views and school/author settlement screens.
+Szerszy frontendowy backlog jest w `docs/payments-backlog.md`.
+
+## Aktualny zakres
+
+Wdrożony frontend obejmuje:
+
+1. route builder `paymentRoutes.checkoutResult`,
+2. backend API path builders dla `payments`,
+3. serwerowe helpery `getPaymentProducts()`, `getPaymentAccessSummary()` i `getPaymentCheckoutSession()`,
+4. frontendowy route handler `POST /api/payments/checkout-sessions`,
+5. stronę statusu płatności `/platnosci/[sessionUuid]`,
+6. kartę planów w module teorii,
+7. paywall kategorii, szybkiej powtórki i błędów w teorii,
+8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy.
+
+Realny operator, historia płatności użytkownika, zarządzanie subskrypcją, faktury, zwroty i panele rozliczeń pozostają do wdrożenia.
+
+## Checkout z frontendu
+
+Browser components nie wołają bezpośrednio backendu Django. Tworzenie checkoutu przechodzi przez route handler:
+
+```text
+POST /api/payments/checkout-sessions
+```
+
+Przykład wyboru planu:
+
+```json
+{
+  "priceCode": "theory-monthly"
+}
+```
+
+Przykład zakupu materiału:
+
+```json
+{
+  "sourceType": "driver_zone_material",
+  "sourceUuid": "..."
+}
+```
+
+Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`.
+
+## Moduł teorii
+
+Dashboard `/teoria` pobiera produkty i podsumowanie dostępu z centralnego API płatności. Karta `TheoryAccessCard` pokazuje:
+
+- dzienny darmowy limit egzaminu próbnego,
+- plany teorii: 2 tygodnie, miesiąc, 3 miesiące i rok,
+- plany Drively Premium,
+- status aktywnej subskrypcji.
+
+`TheoryQuickModesSection` korzysta z backendowego `access` i blokuje szybkie tryby, gdy użytkownik nie ma subskrypcji. Egzamin próbny zostaje dostępny tylko wtedy, gdy backend zwróci `canCreateExamSession=true`. `TheoryCategoriesSection` pokazuje paywall zamiast linków do kategorii, gdy użytkownik nie ma dostępu do teorii.
+
+## Strefa kierowcy
+
+Schematy postów w Strefie kierowcy obsługują pola:
+
+- `requiresPayment`,
+- `hasAccess`,
+- `paymentSourceType`.
+
+`DriverZoneMaterialCheckoutButton` tworzy centralny checkout dla materiałów, które są płatne przez Drively. Szczegóły materiału i porównywarka pokazują ten przycisk dla materiałów wymagających płatności, a zewnętrzny link zakupu zostaje tylko dla materiałów bez platformowego checkoutu.
+
+## Strona statusu płatności
+
+`/platnosci/[sessionUuid]` pobiera status checkoutu z backendu i pokazuje:
+
+- produkt,
+- źródło albo nazwę planu,
+- status,
+- kwotę,
+- prowizję platformy,
+- kwotę dla sprzedawcy,
+- komunikat błędu dla płatności odrzuconej.
+
+Na razie strona działa jako mock confirmation page; po podłączeniu realnego operatora powinna obsłużyć też powrót z redirectu, odświeżanie statusu i stany oczekiwania.
 
 ## Course checkout flow
 
-The checkout page lives under:
+Zapis na kurs dalej korzysta z istniejącego flow:
 
 ```text
 src/app/(dashboard)/wyszukiwarka/kursy/[uuid]/platnosc/
 ```
 
-The main server action is:
-
-```text
-createCourseEnrollmentAction
-```
-
-It posts to:
+Serwerowa akcja `createCourseEnrollmentAction` wysyła dane do:
 
 ```text
 POST /api/v1/schools/course-offers/{course_uuid}/enroll/
 ```
 
-Required payload fields:
-
-- `selectedInstructorUuid`,
-- `selectedExtraUuids`,
-- `acceptedTerms`,
-- `acceptedPolicy`.
-
-The backend calculates the final price, processes the payment through its provider abstraction, and creates the enrollment only after a successful payment.
-
-## Demo/test scenario support
-
-The server action schema accepts an optional `paymentScenario` value for tests and demo tooling:
-
-- `success`,
-- `failure`.
-
-The production checkout component does not pass this field. When omitted, the backend uses the successful default scenario of the active provider.
-
-## Response handling
-
-A successful response may contain a payment provider reference. The checkout page forwards it to the success screen as a query param so the student can see the confirmation reference.
-
-Failed payments are returned as normal API validation errors and shown through the same toast path as other checkout errors.
-
-## Future work
-
-Future frontend payment work should keep browser components independent from provider-specific payloads. External gateway sessions, redirect URLs or hosted checkout links should be represented by backend-defined response fields and handled in a small checkout boundary instead of leaking provider details into course pages.
+Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kształt odpowiedzi, więc frontend kursu nie potrzebuje dodatkowego kodu kompatybilności.
