@@ -37,8 +37,12 @@ const getPaymentStatusLabel = (status: PaymentCheckoutSession['status']) => {
             return 'Odrzucona';
         case 'PENDING':
             return 'Oczekuje';
+        case 'REQUIRES_ACTION':
+            return 'Wymaga działania';
         case 'CANCELLED':
             return 'Anulowana';
+        case 'EXPIRED':
+            return 'Wygasła';
         default:
             return status;
     }
@@ -51,11 +55,37 @@ const getPaymentStatusVariant = (status: PaymentCheckoutSession['status']) => {
         case 'FAILED':
             return 'destructive';
         case 'PENDING':
+        case 'REQUIRES_ACTION':
             return 'pending';
         case 'CANCELLED':
+        case 'EXPIRED':
             return 'secondary';
         default:
             return 'default';
+    }
+};
+
+
+const getOrderStatusLabel = (status: PaymentCheckoutSession['orderStatus']) => {
+    switch (status) {
+        case 'PAID':
+            return 'Opłacone';
+        case 'PENDING_PAYMENT':
+            return 'Oczekuje na płatność';
+        case 'FAILED':
+            return 'Odrzucone';
+        case 'CANCELLED':
+            return 'Anulowane';
+        case 'EXPIRED':
+            return 'Wygasłe';
+        case 'REFUNDED':
+            return 'Zwrócone';
+        case 'PARTIALLY_REFUNDED':
+            return 'Częściowo zwrócone';
+        case 'DRAFT':
+            return 'Szkic';
+        default:
+            return 'Brak zamówienia';
     }
 };
 
@@ -156,6 +186,9 @@ const PaymentHistoryCard = ({
                             </p>
                             <p className="text-muted-foreground text-xs">
                                 Utworzono: {formatDateTime(session.createdAt)}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                                Zamówienie: {getOrderStatusLabel(session.orderStatus)}
                             </p>
                         </div>
                         <div className="space-y-1 lg:text-right">

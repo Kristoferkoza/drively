@@ -37,6 +37,21 @@ export const paymentCommissionPolicySnapshotSchema = z.object({
     maxFeeAmount: z.number().int().nonnegative().nullable(),
 });
 
+export const paymentOrderLineSchema = z.object({
+    uuid: z.uuid(),
+    lineKey: z.string().min(1),
+    productCode: z.string().min(1),
+    productName: z.string().min(1),
+    priceCode: z.string().nullable(),
+    label: z.string().min(1),
+    quantity: z.number().int().positive(),
+    unitAmount: z.number().int().nonnegative(),
+    totalAmount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    sourceType: z.string(),
+    sourceId: z.string(),
+});
+
 export const paymentCheckoutSessionSchema = z.object({
     uuid: z.uuid(),
     productCode: z.string().min(1),
@@ -67,6 +82,20 @@ export const paymentCheckoutSessionSchema = z.object({
     sourceLabel: z.string(),
     accessGranted: z.boolean(),
     failureReason: z.string(),
+    orderUuid: z.uuid().nullable(),
+    orderStatus: z
+        .enum([
+            'DRAFT',
+            'PENDING_PAYMENT',
+            'PAID',
+            'FAILED',
+            'CANCELLED',
+            'EXPIRED',
+            'REFUNDED',
+            'PARTIALLY_REFUNDED',
+        ])
+        .nullable(),
+    orderLines: z.array(paymentOrderLineSchema),
     latestTransactionStatus: z
         .enum([
             'CREATED',
@@ -132,6 +161,7 @@ export const paymentAccessSummarySchema = z.object({
 
 export type PaymentPrice = z.infer<typeof paymentPriceSchema>;
 export type PaymentProduct = z.infer<typeof paymentProductSchema>;
+export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
 export type PaymentCheckoutSession = z.infer<
     typeof paymentCheckoutSessionSchema
 >;

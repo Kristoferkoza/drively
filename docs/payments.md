@@ -24,7 +24,8 @@ Wdrożony frontend obejmuje:
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
 16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
-17. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności.
+17. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności,
+18. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu.
 
 Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
 
@@ -99,7 +100,7 @@ Schematy postów w Strefie kierowcy obsługują pola:
 
 Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 
-- historię checkoutów,
+- historię checkoutów wraz ze statusem powiązanego zamówienia,
 - aktywne i historyczne uprawnienia,
 - subskrypcje teorii oraz premium,
 - datę końca bieżącego okresu,
@@ -121,6 +122,7 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - ważność checkoutu,
 - informację, czy backend nadał dostęp,
 - politykę prowizji i jej stawkę,
+- status zamówienia oraz pozycje zamówienia zwrócone przez backend,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.

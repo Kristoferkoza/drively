@@ -7,6 +7,7 @@ import {
     CheckCircle2,
     CircleDollarSign,
     Clock3,
+    ReceiptText,
     XCircle,
     type LucideIcon,
 } from 'lucide-react';
@@ -45,6 +46,21 @@ type CheckoutStatusConfig = {
     description: string;
     badgeVariant: BadgeVariant;
     icon: LucideIcon;
+};
+
+
+const orderStatusLabels: Record<
+    NonNullable<PaymentCheckoutSession['orderStatus']>,
+    string
+> = {
+    DRAFT: 'Szkic',
+    PENDING_PAYMENT: 'Oczekuje na płatność',
+    PAID: 'Opłacone',
+    FAILED: 'Odrzucone',
+    CANCELLED: 'Anulowane',
+    EXPIRED: 'Wygasłe',
+    REFUNDED: 'Zwrócone',
+    PARTIALLY_REFUNDED: 'Częściowo zwrócone',
 };
 
 const statusConfig = {
@@ -226,6 +242,53 @@ export default async function PaymentResultPage({
                             </p>
                         </div>
                     </div>
+
+                    {session.orderUuid && (
+                        <Card className="bg-muted/30">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <ReceiptText
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Zamówienie
+                                </CardTitle>
+                                <CardDescription>
+                                    Status zamówienia:{' '}
+                                    <span className="font-bold">
+                                        {session.orderStatus
+                                            ? orderStatusLabels[session.orderStatus]
+                                            : 'Brak'}
+                                    </span>
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                {session.orderLines.map((line) => (
+                                    <div
+                                        key={line.uuid}
+                                        className="flex flex-col gap-2 rounded-lg border bg-background p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <div>
+                                            <p className="font-bold">
+                                                {line.label}
+                                            </p>
+                                            <p className="text-muted-foreground">
+                                                {line.quantity} ×{' '}
+                                                {formatMoney(line.unitAmount, {
+                                                    currency: line.currency,
+                                                })}
+                                            </p>
+                                        </div>
+                                        <p className="font-bold">
+                                            {formatMoney(line.totalAmount, {
+                                                currency: line.currency,
+                                            })}
+                                        </p>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
 
                     {session.failureReason && (
                         <p className="text-destructive text-sm font-bold">
