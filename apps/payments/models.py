@@ -9,14 +9,14 @@ from .choices import (
     PaymentAccessMode,
     PaymentBillingPeriod,
     PaymentEntitlementStatus,
-    PaymentProductType,
     PaymentPayoutStatus,
+    PaymentProductType,
     PaymentProvider,
     PaymentScenario,
     PaymentSellerAccountStatus,
+    PaymentSellerAccountType,
     PaymentSellerOnboardingStatus,
     PaymentSettlementModel,
-    PaymentSellerAccountType,
     PaymentSubscriptionStatus,
 )
 
