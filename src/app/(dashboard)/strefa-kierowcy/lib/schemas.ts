@@ -371,10 +371,7 @@ const optionalBooleanSchema = z.preprocess(
 
 const optionalPriceAmountSchema = z.preprocess(
     (value) => (value === '' || value == null ? null : value),
-    z.coerce
-        .number()
-        .nonnegative('Cena nie może być ujemna.')
-        .nullable(),
+    z.coerce.number().nonnegative('Cena nie może być ujemna.').nullable(),
 );
 
 const optionalSalaryAmountSchema = z.preprocess(
@@ -885,6 +882,36 @@ export const driverZoneModerationPostSchema = z.object({
     latestReports: z.array(driverZoneModerationReportSchema),
 });
 
+export const driverZoneModerationStatsBreakdownItemSchema = z.object({
+    value: z.string(),
+    label: z.string(),
+    count: z.number().int().min(0),
+});
+
+export const driverZoneModerationStatsMostReportedPostSchema = z.object({
+    uuid: z.uuid(),
+    title: z.string(),
+    kind: driverZonePostKindSchema,
+    kindLabel: z.string(),
+    reportCount: z.number().int().min(0),
+});
+
+export const driverZoneModerationStatsSchema = z.object({
+    pendingSubmissionsCount: z.number().int().min(0),
+    changesRequestedCount: z.number().int().min(0),
+    reportedPostsCount: z.number().int().min(0),
+    openReportsCount: z.number().int().min(0),
+    publishedLast7DaysCount: z.number().int().min(0),
+    rejectedLast7DaysCount: z.number().int().min(0),
+    archivedLast7DaysCount: z.number().int().min(0),
+    averageReviewHours: z.number().nonnegative().nullable(),
+    oldestPendingSubmissionCreatedAt: dateTimeSchema.nullable(),
+    mostReportedPost:
+        driverZoneModerationStatsMostReportedPostSchema.nullable(),
+    pendingByKind: z.array(driverZoneModerationStatsBreakdownItemSchema),
+    rejectionReasons: z.array(driverZoneModerationStatsBreakdownItemSchema),
+});
+
 export const driverZoneModerationQueueResponseSchema = z.object({
     items: z.array(driverZoneModerationPostSchema),
     totalCount: z.number().int().min(0),
@@ -956,7 +983,9 @@ export type DriverZoneJobContractType = z.infer<
 export type DriverZoneJobSalaryRange = z.infer<
     typeof driverZoneJobSalaryRangeSchema
 >;
-export type DriverZoneMaterialType = z.infer<typeof driverZoneMaterialTypeSchema>;
+export type DriverZoneMaterialType = z.infer<
+    typeof driverZoneMaterialTypeSchema
+>;
 export type DriverZoneLearningCategory = z.infer<
     typeof driverZoneLearningCategorySchema
 >;
@@ -1024,6 +1053,15 @@ export type DriverZoneModerationReport = z.infer<
 >;
 export type DriverZoneModerationPost = z.infer<
     typeof driverZoneModerationPostSchema
+>;
+export type DriverZoneModerationStatsBreakdownItem = z.infer<
+    typeof driverZoneModerationStatsBreakdownItemSchema
+>;
+export type DriverZoneModerationStatsMostReportedPost = z.infer<
+    typeof driverZoneModerationStatsMostReportedPostSchema
+>;
+export type DriverZoneModerationStats = z.infer<
+    typeof driverZoneModerationStatsSchema
 >;
 export type DriverZoneModerationQueueResponse = z.infer<
     typeof driverZoneModerationQueueResponseSchema

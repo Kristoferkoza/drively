@@ -7,6 +7,7 @@ import {
     contentReportResponseSchema,
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationResolveResponseSchema,
+    driverZoneModerationStatsSchema,
     driverZoneModerationSubmissionQueueResponseSchema,
     driverZoneMySubmissionQueueResponseSchema,
     driverZonePostFilterOptionsSchema,
@@ -19,6 +20,7 @@ import {
     type DriverZoneModerationAction,
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationResolveResponse,
+    type DriverZoneModerationStats,
     type DriverZoneModerationSubmissionQueueResponse,
     type DriverZoneMySubmissionQueueResponse,
     type DriverZonePost,
@@ -165,6 +167,14 @@ export const getSavedDriverZoneJobOffers = async (
         { params: buildDriverZonePaginationParams(params) },
     );
 };
+
+export const getDriverZoneModerationStats =
+    async (): Promise<DriverZoneModerationStats> => {
+        return queryRequired(
+            driverZoneApiPaths.moderationStats.format(),
+            driverZoneModerationStatsSchema,
+        );
+    };
 
 export const getDriverZoneModerationSubmissions = async (
     params: DriverZonePaginationParams,

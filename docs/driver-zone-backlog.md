@@ -424,10 +424,6 @@ Tagi istnieją i są obsługiwane przez backend, ale nie ma jeszcze dedykowanego
 
 Admin może dodawać nowe typy/sekcje Strefy kierowcy.
 
-### 🟡 139. Statystyki moderacji
-
-Istnieją liczniki zgłoszeń i kolejki, ale nie ma jeszcze dashboardu statystyk: ile wpisów czeka, ile odrzucono, średni czas akceptacji, najczęstsze powody odrzuceń.
-
 ---
 
 ## 19. Analityka produktu

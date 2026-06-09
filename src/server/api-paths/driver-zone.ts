@@ -3,9 +3,7 @@ import { path } from '@/server/path';
 export const driverZoneApiPaths = {
     posts: path('/api/v1/driver-zone/posts/'),
     postDetail: path('/api/v1/driver-zone/posts/{postUuid}/'),
-    postCtaRedirect: path(
-        '/api/v1/driver-zone/posts/{postUuid}/cta-redirect/',
-    ),
+    postCtaRedirect: path('/api/v1/driver-zone/posts/{postUuid}/cta-redirect/'),
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
     postFilters: path('/api/v1/driver-zone/post-filters/'),
     savedMaterials: path('/api/v1/driver-zone/saved-materials/'),
@@ -18,6 +16,7 @@ export const driverZoneApiPaths = {
         '/api/v1/driver-zone/posts/{postUuid}/material-rating/',
     ),
     contentReport: path('/api/v1/driver-zone/posts/{postUuid}/report/'),
+    moderationStats: path('/api/v1/driver-zone/moderation/stats/'),
     moderationSubmissions: path('/api/v1/driver-zone/moderation/submissions/'),
     moderationResolveSubmission: path(
         '/api/v1/driver-zone/moderation/submissions/{postUuid}/resolve/',

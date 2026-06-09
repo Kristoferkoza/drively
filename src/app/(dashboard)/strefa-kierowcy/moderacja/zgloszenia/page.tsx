@@ -9,8 +9,12 @@ import { Button } from '@/components/ui/button';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneModerationQueue } from '../../components/DriverZoneModerationQueue';
+import { DriverZoneModerationStats } from '../../components/DriverZoneModerationStats';
 import { DriverZonePagination } from '../../components/DriverZonePagination';
-import { getDriverZoneModerationReports } from '../../lib/api';
+import {
+    getDriverZoneModerationReports,
+    getDriverZoneModerationStats,
+} from '../../lib/api';
 import { loadDriverZoneSearchParams } from '../../lib/searchParams';
 
 const PAGE_DESCRIPTION =
@@ -24,6 +28,7 @@ const DriverZoneModerationReportsPage = async ({
     searchParams,
 }: DriverZoneModerationReportsPageProps) => {
     const { limit, offset } = await loadDriverZoneSearchParams(searchParams);
+    const stats = await getDriverZoneModerationStats();
     const reports = await getDriverZoneModerationReports({ limit, offset });
 
     return (
@@ -36,6 +41,8 @@ const DriverZoneModerationReportsPage = async ({
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             />
+
+            <DriverZoneModerationStats stats={stats} />
 
             <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
