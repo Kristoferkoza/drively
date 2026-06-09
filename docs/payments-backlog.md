@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza status checkoutu o oczekiwanie, wymagane działanie, anulowanie i wygaśnięcie oraz pokazuje status ostatniej transakcji operatora na stronie `/platnosci/[sessionUuid]`. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza status checkoutu o oczekiwanie, wymagane działanie, anulowanie i wygaśnięcie, pokazuje status ostatniej transakcji operatora na stronie `/platnosci/[sessionUuid]` oraz przekazuje klucze idempotencji przy tworzeniu checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -53,7 +53,7 @@ Dodać spójne route builders dla:
 
 ### 🟡 5. Wspólny checkout
 
-Wydzielić checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
+`PaymentCheckoutButton` obsługuje już plany i materiały oraz przekazuje `idempotencyKey` dla pojedynczej próby kliknięcia. Nadal trzeba wydzielić pełny checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
 
 - produkt jednorazowy,
 - subskrypcję,
@@ -259,7 +259,7 @@ Dodać spójne komunikaty dla:
 - braku dostępu mimo opłacenia,
 - nieudanego odnowienia subskrypcji.
 
-Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
+Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
 
 ### 🟡 32. Odświeżanie statusu
 
@@ -279,7 +279,7 @@ Dodać testy nowych tras płatności i planów.
 
 ### ⬜ 35. Testy akcji checkoutu
 
-Dodać testy server actions dla sukcesu, porażki, statusu oczekującego i błędów walidacji.
+Dodać testy server actions i route handlera dla sukcesu, porażki, statusu oczekującego, idempotency key i błędów walidacji.
 
 ### ⬜ 36. Testy paywalla teorii
 

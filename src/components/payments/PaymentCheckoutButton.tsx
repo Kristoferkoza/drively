@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type ReactNode } from 'react';
+import { useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
@@ -34,6 +34,14 @@ const getCheckoutPayload = ({
     };
 };
 
+const createCheckoutIdempotencyKey = () => {
+    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+        return `checkout-${crypto.randomUUID()}`;
+    }
+
+    return `checkout-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+};
+
 export const PaymentCheckoutButton = ({
     children,
     priceCode,
@@ -47,20 +55,32 @@ export const PaymentCheckoutButton = ({
 }: PaymentCheckoutButtonProps) => {
     const [isPending, startTransition] = useTransition();
     const [error, setError] = useState('');
+    const idempotencyKeyRef = useRef<string | null>(null);
 
     const startCheckout = () => {
         setError('');
+        const idempotencyKey =
+            idempotencyKeyRef.current ?? createCheckoutIdempotencyKey();
+        idempotencyKeyRef.current = idempotencyKey;
+
         startTransition(async () => {
+            const checkoutPayload = getCheckoutPayload({
+                priceCode,
+                sourceType,
+                sourceUuid,
+            });
             const response = await fetch('/api/payments/checkout-sessions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(
-                    getCheckoutPayload({ priceCode, sourceType, sourceUuid }),
-                ),
+                body: JSON.stringify({
+                    ...checkoutPayload,
+                    idempotencyKey,
+                }),
             });
 
             const data = await response.json().catch(() => null);
             if (!response.ok || !data?.checkoutUrl) {
+                idempotencyKeyRef.current = null;
                 setError(data?.message || errorMessage);
                 return;
             }

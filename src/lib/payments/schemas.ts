@@ -37,6 +37,7 @@ export const paymentCheckoutSessionSchema = z.object({
     priceLabel: z.string().nullable(),
     provider: z.string().min(1),
     providerReference: z.string().min(1),
+    idempotencyKey: z.string(),
     status: z.enum([
         'PENDING',
         'REQUIRES_ACTION',

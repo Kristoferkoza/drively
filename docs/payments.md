@@ -22,7 +22,8 @@ Wdrożony frontend obejmuje:
 12. stronę `/szkoly/[uuid]/rozliczenia` z historią providerowych rozliczeń i transakcjami,
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
-15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały.
+15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
+16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu.
 
 Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
 
@@ -38,7 +39,8 @@ Przykład wyboru planu:
 
 ```json
 {
-    "priceCode": "theory-monthly"
+    "priceCode": "theory-monthly",
+    "idempotencyKey": "checkout-unique-click-id"
 }
 ```
 
@@ -47,11 +49,14 @@ Przykład zakupu materiału:
 ```json
 {
     "sourceType": "driver_zone_material",
-    "sourceUuid": "..."
+    "sourceUuid": "...",
+    "idempotencyKey": "checkout-unique-click-id"
 }
 ```
 
 Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
+
+`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia i zachowuje go do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu.
 
 ## Moduł teorii
 

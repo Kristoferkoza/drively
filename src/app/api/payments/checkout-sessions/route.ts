@@ -13,6 +13,7 @@ const checkoutSessionRequestSchema = z.object({
     priceCode: z.string().min(1).optional(),
     sourceType: z.enum(['driver_zone_material']).optional(),
     sourceUuid: z.uuid().optional(),
+    idempotencyKey: z.string().trim().min(1).max(120).optional(),
     paymentScenario: z
         .enum([
             'success',
