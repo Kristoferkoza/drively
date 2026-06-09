@@ -44,8 +44,9 @@ class PaymentCheckoutSessionListCreateView(APIView):
                 "price",
                 "seller_account",
                 "commission_policy",
+                "order",
             )
-            .prefetch_related("transactions")
+            .prefetch_related("transactions", "order__lines")
         )
 
     def get(self, request):
@@ -106,8 +107,9 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
                 "price",
                 "seller_account",
                 "commission_policy",
+                "order",
             )
-            .prefetch_related("transactions")
+            .prefetch_related("transactions", "order__lines")
         )
 
 

@@ -11,6 +11,8 @@ from .choices import PaymentScenario
 from .models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
+    PaymentOrder,
+    PaymentOrderLine,
     PaymentPrice,
     PaymentProduct,
     PaymentSellerAccount,
@@ -95,6 +97,34 @@ class PaymentSellerAccountSerializer(serializers.ModelSerializer):
         )
 
 
+class PaymentOrderLineSerializer(serializers.ModelSerializer):
+    lineKey = serializers.CharField(source="line_key")
+    productCode = serializers.CharField(source="product.code")
+    productName = serializers.CharField(source="product.name")
+    priceCode = serializers.CharField(source="price.code", allow_null=True)
+    unitAmount = serializers.IntegerField(source="unit_amount")
+    totalAmount = serializers.IntegerField(source="total_amount")
+    sourceType = serializers.CharField(source="source_type", allow_blank=True)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True)
+
+    class Meta:
+        model = PaymentOrderLine
+        fields = (
+            "uuid",
+            "lineKey",
+            "productCode",
+            "productName",
+            "priceCode",
+            "label",
+            "quantity",
+            "unitAmount",
+            "totalAmount",
+            "currency",
+            "sourceType",
+            "sourceId",
+        )
+
+
 class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     productCode = serializers.CharField(source="product.code")
     productName = serializers.CharField(source="product.name")
@@ -127,6 +157,9 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     accessGranted = serializers.BooleanField(source="access_granted")
     failureReason = serializers.CharField(source="failure_reason", allow_blank=True)
+    orderUuid = serializers.SerializerMethodField()
+    orderStatus = serializers.SerializerMethodField()
+    orderLines = serializers.SerializerMethodField()
     latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -160,12 +193,35 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "sourceLabel",
             "accessGranted",
             "failureReason",
+            "orderUuid",
+            "orderStatus",
+            "orderLines",
             "latestTransactionStatus",
             "checkoutUrl",
             "expiresAt",
             "completedAt",
             "createdAt",
         )
+
+    def get_order(self, session):
+        try:
+            return session.order
+        except PaymentOrder.DoesNotExist:
+            return None
+
+    def get_orderUuid(self, session):
+        order = self.get_order(session)
+        return order.uuid if order else None
+
+    def get_orderStatus(self, session):
+        order = self.get_order(session)
+        return order.status if order else None
+
+    def get_orderLines(self, session):
+        order = self.get_order(session)
+        if order is None:
+            return []
+        return PaymentOrderLineSerializer(order.lines.all(), many=True).data
 
     def get_latestTransactionStatus(self, session):
         transaction = session.transactions.first()

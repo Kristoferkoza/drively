@@ -21,6 +21,7 @@ from apps.payments.models import (
 from apps.payments.services import (
     build_provider_event_id,
     calculate_commission,
+    ensure_order_for_session,
     ensure_school_seller_account,
     record_provider_event,
 )
@@ -95,6 +96,7 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
             else "",
         },
     )
+    ensure_order_for_session(checkout_session)
     payment_transaction, _created = PaymentTransaction.objects.update_or_create(
         provider_reference=f"{checkout_session.provider_reference}-TXN-1",
         defaults={

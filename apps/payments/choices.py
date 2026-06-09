@@ -46,6 +46,17 @@ class CheckoutSessionStatus(models.TextChoices):
     EXPIRED = "EXPIRED", "Wygasła"
 
 
+class PaymentOrderStatus(models.TextChoices):
+    DRAFT = "DRAFT", "Szkic"
+    PENDING_PAYMENT = "PENDING_PAYMENT", "Oczekuje na płatność"
+    PAID = "PAID", "Opłacone"
+    FAILED = "FAILED", "Odrzucone"
+    CANCELLED = "CANCELLED", "Anulowane"
+    EXPIRED = "EXPIRED", "Wygasłe"
+    REFUNDED = "REFUNDED", "Zwrócone"
+    PARTIALLY_REFUNDED = "PARTIALLY_REFUNDED", "Częściowo zwrócone"
+
+
 class PaymentTransactionStatus(models.TextChoices):
     CREATED = "CREATED", "Utworzona"
     REQUIRES_ACTION = "REQUIRES_ACTION", "Wymaga działania"
@@ -110,6 +121,7 @@ class PaymentProviderEventStatus(models.TextChoices):
 
 class PaymentProviderEventType(models.TextChoices):
     CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
+    ORDER_CREATED = "ORDER_CREATED", "Utworzenie zamówienia"
     TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
     ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
     SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"

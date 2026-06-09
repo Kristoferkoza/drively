@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Nadal do dopracowania zostają realny operator, pełne zamówienia, provider fees, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -118,7 +118,7 @@ Rozdzielić status zamówienia od statusu transakcji:
 - zamówienie: `DRAFT`, `PENDING_PAYMENT`, `PAID`, `CANCELLED`, `EXPIRED`, `REFUNDED`, `PARTIALLY_REFUNDED`,
 - transakcja: `CREATED`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `REFUNDED`.
 
-Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy krok dodał `PaymentTransaction` i statusy checkoutu `PENDING`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `EXPIRED`. Następny krok dodał `PaymentProviderEvent` dla lokalnego śladu zdarzeń. Pełne `PaymentOrder` i wiele prób płatności na jednym zamówieniu pozostają do wdrożenia.
+Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy krok dodał `PaymentTransaction` i statusy checkoutu `PENDING`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `EXPIRED`. Następny krok dodał `PaymentProviderEvent` dla lokalnego śladu zdarzeń. Aktualny etap tworzy `PaymentOrder` oraz pierwszą pozycję `PaymentOrderLine` dla każdej sesji checkoutu. Wiele prób płatności na jednym zamówieniu i koszyki wielopozycyjne pozostają do wdrożenia.
 
 ### 🟡 13. Idempotencja
 
@@ -344,9 +344,9 @@ Zakup materiału zewnętrznego autora tworzy checkout przypisany do konta autora
 
 Obecny `CoursePayment` powinien zostać zastąpiony albo spięty z centralnym `PaymentOrder`. W pierwszym etapie można zostawić pole kompatybilne tylko jako odczytowy most dla panelu finansów, ale nowe płatności powinny powstawać w module `payments`.
 
-### ⬜ 43. Zamówienie kursu z pozycjami
+### 🟡 43. Zamówienie kursu z pozycjami
 
-Zapis na kurs powinien tworzyć zamówienie z pozycjami:
+Zapis na kurs tworzy już centralne zamówienie z pierwszą pozycją odpowiadającą opłacie za kurs. Docelowo zamówienie powinno obsłużyć więcej pozycji:
 
 - cena bazowa kursu,
 - wybrane dodatki,
@@ -441,9 +441,9 @@ Rozbudować seed o:
 
 Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, transakcje operatora, zdarzenia providerowe i przykładowe wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
 
-### ⬜ 56. Testy modeli płatności
+### 🟡 56. Testy modeli płatności
 
-Dodać testy produktów, cen, zamówień, transakcji, prowizji, uprawnień, subskrypcji i zwrotów. Od początku podzielić je na katalog `tests/payments/`, żeby nie stworzyć jednego dużego pliku.
+Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego oraz idempotencji bez duplikowania zamówień. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień, zwrotów i faktur.
 
 ### ⬜ 57. Testy paywalla teorii
 
@@ -470,7 +470,7 @@ Dodano testy idempotentnego tworzenia checkoutu oraz zapisu zdarzeń providera d
 
 ### ✅ 60. Etap 1 - fundament mock
 
-Najpierw zbudować centralne modele produktów, cen, checkoutu, transakcji, zdarzeń providera i uprawnień z demo providerem. Nie przepinać jeszcze wszystkich modułów naraz.
+Najpierw zbudować centralne modele produktów, cen, checkoutu, zamówień, transakcji, zdarzeń providera i uprawnień z demo providerem. Nie przepinać jeszcze wszystkich modułów naraz.
 
 ### ✅ 61. Etap 2 - teoria i limity
 

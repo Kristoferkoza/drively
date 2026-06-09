@@ -11,16 +11,17 @@ Centralny system obejmuje:
 1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
 2. polityki prowizji (`PaymentCommissionPolicy`) oraz snapshot polityki na checkoutcie,
 3. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
-4. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-5. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, transakcji, nadań dostępu i subskrypcji,
-6. uprawnienia użytkownika (`PaymentEntitlement`),
-7. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
-8. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-9. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
-10. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-11. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-12. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-13. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+4. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
+5. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
+6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu i subskrypcji,
+7. uprawnienia użytkownika (`PaymentEntitlement`),
+8. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
+9. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+10. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+11. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+12. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+13. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+14. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
 Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani synchronizacji realnych payoutów.
 
@@ -47,9 +48,9 @@ Aktualne ceny premium:
 - `premium-monthly` - miesiąc,
 - `premium-yearly` - rok.
 
-## Status checkoutu i transakcje
+## Status checkoutu, zamówienia i transakcje
 
-`PaymentCheckoutSession` opisuje intencję checkoutu i wynik potrzebny produktom Drively. `PaymentTransaction` opisuje pojedynczą próbę płatności u operatora. W mocku tworzymy jedną transakcję dla każdej sesji, ale model jest przygotowany pod późniejsze ponowienia płatności i webhooki.
+`PaymentCheckoutSession` opisuje intencję checkoutu i wynik potrzebny produktom Drively. `PaymentOrder` jest jawny snapshotem zamówienia, kwot i źródła, a `PaymentOrderLine` zapisuje pierwszą pozycję koszyka. W obecnym mocku każde zamówienie ma jedną pozycję, ale model jest przygotowany pod dodatki do kursów, pakiety materiałów, rabaty i przyszłe faktury. `PaymentTransaction` opisuje pojedynczą próbę płatności u operatora. W mocku tworzymy jedną transakcję dla każdej sesji, ale model jest przygotowany pod późniejsze ponowienia płatności i webhooki.
 
 Obsługiwane statusy checkoutu:
 
@@ -60,7 +61,7 @@ Obsługiwane statusy checkoutu:
 - `CANCELLED` - użytkownik przerwał checkout,
 - `EXPIRED` - sesja wygasła bez płatności.
 
-Uprawnienia i subskrypcje powstają tylko dla statusu `SUCCEEDED`. Statusy oczekujące, anulowane, wygasłe i odrzucone zostawiają dostęp zablokowany.
+Uprawnienia i subskrypcje powstają tylko dla statusu `SUCCEEDED`. Statusy oczekujące, anulowane, wygasłe i odrzucone zostawiają dostęp zablokowany. Status zamówienia jest mapowany z checkoutu: `SUCCEEDED` daje `PAID`, statusy końcowe negatywne dają odpowiednio `FAILED`, `CANCELLED` albo `EXPIRED`, a `PENDING` i `REQUIRES_ACTION` pozostawiają zamówienie w `PENDING_PAYMENT`.
 
 ## API
 
@@ -115,6 +116,7 @@ Obsługiwane wartości `paymentScenario` dla centralnego checkoutu: `success`, `
 Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
 
 - utworzenia checkoutu,
+- utworzenia zamówienia,
 - utworzenia transakcji,
 - nadania uprawnienia,
 - utworzenia subskrypcji.
@@ -164,7 +166,7 @@ Funkcje płatne wymagające `theory.full_access` albo `premium.full_access`:
 
 Publiczny zapis na kurs używa teraz centralnego checkoutu przez `create_course_enrollment_checkout()`. `CoursePayment` pozostaje projekcją finansową dla istniejącego panelu szkoły i historii zapisów.
 
-Domyślna prowizja platformy od zapisu na kurs wynosi `1,5%`. Dla każdej sesji utrwalany jest snapshot:
+Domyślna prowizja platformy od zapisu na kurs wynosi `1,5%`. Dla każdej sesji i powiązanego zamówienia utrwalany jest snapshot:
 
 - `platform_commission_rate`,
 - `platform_fee_amount`,

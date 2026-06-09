@@ -12,7 +12,11 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
-from apps.payments.choices import PaymentProviderEventType, PaymentTransactionStatus
+from apps.payments.choices import (
+    PaymentOrderStatus,
+    PaymentProviderEventType,
+    PaymentTransactionStatus,
+)
 from apps.payments.constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
@@ -21,6 +25,7 @@ from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
     PaymentEntitlement,
+    PaymentOrder,
     PaymentProviderEvent,
     PaymentProduct,
     PaymentSellerAccount,
@@ -160,6 +165,7 @@ def test_checkout_session_uses_idempotency_key_for_repeated_request(user):
     assert second_response.data["idempotencyKey"] == "theory-monthly-click-1"
     assert PaymentCheckoutSession.objects.filter(user=user).count() == 1
     assert PaymentTransaction.objects.filter(checkout_session__user=user).count() == 1
+    assert PaymentOrder.objects.filter(user=user).count() == 1
     assert PaymentEntitlement.objects.filter(user=user).count() == 1
 
 
@@ -217,6 +223,7 @@ def test_checkout_creation_records_provider_events(user):
     )
     assert event_types == {
         PaymentProviderEventType.CHECKOUT_CREATED,
+        PaymentProviderEventType.ORDER_CREATED,
         PaymentProviderEventType.TRANSACTION_CREATED,
         PaymentProviderEventType.ENTITLEMENT_GRANTED,
         PaymentProviderEventType.SUBSCRIPTION_CREATED,
@@ -291,6 +298,53 @@ def test_specific_commission_policy_overrides_default_for_source(user):
     assert response.data["platformFeeAmount"] == 5
     assert response.data["sellerAmount"] == 95
 
+
+
+def test_checkout_session_creates_order_with_primary_line(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "premium-monthly"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["orderUuid"] is not None
+    assert response.data["orderStatus"] == PaymentOrderStatus.PAID
+    assert response.data["orderLines"] == [
+        {
+            "uuid": response.data["orderLines"][0]["uuid"],
+            "lineKey": "primary",
+            "productCode": "drively-premium",
+            "productName": "Drively Premium",
+            "priceCode": "premium-monthly",
+            "label": "Premium miesięcznie",
+            "quantity": 1,
+            "unitAmount": 79,
+            "totalAmount": 79,
+            "currency": "PLN",
+            "sourceType": "",
+            "sourceId": "",
+        }
+    ]
+
+    order = PaymentOrder.objects.get(uuid=response.data["orderUuid"])
+    assert str(order.checkout_session.uuid) == response.data["uuid"]
+    assert order.lines.count() == 1
+
+
+def test_pending_checkout_creates_pending_order(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly", "paymentScenario": "pending"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "PENDING"
+    assert response.data["orderStatus"] == PaymentOrderStatus.PENDING_PAYMENT
+    assert PaymentOrder.objects.get(uuid=response.data["orderUuid"]).status == (
+        PaymentOrderStatus.PENDING_PAYMENT
+    )
 
 def test_premium_checkout_grants_premium_and_theory_access(user):
     response = authenticated_client(user).post(
