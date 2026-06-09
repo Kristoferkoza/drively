@@ -44,7 +44,7 @@ Educational materials store structured metadata: material type, learning categor
 
 The list endpoint accepts the common `contentFreshnessStatus` filter and educational-material filters `materialType`, `learningCategory`, `courseStage`, `priceType`, `materialDifficultyLevel` and `materialDurationRange`. The `post-filters` endpoint returns matching option lists scoped to the current post kind. Educational-material submissions require material type, learning category, course stage, price type, difficulty level, estimated learning time and a clear learning goal; paid and freemium submissions must include a price.
 
-Demo seed data now fills material metadata, paid/freemium examples, partner labels, author verification, author profile details, difficulty levels, learning-time estimates, learning goals, practice tasks and recommended-after-problem hints so the module can be demonstrated with richer public cards, details and moderation queue entries.
+Demo seed data now fills material metadata, paid/freemium examples, partner labels, author verification, author profile details, difficulty levels, learning-time estimates, learning goals, practice tasks and recommended-after-problem hints so the module can be demonstrated with richer public cards, details and moderation queue entries. It also includes premium/freemium comparison examples tagged with `porownywarka-materialow`, so the frontend material comparison page has varied prices, formats, author verification statuses, commercial labels, ratings and CTA counters.
 
 ## Job offer trust metadata
 

@@ -34,6 +34,8 @@ DEMO_DRIVER_ZONE_TAG_LABELS = {
     "plan-jazd": "Plan jazd",
     "plan-nauki": "Plan nauki",
     "plan-nauki-teorii": "Plan nauki teorii",
+    "porownywarka-materialow": "Porównywarka materiałów",
+    "material-premium": "Materiał premium",
     "po-egzaminie": "Po egzaminie",
     "po-zdaniu": "Po zdaniu",
     "praca-kierowcy": "Praca kierowcy",

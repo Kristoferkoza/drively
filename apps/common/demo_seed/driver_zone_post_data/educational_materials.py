@@ -803,6 +803,131 @@ def build_demo_educational_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Pakiet premium: teoria i testy próbne kat. B",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.ONLINE_COURSE,
+            "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.PAID,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+            "estimated_learning_minutes": 120,
+            "learning_goal": (
+                "Kursant utrwala najważniejsze działy teorii, rozwiązuje egzaminy próbne i wie, które błędy wymagają powtórki."
+            ),
+            "practice_tasks": (
+                "Po każdym teście próbnym zapisz trzy najczęstsze błędy i wróć do nich w planie nauki teorii."
+            ),
+            "recommended_after_problem": "Powtarzające się błędy w testach próbnych albo niska pewność przed egzaminem teoretycznym.",
+            "price_amount": "79.00",
+            "purchase_url": "https://example.com/materialy/pakiet-teoria-kat-b/kup",
+            "commercial_label": DriverZoneCommercialLabel.PROMOTED,
+            "is_drively_intermediated": True,
+            "author_school_name": "OSK Demo Partner",
+            "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
+            "excerpt": (
+                "Płatny pakiet powtórkowy z testami próbnymi, analizą błędów i krótkimi lekcjami do najważniejszych działów teorii."
+            ),
+            "content": (
+                "Materiał demonstracyjny uzupełnia porównywarkę ofert materiałów. "
+                "Pokazuje przykład pełnego płatnego pakietu z ceną, typem materiału, "
+                "autorem, oceną i etykietą komercyjną."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "OSK Demo Partner",
+            "external_url": "https://example.com/materialy/pakiet-teoria-kat-b",
+            "license_category": "B",
+            "tags": ["porownywarka-materialow", "material-premium", "egzamin-teoretyczny"],
+            "published_at": now - timedelta(days=1, hours=6),
+            "rating_average": "4.90",
+            "rating_count": 42,
+            "view_count": 180,
+            "cta_click_count": 37,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "E-book: parkowanie i manewry bez stresu",
+            "material_type": DriverZoneMaterialType.EBOOK,
+            "learning_category": DriverZoneLearningCategory.PARKING,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.PAID,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 55,
+            "learning_goal": (
+                "Kursant rozumie punkty obserwacyjne przy parkowaniu i potrafi przygotować checklistę do jazdy z instruktorem."
+            ),
+            "practice_tasks": (
+                "Wybierz dwa manewry z e-booka i poproś instruktora o ocenę pozycji auta przed rozpoczęciem skrętu."
+            ),
+            "recommended_after_problem": "Problemy z parkowaniem, korektami i stresem na placu lub w ruchu miejskim.",
+            "price_amount": "39.00",
+            "purchase_url": "https://example.com/materialy/ebook-parkowanie/kup",
+            "commercial_label": DriverZoneCommercialLabel.EXTERNAL_OFFER,
+            "author_role": "Instruktor kat. B",
+            "author_city": "Warszawa",
+            "author_verification_status": DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR,
+            "excerpt": (
+                "Krótki e-book z rysunkami, checklistami i ćwiczeniami do parkowania równoległego, prostopadłego oraz zawracania."
+            ),
+            "content": (
+                "Materiał demonstracyjny pokazuje ofertę zewnętrzną w niższej cenie. "
+                "Porównywarka może zestawić go z kursami online oraz materiałami freemium bez dodawania nowego typu wpisu."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/ebook-parkowanie",
+            "license_category": "B",
+            "tags": ["porownywarka-materialow", "material-premium", "parkowanie", "manewry"],
+            "published_at": now - timedelta(days=4, hours=1),
+            "rating_average": "4.70",
+            "rating_count": 28,
+            "view_count": 126,
+            "cta_click_count": 19,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Freemium: stres egzaminacyjny i jazda kontrolna",
+            "material_type": DriverZoneMaterialType.EXERCISES,
+            "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREEMIUM,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 40,
+            "learning_goal": (
+                "Kursant ma prosty schemat przygotowania psychicznego i wie, jak zamówić jazdę kontrolną przed egzaminem."
+            ),
+            "practice_tasks": (
+                "Przed jazdą kontrolną wypisz trzy sytuacje, które najbardziej Cię stresują, i omów je z instruktorem."
+            ),
+            "recommended_after_problem": "Silny stres, chaos w dniu egzaminu albo brak planu ostatniej jazdy kontrolnej.",
+            "price_amount": "19.00",
+            "purchase_url": "https://example.com/materialy/stres-egzaminacyjny/freemium",
+            "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
+            "is_drively_intermediated": True,
+            "author_school_name": "OSK Demo Partner",
+            "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
+            "excerpt": (
+                "Darmowy wstęp z ćwiczeniami oddechowymi i płatne rozszerzenie z planem jazdy kontrolnej oraz checklistą dnia egzaminu."
+            ),
+            "content": (
+                "Materiał demonstracyjny pokazuje wariant freemium w porównywarce. "
+                "Użytkownik może sprawdzić cenę rozszerzenia, zakres i ocenę bez przechodzenia od razu poza Drively."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "OSK Demo Partner",
+            "external_url": "https://example.com/materialy/stres-egzaminacyjny",
+            "license_category": "B",
+            "tags": ["porownywarka-materialow", "material-premium", "stres", "egzamin-praktyczny"],
+            "published_at": now - timedelta(days=6, hours=3),
+            "rating_average": "4.50",
+            "rating_count": 21,
+            "view_count": 98,
+            "cta_click_count": 14,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Podstawy jazdy motocyklem przed placem manewrowym",
             "material_type": DriverZoneMaterialType.VIDEO,
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
