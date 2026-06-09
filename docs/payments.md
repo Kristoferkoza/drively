@@ -18,13 +18,13 @@ Wdrożony frontend obejmuje:
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu,
-11. panel finansów szkoły z agregatem konta sprzedającego: dostępne wypłaty, wnioski w toku, wypłacona kwota, ostatnia wypłata i prowizja Drively,
-12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat, transakcjami rozliczeniowymi i mockowym wnioskiem o wypłatę,
+11. panel finansów szkoły z agregatem konta sprzedającego u operatora: kwota u operatora, providerowe rozliczenia, ostatni payout operatora i prowizja Drively,
+12. stronę `/szkoly/[uuid]/rozliczenia` z historią providerowych rozliczeń i transakcjami,
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały.
 
-Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i automatyczne zlecanie wypłat poza aplikacją pozostają do wdrożenia.
+Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
 
 ## Checkout z frontendu
 
@@ -61,7 +61,7 @@ Strona `/teoria/plany` pokazuje:
 
 - dzienny darmowy limit egzaminu próbnego,
 - status aktywnego dostępu,
-- plany teorii: 2 tygodnie, miesiąc, 3 miesiące i rok,
+- plany teorii: 2 tygodnie za 10 PLN, miesiąc za 15 PLN, 3 miesiące za 30 PLN i rok za 75 PLN,
 - plany Drively Premium,
 - tabelę porównującą plan darmowy, teorię i premium.
 
@@ -77,7 +77,7 @@ Strona `/premium` korzysta z tego samego katalogu produktów i pokazuje:
 - przykładowe materiały premium ze Strefy kierowcy oznaczone tagiem `material-premium`,
 - linki do porównania planów teorii oraz porównywarki materiałów.
 
-Premium technicznie pozostaje uprawnieniem backendowym. Frontend nie zakłada dostępu samodzielnie, tylko prezentuje dane zwrócone z centralnego API płatności.
+Premium technicznie pozostaje uprawnieniem backendowym. Frontend nie zakłada dostępu samodzielnie, tylko prezentuje dane zwrócone z centralnego API płatności. Pakiet premium obejmuje wyłącznie materiały i pakiety należące do Drively, więc UI nie pokazuje dodatkowego revenue share dla zewnętrznych autorów.
 
 ## Strefa kierowcy
 
@@ -137,10 +137,11 @@ Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z c
 
 - kwotę brutto płatności,
 - prowizję Drively,
-- kwotę netto do wypłaty szkole,
+- kwotę należną szkole,
 - te same wartości w podsumowaniu i eksporcie CSV,
-- kwotę oczekującą na wypłatę,
-- kwotę już wypłaconą,
-- status i datę ostatniej wypłaty demo.
+- kwotę oczekującą po stronie operatora,
+- kwotę rozliczoną przez operatora,
+- status onboardingu konta szkoły u operatora,
+- status i datę ostatniego providerowego payoutu.
 
-Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję `0`, a kwota netto jest równa kwocie płatności. Automatyczne zlecanie wypłaty do realnego operatora pozostaje kolejnym etapem.
+Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję `0`, a kwota należna szkole jest równa kwocie płatności. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.

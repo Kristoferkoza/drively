@@ -58,9 +58,6 @@ export const schoolsApiPaths = {
     membershipFinanceSettlement: path(
         '/api/v1/schools/memberships/{schoolUuid}/finances/settlement/',
     ),
-    membershipFinancePayoutRequest: path(
-        '/api/v1/schools/memberships/{schoolUuid}/finances/payout-request/',
-    ),
     membershipStudents: path(
         '/api/v1/schools/memberships/{schoolUuid}/students/',
     ),

@@ -100,12 +100,6 @@ describe('api path builders', () => {
             }),
             '/api/v1/schools/memberships/school-uuid/finances/settlement/',
         );
-        assert.equal(
-            schoolsApiPaths.membershipFinancePayoutRequest.format({
-                schoolUuid: 'school-uuid',
-            }),
-            '/api/v1/schools/memberships/school-uuid/finances/payout-request/',
-        );
     });
 
     it('formats student course paths', () => {

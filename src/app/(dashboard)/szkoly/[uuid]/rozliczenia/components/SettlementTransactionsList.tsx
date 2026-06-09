@@ -37,7 +37,7 @@ export const SettlementTransactionsList = ({
                                     Prowizja
                                 </th>
                                 <th className="py-3 pl-4 text-right font-normal">
-                                    Do wypłaty
+                                    Należne szkole
                                 </th>
                             </tr>
                         </thead>

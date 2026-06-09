@@ -11,10 +11,10 @@ interface SettlementPayoutsListProps {
     payoutsTotalCount: number;
 }
 
-const PAYOUT_STATUS_LABELS: Record<string, string> = {
-    DRAFT: 'Szkic',
-    PENDING: 'Oczekuje',
-    PAID: 'Wypłacona',
+const PROVIDER_PAYOUT_STATUS_LABELS: Record<string, string> = {
+    DRAFT: 'Szkic operatora',
+    PENDING: 'Oczekuje u operatora',
+    PAID: 'Rozliczona przez operatora',
     FAILED: 'Odrzucona',
     CANCELLED: 'Anulowana',
 };
@@ -32,12 +32,12 @@ export const SettlementPayoutsList = ({
 }: SettlementPayoutsListProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Wypłaty</CardTitle>
+            <CardTitle>Rozliczenia operatora</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
             {payouts.length === 0 ? (
                 <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                    Nie ma jeszcze żadnych wypłat dla tego konta rozliczeniowego.
+                    Nie ma jeszcze żadnych rozliczeń przesłanych przez operatora płatności.
                 </div>
             ) : (
                 payouts.map((payout) => (
@@ -51,14 +51,23 @@ export const SettlementPayoutsList = ({
                                         })}
                                     </h3>
                                     <Badge variant={getPayoutVariant(payout.status)}>
-                                        {PAYOUT_STATUS_LABELS[payout.status] ??
-                                            payout.status}
+                                        {PROVIDER_PAYOUT_STATUS_LABELS[
+                                            payout.status
+                                        ] ?? payout.status}
                                     </Badge>
                                 </div>
                                 <p className="text-muted-foreground text-sm">
                                     Okres: {formatDate(payout.periodStart)} –{' '}
                                     {formatDate(payout.periodEnd)}
                                 </p>
+                                {payout.payoutReference && (
+                                    <p className="text-muted-foreground text-sm">
+                                        Referencja operatora:{' '}
+                                        <span className="font-bold text-foreground">
+                                            {payout.payoutReference}
+                                        </span>
+                                    </p>
+                                )}
                                 {payout.notes && (
                                     <p className="text-muted-foreground text-sm">
                                         {payout.notes}
@@ -73,7 +82,7 @@ export const SettlementPayoutsList = ({
                                     </span>
                                 </p>
                                 <p>
-                                    Opłacono:{' '}
+                                    Rozliczono:{' '}
                                     <span className="font-bold">
                                         {formatDateTime(payout.paidAt)}
                                     </span>
@@ -85,7 +94,7 @@ export const SettlementPayoutsList = ({
             )}
             {payoutsTotalCount > payouts.length && (
                 <p className="text-muted-foreground text-sm">
-                    Pokazano {payouts.length} z {payoutsTotalCount} wypłat.
+                    Pokazano {payouts.length} z {payoutsTotalCount} rozliczeń.
                 </p>
             )}
         </CardContent>

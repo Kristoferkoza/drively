@@ -40,27 +40,27 @@ export const SettlementSummaryCards = ({
 }: SettlementSummaryCardsProps) => (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-            label="Dostępne do wypłaty"
-            value={formatMoney(settlement.pendingPayoutAmount, {
+            label="U operatora"
+            value={formatMoney(settlement.providerPendingAmount, {
                 currency: settlement.currency,
             })}
-            helper="Kwota możliwa do objęcia nowym wnioskiem."
+            helper="Środki sprzedawcy oczekujące po stronie operatora."
             icon={Clock3}
         />
         <SummaryCard
-            label="Wnioski w toku"
-            value={formatMoney(settlement.scheduledPayoutAmount, {
+            label="Zaplanowane przez operatora"
+            value={formatMoney(settlement.providerScheduledAmount, {
                 currency: settlement.currency,
             })}
-            helper="Środki zarezerwowane w oczekujących wypłatach."
+            helper="Providerowe wypłaty oczekujące na rozliczenie."
             icon={Landmark}
         />
         <SummaryCard
-            label="Wypłacono"
-            value={formatMoney(settlement.paidPayoutAmount, {
+            label="Rozliczone przez operatora"
+            value={formatMoney(settlement.providerPaidAmount, {
                 currency: settlement.currency,
             })}
-            helper="Suma wypłat oznaczonych jako opłacone."
+            helper="Suma providerowych payoutów oznaczonych jako opłacone."
             icon={Banknote}
         />
         <SummaryCard

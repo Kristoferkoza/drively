@@ -68,6 +68,7 @@ export const financePayoutSchema = z.object({
     sellerAmount: z.number().int().min(0),
     payoutAmount: z.number().int().min(0),
     currency: z.string(),
+    payoutReference: z.string(),
     scheduledAt: dateTimeSchema.nullable(),
     paidAt: dateTimeSchema.nullable(),
     notes: z.string(),
@@ -79,14 +80,19 @@ export const financeSettlementSchema = z.object({
     sellerAccountUuid: z.uuid().nullable(),
     sellerName: z.string(),
     sellerStatus: z.string(),
+    provider: z.string(),
+    providerAccountId: z.string(),
+    onboardingStatus: z.string(),
+    settlementModel: z.string(),
+    payoutsManagedByProvider: z.boolean(),
     currency: z.string(),
     grossAmount: z.number().int().min(0),
     platformFeeAmount: z.number().int().min(0),
     sellerAmount: z.number().int().min(0),
-    paidPayoutAmount: z.number().int().min(0),
-    scheduledPayoutAmount: z.number().int().min(0),
-    pendingPayoutAmount: z.number().int().min(0),
-    lastPayout: financeLastPayoutSchema.nullable(),
+    providerPaidAmount: z.number().int().min(0),
+    providerScheduledAmount: z.number().int().min(0),
+    providerPendingAmount: z.number().int().min(0),
+    lastProviderPayout: financeLastPayoutSchema.nullable(),
 });
 
 export const financeSettlementTransactionSchema = z.object({
@@ -104,16 +110,12 @@ export const financeSettlementTransactionSchema = z.object({
 
 export const financeSettlementDetailSchema = z.object({
     summary: financeSettlementSchema,
-    payouts: z.array(financePayoutSchema),
-    payoutsTotalCount: z.number().int().min(0),
+    providerPayouts: z.array(financePayoutSchema),
+    providerPayoutsTotalCount: z.number().int().min(0),
     transactions: z.array(financeSettlementTransactionSchema),
     transactionsTotalCount: z.number().int().min(0),
 });
 
-export const financePayoutRequestResponseSchema = z.object({
-    payout: financePayoutSchema,
-    settlement: financeSettlementSchema,
-});
 
 export const financeOverviewSchema = z.object({
     summary: financeSummarySchema,

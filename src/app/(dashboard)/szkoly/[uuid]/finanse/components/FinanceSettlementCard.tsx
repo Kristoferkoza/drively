@@ -23,10 +23,17 @@ const SELLER_STATUS_LABELS: Record<string, string> = {
     DISABLED: 'Wyłączone',
 };
 
-const PAYOUT_STATUS_LABELS: Record<string, string> = {
-    DRAFT: 'Szkic',
-    PENDING: 'Oczekuje',
-    PAID: 'Wypłacona',
+const ONBOARDING_STATUS_LABELS: Record<string, string> = {
+    NOT_STARTED: 'Nie rozpoczęto',
+    PENDING: 'W toku',
+    ACTIVE: 'Aktywny',
+    RESTRICTED: 'Ograniczony',
+};
+
+const PROVIDER_PAYOUT_STATUS_LABELS: Record<string, string> = {
+    DRAFT: 'Szkic operatora',
+    PENDING: 'Oczekuje u operatora',
+    PAID: 'Rozliczona przez operatora',
     FAILED: 'Odrzucona',
     CANCELLED: 'Anulowana',
 };
@@ -35,12 +42,12 @@ export const FinanceSettlementCard = ({
     settlement,
     schoolUuid,
 }: FinanceSettlementCardProps) => {
-    const lastPayout = settlement.lastPayout;
+    const lastPayout = settlement.lastProviderPayout;
 
     return (
         <Card>
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <CardTitle>Rozliczenia i wypłaty</CardTitle>
+                <CardTitle>Rozliczenia operatora</CardTitle>
                 <Button asChild variant="outline" size="sm">
                     <Link href={schoolRoutes.settlements.format({ schoolUuid })}>
                         <Landmark className="size-4" aria-hidden="true" />
@@ -53,10 +60,10 @@ export const FinanceSettlementCard = ({
                     <div className="rounded-lg border p-4">
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                             <Clock3 className="size-4" aria-hidden="true" />
-                            Oczekuje na wypłatę
+                            U operatora
                         </div>
                         <p className="mt-2 text-2xl font-bold tabular-nums">
-                            {formatMoney(settlement.pendingPayoutAmount, {
+                            {formatMoney(settlement.providerPendingAmount, {
                                 currency: settlement.currency,
                             })}
                         </p>
@@ -64,10 +71,10 @@ export const FinanceSettlementCard = ({
                     <div className="rounded-lg border p-4">
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                             <Landmark className="size-4" aria-hidden="true" />
-                            Wnioski w toku
+                            Zaplanowane
                         </div>
                         <p className="mt-2 text-2xl font-bold tabular-nums">
-                            {formatMoney(settlement.scheduledPayoutAmount, {
+                            {formatMoney(settlement.providerScheduledAmount, {
                                 currency: settlement.currency,
                             })}
                         </p>
@@ -75,10 +82,10 @@ export const FinanceSettlementCard = ({
                     <div className="rounded-lg border p-4">
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                             <CheckCircle2 className="size-4" aria-hidden="true" />
-                            Wypłacono
+                            Rozliczone
                         </div>
                         <p className="mt-2 text-2xl font-bold tabular-nums">
-                            {formatMoney(settlement.paidPayoutAmount, {
+                            {formatMoney(settlement.providerPaidAmount, {
                                 currency: settlement.currency,
                             })}
                         </p>
@@ -101,7 +108,8 @@ export const FinanceSettlementCard = ({
                         <div>
                             <p className="font-bold">{settlement.sellerName}</p>
                             <p className="text-muted-foreground text-sm">
-                                Konto rozliczeniowe szkoły w centralnym systemie płatności.
+                                Konto sprzedawcy u operatora płatności. Drively nie
+                                przechowuje środków szkoły na własnym rachunku.
                             </p>
                         </div>
                         <Badge showIcon={false}>
@@ -109,7 +117,7 @@ export const FinanceSettlementCard = ({
                                 settlement.sellerStatus}
                         </Badge>
                     </div>
-                    <div className="mt-4 grid gap-3 text-sm md:grid-cols-3">
+                    <div className="mt-4 grid gap-3 text-sm md:grid-cols-4">
                         <div>
                             <p className="text-muted-foreground">Prowizja Drively</p>
                             <p className="font-bold tabular-nums">
@@ -127,15 +135,23 @@ export const FinanceSettlementCard = ({
                             </p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">Ostatnia wypłata</p>
+                            <p className="text-muted-foreground">Onboarding</p>
+                            <p className="font-bold">
+                                {ONBOARDING_STATUS_LABELS[
+                                    settlement.onboardingStatus
+                                ] ?? settlement.onboardingStatus}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Ostatnie rozliczenie</p>
                             {lastPayout ? (
                                 <p className="font-bold">
-                                    {PAYOUT_STATUS_LABELS[lastPayout.status] ??
+                                    {PROVIDER_PAYOUT_STATUS_LABELS[lastPayout.status] ??
                                         lastPayout.status}{' '}
                                     · {formatDate(lastPayout.paidAt)}
                                 </p>
                             ) : (
-                                <p className="font-bold">Brak wypłat</p>
+                                <p className="font-bold">Brak rozliczeń</p>
                             )}
                         </div>
                     </div>

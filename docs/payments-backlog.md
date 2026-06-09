@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę wypłat, listę transakcji i mockowy wniosek o wypłatę. Aktualny etap dodaje pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz automatyczne zlecanie wypłat.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Aktualny etap dodaje pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -196,7 +196,7 @@ Realny operator może wymagać przekierowania albo potwierdzenia. UI powinien ob
 
 ### ✅ 22. Prowizja i wypłaty w panelu szkoły
 
-Panel finansów szkoły pokazuje kwotę brutto od kursanta, prowizję Drively, kwotę należną szkole, kwotę już wypłaconą, wnioski w toku, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Osobna strona rozliczeń pokazuje historię wypłat, transakcje oraz pozwala złożyć mockowy wniosek o wypłatę. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
+Panel finansów szkoły pokazuje kwotę brutto od kursanta, prowizję Drively, kwotę należną szkole, providerowe rozliczenia, kwotę oczekującą po stronie operatora i ostatni payout operatora. Osobna strona rozliczeń pokazuje historię providerowych payoutów i transakcje. Do wdrożenia zostają opłata operatora, synchronizacja realnych settlementów i korekty po zwrotach.
 
 ### ⬜ 23. Komunikaty po zapisie
 
@@ -234,7 +234,7 @@ Dodać miejsce na informacje o polityce zwrotów i statusie zwrotu. Nie implemen
 
 ### 🟡 28. Widok prowizji i wypłat
 
-Szkoły widzą prowizje, kwoty netto, wypłacone środki, wnioski w toku, dostępne saldo, historię wypłat, transakcje oraz mockowy wniosek o wypłatę dla zapisów na kurs. Autorzy, pełne automatyczne wypłaty i izolowany widok wszystkich sprzedaży sprzedającego poza szkołą pozostają kolejnymi etapami.
+Szkoły widzą prowizje, kwoty netto, providerowe payouty, saldo oczekujące po stronie operatora, historię rozliczeń i transakcje dla zapisów na kurs. Autorzy, provider fees i izolowany widok wszystkich sprzedaży sprzedającego poza szkołą pozostają kolejnymi etapami.
 
 ### ⬜ 29. Produkty autora
 
@@ -294,7 +294,7 @@ W seedzie i UI przygotować stany demonstracyjne:
 - autor z płatnymi materiałami,
 - szkoła z prowizjami i wypłatami.
 
-Panel finansów szkoły ma już stan demonstracyjny wypłat z backendowego seeda.
+Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z backendowego seeda.
 
 ### 🟡 38. Aktualizowanie dokumentacji
 

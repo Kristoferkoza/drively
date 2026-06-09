@@ -11,9 +11,8 @@ import {
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolFinanceSettlement } from '../finanse/lib/api';
-import { PayoutRequestButton } from './components/PayoutRequestButton';
+import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SettlementPayoutsList } from './components/SettlementPayoutsList';
 import { SettlementSummaryCards } from './components/SettlementSummaryCards';
 import { SettlementTransactionsList } from './components/SettlementTransactionsList';
@@ -30,13 +29,12 @@ export default async function SchoolSettlementsPage({
     });
 
     const settlement = await getSchoolFinanceSettlement(uuid);
-    const hasAvailablePayout = settlement.summary.pendingPayoutAmount > 0;
 
     return (
         <div className="space-y-6">
             <DashboardHeader
                 title="Rozliczenia"
-                description="Kontroluj saldo sprzedawcy, wypłaty i transakcje z centralnego systemu płatności."
+                description="Kontroluj sprzedaż, prowizję Drively i providerowe rozliczenia konta szkoły. Środki szkoły nie są przechowywane na rachunku Drively."
                 icon={Landmark}
                 iconColor="purple"
                 backLinkHref={schoolRoutes.finances.format({
@@ -49,29 +47,34 @@ export default async function SchoolSettlementsPage({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Wniosek o wypłatę</CardTitle>
+                    <CardTitle>Model rozliczeń marketplace</CardTitle>
                     <CardDescription>
-                        Mockowy wniosek rezerwuje dostępne środki jako wypłatę oczekującą.
-                        Realny operator płatności zostanie później podłączony w tym miejscu.
+                        Operator płatności rozdziela środki między szkołę jazdy i Drively.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div className="text-sm text-muted-foreground">
-                        {hasAvailablePayout
-                            ? 'Dostępne środki mogą zostać objęte nowym wnioskiem o wypłatę.'
-                            : 'Brak środków dostępnych do nowego wniosku.'}
-                    </div>
-                    <PayoutRequestButton
-                        schoolUuid={uuid}
-                        disabled={!hasAvailablePayout}
-                    />
+                <CardContent className="space-y-3 text-sm text-muted-foreground">
+                    <p>
+                        Drively nie przyjmuje pieniędzy szkoły na własny rachunek i nie
+                        udostępnia wniosków o wypłatę. Panel pokazuje tylko statusy i kwoty
+                        zsynchronizowane z operatorem płatności.
+                    </p>
+                    <p>
+                        Konto operatora:{' '}
+                        <span className="font-bold text-foreground">
+                            {settlement.summary.providerAccountId || 'demo'}
+                        </span>{' '}
+                        · onboarding:{' '}
+                        <span className="font-bold text-foreground">
+                            {settlement.summary.onboardingStatus || 'ACTIVE'}
+                        </span>
+                    </p>
                 </CardContent>
             </Card>
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                 <SettlementPayoutsList
-                    payouts={settlement.payouts}
-                    payoutsTotalCount={settlement.payoutsTotalCount}
+                    payouts={settlement.providerPayouts}
+                    payoutsTotalCount={settlement.providerPayoutsTotalCount}
                 />
                 <SettlementTransactionsList
                     transactions={settlement.transactions}
