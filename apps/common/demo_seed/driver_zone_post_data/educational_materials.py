@@ -661,6 +661,112 @@ def build_demo_educational_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Kalkulator kosztów prawa jazdy - jak planować budżet",
+            "is_featured": True,
+            "material_type": DriverZoneMaterialType.ARTICLE,
+            "learning_category": DriverZoneLearningCategory.THEORY,
+            "course_stage": DriverZoneCourseStage.BEFORE_COURSE,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 14,
+            "learning_goal": (
+                "Kandydat potrafi zebrać podstawowe koszty kursu, egzaminów, dokumentów i rezerwy na jazdy dodatkowe."
+            ),
+            "practice_tasks": (
+                "Wpisz własne kwoty w narzędziu kosztów i dodaj rezerwę na minimum jedną jazdę dodatkową przed egzaminem."
+            ),
+            "recommended_after_problem": "Brak jasnego budżetu przed wyborem szkoły jazdy albo zaskoczenie kosztami egzaminów.",
+            "excerpt": (
+                "Krótki materiał do kalkulatora kosztów: kurs, badania, zdjęcie, "
+                "egzaminy, dokument i rezerwa na jazdy dodatkowe."
+            ),
+            "content": (
+                "Materiał pokazuje, jak korzystać z narzędzi budżetowych w Strefie "
+                "kierowcy. Nie narzuca jednej ceny, tylko pomaga użytkownikowi "
+                "porównać składniki kosztu i przygotować bardziej realistyczny plan."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/koszty-prawa-jazdy",
+            "license_category": "B",
+            "tags": ["narzedzia", "koszty-kursu", "formalnosci"],
+            "published_at": now - timedelta(days=4, hours=2),
+            "rating_average": "4.70",
+            "rating_count": 19,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Plan jazd przed egzaminem: jak wybrać tematy powtórki",
+            "material_type": DriverZoneMaterialType.CHECKLIST,
+            "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 18,
+            "learning_goal": (
+                "Kursant potrafi wybrać tematy ostatnich jazd na podstawie konkretnych ryzyk egzaminacyjnych."
+            ),
+            "practice_tasks": (
+                "Wybierz dwa tematy w narzędziu planu jazd i wyślij instruktorowi listę pytań przed najbliższą lekcją."
+            ),
+            "recommended_after_problem": "Chaos w ostatnich jazdach przed egzaminem albo brak priorytetów do powtórki.",
+            "excerpt": (
+                "Checklista do ostatnich jazd: parkowanie, ronda, obserwacja, "
+                "stres i pytania, które warto omówić z instruktorem."
+            ),
+            "content": (
+                "Materiał wspiera nowe narzędzia użytkowe. Pokazuje, że ostatnie "
+                "jazdy powinny wynikać z konkretnych problemów, a nie z przypadkowej "
+                "trasy albo powtarzania wszystkiego naraz."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/plan-jazd-przed-egzaminem",
+            "license_category": "B",
+            "tags": ["narzedzia", "plan-jazd", "egzamin-praktyczny"],
+            "published_at": now - timedelta(days=5, hours=6),
+            "rating_average": "4.50",
+            "rating_count": 13,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "title": "Lista pytań do instruktora przed trudną jazdą",
+            "material_type": DriverZoneMaterialType.EXERCISES,
+            "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
+            "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+            "price_type": DriverZoneMaterialPriceType.FREE,
+            "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
+            "estimated_learning_minutes": 12,
+            "learning_goal": (
+                "Kursant potrafi nazwać problem i przygotować pytania, które skracają rozmowę z instruktorem do konkretów."
+            ),
+            "practice_tasks": (
+                "Przed jazdą wybierz jeden temat w generatorze pytań i dopisz własne pytanie po poprzedniej lekcji."
+            ),
+            "recommended_after_problem": "Stres przed jazdą, niepewność po błędzie albo trudność z opisaniem problemu instruktorowi.",
+            "excerpt": (
+                "Gotowe pytania o parkowanie, ronda, obserwację i stres, które "
+                "pomagają zacząć rozmowę z instruktorem od konkretu."
+            ),
+            "content": (
+                "Materiał uzupełnia generator pytań w narzędziach. Zachęca do "
+                "krótkiej rozmowy przed jazdą i notowania wniosków po lekcji, żeby "
+                "kolejna powtórka miała jasny cel."
+            ),
+            "author": material_author,
+            "author_name": "Adam Instruktor",
+            "organization_name": "Instruktor niezależny",
+            "external_url": "https://example.com/materialy/pytania-do-instruktora",
+            "license_category": "B",
+            "tags": ["narzedzia", "pytania-do-instruktora", "stres"],
+            "published_at": now - timedelta(days=6, hours=8),
+            "rating_average": "4.30",
+            "rating_count": 11,
+        },
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "title": "Podstawy jazdy motocyklem przed placem manewrowym",
             "material_type": DriverZoneMaterialType.VIDEO,
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
