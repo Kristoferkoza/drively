@@ -1,10 +1,21 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
-export type PaymentStatus = 'SUCCEEDED' | 'FAILED' | 'MISSING';
+export type PaymentStatus =
+    | 'PENDING'
+    | 'REQUIRES_ACTION'
+    | 'SUCCEEDED'
+    | 'FAILED'
+    | 'CANCELLED'
+    | 'EXPIRED'
+    | 'MISSING';
 
 export const paymentStatusValues = [
+    'PENDING',
+    'REQUIRES_ACTION',
     'SUCCEEDED',
     'FAILED',
+    'CANCELLED',
+    'EXPIRED',
     'MISSING',
 ] as const satisfies PaymentStatus[];
 
@@ -13,10 +24,18 @@ export const paymentStatusValues = [
  */
 export const getPaymentStatusLabel = (status: PaymentStatus): string => {
     switch (status) {
+        case 'PENDING':
+            return 'Oczekuje';
+        case 'REQUIRES_ACTION':
+            return 'Wymaga działania';
         case 'SUCCEEDED':
             return 'Opłacona';
         case 'FAILED':
             return 'Odrzucona';
+        case 'CANCELLED':
+            return 'Anulowana';
+        case 'EXPIRED':
+            return 'Wygasła';
         case 'MISSING':
             return 'Brak płatności';
         default:
@@ -29,10 +48,18 @@ export const getPaymentStatusLabel = (status: PaymentStatus): string => {
  */
 export const getCoursePaymentStatusLabel = (status: PaymentStatus): string => {
     switch (status) {
+        case 'PENDING':
+            return 'Oczekuje';
+        case 'REQUIRES_ACTION':
+            return 'Wymaga działania';
         case 'SUCCEEDED':
             return 'Opłacony';
         case 'FAILED':
             return 'Odrzucona';
+        case 'CANCELLED':
+            return 'Anulowana';
+        case 'EXPIRED':
+            return 'Wygasła';
         case 'MISSING':
             return 'Brak płatności';
         default:
@@ -45,10 +72,18 @@ export const getCoursePaymentStatusLabel = (status: PaymentStatus): string => {
  */
 export const getPaymentStatusFilterLabel = (status: PaymentStatus): string => {
     switch (status) {
+        case 'PENDING':
+            return 'Oczekujące';
+        case 'REQUIRES_ACTION':
+            return 'Wymagające działania';
         case 'SUCCEEDED':
             return 'Opłacone';
         case 'FAILED':
             return 'Odrzucone';
+        case 'CANCELLED':
+            return 'Anulowane';
+        case 'EXPIRED':
+            return 'Wygasłe';
         case 'MISSING':
             return 'Brak płatności';
         default:
@@ -66,7 +101,11 @@ export const getPaymentStatusVariant = (
         case 'SUCCEEDED':
             return 'success';
         case 'FAILED':
+        case 'CANCELLED':
+        case 'EXPIRED':
             return 'destructive';
+        case 'PENDING':
+        case 'REQUIRES_ACTION':
         case 'MISSING':
             return 'pending';
         default:

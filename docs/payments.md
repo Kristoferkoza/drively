@@ -12,7 +12,7 @@ Wdrożony frontend obejmuje:
 2. backend API path builders dla `payments`,
 3. serwerowe helpery dla produktów, podsumowania dostępu, historii checkoutów, uprawnień, subskrypcji i pojedynczej sesji,
 4. frontendowy route handler `POST /api/payments/checkout-sessions`,
-5. stronę statusu płatności `/platnosci/[sessionUuid]`,
+5. stronę statusu płatności `/platnosci/[sessionUuid]` obsługującą sukces, oczekiwanie, wymagane działanie, odrzucenie, anulowanie i wygaśnięcie,
 6. kartę planów w module teorii,
 7. paywall kategorii, szybkiej powtórki i błędów w teorii,
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
@@ -51,7 +51,7 @@ Przykład zakupu materiału:
 }
 ```
 
-Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`.
+Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
 
 ## Moduł teorii
 
@@ -111,9 +111,12 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - kwotę,
 - prowizję platformy,
 - kwotę dla sprzedawcy,
-- komunikat błędu dla płatności odrzuconej.
+- ostatni status transakcji operatora,
+- ważność checkoutu,
+- informację, czy backend nadał dostęp,
+- komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
-Na razie strona działa jako mock confirmation page; po podłączeniu realnego operatora powinna obsłużyć też powrót z redirectu, odświeżanie statusu i stany oczekiwania.
+Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 
 ## Course checkout flow
 

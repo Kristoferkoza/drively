@@ -13,7 +13,16 @@ const checkoutSessionRequestSchema = z.object({
     priceCode: z.string().min(1).optional(),
     sourceType: z.enum(['driver_zone_material']).optional(),
     sourceUuid: z.uuid().optional(),
-    paymentScenario: z.enum(['success', 'failure']).optional(),
+    paymentScenario: z
+        .enum([
+            'success',
+            'failure',
+            'pending',
+            'requires_action',
+            'cancelled',
+            'expired',
+        ])
+        .optional(),
 });
 
 export async function POST(request: Request) {

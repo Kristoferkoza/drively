@@ -2,10 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { CheckCircle2, CircleDollarSign, XCircle } from 'lucide-react';
+import {
+    AlertCircle,
+    CheckCircle2,
+    CircleDollarSign,
+    Clock3,
+    XCircle,
+    type LucideIcon,
+} from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -15,8 +22,12 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
-import { getPaymentCheckoutSession } from '@/lib/payments';
+import {
+    getPaymentCheckoutSession,
+    type PaymentCheckoutSession,
+} from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
 
 export const metadata: Metadata = {
@@ -28,12 +39,67 @@ interface PaymentResultPageProps {
     params: Promise<{ sessionUuid: string }>;
 }
 
-const statusLabels = {
-    PENDING: 'Oczekuje',
-    SUCCEEDED: 'Opłacona',
-    FAILED: 'Odrzucona',
-    CANCELLED: 'Anulowana',
-} as const;
+type CheckoutStatusConfig = {
+    label: string;
+    title: string;
+    description: string;
+    badgeVariant: BadgeVariant;
+    icon: LucideIcon;
+};
+
+const statusConfig = {
+    PENDING: {
+        label: 'Oczekuje',
+        title: 'Płatność oczekuje na potwierdzenie',
+        description:
+            'Nie odblokowaliśmy jeszcze dostępu. Po wdrożeniu realnego operatora ten ekran będzie odświeżał status po powrocie z bramki płatności.',
+        badgeVariant: 'pending',
+        icon: Clock3,
+    },
+    REQUIRES_ACTION: {
+        label: 'Wymaga działania',
+        title: 'Operator wymaga dodatkowego potwierdzenia',
+        description:
+            'Dostęp pozostaje zablokowany do momentu potwierdzenia płatności po stronie operatora.',
+        badgeVariant: 'pending',
+        icon: AlertCircle,
+    },
+    SUCCEEDED: {
+        label: 'Opłacona',
+        title: 'Płatność zakończona sukcesem',
+        description:
+            'Dostęp został nadany przez backend na podstawie statusu checkoutu i uprawnień.',
+        badgeVariant: 'success',
+        icon: CheckCircle2,
+    },
+    FAILED: {
+        label: 'Odrzucona',
+        title: 'Płatność została odrzucona',
+        description:
+            'Dostęp nie został nadany. Możesz wrócić do produktu i spróbować ponownie.',
+        badgeVariant: 'destructive',
+        icon: XCircle,
+    },
+    CANCELLED: {
+        label: 'Anulowana',
+        title: 'Checkout został anulowany',
+        description:
+            'Nie pobraliśmy płatności i nie nadaliśmy dostępu do produktu.',
+        badgeVariant: 'destructive',
+        icon: XCircle,
+    },
+    EXPIRED: {
+        label: 'Wygasła',
+        title: 'Sesja checkoutu wygasła',
+        description:
+            'Ten checkout nie może już odblokować dostępu. Wróć do produktu i utwórz nową płatność.',
+        badgeVariant: 'destructive',
+        icon: XCircle,
+    },
+} as const satisfies Record<
+    PaymentCheckoutSession['status'],
+    CheckoutStatusConfig
+>;
 
 export default async function PaymentResultPage({
     params,
@@ -45,15 +111,17 @@ export default async function PaymentResultPage({
 
     if (!session) notFound();
 
-    const isSucceeded = session.status === 'SUCCEEDED';
-    const Icon = isSucceeded ? CheckCircle2 : XCircle;
+    const currentStatus = statusConfig[session.status];
+    const Icon = currentStatus.icon;
 
     return (
         <div className="space-y-6">
             <DashboardHeader
                 icon={CircleDollarSign}
                 title="Płatność"
-                description="Mock płatności działa centralnie dla kursów, teorii i materiałów."
+                description={
+                    'Status jest pobierany z backendu, a nie wyłącznie z parametrów powrotu z checkoutu.'
+                }
             />
 
             <Card>
@@ -61,23 +129,29 @@ export default async function PaymentResultPage({
                     <div className="flex items-start justify-between gap-4">
                         <div className="space-y-1">
                             <CardTitle className="flex items-center gap-2">
-                                <Icon className="text-primary size-5 shrink-0" />
-                                {session.productName}
+                                <Icon
+                                    className="text-primary size-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {currentStatus.title}
                             </CardTitle>
                             <CardDescription>
+                                {session.productName} ·{' '}
                                 {session.sourceLabel || session.priceLabel}
                             </CardDescription>
                         </div>
 
-                        <Badge
-                            variant={isSucceeded ? 'success' : 'destructive'}
-                        >
-                            {statusLabels[session.status]}
+                        <Badge variant={currentStatus.badgeVariant}>
+                            {currentStatus.label}
                         </Badge>
                     </div>
                 </CardHeader>
 
                 <CardContent className="space-y-5">
+                    <p className="text-muted-foreground text-sm">
+                        {currentStatus.description}
+                    </p>
+
                     <div className="grid gap-3 sm:grid-cols-3">
                         <div className="rounded-lg border p-4">
                             <p className="text-muted-foreground text-sm">
@@ -107,6 +181,35 @@ export default async function PaymentResultPage({
                                 {formatMoney(session.sellerAmount, {
                                     currency: session.currency,
                                 })}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
+                        <div>
+                            <p className="text-muted-foreground">
+                                Transakcja operatora
+                            </p>
+                            <p className="font-bold">
+                                {session.latestTransactionStatus || 'Brak'}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">
+                                Ważność checkoutu
+                            </p>
+                            <p className="font-bold">
+                                {session.expiresAt
+                                    ? formatDateTime(session.expiresAt)
+                                    : 'Bez terminu'}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">Dostęp</p>
+                            <p className="font-bold">
+                                {session.accessGranted
+                                    ? 'Nadany'
+                                    : 'Nie nadano'}
                             </p>
                         </div>
                     </div>

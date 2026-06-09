@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Aktualny etap dodaje pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza status checkoutu o oczekiwanie, wymagane działanie, anulowanie i wygaśnięcie oraz pokazuje status ostatniej transakcji operatora na stronie `/platnosci/[sessionUuid]`. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -190,9 +190,9 @@ Przygotować UI pod miesięczny dostęp do biblioteki konkretnego autora lub szk
 
 Checkout kursu działa jako mock płatności i zapisuje kursanta po sukcesie. Do domknięcia zostaje przejście na wspólny checkout i obsługa statusów `pending`, `cancelled`, `expired`, `failed`, `paid`.
 
-### ⬜ 21. Checkout pending/redirect
+### 🟡 21. Checkout pending/redirect
 
-Realny operator może wymagać przekierowania albo potwierdzenia. UI powinien obsłużyć stan oczekiwania, powrót z operatora i odświeżenie statusu zamówienia.
+Realny operator może wymagać przekierowania albo potwierdzenia. UI obsługuje już statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` i `EXPIRED` na centralnej stronie płatności. Do dopięcia zostaje realny redirect operatora, automatyczne odświeżanie po powrocie oraz flow rezerwacji miejsca dla zapisów na kurs.
 
 ### ✅ 22. Prowizja i wypłaty w panelu szkoły
 
@@ -248,7 +248,7 @@ Przygotować UI pod zakup wyróżnienia szkoły, kursu, materiału albo oferty p
 
 ## 9. Obsługa błędów i stany graniczne
 
-### ⬜ 31. Błędy płatności
+### 🟡 31. Błędy płatności
 
 Dodać spójne komunikaty dla:
 
@@ -259,9 +259,11 @@ Dodać spójne komunikaty dla:
 - braku dostępu mimo opłacenia,
 - nieudanego odnowienia subskrypcji.
 
-### ⬜ 32. Odświeżanie statusu
+Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
 
-Po powrocie z checkoutu frontend powinien pobrać aktualny status zamówienia z backendu, zamiast ufać samym parametrom URL.
+### 🟡 32. Odświeżanie statusu
+
+Po powrocie z checkoutu frontend powinien pobrać aktualny status zamówienia z backendu, zamiast ufać samym parametrom URL. Strona statusu płatności pobiera teraz pojedynczą sesję z backendu; automatyczne odpytywanie dla statusów oczekujących zostaje do wdrożenia przy realnym operatorze.
 
 ### ⬜ 33. Dostęp po opłaceniu
 

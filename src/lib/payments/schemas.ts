@@ -37,7 +37,14 @@ export const paymentCheckoutSessionSchema = z.object({
     priceLabel: z.string().nullable(),
     provider: z.string().min(1),
     providerReference: z.string().min(1),
-    status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED']),
+    status: z.enum([
+        'PENDING',
+        'REQUIRES_ACTION',
+        'SUCCEEDED',
+        'FAILED',
+        'CANCELLED',
+        'EXPIRED',
+    ]),
     amount: z.number().int().nonnegative(),
     currency: z.string().min(1),
     platformFeeAmount: z.number().int().nonnegative(),
@@ -48,7 +55,19 @@ export const paymentCheckoutSessionSchema = z.object({
     sourceLabel: z.string(),
     accessGranted: z.boolean(),
     failureReason: z.string(),
+    latestTransactionStatus: z
+        .enum([
+            'CREATED',
+            'REQUIRES_ACTION',
+            'SUCCEEDED',
+            'FAILED',
+            'CANCELLED',
+            'EXPIRED',
+            'REFUNDED',
+        ])
+        .nullable(),
     checkoutUrl: z.string().min(1),
+    expiresAt: z.string().nullable(),
     completedAt: z.string().nullable(),
     createdAt: z.string().min(1),
 });
