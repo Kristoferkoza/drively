@@ -251,21 +251,29 @@ const DriverZoneChecklistRow = ({
     item: ChecklistItem;
     checked: boolean;
     onChange: (id: string, checked: boolean) => void;
-}) => (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3">
-        <Checkbox
-            checked={checked}
-            onCheckedChange={(value) => onChange(item.id, value === true)}
-            className="mt-1"
-        />
-        <span className="space-y-1">
-            <span className="block font-bold">{item.label}</span>
-            <span className="block text-muted-foreground text-sm">
-                {item.description}
+}) => {
+    const checkboxId = `driver-zone-checklist-${item.id}`;
+
+    return (
+        <Label
+            htmlFor={checkboxId}
+            className="flex cursor-pointer items-start gap-3 rounded-lg border p-3"
+        >
+            <Checkbox
+                id={checkboxId}
+                checked={checked}
+                onCheckedChange={(value) => onChange(item.id, value === true)}
+                className="mt-1"
+            />
+            <span className="space-y-1">
+                <span className="block font-bold">{item.label}</span>
+                <span className="block text-muted-foreground text-sm">
+                    {item.description}
+                </span>
             </span>
-        </span>
-    </label>
-);
+        </Label>
+    );
+};
 
 const DriverZoneToolsPanel = () => {
     const [courseCosts, setCourseCosts] = useState(courseCostDefaults);
@@ -536,27 +544,34 @@ const DriverZoneToolsPanel = () => {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid gap-3 md:grid-cols-2">
-                            {practiceTopics.map((topic) => (
-                                <label
-                                    key={topic.id}
-                                    className="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
-                                >
-                                    <Checkbox
-                                        checked={selectedTopicIds.includes(
-                                            topic.id,
-                                        )}
-                                        onCheckedChange={(value) =>
-                                            updateSelectedTopic(
+                            {practiceTopics.map((topic) => {
+                                const checkboxId =
+                                    `driver-zone-topic-${topic.id}`;
+
+                                return (
+                                    <Label
+                                        key={topic.id}
+                                        htmlFor={checkboxId}
+                                        className="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
+                                    >
+                                        <Checkbox
+                                            id={checkboxId}
+                                            checked={selectedTopicIds.includes(
                                                 topic.id,
-                                                value === true,
-                                            )
-                                        }
-                                    />
-                                    <span className="font-bold">
-                                        {topic.label}
-                                    </span>
-                                </label>
-                            ))}
+                                            )}
+                                            onCheckedChange={(value) =>
+                                                updateSelectedTopic(
+                                                    topic.id,
+                                                    value === true,
+                                                )
+                                            }
+                                        />
+                                        <span className="font-bold">
+                                            {topic.label}
+                                        </span>
+                                    </Label>
+                                );
+                            })}
                         </div>
                         <div className="space-y-4">
                             {selectedTopics.map((topic) => (
