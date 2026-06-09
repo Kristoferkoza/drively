@@ -289,10 +289,6 @@ Widok `Narzędzia` generuje przykładowy plan jazdy kontrolnej dla tematów taki
 
 Widok `Narzędzia` generuje pytania do instruktora na podstawie wybranych tematów jazdy. Do domknięcia zostaje zapisywanie listy i ewentualne powiązanie z konkretną lekcją w kalendarzu.
 
-### ⬜ 120. Porównywarka ofert materiałów
-
-Dla materiałów płatnych: cena, typ, autor, ocena, zakres.
-
 ---
 
 ## 16. Jakość treści

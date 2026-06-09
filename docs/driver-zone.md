@@ -99,6 +99,8 @@ src/app/(dashboard)/strefa-kierowcy/
 - `page.tsx` renders the hub cards and fetches active legal alerts plus the highlighted posts section.
 - `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`.
 - `egzamin/page.tsx`, `formalnosci/page.tsx`, `po-zdaniu/page.tsx` and `kariera-kierowcy/page.tsx` render thematic guide pages that reuse the public post API and link back to filtered category lists instead of introducing new post kinds.
+- `narzedzia/page.tsx` renders local calculators, checklist tools and quick generators for learners.
+- `narzedzia/porownywarka-materialow/page.tsx` compares paid and freemium educational materials by price, type, author, rating, learning time and commercial labels while still linking to the normal material details.
 - `materialy/zapisane/page.tsx` renders the current user's saved educational materials through the same card and pagination components as the public material list.
 - `materialy/przerobione/page.tsx` renders the current user's completed educational materials through the same card and pagination components as the public material list.
 - `praca/zapisane/page.tsx` renders the current user's saved job offers through the same card and pagination components as the public job-offer list.
@@ -114,6 +116,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
 - `DriverZoneHubGrid`, `DriverZoneHubCard`, `DriverZoneTopicGrid`, `DriverZoneTopicCard`, `DriverZoneLegalAlertsSection` and `DriverZoneFeaturedSection` own the hub layout.
 - `DriverZoneGuideCard` and `DriverZoneMetricCard` own reusable shortcut/metric cards for thematic guide pages.
+- `DriverZoneMaterialComparison` owns the comparison cards and desktop table for premium/freemium educational materials.
 - `DriverZoneFilters` owns URL-synchronized filters for list pages.
 - `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Calculator, ClipboardList } from 'lucide-react';
+import { Calculator, ClipboardList, Scale } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -39,15 +39,30 @@ export default async function DriverZoneToolsPage() {
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
-                <Button asChild size="sm" variant="outline">
-                    <Link href={driverZoneRoutes.educationalMaterials.format()}>
-                        <ClipboardList
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Materiały edukacyjne
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                        <Link
+                            href={driverZoneRoutes.materialComparison.format()}
+                        >
+                            <Scale
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Porównaj materiały
+                        </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline">
+                        <Link
+                            href={driverZoneRoutes.educationalMaterials.format()}
+                        >
+                            <ClipboardList
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Materiały edukacyjne
+                        </Link>
+                    </Button>
+                </div>
             </DashboardHeader>
 
             <DriverZoneModerationInfo />

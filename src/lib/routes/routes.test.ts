@@ -30,6 +30,10 @@ describe('application route builders', () => {
             '/strefa-kierowcy/materialy',
         );
         assert.equal(
+            driverZoneRoutes.materialComparison.format(),
+            '/strefa-kierowcy/narzedzia/porownywarka-materialow',
+        );
+        assert.equal(
             driverZoneRoutes.mySubmissions.format(),
             '/strefa-kierowcy/moje-zgloszenia',
         );
