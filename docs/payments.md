@@ -10,14 +10,16 @@ Wdrożony frontend obejmuje:
 
 1. route builder `paymentRoutes.checkoutResult`,
 2. backend API path builders dla `payments`,
-3. serwerowe helpery `getPaymentProducts()`, `getPaymentAccessSummary()` i `getPaymentCheckoutSession()`,
+3. serwerowe helpery dla produktów, podsumowania dostępu, historii checkoutów, uprawnień, subskrypcji i pojedynczej sesji,
 4. frontendowy route handler `POST /api/payments/checkout-sessions`,
 5. stronę statusu płatności `/platnosci/[sessionUuid]`,
 6. kartę planów w module teorii,
 7. paywall kategorii, szybkiej powtórki i błędów w teorii,
-8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy.
+8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
+9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
+10. mockowe anulowanie odnowienia subskrypcji z panelu profilu.
 
-Realny operator, historia płatności użytkownika, zarządzanie subskrypcją, faktury, zwroty i panele rozliczeń pozostają do wdrożenia.
+Realny operator, faktury, zwroty, automatyczne odnowienia i panele rozliczeń pozostają do wdrożenia.
 
 ## Checkout z frontendu
 
@@ -66,6 +68,18 @@ Schematy postów w Strefie kierowcy obsługują pola:
 - `paymentSourceType`.
 
 `DriverZoneMaterialCheckoutButton` tworzy centralny checkout dla materiałów, które są płatne przez Drively. Szczegóły materiału i porównywarka pokazują ten przycisk dla materiałów wymagających płatności, a zewnętrzny link zakupu zostaje tylko dla materiałów bez platformowego checkoutu.
+
+## Profil użytkownika
+
+Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
+
+- historię checkoutów,
+- aktywne i historyczne uprawnienia,
+- subskrypcje teorii oraz premium,
+- datę końca bieżącego okresu,
+- stan anulowania odnowienia.
+
+Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, dzięki czemu UI pasuje później do realnych subskrypcji z operatorem płatności.
 
 ## Strona statusu płatności
 

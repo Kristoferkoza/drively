@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Do kolejnych etapów zostają pełna strona porównania planów, historia płatności, zarządzanie subskrypcją, anulowania, faktury, zwroty i panele rozliczeń dla szkół oraz autorów.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Do kolejnych etapów zostają pełna strona porównania planów, historia płatności, zarządzanie subskrypcją, anulowania, faktury, zwroty i panele rozliczeń dla szkół oraz autorów.
 
 ## 1. Założenia UX
 
@@ -224,7 +224,7 @@ Ekran sukcesu powinien rozróżniać płatność opłaconą, oczekującą i wyma
 
 ## 7. Konto użytkownika
 
-### ⬜ 24. Historia płatności
+### ✅ 24. Historia płatności
 
 Dodać widok historii płatności z filtrem statusów i typów produktów:
 
@@ -234,11 +234,11 @@ Dodać widok historii płatności z filtrem statusów i typów produktów:
 - materiał,
 - promocja.
 
-### ⬜ 25. Aktywne dostępy
+### ✅ 25. Aktywne dostępy
 
 Dodać listę aktywnych dostępów użytkownika: materiały, teoria, premium, pakiety autorów. Pokazać datę końca albo informację o dostępie bezterminowym.
 
-### ⬜ 26. Zarządzanie subskrypcją
+### 🟡 26. Zarządzanie subskrypcją
 
 Użytkownik powinien móc zobaczyć plan, kolejną datę odnowienia i anulować automatyczne odnowienie. Przy mocku może to być lokalny stan API, bez integracji z operatorem.
 
@@ -289,7 +289,7 @@ Po sukcesie płatności od razu odświeżyć dane użytkownika albo rewalidować
 
 ## 10. Testy i dokumentacja
 
-### ⬜ 34. Testy route builderów
+### 🟡 34. Testy route builderów
 
 Dodać testy nowych tras płatności i planów.
 
@@ -312,6 +312,6 @@ W seedzie i UI przygotować stany demonstracyjne:
 - autor z płatnymi materiałami,
 - szkoła z prowizjami i wypłatami.
 
-### ⬜ 38. Aktualizowanie dokumentacji
+### 🟡 38. Aktualizowanie dokumentacji
 
 Przy każdej zmianie płatności aktualizować `docs/payments.md`, ten backlog i dokumentację modułu, który został podpięty pod płatności, np. `docs/theory-learning.md` albo `docs/driver-zone.md`.

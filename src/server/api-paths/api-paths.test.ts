@@ -56,6 +56,16 @@ describe('api path builders', () => {
             }),
             '/api/v1/payments/checkout-sessions/session-uuid/',
         );
+        assert.equal(
+            paymentsApiPaths.subscriptions.format(),
+            '/api/v1/payments/subscriptions/',
+        );
+        assert.equal(
+            paymentsApiPaths.subscriptionCancel.format({
+                subscriptionUuid: 'subscription-uuid',
+            }),
+            '/api/v1/payments/subscriptions/subscription-uuid/cancel/',
+        );
     });
 
     it('formats auth paths', () => {

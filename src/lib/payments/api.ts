@@ -5,11 +5,16 @@ import { paymentsApiPaths } from '@/server/api-paths/payments';
 
 import {
     paymentAccessSummarySchema,
+    paymentCheckoutSessionListSchema,
     paymentCheckoutSessionSchema,
+    paymentEntitlementListSchema,
     paymentProductListSchema,
+    paymentSubscriptionListSchema,
     type PaymentAccessSummary,
     type PaymentCheckoutSession,
+    type PaymentEntitlement,
     type PaymentProduct,
+    type PaymentSubscription,
 } from './schemas';
 
 const EMPTY_ACCESS: PaymentAccessSummary = {
@@ -29,11 +34,55 @@ export const getPaymentProducts = async (): Promise<PaymentProduct[]> => {
     });
 };
 
-export const getPaymentAccessSummary = async (): Promise<PaymentAccessSummary> => {
-    return query(paymentsApiPaths.access.format(), paymentAccessSummarySchema, {
-        fallback: EMPTY_ACCESS,
-        fallbackStatuses: [401, 403, 404],
-    });
+export const getPaymentAccessSummary =
+    async (): Promise<PaymentAccessSummary> => {
+        return query(
+            paymentsApiPaths.access.format(),
+            paymentAccessSummarySchema,
+            {
+                fallback: EMPTY_ACCESS,
+                fallbackStatuses: [401, 403, 404],
+            },
+        );
+    };
+
+export const getPaymentCheckoutSessions = async (): Promise<
+    PaymentCheckoutSession[]
+> => {
+    return query(
+        paymentsApiPaths.checkoutSessions.format(),
+        paymentCheckoutSessionListSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getPaymentEntitlements = async (): Promise<
+    PaymentEntitlement[]
+> => {
+    return query(
+        paymentsApiPaths.entitlements.format(),
+        paymentEntitlementListSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getPaymentSubscriptions = async (): Promise<
+    PaymentSubscription[]
+> => {
+    return query(
+        paymentsApiPaths.subscriptions.format(),
+        paymentSubscriptionListSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
 };
 
 export const getPaymentCheckoutSession = async (

@@ -53,6 +53,42 @@ export const paymentCheckoutSessionSchema = z.object({
     createdAt: z.string().min(1),
 });
 
+export const paymentEntitlementSchema = z.object({
+    uuid: z.uuid(),
+    code: z.string().min(1),
+    label: z.string().min(1),
+    status: z.enum(['ACTIVE', 'EXPIRED', 'REVOKED']),
+    startsAt: z.string().min(1),
+    expiresAt: z.string().nullable(),
+    productCode: z.string().nullable(),
+    checkoutSessionUuid: z.uuid().nullable(),
+});
+
+export const paymentSubscriptionSchema = z.object({
+    uuid: z.uuid(),
+    productCode: z.string().min(1),
+    productName: z.string().min(1),
+    productType: z.string().min(1),
+    priceCode: z.string().min(1),
+    priceLabel: z.string().min(1),
+    checkoutSessionUuid: z.uuid(),
+    status: z.enum(['ACTIVE', 'CANCELLED', 'EXPIRED', 'PAST_DUE']),
+    currentPeriodStart: z.string().min(1),
+    currentPeriodEnd: z.string().min(1),
+    cancelAtPeriodEnd: z.boolean(),
+    cancelledAt: z.string().nullable(),
+    cancellationReason: z.string(),
+    amount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    billingPeriod: z.string().min(1),
+});
+
+export const paymentCheckoutSessionListSchema = z.array(
+    paymentCheckoutSessionSchema,
+);
+export const paymentEntitlementListSchema = z.array(paymentEntitlementSchema);
+export const paymentSubscriptionListSchema = z.array(paymentSubscriptionSchema);
+
 export const paymentAccessSummarySchema = z.object({
     theory: z.object({
         hasTheoryAccess: z.boolean(),
@@ -68,4 +104,6 @@ export type PaymentProduct = z.infer<typeof paymentProductSchema>;
 export type PaymentCheckoutSession = z.infer<
     typeof paymentCheckoutSessionSchema
 >;
+export type PaymentEntitlement = z.infer<typeof paymentEntitlementSchema>;
+export type PaymentSubscription = z.infer<typeof paymentSubscriptionSchema>;
 export type PaymentAccessSummary = z.infer<typeof paymentAccessSummarySchema>;

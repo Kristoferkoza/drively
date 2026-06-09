@@ -1,4 +1,5 @@
 import {
+    CreditCard,
     Link2,
     LogOut,
     Settings,
@@ -13,6 +14,7 @@ export const tabOptions: TabOption[] = [
     { value: 'dane', label: 'Dane osobowe', icon: User },
     { value: 'konto', label: 'Konto', icon: UserCircle },
     { value: 'powiazania', label: 'Powiązania', icon: Link2 },
+    { value: 'platnosci', label: 'Płatności', icon: CreditCard },
     { value: 'bezpieczenstwo', label: 'Bezpieczeństwo', icon: Shield },
     { value: 'preferencje', label: 'Preferencje', icon: Settings },
     { value: 'akcje', label: 'Akcje', icon: LogOut },

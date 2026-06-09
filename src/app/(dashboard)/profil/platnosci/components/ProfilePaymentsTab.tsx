@@ -1,0 +1,376 @@
+import { CreditCard, KeyRound, ReceiptText, RefreshCcw } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { formatMoney } from '@/lib/formatters/money';
+import type {
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentSubscription,
+} from '@/lib/payments/schemas';
+
+import { CancelSubscriptionButton } from './CancelSubscriptionButton';
+
+interface ProfilePaymentsData {
+    sessions: PaymentCheckoutSession[];
+    entitlements: PaymentEntitlement[];
+    subscriptions: PaymentSubscription[];
+}
+
+interface ProfilePaymentsTabProps {
+    payments: ProfilePaymentsData;
+}
+
+const getPaymentStatusLabel = (status: PaymentCheckoutSession['status']) => {
+    switch (status) {
+        case 'SUCCEEDED':
+            return 'Opłacona';
+        case 'FAILED':
+            return 'Odrzucona';
+        case 'PENDING':
+            return 'Oczekuje';
+        case 'CANCELLED':
+            return 'Anulowana';
+        default:
+            return status;
+    }
+};
+
+const getPaymentStatusVariant = (status: PaymentCheckoutSession['status']) => {
+    switch (status) {
+        case 'SUCCEEDED':
+            return 'success';
+        case 'FAILED':
+            return 'destructive';
+        case 'PENDING':
+            return 'pending';
+        case 'CANCELLED':
+            return 'secondary';
+        default:
+            return 'default';
+    }
+};
+
+const getEntitlementStatusLabel = (status: PaymentEntitlement['status']) => {
+    switch (status) {
+        case 'ACTIVE':
+            return 'Aktywny';
+        case 'EXPIRED':
+            return 'Wygasły';
+        case 'REVOKED':
+            return 'Cofnięty';
+        default:
+            return status;
+    }
+};
+
+const getSubscriptionStatusLabel = (status: PaymentSubscription['status']) => {
+    switch (status) {
+        case 'ACTIVE':
+            return 'Aktywna';
+        case 'CANCELLED':
+            return 'Anulowana';
+        case 'EXPIRED':
+            return 'Wygasła';
+        case 'PAST_DUE':
+            return 'Wymaga płatności';
+        default:
+            return status;
+    }
+};
+
+const EmptyState = ({ children }: { children: React.ReactNode }) => (
+    <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+        {children}
+    </div>
+);
+
+const SummaryTile = ({
+    label,
+    value,
+    icon: Icon,
+}: {
+    label: string;
+    value: string | number;
+    icon: React.ComponentType<{ className?: string }>;
+}) => (
+    <Card>
+        <CardContent className="flex items-center gap-4 p-4">
+            <span className="bg-primary/10 text-primary rounded-lg p-3">
+                <Icon className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+                <p className="text-muted-foreground text-sm">{label}</p>
+                <p className="text-xl font-bold">{value}</p>
+            </div>
+        </CardContent>
+    </Card>
+);
+
+const PaymentHistoryCard = ({
+    sessions,
+}: {
+    sessions: PaymentCheckoutSession[];
+}) => (
+    <Card>
+        <CardHeader>
+            <CardTitle>Historia płatności</CardTitle>
+            <CardDescription>
+                Wszystkie mockowe płatności utworzone przez centralny checkout.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+            {sessions.length === 0 ? (
+                <EmptyState>Nie masz jeszcze żadnych płatności.</EmptyState>
+            ) : (
+                sessions.map((session) => (
+                    <article
+                        key={session.uuid}
+                        className="flex flex-col gap-3 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between"
+                    >
+                        <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-bold">
+                                    {session.productName}
+                                </h3>
+                                <Badge
+                                    variant={getPaymentStatusVariant(
+                                        session.status,
+                                    )}
+                                >
+                                    {getPaymentStatusLabel(session.status)}
+                                </Badge>
+                            </div>
+                            <p className="text-muted-foreground text-sm">
+                                {session.sourceLabel ||
+                                    session.priceLabel ||
+                                    'Checkout Drively'}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                                Utworzono: {formatDateTime(session.createdAt)}
+                            </p>
+                        </div>
+                        <div className="space-y-1 lg:text-right">
+                            <p className="text-lg font-bold">
+                                {formatMoney(session.amount, {
+                                    currency: session.currency,
+                                })}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                                Prowizja Drively:{' '}
+                                {formatMoney(session.platformFeeAmount, {
+                                    currency: session.currency,
+                                })}
+                            </p>
+                        </div>
+                    </article>
+                ))
+            )}
+        </CardContent>
+    </Card>
+);
+
+const EntitlementsCard = ({
+    entitlements,
+}: {
+    entitlements: PaymentEntitlement[];
+}) => (
+    <Card>
+        <CardHeader>
+            <CardTitle>Aktywne dostępy</CardTitle>
+            <CardDescription>
+                Uprawnienia nadane przez płatności, premium albo subskrypcje.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+            {entitlements.length === 0 ? (
+                <EmptyState>Nie masz jeszcze płatnych dostępów.</EmptyState>
+            ) : (
+                entitlements.map((entitlement) => (
+                    <article
+                        key={entitlement.uuid}
+                        className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <div>
+                            <h3 className="font-bold">{entitlement.label}</h3>
+                            <p className="text-muted-foreground text-sm">
+                                Kod dostępu: {entitlement.code}
+                            </p>
+                        </div>
+                        <div className="space-y-2 sm:text-right">
+                            <Badge
+                                variant={
+                                    entitlement.status === 'ACTIVE'
+                                        ? 'success'
+                                        : 'secondary'
+                                }
+                            >
+                                {getEntitlementStatusLabel(entitlement.status)}
+                            </Badge>
+                            <p className="text-muted-foreground text-xs">
+                                {entitlement.expiresAt
+                                    ? `Ważny do ${formatDate(entitlement.expiresAt)}`
+                                    : 'Dostęp bezterminowy'}
+                            </p>
+                        </div>
+                    </article>
+                ))
+            )}
+        </CardContent>
+    </Card>
+);
+
+const SubscriptionsCard = ({
+    subscriptions,
+}: {
+    subscriptions: PaymentSubscription[];
+}) => (
+    <Card>
+        <CardHeader>
+            <CardTitle>Subskrypcje</CardTitle>
+            <CardDescription>
+                Mockowe subskrypcje teorii i Drively Premium z anulowaniem
+                odnowienia.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+            {subscriptions.length === 0 ? (
+                <EmptyState>Nie masz aktywnych subskrypcji.</EmptyState>
+            ) : (
+                subscriptions.map((subscription) => (
+                    <article
+                        key={subscription.uuid}
+                        className="flex flex-col gap-4 rounded-lg border p-4 xl:flex-row xl:items-center xl:justify-between"
+                    >
+                        <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-bold">
+                                    {subscription.productName}
+                                </h3>
+                                <Badge
+                                    variant={
+                                        subscription.status === 'ACTIVE'
+                                            ? 'success'
+                                            : 'secondary'
+                                    }
+                                >
+                                    {getSubscriptionStatusLabel(
+                                        subscription.status,
+                                    )}
+                                </Badge>
+                            </div>
+                            <p className="text-muted-foreground text-sm">
+                                {subscription.priceLabel} ·{' '}
+                                {formatMoney(subscription.amount, {
+                                    currency: subscription.currency,
+                                })}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                                Okres:{' '}
+                                {formatDate(subscription.currentPeriodStart)} -{' '}
+                                {formatDate(subscription.currentPeriodEnd)}
+                            </p>
+                            {subscription.cancelAtPeriodEnd && (
+                                <p className="text-sm font-bold text-amber-700">
+                                    Odnowienie zostanie anulowane po zakończeniu
+                                    okresu.
+                                </p>
+                            )}
+                        </div>
+                        <CancelSubscriptionButton
+                            subscriptionUuid={subscription.uuid}
+                            disabled={
+                                subscription.status !== 'ACTIVE' ||
+                                subscription.cancelAtPeriodEnd
+                            }
+                        />
+                    </article>
+                ))
+            )}
+        </CardContent>
+    </Card>
+);
+
+export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
+    const successfulPayments = payments.sessions.filter(
+        (session) => session.status === 'SUCCEEDED',
+    );
+    const activeEntitlements = payments.entitlements.filter(
+        (entitlement) => entitlement.status === 'ACTIVE',
+    );
+    const activeSubscriptions = payments.subscriptions.filter(
+        (subscription) => subscription.status === 'ACTIVE',
+    );
+
+    return (
+        <section className="space-y-6" aria-labelledby="profile-payments-title">
+            <header className="space-y-1">
+                <h2 id="profile-payments-title" className="text-lg font-bold">
+                    Płatności i dostępy
+                </h2>
+                <p className="text-muted-foreground text-sm">
+                    Sprawdzaj historię płatności, aktywne dostępy i statusy
+                    subskrypcji w jednym miejscu.
+                </p>
+            </header>
+
+            <div className="grid gap-4 md:grid-cols-3">
+                <SummaryTile
+                    icon={ReceiptText}
+                    label="Opłacone płatności"
+                    value={successfulPayments.length}
+                />
+                <SummaryTile
+                    icon={KeyRound}
+                    label="Aktywne dostępy"
+                    value={activeEntitlements.length}
+                />
+                <SummaryTile
+                    icon={RefreshCcw}
+                    label="Aktywne subskrypcje"
+                    value={activeSubscriptions.length}
+                />
+            </div>
+
+            <SubscriptionsCard subscriptions={payments.subscriptions} />
+            <EntitlementsCard entitlements={payments.entitlements} />
+            <PaymentHistoryCard sessions={payments.sessions} />
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <CreditCard
+                            className="text-primary size-5"
+                            aria-hidden="true"
+                        />
+                        Co obejmuje ten widok?
+                    </CardTitle>
+                    <CardDescription>
+                        To pierwszy panel użytkownika dla centralnego systemu
+                        płatności.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="text-muted-foreground space-y-2 text-sm">
+                    <p>
+                        Dane pochodzą z centralnego modułu płatności, więc
+                        obejmują teorię, premium, płatne materiały i zapisy na
+                        kursy.
+                    </p>
+                    <p>
+                        Anulowanie subskrypcji działa teraz mockowo: dostęp
+                        zostaje aktywny do końca opłaconego okresu, a realne
+                        odnowienia będą później obsługiwane przez adapter
+                        operatora płatności.
+                    </p>
+                </CardContent>
+            </Card>
+        </section>
+    );
+};

@@ -90,9 +90,12 @@ describe('application route builders', () => {
 
     it('formats payment routes', () => {
         assert.equal(
-            paymentRoutes.checkoutResult.format({ sessionUuid: 'session uuid' }),
+            paymentRoutes.checkoutResult.format({
+                sessionUuid: 'session uuid',
+            }),
             '/platnosci/session%20uuid',
         );
+        assert.equal(paymentRoutes.account.format(), '/profil/platnosci');
     });
 
     it('formats theory routes with license category query', () => {
