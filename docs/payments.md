@@ -18,9 +18,10 @@ Wdrożony frontend obejmuje:
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu,
-11. panel finansów szkoły z agregatem konta sprzedającego: oczekujące wypłaty, wypłacona kwota, ostatnia wypłata i prowizja Drively.
+11. panel finansów szkoły z agregatem konta sprzedającego: dostępne wypłaty, wnioski w toku, wypłacona kwota, ostatnia wypłata i prowizja Drively,
+12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat, transakcjami rozliczeniowymi i mockowym wnioskiem o wypłatę.
 
-Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i automatyczne zlecanie wypłat pozostają do wdrożenia.
+Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i automatyczne zlecanie wypłat poza aplikacją pozostają do wdrożenia.
 
 ## Checkout z frontendu
 

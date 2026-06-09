@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę oczekującą na wypłatę i ostatnią wypłatę demo. Do kolejnych etapów zostają pełna strona porównania planów, faktury, zwroty, panel autora oraz automatyczne zlecanie wypłat.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Aktualny etap dodaje stronę `/szkoly/[uuid]/rozliczenia`, listę wypłat, listę transakcji i mockowy wniosek o wypłatę. Do kolejnych etapów zostają pełna strona porównania planów, faktury, zwroty, panel autora oraz automatyczne zlecanie wypłat.
 
 ## 1. Założenia UX
 
@@ -208,7 +208,7 @@ Realny operator może wymagać przekierowania albo potwierdzenia. UI powinien ob
 
 ### ✅ 22. Prowizja i wypłaty w panelu szkoły
 
-Panel finansów szkoły pokazuje kwotę brutto od kursanta, prowizję Drively, kwotę należną szkole, kwotę już wypłaconą, kwotę oczekującą i ostatnią wypłatę demo. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
+Panel finansów szkoły pokazuje kwotę brutto od kursanta, prowizję Drively, kwotę należną szkole, kwotę już wypłaconą, wnioski w toku, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Osobna strona rozliczeń pokazuje historię wypłat, transakcje oraz pozwala złożyć mockowy wniosek o wypłatę. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
 
 ### ⬜ 23. Komunikaty po zapisie
 
@@ -246,7 +246,7 @@ Dodać miejsce na informacje o polityce zwrotów i statusie zwrotu. Nie implemen
 
 ### 🟡 28. Widok prowizji i wypłat
 
-Szkoły widzą prowizje, kwoty netto, wypłacone środki, oczekującą wypłatę i ostatnią wypłatę demo dla zapisów na kurs. Autorzy, pełne automatyczne wypłaty i izolowany widok wszystkich sprzedaży sprzedającego pozostają kolejnymi etapami.
+Szkoły widzą prowizje, kwoty netto, wypłacone środki, wnioski w toku, dostępne saldo, historię wypłat, transakcje oraz mockowy wniosek o wypłatę dla zapisów na kurs. Autorzy, pełne automatyczne wypłaty i izolowany widok wszystkich sprzedaży sprzedającego poza szkołą pozostają kolejnymi etapami.
 
 ### ⬜ 29. Produkty autora
 

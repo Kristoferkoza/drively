@@ -57,7 +57,7 @@ export const financeSummarySchema = z.object({
 });
 
 
-export const financeLastPayoutSchema = z.object({
+export const financePayoutSchema = z.object({
     uuid: z.uuid(),
     status: z.string(),
     periodStart: dateSchema,
@@ -68,8 +68,12 @@ export const financeLastPayoutSchema = z.object({
     sellerAmount: z.number().int().min(0),
     payoutAmount: z.number().int().min(0),
     currency: z.string(),
+    scheduledAt: dateTimeSchema.nullable(),
     paidAt: dateTimeSchema.nullable(),
+    notes: z.string(),
 });
+
+export const financeLastPayoutSchema = financePayoutSchema;
 
 export const financeSettlementSchema = z.object({
     sellerAccountUuid: z.uuid().nullable(),
@@ -80,8 +84,35 @@ export const financeSettlementSchema = z.object({
     platformFeeAmount: z.number().int().min(0),
     sellerAmount: z.number().int().min(0),
     paidPayoutAmount: z.number().int().min(0),
+    scheduledPayoutAmount: z.number().int().min(0),
     pendingPayoutAmount: z.number().int().min(0),
     lastPayout: financeLastPayoutSchema.nullable(),
+});
+
+export const financeSettlementTransactionSchema = z.object({
+    uuid: z.uuid(),
+    providerReference: z.string(),
+    productName: z.string(),
+    sourceType: z.string(),
+    sourceLabel: z.string(),
+    amount: z.number().int().min(0),
+    platformFeeAmount: z.number().int().min(0),
+    sellerAmount: z.number().int().min(0),
+    currency: z.string(),
+    completedAt: dateTimeSchema.nullable(),
+});
+
+export const financeSettlementDetailSchema = z.object({
+    summary: financeSettlementSchema,
+    payouts: z.array(financePayoutSchema),
+    payoutsTotalCount: z.number().int().min(0),
+    transactions: z.array(financeSettlementTransactionSchema),
+    transactionsTotalCount: z.number().int().min(0),
+});
+
+export const financePayoutRequestResponseSchema = z.object({
+    payout: financePayoutSchema,
+    settlement: financeSettlementSchema,
 });
 
 export const financeOverviewSchema = z.object({
@@ -94,9 +125,19 @@ export const financeOverviewSchema = z.object({
 });
 
 export const rawFinanceOverviewSchema = createRawSchema(financeOverviewSchema);
+export const rawFinanceSettlementDetailSchema = createRawSchema(
+    financeSettlementDetailSchema,
+);
 
 export type FinanceOverview = z.infer<typeof financeOverviewSchema>;
 export type FinancePayment = z.infer<typeof financePaymentSchema>;
 export type FinancePaymentStatus = z.infer<typeof financePaymentStatusSchema>;
 export type FinanceCategoryTotal = z.infer<typeof financeCategoryTotalSchema>;
 export type FinanceSettlement = z.infer<typeof financeSettlementSchema>;
+export type FinancePayout = z.infer<typeof financePayoutSchema>;
+export type FinanceSettlementDetail = z.infer<
+    typeof financeSettlementDetailSchema
+>;
+export type FinanceSettlementTransaction = z.infer<
+    typeof financeSettlementTransactionSchema
+>;

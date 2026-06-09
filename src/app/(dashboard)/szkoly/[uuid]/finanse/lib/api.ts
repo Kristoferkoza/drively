@@ -3,7 +3,12 @@ import 'server-only';
 import { api, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import { rawFinanceOverviewSchema, type FinanceOverview } from './schemas';
+import {
+    rawFinanceOverviewSchema,
+    rawFinanceSettlementDetailSchema,
+    type FinanceOverview,
+    type FinanceSettlementDetail,
+} from './schemas';
 import type { SchoolFinanceParams } from './types';
 
 export const buildSchoolFinanceParams = ({
@@ -43,3 +48,12 @@ export const getSchoolFinancesCsv = async (
         schoolsApiPaths.membershipFinancesExport.format({ schoolUuid }),
         buildSchoolFinanceParams(params),
     );
+
+export const getSchoolFinanceSettlement = async (
+    schoolUuid: string,
+): Promise<FinanceSettlementDetail> => {
+    return queryRequired(
+        schoolsApiPaths.membershipFinanceSettlement.format({ schoolUuid }),
+        rawFinanceSettlementDetailSchema,
+    );
+};

@@ -1,15 +1,20 @@
-import { Banknote, CheckCircle2, Clock3 } from 'lucide-react';
+import Link from 'next/link';
+
+import { Banknote, CheckCircle2, Clock3, Landmark } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
+import { schoolRoutes } from '@/lib/routes';
 
 import type { FinanceSettlement } from '../lib/schemas';
 
 interface FinanceSettlementCardProps {
     settlement: FinanceSettlement;
+    schoolUuid: string;
 }
 
 const SELLER_STATUS_LABELS: Record<string, string> = {
@@ -28,16 +33,23 @@ const PAYOUT_STATUS_LABELS: Record<string, string> = {
 
 export const FinanceSettlementCard = ({
     settlement,
+    schoolUuid,
 }: FinanceSettlementCardProps) => {
     const lastPayout = settlement.lastPayout;
 
     return (
         <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle>Rozliczenia i wypłaty</CardTitle>
+                <Button asChild variant="outline" size="sm">
+                    <Link href={schoolRoutes.settlements.format({ schoolUuid })}>
+                        <Landmark className="size-4" aria-hidden="true" />
+                        Szczegóły rozliczeń
+                    </Link>
+                </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="grid gap-3 md:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-4">
                     <div className="rounded-lg border p-4">
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                             <Clock3 className="size-4" aria-hidden="true" />
@@ -45,6 +57,17 @@ export const FinanceSettlementCard = ({
                         </div>
                         <p className="mt-2 text-2xl font-bold tabular-nums">
                             {formatMoney(settlement.pendingPayoutAmount, {
+                                currency: settlement.currency,
+                            })}
+                        </p>
+                    </div>
+                    <div className="rounded-lg border p-4">
+                        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                            <Landmark className="size-4" aria-hidden="true" />
+                            Wnioski w toku
+                        </div>
+                        <p className="mt-2 text-2xl font-bold tabular-nums">
+                            {formatMoney(settlement.scheduledPayoutAmount, {
                                 currency: settlement.currency,
                             })}
                         </p>

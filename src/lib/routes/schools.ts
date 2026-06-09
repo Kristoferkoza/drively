@@ -29,6 +29,7 @@ export const schoolRoutes = {
     documents: routePath('/szkoly/{schoolUuid}/dokumenty'),
     finances: routePath('/szkoly/{schoolUuid}/finanse'),
     financesExport: routePath('/szkoly/{schoolUuid}/finanse/export'),
+    settlements: routePath('/szkoly/{schoolUuid}/rozliczenia'),
     exams: routePath('/szkoly/{schoolUuid}/egzaminy'),
     reviews: routePath('/szkoly/{schoolUuid}/opinie'),
     announcements: routePath('/szkoly/{schoolUuid}/ogloszenia'),

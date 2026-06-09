@@ -22,6 +22,10 @@ describe('application route builders', () => {
             schoolRoutes.staffRequests.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/pracownicy/oczekujacy',
         );
+        assert.equal(
+            schoolRoutes.settlements.format({ schoolUuid: 'school-uuid' }),
+            '/szkoly/school-uuid/rozliczenia',
+        );
     });
 
     it('formats driver zone routes', () => {

@@ -104,7 +104,7 @@ export default async function FinancePage({
             </DashboardHeader>
 
             <FinanceSummaryCards summary={finances.summary} />
-            <FinanceSettlementCard settlement={finances.settlement} />
+            <FinanceSettlementCard settlement={finances.settlement} schoolUuid={uuid} />
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.65fr)]">
                 <div className="rounded-lg border bg-white p-4">
