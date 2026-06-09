@@ -2,6 +2,8 @@
 
 The theory module lives under `src/app/(dashboard)/teoria/` and covers four user-facing flows:
 
+Payment-related theory access is planned in `docs/payments-backlog.md`: free users should keep one trial-exam attempt per day, while unlimited exams, deeper mistake review, advanced statistics, study plans and premium material access should be guarded by backend-provided entitlements.
+
 - `/teoria` dashboard with progress, quick modes, categories and exam attempt history,
 - `/teoria/egzamin-probny` timed trial exam,
 - `/teoria/szybka-powtorka` adaptive quick review,

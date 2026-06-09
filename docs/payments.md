@@ -2,6 +2,8 @@
 
 The frontend checkout remains provider-neutral. The public payment page does not expose a provider selector or demo controls; it submits the student's course selection and consent state to the backend enrollment endpoint.
 
+A broader frontend payment backlog is tracked in `docs/payments-backlog.md`. It covers reusable checkout UI, theory paywalls, subscription plan pages, premium access, paid Driver Zone materials, user billing views and school/author settlement screens.
+
 ## Course checkout flow
 
 The checkout page lives under:

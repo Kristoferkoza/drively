@@ -1,0 +1,312 @@
+# Backlog systemu płatności - frontend
+
+Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego systemu płatności. Backendowy backlog opisuje modele, prowizje, uprawnienia i subskrypcje. Ten dokument skupia się na UX, integracji API i miejscach, w których użytkownik zobaczy darmowe limity, paywall albo zakup.
+
+## Legenda
+
+- `🟡 Częściowo` - istnieje już fragment UI, API helper albo dokumentacji, ale nie spełnia jeszcze docelowego wymagania.
+- `⬜ Do zrobienia` - funkcja nie ma jeszcze docelowego wsparcia.
+
+---
+
+## 1. Założenia UX
+
+### 🟡 1. Provider-neutral checkout
+
+Aktualny checkout kursu jest provider-neutral i nie pokazuje wyboru operatora. Do domknięcia zostaje wydzielenie wspólnego checkoutu używanego przez kursy, subskrypcje teorii, premium i płatne materiały.
+
+### ⬜ 2. Jeden wzorzec płatnego dostępu
+
+Wprowadzić wspólny sposób prezentacji płatnych funkcji:
+
+- informacja, co jest darmowe,
+- informacja, co wymaga subskrypcji,
+- jasna cena i okres,
+- CTA do wyboru planu,
+- status aktywnej subskrypcji,
+- link do historii płatności.
+
+### ⬜ 3. Backend jako źródło decyzji o dostępie
+
+Frontend może ukrywać lub wygaszać elementy UI, ale decyzja o tym, czy użytkownik ma dostęp, musi pochodzić z backendu. Komponenty powinny czytać pola typu `hasAccess`, `requiresPayment`, `requiredEntitlement`, `remainingFreeAttempts`, `nextFreeAttemptAt`.
+
+---
+
+## 2. Wspólne komponenty i routing
+
+### ⬜ 4. Trasy płatności
+
+Dodać spójne route builders dla:
+
+- wyboru planu teorii,
+- wyboru premium,
+- checkoutu produktu,
+- sukcesu płatności,
+- błędu/anulowania płatności,
+- historii płatności użytkownika,
+- zarządzania subskrypcją.
+
+### ⬜ 5. Wspólny checkout
+
+Wydzielić checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
+
+- produkt jednorazowy,
+- subskrypcję,
+- koszyk z pozycjami,
+- cenę promocyjną,
+- dane sprzedającego,
+- regulaminy,
+- przekierowanie do operatora albo mockowy sukces.
+
+### ⬜ 6. Komponenty planów
+
+Dodać:
+
+- `PlanComparison`,
+- `PlanCard`,
+- `BillingPeriodBadge`,
+- `SubscriptionStatusCard`,
+- `PremiumIncludedMaterialsCard`.
+
+Stosować tylko `font-normal` i `font-bold`.
+
+### ⬜ 7. Komponenty paywalla
+
+Dodać:
+
+- `PaywallCard`,
+- `FeatureLockBadge`,
+- `EntitlementGate`,
+- `UpgradeCTA`,
+- `FreeLimitNotice`.
+
+Komponenty powinny przyjmować dane z API, a nie same wyliczać uprawnienia.
+
+---
+
+## 3. Nauka teorii - darmowe i płatne funkcje
+
+### ⬜ 8. Darmowy limit egzaminu próbnego
+
+Darmowy użytkownik może wykonać jedno podejście do egzaminu próbnego dziennie. Na stronie `/teoria` i `/teoria/egzamin-probny` pokazać:
+
+- ile podejść zostało dzisiaj,
+- kiedy limit się odnowi,
+- że aktywna sesja nie zużywa kolejnego podejścia,
+- CTA do subskrypcji, gdy limit jest wyczerpany.
+
+### ⬜ 9. Strona wyboru planu teorii
+
+Dodać stronę z planami:
+
+- 14 dni,
+- 1 miesiąc,
+- 3 miesiące,
+- 1 rok,
+- premium.
+
+Tabela powinna porównywać dostęp do egzaminów, błędów, kategorii, historii, statystyk, planu nauki i materiałów premium.
+
+### ⬜ 10. Płatne funkcje teorii
+
+Za subskrypcją ukryć albo ograniczyć:
+
+- nielimitowane egzaminy próbne,
+- `Twoje błędy`,
+- pełną historię egzaminów,
+- szczegółowe statystyki kategorii,
+- plan nauki,
+- rekomendacje po błędach,
+- raport postępów.
+
+### ⬜ 11. Darmowe funkcje teorii
+
+Darmowe powinny pozostać:
+
+- dashboard teorii,
+- jedno podejście do egzaminu próbnego dziennie,
+- ograniczona szybka powtórka,
+- podgląd kategorii,
+- przykładowe pytania,
+- podstawowy wynik ostatnich podejść.
+
+### ⬜ 12. Status subskrypcji w teorii
+
+Na dashboardzie teorii pokazać małą kartę statusu:
+
+- plan aktywny,
+- dostęp do kiedy,
+- anulowanie odnowienia,
+- brak aktywnego planu,
+- wygasający dostęp.
+
+---
+
+## 4. Premium Drively
+
+### ⬜ 13. Strona premium
+
+Dodać dedykowaną stronę premium, która jasno pokazuje różnicę między:
+
+- samą subskrypcją teorii,
+- premium z teorią i materiałami,
+- pojedynczym zakupem materiału.
+
+### ⬜ 14. Materiały dostępne w premium
+
+Na kartach materiałów pokazywać oznaczenia:
+
+- `Kup pojedynczo`,
+- `Dostępne w premium`,
+- `Masz dostęp`,
+- `Dostęp wygasł`.
+
+### ⬜ 15. Biblioteka premium
+
+Dodać widok listujący materiały dostępne w premium, z filtrami po typie materiału, temacie, poziomie i czasie przerobienia.
+
+---
+
+## 5. Płatne materiały w Strefie kierowcy
+
+### 🟡 16. Porównywarka materiałów
+
+Porównywarka pokazuje płatne i freemium materiały, ceny i linki CTA. Do domknięcia zostaje podpięcie platformowego checkoutu i statusu dostępu użytkownika.
+
+### ⬜ 17. Szczegóły płatnego materiału
+
+Na szczegółach materiału pokazywać preview, cenę, autora, status weryfikacji, warunki dostępu i CTA:
+
+- kup materiał,
+- wykup premium,
+- otwórz materiał, jeśli użytkownik ma dostęp.
+
+### ⬜ 18. Paywall treści materiału
+
+Pełna treść, pliki, wideo i zadania praktyczne powinny być ukryte za uprawnieniem. Podgląd powinien pozostać indeksowalny/użyteczny dla użytkownika.
+
+### ⬜ 19. Subskrypcje autorów albo szkół
+
+Przygotować UI pod miesięczny dostęp do biblioteki konkretnego autora lub szkoły. Nie mieszać tego z premium Drively, bo premium jest pakietem platformowym.
+
+---
+
+## 6. Zapis na kurs
+
+### 🟡 20. Obecny checkout kursu
+
+Checkout kursu działa jako mock płatności i zapisuje kursanta po sukcesie. Do domknięcia zostaje przejście na wspólny checkout i obsługa statusów `pending`, `cancelled`, `expired`, `failed`, `paid`.
+
+### ⬜ 21. Checkout pending/redirect
+
+Realny operator może wymagać przekierowania albo potwierdzenia. UI powinien obsłużyć stan oczekiwania, powrót z operatora i odświeżenie statusu zamówienia.
+
+### ⬜ 22. Prowizja w panelu szkoły
+
+W panelu finansów szkoły pokazać:
+
+- kwotę brutto od kursanta,
+- prowizję Drively,
+- opłatę operatora,
+- kwotę należną szkole,
+- status wypłaty.
+
+### ⬜ 23. Komunikaty po zapisie
+
+Ekran sukcesu powinien rozróżniać płatność opłaconą, oczekującą i wymagającą działania. Nie zakładać, że każdy powrót z checkoutu oznacza sukces.
+
+---
+
+## 7. Konto użytkownika
+
+### ⬜ 24. Historia płatności
+
+Dodać widok historii płatności z filtrem statusów i typów produktów:
+
+- kurs,
+- teoria,
+- premium,
+- materiał,
+- promocja.
+
+### ⬜ 25. Aktywne dostępy
+
+Dodać listę aktywnych dostępów użytkownika: materiały, teoria, premium, pakiety autorów. Pokazać datę końca albo informację o dostępie bezterminowym.
+
+### ⬜ 26. Zarządzanie subskrypcją
+
+Użytkownik powinien móc zobaczyć plan, kolejną datę odnowienia i anulować automatyczne odnowienie. Przy mocku może to być lokalny stan API, bez integracji z operatorem.
+
+### ⬜ 27. Zwroty i reklamacje
+
+Dodać miejsce na informacje o polityce zwrotów i statusie zwrotu. Nie implementować logiki prawnej w komponencie; frontend pokazuje dane z backendu.
+
+---
+
+## 8. Panel szkoły, autorzy i partnerzy
+
+### ⬜ 28. Widok prowizji i wypłat
+
+Szkoły i autorzy powinni widzieć rozliczenia swoich sprzedaży, prowizje i wypłaty, ale bez danych płatności innych sprzedających.
+
+### ⬜ 29. Produkty autora
+
+Autor/szkoła powinni móc zobaczyć materiały powiązane z produktami płatniczymi: cena, status aktywności, liczba zakupów, przychód, prowizja.
+
+### ⬜ 30. Płatne wyróżnienia
+
+Przygotować UI pod zakup wyróżnienia szkoły, kursu, materiału albo oferty pracy. Na początku może korzystać z mockowego checkoutu.
+
+---
+
+## 9. Obsługa błędów i stany graniczne
+
+### ⬜ 31. Błędy płatności
+
+Dodać spójne komunikaty dla:
+
+- odrzuconej płatności,
+- przerwanego checkoutu,
+- wygasłej sesji,
+- nieznanego zamówienia,
+- braku dostępu mimo opłacenia,
+- nieudanego odnowienia subskrypcji.
+
+### ⬜ 32. Odświeżanie statusu
+
+Po powrocie z checkoutu frontend powinien pobrać aktualny status zamówienia z backendu, zamiast ufać samym parametrom URL.
+
+### ⬜ 33. Dostęp po opłaceniu
+
+Po sukcesie płatności od razu odświeżyć dane użytkownika albo rewalidować trasy, żeby przycisk `Kup` zmienił się w `Otwórz` bez ręcznego przeładowania.
+
+---
+
+## 10. Testy i dokumentacja
+
+### ⬜ 34. Testy route builderów
+
+Dodać testy nowych tras płatności i planów.
+
+### ⬜ 35. Testy akcji checkoutu
+
+Dodać testy server actions dla sukcesu, porażki, statusu oczekującego i błędów walidacji.
+
+### ⬜ 36. Testy paywalla teorii
+
+Dodać testy komponentów i helperów dla darmowego limitu, aktywnej subskrypcji, wygasłego dostępu i premium.
+
+### ⬜ 37. Story/demo states
+
+W seedzie i UI przygotować stany demonstracyjne:
+
+- użytkownik bez planu,
+- użytkownik z planem 14-dniowym,
+- użytkownik premium,
+- użytkownik z wygasłą subskrypcją,
+- autor z płatnymi materiałami,
+- szkoła z prowizjami i wypłatami.
+
+### ⬜ 38. Aktualizowanie dokumentacji
+
+Przy każdej zmianie płatności aktualizować `docs/payments.md`, ten backlog i dokumentację modułu, który został podpięty pod płatności, np. `docs/theory-learning.md` albo `docs/driver-zone.md`.
