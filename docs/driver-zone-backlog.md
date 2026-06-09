@@ -277,9 +277,9 @@ Widok `Narzędzia` zawiera lokalny kalkulator kosztu kursu, badań, zdjęcia, eg
 
 Widok `Narzędzia` zawiera lokalny kalkulator kosztu kolejnego podejścia z jazdami dodatkowymi i rezerwą organizacyjną. Do domknięcia zostaje powiązanie z faktycznymi cenami jazd dodatkowych w szkołach.
 
-### ⬜ 117. Plan nauki teorii
+### 🟡 117. Plan nauki teorii
 
-Użytkownik wybiera datę egzaminu, system tworzy plan powtórek.
+Widok `Narzędzia` zawiera lokalny generator planu nauki teorii na podstawie liczby dni do egzaminu, czasu dziennego i tematów ryzyka. Seed zawiera materiał edukacyjny oznaczony tagiem `plan-nauki-teorii`. Do domknięcia zostaje zapis planu, praca na faktycznej dacie egzaminu i rekomendacje oparte na wynikach testów z modułu teorii.
 
 ### 🟡 118. Plan jazd przed egzaminem
 
