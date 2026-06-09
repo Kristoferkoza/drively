@@ -1,6 +1,7 @@
 import {
     BadgeCheck,
     BriefcaseBusiness,
+    Calculator,
     CarFront,
     ClipboardCheck,
     FileText,
@@ -283,11 +284,23 @@ const DRIVER_ZONE_AFTER_PASSING_TOPIC: DriverZoneTopicDefinition = {
     actionLabel: 'Zobacz pierwsze kroki',
 };
 
+const DRIVER_ZONE_TOOLS_TOPIC: DriverZoneTopicDefinition = {
+    id: 'tools',
+    title: 'Narzędzia',
+    description:
+        'Kalkulatory kosztów, checklista kursanta, symulacja gotowości i generator tematów do instruktora.',
+    icon: Calculator,
+    color: 'purple',
+    href: driverZoneRoutes.tools.format(),
+    actionLabel: 'Otwórz narzędzia',
+};
+
 export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
     DRIVER_ZONE_EXAM_TOPIC,
     DRIVER_ZONE_FORMALITIES_TOPIC,
     DRIVER_ZONE_AFTER_PASSING_TOPIC,
     DRIVER_ZONE_CAREER_TOPIC,
+    DRIVER_ZONE_TOOLS_TOPIC,
 ];
 
 export const DRIVER_ZONE_SECTIONS: DriverZoneSectionDefinition[] = [

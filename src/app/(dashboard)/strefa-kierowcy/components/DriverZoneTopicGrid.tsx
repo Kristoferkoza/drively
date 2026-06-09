@@ -8,10 +8,12 @@ interface DriverZoneTopicGridProps {
 export const DriverZoneTopicGrid = ({ topics }: DriverZoneTopicGridProps) => (
     <section className="space-y-4">
         <div className="space-y-1">
-            <h2 className="text-xl font-bold">Tematyczne przewodniki</h2>
+            <h2 className="text-xl font-bold">
+                Tematyczne przewodniki i narzędzia
+            </h2>
             <p className="text-muted-foreground max-w-3xl text-sm">
-                Szybkie ścieżki dla najczęstszych momentów w nauce jazdy i
-                pierwszych krokach zawodowych kierowcy.
+                Szybkie ścieżki i praktyczne narzędzia dla najczęstszych
+                momentów w nauce jazdy oraz pierwszych krokach kierowcy.
             </p>
         </div>
 

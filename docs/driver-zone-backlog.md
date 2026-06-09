@@ -85,9 +85,9 @@ Użytkownicy/szkoły mogliby dodawać miejsca, które często sprawiają problem
 
 Materiały edukacyjne z trasami i opisem trudnych punktów.
 
-### ⬜ 60. Symulacja „czy jestem gotowy?”
+### 🟡 60. Symulacja „czy jestem gotowy?”
 
-Krótka ankieta: liczba godzin, opanowane manewry, błędy, stres, opinia instruktora. Wynik: gotowość niska/średnia/wysoka i sugestie materiałów.
+Widok `Narzędzia` zawiera prostą symulację gotowości na podstawie godzin, pewności manewrów, jazdy po mieście, teorii i stresu. Do domknięcia zostaje podpięcie sugestii materiałów do konkretnych braków oraz ewentualne uwzględnienie opinii instruktora.
 
 ### 🟡 62. Po niezdanym egzaminie
 
@@ -265,29 +265,29 @@ Nie w sensie bezpośredniego mieszania danych, ale np. poradniki formalne mogą 
 
 ## 15. Narzędzia użytkowe
 
-### ⬜ 114. Checklisty interaktywne
+### 🟡 114. Checklisty interaktywne
 
-Użytkownik może odhaczać kroki: PKK, badania, zapis do szkoły, teoria, jazdy, egzamin, odbiór prawa jazdy.
+Widok `Narzędzia` pozwala odhaczać podstawowe kroki kursanta w ramach stanu lokalnego komponentu. Do domknięcia zostaje zapis postępu użytkownika po stronie backendu oraz checklisty zależne od etapu kursu.
 
-### ⬜ 115. Kalkulator kosztów prawa jazdy
+### 🟡 115. Kalkulator kosztów prawa jazdy
 
-Kurs, badania, zdjęcie, egzamin teoretyczny, egzamin praktyczny, jazdy dodatkowe, dokument.
+Widok `Narzędzia` zawiera lokalny kalkulator kosztu kursu, badań, zdjęcia, egzaminów i wydania dokumentu. Do domknięcia zostaje zapis scenariuszy albo domyślne stawki zależne od miasta/szkoły.
 
-### ⬜ 116. Kalkulator kosztów poprawki
+### 🟡 116. Kalkulator kosztów poprawki
 
-Ile może kosztować niezdany egzamin: ponowny egzamin + jazdy dodatkowe.
+Widok `Narzędzia` zawiera lokalny kalkulator kosztu kolejnego podejścia z jazdami dodatkowymi i rezerwą organizacyjną. Do domknięcia zostaje powiązanie z faktycznymi cenami jazd dodatkowych w szkołach.
 
 ### ⬜ 117. Plan nauki teorii
 
 Użytkownik wybiera datę egzaminu, system tworzy plan powtórek.
 
-### ⬜ 118. Plan jazd przed egzaminem
+### 🟡 118. Plan jazd przed egzaminem
 
-Lista sugerowanych tematów do powtórki z instruktorem.
+Widok `Narzędzia` generuje przykładowy plan jazdy kontrolnej dla tematów takich jak parkowanie, ronda, obserwacja i stres. Do domknięcia zostają plany zależne od historii błędów i rekomendacji instruktora.
 
-### ⬜ 119. Generator pytań do instruktora
+### 🟡 119. Generator pytań do instruktora
 
-Przed jazdą użytkownik może wygenerować listę tematów: parkowanie, ronda, stres, trasy egzaminacyjne.
+Widok `Narzędzia` generuje pytania do instruktora na podstawie wybranych tematów jazdy. Do domknięcia zostaje zapisywanie listy i ewentualne powiązanie z konkretną lekcją w kalendarzu.
 
 ### ⬜ 120. Porównywarka ofert materiałów
 
