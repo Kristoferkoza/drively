@@ -9,13 +9,13 @@ Szerszy plan dalszego rozwoju jest w `docs/payments-backlog.md`.
 Centralny system obejmuje:
 
 1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
-2. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
-3. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-4. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, transakcji, nadań dostępu i subskrypcji,
-5. uprawnienia użytkownika (`PaymentEntitlement`),
-6. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
-7. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-8. snapshot prowizji platformy na checkout session,
+2. polityki prowizji (`PaymentCommissionPolicy`) oraz snapshot polityki na checkoutcie,
+3. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
+4. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
+5. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, transakcji, nadań dostępu i subskrypcji,
+6. uprawnienia użytkownika (`PaymentEntitlement`),
+7. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
+8. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
 9. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
 10. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
 11. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
@@ -26,7 +26,7 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 
 ## Produkty MVP
 
-Katalog jest seedowany migracją `apps/payments/migrations/0001_initial.py` i synchronizowany w seedzie demo przez `sync_payment_catalog()`.
+Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, a domyślne polityki prowizji migracją `0007_commission_policies.py`. Seed demo synchronizuje oba zestawy danych przez `sync_payment_catalog()`.
 
 Aktualne produkty:
 
@@ -184,8 +184,6 @@ Serializer postów zwraca pola:
 - `hasAccess`,
 - `paymentSourceType`.
 
-## Prowizje
-
 ## Konta sprzedających i rozliczenia operatora
 
 `PaymentSellerAccount` jest centralnym kontem rozliczeniowym sprzedawcy u operatora płatności. Aktualnie obsługuje typy:
@@ -202,10 +200,18 @@ Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/
 
 ## Prowizje
 
-Pierwszy etap utrwala prowizję jako snapshot na sesji checkoutu:
+`PaymentCommissionPolicy` przechowuje aktywne reguły prowizji. Reguła może dotyczyć typu produktu oraz opcjonalnie konkretnego źródła, np. jednego materiału autora albo jednej szkoły. Resolver wybiera najbardziej szczegółową aktywną politykę, a checkout utrwala snapshot:
+
+- `commission_policy`,
+- `commission_policy_snapshot`,
+- `platform_commission_rate`,
+- `platform_fee_amount`,
+- `seller_amount`.
+
+Domyślne polityki seedowane w migracji i seedzie demo:
 
 - zapisy na kurs: `1,5%`,
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
-Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto oraz providerowy agregat konta sprzedającego. Docelowe modele `CommissionPolicy`, provider fees, zwroty i pełna synchronizacja settlementów operatora pozostają do wdrożenia w kolejnych etapach.
+Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto oraz providerowy agregat konta sprzedającego. Do kolejnych etapów zostają provider fees, zwroty i pełna synchronizacja settlementów operatora.

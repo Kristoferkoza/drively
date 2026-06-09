@@ -19,8 +19,10 @@ from apps.payments.constants import (
 )
 from apps.payments.models import (
     PaymentCheckoutSession,
+    PaymentCommissionPolicy,
     PaymentEntitlement,
     PaymentProviderEvent,
+    PaymentProduct,
     PaymentSellerAccount,
     PaymentTransaction,
 )
@@ -134,7 +136,6 @@ def test_non_success_checkout_scenarios_create_transaction_without_access(
     assert not PaymentEntitlement.objects.filter(user=user).exists()
 
 
-
 def test_checkout_session_uses_idempotency_key_for_repeated_request(user):
     client = authenticated_client(user)
     payload = {
@@ -162,7 +163,6 @@ def test_checkout_session_uses_idempotency_key_for_repeated_request(user):
     assert PaymentEntitlement.objects.filter(user=user).count() == 1
 
 
-
 def test_reused_idempotency_key_for_different_checkout_is_rejected(user):
     client = authenticated_client(user)
 
@@ -180,6 +180,7 @@ def test_reused_idempotency_key_for_different_checkout_is_rejected(user):
     assert first_response.status_code == 201
     assert second_response.status_code == 400
     assert PaymentCheckoutSession.objects.filter(user=user).count() == 1
+
 
 def test_checkout_without_idempotency_key_can_create_new_sessions(user):
     client = authenticated_client(user)
@@ -227,6 +228,69 @@ def test_checkout_creation_records_provider_events(user):
     )
     assert checkout_event.payload["idempotencyKey"] == "provider-events-demo"
     assert checkout_event.payload["status"] == "SUCCEEDED"
+    assert checkout_event.payload["commissionPolicyCode"] == "theory-access-platform"
+
+
+def test_price_checkout_uses_catalog_commission_policy_snapshot(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["commissionPolicyCode"] == "theory-access-platform"
+    assert response.data["commissionPolicySnapshot"]["rate"] == "0.00"
+    assert response.data["platformCommissionRate"] == 0
+    assert response.data["platformFeeAmount"] == 0
+    assert response.data["sellerAmount"] == 15
+
+
+def test_specific_commission_policy_overrides_default_for_source(user):
+    product = PaymentProduct.objects.get(code="driver-zone-material-lifetime")
+    post = DriverZonePost.objects.create(
+        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+        status=DriverZonePostStatus.PUBLISHED,
+        title="Premium: jazda nocą",
+        excerpt="Materiał o jeździe nocą.",
+        content="Pełna treść premium o jeździe nocą." * 3,
+        material_type=DriverZoneMaterialType.ARTICLE,
+        learning_category=DriverZoneLearningCategory.PRACTICAL_EXAM,
+        course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
+        price_type=DriverZoneMaterialPriceType.PAID,
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=25,
+        learning_goal="Przygotować jazdę po zmroku.",
+        price_amount=100,
+        price_currency="PLN",
+        is_drively_intermediated=True,
+        published_at=timezone.now(),
+    )
+    PaymentCommissionPolicy.objects.create(
+        code="night-driving-author-special",
+        name="Specjalna prowizja autora jazdy nocnej",
+        product_type=product.product_type,
+        source_type="driver_zone_material",
+        source_id=str(post.uuid),
+        rate="5.00",
+        priority=300,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {
+            "sourceType": "driver_zone_material",
+            "sourceUuid": str(post.uuid),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["commissionPolicyCode"] == "night-driving-author-special"
+    assert response.data["platformCommissionRate"] == 5
+    assert response.data["platformFeeAmount"] == 5
+    assert response.data["sellerAmount"] == 95
+
 
 def test_premium_checkout_grants_premium_and_theory_access(user):
     response = authenticated_client(user).post(
@@ -285,6 +349,7 @@ def test_driver_zone_material_checkout_grants_lifetime_access(user):
     assert response.data["status"] == "SUCCEEDED"
     assert response.data["amount"] == 39
     assert response.data["platformFeeAmount"] == 4
+    assert response.data["commissionPolicyCode"] == "driver-zone-material-default"
     assert response.data["sellerAccountName"] == "Autor materiałów"
     assert PaymentEntitlement.objects.filter(
         user=user,
@@ -325,6 +390,8 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
     assert checkout.product.code == "course-enrollment"
     assert checkout.platform_fee_amount == 60
     assert checkout.seller_amount == 3940
+    assert checkout.commission_policy.code == "course-enrollment-default"
+    assert checkout.commission_policy_snapshot["rate"] == "1.50"
     assert checkout.seller_account is not None
     assert checkout.seller_account.source_type == "school"
     assert checkout.seller_account.source_id == str(school.uuid)

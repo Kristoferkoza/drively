@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Nadal do dopracowania zostają realny operator, pełne zamówienia, rozbudowane polityki prowizji, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Nadal do dopracowania zostają realny operator, pełne zamówienia, provider fees, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -183,33 +183,33 @@ Pierwszy model `PaymentProviderEvent` już istnieje, ale endpoint webhooków, po
 
 ## 5. Prowizje platformy i rozliczenia sprzedających
 
-### 🟡 20. Polityki prowizji
+### ✅ 20. Polityki prowizji
 
-Dodać `CommissionPolicy`, którą można przypisać do typu produktu, szkoły, autora albo kampanii. Polityka powinna obsługiwać:
+Dodano `PaymentCommissionPolicy`, którą można przypisać do typu produktu oraz opcjonalnie do konkretnego `source_type` i `source_id`, np. szkoły, autora, materiału albo kampanii. Polityka obsługuje:
 
 - procent od kwoty brutto,
 - stałą opłatę,
 - minimalną i maksymalną prowizję,
 - datę obowiązywania,
 - priorytet reguł,
-- wyłączenie prowizji dla wybranych partnerów.
+- wyłączenie prowizji dla wybranych partnerów przez politykę ze stawką `0%`.
+
+Checkout zapisuje wybraną politykę i snapshot wyliczenia, więc zmiana polityki nie zmienia historycznych rozliczeń.
 
 ### ✅ 21. Domyślna prowizja od kursów
 
 Przyjąć jako pierwszy scenariusz produktowy: `1,5%` wartości zapisu na kurs trafia do Drively, a reszta do szkoły przez operatora płatności. W modelu nie zapisywać samego procentu jako jedynego źródła prawdy; dla każdej płatności utrwalać snapshot: kwota brutto, prowizja platformy, opłata operatora, kwota netto dla sprzedającego.
 
-### ⬜ 22. Różne prowizje dla typów produktów
+### 🟡 22. Różne prowizje dla typów produktów
 
-Przygotować osobne domyślne polityki dla:
+Dodano domyślne polityki dla:
 
-- kursów,
-- płatnych materiałów autorów,
-- materiałów szkół,
-- subskrypcji Drively,
-- promocji i wyróżnień,
-- pakietów premium.
+- kursów: `1,5%`,
+- płatnych materiałów autorów: `10%`,
+- subskrypcji teorii: `0%`,
+- premium: `0%`.
 
-Subskrypcje Drively mogą mieć `seller = platform`, więc nie zawsze występuje wypłata do zewnętrznego sprzedającego.
+Subskrypcje Drively i premium są sprzedażą własną platformy, więc nie tworzą wypłaty do zewnętrznego sprzedającego. Do dodania zostają osobne polityki materiałów szkół, promocji, wyróżnień i ewentualne reguły kampanijne.
 
 ### 🟡 23. Konto sprzedającego
 
@@ -456,9 +456,9 @@ Dodać testy:
 - dostęp wygasa po końcu okresu,
 - premium odblokowuje teorię i materiały premium.
 
-### ⬜ 58. Testy prowizji
+### 🟡 58. Testy prowizji
 
-Dodać testy obliczania prowizji dla kursów, materiałów i promocji. Testować zaokrąglenia w groszach, minimalną prowizję, maksymalną prowizję i snapshot polityki na transakcji.
+Dodano testy wyboru domyślnej polityki, snapshotu prowizji, zaokrąglenia prowizji materiału i nadpisania domyślnej polityki bardziej szczegółową regułą źródłową. Do dodania zostają testy minimalnej prowizji, maksymalnej prowizji, promocji i provider fees.
 
 ### 🟡 59. Testy webhooków i idempotencji
 
@@ -486,7 +486,7 @@ Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obec
 
 ### 🟡 64. Etap 5 - prowizje i wypłaty
 
-Dodać polityki prowizji, rozliczenia sprzedających i widoki finansowe dla szkół/autorów. Wariant szkolny ma już szczegółowy widok rozliczeń operatora; panel autora, polityki prowizji, korekty i realna synchronizacja settlementów pozostają do wdrożenia.
+Dodano polityki prowizji, snapshoty na checkoutach, rozliczenia sprzedających i widoki finansowe dla szkół. Wariant szkolny ma już szczegółowy widok rozliczeń operatora; panel autora, korekty, provider fees i realna synchronizacja settlementów pozostają do wdrożenia.
 
 ### ⬜ 65. Etap 6 - realny operator
 

@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     PaymentCheckoutSession,
+    PaymentCommissionPolicy,
     PaymentEntitlement,
     PaymentPayout,
     PaymentPrice,
@@ -54,6 +55,26 @@ class PaymentPriceAdmin(admin.ModelAdmin):
     search_fields = ("code", "label", "product__name")
 
 
+@admin.register(PaymentCommissionPolicy)
+class PaymentCommissionPolicyAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "name",
+        "product_type",
+        "source_type",
+        "source_id",
+        "rate",
+        "fixed_fee_amount",
+        "min_fee_amount",
+        "max_fee_amount",
+        "priority",
+        "is_active",
+    )
+    list_filter = ("product_type", "source_type", "currency", "is_active")
+    search_fields = ("code", "name", "source_type", "source_id")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
 @admin.register(PaymentCheckoutSession)
 class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
     list_display = (
@@ -65,6 +86,7 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "amount",
         "platform_fee_amount",
         "seller_amount",
+        "commission_policy",
         "seller_account",
         "source_type",
         "completed_at",
@@ -73,6 +95,7 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "status",
         "provider",
         "product__product_type",
+        "commission_policy",
         "seller_account__account_type",
         "source_type",
     )

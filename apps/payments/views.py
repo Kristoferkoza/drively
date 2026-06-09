@@ -43,6 +43,7 @@ class PaymentCheckoutSessionListCreateView(APIView):
                 "product",
                 "price",
                 "seller_account",
+                "commission_policy",
             )
             .prefetch_related("transactions")
         )
@@ -104,6 +105,7 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
                 "product",
                 "price",
                 "seller_account",
+                "commission_policy",
             )
             .prefetch_related("transactions")
         )

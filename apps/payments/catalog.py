@@ -1,5 +1,52 @@
 from .choices import PaymentAccessMode, PaymentBillingPeriod, PaymentProductType
-from .constants import PLATFORM_COMMISSION_RATE
+from .constants import (
+    COURSE_ENROLLMENT_COMMISSION_RATE,
+    DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
+    PLATFORM_COMMISSION_RATE,
+)
+
+DEFAULT_COMMISSION_POLICIES = [
+    {
+        "code": "course-enrollment-default",
+        "name": "Domyślna prowizja Drively od kursu",
+        "product_type": PaymentProductType.COURSE_ENROLLMENT,
+        "rate": COURSE_ENROLLMENT_COMMISSION_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": "Standardowa prowizja 1,5% od zapisów na kursy.",
+        },
+    },
+    {
+        "code": "driver-zone-material-default",
+        "name": "Domyślna prowizja Drively od materiału autora",
+        "product_type": PaymentProductType.DRIVER_ZONE_MATERIAL,
+        "rate": DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": "Standardowa prowizja 10% od materiałów edukacyjnych autorów.",
+        },
+    },
+    {
+        "code": "theory-access-platform",
+        "name": "Sprzedaż własna Drively - teoria",
+        "product_type": PaymentProductType.THEORY_ACCESS,
+        "rate": PLATFORM_COMMISSION_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": "Plan teorii jest sprzedażą własną Drively, bez zewnętrznego sprzedającego.",
+        },
+    },
+    {
+        "code": "premium-access-platform",
+        "name": "Sprzedaż własna Drively - premium",
+        "product_type": PaymentProductType.PREMIUM_ACCESS,
+        "rate": PLATFORM_COMMISSION_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": "Premium jest sprzedażą własną Drively, bez zewnętrznego sprzedającego.",
+        },
+    },
+]
 
 DEFAULT_PAYMENT_CATALOG = [
     {
@@ -95,3 +142,7 @@ DEFAULT_PAYMENT_CATALOG = [
 
 def get_catalog_items():
     return DEFAULT_PAYMENT_CATALOG
+
+
+def get_commission_policy_items():
+    return DEFAULT_COMMISSION_POLICIES

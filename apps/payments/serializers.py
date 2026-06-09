@@ -111,6 +111,12 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         decimal_places=2,
         coerce_to_string=False,
     )
+    commissionPolicyCode = serializers.CharField(
+        source="commission_policy.code",
+        allow_blank=True,
+        allow_null=True,
+    )
+    commissionPolicySnapshot = serializers.JSONField(source="commission_policy_snapshot")
     sellerAccountUuid = serializers.UUIDField(source="seller_account.uuid", allow_null=True)
     sellerAccountName = serializers.CharField(
         source="seller_account.display_name",
@@ -145,6 +151,8 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "platformFeeAmount",
             "sellerAmount",
             "platformCommissionRate",
+            "commissionPolicyCode",
+            "commissionPolicySnapshot",
             "sellerAccountUuid",
             "sellerAccountName",
             "sourceType",

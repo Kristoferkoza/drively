@@ -20,7 +20,7 @@ from apps.payments.models import (
 )
 from apps.payments.services import (
     build_provider_event_id,
-    calculate_platform_fee,
+    calculate_commission,
     ensure_school_seller_account,
     record_provider_event,
 )
@@ -39,9 +39,12 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
         return None
 
     seller_account = ensure_school_seller_account(enrollment.school)
-    platform_fee_amount = calculate_platform_fee(
-        payment.amount,
-        COURSE_ENROLLMENT_COMMISSION_RATE,
+    commission = calculate_commission(
+        amount=payment.amount,
+        product=product,
+        commission_rate=COURSE_ENROLLMENT_COMMISSION_RATE,
+        source_type="course_enrollment",
+        source_id=str(enrollment.course_offer.uuid),
     )
     checkout_session, _created = PaymentCheckoutSession.objects.update_or_create(
         provider_reference=payment.provider_reference,
@@ -54,10 +57,12 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
             "status": CheckoutSessionStatus.SUCCEEDED,
             "amount": payment.amount,
             "currency": "PLN",
-            "platform_fee_amount": platform_fee_amount,
-            "seller_amount": payment.amount - platform_fee_amount,
+            "platform_fee_amount": commission.platform_fee_amount,
+            "seller_amount": commission.seller_amount,
             "seller_account": seller_account,
-            "platform_commission_rate": COURSE_ENROLLMENT_COMMISSION_RATE,
+            "commission_policy": commission.policy,
+            "commission_policy_snapshot": commission.snapshot,
+            "platform_commission_rate": commission.rate,
             "source_type": "course_enrollment",
             "source_id": str(enrollment.course_offer.uuid),
             "source_label": enrollment.course_label,
@@ -85,6 +90,9 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
             "amount": checkout_session.amount,
             "currency": checkout_session.currency,
             "demoSeed": True,
+            "commissionPolicyCode": checkout_session.commission_policy.code
+            if checkout_session.commission_policy_id
+            else "",
         },
     )
     payment_transaction, _created = PaymentTransaction.objects.update_or_create(

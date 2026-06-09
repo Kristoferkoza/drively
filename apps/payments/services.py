@@ -7,7 +7,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .catalog import get_catalog_items
+from .catalog import get_catalog_items, get_commission_policy_items
 from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
@@ -35,6 +35,7 @@ from .constants import (
 )
 from .models import (
     PaymentCheckoutSession,
+    PaymentCommissionPolicy,
     PaymentEntitlement,
     PaymentPayout,
     PaymentPrice,
@@ -53,6 +54,28 @@ class CheckoutResult:
     @property
     def succeeded(self) -> bool:
         return self.session.status == CheckoutSessionStatus.SUCCEEDED
+
+
+@dataclass(frozen=True)
+class CommissionCalculation:
+    policy: PaymentCommissionPolicy | None
+    rate: Decimal
+    fixed_fee_amount: int
+    min_fee_amount: int
+    max_fee_amount: int | None
+    platform_fee_amount: int
+    seller_amount: int
+
+    @property
+    def snapshot(self) -> dict:
+        return {
+            "policyCode": self.policy.code if self.policy else "",
+            "policyName": self.policy.name if self.policy else "",
+            "rate": str(self.rate),
+            "fixedFeeAmount": self.fixed_fee_amount,
+            "minFeeAmount": self.min_fee_amount,
+            "maxFeeAmount": self.max_fee_amount,
+        }
 
 
 class PaymentCheckoutError(ValueError):
@@ -150,6 +173,70 @@ def calculate_platform_fee(amount: int, commission_rate: Decimal) -> int:
     return int(fee)
 
 
+def resolve_commission_policy(
+    *,
+    product: PaymentProduct,
+    source_type: str = "",
+    source_id: str = "",
+    at=None,
+) -> PaymentCommissionPolicy | None:
+    current_time = at or timezone.now()
+    policies = (
+        PaymentCommissionPolicy.objects.filter(is_active=True)
+        .filter(models.Q(starts_at__lte=current_time))
+        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
+        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
+        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
+        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
+    )
+
+    def policy_score(policy: PaymentCommissionPolicy) -> tuple[int, int, int, int]:
+        source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
+        source_type_score = (
+            1 if policy.source_type and policy.source_type == source_type else 0
+        )
+        product_score = 1 if policy.product_type == product.product_type else 0
+        return (source_id_score, source_type_score, product_score, policy.priority)
+
+    return max(policies, key=policy_score, default=None)
+
+
+def calculate_commission(
+    *,
+    amount: int,
+    product: PaymentProduct,
+    commission_rate: Decimal | None = None,
+    source_type: str = "",
+    source_id: str = "",
+) -> CommissionCalculation:
+    policy = resolve_commission_policy(
+        product=product,
+        source_type=source_type,
+        source_id=source_id,
+    )
+    rate = policy.rate if policy is not None else commission_rate or Decimal("0.00")
+    fixed_fee_amount = policy.fixed_fee_amount if policy is not None else 0
+    min_fee_amount = policy.min_fee_amount if policy is not None else 0
+    max_fee_amount = policy.max_fee_amount if policy is not None else None
+
+    platform_fee_amount = calculate_platform_fee(amount, rate) + fixed_fee_amount
+    if min_fee_amount:
+        platform_fee_amount = max(platform_fee_amount, min_fee_amount)
+    if max_fee_amount is not None:
+        platform_fee_amount = min(platform_fee_amount, max_fee_amount)
+    platform_fee_amount = min(platform_fee_amount, amount)
+
+    return CommissionCalculation(
+        policy=policy,
+        rate=rate,
+        fixed_fee_amount=fixed_fee_amount,
+        min_fee_amount=min_fee_amount,
+        max_fee_amount=max_fee_amount,
+        platform_fee_amount=platform_fee_amount,
+        seller_amount=amount - platform_fee_amount,
+    )
+
+
 def ensure_platform_seller_account() -> PaymentSellerAccount:
     seller_account, _created = PaymentSellerAccount.objects.update_or_create(
         source_type="platform",
@@ -219,7 +306,29 @@ def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
     return seller_account
 
 
+def sync_commission_policies():
+    for item in get_commission_policy_items():
+        PaymentCommissionPolicy.objects.update_or_create(
+            code=item["code"],
+            defaults={
+                "name": item["name"],
+                "product_type": item.get("product_type", ""),
+                "source_type": item.get("source_type", ""),
+                "source_id": item.get("source_id", ""),
+                "rate": item.get("rate", Decimal("0.00")),
+                "fixed_fee_amount": item.get("fixed_fee_amount", 0),
+                "min_fee_amount": item.get("min_fee_amount", 0),
+                "max_fee_amount": item.get("max_fee_amount"),
+                "currency": item.get("currency", "PLN"),
+                "priority": item.get("priority", 100),
+                "is_active": item.get("is_active", True),
+                "metadata": item.get("metadata", {}),
+            },
+        )
+
+
 def sync_payment_catalog():
+    sync_commission_policies()
     for item in get_catalog_items():
         product, _created = PaymentProduct.objects.update_or_create(
             code=item["code"],
@@ -372,7 +481,13 @@ def create_checkout_session(
             )
             return CheckoutResult(session=existing_session)
 
-    platform_fee_amount = calculate_platform_fee(amount, commission_rate)
+    commission = calculate_commission(
+        amount=amount,
+        product=product,
+        commission_rate=commission_rate,
+        source_type=source_type,
+        source_id=source_id,
+    )
     provider_status = get_demo_provider_status_for_scenario(scenario)
 
     session = PaymentCheckoutSession.objects.create(
@@ -386,10 +501,12 @@ def create_checkout_session(
         status=provider_status["checkout_status"],
         amount=amount,
         currency=currency,
-        platform_fee_amount=platform_fee_amount,
-        seller_amount=amount - platform_fee_amount,
+        platform_fee_amount=commission.platform_fee_amount,
+        seller_amount=commission.seller_amount,
         seller_account=seller_account,
-        platform_commission_rate=commission_rate,
+        commission_policy=commission.policy,
+        commission_policy_snapshot=commission.snapshot,
+        platform_commission_rate=commission.rate,
         source_type=source_type,
         source_id=source_id,
         source_label=source_label,
@@ -411,6 +528,9 @@ def create_checkout_session(
             "amount": session.amount,
             "currency": session.currency,
             "idempotencyKey": session.idempotency_key,
+            "commissionPolicyCode": session.commission_policy.code
+            if session.commission_policy_id
+            else "",
         },
     )
     create_transaction_for_session(session, provider_status=provider_status)
@@ -790,7 +910,7 @@ def create_course_enrollment_checkout(
         metadata={
             "schoolUuid": str(course_offer.school.uuid),
             "courseOfferUuid": str(course_offer.uuid),
-            "commissionPolicy": "course_default_1_5_percent",
+            "commissionPolicyHint": "course-enrollment-default",
         },
         idempotency_key=idempotency_key,
     )
