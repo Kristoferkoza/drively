@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 import {
     AlertTriangle,
-    ArrowRight,
     BookOpenCheck,
     CalendarCheck2,
     CheckCircle2,
@@ -13,14 +12,15 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 
-import { BgIcon, type BgIconColor } from '@/components/BgIcon';
+import type { BgIconColor } from '@/components/BgIcon';
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { appendQueryString, driverZoneRoutes } from '@/lib/routes';
 
+import { DriverZoneGuideCard } from '../components/DriverZoneGuideCard';
+import { DriverZoneMetricCard } from '../components/DriverZoneMetricCard';
 import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { DriverZoneSection } from '../components/DriverZoneSection';
 import { getDriverZonePosts } from '../lib/api';
@@ -130,40 +130,6 @@ const examMistakes: ExamMistake[] = [
     },
 ];
 
-const ExamShortcutCard = ({ shortcut }: { shortcut: ExamShortcut }) => {
-    const Icon = shortcut.icon;
-
-    return (
-        <Link href={shortcut.href} className="group block h-full rounded-xl">
-            <Card className="group-hover:border-primary/40 h-full transition-colors">
-                <CardHeader className="space-y-4">
-                    <div className="flex items-start justify-between gap-3">
-                        <BgIcon icon={Icon} color={shortcut.color} />
-                        <Badge variant="secondary">{shortcut.badge}</Badge>
-                    </div>
-                    <div className="space-y-2">
-                        <h2 className="text-lg font-bold text-balance">
-                            {shortcut.title}
-                        </h2>
-                        <p className="text-muted-foreground text-sm">
-                            {shortcut.description}
-                        </p>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    <span className="text-primary inline-flex items-center gap-2 text-sm font-bold">
-                        Zobacz materiały
-                        <ArrowRight
-                            className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-                            aria-hidden="true"
-                        />
-                    </span>
-                </CardContent>
-            </Card>
-        </Link>
-    );
-};
-
 const ExamMistakeCard = ({ mistake }: { mistake: ExamMistake }) => (
     <Link href={mistake.href} className="group block rounded-xl">
         <Card className="group-hover:border-primary/40 h-full transition-colors">
@@ -181,26 +147,6 @@ const ExamMistakeCard = ({ mistake }: { mistake: ExamMistake }) => (
             </CardHeader>
         </Card>
     </Link>
-);
-
-const ExamStatsCard = ({
-    label,
-    value,
-    description,
-}: {
-    label: string;
-    value: number;
-    description: string;
-}) => (
-    <Card>
-        <CardHeader className="space-y-1">
-            <p className="text-muted-foreground text-sm">{label}</p>
-            <p className="text-3xl font-bold">{value}</p>
-        </CardHeader>
-        <CardContent>
-            <p className="text-muted-foreground text-sm">{description}</p>
-        </CardContent>
-    </Card>
 );
 
 export default async function DriverZoneExamPage() {
@@ -269,12 +215,12 @@ export default async function DriverZoneExamPage() {
             <DriverZoneModerationInfo />
 
             <section className="grid gap-4 md:grid-cols-3">
-                <ExamStatsCard
+                <DriverZoneMetricCard
                     label="Materiały przed egzaminem"
                     value={allExamMaterials.totalCount}
                     description="Opublikowane treści oznaczone etapem przed egzaminem państwowym."
                 />
-                <ExamStatsCard
+                <DriverZoneMetricCard
                     label="Checklisty"
                     value={checklistMaterials.totalCount}
                     description="Listy kontrolne do szybkiego sprawdzenia przed teorią lub praktyką."
@@ -321,9 +267,14 @@ export default async function DriverZoneExamPage() {
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                     {examShortcuts.map((shortcut) => (
-                        <ExamShortcutCard
+                        <DriverZoneGuideCard
                             key={shortcut.title}
-                            shortcut={shortcut}
+                            title={shortcut.title}
+                            description={shortcut.description}
+                            href={shortcut.href}
+                            icon={shortcut.icon}
+                            color={shortcut.color}
+                            badge={shortcut.badge}
                         />
                     ))}
                 </div>

@@ -33,24 +33,13 @@ Aktualności mają jawny zakres `krajowe/lokalne`, miasto i filtr zakresu. Do do
 
 Użytkownik może zapisać się na powiadomienia typu: „informuj mnie o zmianach dotyczących kat. B” albo „informuj mnie o zmianach dla kierowców zawodowych”.
 
-### ⬜ 31. Słownik pojęć
+### 🟡 31. Słownik pojęć
 
-Wpisy typu: PKK, WORD, OSK, egzamin wewnętrzny, egzamin państwowy, kod 95, karta kierowcy, świadectwo kierowcy.
+Widok `Formalności` zawiera statyczny słownik podstawowych pojęć, m.in. PKK, WORD, OSK, egzamin wewnętrzny, egzamin państwowy i kod 95. Do domknięcia zostaje edytowalna baza słownikowa albo osobny typ treści, który pozwoli redakcji rozwijać definicje bez zmiany kodu.
 
-### ⬜ 32. Poradniki formalne
+### 🟡 32. Poradniki formalne
 
-Krok po kroku:
-
-- jak wyrobić PKK,
-- jak zapisać się na egzamin,
-- co zabrać na egzamin,
-- co zrobić po zdanym egzaminie,
-- co zrobić po niezdanym egzaminie,
-- jak zmienić szkołę jazdy.
-
-### ⬜ 33. Checklisty formalne
-
-Krótkie checklisty do odhaczenia, np. przed egzaminem praktycznym: dokument tożsamości, okulary/soczewki jeśli są wymagane, punktualność, potwierdzenie terminu.
+Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dokumentów oraz działań po wyniku egzaminu. Seed zawiera wpisy redakcyjne o PKK, zapisie na egzamin, zdanym i niezdanym egzaminie oraz formalne checklisty. Do domknięcia zostaje poradnik zmiany szkoły jazdy i ewentualne głębsze powiązanie z dokumentami kursanta.
 
 ---
 
@@ -80,14 +69,6 @@ Jeśli użytkownik ma w profilu kategorię prawa jazdy, miasto i status kursu, m
 
 Użytkownik wybiera cel, np. „chcę jeździć ciężarówką za granicą”, a system pokazuje wymagania: kategoria, kwalifikacje, badania, dokumenty.
 
-### ⬜ 52. Checklisty dla kandydatów do pracy
-
-Na przykład: dokumenty do pierwszej pracy kierowcy, pytania na rozmowę, jak czytać ofertę pracy, na co uważać w umowie.
-
-### ⬜ 53. Materiały „pierwsza praca jako kierowca”
-
-Poradniki praktyczne: jak wygląda dzień pracy, jak przygotować auto, jak rozmawiać z dyspozytorem, jak planować trasę.
-
 ---
 
 ## 6. Egzamin i przygotowanie praktyczne
@@ -108,33 +89,13 @@ Materiały edukacyjne z trasami i opisem trudnych punktów.
 
 Krótka ankieta: liczba godzin, opanowane manewry, błędy, stres, opinia instruktora. Wynik: gotowość niska/średnia/wysoka i sugestie materiałów.
 
-### ⬜ 62. Po niezdanym egzaminie
+### 🟡 62. Po niezdanym egzaminie
 
-Sekcja wsparcia: co dalej, kiedy zapisać się ponownie, jak przeanalizować wynik, jakie jazdy dodatkowe dobrać.
-
-### ⬜ 63. Po zdanym egzaminie
-
-Co dalej: opłata za dokument, oczekiwanie, odbiór, pierwsza jazda, ubezpieczenie, podstawy odpowiedzialnej jazdy.
+Widok `Formalności` pokazuje wpisy po wyniku egzaminu, a seed zawiera poradnik po niezdanym egzaminie z analizą błędów i ponownym terminem. Do domknięcia zostaje osobny, bardziej empatyczny przepływ z rekomendacjami materiałów na podstawie konkretnego błędu z egzaminu.
 
 ---
 
 ## 7. Dla świeżego kierowcy
-
-### ⬜ 64. Kafelek „Po zdaniu”
-
-W przyszłości osobny obszar dla osób, które już zdały.
-
-### ⬜ 65. Pierwszy samochód
-
-Poradniki: jak kupić pierwsze auto, na co patrzeć, koszty utrzymania, OC, przegląd, historia pojazdu.
-
-### ⬜ 66. Podstawy eksploatacji auta
-
-Ciśnienie w oponach, płyny, światła, akumulator, wymiana koła, kontrolki na desce.
-
-### ⬜ 67. Bezpieczna jazda po kursie
-
-Materiały o jeździe nocą, autostradach, deszczu, śniegu, trasach poza miastem, jeździe z pasażerami.
 
 ### ⬜ 68. Punkty karne i mandaty
 
@@ -143,10 +104,6 @@ Praktyczny przewodnik, ale tylko z aktualizowanymi źródłami admina.
 ### ⬜ 69. Przypomnienia dla kierowcy
 
 OC, przegląd, wymiana opon, badania, termin ważności prawa jazdy.
-
-### ⬜ 70. Słownik świeżego kierowcy
-
-OC, AC, assistance, przegląd, SKP, dowód rejestracyjny, CEPiK, szkoda, mandat, punkty.
 
 ---
 

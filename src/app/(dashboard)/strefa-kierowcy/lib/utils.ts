@@ -1,5 +1,7 @@
 import {
+    BadgeCheck,
     BriefcaseBusiness,
+    CarFront,
     ClipboardCheck,
     FileText,
     GraduationCap,
@@ -259,8 +261,32 @@ const DRIVER_ZONE_CAREER_TOPIC: DriverZoneTopicDefinition = {
     actionLabel: 'Zobacz ścieżki kariery',
 };
 
+const DRIVER_ZONE_FORMALITIES_TOPIC: DriverZoneTopicDefinition = {
+    id: 'formalities',
+    title: 'Formalności',
+    description:
+        'PKK, dokumenty, zapis do WORD, checklisty i krótki słownik pojęć potrzebnych w kursie oraz po egzaminie.',
+    icon: BadgeCheck,
+    color: 'blue',
+    href: driverZoneRoutes.formalities.format(),
+    actionLabel: 'Uporządkuj formalności',
+};
+
+const DRIVER_ZONE_AFTER_PASSING_TOPIC: DriverZoneTopicDefinition = {
+    id: 'after-passing',
+    title: 'Po zdaniu',
+    description:
+        'Pierwsze samodzielne jazdy, odbiór dokumentu, pierwszy samochód, eksploatacja i bezpieczne nawyki świeżego kierowcy.',
+    icon: CarFront,
+    color: 'green',
+    href: driverZoneRoutes.afterPassing.format(),
+    actionLabel: 'Zobacz pierwsze kroki',
+};
+
 export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
     DRIVER_ZONE_EXAM_TOPIC,
+    DRIVER_ZONE_FORMALITIES_TOPIC,
+    DRIVER_ZONE_AFTER_PASSING_TOPIC,
     DRIVER_ZONE_CAREER_TOPIC,
 ];
 
