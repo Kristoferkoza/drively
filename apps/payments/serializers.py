@@ -9,6 +9,7 @@ from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import SchoolCourseOffer
 
 from .choices import (
+    CheckoutSessionStatus,
     PaymentCheckoutConsentType,
     PaymentComplaintStatus,
     PaymentComplaintType,
@@ -39,6 +40,7 @@ from .services import (
     create_payment_complaint,
     create_driver_zone_material_checkout,
     get_latest_transaction_for_session,
+    get_refundable_amount_for_session,
     get_required_checkout_consents,
     get_refunded_amount_for_session,
     get_theory_access_status,
@@ -455,6 +457,8 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
     handledAt = serializers.DateTimeField(source="handled_at", allow_null=True)
     resolvedAt = serializers.DateTimeField(source="resolved_at", allow_null=True)
     resolutionNote = serializers.CharField(source="resolution_note", allow_blank=True)
+    refund = PaymentRefundSerializer(read_only=True)
+    refundableAmount = serializers.SerializerMethodField()
     canBeCancelledByUser = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at", read_only=True)
     updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
@@ -475,6 +479,8 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
             "handledAt",
             "resolvedAt",
             "resolutionNote",
+            "refund",
+            "refundableAmount",
             "canBeCancelledByUser",
             "createdAt",
             "updatedAt",
@@ -484,6 +490,9 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
         if complaint.handled_by_id is None:
             return None
         return complaint.handled_by.email
+
+    def get_refundableAmount(self, complaint):
+        return get_refundable_amount_for_session(complaint.checkout_session)
 
     def get_canBeCancelledByUser(self, complaint):
         return can_cancel_payment_complaint(complaint)
@@ -557,10 +566,19 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
         allow_blank=True,
         trim_whitespace=True,
     )
+    createRefund = serializers.BooleanField(required=False, default=False)
+    refundAmount = serializers.IntegerField(
+        min_value=1,
+        required=False,
+        allow_null=True,
+    )
 
     def validate(self, attrs):
+        complaint = self.context["complaint"]
         target_status = attrs["status"]
         note = attrs.get("resolutionNote", "")
+        create_refund = attrs.get("createRefund", False)
+        refund_amount = attrs.get("refundAmount")
         if target_status in (
             PaymentComplaintStatus.RESOLVED,
             PaymentComplaintStatus.REJECTED,
@@ -569,6 +587,32 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]}
             )
+        if create_refund:
+            if target_status != PaymentComplaintStatus.RESOLVED:
+                raise serializers.ValidationError(
+                    {"createRefund": ["Zwrot można utworzyć tylko przy statusie rozwiązanym."]}
+                )
+            if complaint.complaint_type != PaymentComplaintType.REFUND_REQUEST:
+                raise serializers.ValidationError(
+                    {"createRefund": ["Automatyczny zwrot jest dostępny tylko dla prośby o zwrot."]}
+                )
+            if complaint.refund_id is not None:
+                raise serializers.ValidationError(
+                    {"createRefund": ["To zgłoszenie ma już powiązany zwrot."]}
+                )
+            if complaint.checkout_session.status != CheckoutSessionStatus.SUCCEEDED:
+                raise serializers.ValidationError(
+                    {"createRefund": ["Zwrot można utworzyć tylko dla opłaconej płatności."]}
+                )
+            refundable_amount = get_refundable_amount_for_session(complaint.checkout_session)
+            requested_refund_amount = (
+                refund_amount or complaint.requested_amount or refundable_amount
+            )
+            if requested_refund_amount > refundable_amount:
+                raise serializers.ValidationError(
+                    {"refundAmount": ["Kwota zwrotu przekracza dostępną kwotę płatności."]}
+                )
+            attrs["refundAmount"] = requested_refund_amount
         return attrs
 
     def save(self, **kwargs):
@@ -577,6 +621,8 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             status=self.validated_data["status"],
             actor=self.context["request"].user,
             resolution_note=self.validated_data.get("resolutionNote", ""),
+            create_refund=self.validated_data.get("createRefund", False),
+            refund_amount=self.validated_data.get("refundAmount"),
         )
 
 

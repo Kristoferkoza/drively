@@ -394,6 +394,8 @@ def record_payment_complaint_event(
             "status": complaint.status,
             "requestedAmount": complaint.requested_amount,
             "currency": complaint.currency,
+            "refundUuid": str(complaint.refund.uuid) if complaint.refund_id else "",
+            "refundAmount": complaint.refund.amount if complaint.refund_id else None,
             "actorEmail": getattr(actor, "email", "") or "",
             "note": note,
         },
@@ -428,12 +430,15 @@ def create_payment_complaint(
     return complaint
 
 
+@transaction.atomic
 def update_payment_complaint_status(
     *,
     complaint: PaymentComplaint,
     status: str,
     actor,
     resolution_note: str = "",
+    create_refund: bool = False,
+    refund_amount: int | None = None,
 ) -> PaymentComplaint:
     now = timezone.now()
     complaint.status = status
@@ -441,9 +446,23 @@ def update_payment_complaint_status(
     complaint.handled_at = now
     complaint.resolution_note = resolution_note.strip()
     complaint.resolved_at = now if status in PAYMENT_COMPLAINT_FINAL_STATUSES else None
+
+    if create_refund:
+        if status != PaymentComplaintStatus.RESOLVED:
+            raise PaymentCheckoutError("Zwrot można utworzyć tylko przy zaakceptowanej reklamacji.")
+        if complaint.refund_id is not None:
+            raise PaymentCheckoutError("To zgłoszenie ma już powiązany zwrot.")
+        refund = create_demo_refund_for_session(
+            session=complaint.checkout_session,
+            amount=refund_amount,
+            reason=complaint.resolution_note,
+        )
+        complaint.refund = refund
+
     complaint.save(
         update_fields=(
             "status",
+            "refund",
             "handled_by",
             "handled_at",
             "resolved_at",

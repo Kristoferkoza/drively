@@ -281,6 +281,7 @@ class PaymentComplaintAdminListView(generics.ListAPIView):
             PaymentComplaint.objects.select_related(
                 "user",
                 "checkout_session",
+                "refund",
                 "handled_by",
             )
             .order_by("-created_at")
@@ -299,6 +300,7 @@ class PaymentComplaintAdminStatusUpdateView(APIView):
             PaymentComplaint.objects.select_related(
                 "user",
                 "checkout_session",
+                "refund",
                 "handled_by",
             ),
             uuid=complaint_uuid,

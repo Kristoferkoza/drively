@@ -722,6 +722,13 @@ class PaymentComplaint(models.Model):
     contact_email = models.EmailField(blank=True)
     requested_amount = models.PositiveIntegerField(null=True, blank=True)
     currency = models.CharField(max_length=3, default="PLN")
+    refund = models.OneToOneField(
+        "PaymentRefund",
+        related_name="complaint",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     handled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="handled_payment_complaints",

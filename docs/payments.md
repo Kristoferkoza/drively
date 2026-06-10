@@ -17,7 +17,7 @@ Centralny system obejmuje:
 7. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
 8. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
-10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika oraz pierwszym workflow supportu,
+10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika, decyzją supportu oraz opcjonalnym demo-zwrotem,
 11. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
 12. ręczne granty dostępu dla promocji, wsparcia i danych demo,
 13. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
@@ -29,11 +29,11 @@ Centralny system obejmuje:
 19. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
 20. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, automatycznej obsługi decyzji reklamacyjnych ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, pełnej polityki reklamacyjnej ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
 
 ## Produkty MVP
 
-Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`, tworzy przykładowy wygasły plan teorii dla użytkownika demo, ręczny promocyjny grant teorii oraz przykładowe kody: `THEORY20`, `MATERIAL100`, `PREMIUM3` i `KURS-TEORIA7`. Dzięki temu można pokazać historię zakończonego dostępu, ręcznie nadany dostęp, rabat w checkoutcie, pełną zniżkę, samodzielny trial Premium oraz bonus teorii po zakupie kursu.
+Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`, tworzy przykładowy wygasły plan teorii dla użytkownika demo, ręczny promocyjny grant teorii, otwartą sprawę płatniczą, zaakceptowaną reklamację zwrotową z powiązanym demo-zwrotem oraz przykładowe kody: `THEORY20`, `MATERIAL100`, `PREMIUM3` i `KURS-TEORIA7`. Dzięki temu można pokazać historię zakończonego dostępu, ręcznie nadany dostęp, rabat w checkoutcie, pełną zniżkę, samodzielny trial Premium oraz bonus teorii po zakupie kursu.
 
 Aktualne produkty:
 
@@ -168,7 +168,7 @@ Zgłoszenie płatnicze albo reklamacyjne powiązane z checkoutem:
 }
 ```
 
-`PaymentComplaint` nie wykonuje automatycznego zwrotu ani decyzji prawnej. Jest audytowalnym kanałem zgłoszenia użytkownika do supportu. Kwota jest zapisywana w najmniejszej jednostce waluty checkoutu, a dostęp do endpointów użytkownika jest ograniczony do właściciela sesji. Użytkownik może anulować zgłoszenie w statusie `NEW` albo `IN_REVIEW`, a staff może przeglądać kolejkę administracyjną i oznaczać sprawy jako `IN_REVIEW`, `RESOLVED`, `REJECTED` albo `CANCELLED` z notatką decyzji. Zmiany statusu zapisują `handled_by`, `handled_at`, `resolved_at` dla statusów końcowych oraz zdarzenie audytowe `COMPLAINT_UPDATED`.
+`PaymentComplaint` jest audytowalnym kanałem zgłoszenia użytkownika do supportu. Kwota jest zapisywana w najmniejszej jednostce waluty checkoutu, a dostęp do endpointów użytkownika jest ograniczony do właściciela sesji. Użytkownik może anulować zgłoszenie w statusie `NEW` albo `IN_REVIEW`, a staff może przeglądać kolejkę administracyjną i oznaczać sprawy jako `IN_REVIEW`, `RESOLVED`, `REJECTED` albo `CANCELLED` z notatką decyzji. Przy zaakceptowanej prośbie o zwrot staff może od razu utworzyć demo-zwrot w dostępnym limicie płatności; rekord `PaymentComplaint.refund` wiąże decyzję reklamacyjną z `PaymentRefund`. Zmiany statusu zapisują `handled_by`, `handled_at`, `resolved_at` dla statusów końcowych oraz zdarzenie audytowe `COMPLAINT_UPDATED`.
 
 Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 
@@ -215,7 +215,7 @@ Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczegól
 
 ## Zwroty
 
-`PaymentRefund` zapisuje korektę płatności bez usuwania historycznego checkoutu, zamówienia ani transakcji. Pierwszy wariant zwrotu jest mockiem developerskim tworzonym po stronie serwisu, a samoobsługowy formularz tworzy osobne `PaymentComplaint` do obsługi przez support. Zwrot zapisuje:
+`PaymentRefund` zapisuje korektę płatności bez usuwania historycznego checkoutu, zamówienia ani transakcji. Pierwszy wariant zwrotu jest mockiem developerskim tworzonym po stronie serwisu. Może zostać uruchomiony przez decyzję supportu na `PaymentComplaint`, dzięki czemu reklamacja, audyt i korekta płatności są powiązane jednym checkoutem. Zwrot zapisuje:
 
 - źródłową sesję checkoutu, zamówienie i transakcję,
 - konto sprzedającego, jeśli płatność była marketplace,
@@ -321,4 +321,4 @@ Domyślne polityki seedowane w migracji i seedzie demo:
 
 Domyślna polityka demo ma kod `demo-provider-fee-default` i stawkę `1,2%`. Opłata operatora nie jest prowizją Drively i nie zwiększa kwoty brutto płaconej przez użytkownika. `seller_amount` nadal oznacza część należną sprzedawcy po prowizji Drively, a `providerNetAmount` w widokach rozliczeń pokazuje kwotę po dodatkowym koszcie operatora. Dzięki temu możemy osobno raportować przychód Drively, część sprzedawcy i techniczny koszt PSP.
 
-Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, opłatę operatora, kwotę należną sprzedawcy i providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy. Do kolejnych etapów zostają decyzje i workflow supportu dla reklamacji, panel autora i pełna synchronizacja settlementów operatora.
+Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, opłatę operatora, kwotę należną sprzedawcy i providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy, a zaakceptowana reklamacja zwrotowa może utworzyć taki demo-zwrot. Do kolejnych etapów zostają panel autora, powiadomienia reklamacyjne i pełna synchronizacja settlementów operatora.

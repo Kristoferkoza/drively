@@ -323,11 +323,19 @@ class PaymentComplaintAdmin(admin.ModelAdmin):
         "checkout_session",
         "requested_amount",
         "currency",
+        "refund",
         "handled_by",
         "handled_at",
         "created_at",
     )
-    list_filter = ("complaint_type", "status", "currency", "handled_at", "created_at")
+    list_filter = (
+        "complaint_type",
+        "status",
+        "currency",
+        "refund__status",
+        "handled_at",
+        "created_at",
+    )
     search_fields = (
         "subject",
         "message",
@@ -337,6 +345,7 @@ class PaymentComplaintAdmin(admin.ModelAdmin):
         "checkout_session__provider_reference",
     )
     readonly_fields = ("uuid", "created_at", "updated_at")
+    raw_id_fields = ("checkout_session", "refund", "user", "handled_by")
 
 
 @admin.register(PaymentProviderEvent)

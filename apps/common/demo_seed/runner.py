@@ -29,6 +29,7 @@ from apps.payments.services import (
     expire_payment_subscriptions,
     grant_manual_entitlement,
     sync_payment_catalog,
+    update_payment_complaint_status,
 )
 from apps.theory.constants import TOTAL_QUESTIONS
 
@@ -260,6 +261,38 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
             "metadata": {"demoSeed": True, "scenario": "payment-complaint"},
         },
     )
+    refund_demo_result = create_checkout_session_for_price(
+        user=users["candidate"],
+        price_code="theory-monthly",
+        source_type="demo_seed",
+        source_label="Demo zwrotu po reklamacji",
+    )
+    refund_complaint, _created = PaymentComplaint.objects.update_or_create(
+        user=users["candidate"],
+        checkout_session=refund_demo_result.session,
+        subject="Prośba o zwrot za plan teorii",
+        defaults={
+            "complaint_type": PaymentComplaintType.REFUND_REQUEST,
+            "status": PaymentComplaintStatus.NEW,
+            "message": (
+                "Demo zaakceptowanej reklamacji: użytkownik kupił plan teorii "
+                "omyłkowo i support tworzy powiązany zwrot."
+            ),
+            "contact_email": users["candidate"].email,
+            "requested_amount": refund_demo_result.session.amount,
+            "currency": refund_demo_result.session.currency,
+            "metadata": {"demoSeed": True, "scenario": "payment-refund-complaint"},
+        },
+    )
+    if refund_complaint.refund_id is None:
+        update_payment_complaint_status(
+            complaint=refund_complaint,
+            status=PaymentComplaintStatus.RESOLVED,
+            actor=users["support"],
+            resolution_note="Demo: reklamacja zaakceptowana i zwrot utworzony przez support.",
+            create_refund=True,
+            refund_amount=refund_demo_result.session.amount,
+        )
     expired_result = create_checkout_session_for_price(
         user=users["fresh"],
         price_code="theory-14-days",
