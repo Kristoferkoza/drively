@@ -170,6 +170,7 @@ class PromotionCalculation:
                 "bonusEntitlementLabel": "",
                 "bonusDurationDays": None,
                 "requiresPurchase": True,
+                "restrictions": build_promotion_restrictions_payload(None),
             }
         return {
             "code": promotion.code,
@@ -181,6 +182,7 @@ class PromotionCalculation:
             "bonusEntitlementLabel": promotion.bonus_entitlement_label,
             "bonusDurationDays": promotion.bonus_duration_days,
             "requiresPurchase": promotion.requires_purchase,
+            "restrictions": build_promotion_restrictions_payload(promotion),
         }
 
 
@@ -219,6 +221,7 @@ class PromotionPreview:
             "sourceType": self.source_type,
             "sourceId": self.source_id,
             "sourceLabel": self.source_label,
+            "restrictions": snapshot["restrictions"],
         }
 
 
@@ -480,10 +483,6 @@ def promotion_code_matches_checkout(
         return False
     if promotion_code.source_id and promotion_code.source_id != source_id:
         return False
-    if promotion_code.max_redemptions is not None and (
-        promotion_code.redeemed_count >= promotion_code.max_redemptions
-    ):
-        return False
     return True
 
 
@@ -492,6 +491,71 @@ def get_promotion_code_or_none(raw_code: str) -> PaymentPromotionCode | None:
     if not normalized_code:
         return None
     return PaymentPromotionCode.objects.filter(code=normalized_code).first()
+
+
+def count_reserved_promotion_redemptions(
+    *,
+    promotion_code: PaymentPromotionCode,
+    user=None,
+    exclude_checkout_session: PaymentCheckoutSession | None = None,
+) -> int:
+    queryset = PaymentPromotionRedemption.objects.filter(
+        promotion_code=promotion_code,
+        status__in=(
+            PaymentPromotionRedemptionStatus.APPLIED,
+            PaymentPromotionRedemptionStatus.REDEEMED,
+        ),
+    )
+    if user is not None:
+        queryset = queryset.filter(user=user)
+    if exclude_checkout_session is not None:
+        queryset = queryset.exclude(checkout_session=exclude_checkout_session)
+    return queryset.count()
+
+
+def build_promotion_restrictions_payload(
+    promotion_code: PaymentPromotionCode | None,
+) -> dict:
+    if promotion_code is None:
+        return {
+            "minimumAmount": 0,
+            "startsAt": None,
+            "endsAt": None,
+            "maxRedemptions": None,
+            "maxRedemptionsPerUser": 0,
+            "appliesToProductType": "",
+            "appliesToProductCode": "",
+            "appliesToProductName": "",
+            "appliesToPriceCode": "",
+            "appliesToPriceLabel": "",
+            "sourceType": "",
+            "sourceId": "",
+        }
+
+    return {
+        "minimumAmount": promotion_code.minimum_amount,
+        "startsAt": promotion_code.starts_at.isoformat()
+        if promotion_code.starts_at
+        else None,
+        "endsAt": promotion_code.ends_at.isoformat() if promotion_code.ends_at else None,
+        "maxRedemptions": promotion_code.max_redemptions,
+        "maxRedemptionsPerUser": promotion_code.max_redemptions_per_user,
+        "appliesToProductType": promotion_code.applies_to_product_type,
+        "appliesToProductCode": promotion_code.applies_to_product.code
+        if promotion_code.applies_to_product_id
+        else "",
+        "appliesToProductName": promotion_code.applies_to_product.name
+        if promotion_code.applies_to_product_id
+        else "",
+        "appliesToPriceCode": promotion_code.applies_to_price.code
+        if promotion_code.applies_to_price_id
+        else "",
+        "appliesToPriceLabel": promotion_code.applies_to_price.label
+        if promotion_code.applies_to_price_id
+        else "",
+        "sourceType": promotion_code.source_type,
+        "sourceId": promotion_code.source_id,
+    }
 
 
 def validate_promotion_code_usage(
@@ -505,6 +569,7 @@ def validate_promotion_code_usage(
     source_type: str,
     source_id: str,
     requires_purchase: bool,
+    exclude_checkout_session: PaymentCheckoutSession | None = None,
 ) -> None:
     if not promotion_code_matches_checkout(
         promotion_code=promotion_code,
@@ -518,15 +583,20 @@ def validate_promotion_code_usage(
     ):
         raise PaymentCheckoutError("Kod promocyjny nie jest dostępny dla tej płatności.")
 
+    if promotion_code.max_redemptions is not None:
+        reserved_redemptions = count_reserved_promotion_redemptions(
+            promotion_code=promotion_code,
+            exclude_checkout_session=exclude_checkout_session,
+        )
+        if reserved_redemptions >= promotion_code.max_redemptions:
+            raise PaymentCheckoutError("Limit wykorzystań kodu promocyjnego został wyczerpany.")
+
     if promotion_code.max_redemptions_per_user:
-        user_redemptions = PaymentPromotionRedemption.objects.filter(
+        user_redemptions = count_reserved_promotion_redemptions(
             promotion_code=promotion_code,
             user=user,
-            status__in=(
-                PaymentPromotionRedemptionStatus.APPLIED,
-                PaymentPromotionRedemptionStatus.REDEEMED,
-            ),
-        ).count()
+            exclude_checkout_session=exclude_checkout_session,
+        )
         if user_redemptions >= promotion_code.max_redemptions_per_user:
             raise PaymentCheckoutError(
                 "Kod promocyjny został już wykorzystany przez tego użytkownika."
@@ -544,6 +614,7 @@ def calculate_promotion(
     source_type: str = "",
     source_id: str = "",
     requires_purchase: bool = True,
+    exclude_checkout_session: PaymentCheckoutSession | None = None,
 ) -> PromotionCalculation:
     promotion_code = get_promotion_code_or_none(raw_code)
     if promotion_code is None:
@@ -566,6 +637,7 @@ def calculate_promotion(
         source_type=source_type,
         source_id=source_id,
         requires_purchase=requires_purchase,
+        exclude_checkout_session=exclude_checkout_session,
     )
 
     if promotion_code.discount_type == PaymentPromotionDiscountType.PERCENTAGE:
@@ -1103,18 +1175,7 @@ def create_checkout_session(
 ) -> CheckoutResult:
     scenario = normalize_payment_scenario(scenario)
     idempotency_key = normalize_idempotency_key(idempotency_key)
-    promotion = calculate_promotion(
-        raw_code=promotion_code,
-        user=user,
-        product=product,
-        price=price,
-        amount=amount,
-        currency=currency,
-        source_type=source_type,
-        source_id=source_id,
-        requires_purchase=True,
-    )
-    amount = promotion.final_amount
+    existing_session = None
     if idempotency_key:
         existing_session = (
             PaymentCheckoutSession.objects.select_related(
@@ -1126,18 +1187,32 @@ def create_checkout_session(
             .filter(user=user, idempotency_key=idempotency_key)
             .first()
         )
-        if existing_session is not None:
-            ensure_idempotent_checkout_matches_request(
-                session=existing_session,
-                product=product,
-                price=price,
-                promotion_code=promotion.promotion_code,
-                amount=amount,
-                currency=currency,
-                source_type=source_type,
-                source_id=source_id,
-            )
-            return CheckoutResult(session=existing_session)
+
+    promotion = calculate_promotion(
+        raw_code=promotion_code,
+        user=user,
+        product=product,
+        price=price,
+        amount=amount,
+        currency=currency,
+        source_type=source_type,
+        source_id=source_id,
+        requires_purchase=True,
+        exclude_checkout_session=existing_session,
+    )
+    amount = promotion.final_amount
+    if existing_session is not None:
+        ensure_idempotent_checkout_matches_request(
+            session=existing_session,
+            product=product,
+            price=price,
+            promotion_code=promotion.promotion_code,
+            amount=amount,
+            currency=currency,
+            source_type=source_type,
+            source_id=source_id,
+        )
+        return CheckoutResult(session=existing_session)
 
     normalized_consents = normalize_checkout_consent_types(accepted_consents)
     if require_consents:

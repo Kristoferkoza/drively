@@ -699,6 +699,21 @@ class PaymentPromotionCodeRedeemSerializer(serializers.Serializer):
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
 
+class PaymentPromotionCodeRestrictionsSerializer(serializers.Serializer):
+    minimumAmount = serializers.IntegerField()
+    startsAt = serializers.CharField(allow_null=True)
+    endsAt = serializers.CharField(allow_null=True)
+    maxRedemptions = serializers.IntegerField(allow_null=True)
+    maxRedemptionsPerUser = serializers.IntegerField()
+    appliesToProductType = serializers.CharField(allow_blank=True)
+    appliesToProductCode = serializers.CharField(allow_blank=True)
+    appliesToProductName = serializers.CharField(allow_blank=True)
+    appliesToPriceCode = serializers.CharField(allow_blank=True)
+    appliesToPriceLabel = serializers.CharField(allow_blank=True)
+    sourceType = serializers.CharField(allow_blank=True)
+    sourceId = serializers.CharField(allow_blank=True)
+
+
 class PaymentPromotionCodePreviewResponseSerializer(serializers.Serializer):
     code = serializers.CharField()
     name = serializers.CharField()
@@ -721,6 +736,7 @@ class PaymentPromotionCodePreviewResponseSerializer(serializers.Serializer):
     sourceType = serializers.CharField(allow_blank=True)
     sourceId = serializers.CharField(allow_blank=True)
     sourceLabel = serializers.CharField(allow_blank=True)
+    restrictions = PaymentPromotionCodeRestrictionsSerializer()
 
 
 class PaymentPromotionCodePreviewSerializer(serializers.Serializer):

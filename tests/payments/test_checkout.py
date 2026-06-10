@@ -477,31 +477,152 @@ def test_promotion_code_preview_shows_discount_without_creating_checkout(user):
     )
 
     assert response.status_code == 200
-    assert response.data == {
-        "code": "THEORY20",
-        "name": "20% na teorię",
-        "discountType": PaymentPromotionDiscountType.PERCENTAGE,
-        "discountPercent": "20.00",
-        "configuredDiscountAmount": 0,
-        "originalAmount": 15,
-        "discountAmount": 3,
-        "finalAmount": 12,
-        "currency": "PLN",
-        "requiresPurchase": True,
-        "bonusEntitlementCode": "",
-        "bonusEntitlementLabel": "",
-        "bonusDurationDays": None,
-        "productCode": "theory-access",
-        "productName": "Nauka teorii",
-        "productType": "THEORY_ACCESS",
-        "priceCode": "theory-monthly",
-        "priceLabel": "Miesiąc",
-        "sourceType": "",
-        "sourceId": "",
-        "sourceLabel": "Miesiąc",
-    }
+    assert response.data["code"] == "THEORY20"
+    assert response.data["name"] == "20% na teorię"
+    assert response.data["discountType"] == PaymentPromotionDiscountType.PERCENTAGE
+    assert response.data["discountPercent"] == "20.00"
+    assert response.data["configuredDiscountAmount"] == 0
+    assert response.data["originalAmount"] == 15
+    assert response.data["discountAmount"] == 3
+    assert response.data["finalAmount"] == 12
+    assert response.data["currency"] == "PLN"
+    assert response.data["requiresPurchase"] is True
+    assert response.data["bonusEntitlementCode"] == ""
+    assert response.data["bonusEntitlementLabel"] == ""
+    assert response.data["bonusDurationDays"] is None
+    assert response.data["productCode"] == "theory-access"
+    assert response.data["productName"] == "Nauka teorii"
+    assert response.data["productType"] == "THEORY_ACCESS"
+    assert response.data["priceCode"] == "theory-monthly"
+    assert response.data["priceLabel"] == "Miesiąc"
+    assert response.data["sourceType"] == ""
+    assert response.data["sourceId"] == ""
+    assert response.data["sourceLabel"] == "Miesiąc"
+    assert response.data["restrictions"]["appliesToPriceCode"] == "theory-monthly"
+    assert response.data["restrictions"]["maxRedemptionsPerUser"] == 1
     assert not PaymentCheckoutSession.objects.filter(user=user).exists()
     assert not PaymentPromotionRedemption.objects.filter(user=user).exists()
+
+
+def test_promotion_code_preview_exposes_usage_restrictions(user):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    promotion_code = PaymentPromotionCode.objects.create(
+        code="THEORY-LIMIT",
+        name="Limitowany kod teorii",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="10.00",
+        applies_to_product=price.product,
+        applies_to_price=price,
+        minimum_amount=10,
+        max_redemptions=5,
+        max_redemptions_per_user=2,
+        ends_at=timezone.now() + timezone.timedelta(days=14),
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {"code": "theory-limit", "priceCode": "theory-monthly"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["restrictions"] == {
+        "minimumAmount": 10,
+        "startsAt": response.data["restrictions"]["startsAt"],
+        "endsAt": response.data["restrictions"]["endsAt"],
+        "maxRedemptions": 5,
+        "maxRedemptionsPerUser": 2,
+        "appliesToProductType": "",
+        "appliesToProductCode": "theory-access",
+        "appliesToProductName": "Nauka teorii",
+        "appliesToPriceCode": "theory-monthly",
+        "appliesToPriceLabel": "Miesiąc",
+        "sourceType": "",
+        "sourceId": "",
+    }
+    assert response.data["restrictions"]["startsAt"] is not None
+    assert response.data["restrictions"]["endsAt"] is not None
+    assert promotion_code.code == "THEORY-LIMIT"
+
+
+def test_pending_promotion_redemption_reserves_global_limit(user, django_user_model):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    PaymentPromotionCode.objects.create(
+        code="ONE-USE",
+        name="Jeden kod dla pierwszego użytkownika",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+        applies_to_price=price,
+        max_redemptions=1,
+    )
+    other_user = django_user_model.objects.create_user(
+        email="promo-limit-other@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+
+    first_response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload(
+            "theory-monthly",
+            paymentScenario="pending",
+            promotionCode="ONE-USE",
+        ),
+        format="json",
+    )
+    second_response = authenticated_client(other_user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly", promotionCode="ONE-USE"),
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert first_response.data["status"] == CheckoutSessionStatus.PENDING
+    assert PaymentPromotionRedemption.objects.filter(
+        promotion_code__code="ONE-USE",
+        status=PaymentPromotionRedemptionStatus.APPLIED,
+    ).count() == 1
+    assert second_response.status_code == 400
+    assert "Limit wykorzystań kodu promocyjnego został wyczerpany." in str(
+        second_response.data
+    )
+
+
+def test_idempotent_checkout_retry_ignores_own_promotion_reservation(user):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    PaymentPromotionCode.objects.create(
+        code="RETRY20",
+        name="Rabat z ponowieniem",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+        applies_to_price=price,
+        max_redemptions=1,
+        max_redemptions_per_user=1,
+    )
+    payload = subscription_checkout_payload(
+        "theory-monthly",
+        idempotencyKey="checkout-promo-retry",
+        promotionCode="RETRY20",
+    )
+
+    first_response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        payload,
+        format="json",
+    )
+    second_response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        payload,
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+    assert second_response.data["uuid"] == first_response.data["uuid"]
+    assert PaymentPromotionRedemption.objects.filter(
+        promotion_code__code="RETRY20",
+        user=user,
+    ).count() == 1
 
 
 def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
