@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import {
     AlertCircle,
+    BadgePercent,
     CheckCircle2,
     CircleDollarSign,
     Clock3,
@@ -288,6 +289,77 @@ export default async function PaymentResultPage({
                             </p>
                         </div>
                     </div>
+
+
+                    {session.promotionCode && (
+                        <Card className="bg-muted/30">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <BadgePercent
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Promocja
+                                </CardTitle>
+                                <CardDescription>
+                                    Kod {session.promotionCode} obniżył kwotę
+                                    checkoutu albo dodał bonusowy dostęp.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="grid gap-3 text-sm sm:grid-cols-3">
+                                <div>
+                                    <p className="text-muted-foreground">
+                                        Kwota przed rabatem
+                                    </p>
+                                    <p className="font-bold">
+                                        {formatMoney(session.originalAmount, {
+                                            currency: session.currency,
+                                        })}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-muted-foreground">Rabat</p>
+                                    <p className="font-bold">
+                                        {formatMoney(
+                                            session.promotionDiscountAmount,
+                                            { currency: session.currency },
+                                        )}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-muted-foreground">
+                                        Snapshot
+                                    </p>
+                                    <p className="font-bold">
+                                        {session.promotionCodeSnapshot.name ||
+                                            session.promotionCode}
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                        {session.promotionCodeSnapshot.discountType}
+                                        {session.promotionCodeSnapshot
+                                            .bonusEntitlementCode
+                                            ? [
+                                                  ' · bonus',
+                                                  session.promotionCodeSnapshot
+                                                      .bonusEntitlementCode,
+                                              ].join(' ')
+                                            : ''}
+                                    </p>
+                                </div>
+                                {session.promotionRedemptions.map((redemption) => (
+                                    <p
+                                        key={redemption.uuid}
+                                        className="text-muted-foreground sm:col-span-3"
+                                    >
+                                        Realizacja: {redemption.status}
+                                        {redemption.bonusEntitlementUuid
+                                            ? ' · bonusowy dostęp nadany'
+                                            : ''}
+                                    </p>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
 
                     {session.orderUuid && (
                         <Card className="bg-muted/30">

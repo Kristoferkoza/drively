@@ -18,6 +18,7 @@ import type {
 } from '@/lib/payments/schemas';
 
 import { CancelSubscriptionButton } from './CancelSubscriptionButton';
+import { PromotionCodeRedeemCard } from './PromotionCodeRedeemCard';
 
 interface ProfilePaymentsData {
     sessions: PaymentCheckoutSession[];
@@ -207,6 +208,14 @@ const PaymentHistoryCard = ({
                             <p className="text-muted-foreground text-xs">
                                 Zamówienie: {getOrderStatusLabel(session.orderStatus)}
                             </p>
+                            {session.promotionCode && (
+                                <p className="text-muted-foreground text-xs">
+                                    Kod: {session.promotionCode} · rabat{' '}
+                                    {formatMoney(session.promotionDiscountAmount, {
+                                        currency: session.currency,
+                                    })}
+                                </p>
+                            )}
                         </div>
                         <div className="space-y-1 lg:text-right">
                             <p className="text-lg font-bold">
@@ -440,6 +449,7 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
                 />
             </div>
 
+            <PromotionCodeRedeemCard />
             <SubscriptionsCard subscriptions={payments.subscriptions} />
             <EntitlementsCard entitlements={payments.entitlements} />
             <PaymentHistoryCard sessions={payments.sessions} />

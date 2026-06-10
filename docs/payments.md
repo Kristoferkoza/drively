@@ -11,7 +11,7 @@ Wdrożony frontend obejmuje:
 1. route builder `paymentRoutes.checkoutResult`,
 2. backend API path builders dla `payments`,
 3. serwerowe helpery dla produktów, podsumowania dostępu, historii checkoutów, uprawnień, subskrypcji i pojedynczej sesji,
-4. frontendowy route handler `POST /api/payments/checkout-sessions`,
+4. frontendowy route handler `POST /api/payments/checkout-sessions` oraz route handler samodzielnej realizacji kodów promocyjnych,
 5. stronę statusu płatności `/platnosci/[sessionUuid]` obsługującą sukces, oczekiwanie, wymagane działanie, odrzucenie, anulowanie i wygaśnięcie,
 6. kartę planów w module teorii,
 7. paywall kategorii, szybkiej powtórki i błędów w teorii,
@@ -25,13 +25,16 @@ Wdrożony frontend obejmuje:
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
 16. checkbox zgód checkoutu dla subskrypcji i materiałów cyfrowych,
 17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
-18. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
-19. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
-20. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
-21. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
-22. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji.
+18. opcjonalne kody promocyjne w `PaymentCheckoutButton` i checkoutcie kursu,
+19. samodzielne kody bonusowe w profilu płatności, np. krótki dostęp Premium bez checkoutu,
+20. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
+21. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
+22. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
+23. prezentację kodu promocyjnego, rabatu i realizacji bonusów na stronie statusu płatności oraz w historii profilu,
+24. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
+25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji.
 
-Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API.
+Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Checkout z frontendu
 
@@ -47,6 +50,7 @@ Przykład wyboru planu:
 {
     "priceCode": "theory-monthly",
     "idempotencyKey": "checkout-unique-click-id",
+    "promotionCode": "THEORY20",
     "acceptedConsents": [
         "TERMS_AND_CONDITIONS",
         "REFUND_POLICY",
@@ -63,6 +67,7 @@ Przykład zakupu materiału:
     "sourceType": "driver_zone_material",
     "sourceUuid": "...",
     "idempotencyKey": "checkout-unique-click-id",
+    "promotionCode": "THEORY20",
     "acceptedConsents": [
         "TERMS_AND_CONDITIONS",
         "REFUND_POLICY",
@@ -71,9 +76,25 @@ Przykład zakupu materiału:
 }
 ```
 
-Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, politykę opłaty operatora, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
+Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, politykę opłaty operatora, kod promocyjny, kwotę rabatu, realizacje bonusów, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
 
-`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód i zachowuje klucz do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu.
+`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód, pozwala wpisać opcjonalny kod promocyjny i zachowuje klucz do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu. Checkout kursu ma osobne pole kodu promocyjnego, żeby obsłużyć promocje typu rabat na kurs albo bonusowy tydzień teorii po zakupie.
+
+## Kody promocyjne
+
+Frontend obsługuje dwa warianty promocji zwracane przez backend:
+
+- kod wpisany przy checkoutcie, który może obniżyć cenę procentowo, kwotowo albo do `0 PLN`,
+- samodzielny kod bonusowy wpisany w `/profil/platnosci`, który nie tworzy checkoutu, tylko nadaje dostęp promocyjny, np. `3` dni Premium.
+
+Kod promocyjny jest zawsze walidowany przez backend. Frontend nie wylicza rabatu samodzielnie, tylko wysyła `promotionCode` i prezentuje `promotionDiscountAmount`, `originalAmount`, `promotionCodeSnapshot` oraz `promotionRedemptions` zwrócone przez API. Strona statusu płatności pokazuje nazwę kampanii, kwotę przed rabatem, kwotę rabatu i ewentualny bonus dostępu po zakupie. Historia profilu pokazuje kod i rabat przy checkoutach, a aktywne uprawnienia pokazują źródło `PROMOTION`, jeśli kod nadał dodatkowy dostęp.
+
+Przykładowe kody seeda backendowego do prezentacji:
+
+- `THEORY20` - 20% rabatu na plany teorii,
+- `MATERIAL100` - pełna zniżka na materiał edukacyjny,
+- `PREMIUM3` - samodzielny 3-dniowy trial Premium,
+- `KURS-TEORIA7` - bonusowy tydzień teorii po zakupie kursu.
 
 ## Moduł teorii
 
@@ -115,11 +136,12 @@ Schematy postów w Strefie kierowcy obsługują pola:
 
 Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 
-- historię checkoutów wraz ze statusem powiązanego zamówienia, prowizją Drively i opłatą operatora,
+- historię checkoutów wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem, prowizją Drively i opłatą operatora,
 - aktywne i historyczne uprawnienia wraz ze źródłem nadania, powodem i referencją grantu,
 - subskrypcje teorii oraz premium,
 - datę końca bieżącego okresu,
-- stan anulowania odnowienia.
+- stan anulowania odnowienia,
+- formularz samodzielnej realizacji kodu bonusowego.
 
 Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, promocji, supportu albo ręcznego grantu nie wygląda tak samo. Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, a UI wyraźnie komunikuje brak automatycznego zwrotu przy zwykłym anulowaniu. Po backendowym wygaszeniu subskrypcji profil pokazuje status `EXPIRED`, datę końca okresu i informację, że ponowne wykupienie planu utworzy nowy okres rozliczeniowy. Dzięki temu przepływ pasuje później do realnych subskrypcji z operatorem płatności.
 
@@ -132,6 +154,7 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - status,
 - kwotę,
 - prowizję platformy,
+- kod promocyjny i kwotę rabatu, jeśli zostały użyte,
 - opłatę operatora,
 - kwotę dla sprzedawcy,
 - ostatni status transakcji operatora,
@@ -139,6 +162,7 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - informację, czy backend nadał dostęp,
 - politykę prowizji, politykę opłaty operatora i ich stawki,
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
+- realizacje kodu promocyjnego i bonusowe uprawnienia, jeśli istnieją,
 - listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
@@ -159,7 +183,7 @@ Serwerowa akcja `createCourseEnrollmentAction` wysyła dane do:
 POST /api/v1/schools/course-offers/{course_uuid}/enroll/
 ```
 
-Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kształt odpowiedzi, więc frontend kursu nie potrzebuje dodatkowego kodu kompatybilności.
+Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kształt odpowiedzi, a formularz kursu może wysłać `promotionCode`. Dzięki temu promocja przy zakupie kursu może obniżyć cenę albo po sukcesie nadać bonusowy dostęp, np. tydzień teorii.
 
 ## Panel finansów szkoły
 

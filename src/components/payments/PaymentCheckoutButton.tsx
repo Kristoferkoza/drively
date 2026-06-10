@@ -6,6 +6,7 @@ import { CreditCard } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const SUBSCRIPTION_CHECKOUT_CONSENTS = [
@@ -73,6 +74,7 @@ export const PaymentCheckoutButton = ({
     const consentId = useId();
     const [isPending, startTransition] = useTransition();
     const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
+    const [promotionCode, setPromotionCode] = useState('');
     const [error, setError] = useState('');
     const idempotencyKeyRef = useRef<string | null>(null);
     const isCheckoutDisabled =
@@ -118,6 +120,7 @@ export const PaymentCheckoutButton = ({
                 body: JSON.stringify({
                     ...checkoutPayload,
                     idempotencyKey,
+                    promotionCode: promotionCode.trim() || undefined,
                     acceptedConsents: requiresConsents
                         ? acceptedConsents
                         : undefined,
@@ -155,6 +158,25 @@ export const PaymentCheckoutButton = ({
                     </Label>
                 </div>
             )}
+            <div className="space-y-1">
+                <Label
+                    htmlFor={`${consentId}-promotion`}
+                    className="text-xs font-normal"
+                >
+                    Kod promocyjny lub bonusowy
+                </Label>
+                <Input
+                    id={`${consentId}-promotion`}
+                    value={promotionCode}
+                    onChange={(event) => {
+                        setPromotionCode(event.target.value.toUpperCase());
+                        setError('');
+                    }}
+                    maxLength={40}
+                    placeholder="np. THEORY20"
+                    disabled={isPending}
+                />
+            </div>
             <Button
                 type="button"
                 size={size}

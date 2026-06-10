@@ -13,6 +13,7 @@ export const paymentScenarioSchema = z.enum(['success', 'failure']);
 export const courseCheckoutSchema = z.object({
     acceptedTerms: acceptedTermsSchema,
     acceptedPolicy: acceptedPolicySchema,
+    promotionCode: z.string().trim().max(40).optional(),
 });
 
 export const createEnrollmentInputSchema = courseCheckoutSchema.extend({

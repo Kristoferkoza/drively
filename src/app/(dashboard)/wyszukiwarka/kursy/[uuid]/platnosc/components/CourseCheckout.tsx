@@ -8,6 +8,8 @@ import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { Form } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { appendQueryString, searchRoutes } from '@/lib/routes';
@@ -43,6 +45,7 @@ export const CourseCheckout = ({
         defaultValues: {
             acceptedTerms: false,
             acceptedPolicy: false,
+            promotionCode: '',
         },
     });
 
@@ -142,6 +145,32 @@ export const CourseCheckout = ({
                 />
 
                 <TermsCard control={form.control} />
+
+                <div className="rounded-lg border p-4">
+                    <div className="space-y-1">
+                        <Label
+                            htmlFor="course-promotion-code"
+                            className="font-normal"
+                        >
+                            Kod promocyjny
+                        </Label>
+                        <Input
+                            id="course-promotion-code"
+                            placeholder="np. KURS-TEORIA7"
+                            maxLength={40}
+                            {...form.register('promotionCode', {
+                                setValueAs: (value) =>
+                                    typeof value === 'string'
+                                        ? value.trim().toUpperCase()
+                                        : value,
+                            })}
+                        />
+                        <p className="text-muted-foreground text-xs">
+                            Kod może obniżyć cenę kursu albo dodać bonusowy
+                            dostęp, na przykład tydzień teorii.
+                        </p>
+                    </div>
+                </div>
 
                 <PayCTA
                     totalPrice={totalPrice}

@@ -62,6 +62,36 @@ export const paymentProviderFeePolicySnapshotSchema = z.object({
     maxFeeAmount: z.number().int().nonnegative().nullable(),
 });
 
+
+export const paymentPromotionCodeSnapshotSchema = z.object({
+    code: z.string(),
+    name: z.string(),
+    discountType: z.enum(['NONE', 'PERCENTAGE', 'FIXED_AMOUNT']),
+    discountPercent: z.string(),
+    discountAmount: z.number().int().nonnegative(),
+    bonusEntitlementCode: z.string(),
+    bonusEntitlementLabel: z.string(),
+    bonusDurationDays: z.number().int().positive().nullable(),
+    requiresPurchase: z.boolean(),
+});
+
+export const paymentPromotionRedemptionSchema = z.object({
+    uuid: z.uuid(),
+    promotionCode: z.string().min(1),
+    promotionName: z.string().min(1),
+    checkoutSessionUuid: z.uuid().nullable(),
+    bonusEntitlementUuid: z.uuid().nullable(),
+    status: z.enum(['APPLIED', 'REDEEMED', 'CANCELLED']),
+    originalAmount: z.number().int().nonnegative(),
+    discountAmount: z.number().int().nonnegative(),
+    finalAmount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    sourceType: z.string(),
+    sourceId: z.string(),
+    redeemedAt: z.string().nullable(),
+    createdAt: z.string().min(1),
+});
+
 export const paymentOrderLineSchema = z.object({
     uuid: z.uuid(),
     lineKey: z.string().min(1),
@@ -123,6 +153,11 @@ export const paymentCheckoutSessionSchema = z.object({
     commissionPolicySnapshot: paymentCommissionPolicySnapshotSchema,
     providerFeePolicyCode: z.string().nullable(),
     providerFeePolicySnapshot: paymentProviderFeePolicySnapshotSchema,
+    promotionCode: z.string().nullable(),
+    promotionCodeSnapshot: paymentPromotionCodeSnapshotSchema,
+    promotionDiscountAmount: z.number().int().nonnegative(),
+    originalAmount: z.number().int().nonnegative(),
+    promotionRedemptions: z.array(paymentPromotionRedemptionSchema),
     sourceType: z.string(),
     sourceId: z.string(),
     sourceLabel: z.string(),
@@ -204,6 +239,7 @@ export const paymentCheckoutSessionListSchema = z.array(
 );
 export const paymentEntitlementListSchema = z.array(paymentEntitlementSchema);
 export const paymentSubscriptionListSchema = z.array(paymentSubscriptionSchema);
+export const paymentPromotionRedemptionResponseSchema = paymentPromotionRedemptionSchema;
 
 export const paymentAccessSummarySchema = z.object({
     theory: z.object({
@@ -220,6 +256,9 @@ export type PaymentCheckoutConsent = z.infer<
     typeof paymentCheckoutConsentSchema
 >;
 export type PaymentProduct = z.infer<typeof paymentProductSchema>;
+export type PaymentPromotionRedemption = z.infer<
+    typeof paymentPromotionRedemptionSchema
+>;
 export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
 export type PaymentRefund = z.infer<typeof paymentRefundSchema>;
 export type PaymentCheckoutSession = z.infer<

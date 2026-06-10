@@ -11,7 +11,7 @@ Ten dokument pokazuje już tylko rzeczy, które nadal wymagają dopracowania po 
 
 ## Stan aktualny
 
-Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu oraz ręczne granty/promocje zwrócone przez API; UI nadal nie wylicza wygaśnięcia samodzielnie, tylko prezentuje status zwrócony przez API.
+Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, samodzielne kody bonusowe w profilu i rabaty/bonusy widoczne na stronie statusu płatności. UI nadal nie wylicza wygaśnięcia ani rabatu samodzielnie, tylko prezentuje status i kwoty zwrócone przez API.
 
 Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, samoobsługowe reklamacje, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora oraz testy frontendowych akcji checkoutu.
 
@@ -48,12 +48,22 @@ Część tras istnieje już dla planów teorii, Premium, historii płatności i 
 - produkt jednorazowy,
 - subskrypcję,
 - koszyk z pozycjami,
-- cenę promocyjną,
+- cenę promocyjną i bardziej rozbudowany podgląd użytego kodu,
 - dane sprzedającego,
 - regulaminy,
 - przekierowanie do operatora albo mockowy sukces.
 
-### 🟡 4. Drobne komponenty planów i billing period
+### 🟡 4. Kody promocyjne w pełnym checkoutcie
+
+Pierwszy wariant pozwala wpisać kod w `PaymentCheckoutButton`, checkoutcie kursu oraz samodzielnie zrealizować bonus w profilu. Do dopięcia zostaje docelowy UX pełnego checkoutu:
+
+- podgląd ceny przed rabatem i po rabacie przed wysłaniem do operatora,
+- komunikat walidacyjny bez opuszczania checkoutu,
+- jasne rozróżnienie rabatu od bonusowego dostępu,
+- lista warunków kodu, np. minimalna kwota, ważność, produkt, limit użyć,
+- zachowanie kodu przy powrocie do formularza po błędzie.
+
+### 🟡 5. Drobne komponenty planów i billing period
 
 Rozszerzyć wspólne komponenty używane przez `/teoria/plany`, `/premium` i przyszły checkout:
 
@@ -64,7 +74,7 @@ Rozszerzyć wspólne komponenty używane przez `/teoria/plany`, `/premium` i prz
 
 Stosować tylko `font-normal` i `font-bold`.
 
-### 🟡 5. Komponenty paywalla
+### 🟡 6. Komponenty paywalla
 
 Dodać albo ujednolicić:
 
@@ -80,7 +90,7 @@ Komponenty powinny przyjmować dane z API, a nie same wyliczać uprawnienia.
 
 ## 2. Nauka teorii i Premium
 
-### 🟡 6. Płatne funkcje teorii
+### 🟡 7. Płatne funkcje teorii
 
 Za subskrypcją ukryć albo ograniczyć w docelowy, spójny sposób:
 
@@ -92,7 +102,7 @@ Za subskrypcją ukryć albo ograniczyć w docelowy, spójny sposób:
 - rekomendacje po błędach,
 - raport postępów.
 
-### ⬜ 7. Darmowe funkcje teorii
+### ⬜ 8. Darmowe funkcje teorii
 
 Doprecyzować i utrzymać darmowy zakres:
 
@@ -103,7 +113,7 @@ Doprecyzować i utrzymać darmowy zakres:
 - przykładowe pytania,
 - podstawowy wynik ostatnich podejść.
 
-### 🟡 8. Status subskrypcji w teorii
+### 🟡 9. Status subskrypcji w teorii
 
 Na dashboardzie teorii pokazać małą kartę statusu:
 
@@ -113,7 +123,7 @@ Na dashboardzie teorii pokazać małą kartę statusu:
 - brak aktywnego planu,
 - wygasający dostęp.
 
-### ⬜ 9. Biblioteka Premium
+### ⬜ 10. Biblioteka Premium
 
 Dodać widok listujący materiały dostępne w Premium, z filtrami po typie materiału, temacie, poziomie i czasie przerobienia.
 
@@ -121,15 +131,15 @@ Dodać widok listujący materiały dostępne w Premium, z filtrami po typie mate
 
 ## 3. Płatne materiały w Strefie kierowcy
 
-### 🟡 10. Podpięcie statusu dostępu w porównywarce materiałów
+### 🟡 11. Podpięcie statusu dostępu w porównywarce materiałów
 
 Porównywarka pokazuje płatne i freemium materiały, ceny i linki CTA. Do domknięcia zostaje pełne podpięcie platformowego checkoutu oraz statusu dostępu użytkownika w każdym stanie listy.
 
-### ⬜ 11. Paywall treści materiału
+### ⬜ 12. Paywall treści materiału
 
 Pełna treść, pliki, wideo i zadania praktyczne powinny być ukryte za uprawnieniem. Podgląd powinien pozostać indeksowalny i użyteczny dla użytkownika.
 
-### ⬜ 12. Subskrypcje autorów albo szkół
+### ⬜ 13. Subskrypcje autorów albo szkół
 
 Przygotować UI pod miesięczny dostęp do biblioteki konkretnego autora lub szkoły. Nie mieszać tego z Premium Drively, bo Premium jest pakietem platformowym.
 
@@ -137,15 +147,15 @@ Przygotować UI pod miesięczny dostęp do biblioteki konkretnego autora lub szk
 
 ## 4. Zapis na kurs
 
-### 🟡 13. Wspólny checkout kursu
+### 🟡 14. Wspólny checkout kursu
 
 Checkout kursu działa jako mock płatności i zapisuje kursanta po sukcesie. Do domknięcia zostaje przejście na wspólny checkout oraz obsługa rezerwacji miejsca przy statusach `pending`, `requires_action`, `cancelled`, `expired`, `failed` i `paid`.
 
-### 🟡 14. Checkout pending/redirect
+### 🟡 15. Checkout pending/redirect
 
 Realny operator może wymagać przekierowania albo potwierdzenia. UI obsługuje już statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` i `EXPIRED` na centralnej stronie płatności, automatycznie odświeża widok dla statusów oczekujących oraz komunikuje, że backend może wygasić sesję po `expiresAt`. Do dopięcia zostaje realny redirect operatora, obsługa client secret/operator action i flow rezerwacji miejsca dla zapisów na kurs.
 
-### ⬜ 15. Komunikaty po zapisie na kurs
+### ⬜ 16. Komunikaty po zapisie na kurs
 
 Ekran sukcesu zapisu powinien rozróżniać płatność opłaconą, oczekującą i wymagającą działania. Nie zakładać, że każdy powrót z checkoutu oznacza sukces.
 
@@ -153,15 +163,15 @@ Ekran sukcesu zapisu powinien rozróżniać płatność opłaconą, oczekującą
 
 ## 5. Profil, reklamacje i dostęp po płatności
 
-### 🟡 16. Zwroty i reklamacje
+### 🟡 17. Zwroty i reklamacje
 
 Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów oraz zaakceptowane zgody checkoutu zwrócone przez backend. Do wdrożenia zostaje samoobsługowy formularz reklamacji oraz docelowe komunikaty polityki zwrotów, nadal bez kodowania logiki prawnej po stronie komponentu.
 
-### ⬜ 17. Dostęp po opłaceniu
+### ⬜ 18. Dostęp po opłaceniu
 
 Po sukcesie płatności od razu odświeżyć dane użytkownika albo rewalidować trasy, żeby przycisk `Kup` zmienił się w `Otwórz` bez ręcznego przeładowania.
 
-### ⬜ 18. Nieudane odnowienia subskrypcji
+### ⬜ 19. Nieudane odnowienia subskrypcji
 
 Dodać UI dla automatycznych odnowień i nieudanych prób pobrania płatności po podpięciu realnego operatora.
 
@@ -169,15 +179,15 @@ Dodać UI dla automatycznych odnowień i nieudanych prób pobrania płatności p
 
 ## 6. Panel szkoły, autorzy i partnerzy
 
-### 🟡 19. Synchronizacja realnych settlementów operatora
+### 🟡 20. Synchronizacja realnych settlementów operatora
 
 Szkoły widzą prowizje, opłaty operatora, kwoty netto, providerowe payouty, saldo oczekujące po stronie operatora, historię rozliczeń i transakcje dla zapisów na kurs. Do wdrożenia zostaje synchronizacja realnych settlementów i korekt operatora.
 
-### ⬜ 20. Produkty autora
+### ⬜ 21. Produkty autora
 
 Autor/szkoła powinni móc zobaczyć materiały powiązane z produktami płatniczymi: cena, status aktywności, liczba zakupów, przychód, prowizja.
 
-### ⬜ 21. Płatne wyróżnienia
+### ⬜ 22. Płatne wyróżnienia
 
 Przygotować UI pod zakup wyróżnienia szkoły, kursu, materiału albo oferty pracy. Na początku może korzystać z mockowego checkoutu.
 
@@ -185,7 +195,7 @@ Przygotować UI pod zakup wyróżnienia szkoły, kursu, materiału albo oferty p
 
 ## 7. Obsługa błędów i stany graniczne
 
-### 🟡 22. Błędy płatności
+### 🟡 23. Błędy płatności
 
 Dodać albo doprecyzować spójne komunikaty dla:
 
@@ -199,15 +209,15 @@ Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzuce
 
 ## 8. Testy i dokumentacja
 
-### ⬜ 23. Testy akcji checkoutu
+### ⬜ 24. Testy akcji checkoutu
 
 Dodać testy server actions i route handlera dla sukcesu, porażki, statusu oczekującego, idempotency key, wymaganych zgód checkoutu i błędów walidacji.
 
-### ⬜ 24. Testy paywalla teorii
+### ⬜ 25. Testy paywalla teorii
 
 Dodać testy komponentów i helperów dla darmowego limitu, aktywnej subskrypcji, wygasłego dostępu i Premium.
 
-### ⬜ 25. Story/demo states
+### ⬜ 26. Story/demo states
 
 W seedzie i UI przygotować stany demonstracyjne:
 
@@ -216,11 +226,14 @@ W seedzie i UI przygotować stany demonstracyjne:
 - użytkownik Premium,
 - użytkownik z wygasłą subskrypcją,
 - użytkownik z ręcznym grantem promocyjnym,
+- użytkownik realizujący samodzielny kod `PREMIUM3`,
+- checkout z kodem rabatowym `THEORY20`,
+- zakup kursu z kodem bonusowym `KURS-TEORIA7`,
 - autor z płatnymi materiałami,
 - szkoła z prowizjami, opłatami operatora i payoutami.
 
-Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z backendowego seeda, a profil potrafi pokazać źródło ręcznie nadanego dostępu.
+Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z backendowego seeda, a profil potrafi pokazać źródło ręcznie nadanego dostępu oraz samodzielnie zrealizowany kod bonusowy.
 
-### 🟡 26. Aktualizowanie dokumentacji
+### 🟡 27. Aktualizowanie dokumentacji
 
 Przy każdej zmianie płatności aktualizować `docs/payments.md`, ten backlog i dokumentację modułu, który został podpięty pod płatności, np. `docs/theory-learning.md` albo `docs/driver-zone.md`.

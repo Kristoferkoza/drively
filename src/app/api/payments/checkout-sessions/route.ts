@@ -14,6 +14,7 @@ const checkoutSessionRequestSchema = z.object({
     sourceType: z.enum(['driver_zone_material']).optional(),
     sourceUuid: z.uuid().optional(),
     idempotencyKey: z.string().trim().min(1).max(120).optional(),
+    promotionCode: z.string().trim().min(1).max(40).optional(),
     acceptedConsents: z
         .array(
             z.enum([
