@@ -62,7 +62,6 @@ export const paymentProviderFeePolicySnapshotSchema = z.object({
     maxFeeAmount: z.number().int().nonnegative().nullable(),
 });
 
-
 export const emptyPaymentPromotionCodeRestrictions = {
     minimumAmount: 0,
     startsAt: null,
@@ -183,6 +182,27 @@ export const paymentRefundSchema = z.object({
     createdAt: z.string().min(1),
 });
 
+export const paymentComplaintSchema = z.object({
+    uuid: z.uuid(),
+    checkoutSessionUuid: z.uuid(),
+    complaintType: z.enum([
+        'REFUND_REQUEST',
+        'ACCESS_PROBLEM',
+        'INVOICE_REQUEST',
+        'OTHER',
+    ]),
+    status: z.enum(['NEW', 'IN_REVIEW', 'RESOLVED', 'REJECTED', 'CANCELLED']),
+    subject: z.string().min(1),
+    message: z.string().min(1),
+    contactEmail: z.string(),
+    requestedAmount: z.number().int().nonnegative().nullable(),
+    currency: z.string().min(1),
+    resolvedAt: z.string().nullable(),
+    resolutionNote: z.string(),
+    createdAt: z.string().min(1),
+    updatedAt: z.string().min(1),
+});
+
 export const paymentCheckoutSessionSchema = z.object({
     uuid: z.uuid(),
     productCode: z.string().min(1),
@@ -238,6 +258,7 @@ export const paymentCheckoutSessionSchema = z.object({
     refundedAmount: z.number().int().nonnegative(),
     refunds: z.array(paymentRefundSchema),
     acceptedConsents: z.array(paymentCheckoutConsentSchema),
+    complaints: z.array(paymentComplaintSchema),
     latestTransactionStatus: z
         .enum([
             'CREATED',
@@ -302,6 +323,7 @@ export const paymentPromotionRedemptionListSchema = z.array(
 );
 export const paymentPromotionRedemptionResponseSchema = paymentPromotionRedemptionSchema;
 export const paymentPromotionCodePreviewResponseSchema = paymentPromotionCodePreviewSchema;
+export const paymentComplaintResponseSchema = paymentComplaintSchema;
 
 export const paymentAccessSummarySchema = z.object({
     theory: z.object({
@@ -326,6 +348,7 @@ export type PaymentPromotionCodePreview = z.infer<
 >;
 export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
 export type PaymentRefund = z.infer<typeof paymentRefundSchema>;
+export type PaymentComplaint = z.infer<typeof paymentComplaintSchema>;
 export type PaymentCheckoutSession = z.infer<
     typeof paymentCheckoutSessionSchema
 >;

@@ -4,6 +4,9 @@ export const paymentsApiPaths = {
     products: path('/api/v1/payments/products/'),
     checkoutSessions: path('/api/v1/payments/checkout-sessions/'),
     checkoutSession: path('/api/v1/payments/checkout-sessions/{sessionUuid}/'),
+    checkoutSessionComplaints: path(
+        '/api/v1/payments/checkout-sessions/{sessionUuid}/complaints/',
+    ),
     entitlements: path('/api/v1/payments/entitlements/'),
     promotionCodePreview: path('/api/v1/payments/promotion-codes/preview/'),
     promotionCodeRedeem: path('/api/v1/payments/promotion-codes/redeem/'),

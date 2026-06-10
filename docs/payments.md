@@ -32,9 +32,10 @@ Wdrożony frontend obejmuje:
 22. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
 23. prezentację kodu promocyjnego, rabatu, realizacji bonusów i historii wykorzystanych kodów w profilu,
 24. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
-25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji.
+25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
+26. listę zgłoszeń płatniczych przy checkoutcie i formularz samoobsługowego zgłoszenia albo prośby o zwrot.
 
-Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, faktury, workflow supportu dla reklamacji, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Checkout z frontendu
 
@@ -76,7 +77,7 @@ Przykład zakupu materiału:
 }
 ```
 
-Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, politykę opłaty operatora, kod promocyjny, kwotę rabatu, realizacje bonusów, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
+Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, politykę opłaty operatora, kod promocyjny, kwotę rabatu, realizacje bonusów, zwróconą kwotę, listę zwrotów, zgłoszenia płatnicze i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
 
 `PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód, pozwala wpisać opcjonalny kod promocyjny i zachowuje klucz do czasu przekierowania albo błędu. Użytkownik może sprawdzić kod przed przejściem dalej; frontend wywołuje wtedy `/api/payments/promotion-codes/preview`, a backend zwraca kwotę przed rabatem, rabat, kwotę końcową, warunki kampanii i ewentualny bonus bez tworzenia checkoutu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu. Checkout kursu ma osobne pole kodu promocyjnego i ten sam podgląd kodu, żeby obsłużyć promocje typu rabat na kurs albo bonusowy tydzień teorii po zakupie.
 
@@ -164,8 +165,18 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
 - realizacje kodu promocyjnego i bonusowe uprawnienia, jeśli istnieją,
 - listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
+- listę reklamacji i zgłoszeń płatniczych powiązanych z checkoutem,
+- formularz samoobsługowego zgłoszenia sprawy płatniczej albo prośby o zwrot,
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
+
+Formularz zgłoszenia płatniczego wysyła dane przez route handler:
+
+```text
+POST /api/payments/checkout-sessions/[sessionUuid]/complaints
+```
+
+Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą i statusem zwróconym przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; to przygotowuje audytowalny kanał dla supportu i późniejszego workflow reklamacyjnego.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku, przyszłym powrocie z operatora albo backendowym wygaszeniu przeterminowanej sesji. Frontend nie wylicza wygaśnięcia samodzielnie; pokazuje `expiresAt` i czeka na status zwrócony przez backend. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 

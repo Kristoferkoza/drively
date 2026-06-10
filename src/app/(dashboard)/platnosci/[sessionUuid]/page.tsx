@@ -8,6 +8,7 @@ import {
     CheckCircle2,
     CircleDollarSign,
     Clock3,
+    MessageSquare,
     ReceiptText,
     RotateCcw,
     ShieldCheck,
@@ -34,6 +35,7 @@ import {
 } from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
 
+import { PaymentComplaintForm } from './PaymentComplaintForm';
 import { PaymentStatusAutoRefresh } from './PaymentStatusAutoRefresh';
 
 export const metadata: Metadata = {
@@ -53,6 +55,26 @@ type CheckoutStatusConfig = {
     icon: LucideIcon;
 };
 
+const complaintTypeLabels: Record<
+    PaymentCheckoutSession['complaints'][number]['complaintType'],
+    string
+> = {
+    REFUND_REQUEST: 'Prośba o zwrot',
+    ACCESS_PROBLEM: 'Problem z dostępem',
+    INVOICE_REQUEST: 'Dokument sprzedaży',
+    OTHER: 'Inna sprawa',
+};
+
+const complaintStatusLabels: Record<
+    PaymentCheckoutSession['complaints'][number]['status'],
+    string
+> = {
+    NEW: 'Nowa',
+    IN_REVIEW: 'W weryfikacji',
+    RESOLVED: 'Rozwiązana',
+    REJECTED: 'Odrzucona',
+    CANCELLED: 'Anulowana',
+};
 
 const orderStatusLabels: Record<
     NonNullable<PaymentCheckoutSession['orderStatus']>,
@@ -336,7 +358,6 @@ export default async function PaymentResultPage({
                         </div>
                     </div>
 
-
                     {session.promotionCode && (
                         <Card className="bg-muted/30">
                             <CardHeader>
@@ -557,6 +578,89 @@ export default async function PaymentResultPage({
                             </CardContent>
                         </Card>
                     )}
+
+                    <Card className="bg-muted/30">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <MessageSquare
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                Reklamacje i zgłoszenia
+                            </CardTitle>
+                            <CardDescription>
+                                Samoobsługowe zgłoszenia trafiają do backendu jako
+                                osobny audyt sprawy płatniczej. Decyzje o zwrocie i
+                                dokumentach sprzedaży nadal obsługuje support.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {session.complaints.length > 0 && (
+                                <div className="space-y-3">
+                                    {session.complaints.map((complaint) => (
+                                        <div
+                                            key={complaint.uuid}
+                                            className="rounded-lg border bg-background p-3 text-sm"
+                                        >
+                                            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                                <div>
+                                                    <p className="font-bold">
+                                                        {complaint.subject}
+                                                    </p>
+                                                    <p className="text-muted-foreground">
+                                                        {
+                                                            complaintTypeLabels[
+                                                                complaint.complaintType
+                                                            ]
+                                                        }{' '}
+                                                        ·{' '}
+                                                        {
+                                                            complaintStatusLabels[
+                                                                complaint.status
+                                                            ]
+                                                        }
+                                                    </p>
+                                                </div>
+                                                <p className="text-muted-foreground text-xs">
+                                                    {formatDateTime(
+                                                        complaint.createdAt,
+                                                    )}
+                                                </p>
+                                            </div>
+                                            <p className="text-muted-foreground mt-2">
+                                                {complaint.message}
+                                            </p>
+                                            {complaint.requestedAmount != null && (
+                                                <p className="text-muted-foreground mt-2 text-xs">
+                                                    Kwota w zgłoszeniu:{' '}
+                                                    <span className="font-bold text-foreground">
+                                                        {formatMoney(
+                                                            complaint.requestedAmount,
+                                                            {
+                                                                currency:
+                                                                    complaint.currency,
+                                                            },
+                                                        )}
+                                                    </span>
+                                                </p>
+                                            )}
+                                            {complaint.resolutionNote && (
+                                                <p className="text-muted-foreground mt-2 text-xs">
+                                                    Odpowiedź supportu:{' '}
+                                                    {complaint.resolutionNote}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            <PaymentComplaintForm
+                                sessionUuid={session.uuid}
+                                currency={session.currency}
+                                maxRequestedAmount={session.originalAmount}
+                            />
+                        </CardContent>
+                    </Card>
 
                     {session.acceptedConsents.length > 0 && (
                         <Card className="bg-muted/30">
