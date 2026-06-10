@@ -10,6 +10,7 @@ import {
     FileText,
     FileWarning,
     GraduationCap,
+    LifeBuoy,
     Megaphone,
     Receipt,
     Settings,
@@ -61,6 +62,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         case 'payment_overdue':
             return Receipt;
+
+        case 'payment_complaint':
+            return LifeBuoy;
 
         case 'document_ready':
             return FileText;

@@ -26,6 +26,7 @@ export const notificationTypeSchema = z.enum([
     'exam_result',
     'payment_due',
     'payment_overdue',
+    'payment_complaint',
     'document_ready',
     'announcement',
     'system',
