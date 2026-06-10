@@ -4,6 +4,7 @@ from .models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
+    PaymentComplaint,
     PaymentEntitlement,
     PaymentOrder,
     PaymentOrderLine,
@@ -308,6 +309,29 @@ class PaymentRefundAdmin(admin.ModelAdmin):
         "checkout_session__provider_reference",
         "checkout_session__user__email",
         "reason",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
+@admin.register(PaymentComplaint)
+class PaymentComplaintAdmin(admin.ModelAdmin):
+    list_display = (
+        "subject",
+        "complaint_type",
+        "status",
+        "user",
+        "checkout_session",
+        "requested_amount",
+        "currency",
+        "created_at",
+    )
+    list_filter = ("complaint_type", "status", "currency", "created_at")
+    search_fields = (
+        "subject",
+        "message",
+        "contact_email",
+        "user__email",
+        "checkout_session__provider_reference",
     )
     readonly_fields = ("uuid", "created_at", "updated_at")
 

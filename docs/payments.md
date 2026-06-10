@@ -17,18 +17,19 @@ Centralny system obejmuje:
 7. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
 8. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
-10. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
-11. ręczne granty dostępu dla promocji, wsparcia i danych demo,
-12. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
-13. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
-14. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-15. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
-16. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-17. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-18. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-19. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem,
+11. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
+12. ręczne granty dostępu dla promocji, wsparcia i danych demo,
+13. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
+14. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
+15. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+16. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+17. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+18. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+19. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+20. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, automatycznej obsługi decyzji reklamacyjnych ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
 
 ## Produkty MVP
 
@@ -80,6 +81,8 @@ GET  /api/v1/payments/products/
 GET  /api/v1/payments/checkout-sessions/
 POST /api/v1/payments/checkout-sessions/
 GET  /api/v1/payments/checkout-sessions/<uuid>/
+GET  /api/v1/payments/checkout-sessions/<uuid>/complaints/
+POST /api/v1/payments/checkout-sessions/<uuid>/complaints/
 GET  /api/v1/payments/entitlements/
 POST /api/v1/payments/promotion-codes/preview/
 POST /api/v1/payments/promotion-codes/redeem/
@@ -151,6 +154,19 @@ Samodzielna realizacja kodu bonusowego, który nie tworzy checkoutu, tylko nadaj
 
 Kody promocyjne obsługują kilka wariantów: rabat procentowy, rabat kwotowy, `100%` zniżki, samodzielny grant dostępu oraz bonusowy dostęp po zakupie. Przykład: kod przy zakupie kursu może nie obniżać ceny, ale po statusie `SUCCEEDED` nadać użytkownikowi `7` dni teorii. Checkout zapisuje `promotion_code`, `promotion_discount_amount`, snapshot kodu, warunki kampanii oraz `PaymentPromotionRedemption`, więc późniejsza zmiana zasad kampanii nie zmienia historii zamówienia. Endpoint podglądu zwraca też ograniczenia kodu, m.in. minimalną kwotę, ważność, produkt, cenę, źródło oraz limity użyć. Limity globalne są liczone także po realizacjach w statusie `APPLIED`, więc oczekujący checkout rezerwuje kod do czasu sukcesu, anulowania albo wygaśnięcia. Endpoint `GET /api/v1/payments/promotion-redemptions/` zwraca wyłącznie realizacje zalogowanego użytkownika, w tym samodzielne bonusy i kody użyte przy checkoutach.
 
+Zgłoszenie płatnicze albo reklamacyjne powiązane z checkoutem:
+
+```json
+{
+  "complaintType": "REFUND_REQUEST",
+  "subject": "Prośba o zwrot płatności",
+  "message": "Opis sprawy widoczny dla supportu i audytowany przy checkoutcie.",
+  "requestedAmount": 1500
+}
+```
+
+`PaymentComplaint` nie wykonuje automatycznego zwrotu ani decyzji prawnej. Jest audytowalnym kanałem zgłoszenia użytkownika do supportu. Kwota jest zapisywana w najmniejszej jednostce waluty checkoutu, a dostęp do endpointu jest ograniczony do właściciela sesji.
+
 Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 
 W testach i seedach można wymusić scenariusz mockowej płatności:
@@ -196,7 +212,7 @@ Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczegól
 
 ## Zwroty
 
-`PaymentRefund` zapisuje korektę płatności bez usuwania historycznego checkoutu, zamówienia ani transakcji. Pierwszy wariant jest mockiem developerskim tworzonym po stronie serwisu, a nie jeszcze samoobsługowym formularzem reklamacji. Zwrot zapisuje:
+`PaymentRefund` zapisuje korektę płatności bez usuwania historycznego checkoutu, zamówienia ani transakcji. Pierwszy wariant zwrotu jest mockiem developerskim tworzonym po stronie serwisu, a samoobsługowy formularz tworzy osobne `PaymentComplaint` do obsługi przez support. Zwrot zapisuje:
 
 - źródłową sesję checkoutu, zamówienie i transakcję,
 - konto sprzedającego, jeśli płatność była marketplace,
@@ -302,4 +318,4 @@ Domyślne polityki seedowane w migracji i seedzie demo:
 
 Domyślna polityka demo ma kod `demo-provider-fee-default` i stawkę `1,2%`. Opłata operatora nie jest prowizją Drively i nie zwiększa kwoty brutto płaconej przez użytkownika. `seller_amount` nadal oznacza część należną sprzedawcy po prowizji Drively, a `providerNetAmount` w widokach rozliczeń pokazuje kwotę po dodatkowym koszcie operatora. Dzięki temu możemy osobno raportować przychód Drively, część sprzedawcy i techniczny koszt PSP.
 
-Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, opłatę operatora, kwotę należną sprzedawcy i providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy. Do kolejnych etapów zostają samoobsługowy proces reklamacji, panel autora i pełna synchronizacja settlementów operatora.
+Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, opłatę operatora, kwotę należną sprzedawcy i providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy. Do kolejnych etapów zostają decyzje i workflow supportu dla reklamacji, panel autora i pełna synchronizacja settlementów operatora.

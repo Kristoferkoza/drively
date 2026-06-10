@@ -10,6 +10,7 @@ from apps.schools.models import SchoolCourseOffer
 
 from .choices import (
     PaymentCheckoutConsentType,
+    PaymentComplaintType,
     PaymentProviderEventType,
     PaymentScenario,
 )
@@ -17,6 +18,7 @@ from .constants import COURSE_ENROLLMENT_PRODUCT_CODE, DRIVER_ZONE_MATERIAL_PROD
 from .models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
+    PaymentComplaint,
     PaymentEntitlement,
     PaymentOrder,
     PaymentOrderLine,
@@ -313,6 +315,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     refundedAmount = serializers.SerializerMethodField()
     refunds = serializers.SerializerMethodField()
     acceptedConsents = serializers.SerializerMethodField()
+    complaints = serializers.SerializerMethodField()
     latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -370,6 +373,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "refundedAmount",
             "refunds",
             "acceptedConsents",
+            "complaints",
             "latestTransactionStatus",
             "checkoutUrl",
             "expiresAt",
@@ -418,12 +422,107 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     def get_acceptedConsents(self, session):
         return PaymentCheckoutConsentSerializer(session.consents.all(), many=True).data
 
+    def get_complaints(self, session):
+        return PaymentComplaintSerializer(session.complaints.all(), many=True).data
+
     def get_latestTransactionStatus(self, session):
         transaction = session.transactions.first()
         return transaction.status if transaction else None
 
     def get_checkoutUrl(self, session):
         return f"/platnosci/{session.uuid}"
+
+
+class PaymentComplaintSerializer(serializers.ModelSerializer):
+    checkoutSessionUuid = serializers.UUIDField(
+        source="checkout_session.uuid",
+        read_only=True,
+    )
+    complaintType = serializers.CharField(source="complaint_type", read_only=True)
+    contactEmail = serializers.EmailField(
+        source="contact_email",
+        allow_blank=True,
+    )
+    requestedAmount = serializers.IntegerField(
+        source="requested_amount",
+        allow_null=True,
+    )
+    resolvedAt = serializers.DateTimeField(source="resolved_at", allow_null=True)
+    resolutionNote = serializers.CharField(source="resolution_note", allow_blank=True)
+    createdAt = serializers.DateTimeField(source="created_at", read_only=True)
+    updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
+
+    class Meta:
+        model = PaymentComplaint
+        fields = (
+            "uuid",
+            "checkoutSessionUuid",
+            "complaintType",
+            "status",
+            "subject",
+            "message",
+            "contactEmail",
+            "requestedAmount",
+            "currency",
+            "resolvedAt",
+            "resolutionNote",
+            "createdAt",
+            "updatedAt",
+        )
+
+
+class PaymentComplaintCreateSerializer(serializers.Serializer):
+    complaintType = serializers.ChoiceField(choices=PaymentComplaintType.choices)
+    subject = serializers.CharField(max_length=160, trim_whitespace=True)
+    message = serializers.CharField(max_length=4000, trim_whitespace=True)
+    contactEmail = serializers.EmailField(
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    requestedAmount = serializers.IntegerField(
+        min_value=0,
+        required=False,
+        allow_null=True,
+    )
+
+    def validate(self, attrs):
+        checkout_session = self.context["checkout_session"]
+        requested_amount = attrs.get("requestedAmount")
+        if len(attrs["subject"].strip()) < 5:
+            raise serializers.ValidationError(
+                {"subject": ["Temat zgłoszenia musi mieć co najmniej 5 znaków."]}
+            )
+        if len(attrs["message"].strip()) < 20:
+            raise serializers.ValidationError(
+                {"message": ["Opisz sprawę w co najmniej 20 znakach."]}
+            )
+        if (
+            requested_amount is not None
+            and requested_amount > checkout_session.amount
+        ):
+            raise serializers.ValidationError(
+                {
+                    "requestedAmount": [
+                        "Kwota zgłoszenia nie może przekraczać wartości płatności."
+                    ]
+                }
+            )
+        return attrs
+
+    def create(self, validated_data):
+        request = self.context["request"]
+        checkout_session = self.context["checkout_session"]
+        return PaymentComplaint.objects.create(
+            user=request.user,
+            checkout_session=checkout_session,
+            complaint_type=validated_data["complaintType"],
+            subject=validated_data["subject"].strip(),
+            message=validated_data["message"].strip(),
+            contact_email=validated_data.get("contactEmail", "").strip(),
+            requested_amount=validated_data.get("requestedAmount"),
+            currency=checkout_session.currency,
+        )
 
 
 class PaymentEntitlementSerializer(serializers.ModelSerializer):

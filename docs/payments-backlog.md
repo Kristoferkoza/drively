@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Następny etap wprowadził `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Kolejne etapy dodały ręczne granty dostępu oraz elastyczne kody promocyjne: rabaty procentowe, rabaty kwotowe, pełne zniżki, samodzielne bonusowe dostępy oraz bonusy po zakupie, np. tydzień teorii po zakupie kursu. Aktualny etap doprecyzowuje limity kodów promocyjnych: oczekujące realizacje rezerwują globalny limit użyć, idempotentne ponowienie tego samego checkoutu nie blokuje własnej rezerwacji, a podgląd kodu zwraca warunki kampanii. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne odnowienia, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Następny etap wprowadził `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Kolejne etapy dodały ręczne granty dostępu oraz elastyczne kody promocyjne: rabaty procentowe, rabaty kwotowe, pełne zniżki, samodzielne bonusowe dostępy oraz bonusy po zakupie, np. tydzień teorii po zakupie kursu. Następny etap doprecyzował limity kodów promocyjnych: oczekujące realizacje rezerwują globalny limit użyć, idempotentne ponowienie tego samego checkoutu nie blokuje własnej rezerwacji, a podgląd kodu zwraca warunki kampanii. Aktualny etap dodaje `PaymentComplaint` i endpoint zgłoszeń przy checkoutach, dzięki czemu użytkownik może samoobsługowo utworzyć reklamację albo prośbę o zwrot bez automatycznego wykonywania decyzji finansowej. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne odnowienia, automatyczne wypłaty, workflow supportu dla reklamacji, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -228,7 +228,7 @@ Wprowadzić model wypłat do sprzedających. Pierwszy wariant `PaymentPayout` je
 
 ### 🟡 25. Rozliczenia po zwrotach
 
-Dodano `PaymentRefund`, który zapisuje kwotę brutto zwrotu, zwracaną prowizję platformy, zwracaną opłatę operatora i korektę części sprzedawcy. Agregat sprzedawcy odejmuje zrealizowane zwroty od sprzedaży oraz od technicznego kosztu operatora. Do dopięcia zostają korekty już wypłaconych settlementów oraz samoobsługowy workflow reklamacyjny.
+Dodano `PaymentRefund`, który zapisuje kwotę brutto zwrotu, zwracaną prowizję platformy, zwracaną opłatę operatora i korektę części sprzedawcy. Agregat sprzedawcy odejmuje zrealizowane zwroty od sprzedaży oraz od technicznego kosztu operatora. Dodano też `PaymentComplaint`, endpoint `checkout-sessions/<uuid>/complaints/` i audytowalny status zgłoszenia użytkownika. Do dopięcia zostają korekty już wypłaconych settlementów, obsługa decyzji przez support i automatyczne przejście zatwierdzonej reklamacji w zwrot.
 
 ---
 
@@ -359,7 +359,7 @@ Przemyśleć, czy zapis tworzy enrollment dopiero po sukcesie płatności, czy r
 
 ### 🟡 45. Zwroty za kurs
 
-Dodano model zwrotów i pierwsze zasady techniczne: pełny zwrot oznacza zamówienie jako `REFUNDED` oraz cofa dostęp, a częściowy zwrot oznacza `PARTIALLY_REFUNDED` bez automatycznego cofnięcia dostępu. Do wdrożenia zostają reguły prawno-produktowe, np. brak zwrotu po rozpoczęciu kursu, ręczna korekta i obsługa reklamacji.
+Dodano model zwrotów i pierwsze zasady techniczne: pełny zwrot oznacza zamówienie jako `REFUNDED` oraz cofa dostęp, a częściowy zwrot oznacza `PARTIALLY_REFUNDED` bez automatycznego cofnięcia dostępu. Użytkownik może też utworzyć zgłoszenie płatnicze przy checkoutcie, w tym prośbę o zwrot. Do wdrożenia zostają reguły prawno-produktowe, np. brak zwrotu po rozpoczęciu kursu, ręczna decyzja supportu i automatyczne wykonanie zaakceptowanej reklamacji.
 
 ---
 
@@ -401,9 +401,9 @@ Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję
 
 W Django Admin albo dedykowanym panelu dodać listy: zamówienia, transakcje, subskrypcje, uprawnienia, prowizje, wypłaty, zdarzenia operatora i zwroty.
 
-### ⬜ 52. Ręczne oznaczanie płatności
+### 🟡 52. Ręczne oznaczanie płatności
 
-Dla trybu manualnego/adminowego umożliwić ręczne oznaczenie płatności jako opłaconej, odrzuconej albo zwróconej z obowiązkowym powodem.
+Dla trybu manualnego/adminowego umożliwić ręczne oznaczenie płatności jako opłaconej, odrzuconej albo zwróconej z obowiązkowym powodem. Pierwszy krok dodaje `PaymentComplaint`, czyli obowiązkowy opis sprawy po stronie użytkownika i status do obsługi przez support, ale nie zmienia jeszcze statusów płatności ręcznie.
 
 ### ⬜ 53. Monitoring błędów płatności
 
@@ -442,7 +442,7 @@ Rozbudować seed o:
 - płatności udane/odrzucone/oczekujące,
 - przykładowe wypłaty.
 
-Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, snapshoty prowizji i opłat operatora, transakcje operatora, zdarzenia providerowe, przykładowy aktywny plan premium, przykładową wygasłą subskrypcję teorii, ręczny promocyjny grant teorii, przykładowe kody promocyjne i wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
+Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, snapshoty prowizji i opłat operatora, transakcje operatora, zdarzenia providerowe, przykładowy aktywny plan premium, przykładową wygasłą subskrypcję teorii, ręczny promocyjny grant teorii, przykładowe kody promocyjne, pierwsze zgłoszenie płatnicze oraz wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
 
 ### 🟡 56. Testy modeli płatności
 

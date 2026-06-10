@@ -152,6 +152,21 @@ class PaymentPromotionRedemptionStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Anulowany"
 
 
+class PaymentComplaintType(models.TextChoices):
+    REFUND_REQUEST = "REFUND_REQUEST", "Prośba o zwrot"
+    ACCESS_PROBLEM = "ACCESS_PROBLEM", "Problem z dostępem"
+    INVOICE_REQUEST = "INVOICE_REQUEST", "Prośba o dokument sprzedaży"
+    OTHER = "OTHER", "Inna sprawa"
+
+
+class PaymentComplaintStatus(models.TextChoices):
+    NEW = "NEW", "Nowa"
+    IN_REVIEW = "IN_REVIEW", "W weryfikacji"
+    RESOLVED = "RESOLVED", "Rozwiązana"
+    REJECTED = "REJECTED", "Odrzucona"
+    CANCELLED = "CANCELLED", "Anulowana"
+
+
 class PaymentProviderEventType(models.TextChoices):
     CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
     CHECKOUT_SUCCEEDED = "CHECKOUT_SUCCEEDED", "Checkout opłacony"

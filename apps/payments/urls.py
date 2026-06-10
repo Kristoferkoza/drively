@@ -4,6 +4,7 @@ from .views import (
     PaymentAccessSummaryView,
     PaymentCheckoutSessionDetailView,
     PaymentCheckoutSessionListCreateView,
+    PaymentComplaintListCreateView,
     PaymentDemoWebhookView,
     PaymentEntitlementListView,
     PaymentProductListView,
@@ -30,6 +31,11 @@ urlpatterns = [
         "checkout-sessions/<uuid:session_uuid>/",
         PaymentCheckoutSessionDetailView.as_view(),
         name="payment-checkout-session-detail",
+    ),
+    path(
+        "checkout-sessions/<uuid:session_uuid>/complaints/",
+        PaymentComplaintListCreateView.as_view(),
+        name="payment-complaint-list-create",
     ),
     path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
     path(

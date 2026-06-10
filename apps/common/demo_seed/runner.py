@@ -6,13 +6,19 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.payments.choices import PaymentProductType, PaymentPromotionDiscountType
+from apps.payments.choices import (
+    PaymentComplaintStatus,
+    PaymentComplaintType,
+    PaymentProductType,
+    PaymentPromotionDiscountType,
+)
 from apps.payments.constants import (
     COURSE_ENROLLMENT_PRODUCT_CODE,
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
 )
 from apps.payments.models import (
+    PaymentComplaint,
     PaymentEntitlement,
     PaymentProduct,
     PaymentPromotionCode,
@@ -163,6 +169,8 @@ def create_demo_promotion_codes(*, now):
 
 
 @transaction.atomic
+
+
 def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     if not skip_offers:
         call_command("seed_school_course_offers", reset=True)
@@ -229,11 +237,28 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         started_at=now - timedelta(days=2, minutes=22),
         wrong_orders=set(),
     )
-    create_checkout_session_for_price(
+    premium_result = create_checkout_session_for_price(
         user=users["perfect"],
         price_code="premium-yearly",
         source_type="demo_seed",
         source_label="Demo Premium",
+    )
+    PaymentComplaint.objects.update_or_create(
+        user=users["perfect"],
+        checkout_session=premium_result.session,
+        subject="Prośba o korektę danych do płatności",
+        defaults={
+            "complaint_type": PaymentComplaintType.INVOICE_REQUEST,
+            "status": PaymentComplaintStatus.IN_REVIEW,
+            "message": (
+                "Demo zgłoszenia płatniczego: użytkownik prosi o weryfikację "
+                "danych widocznych przy zakupie planu Premium."
+            ),
+            "contact_email": users["perfect"].email,
+            "requested_amount": None,
+            "currency": premium_result.session.currency,
+            "metadata": {"demoSeed": True, "scenario": "payment-complaint"},
+        },
     )
     expired_result = create_checkout_session_for_price(
         user=users["fresh"],
