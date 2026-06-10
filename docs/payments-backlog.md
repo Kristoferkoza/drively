@@ -163,7 +163,7 @@ Ekran sukcesu zapisu powinien rozróżniać płatność opłaconą, oczekującą
 
 ### 🟡 17. Zwroty i reklamacje
 
-Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów, zaakceptowane zgody checkoutu oraz zgłoszenia płatnicze zwrócone przez backend. Użytkownik może utworzyć samoobsługowe zgłoszenie albo prośbę o zwrot przez route handler frontendu, zobaczyć status decyzji supportu, powiązany zwrot i anulować otwarte zgłoszenie, gdy backend zwróci `canBeCancelledByUser=true`. Staff ma stronę `/platnosci/reklamacje`, która zapisuje decyzję supportu i może uruchomić backendowe utworzenie demo-zwrotu dla zaakceptowanej prośby o zwrot. Do wdrożenia zostają docelowe komunikaty polityki zwrotów i powiadomienia reklamacyjne, nadal bez kodowania logiki prawnej po stronie komponentu.
+Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów, zaakceptowane zgody checkoutu oraz zgłoszenia płatnicze zwrócone przez backend. Użytkownik może utworzyć samoobsługowe zgłoszenie albo prośbę o zwrot przez route handler frontendu, zobaczyć status decyzji supportu, powiązany zwrot i anulować otwarte zgłoszenie, gdy backend zwróci `canBeCancelledByUser=true`. Staff ma stronę `/platnosci/reklamacje`, która jest bramkowana przez backendowy endpoint administracyjny, zapisuje decyzję supportu i może uruchomić backendowe utworzenie demo-zwrotu dla zaakceptowanej prośby o zwrot. Do wdrożenia zostają docelowe komunikaty polityki zwrotów i powiadomienia reklamacyjne, nadal bez kodowania logiki prawnej po stronie komponentu.
 
 ### ⬜ 18. Dostęp po opłaceniu
 

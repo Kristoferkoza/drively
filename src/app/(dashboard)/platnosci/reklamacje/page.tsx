@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { LifeBuoy, RotateCcw } from 'lucide-react';
 
@@ -93,6 +94,10 @@ const PaymentComplaintAdminPage = async ({
     const params = await searchParams;
     const status = resolveStatusFilter(params.status);
     const complaints = await getPaymentAdminComplaints({ status });
+    if (complaints === null) {
+        redirect(paymentRoutes.account.format());
+    }
+
     const openComplaints = complaints.filter(
         (complaint) =>
             complaint.status === 'NEW' || complaint.status === 'IN_REVIEW',

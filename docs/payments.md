@@ -185,7 +185,7 @@ Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje 
 
 ## Kolejka reklamacji dla staffu
 
-Strona `/platnosci/reklamacje` pobiera `GET /api/v1/payments/admin/complaints/` przez serwerowy helper i pozwala filtrować zgłoszenia po statusie. Akcja decyzji supportu przechodzi przez route handler:
+Strona `/platnosci/reklamacje` pobiera `GET /api/v1/payments/admin/complaints/` przez serwerowy helper i pozwala filtrować zgłoszenia po statusie. Jeżeli backend zwróci brak uprawnień dla zwykłego użytkownika, strona od razu przekierowuje do historii własnych płatności, więc kolejka reklamacji pozostaje widokiem staffowym. Akcja decyzji supportu przechodzi przez route handler:
 
 ```text
 POST /api/payments/admin/complaints/[complaintUuid]/resolve

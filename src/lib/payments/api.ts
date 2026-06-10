@@ -104,14 +104,13 @@ export const getPaymentPromotionRedemptions = async (): Promise<
 
 export const getPaymentAdminComplaints = async (params?: {
     status?: string;
-}): Promise<PaymentComplaint[]> => {
+}): Promise<PaymentComplaint[] | null> => {
     return query(
         paymentsApiPaths.paymentComplaintAdminList.format(),
         paymentComplaintAdminListSchema,
         {
             params,
-            fallback: [],
-            fallbackStatuses: [401, 403, 404],
+            nullableStatuses: [401, 403, 404],
         },
     );
 };

@@ -99,15 +99,18 @@ export const paymentPromotionCodeRestrictionsSchema = z.object({
 });
 
 export const paymentPromotionCodeSnapshotSchema = z.object({
-    code: z.string(),
-    name: z.string(),
-    discountType: z.enum(['NONE', 'PERCENTAGE', 'FIXED_AMOUNT']),
-    discountPercent: z.string(),
-    discountAmount: z.number().int().nonnegative(),
-    bonusEntitlementCode: z.string(),
-    bonusEntitlementLabel: z.string(),
-    bonusDurationDays: z.number().int().positive().nullable(),
-    requiresPurchase: z.boolean(),
+    code: z.string().optional().default(''),
+    name: z.string().optional().default(''),
+    discountType: z
+        .enum(['NONE', 'PERCENTAGE', 'FIXED_AMOUNT'])
+        .optional()
+        .default('NONE'),
+    discountPercent: z.string().optional().default('0.00'),
+    discountAmount: z.number().int().nonnegative().optional().default(0),
+    bonusEntitlementCode: z.string().optional().default(''),
+    bonusEntitlementLabel: z.string().optional().default(''),
+    bonusDurationDays: z.number().int().positive().nullable().optional().default(null),
+    requiresPurchase: z.boolean().optional().default(false),
     restrictions: paymentPromotionCodeRestrictionsSchema
         .optional()
         .default(emptyPaymentPromotionCodeRestrictions),
