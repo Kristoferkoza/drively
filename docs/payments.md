@@ -11,7 +11,7 @@ Wdrożony frontend obejmuje:
 1. route builder `paymentRoutes.checkoutResult`,
 2. backend API path builders dla `payments`,
 3. serwerowe helpery dla produktów, podsumowania dostępu, historii checkoutów, uprawnień, subskrypcji i pojedynczej sesji,
-4. frontendowy route handler `POST /api/payments/checkout-sessions` oraz route handler samodzielnej realizacji kodów promocyjnych,
+4. frontendowe route handlery dla checkoutu, podglądu kodu promocyjnego i samodzielnej realizacji kodów bonusowych,
 5. stronę statusu płatności `/platnosci/[sessionUuid]` obsługującą sukces, oczekiwanie, wymagane działanie, odrzucenie, anulowanie i wygaśnięcie,
 6. kartę planów w module teorii,
 7. paywall kategorii, szybkiej powtórki i błędów w teorii,
@@ -25,7 +25,7 @@ Wdrożony frontend obejmuje:
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
 16. checkbox zgód checkoutu dla subskrypcji i materiałów cyfrowych,
 17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
-18. opcjonalne kody promocyjne w `PaymentCheckoutButton` i checkoutcie kursu,
+18. opcjonalne kody promocyjne w `PaymentCheckoutButton` i checkoutcie kursu z podglądem rabatu przed utworzeniem checkoutu,
 19. samodzielne kody bonusowe w profilu płatności, np. krótki dostęp Premium bez checkoutu,
 20. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
 21. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
@@ -78,7 +78,7 @@ Przykład zakupu materiału:
 
 Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, politykę opłaty operatora, kod promocyjny, kwotę rabatu, realizacje bonusów, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
 
-`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód, pozwala wpisać opcjonalny kod promocyjny i zachowuje klucz do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu. Checkout kursu ma osobne pole kodu promocyjnego, żeby obsłużyć promocje typu rabat na kurs albo bonusowy tydzień teorii po zakupie.
+`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód, pozwala wpisać opcjonalny kod promocyjny i zachowuje klucz do czasu przekierowania albo błędu. Użytkownik może sprawdzić kod przed przejściem dalej; frontend wywołuje wtedy `/api/payments/promotion-codes/preview`, a backend zwraca kwotę przed rabatem, rabat, kwotę końcową i ewentualny bonus bez tworzenia checkoutu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu. Checkout kursu ma osobne pole kodu promocyjnego i ten sam podgląd kodu, żeby obsłużyć promocje typu rabat na kurs albo bonusowy tydzień teorii po zakupie.
 
 ## Kody promocyjne
 
@@ -87,7 +87,7 @@ Frontend obsługuje dwa warianty promocji zwracane przez backend:
 - kod wpisany przy checkoutcie, który może obniżyć cenę procentowo, kwotowo albo do `0 PLN`,
 - samodzielny kod bonusowy wpisany w `/profil/platnosci`, który nie tworzy checkoutu, tylko nadaje dostęp promocyjny, np. `3` dni Premium.
 
-Kod promocyjny jest zawsze walidowany przez backend. Frontend nie wylicza rabatu samodzielnie, tylko wysyła `promotionCode` i prezentuje `promotionDiscountAmount`, `originalAmount`, `promotionCodeSnapshot` oraz `promotionRedemptions` zwrócone przez API. Strona statusu płatności pokazuje nazwę kampanii, kwotę przed rabatem, kwotę rabatu i ewentualny bonus dostępu po zakupie. Historia profilu pokazuje kod i rabat przy checkoutach, a aktywne uprawnienia pokazują źródło `PROMOTION`, jeśli kod nadał dodatkowy dostęp.
+Kod promocyjny jest zawsze walidowany przez backend. Frontend nie wylicza rabatu samodzielnie: przed checkoutem może wysłać `code` do route handlera `/api/payments/promotion-codes/preview`, a podczas checkoutu wysyła `promotionCode` i prezentuje `promotionDiscountAmount`, `originalAmount`, `promotionCodeSnapshot` oraz `promotionRedemptions` zwrócone przez API. Podgląd kodu nie rezerwuje realizacji i nie tworzy sesji płatności. Strona statusu płatności pokazuje nazwę kampanii, kwotę przed rabatem, kwotę rabatu i ewentualny bonus dostępu po zakupie. Historia profilu pokazuje kod i rabat przy checkoutach, a aktywne uprawnienia pokazują źródło `PROMOTION`, jeśli kod nadał dodatkowy dostęp.
 
 Przykładowe kody seeda backendowego do prezentacji:
 

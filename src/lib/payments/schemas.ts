@@ -92,6 +92,30 @@ export const paymentPromotionRedemptionSchema = z.object({
     createdAt: z.string().min(1),
 });
 
+export const paymentPromotionCodePreviewSchema = z.object({
+    code: z.string().min(1),
+    name: z.string().min(1),
+    discountType: z.enum(['NONE', 'PERCENTAGE', 'FIXED_AMOUNT']),
+    discountPercent: z.string(),
+    configuredDiscountAmount: z.number().int().nonnegative(),
+    originalAmount: z.number().int().nonnegative(),
+    discountAmount: z.number().int().nonnegative(),
+    finalAmount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    requiresPurchase: z.boolean(),
+    bonusEntitlementCode: z.string(),
+    bonusEntitlementLabel: z.string(),
+    bonusDurationDays: z.number().int().positive().nullable(),
+    productCode: z.string(),
+    productName: z.string(),
+    productType: z.string(),
+    priceCode: z.string(),
+    priceLabel: z.string(),
+    sourceType: z.string(),
+    sourceId: z.string(),
+    sourceLabel: z.string(),
+});
+
 export const paymentOrderLineSchema = z.object({
     uuid: z.uuid(),
     lineKey: z.string().min(1),
@@ -240,6 +264,7 @@ export const paymentCheckoutSessionListSchema = z.array(
 export const paymentEntitlementListSchema = z.array(paymentEntitlementSchema);
 export const paymentSubscriptionListSchema = z.array(paymentSubscriptionSchema);
 export const paymentPromotionRedemptionResponseSchema = paymentPromotionRedemptionSchema;
+export const paymentPromotionCodePreviewResponseSchema = paymentPromotionCodePreviewSchema;
 
 export const paymentAccessSummarySchema = z.object({
     theory: z.object({
@@ -258,6 +283,9 @@ export type PaymentCheckoutConsent = z.infer<
 export type PaymentProduct = z.infer<typeof paymentProductSchema>;
 export type PaymentPromotionRedemption = z.infer<
     typeof paymentPromotionRedemptionSchema
+>;
+export type PaymentPromotionCodePreview = z.infer<
+    typeof paymentPromotionCodePreviewSchema
 >;
 export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
 export type PaymentRefund = z.infer<typeof paymentRefundSchema>;

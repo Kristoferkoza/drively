@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatMoney } from '@/lib/formatters/money';
+import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
 
 const SUBSCRIPTION_CHECKOUT_CONSENTS = [
     'TERMS_AND_CONDITIONS',
@@ -72,13 +74,20 @@ export const PaymentCheckoutButton = ({
     errorMessage = 'Nie udało się utworzyć płatności.',
 }: PaymentCheckoutButtonProps) => {
     const consentId = useId();
-    const [isPending, startTransition] = useTransition();
+    const [isCheckoutPending, startCheckoutTransition] = useTransition();
+    const [isPreviewPending, startPreviewTransition] = useTransition();
     const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
     const [promotionCode, setPromotionCode] = useState('');
+    const [promotionPreview, setPromotionPreview] =
+        useState<PaymentPromotionCodePreview | null>(null);
     const [error, setError] = useState('');
     const idempotencyKeyRef = useRef<string | null>(null);
     const isCheckoutDisabled =
-        disabled || isPending || (requiresConsents && !hasAcceptedConsents);
+        disabled ||
+        isCheckoutPending ||
+        (requiresConsents && !hasAcceptedConsents);
+    const isPromotionPreviewDisabled =
+        disabled || isPreviewPending || !promotionCode.trim();
     const consentDescription =
         sourceType === 'driver_zone_material'
             ? [
@@ -104,7 +113,7 @@ export const PaymentCheckoutButton = ({
             idempotencyKeyRef.current ?? createCheckoutIdempotencyKey();
         idempotencyKeyRef.current = idempotencyKey;
 
-        startTransition(async () => {
+        startCheckoutTransition(async () => {
             const checkoutPayload = getCheckoutPayload({
                 priceCode,
                 sourceType,
@@ -138,6 +147,39 @@ export const PaymentCheckoutButton = ({
         });
     };
 
+    const previewPromotionCode = () => {
+        const code = promotionCode.trim();
+        if (!code) return;
+
+        setError('');
+        setPromotionPreview(null);
+        startPreviewTransition(async () => {
+            const checkoutPayload = getCheckoutPayload({
+                priceCode,
+                sourceType,
+                sourceUuid,
+            });
+            const response = await fetch('/api/payments/promotion-codes/preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ...checkoutPayload,
+                    code,
+                }),
+            });
+
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                setError(
+                    data?.message || 'Nie udało się sprawdzić kodu promocyjnego.',
+                );
+                return;
+            }
+
+            setPromotionPreview(data as PaymentPromotionCodePreview);
+        });
+    };
+
     return (
         <div className="space-y-2">
             {requiresConsents && (
@@ -165,18 +207,69 @@ export const PaymentCheckoutButton = ({
                 >
                     Kod promocyjny lub bonusowy
                 </Label>
-                <Input
-                    id={`${consentId}-promotion`}
-                    value={promotionCode}
-                    onChange={(event) => {
-                        setPromotionCode(event.target.value.toUpperCase());
-                        setError('');
-                    }}
-                    maxLength={40}
-                    placeholder="np. THEORY20"
-                    disabled={isPending}
-                />
+                <div className="flex gap-2">
+                    <Input
+                        id={`${consentId}-promotion`}
+                        value={promotionCode}
+                        onChange={(event) => {
+                            setPromotionCode(event.target.value.toUpperCase());
+                            setPromotionPreview(null);
+                            setError('');
+                        }}
+                        maxLength={40}
+                        placeholder="np. THEORY20"
+                        disabled={isCheckoutPending}
+                    />
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isPromotionPreviewDisabled}
+                        onClick={previewPromotionCode}
+                    >
+                        {isPreviewPending ? 'Sprawdzam...' : 'Sprawdź'}
+                    </Button>
+                </div>
             </div>
+            {promotionPreview && (
+                <div className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
+                    <p className="font-bold text-foreground">
+                        Kod {promotionPreview.code}: {promotionPreview.name}
+                    </p>
+                    {promotionPreview.discountAmount > 0 && (
+                        <p>
+                            Rabat{' '}
+                            {formatMoney(promotionPreview.discountAmount, {
+                                currency: promotionPreview.currency,
+                            })}
+                            . Do zapłaty:{' '}
+                            <span className="font-bold text-foreground">
+                                {formatMoney(promotionPreview.finalAmount, {
+                                    currency: promotionPreview.currency,
+                                })}
+                            </span>{' '}
+                            zamiast{' '}
+                            {formatMoney(promotionPreview.originalAmount, {
+                                currency: promotionPreview.currency,
+                            })}
+                            .
+                        </p>
+                    )}
+                    {promotionPreview.bonusEntitlementCode && (
+                        <p>
+                            Bonus: {promotionPreview.bonusEntitlementLabel}
+                            {promotionPreview.bonusDurationDays
+                                ? ` na ${promotionPreview.bonusDurationDays} dni`
+                                : ' bez daty końca'}
+                            .
+                        </p>
+                    )}
+                    {!promotionPreview.discountAmount &&
+                        !promotionPreview.bonusEntitlementCode && (
+                            <p>Kod jest poprawny dla tej płatności.</p>
+                        )}
+                </div>
+            )}
             <Button
                 type="button"
                 size={size}

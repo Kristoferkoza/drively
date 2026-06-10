@@ -7,11 +7,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatMoney } from '@/lib/formatters/money';
+import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
 import { appendQueryString, searchRoutes } from '@/lib/routes';
 
 import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
@@ -36,7 +39,11 @@ export const CourseCheckout = ({
     selectedExtraUuids,
 }: CourseCheckoutProps) => {
     const [isProcessing, setIsProcessing] = useState(false);
-    const [, startTransition] = useTransition();
+    const [isPreviewPending, startPreviewTransition] = useTransition();
+    const [, startEnrollmentTransition] = useTransition();
+    const [promotionPreview, setPromotionPreview] =
+        useState<PaymentPromotionCodePreview | null>(null);
+    const [promotionError, setPromotionError] = useState('');
 
     const router = useRouter();
 
@@ -79,12 +86,51 @@ export const CourseCheckout = ({
 
     const canProceed = acceptedTerms === true && acceptedPolicy === true;
 
+    const promotionCodeField = form.register('promotionCode', {
+        setValueAs: (value) =>
+            typeof value === 'string' ? value.trim().toUpperCase() : value,
+        onChange: () => {
+            setPromotionPreview(null);
+            setPromotionError('');
+        },
+    });
+
+    const handlePromotionPreview = () => {
+        const code = form.getValues('promotionCode')?.trim();
+        if (!code) return;
+
+        setPromotionPreview(null);
+        setPromotionError('');
+        startPreviewTransition(async () => {
+            const response = await fetch('/api/payments/promotion-codes/preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    code,
+                    sourceType: 'course_enrollment',
+                    sourceUuid: course.uuid,
+                    amount: totalPrice,
+                }),
+            });
+
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                setPromotionError(
+                    data?.message || 'Nie udało się sprawdzić kodu promocyjnego.',
+                );
+                return;
+            }
+
+            setPromotionPreview(data as PaymentPromotionCodePreview);
+        });
+    };
+
     const handleEnrollment = (values: CourseCheckoutInput) => {
         if (isProcessing) return;
 
         setIsProcessing(true);
 
-        startTransition(async () => {
+        startEnrollmentTransition(async () => {
             const result = await createCourseEnrollmentAction({
                 courseUuid: course.uuid,
                 selectedInstructorUuid,
@@ -154,21 +200,80 @@ export const CourseCheckout = ({
                         >
                             Kod promocyjny
                         </Label>
-                        <Input
-                            id="course-promotion-code"
-                            placeholder="np. KURS-TEORIA7"
-                            maxLength={40}
-                            {...form.register('promotionCode', {
-                                setValueAs: (value) =>
-                                    typeof value === 'string'
-                                        ? value.trim().toUpperCase()
-                                        : value,
-                            })}
-                        />
+                        <div className="flex gap-2">
+                            <Input
+                                id="course-promotion-code"
+                                placeholder="np. KURS-TEORIA7"
+                                maxLength={40}
+                                {...promotionCodeField}
+                            />
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isPreviewPending}
+                                onClick={handlePromotionPreview}
+                            >
+                                {isPreviewPending ? 'Sprawdzam...' : 'Sprawdź'}
+                            </Button>
+                        </div>
                         <p className="text-muted-foreground text-xs">
                             Kod może obniżyć cenę kursu albo dodać bonusowy
                             dostęp, na przykład tydzień teorii.
                         </p>
+                        {promotionPreview && (
+                            <div className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
+                                <p className="font-bold text-foreground">
+                                    Kod {promotionPreview.code}:{' '}
+                                    {promotionPreview.name}
+                                </p>
+                                {promotionPreview.discountAmount > 0 && (
+                                    <p>
+                                        Rabat{' '}
+                                        {formatMoney(
+                                            promotionPreview.discountAmount,
+                                            {
+                                                currency:
+                                                    promotionPreview.currency,
+                                            },
+                                        )}
+                                        . Do zapłaty:{' '}
+                                        <span className="font-bold text-foreground">
+                                            {formatMoney(
+                                                promotionPreview.finalAmount,
+                                                {
+                                                    currency:
+                                                        promotionPreview.currency,
+                                                },
+                                            )}
+                                        </span>{' '}
+                                        zamiast{' '}
+                                        {formatMoney(
+                                            promotionPreview.originalAmount,
+                                            {
+                                                currency:
+                                                    promotionPreview.currency,
+                                            },
+                                        )}
+                                        .
+                                    </p>
+                                )}
+                                {promotionPreview.bonusEntitlementCode && (
+                                    <p>
+                                        Bonus:{' '}
+                                        {promotionPreview.bonusEntitlementLabel}
+                                        {promotionPreview.bonusDurationDays
+                                            ? ` na ${promotionPreview.bonusDurationDays} dni`
+                                            : ' bez daty końca'}
+                                        .
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                        {promotionError && (
+                            <p className="text-destructive text-sm font-bold">
+                                {promotionError}
+                            </p>
+                        )}
                     </div>
                 </div>
 
