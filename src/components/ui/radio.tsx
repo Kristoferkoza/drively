@@ -1,0 +1,51 @@
+'use client';
+
+import * as React from 'react';
+
+import { CircleIcon } from 'lucide-react';
+import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
+
+import { cn } from '@/lib/cn';
+
+function RadioGroup({
+    className,
+    ...props
+}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+    return (
+        <RadioGroupPrimitive.Root
+            data-slot="radio-group"
+            className={cn('grid gap-3', className)}
+            {...props}
+        />
+    );
+}
+
+function Radio({
+    className,
+    hideIndicator = false,
+    ...props
+}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & {
+    hideIndicator?: boolean;
+}) {
+    return (
+        <RadioGroupPrimitive.Item
+            data-slot="radio"
+            className={cn(
+                'border-input text-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-full border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+                className,
+            )}
+            {...props}
+        >
+            {!hideIndicator && (
+                <RadioGroupPrimitive.Indicator
+                    data-slot="radio-indicator"
+                    className="flex items-center justify-center"
+                >
+                    <CircleIcon className="fill-primary size-2.5 text-primary" />
+                </RadioGroupPrimitive.Indicator>
+            )}
+        </RadioGroupPrimitive.Item>
+    );
+}
+
+export { Radio, RadioGroup };

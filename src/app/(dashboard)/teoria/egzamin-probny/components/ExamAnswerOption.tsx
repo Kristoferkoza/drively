@@ -1,5 +1,7 @@
 import { useId } from 'react';
 
+import { Radio } from '@/components/ui/radio';
+
 import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { cn } from '@/lib/cn';
 
@@ -11,7 +13,6 @@ interface ExamAnswerOptionProps {
     label: string;
     isSelected: boolean;
     disabled: boolean;
-    onSelect: (answer: ExamAnswerKey) => void;
 }
 
 export const ExamAnswerOption = ({
@@ -19,7 +20,6 @@ export const ExamAnswerOption = ({
     label,
     isSelected,
     disabled,
-    onSelect,
 }: ExamAnswerOptionProps) => {
     const reactId = useId();
     const titleId = `${reactId}-title`;
@@ -27,20 +27,17 @@ export const ExamAnswerOption = ({
     const binaryAnswer = isBinaryAnswer(answerKey);
 
     return (
-        <label
+        <div
             className={cn(
                 'group relative block w-full cursor-pointer',
                 disabled && 'cursor-not-allowed',
             )}
         >
-            <input
-                type="radio"
-                name="exam-session-answer"
+            <Radio
+                hideIndicator
                 value={answerKey}
-                checked={isSelected}
                 disabled={disabled}
-                onChange={() => onSelect(answerKey)}
-                className="focus-ring absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-lg bg-transparent disabled:cursor-not-allowed"
+                className="focus-ring absolute inset-0 z-10 size-full cursor-pointer rounded-lg border-0 bg-transparent p-0 shadow-none disabled:cursor-not-allowed"
                 aria-labelledby={binaryAnswer ? titleId : descriptionId}
             />
 
@@ -63,6 +60,6 @@ export const ExamAnswerOption = ({
                     <span id={descriptionId}>{label}</span>
                 )}
             </span>
-        </label>
+        </div>
     );
 };

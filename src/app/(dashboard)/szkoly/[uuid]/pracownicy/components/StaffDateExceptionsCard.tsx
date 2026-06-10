@@ -4,6 +4,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { formatIsoDate } from '@/lib/formatters/date';
+
 import type { StaffMemberDetails } from '../lib/schemas';
 
 interface StaffDateExceptionsCardProps {
@@ -21,7 +23,10 @@ export const StaffDateExceptionsCard = ({
             {dateExceptions.length > 0 ? (
                 dateExceptions.map((item) => (
                     <div
-                        key={item.uuid ?? `${item.date}-${item.from}`}
+                        key={
+                            item.uuid ??
+                            `${formatIsoDate(item.date)}-${item.from}`
+                        }
                         className="rounded-lg border p-3"
                     >
                         <div className="font-bold">

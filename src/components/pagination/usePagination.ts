@@ -45,7 +45,7 @@ export const usePagination = (
     const setPage = (value: number | ((old: number) => number)) => {
         if (pending) return;
         startTransition(() => {
-            setCurrentPage(value);
+            void setCurrentPage(value);
         });
     };
 
@@ -59,8 +59,8 @@ export const usePagination = (
         if (!isValidPageSize(size)) return;
 
         startTransition(() => {
-            setPageSize(size);
-            setCurrentPage(0);
+            void setPageSize(size);
+            void setCurrentPage(0);
         });
     };
 

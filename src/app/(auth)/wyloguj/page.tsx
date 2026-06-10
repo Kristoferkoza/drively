@@ -9,7 +9,7 @@ export default function WylogujPage() {
     const router = useRouter();
 
     useEffect(() => {
-        (async () => {
+        void (async () => {
             await logout();
             router.replace('/logowanie');
             router.refresh();

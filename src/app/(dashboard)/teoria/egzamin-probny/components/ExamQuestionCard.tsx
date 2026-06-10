@@ -4,6 +4,7 @@ import { IconText } from '@/components/IconText';
 import { NoticeBox } from '@/components/NoticeBox';
 import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Card, CardContent } from '@/components/ui/card';
+import { RadioGroup } from '@/components/ui/radio';
 
 import type {
     ExamAnswerKey,
@@ -110,27 +111,35 @@ export const ExamQuestionCard = ({
                             </h2>
                         </div>
 
-                        <fieldset
-                            className={cn(
-                                'grid gap-3',
-                                getAnswerGridClassName(question.options.length),
-                            )}
-                            disabled={!canAnswer}
-                        >
+                        <fieldset disabled={!canAnswer}>
                             <legend className="sr-only">
                                 Dostępne odpowiedzi
                             </legend>
 
-                            {question.options.map((option) => (
-                                <ExamAnswerOption
-                                    key={option.key}
-                                    answerKey={option.key}
-                                    label={option.label}
-                                    isSelected={selectedAnswer === option.key}
-                                    disabled={!canAnswer}
-                                    onSelect={onSelectAnswer}
-                                />
-                            ))}
+                            <RadioGroup
+                                className={cn(
+                                    getAnswerGridClassName(
+                                        question.options.length,
+                                    ),
+                                )}
+                                value={selectedAnswer ?? undefined}
+                                onValueChange={(value) =>
+                                    onSelectAnswer(value as ExamAnswerKey)
+                                }
+                                disabled={!canAnswer}
+                            >
+                                {question.options.map((option) => (
+                                    <ExamAnswerOption
+                                        key={option.key}
+                                        answerKey={option.key}
+                                        label={option.label}
+                                        isSelected={
+                                            selectedAnswer === option.key
+                                        }
+                                        disabled={!canAnswer}
+                                    />
+                                ))}
+                            </RadioGroup>
                         </fieldset>
 
                         {error && (

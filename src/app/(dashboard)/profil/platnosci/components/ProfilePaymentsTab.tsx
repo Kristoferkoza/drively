@@ -74,7 +74,6 @@ const getPaymentStatusVariant = (status: PaymentCheckoutSession['status']) => {
     }
 };
 
-
 const getOrderStatusLabel = (status: PaymentCheckoutSession['orderStatus']) => {
     switch (status) {
         case 'PAID':
@@ -93,7 +92,7 @@ const getOrderStatusLabel = (status: PaymentCheckoutSession['orderStatus']) => {
             return 'Częściowo zwrócone';
         case 'DRAFT':
             return 'Szkic';
-        default:
+        case null:
             return 'Brak zamówienia';
     }
 };

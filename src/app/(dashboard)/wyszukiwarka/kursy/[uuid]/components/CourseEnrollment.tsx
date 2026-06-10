@@ -82,13 +82,13 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
             ? selectedExtraUuids.filter((x) => x !== extraUuid)
             : [...selectedExtraUuids, extraUuid];
 
-        setQuery({
+        void setQuery({
             extras: next.length ? next.join(',') : null,
         });
     };
 
     const selectInstructor = (uuid: string | null) => {
-        setQuery({
+        void setQuery({
             instructor: uuid ?? null,
         });
     };

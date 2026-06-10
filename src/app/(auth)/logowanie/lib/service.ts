@@ -48,7 +48,8 @@ export const loginService = async (email: string, password: string) => {
         response = await loginGateway(email, password);
     } catch (error) {
         console.error('[loginService] API error:', error);
-        throw new LoginUnexpectedError(`${error}`);
+        const message = error instanceof Error ? error.message : String(error);
+        throw new LoginUnexpectedError(message);
     }
 
     if (response.status === 200) {

@@ -12,6 +12,15 @@ The `test` script uses Node's built-in `node:test` runner. Because the applicati
 
 The temporary `.tmp/` directory is ignored by Git and can be removed safely.
 
+## Linting guardrails
+
+`pnpm lint` is part of the required frontend check path and runs with `--max-warnings=0`. The current ESLint configuration intentionally blocks several patterns that previously caused inconsistent UI or hidden runtime behavior:
+
+- asynchronous URL-state updates from `nuqs` must be awaited or explicitly ignored with `void`,
+- template literals may only interpolate values with safe primitive types; use explicit `String(...)` conversion or narrowed error messages for unknown objects,
+- discriminated status mappings should handle every union member explicitly, including nullable backend fields,
+- native choice/date/time controls should not be reintroduced in feature code; use shared UI primitives such as `Checkbox`, `Radio`, `DatePicker` and `TimeInput`.
+
 ## Current test scope
 
 The first test batch covers code that is deterministic and independent from React rendering:

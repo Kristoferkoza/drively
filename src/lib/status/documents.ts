@@ -31,12 +31,9 @@ export const getDocumentStatusLabel = (
 export const getDocumentStatusOptionLabel = (
     status: CourseDocumentStatus,
 ): string => {
-    switch (status) {
-        case 'REJECTED':
-            return 'Odrzucony';
-        default:
-            return getDocumentStatusLabel(status);
-    }
+    if (status === 'REJECTED') return 'Odrzucony';
+
+    return getDocumentStatusLabel(status);
 };
 
 /**
