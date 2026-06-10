@@ -37,6 +37,20 @@ const restrictedNativeSelectControls = [
     },
 ];
 
+const restrictedNativeChoiceInputs = [
+    {
+        selector:
+            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='checkbox']",
+        message:
+            'Użyj wspólnego Checkbox zamiast natywnego input type="checkbox".',
+    },
+    {
+        selector:
+            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='radio']",
+        message: 'Użyj wspólnego Radio zamiast natywnego input type="radio".',
+    },
+];
+
 const restrictedNativeDateTimeInputs = [
     {
         selector:
@@ -128,14 +142,58 @@ const eslintConfig = [
             'src/app/(auth)/logowanie/components/GoogleButton.tsx',
             'src/components/inputs/TimeInput.tsx',
         ],
+        languageOptions: {
+            parserOptions: {
+                projectService: {
+                    allowDefaultProject: ['next.config.ts'],
+                },
+                tsconfigRootDir: __dirname,
+            },
+        },
         rules: {
+            '@typescript-eslint/consistent-type-exports': [
+                'error',
+                {
+                    fixMixedExportsWithInlineTypeSpecifier: true,
+                },
+            ],
+            '@typescript-eslint/no-floating-promises': [
+                'error',
+                {
+                    ignoreVoid: true,
+                },
+            ],
+            '@typescript-eslint/no-misused-promises': [
+                'error',
+                {
+                    checksVoidReturn: {
+                        attributes: false,
+                    },
+                },
+            ],
+            '@typescript-eslint/switch-exhaustiveness-check': ['error'],
+            '@typescript-eslint/restrict-template-expressions': [
+                'error',
+                {
+                    allowNumber: true,
+                    allowBoolean: true,
+                    allowNullish: true,
+                },
+            ],
             'no-restricted-syntax': [
                 'error',
                 ...restrictedTailwindFontWeights,
                 ...restrictedNativeSelectControls,
+                ...restrictedNativeChoiceInputs,
                 ...restrictedNativeDateTimeInputs,
                 ...restrictedZodStringFormats,
             ],
+        },
+    },
+    {
+        files: ['**/*.{test,spec}.{ts,tsx}', '**/__tests__/**/*.{ts,tsx}'],
+        rules: {
+            '@typescript-eslint/no-floating-promises': 'off',
         },
     },
     security.configs.recommended,
