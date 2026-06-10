@@ -7,12 +7,14 @@ import {
     paymentAccessSummarySchema,
     paymentCheckoutSessionListSchema,
     paymentCheckoutSessionSchema,
+    paymentComplaintAdminListSchema,
     paymentEntitlementListSchema,
     paymentProductListSchema,
     paymentPromotionRedemptionListSchema,
     paymentSubscriptionListSchema,
     type PaymentAccessSummary,
     type PaymentCheckoutSession,
+    type PaymentComplaint,
     type PaymentEntitlement,
     type PaymentProduct,
     type PaymentPromotionRedemption,
@@ -94,6 +96,20 @@ export const getPaymentPromotionRedemptions = async (): Promise<
         paymentsApiPaths.promotionRedemptions.format(),
         paymentPromotionRedemptionListSchema,
         {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getPaymentAdminComplaints = async (params?: {
+    status?: string;
+}): Promise<PaymentComplaint[]> => {
+    return query(
+        paymentsApiPaths.paymentComplaintAdminList.format(),
+        paymentComplaintAdminListSchema,
+        {
+            params,
             fallback: [],
             fallbackStatuses: [401, 403, 404],
         },

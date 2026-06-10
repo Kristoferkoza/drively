@@ -477,7 +477,7 @@ export default async function PaymentResultPage({
                                 {session.orderLines.map((line) => (
                                     <div
                                         key={line.uuid}
-                                        className="flex flex-col gap-2 rounded-lg border bg-background p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                                        className="bg-background flex flex-col gap-2 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                                     >
                                         <div>
                                             <p className="font-bold">
@@ -520,7 +520,7 @@ export default async function PaymentResultPage({
                                 {session.refunds.map((refund) => (
                                     <div
                                         key={refund.uuid}
-                                        className="grid gap-2 rounded-lg border bg-background p-3 text-sm sm:grid-cols-5"
+                                        className="bg-background grid gap-2 rounded-lg border p-3 text-sm sm:grid-cols-5"
                                     >
                                         <div>
                                             <p className="text-muted-foreground">
@@ -615,7 +615,7 @@ export default async function PaymentResultPage({
                                     {session.complaints.map((complaint) => (
                                         <div
                                             key={complaint.uuid}
-                                            className="rounded-lg border bg-background p-3 text-sm"
+                                            className="bg-background rounded-lg border p-3 text-sm"
                                         >
                                             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                                 <div>
@@ -650,7 +650,7 @@ export default async function PaymentResultPage({
                                                 null && (
                                                 <p className="text-muted-foreground mt-2 text-xs">
                                                     Kwota w zgłoszeniu:{' '}
-                                                    <span className="font-bold text-foreground">
+                                                    <span className="text-foreground font-bold">
                                                         {formatMoney(
                                                             complaint.requestedAmount,
                                                             {
@@ -659,6 +659,25 @@ export default async function PaymentResultPage({
                                                             },
                                                         )}
                                                     </span>
+                                                </p>
+                                            )}
+                                            {complaint.refund && (
+                                                <p className="text-muted-foreground mt-2 text-xs">
+                                                    Powiązany zwrot:{' '}
+                                                    <span className="text-foreground font-bold">
+                                                        {formatMoney(
+                                                            complaint.refund
+                                                                .amount,
+                                                            {
+                                                                currency:
+                                                                    complaint
+                                                                        .refund
+                                                                        .currency,
+                                                            },
+                                                        )}
+                                                    </span>
+                                                    {' · '}
+                                                    {complaint.refund.status}
                                                 </p>
                                             )}
                                             {complaint.handledAt && (
@@ -718,7 +737,7 @@ export default async function PaymentResultPage({
                                 {session.acceptedConsents.map((consent) => (
                                     <div
                                         key={`${consent.consentType}-${consent.version}`}
-                                        className="rounded-lg border bg-background p-3 text-sm"
+                                        className="bg-background rounded-lg border p-3 text-sm"
                                     >
                                         <p className="font-bold">
                                             {consent.label}

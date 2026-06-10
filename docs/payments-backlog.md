@@ -11,9 +11,9 @@ Ten dokument pokazuje już tylko rzeczy, które nadal wymagają dopracowania po 
 
 ## Stan aktualny
 
-Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty, zgłoszenia płatnicze oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, podgląd rabatu i warunków kampanii przed checkoutem, samodzielne kody bonusowe w profilu, historię wykorzystanych kodów, rabaty/bonusy widoczne na stronie statusu płatności, formularz samoobsługowego zgłoszenia przy checkoutcie oraz anulowanie otwartych zgłoszeń, jeśli backend zwróci taką możliwość. UI nadal nie wylicza wygaśnięcia, rabatu ani decyzji reklamacyjnej samodzielnie, tylko prezentuje status, flagi i kwoty zwrócone przez API.
+Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty, zgłoszenia płatnicze oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, podgląd rabatu i warunków kampanii przed checkoutem, samodzielne kody bonusowe w profilu, historię wykorzystanych kodów, rabaty/bonusy widoczne na stronie statusu płatności, formularz samoobsługowego zgłoszenia przy checkoutcie, anulowanie otwartych zgłoszeń oraz staffową kolejkę reklamacji z decyzją supportu i opcjonalnym demo-zwrotem. UI nadal nie wylicza wygaśnięcia, rabatu ani decyzji reklamacyjnej samodzielnie, tylko prezentuje status, flagi i kwoty zwrócone przez API.
 
-Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora, workflow supportu dla reklamacji oraz testy frontendowych akcji checkoutu.
+Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora, powiadomienia reklamacyjne oraz testy frontendowych akcji checkoutu.
 
 ---
 
@@ -163,7 +163,7 @@ Ekran sukcesu zapisu powinien rozróżniać płatność opłaconą, oczekującą
 
 ### 🟡 17. Zwroty i reklamacje
 
-Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów, zaakceptowane zgody checkoutu oraz zgłoszenia płatnicze zwrócone przez backend. Użytkownik może utworzyć samoobsługowe zgłoszenie albo prośbę o zwrot przez route handler frontendu, zobaczyć status decyzji supportu i anulować otwarte zgłoszenie, gdy backend zwróci `canBeCancelledByUser=true`. Do wdrożenia zostają docelowe komunikaty polityki zwrotów i automatyczne wykonanie zaakceptowanej reklamacji, nadal bez kodowania logiki prawnej po stronie komponentu.
+Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów, zaakceptowane zgody checkoutu oraz zgłoszenia płatnicze zwrócone przez backend. Użytkownik może utworzyć samoobsługowe zgłoszenie albo prośbę o zwrot przez route handler frontendu, zobaczyć status decyzji supportu, powiązany zwrot i anulować otwarte zgłoszenie, gdy backend zwróci `canBeCancelledByUser=true`. Staff ma stronę `/platnosci/reklamacje`, która zapisuje decyzję supportu i może uruchomić backendowe utworzenie demo-zwrotu dla zaakceptowanej prośby o zwrot. Do wdrożenia zostają docelowe komunikaty polityki zwrotów i powiadomienia reklamacyjne, nadal bez kodowania logiki prawnej po stronie komponentu.
 
 ### ⬜ 18. Dostęp po opłaceniu
 
@@ -229,7 +229,8 @@ W seedzie i UI przygotować stany demonstracyjne:
 - zakup kursu z kodem bonusowym `KURS-TEORIA7`,
 - autor z płatnymi materiałami,
 - szkoła z prowizjami, opłatami operatora i payoutami,
-- checkout z przykładowym zgłoszeniem płatniczym.
+- checkout z przykładowym zgłoszeniem płatniczym,
+- reklamacja zwrotowa z powiązanym demo-zwrotem widoczna dla supportu.
 
 Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z backendowego seeda, a profil potrafi pokazać źródło ręcznie nadanego dostępu oraz samodzielnie zrealizowany kod bonusowy.
 

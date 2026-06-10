@@ -207,6 +207,8 @@ export const paymentComplaintSchema = z.object({
     handledAt: z.string().nullable(),
     resolvedAt: z.string().nullable(),
     resolutionNote: z.string(),
+    refund: paymentRefundSchema.nullable(),
+    refundableAmount: z.number().int().nonnegative(),
     canBeCancelledByUser: z.boolean(),
     createdAt: z.string().min(1),
     updatedAt: z.string().min(1),
@@ -335,6 +337,7 @@ export const paymentPromotionRedemptionResponseSchema =
 export const paymentPromotionCodePreviewResponseSchema =
     paymentPromotionCodePreviewSchema;
 export const paymentComplaintResponseSchema = paymentComplaintSchema;
+export const paymentComplaintAdminListSchema = z.array(paymentComplaintSchema);
 
 export const paymentAccessSummarySchema = z.object({
     theory: z.object({

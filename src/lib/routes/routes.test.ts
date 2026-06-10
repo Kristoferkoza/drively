@@ -100,6 +100,10 @@ describe('application route builders', () => {
             '/platnosci/session%20uuid',
         );
         assert.equal(paymentRoutes.account.format(), '/profil/platnosci');
+        assert.equal(
+            paymentRoutes.complaintAdmin.format(),
+            '/platnosci/reklamacje',
+        );
         assert.equal(paymentRoutes.premium.format(), '/premium');
     });
 
