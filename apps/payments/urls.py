@@ -7,6 +7,7 @@ from .views import (
     PaymentDemoWebhookView,
     PaymentEntitlementListView,
     PaymentProductListView,
+    PaymentPromotionCodeRedeemView,
     PaymentSubscriptionCancelView,
     PaymentSubscriptionListView,
 )
@@ -29,6 +30,7 @@ urlpatterns = [
         name="payment-checkout-session-detail",
     ),
     path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
+    path("promotion-codes/redeem/", PaymentPromotionCodeRedeemView.as_view(), name="payment-promotion-code-redeem"),
     path(
         "subscriptions/",
         PaymentSubscriptionListView.as_view(),

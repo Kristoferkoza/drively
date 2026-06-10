@@ -18,6 +18,8 @@ from apps.payments.choices import (
     PaymentCheckoutConsentType,
     PaymentOrderStatus,
     PaymentProviderEventStatus,
+    PaymentPromotionDiscountType,
+    PaymentPromotionRedemptionStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
     PaymentTransactionStatus,
@@ -32,9 +34,12 @@ from apps.payments.models import (
     PaymentCommissionPolicy,
     PaymentEntitlement,
     PaymentOrder,
+    PaymentPrice,
     PaymentProviderEvent,
     PaymentProviderFeePolicy,
     PaymentProduct,
+    PaymentPromotionCode,
+    PaymentPromotionRedemption,
     PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
@@ -415,6 +420,161 @@ def test_specific_provider_fee_policy_overrides_default_for_source(user):
     assert response.data["providerFeeAmount"] == 2
     assert response.data["platformFeeAmount"] == 10
     assert response.data["sellerAmount"] == 90
+
+
+def test_checkout_session_applies_percentage_promotion_code(user):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    PaymentPromotionCode.objects.create(
+        code="THEORY20",
+        name="20% na teorię",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+        applies_to_price=price,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly", promotionCode="theory20"),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["originalAmount"] == 15
+    assert response.data["amount"] == 12
+    assert response.data["promotionCode"] == "THEORY20"
+    assert response.data["promotionDiscountAmount"] == 3
+    assert response.data["promotionCodeSnapshot"]["discountType"] == (
+        PaymentPromotionDiscountType.PERCENTAGE
+    )
+    assert response.data["promotionRedemptions"][0]["status"] == (
+        PaymentPromotionRedemptionStatus.REDEEMED
+    )
+    assert response.data["promotionRedemptions"][0]["discountAmount"] == 3
+
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    redemption = PaymentPromotionRedemption.objects.get(checkout_session=session)
+    assert session.amount == 12
+    assert session.promotion_discount_amount == 3
+    assert session.promotion_code.code == "THEORY20"
+    assert redemption.status == PaymentPromotionRedemptionStatus.REDEEMED
+    assert PaymentPromotionCode.objects.get(code="THEORY20").redeemed_count == 1
+
+
+def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    PaymentPromotionCode.objects.create(
+        code="FREE-THEORY",
+        name="Darmowy miesiąc teorii",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="100.00",
+        applies_to_price=price,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly", promotionCode="FREE-THEORY"),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == CheckoutSessionStatus.SUCCEEDED
+    assert response.data["amount"] == 0
+    assert response.data["originalAmount"] == 15
+    assert response.data["promotionDiscountAmount"] == 15
+    assert response.data["platformFeeAmount"] == 0
+    assert response.data["providerFeeAmount"] == 0
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        status="ACTIVE",
+    ).exists()
+    assert PaymentSubscription.objects.filter(user=user).exists()
+
+
+def test_standalone_promotion_code_grants_short_premium_access(user):
+    premium_product = PaymentProduct.objects.get(code="drively-premium")
+    PaymentPromotionCode.objects.create(
+        code="PREMIUM3",
+        name="3 dni Premium za darmo",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        requires_purchase=False,
+        bonus_product=premium_product,
+        bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
+        bonus_entitlement_label="Drively Premium - kod promocyjny",
+        bonus_duration_days=3,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/redeem/",
+        {"code": "premium3"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["promotionCode"] == "PREMIUM3"
+    assert response.data["status"] == PaymentPromotionRedemptionStatus.REDEEMED
+    assert response.data["bonusEntitlementUuid"] is not None
+    assert response.data["finalAmount"] == 0
+
+    entitlement = PaymentEntitlement.objects.get(
+        user=user,
+        code=PREMIUM_ACCESS_ENTITLEMENT,
+    )
+    assert entitlement.grant_source == "PROMOTION"
+    assert entitlement.grant_reference == "PREMIUM3"
+    assert entitlement.expires_at is not None
+    assert entitlement.expires_at <= timezone.now() + timezone.timedelta(days=4)
+
+
+def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="course-promo@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    theory_product = PaymentProduct.objects.get(code="theory-access")
+    school = DrivingSchool.objects.create(name="OSK Bonus Teoria", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=get_category("B"),
+        base_price=4000,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    PaymentPromotionCode.objects.create(
+        code="KURS-TEORIA7",
+        name="Tydzień teorii po zakupie kursu",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        applies_to_product_type="COURSE_ENROLLMENT",
+        bonus_product=theory_product,
+        bonus_entitlement_code=THEORY_ACCESS_ENTITLEMENT,
+        bonus_entitlement_label="Tydzień teorii po zakupie kursu",
+        bonus_duration_days=7,
+    )
+
+    response = authenticated_client(user).post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "promotionCode": "KURS-TEORIA7",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    payment = CoursePayment.objects.get(enrollment__user=user)
+    checkout = PaymentCheckoutSession.objects.get(provider_reference=payment.provider_reference)
+    redemption = PaymentPromotionRedemption.objects.get(checkout_session=checkout)
+    assert checkout.amount == 4000
+    assert checkout.promotion_code.code == "KURS-TEORIA7"
+    assert redemption.status == PaymentPromotionRedemptionStatus.REDEEMED
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        grant_source="PROMOTION",
+    ).exists()
 
 
 def test_checkout_session_creates_order_with_primary_line(user):

@@ -19,6 +19,7 @@ from .models import (
     PaymentOrder,
     PaymentOrderLine,
     PaymentPrice,
+    PaymentPromotionRedemption,
     PaymentProduct,
     PaymentProviderEvent,
     PaymentRefund,
@@ -35,6 +36,7 @@ from .services import (
     get_refunded_amount_for_session,
     get_theory_access_status,
     process_demo_checkout_webhook_event,
+    redeem_standalone_promotion_code,
 )
 
 
@@ -178,6 +180,16 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
     processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
 
+    def get_checkoutSessionUuid(self, redemption):
+        if redemption.checkout_session_id is None:
+            return None
+        return redemption.checkout_session.uuid
+
+    def get_bonusEntitlementUuid(self, redemption):
+        if redemption.bonus_entitlement_id is None:
+            return None
+        return redemption.bonus_entitlement.uuid
+
     class Meta:
         model = PaymentRefund
         fields = (
@@ -195,6 +207,49 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
             "currency",
             "reason",
             "processedAt",
+            "createdAt",
+        )
+
+
+class PaymentPromotionRedemptionSerializer(serializers.ModelSerializer):
+    promotionCode = serializers.CharField(source="promotion_code.code")
+    promotionName = serializers.CharField(source="promotion_code.name")
+    checkoutSessionUuid = serializers.SerializerMethodField()
+    bonusEntitlementUuid = serializers.SerializerMethodField()
+    originalAmount = serializers.IntegerField(source="original_amount")
+    discountAmount = serializers.IntegerField(source="discount_amount")
+    finalAmount = serializers.IntegerField(source="final_amount")
+    sourceType = serializers.CharField(source="source_type", allow_blank=True)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True)
+    redeemedAt = serializers.DateTimeField(source="redeemed_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    def get_checkoutSessionUuid(self, redemption):
+        if redemption.checkout_session_id is None:
+            return None
+        return redemption.checkout_session.uuid
+
+    def get_bonusEntitlementUuid(self, redemption):
+        if redemption.bonus_entitlement_id is None:
+            return None
+        return redemption.bonus_entitlement.uuid
+
+    class Meta:
+        model = PaymentPromotionRedemption
+        fields = (
+            "uuid",
+            "promotionCode",
+            "promotionName",
+            "checkoutSessionUuid",
+            "bonusEntitlementUuid",
+            "status",
+            "originalAmount",
+            "discountAmount",
+            "finalAmount",
+            "currency",
+            "sourceType",
+            "sourceId",
+            "redeemedAt",
             "createdAt",
         )
 
@@ -228,6 +283,15 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     providerFeePolicySnapshot = serializers.JSONField(source="provider_fee_policy_snapshot")
+    promotionCode = serializers.CharField(
+        source="promotion_code.code",
+        allow_blank=True,
+        allow_null=True,
+    )
+    promotionCodeSnapshot = serializers.JSONField(source="promotion_code_snapshot")
+    promotionDiscountAmount = serializers.IntegerField(source="promotion_discount_amount")
+    originalAmount = serializers.SerializerMethodField()
+    promotionRedemptions = serializers.SerializerMethodField()
     sellerAccountUuid = serializers.UUIDField(source="seller_account.uuid", allow_null=True)
     sellerAccountName = serializers.CharField(
         source="seller_account.display_name",
@@ -249,6 +313,16 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
     completedAt = serializers.DateTimeField(source="completed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
+
+    def get_checkoutSessionUuid(self, redemption):
+        if redemption.checkout_session_id is None:
+            return None
+        return redemption.checkout_session.uuid
+
+    def get_bonusEntitlementUuid(self, redemption):
+        if redemption.bonus_entitlement_id is None:
+            return None
+        return redemption.bonus_entitlement.uuid
 
     class Meta:
         model = PaymentCheckoutSession
@@ -273,6 +347,11 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "commissionPolicySnapshot",
             "providerFeePolicyCode",
             "providerFeePolicySnapshot",
+            "promotionCode",
+            "promotionCodeSnapshot",
+            "promotionDiscountAmount",
+            "originalAmount",
+            "promotionRedemptions",
             "sellerAccountUuid",
             "sellerAccountName",
             "sourceType",
@@ -292,6 +371,18 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "completedAt",
             "createdAt",
         )
+
+    def get_originalAmount(self, session):
+        return (session.metadata or {}).get("originalAmount", session.amount)
+
+    def get_promotionRedemptions(self, session):
+        return PaymentPromotionRedemptionSerializer(
+            session.promotion_redemptions.select_related(
+                "promotion_code",
+                "bonus_entitlement",
+            ),
+            many=True,
+        ).data
 
     def get_order(self, session):
         try:
@@ -460,6 +551,13 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         trim_whitespace=True,
         write_only=True,
     )
+    promotionCode = serializers.CharField(
+        max_length=40,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+        write_only=True,
+    )
     acceptedConsents = serializers.ListField(
         child=serializers.ChoiceField(choices=PaymentCheckoutConsentType.choices),
         required=False,
@@ -508,6 +606,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         scenario = validated_data.get("paymentScenario", PaymentScenario.SUCCESS)
         price_code = validated_data.get("priceCode", "")
         idempotency_key = validated_data.get("idempotencyKey", "")
+        promotion_code = validated_data.get("promotionCode", "")
         accepted_consents = validated_data.get("acceptedConsents", [])
 
         try:
@@ -517,6 +616,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     price_code=price_code,
                     scenario=scenario,
                     idempotency_key=idempotency_key,
+                    promotion_code=promotion_code,
                     accepted_consents=accepted_consents,
                     consent_ip_address=self.get_client_ip_address(),
                     consent_user_agent=self.get_user_agent(),
@@ -528,6 +628,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                 source_uuid=validated_data.get("sourceUuid"),
                 scenario=scenario,
                 idempotency_key=idempotency_key,
+                promotion_code=promotion_code,
                 accepted_consents=accepted_consents,
             )
         except PaymentCheckoutError as exc:
@@ -541,6 +642,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         scenario,
         idempotency_key,
         accepted_consents,
+        promotion_code="",
     ):
         if not source_uuid:
             raise serializers.ValidationError(
@@ -570,11 +672,26 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             post=post,
             scenario=scenario,
             idempotency_key=idempotency_key,
+            promotion_code=promotion_code,
             accepted_consents=accepted_consents,
             consent_ip_address=self.get_client_ip_address(),
             consent_user_agent=self.get_user_agent(),
             require_consents=True,
         ).session
+
+
+class PaymentPromotionCodeRedeemSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=40, trim_whitespace=True)
+
+    def save(self, **kwargs):
+        request = self.context["request"]
+        try:
+            return redeem_standalone_promotion_code(
+                user=request.user,
+                raw_code=self.validated_data["code"],
+            )
+        except PaymentCheckoutError as exc:
+            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
 
 class PaymentProviderEventSerializer(serializers.ModelSerializer):
@@ -589,6 +706,16 @@ class PaymentProviderEventSerializer(serializers.ModelSerializer):
     latestTransactionStatus = serializers.SerializerMethodField()
     processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
+
+    def get_checkoutSessionUuid(self, redemption):
+        if redemption.checkout_session_id is None:
+            return None
+        return redemption.checkout_session.uuid
+
+    def get_bonusEntitlementUuid(self, redemption):
+        if redemption.bonus_entitlement_id is None:
+            return None
+        return redemption.bonus_entitlement.uuid
 
     class Meta:
         model = PaymentProviderEvent

@@ -16,6 +16,8 @@ from .serializers import (
     PaymentDemoWebhookSerializer,
     PaymentEntitlementSerializer,
     PaymentProductSerializer,
+    PaymentPromotionCodeRedeemSerializer,
+    PaymentPromotionRedemptionSerializer,
     PaymentProviderEventSerializer,
     PaymentSubscriptionCancelSerializer,
     PaymentSubscriptionSerializer,
@@ -66,9 +68,17 @@ class PaymentCheckoutSessionListCreateView(APIView):
                 "seller_account",
                 "commission_policy",
                 "provider_fee_policy",
+                "promotion_code",
                 "order",
             )
-            .prefetch_related("transactions", "order__lines", "refunds", "consents")
+            .prefetch_related(
+                "transactions",
+                "order__lines",
+                "refunds",
+                "consents",
+                "promotion_redemptions__promotion_code",
+                "promotion_redemptions__bonus_entitlement",
+            )
         )
 
     def get(self, request):
@@ -83,6 +93,22 @@ class PaymentCheckoutSessionListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         session = serializer.save()
         response_serializer = PaymentCheckoutSessionSerializer(session)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+
+
+class PaymentPromotionCodeRedeemView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = PaymentPromotionCodeRedeemSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        redemption = serializer.save()
+        response_serializer = PaymentPromotionRedemptionSerializer(redemption)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
@@ -130,9 +156,17 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
                 "seller_account",
                 "commission_policy",
                 "provider_fee_policy",
+                "promotion_code",
                 "order",
             )
-            .prefetch_related("transactions", "order__lines", "refunds", "consents")
+            .prefetch_related(
+                "transactions",
+                "order__lines",
+                "refunds",
+                "consents",
+                "promotion_redemptions__promotion_code",
+                "promotion_redemptions__bonus_entitlement",
+            )
         )
 
 

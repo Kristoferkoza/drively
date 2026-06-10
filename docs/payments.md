@@ -19,19 +19,20 @@ Centralny system obejmuje:
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
 10. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
 11. ręczne granty dostępu dla promocji, wsparcia i danych demo,
-12. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
-13. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-14. API produktów, checkoutów, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
-15. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-16. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-17. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-18. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+12. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
+13. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
+14. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+15. API produktów, checkoutów, samodzielnej realizacji kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+16. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+17. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+18. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+19. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
 Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
 
 ## Produkty MVP
 
-Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`, tworzy przykładowy wygasły plan teorii dla użytkownika demo oraz ręczny promocyjny grant teorii, żeby można było pokazać historię zakończonego i ręcznie nadanego dostępu.
+Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`, tworzy przykładowy wygasły plan teorii dla użytkownika demo, ręczny promocyjny grant teorii oraz przykładowe kody: `THEORY20`, `MATERIAL100`, `PREMIUM3` i `KURS-TEORIA7`. Dzięki temu można pokazać historię zakończonego dostępu, ręcznie nadany dostęp, rabat w checkoutcie, pełną zniżkę, samodzielny trial Premium oraz bonus teorii po zakupie kursu.
 
 Aktualne produkty:
 
@@ -80,6 +81,7 @@ GET  /api/v1/payments/checkout-sessions/
 POST /api/v1/payments/checkout-sessions/
 GET  /api/v1/payments/checkout-sessions/<uuid>/
 GET  /api/v1/payments/entitlements/
+POST /api/v1/payments/promotion-codes/redeem/
 GET  /api/v1/payments/subscriptions/
 POST /api/v1/payments/subscriptions/<uuid>/cancel/
 GET  /api/v1/payments/access/
@@ -94,12 +96,13 @@ python manage.py expire_payment_subscriptions --batch-size 100
 
 Komendy są przeznaczone do uruchamiania cyklicznego w środowisku developerskim lub docelowo przez scheduler. Pierwsza zamyka przeterminowane checkouty oczekujące na płatność, a druga wygasza aktywne subskrypcje, których opłacony okres już się zakończył.
 
-Checkout planu subskrypcyjnego:
+Checkout planu subskrypcyjnego z opcjonalnym kodem promocyjnym:
 
 ```json
 {
   "priceCode": "theory-monthly",
   "idempotencyKey": "checkout-unique-click-id",
+  "promotionCode": "THEORY20",
   "acceptedConsents": [
     "TERMS_AND_CONDITIONS",
     "REFUND_POLICY",
@@ -123,6 +126,17 @@ Checkout płatnego materiału w Strefie kierowcy:
   ]
 }
 ```
+
+
+Samodzielna realizacja kodu bonusowego, który nie tworzy checkoutu, tylko nadaje dostęp promocyjny:
+
+```json
+{
+  "code": "PREMIUM3"
+}
+```
+
+Kody promocyjne obsługują kilka wariantów: rabat procentowy, rabat kwotowy, `100%` zniżki, samodzielny grant dostępu oraz bonusowy dostęp po zakupie. Przykład: kod przy zakupie kursu może nie obniżać ceny, ale po statusie `SUCCEEDED` nadać użytkownikowi `7` dni teorii. Checkout zapisuje `promotion_code`, `promotion_discount_amount`, snapshot kodu oraz `PaymentPromotionRedemption`, więc późniejsza zmiana zasad kampanii nie zmienia historii zamówienia.
 
 Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 
@@ -163,7 +177,7 @@ Płatność nie powinna bezpośrednio sterować UI. Udany checkout tworzy uprawn
 - `driver_zone.material.<uuid>` - dożywotni dostęp do konkretnego materiału,
 - `course.enrollment.<uuid>` - audytowe uprawnienie powiązane z zapisem na kurs.
 
-`PaymentEntitlement` rozróżnia teraz źródło nadania w `grant_source`: `CHECKOUT`, `MANUAL`, `PROMOTION` albo `SUPPORT`. Checkouty zapisują `CHECKOUT` i provider reference, a serwis `grant_manual_entitlement()` pozwala nadać dostęp bez płatności z powodem, referencją, opcjonalnym administratorem oraz zdarzeniem audytowym `PaymentProviderEvent` z providerem `MANUAL`. Dzięki temu promocje, granty supportu i korekty obsługi są widoczne inaczej niż zakupione dostępy.
+`PaymentEntitlement` rozróżnia teraz źródło nadania w `grant_source`: `CHECKOUT`, `MANUAL`, `PROMOTION` albo `SUPPORT`. Checkouty zapisują `CHECKOUT` i provider reference, a serwis `grant_manual_entitlement()` pozwala nadać dostęp bez płatności z powodem, referencją, opcjonalnym administratorem oraz zdarzeniem audytowym `PaymentProviderEvent` z providerem `MANUAL`. `PaymentPromotionCode` korzysta z tego samego mechanizmu dla samodzielnych kodów i bonusów po zakupie, ale dodatkowo zapisuje realizację kodu w `PaymentPromotionRedemption`. Dzięki temu promocje, granty supportu i korekty obsługi są widoczne inaczej niż zakupione dostępy.
 
 Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczególnie dla modułu teorii i płatnych materiałów.
 

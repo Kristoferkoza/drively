@@ -1,12 +1,23 @@
 from datetime import timedelta
+from decimal import Decimal
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
-from apps.payments.models import PaymentEntitlement, PaymentSubscription
+from apps.payments.choices import PaymentProductType, PaymentPromotionDiscountType
+from apps.payments.constants import (
+    COURSE_ENROLLMENT_PRODUCT_CODE,
+    PREMIUM_ACCESS_ENTITLEMENT,
+    THEORY_ACCESS_ENTITLEMENT,
+)
+from apps.payments.models import (
+    PaymentEntitlement,
+    PaymentProduct,
+    PaymentPromotionCode,
+    PaymentSubscription,
+)
 from apps.payments.services import (
     create_checkout_session_for_price,
     expire_payment_subscriptions,
@@ -26,6 +37,131 @@ from .theory import (
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 
+def create_demo_promotion_codes(*, now):
+    theory_product = PaymentProduct.objects.filter(
+        product_type=PaymentProductType.THEORY_ACCESS,
+        is_active=True,
+    ).first()
+    premium_product = PaymentProduct.objects.filter(
+        product_type=PaymentProductType.PREMIUM_ACCESS,
+        is_active=True,
+    ).first()
+    course_product = PaymentProduct.objects.filter(code=COURSE_ENROLLMENT_PRODUCT_CODE).first()
+
+    PaymentPromotionCode.objects.update_or_create(
+        code="THEORY20",
+        defaults={
+            "name": "20% rabatu na teorię",
+            "description": "Kod demonstracyjny obniżający cenę planów teorii o 20%.",
+            "discount_type": PaymentPromotionDiscountType.PERCENTAGE,
+            "discount_percent": Decimal("20.00"),
+            "discount_amount": 0,
+            "currency": "PLN",
+            "minimum_amount": 0,
+            "requires_purchase": True,
+            "applies_to_product_type": PaymentProductType.THEORY_ACCESS,
+            "applies_to_product": None,
+            "applies_to_price": None,
+            "source_type": "",
+            "source_id": "",
+            "bonus_product": None,
+            "bonus_entitlement_code": "",
+            "bonus_entitlement_label": "",
+            "bonus_duration_days": None,
+            "max_redemptions": None,
+            "max_redemptions_per_user": 3,
+            "starts_at": now - timedelta(days=1),
+            "ends_at": now + timedelta(days=60),
+            "is_active": True,
+            "metadata": {"demoSeed": True, "campaign": "theory-discount-demo"},
+        },
+    )
+    PaymentPromotionCode.objects.update_or_create(
+        code="MATERIAL100",
+        defaults={
+            "name": "Darmowy materiał edukacyjny",
+            "description": "Kod demonstracyjny obniżający zakup materiału do 0 PLN.",
+            "discount_type": PaymentPromotionDiscountType.PERCENTAGE,
+            "discount_percent": Decimal("100.00"),
+            "discount_amount": 0,
+            "currency": "PLN",
+            "minimum_amount": 0,
+            "requires_purchase": True,
+            "applies_to_product_type": PaymentProductType.DRIVER_ZONE_MATERIAL,
+            "applies_to_product": None,
+            "applies_to_price": None,
+            "source_type": "",
+            "source_id": "",
+            "bonus_product": None,
+            "bonus_entitlement_code": "",
+            "bonus_entitlement_label": "",
+            "bonus_duration_days": None,
+            "max_redemptions": 200,
+            "max_redemptions_per_user": 1,
+            "starts_at": now - timedelta(days=1),
+            "ends_at": now + timedelta(days=30),
+            "is_active": True,
+            "metadata": {"demoSeed": True, "campaign": "material-free-demo"},
+        },
+    )
+    PaymentPromotionCode.objects.update_or_create(
+        code="PREMIUM3",
+        defaults={
+            "name": "3 dni Premium za darmo",
+            "description": "Samodzielny kod demonstracyjny nadający krótki dostęp Premium.",
+            "discount_type": PaymentPromotionDiscountType.NONE,
+            "discount_percent": Decimal("0.00"),
+            "discount_amount": 0,
+            "currency": "PLN",
+            "minimum_amount": 0,
+            "requires_purchase": False,
+            "applies_to_product_type": "",
+            "applies_to_product": premium_product,
+            "applies_to_price": None,
+            "source_type": "",
+            "source_id": "",
+            "bonus_product": premium_product,
+            "bonus_entitlement_code": PREMIUM_ACCESS_ENTITLEMENT,
+            "bonus_entitlement_label": "Promocyjny Premium 3 dni",
+            "bonus_duration_days": 3,
+            "max_redemptions": 500,
+            "max_redemptions_per_user": 1,
+            "starts_at": now - timedelta(days=1),
+            "ends_at": now + timedelta(days=90),
+            "is_active": True,
+            "metadata": {"demoSeed": True, "campaign": "premium-trial-demo"},
+        },
+    )
+    PaymentPromotionCode.objects.update_or_create(
+        code="KURS-TEORIA7",
+        defaults={
+            "name": "Tydzień teorii po zakupie kursu",
+            "description": "Kod demonstracyjny dodający bonusowy dostęp do teorii po zakupie kursu.",
+            "discount_type": PaymentPromotionDiscountType.NONE,
+            "discount_percent": Decimal("0.00"),
+            "discount_amount": 0,
+            "currency": "PLN",
+            "minimum_amount": 0,
+            "requires_purchase": True,
+            "applies_to_product_type": PaymentProductType.COURSE_ENROLLMENT,
+            "applies_to_product": course_product,
+            "applies_to_price": None,
+            "source_type": "",
+            "source_id": "",
+            "bonus_product": theory_product,
+            "bonus_entitlement_code": THEORY_ACCESS_ENTITLEMENT,
+            "bonus_entitlement_label": "Bonusowa teoria po zakupie kursu",
+            "bonus_duration_days": 7,
+            "max_redemptions": None,
+            "max_redemptions_per_user": 1,
+            "starts_at": now - timedelta(days=1),
+            "ends_at": now + timedelta(days=120),
+            "is_active": True,
+            "metadata": {"demoSeed": True, "campaign": "course-theory-bonus-demo"},
+        },
+    )
+
+
 @transaction.atomic
 def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     if not skip_offers:
@@ -42,6 +178,7 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     reset_demo_users()
     sync_payment_catalog()
     now = timezone.now()
+    create_demo_promotion_codes(now=now)
     users = create_demo_users()
 
     create_demo_school_data(

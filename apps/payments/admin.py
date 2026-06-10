@@ -9,6 +9,8 @@ from .models import (
     PaymentOrderLine,
     PaymentPayout,
     PaymentPrice,
+    PaymentPromotionCode,
+    PaymentPromotionRedemption,
     PaymentProviderEvent,
     PaymentProviderFeePolicy,
     PaymentProduct,
@@ -101,6 +103,53 @@ class PaymentProviderFeePolicyAdmin(admin.ModelAdmin):
     readonly_fields = ("uuid", "created_at", "updated_at")
 
 
+@admin.register(PaymentPromotionCode)
+class PaymentPromotionCodeAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "name",
+        "discount_type",
+        "discount_percent",
+        "discount_amount",
+        "requires_purchase",
+        "bonus_entitlement_code",
+        "max_redemptions",
+        "redeemed_count",
+        "is_active",
+    )
+    list_filter = (
+        "discount_type",
+        "requires_purchase",
+        "applies_to_product_type",
+        "currency",
+        "is_active",
+    )
+    search_fields = ("code", "name", "description", "source_type", "source_id")
+    readonly_fields = ("uuid", "redeemed_count", "created_at", "updated_at")
+
+
+@admin.register(PaymentPromotionRedemption)
+class PaymentPromotionRedemptionAdmin(admin.ModelAdmin):
+    list_display = (
+        "promotion_code",
+        "user",
+        "status",
+        "original_amount",
+        "discount_amount",
+        "final_amount",
+        "bonus_entitlement",
+        "redeemed_at",
+    )
+    list_filter = ("status", "currency", "promotion_code__discount_type")
+    search_fields = (
+        "promotion_code__code",
+        "promotion_code__name",
+        "user__email",
+        "checkout_session__provider_reference",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
 @admin.register(PaymentCheckoutSession)
 class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
     list_display = (
@@ -113,6 +162,8 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "platform_fee_amount",
         "provider_fee_amount",
         "seller_amount",
+        "promotion_code",
+        "promotion_discount_amount",
         "commission_policy",
         "provider_fee_policy",
         "seller_account",
@@ -125,12 +176,14 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "product__product_type",
         "commission_policy",
         "provider_fee_policy",
+        "promotion_code",
         "seller_account__account_type",
         "source_type",
     )
     search_fields = (
         "provider_reference",
         "idempotency_key",
+        "promotion_code__code",
         "user__email",
         "source_label",
         "source_id",

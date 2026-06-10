@@ -22,6 +22,8 @@ from .choices import (
     PaymentOrderStatus,
     PaymentPayoutStatus,
     PaymentProductType,
+    PaymentPromotionDiscountType,
+    PaymentPromotionRedemptionStatus,
     PaymentRefundStatus,
     PaymentProvider,
     PaymentProviderEventStatus,
@@ -51,6 +53,8 @@ from .models import (
     PaymentOrderLine,
     PaymentPayout,
     PaymentPrice,
+    PaymentPromotionCode,
+    PaymentPromotionRedemption,
     PaymentProviderEvent,
     PaymentProviderFeePolicy,
     PaymentProduct,
@@ -144,6 +148,42 @@ class ProviderFeeCalculation:
         }
 
 
+
+@dataclass(frozen=True)
+class PromotionCalculation:
+    promotion_code: PaymentPromotionCode | None
+    original_amount: int
+    discount_amount: int
+    final_amount: int
+
+    @property
+    def snapshot(self) -> dict:
+        promotion = self.promotion_code
+        if promotion is None:
+            return {
+                "code": "",
+                "name": "",
+                "discountType": PaymentPromotionDiscountType.NONE,
+                "discountPercent": "0.00",
+                "discountAmount": 0,
+                "bonusEntitlementCode": "",
+                "bonusEntitlementLabel": "",
+                "bonusDurationDays": None,
+                "requiresPurchase": True,
+            }
+        return {
+            "code": promotion.code,
+            "name": promotion.name,
+            "discountType": promotion.discount_type,
+            "discountPercent": str(promotion.discount_percent),
+            "discountAmount": promotion.discount_amount,
+            "bonusEntitlementCode": promotion.bonus_entitlement_code,
+            "bonusEntitlementLabel": promotion.bonus_entitlement_label,
+            "bonusDurationDays": promotion.bonus_duration_days,
+            "requiresPurchase": promotion.requires_purchase,
+        }
+
+
 class PaymentCheckoutError(ValueError):
     pass
 
@@ -156,6 +196,10 @@ def build_provider_reference() -> str:
 
 def normalize_idempotency_key(value) -> str:
     return str(value or "").strip()[:120]
+
+
+def normalize_promotion_code(value) -> str:
+    return str(value or "").strip().upper()[:40]
 
 
 def normalize_checkout_consent_types(value) -> set[str]:
@@ -301,15 +345,18 @@ def ensure_idempotent_checkout_matches_request(
     session: PaymentCheckoutSession,
     product: PaymentProduct,
     price: PaymentPrice | None,
+    promotion_code: PaymentPromotionCode | None,
     amount: int,
     currency: str,
     source_type: str,
     source_id: str,
 ) -> None:
     price_id = price.id if price is not None else None
+    promotion_code_id = promotion_code.id if promotion_code is not None else None
     if (
         session.product_id != product.id
         or session.price_id != price_id
+        or session.promotion_code_id != promotion_code_id
         or session.amount != amount
         or session.currency != currency
         or session.source_type != source_type
@@ -344,6 +391,162 @@ def calculate_proportional_amount(*, base_amount: int, amount: int, total_amount
         rounding=ROUND_HALF_UP,
     )
     return int(proportional)
+
+
+def calculate_percentage_discount(amount: int, discount_percent: Decimal) -> int:
+    discount = (Decimal(amount) * discount_percent / Decimal("100")).quantize(
+        Decimal("1"),
+        rounding=ROUND_HALF_UP,
+    )
+    return int(discount)
+
+
+def promotion_code_matches_checkout(
+    *,
+    promotion_code: PaymentPromotionCode,
+    product: PaymentProduct,
+    price: PaymentPrice | None,
+    amount: int,
+    currency: str,
+    source_type: str,
+    source_id: str,
+    requires_purchase: bool,
+    at=None,
+) -> bool:
+    current_time = at or timezone.now()
+    if not promotion_code.is_active:
+        return False
+    if promotion_code.starts_at > current_time:
+        return False
+    if promotion_code.ends_at and promotion_code.ends_at <= current_time:
+        return False
+    if promotion_code.requires_purchase != requires_purchase:
+        return False
+    if promotion_code.currency != currency:
+        return False
+    if promotion_code.minimum_amount and amount < promotion_code.minimum_amount:
+        return False
+    if promotion_code.applies_to_product_type and (
+        promotion_code.applies_to_product_type != product.product_type
+    ):
+        return False
+    if promotion_code.applies_to_product_id and promotion_code.applies_to_product_id != product.id:
+        return False
+    if price is not None and promotion_code.applies_to_price_id and (
+        promotion_code.applies_to_price_id != price.id
+    ):
+        return False
+    if price is None and promotion_code.applies_to_price_id:
+        return False
+    if promotion_code.source_type and promotion_code.source_type != source_type:
+        return False
+    if promotion_code.source_id and promotion_code.source_id != source_id:
+        return False
+    if promotion_code.max_redemptions is not None and (
+        promotion_code.redeemed_count >= promotion_code.max_redemptions
+    ):
+        return False
+    return True
+
+
+def get_promotion_code_or_none(raw_code: str) -> PaymentPromotionCode | None:
+    normalized_code = normalize_promotion_code(raw_code)
+    if not normalized_code:
+        return None
+    return PaymentPromotionCode.objects.filter(code=normalized_code).first()
+
+
+def validate_promotion_code_usage(
+    *,
+    promotion_code: PaymentPromotionCode,
+    user,
+    product: PaymentProduct,
+    price: PaymentPrice | None,
+    amount: int,
+    currency: str,
+    source_type: str,
+    source_id: str,
+    requires_purchase: bool,
+) -> None:
+    if not promotion_code_matches_checkout(
+        promotion_code=promotion_code,
+        product=product,
+        price=price,
+        amount=amount,
+        currency=currency,
+        source_type=source_type,
+        source_id=source_id,
+        requires_purchase=requires_purchase,
+    ):
+        raise PaymentCheckoutError("Kod promocyjny nie jest dostępny dla tej płatności.")
+
+    if promotion_code.max_redemptions_per_user:
+        user_redemptions = PaymentPromotionRedemption.objects.filter(
+            promotion_code=promotion_code,
+            user=user,
+            status__in=(
+                PaymentPromotionRedemptionStatus.APPLIED,
+                PaymentPromotionRedemptionStatus.REDEEMED,
+            ),
+        ).count()
+        if user_redemptions >= promotion_code.max_redemptions_per_user:
+            raise PaymentCheckoutError(
+                "Kod promocyjny został już wykorzystany przez tego użytkownika."
+            )
+
+
+def calculate_promotion(
+    *,
+    raw_code: str,
+    user,
+    product: PaymentProduct,
+    price: PaymentPrice | None,
+    amount: int,
+    currency: str,
+    source_type: str = "",
+    source_id: str = "",
+    requires_purchase: bool = True,
+) -> PromotionCalculation:
+    promotion_code = get_promotion_code_or_none(raw_code)
+    if promotion_code is None:
+        if normalize_promotion_code(raw_code):
+            raise PaymentCheckoutError("Kod promocyjny nie istnieje albo jest nieaktywny.")
+        return PromotionCalculation(
+            promotion_code=None,
+            original_amount=amount,
+            discount_amount=0,
+            final_amount=amount,
+        )
+
+    validate_promotion_code_usage(
+        promotion_code=promotion_code,
+        user=user,
+        product=product,
+        price=price,
+        amount=amount,
+        currency=currency,
+        source_type=source_type,
+        source_id=source_id,
+        requires_purchase=requires_purchase,
+    )
+
+    if promotion_code.discount_type == PaymentPromotionDiscountType.PERCENTAGE:
+        discount_amount = calculate_percentage_discount(
+            amount,
+            promotion_code.discount_percent,
+        )
+    elif promotion_code.discount_type == PaymentPromotionDiscountType.FIXED_AMOUNT:
+        discount_amount = promotion_code.discount_amount
+    else:
+        discount_amount = 0
+
+    discount_amount = min(max(0, discount_amount), amount)
+    return PromotionCalculation(
+        promotion_code=promotion_code,
+        original_amount=amount,
+        discount_amount=discount_amount,
+        final_amount=amount - discount_amount,
+    )
 
 
 def resolve_commission_policy(
@@ -657,6 +860,7 @@ def create_checkout_session_for_price(
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
     idempotency_key: str = "",
+    promotion_code: str = "",
     accepted_consents=None,
     consent_ip_address: str = "",
     consent_user_agent: str = "",
@@ -677,6 +881,7 @@ def create_checkout_session_for_price(
         seller_account=seller_account,
         metadata=metadata,
         idempotency_key=idempotency_key,
+        promotion_code=promotion_code,
         accepted_consents=accepted_consents,
         consent_ip_address=consent_ip_address,
         consent_user_agent=consent_user_agent,
@@ -697,6 +902,7 @@ def create_dynamic_checkout_session(
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
     idempotency_key: str = "",
+    promotion_code: str = "",
     accepted_consents=None,
     consent_ip_address: str = "",
     consent_user_agent: str = "",
@@ -717,6 +923,7 @@ def create_dynamic_checkout_session(
         seller_account=seller_account,
         metadata=metadata,
         idempotency_key=idempotency_key,
+        promotion_code=promotion_code,
         accepted_consents=accepted_consents,
         consent_ip_address=consent_ip_address,
         consent_user_agent=consent_user_agent,
@@ -740,6 +947,7 @@ def create_checkout_session(
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
     idempotency_key: str = "",
+    promotion_code: str = "",
     accepted_consents=None,
     consent_ip_address: str = "",
     consent_user_agent: str = "",
@@ -747,6 +955,18 @@ def create_checkout_session(
 ) -> CheckoutResult:
     scenario = normalize_payment_scenario(scenario)
     idempotency_key = normalize_idempotency_key(idempotency_key)
+    promotion = calculate_promotion(
+        raw_code=promotion_code,
+        user=user,
+        product=product,
+        price=price,
+        amount=amount,
+        currency=currency,
+        source_type=source_type,
+        source_id=source_id,
+        requires_purchase=True,
+    )
+    amount = promotion.final_amount
     if idempotency_key:
         existing_session = (
             PaymentCheckoutSession.objects.select_related(
@@ -763,6 +983,7 @@ def create_checkout_session(
                 session=existing_session,
                 product=product,
                 price=price,
+                promotion_code=promotion.promotion_code,
                 amount=amount,
                 currency=currency,
                 source_type=source_type,
@@ -812,6 +1033,9 @@ def create_checkout_session(
         commission_policy_snapshot=commission.snapshot,
         provider_fee_policy=provider_fee.policy,
         provider_fee_policy_snapshot=provider_fee.snapshot,
+        promotion_code=promotion.promotion_code,
+        promotion_code_snapshot=promotion.snapshot,
+        promotion_discount_amount=promotion.discount_amount,
         platform_commission_rate=commission.rate,
         source_type=source_type,
         source_id=source_id,
@@ -819,7 +1043,12 @@ def create_checkout_session(
         failure_reason=provider_status["failure_reason"],
         completed_at=provider_status["completed_at"],
         expires_at=timezone.now() + timedelta(minutes=30),
-        metadata=metadata or {},
+        metadata={
+            **(metadata or {}),
+            "originalAmount": promotion.original_amount,
+            "promotionDiscountAmount": promotion.discount_amount,
+            "promotionCode": promotion.promotion_code.code if promotion.promotion_code else "",
+        },
     )
     record_provider_event(
         event_type=PaymentProviderEventType.CHECKOUT_CREATED,
@@ -842,6 +1071,8 @@ def create_checkout_session(
             if session.provider_fee_policy_id
             else "",
             "providerFeeAmount": session.provider_fee_amount,
+            "promotionCode": session.promotion_code.code if session.promotion_code_id else "",
+            "promotionDiscountAmount": session.promotion_discount_amount,
         },
     )
     record_checkout_consents(
@@ -850,13 +1081,178 @@ def create_checkout_session(
         ip_address=consent_ip_address,
         user_agent=consent_user_agent,
     )
+    create_promotion_redemption_for_session(session=session, promotion=promotion)
     ensure_order_for_session(session)
     create_transaction_for_session(session, provider_status=provider_status)
 
     if session.status == CheckoutSessionStatus.SUCCEEDED:
         grant_entitlements_for_session(session)
+    elif is_terminal_checkout_status(session.status):
+        cancel_promotion_redemptions_for_session(
+            session=session,
+            reason=session.failure_reason or session.status,
+        )
 
     return CheckoutResult(session=session)
+
+
+def create_promotion_redemption_for_session(
+    *,
+    session: PaymentCheckoutSession,
+    promotion: PromotionCalculation,
+) -> PaymentPromotionRedemption | None:
+    if promotion.promotion_code is None:
+        return None
+
+    redemption, _created = PaymentPromotionRedemption.objects.update_or_create(
+        promotion_code=promotion.promotion_code,
+        checkout_session=session,
+        defaults={
+            "user": session.user,
+            "status": PaymentPromotionRedemptionStatus.APPLIED,
+            "original_amount": promotion.original_amount,
+            "discount_amount": promotion.discount_amount,
+            "final_amount": promotion.final_amount,
+            "currency": session.currency,
+            "source_type": session.source_type,
+            "source_id": session.source_id,
+            "metadata": {
+                "checkoutSessionUuid": str(session.uuid),
+                "providerReference": session.provider_reference,
+                "priceCode": session.price.code if session.price_id else "",
+                "productCode": session.product.code,
+                "promotionSnapshot": promotion.snapshot,
+            },
+        },
+    )
+    return redemption
+
+
+def mark_promotion_redemption_redeemed(
+    *,
+    redemption: PaymentPromotionRedemption,
+    bonus_entitlement: PaymentEntitlement | None = None,
+) -> None:
+    if redemption.status == PaymentPromotionRedemptionStatus.REDEEMED:
+        return
+
+    now = timezone.now()
+    redemption.status = PaymentPromotionRedemptionStatus.REDEEMED
+    redemption.redeemed_at = now
+    if bonus_entitlement is not None:
+        redemption.bonus_entitlement = bonus_entitlement
+    redemption.save(
+        update_fields=(
+            "status",
+            "redeemed_at",
+            "bonus_entitlement",
+            "updated_at",
+        )
+    )
+    PaymentPromotionCode.objects.filter(pk=redemption.promotion_code_id).update(
+        redeemed_count=models.F("redeemed_count") + 1,
+        updated_at=now,
+    )
+
+
+def grant_promotion_bonus_for_redemption(
+    *,
+    redemption: PaymentPromotionRedemption,
+    session: PaymentCheckoutSession,
+) -> PaymentEntitlement | None:
+    promotion = redemption.promotion_code
+    if not promotion.bonus_entitlement_code:
+        mark_promotion_redemption_redeemed(redemption=redemption)
+        record_provider_event(
+            provider=PaymentProvider.MANUAL,
+            event_type=PaymentProviderEventType.PROMOTION_REDEEMED,
+            event_id=f"PROMO:{promotion.code}:{redemption.uuid}:REDEEMED",
+            checkout_session=session,
+            payload={
+                "promotionCode": promotion.code,
+                "redemptionUuid": str(redemption.uuid),
+                "checkoutSessionUuid": str(session.uuid),
+                "discountAmount": redemption.discount_amount,
+                "bonusEntitlementUuid": None,
+                "bonusEntitlementCode": "",
+            },
+        )
+        return None
+
+    starts_at = session.completed_at or timezone.now()
+    expires_at = (
+        starts_at + timedelta(days=promotion.bonus_duration_days)
+        if promotion.bonus_duration_days
+        else None
+    )
+    entitlement = grant_manual_entitlement(
+        user=session.user,
+        code=promotion.bonus_entitlement_code,
+        label=promotion.bonus_entitlement_label or promotion.name,
+        product=promotion.bonus_product,
+        starts_at=starts_at,
+        expires_at=expires_at,
+        reason=f"Bonus z kodu promocyjnego {promotion.code}",
+        reference=promotion.code,
+        metadata={
+            "promotionCode": promotion.code,
+            "checkoutSessionUuid": str(session.uuid),
+            "promotionRedemptionUuid": str(redemption.uuid),
+        },
+        grant_source=PaymentEntitlementGrantSource.PROMOTION,
+    )
+    mark_promotion_redemption_redeemed(
+        redemption=redemption,
+        bonus_entitlement=entitlement,
+    )
+    record_provider_event(
+        provider=PaymentProvider.MANUAL,
+        event_type=PaymentProviderEventType.PROMOTION_REDEEMED,
+        event_id=f"PROMO:{promotion.code}:{redemption.uuid}:REDEEMED",
+        checkout_session=session,
+        payload={
+            "promotionCode": promotion.code,
+            "redemptionUuid": str(redemption.uuid),
+            "checkoutSessionUuid": str(session.uuid),
+            "discountAmount": redemption.discount_amount,
+            "bonusEntitlementUuid": str(entitlement.uuid),
+            "bonusEntitlementCode": entitlement.code,
+        },
+    )
+    return entitlement
+
+
+def redeem_promotions_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
+    bonus_entitlements = []
+    redemptions = session.promotion_redemptions.select_related(
+        "promotion_code",
+        "promotion_code__bonus_product",
+    ).filter(status=PaymentPromotionRedemptionStatus.APPLIED)
+    for redemption in redemptions:
+        bonus_entitlement = grant_promotion_bonus_for_redemption(
+            redemption=redemption,
+            session=session,
+        )
+        if bonus_entitlement is not None:
+            bonus_entitlements.append(bonus_entitlement)
+    return bonus_entitlements
+
+
+def cancel_promotion_redemptions_for_session(
+    *,
+    session: PaymentCheckoutSession,
+    reason: str = "",
+) -> None:
+    now = timezone.now()
+    for redemption in session.promotion_redemptions.filter(
+        status=PaymentPromotionRedemptionStatus.APPLIED,
+    ):
+        metadata = dict(redemption.metadata or {})
+        metadata["cancelledAt"] = now.isoformat()
+        metadata["cancelledReason"] = reason
+        redemption.status = PaymentPromotionRedemptionStatus.CANCELLED
+        redemption.metadata = metadata
+        redemption.save(update_fields=("status", "metadata", "updated_at"))
 
 
 def get_order_status_for_checkout_status(status: str) -> str:
@@ -1176,6 +1572,10 @@ def expire_checkout_session(
         expired_at=expired_at,
     )
     order = ensure_order_for_session(session)
+    cancel_promotion_redemptions_for_session(
+        session=session,
+        reason=session.failure_reason,
+    )
     record_provider_event(
         event_type=PaymentProviderEventType.CHECKOUT_EXPIRED,
         event_id=f"{session.provider_reference}:CHECKOUT_EXPIRED:auto-expire",
@@ -1304,6 +1704,11 @@ def process_demo_checkout_webhook_event(
 
     if session.status == CheckoutSessionStatus.SUCCEEDED:
         grant_entitlements_for_session(session)
+    elif is_terminal_checkout_status(session.status):
+        cancel_promotion_redemptions_for_session(
+            session=session,
+            reason=session.failure_reason or session.status,
+        )
 
     event.transaction = payment_transaction
     event.status = PaymentProviderEventStatus.PROCESSED
@@ -1415,7 +1820,10 @@ def create_transaction_for_session(
 
 def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
     if session.access_granted:
-        return list(session.entitlements.all())
+        return [
+            *list(session.entitlements.all()),
+            *redeem_promotions_for_session(session),
+        ]
 
     product = session.product
     entitlements = []
@@ -1473,6 +1881,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
         session.save(update_fields=("access_granted", "updated_at"))
 
     create_subscription_for_session(session=session, expires_at=expires_at)
+    entitlements.extend(redeem_promotions_for_session(session))
 
     return entitlements
 
@@ -1959,6 +2368,82 @@ def create_demo_refund_for_session(
     revoke_access_after_full_refund(session)
     return refund
 
+@transaction.atomic
+def redeem_standalone_promotion_code(
+    *,
+    user,
+    raw_code: str,
+) -> PaymentPromotionRedemption:
+    promotion = get_promotion_code_or_none(raw_code)
+    if promotion is None or promotion.requires_purchase:
+        raise PaymentCheckoutError("Kod promocyjny nie jest dostępny jako samodzielny grant.")
+    if not promotion.bonus_entitlement_code:
+        raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
+
+    product = promotion.bonus_product or promotion.applies_to_product
+    validate_promotion_code_usage(
+        promotion_code=promotion,
+        user=user,
+        product=product or PaymentProduct.objects.filter(is_active=True).first(),
+        price=None,
+        amount=0,
+        currency=promotion.currency,
+        source_type="",
+        source_id="",
+        requires_purchase=False,
+    )
+
+    now = timezone.now()
+    expires_at = (
+        now + timedelta(days=promotion.bonus_duration_days)
+        if promotion.bonus_duration_days
+        else None
+    )
+    redemption = PaymentPromotionRedemption.objects.create(
+        promotion_code=promotion,
+        user=user,
+        status=PaymentPromotionRedemptionStatus.APPLIED,
+        original_amount=0,
+        discount_amount=0,
+        final_amount=0,
+        currency=promotion.currency,
+        metadata={"standaloneGrant": True, "promotionCode": promotion.code},
+    )
+    entitlement = grant_manual_entitlement(
+        user=user,
+        code=promotion.bonus_entitlement_code,
+        label=promotion.bonus_entitlement_label or promotion.name,
+        product=promotion.bonus_product,
+        starts_at=now,
+        expires_at=expires_at,
+        reason=f"Samodzielny kod promocyjny {promotion.code}",
+        reference=promotion.code,
+        metadata={
+            "promotionCode": promotion.code,
+            "promotionRedemptionUuid": str(redemption.uuid),
+            "standaloneGrant": True,
+        },
+        grant_source=PaymentEntitlementGrantSource.PROMOTION,
+    )
+    mark_promotion_redemption_redeemed(
+        redemption=redemption,
+        bonus_entitlement=entitlement,
+    )
+    record_provider_event(
+        provider=PaymentProvider.MANUAL,
+        event_type=PaymentProviderEventType.PROMOTION_REDEEMED,
+        event_id=f"PROMO:{promotion.code}:{redemption.uuid}:STANDALONE",
+        payload={
+            "promotionCode": promotion.code,
+            "redemptionUuid": str(redemption.uuid),
+            "bonusEntitlementUuid": str(entitlement.uuid),
+            "bonusEntitlementCode": entitlement.code,
+            "standaloneGrant": True,
+        },
+    )
+    return redemption
+
+
 def get_driver_zone_material_entitlement_code(source_id: str) -> str:
     return f"driver_zone.material.{source_id}"
 
@@ -2040,6 +2525,7 @@ def create_course_enrollment_checkout(
     amount: int,
     scenario=PaymentScenario.SUCCESS,
     idempotency_key: str = "",
+    promotion_code: str = "",
 ) -> CheckoutResult:
     return create_dynamic_checkout_session(
         user=user,
@@ -2057,6 +2543,7 @@ def create_course_enrollment_checkout(
             "commissionPolicyHint": "course-enrollment-default",
         },
         idempotency_key=idempotency_key,
+        promotion_code=promotion_code,
     )
 
 
@@ -2066,6 +2553,7 @@ def create_driver_zone_material_checkout(
     post,
     scenario=PaymentScenario.SUCCESS,
     idempotency_key: str = "",
+    promotion_code: str = "",
     accepted_consents=None,
     consent_ip_address: str = "",
     consent_user_agent: str = "",
@@ -2086,6 +2574,7 @@ def create_driver_zone_material_checkout(
         seller_account=ensure_driver_zone_material_seller_account(post),
         metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
         idempotency_key=idempotency_key,
+        promotion_code=promotion_code,
         accepted_consents=accepted_consents,
         consent_ip_address=consent_ip_address,
         consent_user_agent=consent_user_agent,

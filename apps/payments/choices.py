@@ -140,6 +140,18 @@ class PaymentProviderEventStatus(models.TextChoices):
     FAILED = "FAILED", "Błąd"
 
 
+class PaymentPromotionDiscountType(models.TextChoices):
+    NONE = "NONE", "Bez rabatu"
+    PERCENTAGE = "PERCENTAGE", "Rabat procentowy"
+    FIXED_AMOUNT = "FIXED_AMOUNT", "Rabat kwotowy"
+
+
+class PaymentPromotionRedemptionStatus(models.TextChoices):
+    APPLIED = "APPLIED", "Zastosowany"
+    REDEEMED = "REDEEMED", "Zrealizowany"
+    CANCELLED = "CANCELLED", "Anulowany"
+
+
 class PaymentProviderEventType(models.TextChoices):
     CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
     CHECKOUT_SUCCEEDED = "CHECKOUT_SUCCEEDED", "Checkout opłacony"
@@ -152,5 +164,6 @@ class PaymentProviderEventType(models.TextChoices):
     SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"
     SUBSCRIPTION_CANCELLED = "SUBSCRIPTION_CANCELLED", "Anulowanie odnowienia subskrypcji"
     SUBSCRIPTION_EXPIRED = "SUBSCRIPTION_EXPIRED", "Wygaśnięcie subskrypcji"
+    PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Realizacja promocji"
     REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
     REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"

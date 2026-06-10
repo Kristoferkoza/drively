@@ -36,6 +36,13 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         required=False,
         write_only=True,
     )
+    promotionCode = serializers.CharField(
+        max_length=40,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+        write_only=True,
+    )
 
     default_error_messages = {
         "terms_required": "Zaakceptuj regulamin i politykę zwrotów, aby zapisać się na kurs.",
@@ -126,6 +133,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             course_offer=offer,
             amount=total_price,
             scenario=payment_scenario,
+            promotion_code=validated_data.get("promotionCode", ""),
         ).session
         payment = CoursePayment.objects.create(
             user=request.user,
