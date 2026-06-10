@@ -27,9 +27,10 @@ Wdrożony frontend obejmuje:
 17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
 18. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności,
 19. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
-20. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`.
+20. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
+21. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`.
 
-Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
+Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka bez ręcznego reloadu.
 
 ## Checkout z frontendu
 
@@ -140,7 +141,7 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
-Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
+Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku albo przyszłym powrocie z operatora. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 
 ## Course checkout flow
 

@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza checkout o wymagane zgody dla subskrypcji i treści cyfrowych, pokazuje zaakceptowane zgody na stronie `/platnosci/[sessionUuid]` oraz doprecyzowuje anulowanie odnowienia subskrypcji bez automatycznego zwrotu. Wcześniejsze etapy dodały status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, zwroty i klucze idempotencji. Do kolejnych etapów zostają faktury, samoobsługowe reklamacje, panel autora oraz synchronizacja realnych settlementów operatora.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap dodaje automatyczne odświeżanie strony `/platnosci/[sessionUuid]` dla statusów oczekujących, żeby UI mógł pokazać wynik asynchronicznego demo-webhooka bez ręcznego reloadu. Wcześniejsze etapy dodały status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, zwroty i klucze idempotencji. Do kolejnych etapów zostają faktury, samoobsługowe reklamacje, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -192,7 +192,7 @@ Checkout kursu działa jako mock płatności i zapisuje kursanta po sukcesie. Do
 
 ### 🟡 21. Checkout pending/redirect
 
-Realny operator może wymagać przekierowania albo potwierdzenia. UI obsługuje już statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` i `EXPIRED` na centralnej stronie płatności. Do dopięcia zostaje realny redirect operatora, automatyczne odświeżanie po powrocie oraz flow rezerwacji miejsca dla zapisów na kurs.
+Realny operator może wymagać przekierowania albo potwierdzenia. UI obsługuje już statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` i `EXPIRED` na centralnej stronie płatności oraz automatycznie odświeża widok dla statusów oczekujących. Do dopięcia zostaje realny redirect operatora, obsługa client secret/operator action i flow rezerwacji miejsca dla zapisów na kurs.
 
 ### ✅ 22. Prowizja i wypłaty w panelu szkoły
 
@@ -261,9 +261,9 @@ Dodać spójne komunikaty dla:
 
 Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania oraz politykę prowizji zwróconą przez backend. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
 
-### 🟡 32. Odświeżanie statusu
+### ✅ 32. Odświeżanie statusu
 
-Po powrocie z checkoutu frontend pobiera aktualny status checkoutu i zamówienia z backendu, zamiast ufać samym parametrom URL. Strona statusu płatności pokazuje też pierwsze pozycje zamówienia. Automatyczne odpytywanie dla statusów oczekujących zostaje do wdrożenia przy realnym operatorze.
+Po powrocie z checkoutu frontend pobiera aktualny status checkoutu i zamówienia z backendu, zamiast ufać samym parametrom URL. Strona statusu płatności pokazuje też pierwsze pozycje zamówienia i automatycznie odświeża widok dla statusów `PENDING` oraz `REQUIRES_ACTION`.
 
 ### ⬜ 33. Dostęp po opłaceniu
 

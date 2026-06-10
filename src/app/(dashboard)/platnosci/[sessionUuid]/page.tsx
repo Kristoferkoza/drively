@@ -33,6 +33,8 @@ import {
 } from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
 
+import { PaymentStatusAutoRefresh } from './PaymentStatusAutoRefresh';
+
 export const metadata: Metadata = {
     title: 'Płatność',
     description: 'Status płatności w Drively',
@@ -135,6 +137,8 @@ export default async function PaymentResultPage({
         session.commissionPolicySnapshot.policyName ||
         session.commissionPolicyCode ||
         'Brak';
+    const shouldAutoRefresh =
+        session.status === 'PENDING' || session.status === 'REQUIRES_ACTION';
 
     return (
         <div className="space-y-6">
@@ -173,6 +177,8 @@ export default async function PaymentResultPage({
                     <p className="text-muted-foreground text-sm">
                         {currentStatus.description}
                     </p>
+
+                    <PaymentStatusAutoRefresh enabled={shouldAutoRefresh} />
 
                     <div className="grid gap-3 sm:grid-cols-4">
                         <div className="rounded-lg border p-4">
