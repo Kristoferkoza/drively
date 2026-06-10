@@ -21,6 +21,7 @@ from apps.payments.models import (
 from apps.payments.services import (
     build_provider_event_id,
     calculate_commission,
+    calculate_provider_fee,
     ensure_order_for_session,
     ensure_school_seller_account,
     record_provider_event,
@@ -47,6 +48,13 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
         source_type="course_enrollment",
         source_id=str(enrollment.course_offer.uuid),
     )
+    provider_fee = calculate_provider_fee(
+        amount=payment.amount,
+        product=product,
+        provider=PaymentProvider.DEMO,
+        source_type="course_enrollment",
+        source_id=str(enrollment.course_offer.uuid),
+    )
     checkout_session, _created = PaymentCheckoutSession.objects.update_or_create(
         provider_reference=payment.provider_reference,
         defaults={
@@ -59,10 +67,13 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
             "amount": payment.amount,
             "currency": "PLN",
             "platform_fee_amount": commission.platform_fee_amount,
+            "provider_fee_amount": provider_fee.provider_fee_amount,
             "seller_amount": commission.seller_amount,
             "seller_account": seller_account,
             "commission_policy": commission.policy,
             "commission_policy_snapshot": commission.snapshot,
+            "provider_fee_policy": provider_fee.policy,
+            "provider_fee_policy_snapshot": provider_fee.snapshot,
             "platform_commission_rate": commission.rate,
             "source_type": "course_enrollment",
             "source_id": str(enrollment.course_offer.uuid),
@@ -89,11 +100,16 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
             "status": checkout_session.status,
             "scenario": checkout_session.scenario,
             "amount": checkout_session.amount,
+            "provider_fee_amount": checkout_session.provider_fee_amount,
             "currency": checkout_session.currency,
             "demoSeed": True,
             "commissionPolicyCode": checkout_session.commission_policy.code
             if checkout_session.commission_policy_id
             else "",
+            "providerFeePolicyCode": checkout_session.provider_fee_policy.code
+            if checkout_session.provider_fee_policy_id
+            else "",
+            "providerFeeAmount": checkout_session.provider_fee_amount,
         },
     )
     ensure_order_for_session(checkout_session)
@@ -104,6 +120,7 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
             "provider": checkout_session.provider,
             "status": PaymentTransactionStatus.SUCCEEDED,
             "amount": checkout_session.amount,
+            "provider_fee_amount": checkout_session.provider_fee_amount,
             "currency": checkout_session.currency,
             "failure_reason": "",
             "processed_at": payment.paid_at,
@@ -148,6 +165,7 @@ def create_demo_provider_payouts(*, enrollments, now):
         seller_amount = sum(session.seller_amount for session in paid_sessions)
         gross_amount = sum(session.amount for session in paid_sessions)
         platform_fee_amount = sum(session.platform_fee_amount for session in paid_sessions)
+        provider_fee_amount = sum(session.provider_fee_amount for session in paid_sessions)
         if seller_amount <= 0:
             continue
 
@@ -159,9 +177,9 @@ def create_demo_provider_payouts(*, enrollments, now):
                 "status": PaymentPayoutStatus.PAID,
                 "gross_amount": gross_amount,
                 "platform_fee_amount": platform_fee_amount,
-                "provider_fee_amount": 0,
+                "provider_fee_amount": provider_fee_amount,
                 "seller_amount": seller_amount,
-                "payout_amount": min(seller_amount, max(0, seller_amount - 1200)),
+                "payout_amount": max(0, seller_amount - provider_fee_amount - 1200),
                 "currency": seller_account.currency,
                 "payout_reference": f"DEMO-PROVIDER-PAYOUT-{seller_account.source_id[:8]}",
                 "paid_at": now - timedelta(days=1),

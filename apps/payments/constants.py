@@ -3,6 +3,7 @@ from decimal import Decimal
 COURSE_ENROLLMENT_COMMISSION_RATE = Decimal("1.50")
 DRIVER_ZONE_MATERIAL_COMMISSION_RATE = Decimal("10.00")
 PLATFORM_COMMISSION_RATE = Decimal("0.00")
+PROVIDER_FEE_RATE = Decimal("1.20")
 
 THEORY_ACCESS_ENTITLEMENT = "theory.full_access"
 PREMIUM_ACCESS_ENTITLEMENT = "premium.full_access"

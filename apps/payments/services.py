@@ -8,7 +8,11 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .catalog import get_catalog_items, get_commission_policy_items
+from .catalog import (
+    get_catalog_items,
+    get_commission_policy_items,
+    get_provider_fee_policy_items,
+)
 from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
@@ -47,6 +51,7 @@ from .models import (
     PaymentPayout,
     PaymentPrice,
     PaymentProviderEvent,
+    PaymentProviderFeePolicy,
     PaymentProduct,
     PaymentRefund,
     PaymentSellerAccount,
@@ -109,6 +114,28 @@ class CommissionCalculation:
         return {
             "policyCode": self.policy.code if self.policy else "",
             "policyName": self.policy.name if self.policy else "",
+            "rate": str(self.rate),
+            "fixedFeeAmount": self.fixed_fee_amount,
+            "minFeeAmount": self.min_fee_amount,
+            "maxFeeAmount": self.max_fee_amount,
+        }
+
+
+@dataclass(frozen=True)
+class ProviderFeeCalculation:
+    policy: PaymentProviderFeePolicy | None
+    rate: Decimal
+    fixed_fee_amount: int
+    min_fee_amount: int
+    max_fee_amount: int | None
+    provider_fee_amount: int
+
+    @property
+    def snapshot(self) -> dict:
+        return {
+            "policyCode": self.policy.code if self.policy else "",
+            "policyName": self.policy.name if self.policy else "",
+            "provider": self.policy.provider if self.policy else PaymentProvider.DEMO,
             "rate": str(self.rate),
             "fixedFeeAmount": self.fixed_fee_amount,
             "minFeeAmount": self.min_fee_amount,
@@ -380,6 +407,79 @@ def calculate_commission(
     )
 
 
+def resolve_provider_fee_policy(
+    *,
+    product: PaymentProduct,
+    provider: str = PaymentProvider.DEMO,
+    source_type: str = "",
+    source_id: str = "",
+    at=None,
+) -> PaymentProviderFeePolicy | None:
+    current_time = at or timezone.now()
+    policies = (
+        PaymentProviderFeePolicy.objects.filter(is_active=True)
+        .filter(models.Q(starts_at__lte=current_time))
+        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
+        .filter(models.Q(provider="") | models.Q(provider=provider))
+        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
+        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
+        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
+    )
+
+    def policy_score(policy: PaymentProviderFeePolicy) -> tuple[int, int, int, int, int]:
+        source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
+        source_type_score = (
+            1 if policy.source_type and policy.source_type == source_type else 0
+        )
+        product_score = 1 if policy.product_type == product.product_type else 0
+        provider_score = 1 if policy.provider == provider else 0
+        return (
+            source_id_score,
+            source_type_score,
+            product_score,
+            provider_score,
+            policy.priority,
+        )
+
+    return max(policies, key=policy_score, default=None)
+
+
+def calculate_provider_fee(
+    *,
+    amount: int,
+    product: PaymentProduct,
+    provider: str = PaymentProvider.DEMO,
+    source_type: str = "",
+    source_id: str = "",
+) -> ProviderFeeCalculation:
+    policy = resolve_provider_fee_policy(
+        product=product,
+        provider=provider,
+        source_type=source_type,
+        source_id=source_id,
+    )
+    rate = policy.rate if policy is not None else Decimal("0.00")
+    fixed_fee_amount = policy.fixed_fee_amount if policy is not None else 0
+    min_fee_amount = policy.min_fee_amount if policy is not None else 0
+    max_fee_amount = policy.max_fee_amount if policy is not None else None
+
+    provider_fee_amount = calculate_platform_fee(amount, rate) + fixed_fee_amount
+    if min_fee_amount:
+        provider_fee_amount = max(provider_fee_amount, min_fee_amount)
+    if max_fee_amount is not None:
+        provider_fee_amount = min(provider_fee_amount, max_fee_amount)
+    provider_fee_amount = min(provider_fee_amount, amount)
+
+    return ProviderFeeCalculation(
+        policy=policy,
+        rate=rate,
+        fixed_fee_amount=fixed_fee_amount,
+        min_fee_amount=min_fee_amount,
+        max_fee_amount=max_fee_amount,
+        provider_fee_amount=provider_fee_amount,
+    )
+
+
 def ensure_platform_seller_account() -> PaymentSellerAccount:
     seller_account, _created = PaymentSellerAccount.objects.update_or_create(
         source_type="platform",
@@ -470,8 +570,31 @@ def sync_commission_policies():
         )
 
 
+def sync_provider_fee_policies():
+    for item in get_provider_fee_policy_items():
+        PaymentProviderFeePolicy.objects.update_or_create(
+            code=item["code"],
+            defaults={
+                "name": item["name"],
+                "provider": item.get("provider", PaymentProvider.DEMO),
+                "product_type": item.get("product_type", ""),
+                "source_type": item.get("source_type", ""),
+                "source_id": item.get("source_id", ""),
+                "rate": item.get("rate", Decimal("0.00")),
+                "fixed_fee_amount": item.get("fixed_fee_amount", 0),
+                "min_fee_amount": item.get("min_fee_amount", 0),
+                "max_fee_amount": item.get("max_fee_amount"),
+                "currency": item.get("currency", "PLN"),
+                "priority": item.get("priority", 100),
+                "is_active": item.get("is_active", True),
+                "metadata": item.get("metadata", {}),
+            },
+        )
+
+
 def sync_payment_catalog():
     sync_commission_policies()
+    sync_provider_fee_policies()
     for item in get_catalog_items():
         product, _created = PaymentProduct.objects.update_or_create(
             code=item["code"],
@@ -658,6 +781,13 @@ def create_checkout_session(
         source_type=source_type,
         source_id=source_id,
     )
+    provider_fee = calculate_provider_fee(
+        amount=amount,
+        product=product,
+        provider=PaymentProvider.DEMO,
+        source_type=source_type,
+        source_id=source_id,
+    )
     provider_status = get_demo_provider_status_for_scenario(scenario)
 
     session = PaymentCheckoutSession.objects.create(
@@ -672,10 +802,13 @@ def create_checkout_session(
         amount=amount,
         currency=currency,
         platform_fee_amount=commission.platform_fee_amount,
+        provider_fee_amount=provider_fee.provider_fee_amount,
         seller_amount=commission.seller_amount,
         seller_account=seller_account,
         commission_policy=commission.policy,
         commission_policy_snapshot=commission.snapshot,
+        provider_fee_policy=provider_fee.policy,
+        provider_fee_policy_snapshot=provider_fee.snapshot,
         platform_commission_rate=commission.rate,
         source_type=source_type,
         source_id=source_id,
@@ -702,6 +835,10 @@ def create_checkout_session(
             "commissionPolicyCode": session.commission_policy.code
             if session.commission_policy_id
             else "",
+            "providerFeePolicyCode": session.provider_fee_policy.code
+            if session.provider_fee_policy_id
+            else "",
+            "providerFeeAmount": session.provider_fee_amount,
         },
     )
     record_checkout_consents(
@@ -741,6 +878,7 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
             "amount": session.amount,
             "currency": session.currency,
             "platform_fee_amount": session.platform_fee_amount,
+            "provider_fee_amount": session.provider_fee_amount,
             "seller_amount": session.seller_amount,
             "source_type": session.source_type,
             "source_id": session.source_id,
@@ -888,6 +1026,7 @@ def update_latest_transaction_for_webhook(
             provider_reference=f"{session.provider_reference}-TXN-1",
             status=provider_status["transaction_status"],
             amount=session.amount,
+            provider_fee_amount=session.provider_fee_amount,
             currency=session.currency,
             failure_reason=provider_status["failure_reason"],
             processed_at=provider_status["processed_at"],
@@ -1091,6 +1230,7 @@ def create_transaction_for_session(
         provider_reference=f"{session.provider_reference}-TXN-1",
         status=provider_status["transaction_status"],
         amount=session.amount,
+        provider_fee_amount=session.provider_fee_amount,
         currency=session.currency,
         failure_reason=provider_status["failure_reason"],
         processed_at=provider_status["processed_at"],
@@ -1111,6 +1251,7 @@ def create_transaction_for_session(
         payload={
             "status": payment_transaction.status,
             "amount": payment_transaction.amount,
+            "providerFeeAmount": payment_transaction.provider_fee_amount,
             "currency": payment_transaction.currency,
             "failureReason": payment_transaction.failure_reason,
         },
@@ -1440,6 +1581,11 @@ def create_demo_refund_for_session(
         amount=refund_amount,
         total_amount=session.amount,
     )
+    refunded_provider_fee_amount = calculate_proportional_amount(
+        base_amount=session.provider_fee_amount,
+        amount=refund_amount,
+        total_amount=session.amount,
+    )
     refunded_seller_amount = refund_amount - refunded_platform_fee_amount
     refund = PaymentRefund.objects.create(
         checkout_session=session,
@@ -1451,6 +1597,7 @@ def create_demo_refund_for_session(
         status=PaymentRefundStatus.SUCCEEDED,
         amount=refund_amount,
         platform_fee_amount=refunded_platform_fee_amount,
+        provider_fee_amount=refunded_provider_fee_amount,
         seller_amount=refunded_seller_amount,
         currency=session.currency,
         reason=reason.strip()[:255],
@@ -1490,6 +1637,7 @@ def create_demo_refund_for_session(
         payload={
             "refundUuid": str(refund.uuid),
             "platformFeeAmount": refund.platform_fee_amount,
+            "providerFeeAmount": refund.provider_fee_amount,
             "sellerAmount": refund.seller_amount,
         },
     )
@@ -1642,6 +1790,7 @@ def get_seller_checkout_totals(seller_account) -> dict:
     checkout_totals = get_succeeded_checkout_sessions_for_seller(seller_account).aggregate(
         gross_amount=models.Sum("amount"),
         platform_fee_amount=models.Sum("platform_fee_amount"),
+        provider_fee_amount=models.Sum("provider_fee_amount"),
         seller_amount=models.Sum("seller_amount"),
     )
     refund_totals = PaymentRefund.objects.filter(
@@ -1650,6 +1799,7 @@ def get_seller_checkout_totals(seller_account) -> dict:
     ).aggregate(
         gross_amount=models.Sum("amount"),
         platform_fee_amount=models.Sum("platform_fee_amount"),
+        provider_fee_amount=models.Sum("provider_fee_amount"),
         seller_amount=models.Sum("seller_amount"),
     )
     return {
@@ -1660,6 +1810,10 @@ def get_seller_checkout_totals(seller_account) -> dict:
         "platform_fee_amount": (
             (checkout_totals["platform_fee_amount"] or 0)
             - (refund_totals["platform_fee_amount"] or 0)
+        ),
+        "provider_fee_amount": (
+            (checkout_totals["provider_fee_amount"] or 0)
+            - (refund_totals["provider_fee_amount"] or 0)
         ),
         "seller_amount": (
             (checkout_totals["seller_amount"] or 0)
@@ -1691,7 +1845,9 @@ def build_empty_seller_settlement_summary() -> dict:
         "currency": "PLN",
         "grossAmount": 0,
         "platformFeeAmount": 0,
+        "providerFeeAmount": 0,
         "sellerAmount": 0,
+        "providerNetAmount": 0,
         "providerPaidAmount": 0,
         "providerScheduledAmount": 0,
         "providerPendingAmount": 0,
@@ -1713,6 +1869,8 @@ def build_seller_settlement_summary(seller_account) -> dict:
         PaymentPayoutStatus.PENDING,
     )
     seller_amount = checkout_totals["seller_amount"] or 0
+    provider_fee_amount = checkout_totals["provider_fee_amount"] or 0
+    provider_net_amount = max(0, seller_amount - provider_fee_amount)
     last_payout = (
         PaymentPayout.objects.filter(seller_account=seller_account)
         .order_by("-paid_at", "-created_at")
@@ -1731,12 +1889,14 @@ def build_seller_settlement_summary(seller_account) -> dict:
         "currency": seller_account.currency,
         "grossAmount": checkout_totals["gross_amount"] or 0,
         "platformFeeAmount": checkout_totals["platform_fee_amount"] or 0,
+        "providerFeeAmount": provider_fee_amount,
         "sellerAmount": seller_amount,
+        "providerNetAmount": provider_net_amount,
         "providerPaidAmount": provider_paid_amount,
         "providerScheduledAmount": provider_scheduled_amount,
         "providerPendingAmount": max(
             0,
-            seller_amount - provider_paid_amount - provider_scheduled_amount,
+            provider_net_amount - provider_paid_amount - provider_scheduled_amount,
         ),
         "lastProviderPayout": serialize_payout_for_summary(last_payout),
     }
@@ -1772,7 +1932,9 @@ def serialize_checkout_session_for_settlement(session: PaymentCheckoutSession) -
         "sourceLabel": session.source_label,
         "amount": session.amount,
         "platformFeeAmount": session.platform_fee_amount,
+        "providerFeeAmount": session.provider_fee_amount,
         "sellerAmount": session.seller_amount,
+        "providerNetAmount": max(0, session.seller_amount - session.provider_fee_amount),
         "refundedAmount": get_refunded_amount_for_session(session),
         "currency": session.currency,
         "completedAt": session.completed_at,

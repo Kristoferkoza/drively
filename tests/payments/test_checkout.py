@@ -33,6 +33,7 @@ from apps.payments.models import (
     PaymentEntitlement,
     PaymentOrder,
     PaymentProviderEvent,
+    PaymentProviderFeePolicy,
     PaymentProduct,
     PaymentRefund,
     PaymentSellerAccount,
@@ -302,6 +303,7 @@ def test_checkout_creation_records_provider_events(user):
     assert checkout_event.payload["idempotencyKey"] == "provider-events-demo"
     assert checkout_event.payload["status"] == "SUCCEEDED"
     assert checkout_event.payload["commissionPolicyCode"] == "theory-access-platform"
+    assert checkout_event.payload["providerFeePolicyCode"] == "demo-provider-fee-default"
 
 
 def test_price_checkout_uses_catalog_commission_policy_snapshot(user):
@@ -316,6 +318,9 @@ def test_price_checkout_uses_catalog_commission_policy_snapshot(user):
     assert response.data["commissionPolicySnapshot"]["rate"] == "0.00"
     assert response.data["platformCommissionRate"] == 0
     assert response.data["platformFeeAmount"] == 0
+    assert response.data["providerFeePolicyCode"] == "demo-provider-fee-default"
+    assert response.data["providerFeePolicySnapshot"]["rate"] == "1.20"
+    assert response.data["providerFeeAmount"] == 0
     assert response.data["sellerAmount"] == 15
 
 
@@ -359,8 +364,54 @@ def test_specific_commission_policy_overrides_default_for_source(user):
     assert response.data["commissionPolicyCode"] == "night-driving-author-special"
     assert response.data["platformCommissionRate"] == 5
     assert response.data["platformFeeAmount"] == 5
+    assert response.data["providerFeeAmount"] == 1
+    assert response.data["providerFeePolicyCode"] == "demo-provider-fee-default"
     assert response.data["sellerAmount"] == 95
 
+
+def test_specific_provider_fee_policy_overrides_default_for_source(user):
+    product = PaymentProduct.objects.get(code="driver-zone-material-lifetime")
+    post = DriverZonePost.objects.create(
+        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+        status=DriverZonePostStatus.PUBLISHED,
+        title="Premium: jazda w deszczu",
+        excerpt="Materiał o jeździe w deszczu.",
+        content="Pełna treść premium o jeździe w deszczu." * 3,
+        material_type=DriverZoneMaterialType.ARTICLE,
+        learning_category=DriverZoneLearningCategory.PRACTICAL_EXAM,
+        course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
+        price_type=DriverZoneMaterialPriceType.PAID,
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=20,
+        learning_goal="Przygotować jazdę po mokrej nawierzchni.",
+        price_amount=100,
+        price_currency="PLN",
+        is_drively_intermediated=True,
+        published_at=timezone.now(),
+    )
+    PaymentProviderFeePolicy.objects.create(
+        code="rain-driving-provider-fee-special",
+        name="Specjalna opłata operatora dla jazdy w deszczu",
+        provider="DEMO",
+        product_type=product.product_type,
+        source_type="driver_zone_material",
+        source_id=str(post.uuid),
+        rate="2.00",
+        priority=300,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        material_checkout_payload(post.uuid),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["providerFeePolicyCode"] == "rain-driving-provider-fee-special"
+    assert response.data["providerFeePolicySnapshot"]["rate"] == "2.00"
+    assert response.data["providerFeeAmount"] == 2
+    assert response.data["platformFeeAmount"] == 10
+    assert response.data["sellerAmount"] == 90
 
 
 def test_checkout_session_creates_order_with_primary_line(user):
@@ -390,9 +441,13 @@ def test_checkout_session_creates_order_with_primary_line(user):
         }
     ]
 
+    assert response.data["providerFeeAmount"] == 1
     order = PaymentOrder.objects.get(uuid=response.data["orderUuid"])
     assert str(order.checkout_session.uuid) == response.data["uuid"]
+    assert order.provider_fee_amount == 1
     assert order.lines.count() == 1
+    transaction = PaymentTransaction.objects.get(checkout_session=order.checkout_session)
+    assert transaction.provider_fee_amount == 1
 
 
 def test_pending_checkout_creates_pending_order(user):
@@ -430,6 +485,7 @@ def test_full_refund_updates_order_and_revokes_access(user):
     assert refund.status == PaymentRefundStatus.SUCCEEDED
     assert refund.amount == 15
     assert refund.platform_fee_amount == 0
+    assert refund.provider_fee_amount == 0
     assert refund.seller_amount == 15
     assert PaymentRefund.objects.filter(checkout_session=session).count() == 1
     assert session.order.status == PaymentOrderStatus.REFUNDED
@@ -453,6 +509,7 @@ def test_full_refund_updates_order_and_revokes_access(user):
     assert refund_data["status"] == PaymentRefundStatus.SUCCEEDED
     assert refund_data["amount"] == 15
     assert refund_data["platformFeeAmount"] == 0
+    assert refund_data["providerFeeAmount"] == 0
     assert refund_data["sellerAmount"] == 15
     assert refund_data["currency"] == "PLN"
     assert refund_data["reason"] == "Zwrot testowy"
@@ -550,6 +607,7 @@ def test_driver_zone_material_checkout_grants_lifetime_access(user):
     assert response.data["status"] == "SUCCEEDED"
     assert response.data["amount"] == 39
     assert response.data["platformFeeAmount"] == 4
+    assert response.data["providerFeeAmount"] == 0
     assert response.data["commissionPolicyCode"] == "driver-zone-material-default"
     assert response.data["sellerAccountName"] == "Autor materiałów"
     assert PaymentEntitlement.objects.filter(
@@ -590,9 +648,12 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
     checkout = PaymentCheckoutSession.objects.get(provider_reference=payment.provider_reference)
     assert checkout.product.code == "course-enrollment"
     assert checkout.platform_fee_amount == 60
+    assert checkout.provider_fee_amount == 48
     assert checkout.seller_amount == 3940
     assert checkout.commission_policy.code == "course-enrollment-default"
     assert checkout.commission_policy_snapshot["rate"] == "1.50"
+    assert checkout.provider_fee_policy.code == "demo-provider-fee-default"
+    assert checkout.provider_fee_policy_snapshot["rate"] == "1.20"
     assert checkout.seller_account is not None
     assert checkout.seller_account.source_type == "school"
     assert checkout.seller_account.source_id == str(school.uuid)
@@ -636,6 +697,8 @@ def test_demo_webhook_confirms_pending_checkout_and_grants_access(user):
     assert session.status == CheckoutSessionStatus.SUCCEEDED
     assert session.access_granted is True
     assert session.order.status == PaymentOrderStatus.PAID
+    transaction = PaymentTransaction.objects.get(checkout_session=session)
+    assert transaction.provider_fee_amount == session.provider_fee_amount
     assert PaymentEntitlement.objects.filter(
         user=user,
         code=THEORY_ACCESS_ENTITLEMENT,

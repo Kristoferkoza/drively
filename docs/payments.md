@@ -10,26 +10,27 @@ Centralny system obejmuje:
 
 1. katalog produktów i cen (`PaymentProduct`, `PaymentPrice`),
 2. polityki prowizji (`PaymentCommissionPolicy`) oraz snapshot polityki na checkoutcie,
-3. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
-4. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
-5. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
-7. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
-8. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
-9. uprawnienia użytkownika (`PaymentEntitlement`),
-10. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu,
-11. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-12. API produktów, checkoutów, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
-13. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-14. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-15. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-16. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+3. polityki opłat operatora (`PaymentProviderFeePolicy`) oraz snapshot kosztu PSP na checkoutcie,
+4. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
+5. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
+6. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
+7. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
+8. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
+9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
+10. uprawnienia użytkownika (`PaymentEntitlement`),
+11. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu,
+12. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+13. API produktów, checkoutów, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+14. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+15. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+16. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+17. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów.
 
 ## Produkty MVP
 
-Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, a domyślne polityki prowizji migracją `0007_commission_policies.py`. Seed demo synchronizuje oba zestawy danych przez `sync_payment_catalog()`.
+Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`.
 
 Aktualne produkty:
 
@@ -52,7 +53,7 @@ Aktualne ceny premium:
 
 ## Status checkoutu, zamówienia i transakcje
 
-`PaymentCheckoutSession` opisuje intencję checkoutu i wynik potrzebny produktom Drively. `PaymentOrder` jest jawny snapshotem zamówienia, kwot i źródła, a `PaymentOrderLine` zapisuje pierwszą pozycję koszyka. W obecnym mocku każde zamówienie ma jedną pozycję, ale model jest przygotowany pod dodatki do kursów, pakiety materiałów, rabaty i przyszłe faktury. `PaymentTransaction` opisuje pojedynczą próbę płatności u operatora. W mocku tworzymy jedną transakcję dla każdej sesji, ale model jest przygotowany pod późniejsze ponowienia płatności i webhooki.
+`PaymentCheckoutSession` opisuje intencję checkoutu i wynik potrzebny produktom Drively. `PaymentOrder` jest jawny snapshotem zamówienia, kwot i źródła, a `PaymentOrderLine` zapisuje pierwszą pozycję koszyka. W obecnym mocku każde zamówienie ma jedną pozycję, ale model jest przygotowany pod dodatki do kursów, pakiety materiałów, rabaty i przyszłe faktury. `PaymentTransaction` opisuje pojedynczą próbę płatności u operatora. W mocku tworzymy jedną transakcję dla każdej sesji, ale model jest przygotowany pod późniejsze ponowienia płatności i webhooki. Checkout, zamówienie, transakcja i zwrot zapisują też `provider_fee_amount`, czyli techniczny koszt operatora, osobny od prowizji platformy.
 
 Obsługiwane statusy checkoutu:
 
@@ -158,7 +159,7 @@ Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczegól
 
 - źródłową sesję checkoutu, zamówienie i transakcję,
 - konto sprzedającego, jeśli płatność była marketplace,
-- kwotę brutto zwrotu, zwracaną prowizję platformy i korektę części sprzedawcy,
+- kwotę brutto zwrotu, zwracaną prowizję platformy, zwracaną opłatę operatora i korektę części sprzedawcy,
 - status, powód, provider reference i datę przetworzenia.
 
 Pełny zwrot oznacza zamówienie jako `REFUNDED`, cofa aktywne uprawnienia z tego checkoutu, anuluje powiązaną subskrypcję i ustawia `access_granted=false`. Częściowy zwrot oznacza zamówienie jako `PARTIALLY_REFUNDED`, ale nie odbiera dostępu, bo decyzja produktowo-prawna wymaga osobnej polityki.
@@ -195,15 +196,18 @@ Funkcje płatne wymagające `theory.full_access` albo `premium.full_access`:
 
 Publiczny zapis na kurs używa teraz centralnego checkoutu przez `create_course_enrollment_checkout()`. `CoursePayment` pozostaje projekcją finansową dla istniejącego panelu szkoły i historii zapisów.
 
-Domyślna prowizja platformy od zapisu na kurs wynosi `1,5%`. Dla każdej sesji i powiązanego zamówienia utrwalany jest snapshot:
+Domyślna prowizja platformy od zapisu na kurs wynosi `1,5%`, a domyślna opłata operatora demo wynosi `1,2%`. Dla każdej sesji i powiązanego zamówienia utrwalany jest snapshot:
 
 - `platform_commission_rate`,
 - `platform_fee_amount`,
+- `provider_fee_policy`,
+- `provider_fee_policy_snapshot`,
+- `provider_fee_amount`,
 - `seller_amount`.
 
-Dzięki temu późniejsza zmiana polityki prowizji nie zmieni historycznych rozliczeń. Panel finansów szkoły czyta powiązaną sesję checkoutu po `provider_reference` i pokazuje osobno kwotę brutto, prowizję Drively oraz kwotę netto do wypłaty. Dla starszych płatności bez centralnej sesji checkoutu kwota netto jest równa kwocie płatności, a prowizja wynosi `0`.
+Dzięki temu późniejsza zmiana polityki prowizji albo opłaty operatora nie zmieni historycznych rozliczeń. Panel finansów szkoły czyta powiązaną sesję checkoutu po `provider_reference` i pokazuje osobno kwotę brutto, prowizję Drively, opłatę operatora oraz kwotę należną sprzedawcy. Dla starszych płatności bez centralnej sesji checkoutu kwota należna szkole jest równa kwocie płatności, a prowizja i opłata operatora wynoszą `0`.
 
-Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Konto przechowuje demo identyfikator konta operatora, status onboardingu i model `PROVIDER_SPLIT`, żeby od początku komunikować, że środki szkoły rozdziela operator płatności, a nie Drively. Panel finansów pokazuje sprzedaż brutto, prowizję Drively, kwotę należną szkole i providerowe statusy rozliczeń bez wniosku o wypłatę z Drively.
+Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Konto przechowuje demo identyfikator konta operatora, status onboardingu i model `PROVIDER_SPLIT`, żeby od początku komunikować, że środki szkoły rozdziela operator płatności, a nie Drively. Panel finansów pokazuje sprzedaż brutto, prowizję Drively, opłatę operatora, kwotę należną szkole i providerowe statusy rozliczeń bez wniosku o wypłatę z Drively.
 
 ## Strefa kierowcy
 
@@ -225,9 +229,9 @@ Serializer postów zwraca pola:
 
 Konto sprzedawcy przechowuje też `provider`, `provider_account_id`, `onboarding_status`, `settlement_model` i flagę `payouts_managed_by_provider`. Dla szkół i autorów ustawiamy model `PROVIDER_SPLIT`: operator płatności rozdziela środki między sprzedawcę i Drively, więc Drively nie przyjmuje pieniędzy sprzedawcy na własny rachunek.
 
-`PaymentPayout` zapisuje providerowe rozliczenie za okres: kwotę brutto, prowizję platformy, przyszłą opłatę operatora, kwotę należną sprzedawcy i kwotę rozliczoną przez operatora. Rekord jest lokalną kopią/statusowym snapshotem z operatora, a nie wnioskiem szkoły o wypłatę z Drively.
+`PaymentPayout` zapisuje providerowe rozliczenie za okres: kwotę brutto, prowizję platformy, opłatę operatora, kwotę należną sprzedawcy i kwotę rozliczoną przez operatora. Rekord jest lokalną kopią/statusowym snapshotem z operatora, a nie wnioskiem szkoły o wypłatę z Drively.
 
-Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/schools/memberships/<school_uuid>/finances/settlement/`. Widok pokazuje providerowe rozliczenia, transakcje składające się na saldo, status onboardingu konta operatora i rozbicie: rozliczone przez operatora, zaplanowane przez operatora i oczekujące po stronie operatora. Nie ma endpointu wniosku o wypłatę z Drively.
+Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/schools/memberships/<school_uuid>/finances/settlement/`. Widok pokazuje providerowe rozliczenia, transakcje składające się na saldo, status onboardingu konta operatora i rozbicie: rozliczone przez operatora, zaplanowane przez operatora oraz oczekujące po stronie operatora po odjęciu opłaty operatora. Nie ma endpointu wniosku o wypłatę z Drively.
 
 ## Prowizje
 
@@ -245,4 +249,14 @@ Domyślne polityki seedowane w migracji i seedzie demo:
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
-Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto oraz providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy. Do kolejnych etapów zostają provider fees, samoobsługowy proces reklamacji i pełna synchronizacja settlementów operatora.
+## Opłaty operatora
+
+`PaymentProviderFeePolicy` przechowuje techniczne reguły kosztu operatora płatności. Reguła może dotyczyć providera, typu produktu oraz opcjonalnie konkretnego źródła, podobnie jak polityka prowizji platformy. Checkout utrwala snapshot:
+
+- `provider_fee_policy`,
+- `provider_fee_policy_snapshot`,
+- `provider_fee_amount`.
+
+Domyślna polityka demo ma kod `demo-provider-fee-default` i stawkę `1,2%`. Opłata operatora nie jest prowizją Drively i nie zwiększa kwoty brutto płaconej przez użytkownika. `seller_amount` nadal oznacza część należną sprzedawcy po prowizji Drively, a `providerNetAmount` w widokach rozliczeń pokazuje kwotę po dodatkowym koszcie operatora. Dzięki temu możemy osobno raportować przychód Drively, część sprzedawcy i techniczny koszt PSP.
+
+Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, opłatę operatora, kwotę należną sprzedawcy i providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy. Do kolejnych etapów zostają samoobsługowy proces reklamacji, panel autora i pełna synchronizacja settlementów operatora.

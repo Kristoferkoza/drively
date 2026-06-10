@@ -28,6 +28,7 @@ FINANCE_CSV_COLUMNS = (
     "Status",
     "Kwota brutto",
     "Prowizja platformy",
+    "Oplata operatora",
     "Nalezne szkole",
     "Zaleglosc",
     "Data platnosci",
@@ -90,11 +91,13 @@ def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
     status_value = get_finance_payment_status(enrollment)
     amount = get_finance_payment_amount(enrollment)
     platform_fee_amount = 0
+    provider_fee_amount = 0
     seller_amount = 0
 
     if status_value == CoursePaymentStatus.SUCCEEDED:
         if checkout_session is not None:
             platform_fee_amount = checkout_session.platform_fee_amount
+            provider_fee_amount = checkout_session.provider_fee_amount
             seller_amount = checkout_session.seller_amount
         else:
             seller_amount = amount
@@ -111,6 +114,7 @@ def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
         "status": status_value,
         "amount": amount,
         "platformFeeAmount": platform_fee_amount,
+        "providerFeeAmount": provider_fee_amount,
         "sellerAmount": seller_amount,
         "outstandingAmount": 0
         if status_value == CoursePaymentStatus.SUCCEEDED
@@ -172,6 +176,7 @@ def build_finance_category_totals(rows):
                 "categoryName": row["categoryName"],
                 "revenue": 0,
                 "platformFeeAmount": 0,
+                "providerFeeAmount": 0,
                 "sellerAmount": 0,
                 "outstandingAmount": 0,
                 "paymentsCount": 0,
@@ -182,6 +187,7 @@ def build_finance_category_totals(rows):
         if row["status"] == CoursePaymentStatus.SUCCEEDED:
             totals[key]["revenue"] += row["amount"]
             totals[key]["platformFeeAmount"] += row["platformFeeAmount"]
+            totals[key]["providerFeeAmount"] += row["providerFeeAmount"]
             totals[key]["sellerAmount"] += row["sellerAmount"]
 
     return sorted(totals.values(), key=lambda item: item["category"])
@@ -192,9 +198,11 @@ def build_finance_summary(rows):
     current_year = timezone.localdate().year
     total_revenue = 0
     total_platform_fee_amount = 0
+    total_provider_fee_amount = 0
     total_seller_amount = 0
     monthly_revenue = 0
     monthly_platform_fee_amount = 0
+    monthly_provider_fee_amount = 0
     monthly_seller_amount = 0
     paid_count = 0
     overdue_count = 0
@@ -206,6 +214,7 @@ def build_finance_summary(rows):
             paid_count += 1
             total_revenue += row["amount"]
             total_platform_fee_amount += row["platformFeeAmount"]
+            total_provider_fee_amount += row["providerFeeAmount"]
             total_seller_amount += row["sellerAmount"]
             paid_at = row["paidAt"]
             if paid_at is not None:
@@ -213,6 +222,7 @@ def build_finance_summary(rows):
                 if local_paid_at.year == current_year and local_paid_at.month == current_month:
                     monthly_revenue += row["amount"]
                     monthly_platform_fee_amount += row["platformFeeAmount"]
+                    monthly_provider_fee_amount += row["providerFeeAmount"]
                     monthly_seller_amount += row["sellerAmount"]
         else:
             overdue_count += 1
@@ -220,9 +230,11 @@ def build_finance_summary(rows):
     return {
         "monthlyRevenue": monthly_revenue,
         "monthlyPlatformFeeAmount": monthly_platform_fee_amount,
+        "monthlyProviderFeeAmount": monthly_provider_fee_amount,
         "monthlySellerAmount": monthly_seller_amount,
         "totalRevenue": total_revenue,
         "totalPlatformFeeAmount": total_platform_fee_amount,
+        "totalProviderFeeAmount": total_provider_fee_amount,
         "totalSellerAmount": total_seller_amount,
         "outstandingAmount": outstanding_amount,
         "paidCount": paid_count,
@@ -281,6 +293,7 @@ def build_school_finance_csv_response(school, request):
                 finance_csv_status_label(row["status"]),
                 row["amount"],
                 row["platformFeeAmount"],
+                row["providerFeeAmount"],
                 row["sellerAmount"],
                 row["outstandingAmount"],
                 timezone.localtime(paid_at).date().isoformat()

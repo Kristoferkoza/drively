@@ -3,6 +3,7 @@ from .constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
     DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
     PLATFORM_COMMISSION_RATE,
+    PROVIDER_FEE_RATE,
 )
 
 DEFAULT_COMMISSION_POLICIES = [
@@ -47,6 +48,23 @@ DEFAULT_COMMISSION_POLICIES = [
         },
     },
 ]
+
+DEFAULT_PROVIDER_FEE_POLICIES = [
+    {
+        "code": "demo-provider-fee-default",
+        "name": "Domyślna opłata operatora demo",
+        "provider": "DEMO",
+        "rate": PROVIDER_FEE_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": (
+                "Techniczny snapshot opłaty operatora. Nie jest prowizją Drively "
+                "i nie zmienia kwoty brutto płaconej przez użytkownika."
+            ),
+        },
+    },
+]
+
 
 DEFAULT_PAYMENT_CATALOG = [
     {
@@ -146,3 +164,7 @@ def get_catalog_items():
 
 def get_commission_policy_items():
     return DEFAULT_COMMISSION_POLICIES
+
+
+def get_provider_fee_policy_items():
+    return DEFAULT_PROVIDER_FEE_POLICIES

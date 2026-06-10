@@ -173,6 +173,7 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
     transactionUuid = serializers.UUIDField(source="transaction.uuid", allow_null=True)
     providerReference = serializers.CharField(source="provider_reference")
     platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
+    providerFeeAmount = serializers.IntegerField(source="provider_fee_amount")
     sellerAmount = serializers.IntegerField(source="seller_amount")
     processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
@@ -189,6 +190,7 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
             "status",
             "amount",
             "platformFeeAmount",
+            "providerFeeAmount",
             "sellerAmount",
             "currency",
             "reason",
@@ -206,6 +208,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     providerReference = serializers.CharField(source="provider_reference")
     idempotencyKey = serializers.CharField(source="idempotency_key", allow_blank=True)
     platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
+    providerFeeAmount = serializers.IntegerField(source="provider_fee_amount")
     sellerAmount = serializers.IntegerField(source="seller_amount")
     platformCommissionRate = serializers.DecimalField(
         source="platform_commission_rate",
@@ -219,6 +222,12 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     commissionPolicySnapshot = serializers.JSONField(source="commission_policy_snapshot")
+    providerFeePolicyCode = serializers.CharField(
+        source="provider_fee_policy.code",
+        allow_blank=True,
+        allow_null=True,
+    )
+    providerFeePolicySnapshot = serializers.JSONField(source="provider_fee_policy_snapshot")
     sellerAccountUuid = serializers.UUIDField(source="seller_account.uuid", allow_null=True)
     sellerAccountName = serializers.CharField(
         source="seller_account.display_name",
@@ -257,10 +266,13 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "amount",
             "currency",
             "platformFeeAmount",
+            "providerFeeAmount",
             "sellerAmount",
             "platformCommissionRate",
             "commissionPolicyCode",
             "commissionPolicySnapshot",
+            "providerFeePolicyCode",
+            "providerFeePolicySnapshot",
             "sellerAccountUuid",
             "sellerAccountName",
             "sourceType",

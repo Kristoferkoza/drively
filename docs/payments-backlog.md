@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Aktualny etap dodaje kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Aktualny etap wprowadza `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -228,7 +228,7 @@ Wprowadzić model wypłat do sprzedających. Pierwszy wariant `PaymentPayout` je
 
 ### 🟡 25. Rozliczenia po zwrotach
 
-Dodano `PaymentRefund`, który zapisuje kwotę brutto zwrotu, zwracaną prowizję platformy i korektę części sprzedawcy. Agregat sprzedawcy odejmuje zrealizowane zwroty od sprzedaży. Do dopięcia zostają provider fees, korekty już wypłaconych settlementów oraz samoobsługowy workflow reklamacyjny.
+Dodano `PaymentRefund`, który zapisuje kwotę brutto zwrotu, zwracaną prowizję platformy, zwracaną opłatę operatora i korektę części sprzedawcy. Agregat sprzedawcy odejmuje zrealizowane zwroty od sprzedaży oraz od technicznego kosztu operatora. Do dopięcia zostają korekty już wypłaconych settlementów oraz samoobsługowy workflow reklamacyjny.
 
 ---
 
@@ -391,7 +391,7 @@ Dodać widok użytkownika z historią płatności, aktywnymi dostępami, statuse
 
 ### ✅ 50. Panel szkoły: prowizje i wypłaty
 
-Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, kwotę należną szkole, providerowe rozliczenia i kwotę oczekującą po stronie operatora. Osobny widok rozliczeń pokazuje historię providerowych payoutów i transakcje składające się na saldo. Do wdrożenia zostają opłata operatora, automatyczne zlecanie wypłat i korekty po zwrotach.
+Panel finansów szkoły rozróżnia kwotę zapłaconą przez kursanta, prowizję platformy, opłatę operatora, kwotę należną szkole, providerowe rozliczenia i kwotę oczekującą po stronie operatora. Osobny widok rozliczeń pokazuje historię providerowych payoutów, transakcje składające się na saldo oraz kwotę po koszcie operatora. Do wdrożenia zostają automatyczne zlecanie wypłat i korekty po zwrotach.
 
 ---
 
@@ -434,16 +434,17 @@ Rozbudować seed o:
 - płatne materiały,
 - kursy z prowizją,
 - szkoły z różnymi politykami prowizji,
+- polityki opłat operatora i snapshoty kosztu PSP,
 - demo sprzedających,
 - przykładowe subskrypcje aktywne/wygasłe,
 - płatności udane/odrzucone/oczekujące,
 - przykładowe wypłaty.
 
-Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, transakcje operatora, zdarzenia providerowe i przykładowe wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
+Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, snapshoty prowizji i opłat operatora, transakcje operatora, zdarzenia providerowe i przykładowe wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
 
 ### 🟡 56. Testy modeli płatności
 
-Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień, wymaganych zgód checkoutu, anulowania odnowienia bez zwrotu oraz pełnego i częściowego zwrotu. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień, provider fees i faktur.
+Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień, wymaganych zgód checkoutu, anulowania odnowienia bez zwrotu, pełnego i częściowego zwrotu oraz snapshotów opłaty operatora. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień i faktur.
 
 ### ⬜ 57. Testy paywalla teorii
 
@@ -458,7 +459,7 @@ Dodać testy:
 
 ### 🟡 58. Testy prowizji
 
-Dodano testy wyboru domyślnej polityki, snapshotu prowizji, zaokrąglenia prowizji materiału i nadpisania domyślnej polityki bardziej szczegółową regułą źródłową. Do dodania zostają testy minimalnej prowizji, maksymalnej prowizji, promocji i provider fees.
+Dodano testy wyboru domyślnej polityki, snapshotu prowizji, zaokrąglenia prowizji materiału, nadpisania domyślnej polityki bardziej szczegółową regułą źródłową oraz wyboru szczegółowej polityki opłaty operatora. Do dodania zostają testy minimalnej prowizji, maksymalnej prowizji i promocji.
 
 ### 🟡 59. Testy webhooków i idempotencji
 
@@ -486,7 +487,7 @@ Przepiąć zapis na kurs z `CoursePayment` na centralny system, zachowując obec
 
 ### 🟡 64. Etap 5 - prowizje i wypłaty
 
-Dodano polityki prowizji, snapshoty na checkoutach, rozliczenia sprzedających i widoki finansowe dla szkół. Wariant szkolny ma już szczegółowy widok rozliczeń operatora; panel autora, korekty, provider fees i realna synchronizacja settlementów pozostają do wdrożenia.
+Dodano polityki prowizji, snapshoty opłat operatora na checkoutach, rozliczenia sprzedających i widoki finansowe dla szkół. Wariant szkolny ma już szczegółowy widok rozliczeń operatora; panel autora, korekty i realna synchronizacja settlementów pozostają do wdrożenia.
 
 ### ⬜ 65. Etap 6 - realny operator
 

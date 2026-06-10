@@ -10,6 +10,7 @@ from .models import (
     PaymentPayout,
     PaymentPrice,
     PaymentProviderEvent,
+    PaymentProviderFeePolicy,
     PaymentProduct,
     PaymentRefund,
     PaymentSellerAccount,
@@ -79,6 +80,27 @@ class PaymentCommissionPolicyAdmin(admin.ModelAdmin):
     readonly_fields = ("uuid", "created_at", "updated_at")
 
 
+@admin.register(PaymentProviderFeePolicy)
+class PaymentProviderFeePolicyAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "name",
+        "provider",
+        "product_type",
+        "source_type",
+        "source_id",
+        "rate",
+        "fixed_fee_amount",
+        "min_fee_amount",
+        "max_fee_amount",
+        "priority",
+        "is_active",
+    )
+    list_filter = ("provider", "product_type", "source_type", "currency", "is_active")
+    search_fields = ("code", "name", "source_type", "source_id")
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
 @admin.register(PaymentCheckoutSession)
 class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
     list_display = (
@@ -89,8 +111,10 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "status",
         "amount",
         "platform_fee_amount",
+        "provider_fee_amount",
         "seller_amount",
         "commission_policy",
+        "provider_fee_policy",
         "seller_account",
         "source_type",
         "completed_at",
@@ -100,6 +124,7 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "provider",
         "product__product_type",
         "commission_policy",
+        "provider_fee_policy",
         "seller_account__account_type",
         "source_type",
     )
@@ -155,6 +180,7 @@ class PaymentOrderAdmin(admin.ModelAdmin):
         "status",
         "amount",
         "platform_fee_amount",
+        "provider_fee_amount",
         "seller_amount",
         "currency",
         "source_type",
@@ -197,6 +223,7 @@ class PaymentTransactionAdmin(admin.ModelAdmin):
         "provider",
         "status",
         "amount",
+        "provider_fee_amount",
         "currency",
         "processed_at",
     )
@@ -217,6 +244,7 @@ class PaymentRefundAdmin(admin.ModelAdmin):
         "status",
         "amount",
         "platform_fee_amount",
+        "provider_fee_amount",
         "seller_amount",
         "currency",
         "processed_at",
