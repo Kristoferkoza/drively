@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza status checkoutu o oczekiwanie, wymagane działanie, anulowanie i wygaśnięcie, pokazuje status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia i politykę prowizji na stronie `/platnosci/[sessionUuid]` oraz przekazuje klucze idempotencji przy tworzeniu checkoutu. Do kolejnych etapów zostają faktury, zwroty, panel autora oraz synchronizacja realnych settlementów operatora.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap rozszerza checkout o wymagane zgody dla subskrypcji i treści cyfrowych, pokazuje zaakceptowane zgody na stronie `/platnosci/[sessionUuid]` oraz doprecyzowuje anulowanie odnowienia subskrypcji bez automatycznego zwrotu. Wcześniejsze etapy dodały status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, zwroty i klucze idempotencji. Do kolejnych etapów zostają faktury, samoobsługowe reklamacje, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -53,7 +53,7 @@ Dodać spójne route builders dla:
 
 ### 🟡 5. Wspólny checkout
 
-`PaymentCheckoutButton` obsługuje już plany i materiały oraz przekazuje `idempotencyKey` dla pojedynczej próby kliknięcia. Nadal trzeba wydzielić pełny checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
+`PaymentCheckoutButton` obsługuje już plany i materiały, przekazuje `idempotencyKey` dla pojedynczej próby kliknięcia oraz wysyła zaakceptowane zgody wymagane przez backend dla subskrypcji i materiałów cyfrowych. Nadal trzeba wydzielić pełny checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
 
 - produkt jednorazowy,
 - subskrypcję,
@@ -220,13 +220,13 @@ Dodać widok historii płatności z filtrem statusów i typów produktów:
 
 Dodać listę aktywnych dostępów użytkownika: materiały, teoria, premium, pakiety autorów. Pokazać datę końca albo informację o dostępie bezterminowym.
 
-### 🟡 26. Zarządzanie subskrypcją
+### ✅ 26. Zarządzanie subskrypcją
 
-Użytkownik powinien móc zobaczyć plan, kolejną datę odnowienia i anulować automatyczne odnowienie. Przy mocku może to być lokalny stan API, bez integracji z operatorem.
+Użytkownik widzi plan, bieżący okres i może anulować automatyczne odnowienie. UI pokazuje, że dostęp pozostaje aktywny do końca opłaconego okresu i że zwykłe anulowanie nie tworzy automatycznego zwrotu. Automatyczne odnowienia i komunikaty po nieudanym odnowieniu zostają do realnego operatora.
 
-### ⬜ 27. Zwroty i reklamacje
+### 🟡 27. Zwroty i reklamacje
 
-Dodać miejsce na informacje o polityce zwrotów i statusie zwrotu. Nie implementować logiki prawnej w komponencie; frontend pokazuje dane z backendu.
+Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów oraz zaakceptowane zgody checkoutu zwrócone przez backend. Do wdrożenia zostaje samoobsługowy formularz reklamacji oraz docelowe komunikaty polityki zwrotów, nadal bez kodowania logiki prawnej po stronie komponentu.
 
 ---
 
@@ -279,7 +279,7 @@ Dodać testy nowych tras płatności i planów.
 
 ### ⬜ 35. Testy akcji checkoutu
 
-Dodać testy server actions i route handlera dla sukcesu, porażki, statusu oczekującego, idempotency key i błędów walidacji.
+Dodać testy server actions i route handlera dla sukcesu, porażki, statusu oczekującego, idempotency key, wymaganych zgód checkoutu i błędów walidacji.
 
 ### ⬜ 36. Testy paywalla teorii
 

@@ -1,10 +1,25 @@
 'use client';
 
-import { useRef, useState, useTransition, type ReactNode } from 'react';
+import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+
+const SUBSCRIPTION_CHECKOUT_CONSENTS = [
+    'TERMS_AND_CONDITIONS',
+    'REFUND_POLICY',
+    'DIGITAL_CONTENT_ACCESS',
+    'SUBSCRIPTION_RENEWAL',
+] as const;
+
+const MATERIAL_CHECKOUT_CONSENTS = [
+    'TERMS_AND_CONDITIONS',
+    'REFUND_POLICY',
+    'DIGITAL_CONTENT_ACCESS',
+] as const;
 
 interface PaymentCheckoutButtonProps {
     children: ReactNode;
@@ -15,6 +30,7 @@ interface PaymentCheckoutButtonProps {
     size?: 'default' | 'sm' | 'xs';
     variant?: 'default' | 'outline' | 'secondary';
     disabled?: boolean;
+    requiresConsents?: boolean;
     errorMessage?: string;
 }
 
@@ -51,13 +67,36 @@ export const PaymentCheckoutButton = ({
     size = 'default',
     variant = 'default',
     disabled = false,
+    requiresConsents = true,
     errorMessage = 'Nie udało się utworzyć płatności.',
 }: PaymentCheckoutButtonProps) => {
+    const consentId = useId();
     const [isPending, startTransition] = useTransition();
+    const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
     const [error, setError] = useState('');
     const idempotencyKeyRef = useRef<string | null>(null);
+    const isCheckoutDisabled =
+        disabled || isPending || (requiresConsents && !hasAcceptedConsents);
+    const consentDescription =
+        sourceType === 'driver_zone_material'
+            ? [
+                  'Akceptuję regulamin, zasady płatności i rozpoczęcie',
+                  'świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu',
+                  'dostępu do materiału zwrot nie jest standardowym procesem.',
+              ].join(' ')
+            : [
+                  'Akceptuję regulamin, zasady płatności i rozpoczęcie',
+                  'świadczenia dostępu cyfrowego. Wiem, że anulowanie',
+                  'subskrypcji zatrzymuje kolejne odnowienia, ale nie',
+                  'skraca bieżącego opłaconego okresu.',
+              ].join(' ');
 
     const startCheckout = () => {
+        if (requiresConsents && !hasAcceptedConsents) {
+            setError('Zaakceptuj wymagane zgody przed przejściem do płatności.');
+            return;
+        }
+
         setError('');
         const idempotencyKey =
             idempotencyKeyRef.current ?? createCheckoutIdempotencyKey();
@@ -69,12 +108,19 @@ export const PaymentCheckoutButton = ({
                 sourceType,
                 sourceUuid,
             });
+            const acceptedConsents =
+                sourceType === 'driver_zone_material'
+                    ? MATERIAL_CHECKOUT_CONSENTS
+                    : SUBSCRIPTION_CHECKOUT_CONSENTS;
             const response = await fetch('/api/payments/checkout-sessions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...checkoutPayload,
                     idempotencyKey,
+                    acceptedConsents: requiresConsents
+                        ? acceptedConsents
+                        : undefined,
                 }),
             });
 
@@ -91,12 +137,30 @@ export const PaymentCheckoutButton = ({
 
     return (
         <div className="space-y-2">
+            {requiresConsents && (
+                <div className="flex items-start gap-2 rounded-lg border p-3">
+                    <Checkbox
+                        id={consentId}
+                        checked={hasAcceptedConsents}
+                        onCheckedChange={(checked) => {
+                            setHasAcceptedConsents(checked === true);
+                            setError('');
+                        }}
+                    />
+                    <Label
+                        htmlFor={consentId}
+                        className="text-muted-foreground text-xs font-normal leading-relaxed"
+                    >
+                        {consentDescription}
+                    </Label>
+                </div>
+            )}
             <Button
                 type="button"
                 size={size}
                 variant={variant}
                 className={className}
-                disabled={disabled || isPending}
+                disabled={isCheckoutDisabled}
                 onClick={startCheckout}
             >
                 {children}

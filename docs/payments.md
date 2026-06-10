@@ -23,11 +23,13 @@ Wdrożony frontend obejmuje:
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
-16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
-17. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności,
-18. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu.
+16. checkbox zgód checkoutu dla subskrypcji i materiałów cyfrowych,
+17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
+18. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności,
+19. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
+20. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`.
 
-Realny operator, faktury, zwroty, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
+Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia.
 
 ## Checkout z frontendu
 
@@ -42,7 +44,13 @@ Przykład wyboru planu:
 ```json
 {
     "priceCode": "theory-monthly",
-    "idempotencyKey": "checkout-unique-click-id"
+    "idempotencyKey": "checkout-unique-click-id",
+    "acceptedConsents": [
+        "TERMS_AND_CONDITIONS",
+        "REFUND_POLICY",
+        "DIGITAL_CONTENT_ACCESS",
+        "SUBSCRIPTION_RENEWAL"
+    ]
 }
 ```
 
@@ -52,13 +60,18 @@ Przykład zakupu materiału:
 {
     "sourceType": "driver_zone_material",
     "sourceUuid": "...",
-    "idempotencyKey": "checkout-unique-click-id"
+    "idempotencyKey": "checkout-unique-click-id",
+    "acceptedConsents": [
+        "TERMS_AND_CONDITIONS",
+        "REFUND_POLICY",
+        "DIGITAL_CONTENT_ACCESS"
+    ]
 }
 ```
 
-Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
+Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
 
-`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia i zachowuje go do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu.
+`PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód i zachowuje klucz do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu.
 
 ## Moduł teorii
 
@@ -106,7 +119,7 @@ Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 - datę końca bieżącego okresu,
 - stan anulowania odnowienia.
 
-Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, dzięki czemu UI pasuje później do realnych subskrypcji z operatorem płatności.
+Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, a UI wyraźnie komunikuje brak automatycznego zwrotu przy zwykłym anulowaniu. Dzięki temu przepływ pasuje później do realnych subskrypcji z operatorem płatności.
 
 ## Strona statusu płatności
 
@@ -123,6 +136,8 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - informację, czy backend nadał dostęp,
 - politykę prowizji i jej stawkę,
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
+- listę zwrotów, jeśli istnieją,
+- listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.

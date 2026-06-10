@@ -14,6 +14,16 @@ const checkoutSessionRequestSchema = z.object({
     sourceType: z.enum(['driver_zone_material']).optional(),
     sourceUuid: z.uuid().optional(),
     idempotencyKey: z.string().trim().min(1).max(120).optional(),
+    acceptedConsents: z
+        .array(
+            z.enum([
+                'TERMS_AND_CONDITIONS',
+                'DIGITAL_CONTENT_ACCESS',
+                'REFUND_POLICY',
+                'SUBSCRIPTION_RENEWAL',
+            ]),
+        )
+        .optional(),
     paymentScenario: z
         .enum([
             'success',

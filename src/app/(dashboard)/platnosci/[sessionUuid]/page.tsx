@@ -8,6 +8,8 @@ import {
     CircleDollarSign,
     Clock3,
     ReceiptText,
+    RotateCcw,
+    ShieldCheck,
     XCircle,
     type LucideIcon,
 } from 'lucide-react';
@@ -172,7 +174,7 @@ export default async function PaymentResultPage({
                         {currentStatus.description}
                     </p>
 
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-4">
                         <div className="rounded-lg border p-4">
                             <p className="text-muted-foreground text-sm">
                                 Kwota
@@ -199,6 +201,16 @@ export default async function PaymentResultPage({
                             </p>
                             <p className="text-xl font-bold">
                                 {formatMoney(session.sellerAmount, {
+                                    currency: session.currency,
+                                })}
+                            </p>
+                        </div>
+                        <div className="rounded-lg border p-4">
+                            <p className="text-muted-foreground text-sm">
+                                Zwrócono
+                            </p>
+                            <p className="text-xl font-bold">
+                                {formatMoney(session.refundedAmount, {
                                     currency: session.currency,
                                 })}
                             </p>
@@ -283,6 +295,125 @@ export default async function PaymentResultPage({
                                             {formatMoney(line.totalAmount, {
                                                 currency: line.currency,
                                             })}
+                                        </p>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {session.refunds.length > 0 && (
+                        <Card className="bg-muted/30">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <RotateCcw
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Zwroty
+                                </CardTitle>
+                                <CardDescription>
+                                    Korekty płatności zapisane przez backend i
+                                    przyszłe zdarzenia operatora.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                {session.refunds.map((refund) => (
+                                    <div
+                                        key={refund.uuid}
+                                        className="grid gap-2 rounded-lg border bg-background p-3 text-sm sm:grid-cols-4"
+                                    >
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Status
+                                            </p>
+                                            <p className="font-bold">
+                                                {refund.status === 'SUCCEEDED'
+                                                    ? 'Zrealizowany'
+                                                    : refund.status}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Kwota
+                                            </p>
+                                            <p className="font-bold">
+                                                {formatMoney(refund.amount, {
+                                                    currency: refund.currency,
+                                                })}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Dla sprzedawcy
+                                            </p>
+                                            <p className="font-bold">
+                                                {formatMoney(
+                                                    refund.sellerAmount,
+                                                    {
+                                                        currency:
+                                                            refund.currency,
+                                                    },
+                                                )}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Data
+                                            </p>
+                                            <p className="font-bold">
+                                                {refund.processedAt
+                                                    ? formatDateTime(
+                                                          refund.processedAt,
+                                                      )
+                                                    : 'Oczekuje'}
+                                            </p>
+                                        </div>
+                                        {refund.reason && (
+                                            <p className="text-muted-foreground sm:col-span-4">
+                                                {refund.reason}
+                                            </p>
+                                        )}
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {session.acceptedConsents.length > 0 && (
+                        <Card className="bg-muted/30">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <ShieldCheck
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Zgody checkoutu
+                                </CardTitle>
+                                <CardDescription>
+                                    Audyt zgód zaakceptowanych przy tworzeniu
+                                    płatności za dostęp cyfrowy lub subskrypcję.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                {session.acceptedConsents.map((consent) => (
+                                    <div
+                                        key={`${consent.consentType}-${consent.version}`}
+                                        className="rounded-lg border bg-background p-3 text-sm"
+                                    >
+                                        <p className="font-bold">
+                                            {consent.label}
+                                        </p>
+                                        <p className="text-muted-foreground">
+                                            {consent.statement}
+                                        </p>
+                                        <p className="text-muted-foreground text-xs">
+                                            Wersja {consent.version}
+                                            {consent.acceptedAt
+                                                ? ` · zaakceptowano ${formatDateTime(
+                                                      consent.acceptedAt,
+                                                  )}`
+                                                : ''}
                                         </p>
                                     </div>
                                 ))}

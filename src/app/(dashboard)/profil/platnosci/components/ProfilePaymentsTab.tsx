@@ -312,10 +312,24 @@ const SubscriptionsCard = ({
                                 {formatDate(subscription.currentPeriodEnd)}
                             </p>
                             {subscription.cancelAtPeriodEnd && (
-                                <p className="text-sm font-bold text-amber-700">
-                                    Odnowienie zostanie anulowane po zakończeniu
-                                    okresu.
-                                </p>
+                                <div className="space-y-1 rounded-lg border p-3 text-sm">
+                                    <p className="font-bold text-amber-700">
+                                        Odnowienie zostanie anulowane po
+                                        zakończeniu okresu.
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                        Dostęp pozostaje aktywny do{' '}
+                                        {subscription.cancellationEffectiveAt
+                                            ? formatDate(
+                                                  subscription.cancellationEffectiveAt,
+                                              )
+                                            : formatDate(
+                                                  subscription.currentPeriodEnd,
+                                              )}
+                                        . Anulowanie nie tworzy automatycznego
+                                        zwrotu.
+                                    </p>
+                                </div>
                             )}
                         </div>
                         <CancelSubscriptionButton

@@ -11,6 +11,20 @@ export const paymentPriceSchema = z.object({
     platformCommissionRate: z.number().nonnegative(),
 });
 
+export const paymentCheckoutConsentSchema = z.object({
+    uuid: z.uuid().optional(),
+    consentType: z.enum([
+        'TERMS_AND_CONDITIONS',
+        'DIGITAL_CONTENT_ACCESS',
+        'REFUND_POLICY',
+        'SUBSCRIPTION_RENEWAL',
+    ]),
+    version: z.string().min(1),
+    label: z.string().min(1),
+    statement: z.string().min(1),
+    acceptedAt: z.string().min(1).optional(),
+});
+
 export const paymentProductSchema = z.object({
     uuid: z.uuid(),
     code: z.string().min(1),
@@ -23,6 +37,7 @@ export const paymentProductSchema = z.object({
         'DRIVER_ZONE_MATERIAL',
     ]),
     accessMode: z.enum(['ONE_TIME', 'LIFETIME', 'SUBSCRIPTION']),
+    requiredConsents: z.array(paymentCheckoutConsentSchema),
     prices: z.array(paymentPriceSchema),
 });
 
@@ -50,6 +65,23 @@ export const paymentOrderLineSchema = z.object({
     currency: z.string().min(1),
     sourceType: z.string(),
     sourceId: z.string(),
+});
+
+export const paymentRefundSchema = z.object({
+    uuid: z.uuid(),
+    checkoutSessionUuid: z.uuid(),
+    orderUuid: z.uuid().nullable(),
+    transactionUuid: z.uuid().nullable(),
+    provider: z.string().min(1),
+    providerReference: z.string().min(1),
+    status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED']),
+    amount: z.number().int().nonnegative(),
+    platformFeeAmount: z.number().int().nonnegative(),
+    sellerAmount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    reason: z.string(),
+    processedAt: z.string().nullable(),
+    createdAt: z.string().min(1),
 });
 
 export const paymentCheckoutSessionSchema = z.object({
@@ -96,6 +128,9 @@ export const paymentCheckoutSessionSchema = z.object({
         ])
         .nullable(),
     orderLines: z.array(paymentOrderLineSchema),
+    refundedAmount: z.number().int().nonnegative(),
+    refunds: z.array(paymentRefundSchema),
+    acceptedConsents: z.array(paymentCheckoutConsentSchema),
     latestTransactionStatus: z
         .enum([
             'CREATED',
@@ -138,6 +173,9 @@ export const paymentSubscriptionSchema = z.object({
     cancelAtPeriodEnd: z.boolean(),
     cancelledAt: z.string().nullable(),
     cancellationReason: z.string(),
+    cancellationEffectiveAt: z.string().nullable(),
+    cancellationPolicy: z.string().min(1),
+    refundCreated: z.boolean(),
     amount: z.number().int().nonnegative(),
     currency: z.string().min(1),
     billingPeriod: z.string().min(1),
@@ -160,8 +198,12 @@ export const paymentAccessSummarySchema = z.object({
 });
 
 export type PaymentPrice = z.infer<typeof paymentPriceSchema>;
+export type PaymentCheckoutConsent = z.infer<
+    typeof paymentCheckoutConsentSchema
+>;
 export type PaymentProduct = z.infer<typeof paymentProductSchema>;
 export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
+export type PaymentRefund = z.infer<typeof paymentRefundSchema>;
 export type PaymentCheckoutSession = z.infer<
     typeof paymentCheckoutSessionSchema
 >;

@@ -47,7 +47,7 @@ export const cancelPaymentSubscriptionAction = async (
     return {
         success: true,
         message:
-            'Subskrypcja została oznaczona do anulowania po zakończeniu okresu.',
+            'Odnowienie zostało anulowane. Dostęp pozostaje aktywny do końca opłaconego okresu bez automatycznego zwrotu.',
         subscription,
     };
 };
