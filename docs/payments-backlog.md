@@ -11,7 +11,7 @@ Ten dokument pokazuje już tylko rzeczy, które nadal wymagają dopracowania po 
 
 ## Stan aktualny
 
-Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu; UI nadal nie wylicza wygaśnięcia samodzielnie, tylko prezentuje status zwrócony przez API.
+Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu oraz ręczne granty/promocje zwrócone przez API; UI nadal nie wylicza wygaśnięcia samodzielnie, tylko prezentuje status zwrócony przez API.
 
 Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, samoobsługowe reklamacje, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora oraz testy frontendowych akcji checkoutu.
 
@@ -215,10 +215,11 @@ W seedzie i UI przygotować stany demonstracyjne:
 - użytkownik z planem 14-dniowym,
 - użytkownik Premium,
 - użytkownik z wygasłą subskrypcją,
+- użytkownik z ręcznym grantem promocyjnym,
 - autor z płatnymi materiałami,
 - szkoła z prowizjami, opłatami operatora i payoutami.
 
-Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z backendowego seeda.
+Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z backendowego seeda, a profil potrafi pokazać źródło ręcznie nadanego dostępu.
 
 ### 🟡 26. Aktualizowanie dokumentacji
 

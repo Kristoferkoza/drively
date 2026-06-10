@@ -102,6 +102,23 @@ const getEntitlementStatusLabel = (status: PaymentEntitlement['status']) => {
     }
 };
 
+const getEntitlementGrantSourceLabel = (
+    grantSource: PaymentEntitlement['grantSource'],
+) => {
+    switch (grantSource) {
+        case 'CHECKOUT':
+            return 'Zakup';
+        case 'MANUAL':
+            return 'Ręczny grant';
+        case 'PROMOTION':
+            return 'Promocja';
+        case 'SUPPORT':
+            return 'Obsługa klienta';
+        default:
+            return grantSource;
+    }
+};
+
 const getSubscriptionStatusLabel = (status: PaymentSubscription['status']) => {
     switch (status) {
         case 'ACTIVE':
@@ -226,7 +243,8 @@ const EntitlementsCard = ({
         <CardHeader>
             <CardTitle>Aktywne dostępy</CardTitle>
             <CardDescription>
-                Uprawnienia nadane przez płatności, premium albo subskrypcje.
+                Uprawnienia nadane przez płatności, subskrypcje, promocje
+                albo obsługę.
             </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -238,11 +256,24 @@ const EntitlementsCard = ({
                         key={entitlement.uuid}
                         className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
-                        <div>
+                        <div className="space-y-1">
                             <h3 className="font-bold">{entitlement.label}</h3>
                             <p className="text-muted-foreground text-sm">
                                 Kod dostępu: {entitlement.code}
                             </p>
+                            <p className="text-muted-foreground text-xs">
+                                Źródło: {getEntitlementGrantSourceLabel(
+                                    entitlement.grantSource,
+                                )}
+                                {entitlement.grantReference
+                                    ? ` · ${entitlement.grantReference}`
+                                    : ''}
+                            </p>
+                            {entitlement.grantReason && (
+                                <p className="text-muted-foreground text-xs">
+                                    Powód: {entitlement.grantReason}
+                                </p>
+                            )}
                         </div>
                         <div className="space-y-2 sm:text-right">
                             <Badge

@@ -171,6 +171,10 @@ export const paymentEntitlementSchema = z.object({
     expiresAt: z.string().nullable(),
     productCode: z.string().nullable(),
     checkoutSessionUuid: z.uuid().nullable(),
+    grantSource: z.enum(['CHECKOUT', 'MANUAL', 'PROMOTION', 'SUPPORT']),
+    grantReason: z.string(),
+    grantReference: z.string(),
+    grantedByEmail: z.string().nullable(),
 });
 
 export const paymentSubscriptionSchema = z.object({
