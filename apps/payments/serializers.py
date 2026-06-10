@@ -7,7 +7,11 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import DriverZonePost
 
-from .choices import PaymentCheckoutConsentType, PaymentScenario
+from .choices import (
+    PaymentCheckoutConsentType,
+    PaymentProviderEventType,
+    PaymentScenario,
+)
 from .models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
@@ -16,6 +20,7 @@ from .models import (
     PaymentOrderLine,
     PaymentPrice,
     PaymentProduct,
+    PaymentProviderEvent,
     PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
@@ -25,9 +30,11 @@ from .services import (
     cancel_subscription_at_period_end,
     create_checkout_session_for_price,
     create_driver_zone_material_checkout,
+    get_latest_transaction_for_session,
     get_required_checkout_consents,
     get_refunded_amount_for_session,
     get_theory_access_status,
+    process_demo_checkout_webhook_event,
 )
 
 
@@ -548,6 +555,73 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             consent_user_agent=self.get_user_agent(),
             require_consents=True,
         ).session
+
+
+class PaymentProviderEventSerializer(serializers.ModelSerializer):
+    eventId = serializers.CharField(source="event_id")
+    eventType = serializers.CharField(source="event_type")
+    checkoutSessionUuid = serializers.UUIDField(
+        source="checkout_session.uuid",
+        allow_null=True,
+    )
+    transactionUuid = serializers.UUIDField(source="transaction.uuid", allow_null=True)
+    checkoutStatus = serializers.SerializerMethodField()
+    latestTransactionStatus = serializers.SerializerMethodField()
+    processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = PaymentProviderEvent
+        fields = (
+            "uuid",
+            "provider",
+            "eventId",
+            "eventType",
+            "status",
+            "checkoutSessionUuid",
+            "transactionUuid",
+            "checkoutStatus",
+            "latestTransactionStatus",
+            "processedAt",
+            "error",
+            "createdAt",
+        )
+
+    def get_checkoutStatus(self, event):
+        if event.checkout_session_id is None:
+            return None
+        return event.checkout_session.status
+
+    def get_latestTransactionStatus(self, event):
+        if event.checkout_session_id is None:
+            return None
+        transaction = get_latest_transaction_for_session(event.checkout_session)
+        return transaction.status if transaction else None
+
+
+class PaymentDemoWebhookSerializer(serializers.Serializer):
+    eventId = serializers.CharField(max_length=160)
+    eventType = serializers.ChoiceField(
+        choices=(
+            PaymentProviderEventType.CHECKOUT_SUCCEEDED,
+            PaymentProviderEventType.CHECKOUT_FAILED,
+            PaymentProviderEventType.CHECKOUT_CANCELLED,
+            PaymentProviderEventType.CHECKOUT_EXPIRED,
+        )
+    )
+    providerReference = serializers.CharField(max_length=120)
+    payload = serializers.DictField(required=False)
+
+    def save(self, **kwargs):
+        try:
+            return process_demo_checkout_webhook_event(
+                event_id=self.validated_data["eventId"],
+                event_type=self.validated_data["eventType"],
+                provider_reference=self.validated_data["providerReference"],
+                payload=self.validated_data.get("payload", {}),
+            )
+        except PaymentCheckoutError as exc:
+            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
 
 class PaymentAccessSummaryResponseSerializer(serializers.Serializer):

@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Aktualny etap dodaje `PaymentCheckoutConsent`, wymagane zgody przy subskrypcjach i materiałach cyfrowych oraz audyt anulowania odnowienia subskrypcji bez automatycznego zwrotu. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Aktualny etap dodaje kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -126,7 +126,7 @@ Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy kro
 
 ### 🟡 14. Audit trail
 
-Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji, anulowania odnowienia subskrypcji i zwrotu. `PaymentCheckoutConsent` zapisuje osobny audyt zgód zaakceptowanych przy checkoutach subskrypcji i materiałów cyfrowych. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
+Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji, anulowania odnowienia subskrypcji, zwrotu i asynchronicznego potwierdzenia demo-webhookiem. `PaymentCheckoutConsent` zapisuje osobny audyt zgód zaakceptowanych przy checkoutach subskrypcji i materiałów cyfrowych. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod realne webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
 
 ### ⬜ 15. Bezpieczne przechowywanie danych operatora
 
@@ -160,13 +160,13 @@ Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale 
 - nieudane odnowienie subskrypcji,
 - zwrot.
 
-Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera i pierwszy zwrot demo. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
+Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera, pierwszy zwrot demo oraz podpisany demo-webhook domykający checkout oczekujący. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
 
 ### ⬜ 18. Bramka realna jako adapter
 
 Docelowy operator nie powinien przeciekać do serializerów kursów, teorii ani Strefy kierowcy. Integracja z realnym PSP powinna być adapterem za providerem, a frontend powinien dostawać tylko znormalizowane pola typu `checkoutUrl`, `clientSecret`, `status`, `returnUrl`.
 
-### ⬜ 19. Webhooki operatora
+### 🟡 19. Webhooki operatora
 
 Wprowadzić endpoint webhooków z:
 
@@ -177,7 +177,7 @@ Wprowadzić endpoint webhooków z:
 - logiem błędów,
 - testami wielokrotnego dostarczenia tego samego eventu.
 
-Pierwszy model `PaymentProviderEvent` już istnieje, ale endpoint webhooków, podpisy i kolejka przetwarzania nie są jeszcze wdrożone.
+Pierwszy model `PaymentProviderEvent` już istnieje, a demo endpoint `POST /api/v1/payments/provider-events/demo/` obsługuje podpis `X-Drively-Demo-Signature`, idempotencję `eventId` oraz przejście checkoutu oczekującego do statusów końcowych. Do wdrożenia zostają webhooki realnego operatora, ich produkcyjne podpisy, kolejka przetwarzania, retry i mapowanie settlementów.
 
 ---
 
@@ -462,7 +462,7 @@ Dodano testy wyboru domyślnej polityki, snapshotu prowizji, zaokrąglenia prowi
 
 ### 🟡 59. Testy webhooków i idempotencji
 
-Dodano testy idempotentnego tworzenia checkoutu oraz zapisu zdarzeń providera dla demo checkoutu. Do dodania zostają testy powtórzonego webhooka, webhooka w złej kolejności, nieznanego provider reference, błędnego podpisu i ponownego przetworzenia po naprawieniu błędu.
+Dodano testy idempotentnego tworzenia checkoutu, zapisu zdarzeń providera, podpisu demo-webhooka, przejścia pending do paid oraz powtórzonego dostarczenia tego samego eventu. Do dodania zostają testy webhooka w złej kolejności, nieznanego provider reference, realnego podpisu PSP i ponownego przetworzenia po naprawieniu błędu.
 
 ---
 

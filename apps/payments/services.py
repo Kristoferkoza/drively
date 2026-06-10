@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
@@ -817,6 +818,216 @@ def ensure_primary_order_line_for_session(
     return line
 
 
+def get_demo_webhook_secret() -> str:
+    configured_secret = getattr(settings, "PAYMENTS_DEMO_WEBHOOK_SECRET", "")
+    if configured_secret:
+        return str(configured_secret)
+    if getattr(settings, "DEBUG", False):
+        return "demo-webhook-secret"
+    return ""
+
+
+def verify_demo_webhook_signature(signature: str) -> bool:
+    secret = get_demo_webhook_secret()
+    return bool(secret) and signature == secret
+
+
+def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
+    now = timezone.now()
+    if event_type == PaymentProviderEventType.CHECKOUT_SUCCEEDED:
+        return {
+            "checkout_status": CheckoutSessionStatus.SUCCEEDED,
+            "transaction_status": PaymentTransactionStatus.SUCCEEDED,
+            "failure_reason": "",
+            "completed_at": now,
+            "processed_at": now,
+        }
+    if event_type == PaymentProviderEventType.CHECKOUT_FAILED:
+        return {
+            "checkout_status": CheckoutSessionStatus.FAILED,
+            "transaction_status": PaymentTransactionStatus.FAILED,
+            "failure_reason": "Operator odrzucił płatność po utworzeniu checkoutu.",
+            "completed_at": None,
+            "processed_at": now,
+        }
+    if event_type == PaymentProviderEventType.CHECKOUT_CANCELLED:
+        return {
+            "checkout_status": CheckoutSessionStatus.CANCELLED,
+            "transaction_status": PaymentTransactionStatus.CANCELLED,
+            "failure_reason": "Checkout został anulowany po stronie operatora.",
+            "completed_at": None,
+            "processed_at": now,
+        }
+    if event_type == PaymentProviderEventType.CHECKOUT_EXPIRED:
+        return {
+            "checkout_status": CheckoutSessionStatus.EXPIRED,
+            "transaction_status": PaymentTransactionStatus.EXPIRED,
+            "failure_reason": "Checkout wygasł po stronie operatora.",
+            "completed_at": None,
+            "processed_at": now,
+        }
+    raise PaymentCheckoutError("Nieobsługiwany typ zdarzenia demo operatora.")
+
+
+def get_latest_transaction_for_session(
+    session: PaymentCheckoutSession,
+) -> PaymentTransaction | None:
+    return session.transactions.order_by("-created_at").first()
+
+
+def update_latest_transaction_for_webhook(
+    *,
+    session: PaymentCheckoutSession,
+    provider_status: dict,
+) -> PaymentTransaction:
+    payment_transaction = get_latest_transaction_for_session(session)
+    if payment_transaction is None:
+        payment_transaction = PaymentTransaction.objects.create(
+            checkout_session=session,
+            provider=session.provider,
+            provider_reference=f"{session.provider_reference}-TXN-1",
+            status=provider_status["transaction_status"],
+            amount=session.amount,
+            currency=session.currency,
+            failure_reason=provider_status["failure_reason"],
+            processed_at=provider_status["processed_at"],
+            metadata={
+                "source": "demo_webhook",
+                "sourceType": session.source_type,
+                "sourceId": session.source_id,
+            },
+        )
+        return payment_transaction
+
+    metadata = dict(payment_transaction.metadata or {})
+    metadata["lastWebhookStatus"] = provider_status["transaction_status"]
+    payment_transaction.status = provider_status["transaction_status"]
+    payment_transaction.failure_reason = provider_status["failure_reason"]
+    payment_transaction.processed_at = provider_status["processed_at"]
+    payment_transaction.metadata = metadata
+    payment_transaction.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "processed_at",
+            "metadata",
+            "updated_at",
+        )
+    )
+    return payment_transaction
+
+
+def is_terminal_checkout_status(status: str) -> bool:
+    return status in (
+        CheckoutSessionStatus.SUCCEEDED,
+        CheckoutSessionStatus.FAILED,
+        CheckoutSessionStatus.CANCELLED,
+        CheckoutSessionStatus.EXPIRED,
+    )
+
+
+@transaction.atomic
+def process_demo_checkout_webhook_event(
+    *,
+    event_id: str,
+    event_type: str,
+    provider_reference: str,
+    payload: dict | None = None,
+) -> PaymentProviderEvent:
+    normalized_event_id = str(event_id or "").strip()[:160]
+    normalized_provider_reference = str(provider_reference or "").strip()
+    if not normalized_event_id:
+        raise PaymentCheckoutError("Brakuje identyfikatora zdarzenia operatora.")
+    if not normalized_provider_reference:
+        raise PaymentCheckoutError("Brakuje identyfikatora checkoutu operatora.")
+
+    existing_event = PaymentProviderEvent.objects.filter(
+        provider=PaymentProvider.DEMO,
+        event_id=normalized_event_id,
+    ).first()
+    if existing_event and existing_event.status == PaymentProviderEventStatus.PROCESSED:
+        return existing_event
+
+    try:
+        session = PaymentCheckoutSession.objects.select_related(
+            "product",
+            "price",
+            "seller_account",
+        ).get(
+            provider=PaymentProvider.DEMO,
+            provider_reference=normalized_provider_reference,
+        )
+    except PaymentCheckoutSession.DoesNotExist as exc:
+        raise PaymentCheckoutError("Checkout operatora nie istnieje.") from exc
+
+    provider_status = get_demo_webhook_status_for_event_type(event_type)
+    event_payload = {
+        "providerReference": normalized_provider_reference,
+        "targetCheckoutStatus": provider_status["checkout_status"],
+        **(payload or {}),
+    }
+    event, _created = PaymentProviderEvent.objects.update_or_create(
+        provider=PaymentProvider.DEMO,
+        event_id=normalized_event_id,
+        defaults={
+            "event_type": event_type,
+            "status": PaymentProviderEventStatus.PENDING,
+            "checkout_session": session,
+            "transaction": None,
+            "refund": None,
+            "processed_at": None,
+            "payload": event_payload,
+            "error": "",
+        },
+    )
+
+    if is_terminal_checkout_status(session.status):
+        if session.status == provider_status["checkout_status"]:
+            event.status = PaymentProviderEventStatus.PROCESSED
+            event.processed_at = timezone.now()
+            event.error = ""
+        else:
+            event.status = PaymentProviderEventStatus.SKIPPED
+            event.error = "Checkout ma już inny terminalny status."
+        event.save(update_fields=("status", "processed_at", "error", "updated_at"))
+        return event
+
+    session.status = provider_status["checkout_status"]
+    session.failure_reason = provider_status["failure_reason"]
+    session.completed_at = provider_status["completed_at"]
+    session.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "completed_at",
+            "updated_at",
+        )
+    )
+    payment_transaction = update_latest_transaction_for_webhook(
+        session=session,
+        provider_status=provider_status,
+    )
+    ensure_order_for_session(session)
+
+    if session.status == CheckoutSessionStatus.SUCCEEDED:
+        grant_entitlements_for_session(session)
+
+    event.transaction = payment_transaction
+    event.status = PaymentProviderEventStatus.PROCESSED
+    event.processed_at = timezone.now()
+    event.error = ""
+    event.save(
+        update_fields=(
+            "transaction",
+            "status",
+            "processed_at",
+            "error",
+            "updated_at",
+        )
+    )
+    return event
+
+
 def get_demo_provider_status_for_scenario(scenario: str) -> dict:
     now = timezone.now()
     if scenario == PaymentScenario.FAILURE:
@@ -1112,7 +1323,6 @@ def create_entitlement(
             },
         )
     return entitlement
-
 
 
 def get_succeeded_refunds_for_session(session: PaymentCheckoutSession):

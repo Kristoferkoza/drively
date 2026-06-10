@@ -13,19 +13,19 @@ Centralny system obejmuje:
 3. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
 4. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
 5. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia i zwrotów,
+6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
 7. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
 8. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
 9. uprawnienia użytkownika (`PaymentEntitlement`),
 10. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu,
 11. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-12. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+12. API produktów, checkoutów, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
 13. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
 14. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
 15. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
 16. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów.
 
 ## Produkty MVP
 
@@ -70,6 +70,7 @@ Uprawnienia i subskrypcje powstają tylko dla statusu `SUCCEEDED`. Statusy oczek
 Endpointy centralnego systemu:
 
 ```text
+POST /api/v1/payments/provider-events/demo/
 GET  /api/v1/payments/products/
 GET  /api/v1/payments/checkout-sessions/
 POST /api/v1/payments/checkout-sessions/
@@ -121,7 +122,7 @@ W testach i seedach można wymusić scenariusz mockowej płatności:
 }
 ```
 
-Obsługiwane wartości `paymentScenario` dla centralnego checkoutu: `success`, `failure`, `pending`, `requires_action`, `cancelled`, `expired`. Zapis na kurs nadal przyjmuje tylko `success` i `failure`, dopóki nie powstanie osobny flow rezerwacji miejsca przed potwierdzeniem płatności.
+Obsługiwane wartości `paymentScenario` dla centralnego checkoutu: `success`, `failure`, `pending`, `requires_action`, `cancelled`, `expired`. Scenariusze `pending` i `requires_action` można domknąć demo-webhookiem, np. zdarzeniem `CHECKOUT_SUCCEEDED`. Zapis na kurs nadal przyjmuje tylko `success` i `failure`, dopóki nie powstanie osobny flow rezerwacji miejsca przed potwierdzeniem płatności.
 
 
 ## Idempotencja i zdarzenia operatora
@@ -138,7 +139,7 @@ Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
 
 Anulowanie odnowienia subskrypcji zapisuje `SUBSCRIPTION_CANCELLED` z informacją, że użytkownik zachowuje dostęp do końca opłaconego okresu i że nie utworzono automatycznego zwrotu. Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, dzięki czemu przepływ korekty płatności ma ten sam audit trail co checkout.
 
-Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Na tym etapie zdarzenia pochodzą z demo providera i seeda, więc nie mają jeszcze weryfikacji podpisu ani kolejki ponownego przetwarzania.
+Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Demo endpoint `POST /api/v1/payments/provider-events/demo/` przyjmuje podpis `X-Drively-Demo-Signature`, zapisuje idempotentne zdarzenie operatora i potrafi przeprowadzić checkout `PENDING` albo `REQUIRES_ACTION` do statusu `SUCCEEDED`, `FAILED`, `CANCELLED` albo `EXPIRED`. Dla sukcesu aktualizuje transakcję, zamówienie oraz nadaje uprawnienia i subskrypcję. Ten endpoint jest wyłącznie kontrolowanym mockiem developerskim; docelowo adapter realnego PSP musi mieć własną weryfikację podpisu, mapowanie payloadów i kolejkę ponownego przetwarzania.
 
 ## Uprawnienia
 

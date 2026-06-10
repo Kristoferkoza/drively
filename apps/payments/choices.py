@@ -135,6 +135,10 @@ class PaymentProviderEventStatus(models.TextChoices):
 
 class PaymentProviderEventType(models.TextChoices):
     CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
+    CHECKOUT_SUCCEEDED = "CHECKOUT_SUCCEEDED", "Checkout opłacony"
+    CHECKOUT_FAILED = "CHECKOUT_FAILED", "Checkout odrzucony"
+    CHECKOUT_CANCELLED = "CHECKOUT_CANCELLED", "Checkout anulowany"
+    CHECKOUT_EXPIRED = "CHECKOUT_EXPIRED", "Checkout wygasł"
     ORDER_CREATED = "ORDER_CREATED", "Utworzenie zamówienia"
     TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
     ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"

@@ -4,6 +4,7 @@ from .views import (
     PaymentAccessSummaryView,
     PaymentCheckoutSessionDetailView,
     PaymentCheckoutSessionListCreateView,
+    PaymentDemoWebhookView,
     PaymentEntitlementListView,
     PaymentProductListView,
     PaymentSubscriptionCancelView,
@@ -11,6 +12,11 @@ from .views import (
 )
 
 urlpatterns = [
+    path(
+        "provider-events/demo/",
+        PaymentDemoWebhookView.as_view(),
+        name="payment-demo-webhook",
+    ),
     path("products/", PaymentProductListView.as_view(), name="payment-product-list"),
     path(
         "checkout-sessions/",
