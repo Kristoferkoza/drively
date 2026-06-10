@@ -22,6 +22,13 @@ class PaymentBillingPeriod(models.TextChoices):
     YEARLY = "YEARLY", "Rocznie"
 
 
+class PaymentCheckoutConsentType(models.TextChoices):
+    TERMS_AND_CONDITIONS = "TERMS_AND_CONDITIONS", "Regulamin i polityka prywatności"
+    DIGITAL_CONTENT_ACCESS = "DIGITAL_CONTENT_ACCESS", "Dostęp do treści cyfrowych"
+    REFUND_POLICY = "REFUND_POLICY", "Polityka odstąpienia i zwrotów"
+    SUBSCRIPTION_RENEWAL = "SUBSCRIPTION_RENEWAL", "Automatyczne odnowienie subskrypcji"
+
+
 class PaymentProvider(models.TextChoices):
     DEMO = "DEMO", "Demo"
     MANUAL = "MANUAL", "Ręczna"
@@ -132,5 +139,6 @@ class PaymentProviderEventType(models.TextChoices):
     TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
     ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
     SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"
+    SUBSCRIPTION_CANCELLED = "SUBSCRIPTION_CANCELLED", "Anulowanie odnowienia subskrypcji"
     REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
     REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"

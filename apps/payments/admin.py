@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
     PaymentEntitlement,
@@ -110,6 +111,23 @@ class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
         "source_id",
     )
     readonly_fields = ("uuid", "provider_reference", "created_at", "updated_at")
+
+
+@admin.register(PaymentCheckoutConsent)
+class PaymentCheckoutConsentAdmin(admin.ModelAdmin):
+    list_display = (
+        "checkout_session",
+        "consent_type",
+        "version",
+        "accepted_at",
+    )
+    list_filter = ("consent_type", "version")
+    search_fields = (
+        "checkout_session__provider_reference",
+        "checkout_session__user__email",
+        "label",
+    )
+    readonly_fields = ("uuid", "accepted_at", "created_at", "updated_at")
 
 
 class PaymentOrderLineInline(admin.TabularInline):

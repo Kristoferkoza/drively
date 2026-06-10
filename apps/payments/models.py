@@ -7,6 +7,7 @@ from django.utils import timezone
 from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
+    PaymentCheckoutConsentType,
     PaymentBillingPeriod,
     PaymentEntitlementStatus,
     PaymentOrderStatus,
@@ -387,6 +388,44 @@ class PaymentTransaction(models.Model):
 
     def __str__(self) -> str:
         return f"{self.provider_reference} - {self.status}"
+
+
+class PaymentCheckoutConsent(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    checkout_session = models.ForeignKey(
+        PaymentCheckoutSession,
+        related_name="consents",
+        on_delete=models.CASCADE,
+    )
+    consent_type = models.CharField(
+        max_length=40,
+        choices=PaymentCheckoutConsentType.choices,
+    )
+    version = models.CharField(max_length=32)
+    label = models.CharField(max_length=160)
+    statement = models.TextField()
+    accepted_at = models.DateTimeField(default=timezone.now)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=255, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("consent_type", "version")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("checkout_session", "consent_type", "version"),
+                name="uniq_payment_checkout_consent_version",
+            )
+        ]
+        indexes = [
+            models.Index(fields=("checkout_session", "consent_type")),
+            models.Index(fields=("consent_type", "accepted_at")),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.checkout_session_id}: {self.consent_type}"
 
 
 class PaymentRefund(models.Model):

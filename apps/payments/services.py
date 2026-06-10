@@ -11,6 +11,7 @@ from .catalog import get_catalog_items, get_commission_policy_items
 from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
+    PaymentCheckoutConsentType,
     PaymentEntitlementStatus,
     PaymentOrderStatus,
     PaymentPayoutStatus,
@@ -36,6 +37,7 @@ from .constants import (
     THEORY_ACCESS_ENTITLEMENT,
 )
 from .models import (
+    PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
     PaymentEntitlement,
@@ -50,6 +52,36 @@ from .models import (
     PaymentSubscription,
     PaymentTransaction,
 )
+
+
+CHECKOUT_CONSENT_VERSION = "2026-06"
+CHECKOUT_CONSENT_DEFINITIONS = {
+    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS: {
+        "label": "Regulamin i polityka prywatności",
+        "statement": "Akceptuję regulamin Drively oraz politykę prywatności.",
+    },
+    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS: {
+        "label": "Rozpoczęcie dostępu cyfrowego",
+        "statement": (
+            "Wyrażam zgodę na rozpoczęcie dostarczania treści lub usługi "
+            "cyfrowej przed upływem terminu odstąpienia od umowy."
+        ),
+    },
+    PaymentCheckoutConsentType.REFUND_POLICY: {
+        "label": "Polityka odstąpienia i zwrotów",
+        "statement": (
+            "Przyjmuję do wiadomości zasady odstąpienia od umowy, reklamacji "
+            "i wyjątkowych zwrotów opisane dla kupowanego produktu."
+        ),
+    },
+    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL: {
+        "label": "Automatyczne odnowienie subskrypcji",
+        "statement": (
+            "Rozumiem, że subskrypcja odnawia się automatycznie, a anulowanie "
+            "zatrzymuje kolejne odnowienia bez skracania bieżącego opłaconego okresu."
+        ),
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -97,6 +129,63 @@ def normalize_idempotency_key(value) -> str:
     return str(value or "").strip()[:120]
 
 
+def normalize_checkout_consent_types(value) -> set[str]:
+    if not value:
+        return set()
+    return {str(item).strip() for item in value if str(item).strip()}
+
+
+def get_checkout_consent_definition(consent_type: str) -> dict:
+    definition = CHECKOUT_CONSENT_DEFINITIONS[consent_type]
+    return {
+        "consentType": consent_type,
+        "version": CHECKOUT_CONSENT_VERSION,
+        "label": definition["label"],
+        "statement": definition["statement"],
+    }
+
+
+def get_required_checkout_consent_types(product: PaymentProduct) -> list[str]:
+    consent_types = [
+        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+        PaymentCheckoutConsentType.REFUND_POLICY,
+    ]
+
+    if product.access_mode == PaymentAccessMode.SUBSCRIPTION:
+        consent_types.extend(
+            (
+                PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+                PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
+            )
+        )
+    elif product.product_type == PaymentProductType.DRIVER_ZONE_MATERIAL:
+        consent_types.append(PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS)
+
+    return list(dict.fromkeys(consent_types))
+
+
+def get_required_checkout_consents(product: PaymentProduct) -> list[dict]:
+    return [
+        get_checkout_consent_definition(consent_type)
+        for consent_type in get_required_checkout_consent_types(product)
+    ]
+
+
+def validate_checkout_consents(
+    *,
+    product: PaymentProduct,
+    accepted_consents,
+) -> set[str]:
+    accepted = normalize_checkout_consent_types(accepted_consents)
+    required = set(get_required_checkout_consent_types(product))
+    missing = sorted(required - accepted)
+    if missing:
+        raise PaymentCheckoutError(
+            "Zaakceptuj wymagane zgody checkoutu przed utworzeniem płatności."
+        )
+    return accepted
+
+
 def build_provider_event_id(*, provider_reference: str, event_type: str) -> str:
     return f"{provider_reference}:{event_type}"
 
@@ -140,6 +229,40 @@ def record_provider_event(
         },
     )
     return event
+
+
+def record_checkout_consents(
+    *,
+    session: PaymentCheckoutSession,
+    accepted_consents,
+    ip_address: str = "",
+    user_agent: str = "",
+) -> list[PaymentCheckoutConsent]:
+    accepted = normalize_checkout_consent_types(accepted_consents)
+    consent_records = []
+    for consent_type in get_required_checkout_consent_types(session.product):
+        if consent_type not in accepted:
+            continue
+        definition = get_checkout_consent_definition(consent_type)
+        consent, _created = PaymentCheckoutConsent.objects.update_or_create(
+            checkout_session=session,
+            consent_type=consent_type,
+            version=definition["version"],
+            defaults={
+                "label": definition["label"],
+                "statement": definition["statement"],
+                "ip_address": ip_address or None,
+                "user_agent": user_agent[:255],
+                "metadata": {
+                    "productCode": session.product.code,
+                    "priceCode": session.price.code if session.price_id else "",
+                    "sourceType": session.source_type,
+                    "sourceId": session.source_id,
+                },
+            },
+        )
+        consent_records.append(consent)
+    return consent_records
 
 
 def ensure_idempotent_checkout_matches_request(
@@ -407,6 +530,10 @@ def create_checkout_session_for_price(
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
     idempotency_key: str = "",
+    accepted_consents=None,
+    consent_ip_address: str = "",
+    consent_user_agent: str = "",
+    require_consents: bool = False,
 ) -> CheckoutResult:
     price = get_price_or_raise(price_code)
     return create_checkout_session(
@@ -423,6 +550,10 @@ def create_checkout_session_for_price(
         seller_account=seller_account,
         metadata=metadata,
         idempotency_key=idempotency_key,
+        accepted_consents=accepted_consents,
+        consent_ip_address=consent_ip_address,
+        consent_user_agent=consent_user_agent,
+        require_consents=require_consents,
     )
 
 
@@ -439,6 +570,10 @@ def create_dynamic_checkout_session(
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
     idempotency_key: str = "",
+    accepted_consents=None,
+    consent_ip_address: str = "",
+    consent_user_agent: str = "",
+    require_consents: bool = False,
 ) -> CheckoutResult:
     product = get_product_or_raise(product_code)
     return create_checkout_session(
@@ -455,6 +590,10 @@ def create_dynamic_checkout_session(
         seller_account=seller_account,
         metadata=metadata,
         idempotency_key=idempotency_key,
+        accepted_consents=accepted_consents,
+        consent_ip_address=consent_ip_address,
+        consent_user_agent=consent_user_agent,
+        require_consents=require_consents,
     )
 
 
@@ -474,6 +613,10 @@ def create_checkout_session(
     seller_account: PaymentSellerAccount | None = None,
     metadata: dict | None = None,
     idempotency_key: str = "",
+    accepted_consents=None,
+    consent_ip_address: str = "",
+    consent_user_agent: str = "",
+    require_consents: bool = False,
 ) -> CheckoutResult:
     scenario = normalize_payment_scenario(scenario)
     idempotency_key = normalize_idempotency_key(idempotency_key)
@@ -499,6 +642,13 @@ def create_checkout_session(
                 source_id=source_id,
             )
             return CheckoutResult(session=existing_session)
+
+    normalized_consents = normalize_checkout_consent_types(accepted_consents)
+    if require_consents:
+        normalized_consents = validate_checkout_consents(
+            product=product,
+            accepted_consents=normalized_consents,
+        )
 
     commission = calculate_commission(
         amount=amount,
@@ -547,10 +697,17 @@ def create_checkout_session(
             "amount": session.amount,
             "currency": session.currency,
             "idempotencyKey": session.idempotency_key,
+            "acceptedConsents": sorted(normalized_consents),
             "commissionPolicyCode": session.commission_policy.code
             if session.commission_policy_id
             else "",
         },
+    )
+    record_checkout_consents(
+        session=session,
+        accepted_consents=normalized_consents,
+        ip_address=consent_ip_address,
+        user_agent=consent_user_agent,
     )
     ensure_order_for_session(session)
     create_transaction_for_session(session, provider_status=provider_status)
@@ -879,16 +1036,39 @@ def cancel_subscription_at_period_end(
     if subscription.cancel_at_period_end:
         return subscription
 
+    now = timezone.now()
     subscription.cancel_at_period_end = True
-    subscription.cancelled_at = timezone.now()
+    subscription.cancelled_at = now
     subscription.cancellation_reason = reason.strip()[:255]
+    metadata = dict(subscription.metadata or {})
+    metadata["cancellationPolicy"] = "access_until_period_end_no_refund"
+    metadata["accessRetainedUntil"] = subscription.current_period_end.isoformat()
+    metadata["refundCreated"] = False
+    subscription.metadata = metadata
     subscription.save(
         update_fields=(
             "cancel_at_period_end",
             "cancelled_at",
             "cancellation_reason",
+            "metadata",
             "updated_at",
         )
+    )
+    record_provider_event(
+        event_type=PaymentProviderEventType.SUBSCRIPTION_CANCELLED,
+        event_id=build_provider_event_id(
+            provider_reference=subscription.checkout_session.provider_reference,
+            event_type=PaymentProviderEventType.SUBSCRIPTION_CANCELLED,
+        ),
+        checkout_session=subscription.checkout_session,
+        payload={
+            "subscriptionUuid": str(subscription.uuid),
+            "cancelAtPeriodEnd": True,
+            "cancelledAt": now.isoformat(),
+            "currentPeriodEnd": subscription.current_period_end.isoformat(),
+            "refundCreated": False,
+            "reason": subscription.cancellation_reason,
+        },
     )
     return subscription
 
@@ -1214,6 +1394,10 @@ def create_driver_zone_material_checkout(
     post,
     scenario=PaymentScenario.SUCCESS,
     idempotency_key: str = "",
+    accepted_consents=None,
+    consent_ip_address: str = "",
+    consent_user_agent: str = "",
+    require_consents: bool = False,
 ) -> CheckoutResult:
     if not post.price_amount:
         raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
@@ -1230,6 +1414,10 @@ def create_driver_zone_material_checkout(
         seller_account=ensure_driver_zone_material_seller_account(post),
         metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
         idempotency_key=idempotency_key,
+        accepted_consents=accepted_consents,
+        consent_ip_address=consent_ip_address,
+        consent_user_agent=consent_user_agent,
+        require_consents=require_consents,
     )
 
 

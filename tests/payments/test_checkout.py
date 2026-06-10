@@ -13,6 +13,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import DriverZonePost
 from apps.payments.choices import (
+    PaymentCheckoutConsentType,
     PaymentOrderStatus,
     PaymentProviderEventType,
     PaymentTransactionStatus,
@@ -23,6 +24,7 @@ from apps.payments.constants import (
     THEORY_ACCESS_ENTITLEMENT,
 )
 from apps.payments.models import (
+    PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
     PaymentEntitlement,
@@ -46,6 +48,37 @@ from tests.helpers.schools import get_category
 pytestmark = pytest.mark.django_db
 
 
+SUBSCRIPTION_CHECKOUT_CONSENTS = [
+    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+    PaymentCheckoutConsentType.REFUND_POLICY,
+    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
+]
+
+MATERIAL_CHECKOUT_CONSENTS = [
+    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+    PaymentCheckoutConsentType.REFUND_POLICY,
+    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+]
+
+
+def subscription_checkout_payload(price_code: str, **overrides):
+    return {
+        "priceCode": price_code,
+        "acceptedConsents": SUBSCRIPTION_CHECKOUT_CONSENTS,
+        **overrides,
+    }
+
+
+def material_checkout_payload(source_uuid, **overrides):
+    return {
+        "sourceType": "driver_zone_material",
+        "sourceUuid": str(source_uuid),
+        "acceptedConsents": MATERIAL_CHECKOUT_CONSENTS,
+        **overrides,
+    }
+
+
 def authenticated_client(user):
     client = APIClient()
     client.force_authenticate(user=user)
@@ -66,12 +99,29 @@ def test_payment_products_list_exposes_theory_and_premium_plans(user):
         "theory-quarterly",
         "theory-yearly",
     }
+    assert {item["consentType"] for item in theory["requiredConsents"]} == {
+        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+        PaymentCheckoutConsentType.REFUND_POLICY,
+        PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+        PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
+    }
+
+
+def test_checkout_session_requires_digital_consents_for_subscription(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
 
 
 def test_checkout_session_for_theory_plan_grants_entitlement(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly"},
+        subscription_checkout_payload("theory-monthly"),
         format="json",
     )
 
@@ -79,6 +129,15 @@ def test_checkout_session_for_theory_plan_grants_entitlement(user):
     assert response.data["status"] == "SUCCEEDED"
     assert response.data["latestTransactionStatus"] == "SUCCEEDED"
     assert response.data["checkoutUrl"].startswith("/platnosci/")
+    assert {item["consentType"] for item in response.data["acceptedConsents"]} == {
+        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+        PaymentCheckoutConsentType.REFUND_POLICY,
+        PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+        PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
+    }
+    assert PaymentCheckoutConsent.objects.filter(
+        checkout_session__uuid=response.data["uuid"],
+    ).count() == 4
     assert PaymentEntitlement.objects.filter(
         user=user,
         code=THEORY_ACCESS_ENTITLEMENT,
@@ -89,7 +148,7 @@ def test_checkout_session_for_theory_plan_grants_entitlement(user):
 def test_failed_checkout_session_does_not_grant_entitlement(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly", "paymentScenario": "failure"},
+        subscription_checkout_payload("theory-monthly", paymentScenario="failure"),
         format="json",
     )
 
@@ -102,7 +161,7 @@ def test_failed_checkout_session_does_not_grant_entitlement(user):
 def test_checkout_session_pending_scenario_keeps_access_locked(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly", "paymentScenario": "pending"},
+        subscription_checkout_payload("theory-monthly", paymentScenario="pending"),
         format="json",
     )
 
@@ -130,7 +189,7 @@ def test_non_success_checkout_scenarios_create_transaction_without_access(
 ):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "premium-monthly", "paymentScenario": scenario},
+        subscription_checkout_payload("premium-monthly", paymentScenario=scenario),
         format="json",
     )
 
@@ -146,10 +205,10 @@ def test_non_success_checkout_scenarios_create_transaction_without_access(
 
 def test_checkout_session_uses_idempotency_key_for_repeated_request(user):
     client = authenticated_client(user)
-    payload = {
-        "priceCode": "theory-monthly",
-        "idempotencyKey": "theory-monthly-click-1",
-    }
+    payload = subscription_checkout_payload(
+        "theory-monthly",
+        idempotencyKey="theory-monthly-click-1",
+    )
 
     first_response = client.post(
         "/api/v1/payments/checkout-sessions/",
@@ -177,12 +236,12 @@ def test_reused_idempotency_key_for_different_checkout_is_rejected(user):
 
     first_response = client.post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-14-days", "idempotencyKey": "reused-key"},
+        subscription_checkout_payload("theory-14-days", idempotencyKey="reused-key"),
         format="json",
     )
     second_response = client.post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly", "idempotencyKey": "reused-key"},
+        subscription_checkout_payload("theory-monthly", idempotencyKey="reused-key"),
         format="json",
     )
 
@@ -196,12 +255,12 @@ def test_checkout_without_idempotency_key_can_create_new_sessions(user):
 
     first_response = client.post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-14-days"},
+        subscription_checkout_payload("theory-14-days"),
         format="json",
     )
     second_response = client.post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-14-days"},
+        subscription_checkout_payload("theory-14-days"),
         format="json",
     )
 
@@ -214,7 +273,7 @@ def test_checkout_without_idempotency_key_can_create_new_sessions(user):
 def test_checkout_creation_records_provider_events(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly", "idempotencyKey": "provider-events-demo"},
+        subscription_checkout_payload("theory-monthly", idempotencyKey="provider-events-demo"),
         format="json",
     )
 
@@ -244,7 +303,7 @@ def test_checkout_creation_records_provider_events(user):
 def test_price_checkout_uses_catalog_commission_policy_snapshot(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly"},
+        subscription_checkout_payload("theory-monthly"),
         format="json",
     )
 
@@ -288,10 +347,7 @@ def test_specific_commission_policy_overrides_default_for_source(user):
 
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {
-            "sourceType": "driver_zone_material",
-            "sourceUuid": str(post.uuid),
-        },
+        material_checkout_payload(post.uuid),
         format="json",
     )
 
@@ -306,7 +362,7 @@ def test_specific_commission_policy_overrides_default_for_source(user):
 def test_checkout_session_creates_order_with_primary_line(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "premium-monthly"},
+        subscription_checkout_payload("premium-monthly"),
         format="json",
     )
 
@@ -338,7 +394,7 @@ def test_checkout_session_creates_order_with_primary_line(user):
 def test_pending_checkout_creates_pending_order(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly", "paymentScenario": "pending"},
+        subscription_checkout_payload("theory-monthly", paymentScenario="pending"),
         format="json",
     )
 
@@ -353,7 +409,7 @@ def test_pending_checkout_creates_pending_order(user):
 def test_full_refund_updates_order_and_revokes_access(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly"},
+        subscription_checkout_payload("theory-monthly"),
         format="json",
     )
     assert response.status_code == 201
@@ -412,7 +468,7 @@ def test_full_refund_updates_order_and_revokes_access(user):
 def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "premium-yearly"},
+        subscription_checkout_payload("premium-yearly"),
         format="json",
     )
     assert response.status_code == 201
@@ -439,7 +495,7 @@ def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
 def test_premium_checkout_grants_premium_and_theory_access(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "premium-yearly"},
+        subscription_checkout_payload("premium-yearly"),
         format="json",
     )
 
@@ -474,10 +530,7 @@ def test_driver_zone_material_checkout_grants_lifetime_access(user):
 
     response = client.post(
         "/api/v1/payments/checkout-sessions/",
-        {
-            "sourceType": "driver_zone_material",
-            "sourceUuid": str(post.uuid),
-        },
+        material_checkout_payload(post.uuid),
         format="json",
     )
     unlocked_response = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")

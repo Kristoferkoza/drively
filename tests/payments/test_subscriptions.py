@@ -2,10 +2,36 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.payments.choices import PaymentSubscriptionStatus
-from apps.payments.models import PaymentCheckoutSession, PaymentSubscription
+from apps.payments.choices import (
+    PaymentCheckoutConsentType,
+    PaymentProviderEventType,
+    PaymentSubscriptionStatus,
+)
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentEntitlement,
+    PaymentProviderEvent,
+    PaymentRefund,
+    PaymentSubscription,
+)
 
 pytestmark = pytest.mark.django_db
+
+
+SUBSCRIPTION_CHECKOUT_CONSENTS = [
+    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+    PaymentCheckoutConsentType.REFUND_POLICY,
+    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
+]
+
+
+def subscription_checkout_payload(price_code: str, **overrides):
+    return {
+        "priceCode": price_code,
+        "acceptedConsents": SUBSCRIPTION_CHECKOUT_CONSENTS,
+        **overrides,
+    }
 
 
 def authenticated_client(user):
@@ -17,7 +43,7 @@ def authenticated_client(user):
 def create_theory_subscription(client):
     response = client.post(
         "/api/v1/payments/checkout-sessions/",
-        {"priceCode": "theory-monthly"},
+        subscription_checkout_payload("theory-monthly"),
         format="json",
     )
     assert response.status_code == 201
@@ -79,6 +105,31 @@ def test_user_can_cancel_subscription_at_period_end(user):
     subscription.refresh_from_db()
     assert subscription.cancel_at_period_end is True
     assert subscription.cancelled_at is not None
+
+
+def test_subscription_cancellation_keeps_access_without_refund(user):
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    subscription = PaymentSubscription.objects.get(user=user)
+
+    response = client.post(
+        f"/api/v1/payments/subscriptions/{subscription.uuid}/cancel/",
+        {"reason": "Chcę tylko zatrzymać kolejne odnowienie."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["status"] == PaymentSubscriptionStatus.ACTIVE
+    assert response.data["cancelAtPeriodEnd"] is True
+    assert response.data["cancellationEffectiveAt"] == response.data["currentPeriodEnd"]
+    assert response.data["cancellationPolicy"] == "access_until_period_end_no_refund"
+    assert response.data["refundCreated"] is False
+    assert PaymentEntitlement.objects.filter(user=user, status="ACTIVE").exists()
+    assert not PaymentRefund.objects.filter(checkout_session__user=user).exists()
+    assert PaymentProviderEvent.objects.filter(
+        checkout_session=subscription.checkout_session,
+        event_type=PaymentProviderEventType.SUBSCRIPTION_CANCELLED,
+    ).exists()
 
 
 def test_subscription_cancel_endpoint_is_limited_to_owner(user, django_user_model):

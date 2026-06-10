@@ -13,16 +13,17 @@ Centralny system obejmuje:
 3. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
 4. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
 5. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji i zwrotów,
-7. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
-8. uprawnienia użytkownika (`PaymentEntitlement`),
-9. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
-10. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-11. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
-12. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-13. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-14. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-15. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia i zwrotów,
+7. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
+8. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
+9. uprawnienia użytkownika (`PaymentEntitlement`),
+10. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu,
+11. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+12. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+13. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+14. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+15. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+16. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
 Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów.
 
@@ -84,7 +85,13 @@ Checkout planu subskrypcyjnego:
 ```json
 {
   "priceCode": "theory-monthly",
-  "idempotencyKey": "checkout-unique-click-id"
+  "idempotencyKey": "checkout-unique-click-id",
+  "acceptedConsents": [
+    "TERMS_AND_CONDITIONS",
+    "REFUND_POLICY",
+    "DIGITAL_CONTENT_ACCESS",
+    "SUBSCRIPTION_RENEWAL"
+  ]
 }
 ```
 
@@ -94,9 +101,16 @@ Checkout płatnego materiału w Strefie kierowcy:
 {
   "sourceType": "driver_zone_material",
   "sourceUuid": "...",
-  "idempotencyKey": "checkout-unique-click-id"
+  "idempotencyKey": "checkout-unique-click-id",
+  "acceptedConsents": [
+    "TERMS_AND_CONDITIONS",
+    "REFUND_POLICY",
+    "DIGITAL_CONTENT_ACCESS"
+  ]
 }
 ```
+
+Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 
 W testach i seedach można wymusić scenariusz mockowej płatności:
 
@@ -122,7 +136,7 @@ Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
 - nadania uprawnienia,
 - utworzenia subskrypcji.
 
-Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, dzięki czemu przepływ korekty płatności ma ten sam audit trail co checkout.
+Anulowanie odnowienia subskrypcji zapisuje `SUBSCRIPTION_CANCELLED` z informacją, że użytkownik zachowuje dostęp do końca opłaconego okresu i że nie utworzono automatycznego zwrotu. Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, dzięki czemu przepływ korekty płatności ma ten sam audit trail co checkout.
 
 Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Na tym etapie zdarzenia pochodzą z demo providera i seeda, więc nie mają jeszcze weryfikacji podpisu ani kolejki ponownego przetwarzania.
 
@@ -159,7 +173,7 @@ Udany checkout produktu z `access_mode = SUBSCRIPTION` tworzy rekord `PaymentSub
 - flagę `cancel_at_period_end`,
 - datę i powód anulowania odnowienia.
 
-Anulowanie w mocku nie odbiera dostępu natychmiast. Użytkownik zachowuje aktywne uprawnienie do końca opłaconego okresu, a rekord subskrypcji jest oznaczany jako anulowany przy końcu okresu. Docelowe automatyczne odnowienia i komunikacja z operatorem zostają w adapterze providerowym.
+Anulowanie w mocku nie odbiera dostępu natychmiast i nie tworzy automatycznego zwrotu. Użytkownik zachowuje aktywne uprawnienie do końca opłaconego okresu, a rekord subskrypcji zapisuje `cancel_at_period_end=true`, `cancellationPolicy=access_until_period_end_no_refund`, `accessRetainedUntil` i `refundCreated=false`. Docelowe automatyczne odnowienia i komunikacja z operatorem zostają w adapterze providerowym.
 
 ## Moduł teorii
 

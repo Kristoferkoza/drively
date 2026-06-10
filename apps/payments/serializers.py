@@ -7,8 +7,9 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import DriverZonePost
 
-from .choices import PaymentScenario
+from .choices import PaymentCheckoutConsentType, PaymentScenario
 from .models import (
+    PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentEntitlement,
     PaymentOrder,
@@ -24,6 +25,7 @@ from .services import (
     cancel_subscription_at_period_end,
     create_checkout_session_for_price,
     create_driver_zone_material_checkout,
+    get_required_checkout_consents,
     get_refunded_amount_for_session,
     get_theory_access_status,
 )
@@ -53,10 +55,18 @@ class PaymentPriceSerializer(serializers.ModelSerializer):
         )
 
 
+class PaymentCheckoutConsentDefinitionSerializer(serializers.Serializer):
+    consentType = serializers.CharField()
+    version = serializers.CharField()
+    label = serializers.CharField()
+    statement = serializers.CharField()
+
+
 class PaymentProductSerializer(serializers.ModelSerializer):
     productType = serializers.CharField(source="product_type")
     accessMode = serializers.CharField(source="access_mode")
     prices = PaymentPriceSerializer(many=True)
+    requiredConsents = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentProduct
@@ -67,7 +77,30 @@ class PaymentProductSerializer(serializers.ModelSerializer):
             "description",
             "productType",
             "accessMode",
+            "requiredConsents",
             "prices",
+        )
+
+    def get_requiredConsents(self, product):
+        return PaymentCheckoutConsentDefinitionSerializer(
+            get_required_checkout_consents(product),
+            many=True,
+        ).data
+
+
+class PaymentCheckoutConsentSerializer(serializers.ModelSerializer):
+    consentType = serializers.CharField(source="consent_type")
+    acceptedAt = serializers.DateTimeField(source="accepted_at")
+
+    class Meta:
+        model = PaymentCheckoutConsent
+        fields = (
+            "uuid",
+            "consentType",
+            "version",
+            "label",
+            "statement",
+            "acceptedAt",
         )
 
 
@@ -194,6 +227,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     orderLines = serializers.SerializerMethodField()
     refundedAmount = serializers.SerializerMethodField()
     refunds = serializers.SerializerMethodField()
+    acceptedConsents = serializers.SerializerMethodField()
     latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -232,6 +266,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "orderLines",
             "refundedAmount",
             "refunds",
+            "acceptedConsents",
             "latestTransactionStatus",
             "checkoutUrl",
             "expiresAt",
@@ -264,6 +299,9 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
 
     def get_refunds(self, session):
         return PaymentRefundSerializer(session.refunds.all(), many=True).data
+
+    def get_acceptedConsents(self, session):
+        return PaymentCheckoutConsentSerializer(session.consents.all(), many=True).data
 
     def get_latestTransactionStatus(self, session):
         transaction = session.transactions.first()
@@ -305,6 +343,9 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
     cancelAtPeriodEnd = serializers.BooleanField(source="cancel_at_period_end")
     cancelledAt = serializers.DateTimeField(source="cancelled_at", allow_null=True)
     cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
+    cancellationEffectiveAt = serializers.SerializerMethodField()
+    cancellationPolicy = serializers.SerializerMethodField()
+    refundCreated = serializers.SerializerMethodField()
     amount = serializers.IntegerField(source="price.amount")
     currency = serializers.CharField(source="price.currency")
     billingPeriod = serializers.CharField(source="price.billing_period")
@@ -325,10 +366,29 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
             "cancelAtPeriodEnd",
             "cancelledAt",
             "cancellationReason",
+            "cancellationEffectiveAt",
+            "cancellationPolicy",
+            "refundCreated",
             "amount",
             "currency",
             "billingPeriod",
         )
+
+    def get_cancellationEffectiveAt(self, subscription):
+        if not subscription.cancel_at_period_end:
+            return None
+        return serializers.DateTimeField().to_representation(
+            subscription.current_period_end
+        )
+
+    def get_cancellationPolicy(self, subscription):
+        return (subscription.metadata or {}).get(
+            "cancellationPolicy",
+            "access_until_period_end_no_refund",
+        )
+
+    def get_refundCreated(self, subscription):
+        return bool((subscription.metadata or {}).get("refundCreated", False))
 
 
 class PaymentSubscriptionCancelSerializer(serializers.Serializer):
@@ -373,6 +433,12 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         trim_whitespace=True,
         write_only=True,
     )
+    acceptedConsents = serializers.ListField(
+        child=serializers.ChoiceField(choices=PaymentCheckoutConsentType.choices),
+        required=False,
+        allow_empty=True,
+        write_only=True,
+    )
     paymentScenario = serializers.ChoiceField(
         choices=PaymentScenario.choices,
         default=PaymentScenario.SUCCESS,
@@ -385,6 +451,17 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         "missing_source": "Wybierz materiał do zakupu.",
         "invalid_material": "Materiał nie jest dostępny do zakupu przez Drively.",
     }
+
+    def get_client_ip_address(self) -> str:
+        request = self.context["request"]
+        forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        if forwarded_for:
+            return forwarded_for.split(",")[0].strip()
+        return request.META.get("REMOTE_ADDR", "")
+
+    def get_user_agent(self) -> str:
+        request = self.context["request"]
+        return request.META.get("HTTP_USER_AGENT", "")
 
     def validate(self, attrs):
         price_code = attrs.get("priceCode", "")
@@ -404,6 +481,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         scenario = validated_data.get("paymentScenario", PaymentScenario.SUCCESS)
         price_code = validated_data.get("priceCode", "")
         idempotency_key = validated_data.get("idempotencyKey", "")
+        accepted_consents = validated_data.get("acceptedConsents", [])
 
         try:
             if price_code:
@@ -412,6 +490,10 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     price_code=price_code,
                     scenario=scenario,
                     idempotency_key=idempotency_key,
+                    accepted_consents=accepted_consents,
+                    consent_ip_address=self.get_client_ip_address(),
+                    consent_user_agent=self.get_user_agent(),
+                    require_consents=True,
                 ).session
 
             return self.create_material_checkout(
@@ -419,11 +501,20 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                 source_uuid=validated_data.get("sourceUuid"),
                 scenario=scenario,
                 idempotency_key=idempotency_key,
+                accepted_consents=accepted_consents,
             )
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
-    def create_material_checkout(self, *, user, source_uuid, scenario, idempotency_key):
+    def create_material_checkout(
+        self,
+        *,
+        user,
+        source_uuid,
+        scenario,
+        idempotency_key,
+        accepted_consents,
+    ):
         if not source_uuid:
             raise serializers.ValidationError(
                 {"sourceUuid": [self.error_messages["missing_source"]]}
@@ -452,6 +543,10 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             post=post,
             scenario=scenario,
             idempotency_key=idempotency_key,
+            accepted_consents=accepted_consents,
+            consent_ip_address=self.get_client_ip_address(),
+            consent_user_agent=self.get_user_agent(),
+            require_consents=True,
         ).session
 
 

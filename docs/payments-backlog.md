@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Aktualny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Aktualny etap dodaje `PaymentCheckoutConsent`, wymagane zgody przy subskrypcjach i materiałach cyfrowych oraz audyt anulowania odnowienia subskrypcji bez automatycznego zwrotu. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -126,7 +126,7 @@ Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy kro
 
 ### 🟡 14. Audit trail
 
-Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji i zwrotu. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
+Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji, anulowania odnowienia subskrypcji i zwrotu. `PaymentCheckoutConsent` zapisuje osobny audyt zgód zaakceptowanych przy checkoutach subskrypcji i materiałów cyfrowych. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
 
 ### ⬜ 15. Bezpieczne przechowywanie danych operatora
 
@@ -260,9 +260,9 @@ Nie mieszać premium z pojedynczym zakupem materiału; oba scenariusze powinny t
 
 Subskrypcja powinna mieć okresy rozliczeniowe. Dostęp kończy się zgodnie z opłaconym okresem, a nie na podstawie samego statusu płatności. Nieudane odnowienie powinno oznaczać subskrypcję jako wymagającą działania i wygasić albo ograniczyć dostęp po okresie karencji.
 
-### 🟡 29. Anulowanie subskrypcji
+### ✅ 29. Anulowanie subskrypcji
 
-Użytkownik powinien móc anulować odnowienie, zachowując dostęp do końca opłaconego okresu. W backendzie potrzebne są pola `cancel_at_period_end`, `cancelled_at` i powód anulowania.
+Użytkownik może anulować odnowienie, zachowując dostęp do końca opłaconego okresu. Backend zapisuje `cancel_at_period_end`, `cancelled_at`, powód anulowania, politykę `access_until_period_end_no_refund`, `refundCreated=false` oraz provider event `SUBSCRIPTION_CANCELLED`. Automatyczne odnowienia i wygaszanie po końcu okresu zostają na etap realnego operatora.
 
 ### ⬜ 30. Ręczne granty i promocje
 
@@ -318,7 +318,7 @@ Jeśli darmowy użytkownik rozpoczął jedyne dzienne podejście, odświeżenie 
 
 ### 🟡 37. Pojedynczy zakup materiału
 
-Materiał edukacyjny z `priceType = PAID` powinien mieć możliwość zakupu przez Drively. Po zakupie użytkownik dostaje uprawnienie do tego konkretnego materiału bez daty końca albo z datą zgodną z konfiguracją produktu.
+Materiał edukacyjny z `priceType = PAID` ma możliwość zakupu przez Drively. Po zakupie użytkownik dostaje uprawnienie do tego konkretnego materiału bez daty końca. Publiczny checkout wymaga już zgód `TERMS_AND_CONDITIONS`, `REFUND_POLICY` i `DIGITAL_CONTENT_ACCESS`; do dopięcia zostaje pełny paywall treści i docelowe komunikaty prawno-produktowe.
 
 ### ⬜ 38. Dostęp miesięczny do materiałów autora
 
@@ -443,7 +443,7 @@ Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, tra
 
 ### 🟡 56. Testy modeli płatności
 
-Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień oraz pełnego i częściowego zwrotu. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień, provider fees i faktur.
+Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień, wymaganych zgód checkoutu, anulowania odnowienia bez zwrotu oraz pełnego i częściowego zwrotu. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień, provider fees i faktur.
 
 ### ⬜ 57. Testy paywalla teorii
 
