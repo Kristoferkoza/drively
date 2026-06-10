@@ -337,6 +337,22 @@ const SubscriptionsCard = ({
                                     </p>
                                 </div>
                             )}
+                            {subscription.status === 'EXPIRED' && (
+                                <div className="space-y-1 rounded-lg border p-3 text-sm">
+                                    <p className="font-bold">
+                                        Opłacony okres subskrypcji dobiegł
+                                        końca.
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                        Dostęp zakończył się{' '}
+                                        {formatDate(
+                                            subscription.currentPeriodEnd,
+                                        )}
+                                        . Ponowne wykupienie planu utworzy nowy
+                                        okres rozliczeniowy.
+                                    </p>
+                                </div>
+                            )}
                         </div>
                         <CancelSubscriptionButton
                             subscriptionUuid={subscription.uuid}

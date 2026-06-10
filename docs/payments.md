@@ -17,7 +17,7 @@ Wdrożony frontend obejmuje:
 7. paywall kategorii, szybkiej powtórki i błędów w teorii,
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
-10. mockowe anulowanie odnowienia subskrypcji z panelu profilu,
+10. mockowe anulowanie odnowienia subskrypcji z panelu profilu i prezentację subskrypcji wygasłych po końcu opłaconego okresu,
 11. panel finansów szkoły z agregatem konta sprzedającego u operatora: kwota u operatora, providerowe rozliczenia, ostatni payout operatora, prowizja Drively i opłata operatora,
 12. stronę `/szkoly/[uuid]/rozliczenia` z historią providerowych rozliczeń i transakcjami,
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
@@ -31,7 +31,7 @@ Wdrożony frontend obejmuje:
 21. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
 22. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji.
 
-Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu.
+Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot.
 
 ## Checkout z frontendu
 
@@ -121,7 +121,7 @@ Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 - datę końca bieżącego okresu,
 - stan anulowania odnowienia.
 
-Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, a UI wyraźnie komunikuje brak automatycznego zwrotu przy zwykłym anulowaniu. Dzięki temu przepływ pasuje później do realnych subskrypcji z operatorem płatności.
+Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, a UI wyraźnie komunikuje brak automatycznego zwrotu przy zwykłym anulowaniu. Po backendowym wygaszeniu subskrypcji profil pokazuje status `EXPIRED`, datę końca okresu i informację, że ponowne wykupienie planu utworzy nowy okres rozliczeniowy. Dzięki temu przepływ pasuje później do realnych subskrypcji z operatorem płatności.
 
 ## Strona statusu płatności
 

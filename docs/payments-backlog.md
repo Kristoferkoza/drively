@@ -11,9 +11,9 @@ Ten dokument pokazuje już tylko rzeczy, które nadal wymagają dopracowania po 
 
 ## Stan aktualny
 
-Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap doprecyzowuje komunikaty dla statusów oczekujących po dodaniu backendowego wygaszania checkoutów po `expiresAt`; UI nadal nie wylicza wygaśnięcia samodzielnie, tylko odświeża status z backendu.
+Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu; UI nadal nie wylicza wygaśnięcia samodzielnie, tylko prezentuje status zwrócony przez API.
 
-Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, samoobsługowe reklamacje, panel autora, automatyczne odnowienia, synchronizacja realnych settlementów operatora oraz testy frontendowych akcji checkoutu.
+Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, samoobsługowe reklamacje, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora oraz testy frontendowych akcji checkoutu.
 
 ---
 
