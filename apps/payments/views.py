@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -18,6 +18,7 @@ from .serializers import (
     PaymentCheckoutSessionSerializer,
     PaymentComplaintCreateSerializer,
     PaymentComplaintSerializer,
+    PaymentComplaintStatusUpdateSerializer,
     PaymentDemoWebhookSerializer,
     PaymentEntitlementSerializer,
     PaymentProductSerializer,
@@ -30,7 +31,11 @@ from .serializers import (
     PaymentSubscriptionSerializer,
     serialize_payment_access_summary,
 )
-from .services import verify_demo_webhook_signature
+from .services import (
+    PaymentCheckoutError,
+    cancel_payment_complaint_for_user,
+    verify_demo_webhook_signature,
+)
 
 
 class PaymentDemoWebhookView(APIView):
@@ -238,6 +243,74 @@ class PaymentComplaintListCreateView(APIView):
         complaint = serializer.save()
         response_serializer = PaymentComplaintSerializer(complaint)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class PaymentComplaintCancelView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, session_uuid, complaint_uuid):
+        checkout_session = get_object_or_404(
+            PaymentCheckoutSession.objects.filter(user=request.user),
+            uuid=session_uuid,
+        )
+        complaint = get_object_or_404(
+            PaymentComplaint.objects.filter(
+                user=request.user,
+                checkout_session=checkout_session,
+            ),
+            uuid=complaint_uuid,
+        )
+        try:
+            complaint = cancel_payment_complaint_for_user(
+                complaint=complaint,
+                user=request.user,
+            )
+        except PaymentCheckoutError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+        response_serializer = PaymentComplaintSerializer(complaint)
+        return Response(response_serializer.data)
+
+
+class PaymentComplaintAdminListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentComplaintSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentComplaint.objects.select_related(
+                "user",
+                "checkout_session",
+                "handled_by",
+            )
+            .order_by("-created_at")
+        )
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        return queryset
+
+
+class PaymentComplaintAdminStatusUpdateView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def post(self, request, complaint_uuid):
+        complaint = get_object_or_404(
+            PaymentComplaint.objects.select_related(
+                "user",
+                "checkout_session",
+                "handled_by",
+            ),
+            uuid=complaint_uuid,
+        )
+        serializer = PaymentComplaintStatusUpdateSerializer(
+            data=request.data,
+            context={"request": request, "complaint": complaint},
+        )
+        serializer.is_valid(raise_exception=True)
+        complaint = serializer.save()
+        response_serializer = PaymentComplaintSerializer(complaint)
+        return Response(response_serializer.data)
 
 
 class PaymentEntitlementListView(generics.ListAPIView):

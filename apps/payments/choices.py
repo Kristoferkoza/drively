@@ -182,3 +182,5 @@ class PaymentProviderEventType(models.TextChoices):
     PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Realizacja promocji"
     REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
     REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"
+    COMPLAINT_CREATED = "COMPLAINT_CREATED", "Utworzenie zgłoszenia płatniczego"
+    COMPLAINT_UPDATED = "COMPLAINT_UPDATED", "Aktualizacja zgłoszenia płatniczego"

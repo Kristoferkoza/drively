@@ -722,6 +722,14 @@ class PaymentComplaint(models.Model):
     contact_email = models.EmailField(blank=True)
     requested_amount = models.PositiveIntegerField(null=True, blank=True)
     currency = models.CharField(max_length=3, default="PLN")
+    handled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="handled_payment_complaints",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    handled_at = models.DateTimeField(null=True, blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
     resolution_note = models.TextField(blank=True)
     metadata = models.JSONField(default=dict, blank=True)
@@ -734,6 +742,7 @@ class PaymentComplaint(models.Model):
             models.Index(fields=("user", "status")),
             models.Index(fields=("checkout_session", "status")),
             models.Index(fields=("status", "created_at")),
+            models.Index(fields=("handled_by", "status")),
         ]
 
     def __str__(self) -> str:

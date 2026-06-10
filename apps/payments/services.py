@@ -17,6 +17,7 @@ from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
     PaymentCheckoutConsentType,
+    PaymentComplaintStatus,
     PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
     PaymentOrderStatus,
@@ -48,6 +49,7 @@ from .models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
+    PaymentComplaint,
     PaymentEntitlement,
     PaymentOrder,
     PaymentOrderLine,
@@ -64,6 +66,16 @@ from .models import (
     PaymentTransaction,
 )
 
+
+PAYMENT_COMPLAINT_OPEN_STATUSES = {
+    PaymentComplaintStatus.NEW,
+    PaymentComplaintStatus.IN_REVIEW,
+}
+PAYMENT_COMPLAINT_FINAL_STATUSES = {
+    PaymentComplaintStatus.RESOLVED,
+    PaymentComplaintStatus.REJECTED,
+    PaymentComplaintStatus.CANCELLED,
+}
 
 CHECKOUT_CONSENT_VERSION = "2026-06"
 CHECKOUT_CONSENT_DEFINITIONS = {
@@ -345,6 +357,122 @@ def record_provider_event(
         },
     )
     return event
+
+
+def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
+    return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
+
+
+def build_payment_complaint_event_id(
+    *,
+    complaint: PaymentComplaint,
+    event_type: str,
+) -> str:
+    if event_type == PaymentProviderEventType.COMPLAINT_UPDATED:
+        return f"complaint:{complaint.uuid}:{event_type}:{uuid.uuid4().hex[:12]}"
+    return f"complaint:{complaint.uuid}:{event_type}"
+
+
+def record_payment_complaint_event(
+    *,
+    complaint: PaymentComplaint,
+    event_type: str,
+    actor=None,
+    note: str = "",
+) -> PaymentProviderEvent:
+    return record_provider_event(
+        event_type=event_type,
+        event_id=build_payment_complaint_event_id(
+            complaint=complaint,
+            event_type=event_type,
+        ),
+        checkout_session=complaint.checkout_session,
+        provider=PaymentProvider.MANUAL,
+        payload={
+            "complaintUuid": str(complaint.uuid),
+            "complaintType": complaint.complaint_type,
+            "status": complaint.status,
+            "requestedAmount": complaint.requested_amount,
+            "currency": complaint.currency,
+            "actorEmail": getattr(actor, "email", "") or "",
+            "note": note,
+        },
+    )
+
+
+def create_payment_complaint(
+    *,
+    user,
+    checkout_session: PaymentCheckoutSession,
+    complaint_type: str,
+    subject: str,
+    message: str,
+    contact_email: str = "",
+    requested_amount: int | None = None,
+) -> PaymentComplaint:
+    complaint = PaymentComplaint.objects.create(
+        user=user,
+        checkout_session=checkout_session,
+        complaint_type=complaint_type,
+        subject=subject.strip(),
+        message=message.strip(),
+        contact_email=contact_email.strip(),
+        requested_amount=requested_amount,
+        currency=checkout_session.currency,
+    )
+    record_payment_complaint_event(
+        complaint=complaint,
+        event_type=PaymentProviderEventType.COMPLAINT_CREATED,
+        actor=user,
+    )
+    return complaint
+
+
+def update_payment_complaint_status(
+    *,
+    complaint: PaymentComplaint,
+    status: str,
+    actor,
+    resolution_note: str = "",
+) -> PaymentComplaint:
+    now = timezone.now()
+    complaint.status = status
+    complaint.handled_by = actor
+    complaint.handled_at = now
+    complaint.resolution_note = resolution_note.strip()
+    complaint.resolved_at = now if status in PAYMENT_COMPLAINT_FINAL_STATUSES else None
+    complaint.save(
+        update_fields=(
+            "status",
+            "handled_by",
+            "handled_at",
+            "resolved_at",
+            "resolution_note",
+            "updated_at",
+        )
+    )
+    record_payment_complaint_event(
+        complaint=complaint,
+        event_type=PaymentProviderEventType.COMPLAINT_UPDATED,
+        actor=actor,
+        note=complaint.resolution_note,
+    )
+    return complaint
+
+
+def cancel_payment_complaint_for_user(
+    *,
+    complaint: PaymentComplaint,
+    user,
+) -> PaymentComplaint:
+    if complaint.user_id != user.id or not can_cancel_payment_complaint(complaint):
+        raise PaymentCheckoutError("Tego zgłoszenia nie można już anulować.")
+    return update_payment_complaint_status(
+        complaint=complaint,
+        status=PaymentComplaintStatus.CANCELLED,
+        actor=user,
+        resolution_note="Zgłoszenie anulowane przez użytkownika.",
+    )
 
 
 def record_checkout_consents(

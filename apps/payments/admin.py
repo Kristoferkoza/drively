@@ -323,14 +323,17 @@ class PaymentComplaintAdmin(admin.ModelAdmin):
         "checkout_session",
         "requested_amount",
         "currency",
+        "handled_by",
+        "handled_at",
         "created_at",
     )
-    list_filter = ("complaint_type", "status", "currency", "created_at")
+    list_filter = ("complaint_type", "status", "currency", "handled_at", "created_at")
     search_fields = (
         "subject",
         "message",
         "contact_email",
         "user__email",
+        "handled_by__email",
         "checkout_session__provider_reference",
     )
     readonly_fields = ("uuid", "created_at", "updated_at")

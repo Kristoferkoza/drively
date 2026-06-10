@@ -10,6 +10,7 @@ from apps.schools.models import SchoolCourseOffer
 
 from .choices import (
     PaymentCheckoutConsentType,
+    PaymentComplaintStatus,
     PaymentComplaintType,
     PaymentProviderEventType,
     PaymentScenario,
@@ -33,7 +34,9 @@ from .models import (
 from .services import (
     PaymentCheckoutError,
     cancel_subscription_at_period_end,
+    can_cancel_payment_complaint,
     create_checkout_session_for_price,
+    create_payment_complaint,
     create_driver_zone_material_checkout,
     get_latest_transaction_for_session,
     get_required_checkout_consents,
@@ -43,6 +46,7 @@ from .services import (
     preview_promotion_code_for_price,
     preview_standalone_promotion_code,
     process_demo_checkout_webhook_event,
+    update_payment_complaint_status,
     redeem_standalone_promotion_code,
 )
 
@@ -447,8 +451,11 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
         source="requested_amount",
         allow_null=True,
     )
+    handledByEmail = serializers.SerializerMethodField()
+    handledAt = serializers.DateTimeField(source="handled_at", allow_null=True)
     resolvedAt = serializers.DateTimeField(source="resolved_at", allow_null=True)
     resolutionNote = serializers.CharField(source="resolution_note", allow_blank=True)
+    canBeCancelledByUser = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at", read_only=True)
     updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
 
@@ -464,11 +471,22 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
             "contactEmail",
             "requestedAmount",
             "currency",
+            "handledByEmail",
+            "handledAt",
             "resolvedAt",
             "resolutionNote",
+            "canBeCancelledByUser",
             "createdAt",
             "updatedAt",
         )
+
+    def get_handledByEmail(self, complaint):
+        if complaint.handled_by_id is None:
+            return None
+        return complaint.handled_by.email
+
+    def get_canBeCancelledByUser(self, complaint):
+        return can_cancel_payment_complaint(complaint)
 
 
 class PaymentComplaintCreateSerializer(serializers.Serializer):
@@ -513,15 +531,52 @@ class PaymentComplaintCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         request = self.context["request"]
         checkout_session = self.context["checkout_session"]
-        return PaymentComplaint.objects.create(
+        return create_payment_complaint(
             user=request.user,
             checkout_session=checkout_session,
             complaint_type=validated_data["complaintType"],
-            subject=validated_data["subject"].strip(),
-            message=validated_data["message"].strip(),
-            contact_email=validated_data.get("contactEmail", "").strip(),
+            subject=validated_data["subject"],
+            message=validated_data["message"],
+            contact_email=validated_data.get("contactEmail", ""),
             requested_amount=validated_data.get("requestedAmount"),
-            currency=checkout_session.currency,
+        )
+
+
+class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=(
+            (PaymentComplaintStatus.IN_REVIEW, PaymentComplaintStatus.IN_REVIEW.label),
+            (PaymentComplaintStatus.RESOLVED, PaymentComplaintStatus.RESOLVED.label),
+            (PaymentComplaintStatus.REJECTED, PaymentComplaintStatus.REJECTED.label),
+            (PaymentComplaintStatus.CANCELLED, PaymentComplaintStatus.CANCELLED.label),
+        )
+    )
+    resolutionNote = serializers.CharField(
+        max_length=4000,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+
+    def validate(self, attrs):
+        target_status = attrs["status"]
+        note = attrs.get("resolutionNote", "")
+        if target_status in (
+            PaymentComplaintStatus.RESOLVED,
+            PaymentComplaintStatus.REJECTED,
+            PaymentComplaintStatus.CANCELLED,
+        ) and len(note.strip()) < 5:
+            raise serializers.ValidationError(
+                {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]}
+            )
+        return attrs
+
+    def save(self, **kwargs):
+        return update_payment_complaint_status(
+            complaint=self.context["complaint"],
+            status=self.validated_data["status"],
+            actor=self.context["request"].user,
+            resolution_note=self.validated_data.get("resolutionNote", ""),
         )
 
 

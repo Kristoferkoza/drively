@@ -17,7 +17,7 @@ Centralny system obejmuje:
 7. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
 8. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
-10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem,
+10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika oraz pierwszym workflow supportu,
 11. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
 12. ręczne granty dostępu dla promocji, wsparcia i danych demo,
 13. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
@@ -83,6 +83,9 @@ POST /api/v1/payments/checkout-sessions/
 GET  /api/v1/payments/checkout-sessions/<uuid>/
 GET  /api/v1/payments/checkout-sessions/<uuid>/complaints/
 POST /api/v1/payments/checkout-sessions/<uuid>/complaints/
+POST /api/v1/payments/checkout-sessions/<uuid>/complaints/<uuid>/cancel/
+GET  /api/v1/payments/admin/complaints/
+POST /api/v1/payments/admin/complaints/<uuid>/resolve/
 GET  /api/v1/payments/entitlements/
 POST /api/v1/payments/promotion-codes/preview/
 POST /api/v1/payments/promotion-codes/redeem/
@@ -165,7 +168,7 @@ Zgłoszenie płatnicze albo reklamacyjne powiązane z checkoutem:
 }
 ```
 
-`PaymentComplaint` nie wykonuje automatycznego zwrotu ani decyzji prawnej. Jest audytowalnym kanałem zgłoszenia użytkownika do supportu. Kwota jest zapisywana w najmniejszej jednostce waluty checkoutu, a dostęp do endpointu jest ograniczony do właściciela sesji.
+`PaymentComplaint` nie wykonuje automatycznego zwrotu ani decyzji prawnej. Jest audytowalnym kanałem zgłoszenia użytkownika do supportu. Kwota jest zapisywana w najmniejszej jednostce waluty checkoutu, a dostęp do endpointów użytkownika jest ograniczony do właściciela sesji. Użytkownik może anulować zgłoszenie w statusie `NEW` albo `IN_REVIEW`, a staff może przeglądać kolejkę administracyjną i oznaczać sprawy jako `IN_REVIEW`, `RESOLVED`, `REJECTED` albo `CANCELLED` z notatką decyzji. Zmiany statusu zapisują `handled_by`, `handled_at`, `resolved_at` dla statusów końcowych oraz zdarzenie audytowe `COMPLAINT_UPDATED`.
 
 Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 
@@ -193,7 +196,7 @@ Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
 - nadania uprawnienia,
 - utworzenia subskrypcji.
 
-Anulowanie odnowienia subskrypcji zapisuje `SUBSCRIPTION_CANCELLED` z informacją, że użytkownik zachowuje dostęp do końca opłaconego okresu i że nie utworzono automatycznego zwrotu. Cykliczne wygaśnięcie po końcu okresu zapisuje `SUBSCRIPTION_EXPIRED`, zamyka subskrypcję oraz wygasza powiązane uprawnienia czasowe. Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, dzięki czemu przepływ korekty płatności ma ten sam audit trail co checkout.
+Anulowanie odnowienia subskrypcji zapisuje `SUBSCRIPTION_CANCELLED` z informacją, że użytkownik zachowuje dostęp do końca opłaconego okresu i że nie utworzono automatycznego zwrotu. Cykliczne wygaśnięcie po końcu okresu zapisuje `SUBSCRIPTION_EXPIRED`, zamyka subskrypcję oraz wygasza powiązane uprawnienia czasowe. Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, a zgłoszenia płatnicze zapisują `COMPLAINT_CREATED` oraz `COMPLAINT_UPDATED`, dzięki czemu przepływ korekty płatności i decyzji supportu ma ten sam audit trail co checkout.
 
 Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Demo endpoint `POST /api/v1/payments/provider-events/demo/` przyjmuje podpis `X-Drively-Demo-Signature`, zapisuje idempotentne zdarzenie operatora i potrafi przeprowadzić checkout `PENDING` albo `REQUIRES_ACTION` do statusu `SUCCEEDED`, `FAILED`, `CANCELLED` albo `EXPIRED`. Dla sukcesu aktualizuje transakcję, zamówienie oraz nadaje uprawnienia i subskrypcję. Cykliczna komenda `expire_payment_checkouts` zapisuje `CHECKOUT_EXPIRED` dla sesji, które przekroczyły `expires_at` bez potwierdzenia operatora. Ten endpoint i komenda są kontrolowanym mockiem developerskim; docelowo adapter realnego PSP musi mieć własną weryfikację podpisu, mapowanie payloadów, kolejkę ponownego przetwarzania i scheduler wygaszania.
 

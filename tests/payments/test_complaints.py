@@ -2,8 +2,12 @@ import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
-from apps.payments.choices import PaymentCheckoutConsentType, PaymentComplaintStatus
-from apps.payments.models import PaymentComplaint
+from apps.payments.choices import (
+    PaymentCheckoutConsentType,
+    PaymentComplaintStatus,
+    PaymentProviderEventType,
+)
+from apps.payments.models import PaymentComplaint, PaymentProviderEvent
 
 pytestmark = pytest.mark.django_db
 
@@ -54,10 +58,15 @@ def test_user_can_create_payment_complaint_for_own_checkout(user):
     assert response.data["complaintType"] == "REFUND_REQUEST"
     assert response.data["status"] == PaymentComplaintStatus.NEW
     assert response.data["requestedAmount"] == checkout["amount"]
-    assert PaymentComplaint.objects.filter(
+    complaint = PaymentComplaint.objects.get(
         user=user,
         checkout_session__uuid=checkout["uuid"],
         subject="Prośba o zwrot płatności",
+    )
+    assert PaymentProviderEvent.objects.filter(
+        checkout_session=complaint.checkout_session,
+        event_type=PaymentProviderEventType.COMPLAINT_CREATED,
+        payload__complaintUuid=str(complaint.uuid),
     ).exists()
 
 
@@ -121,6 +130,7 @@ def test_payment_complaint_requires_actionable_message(user):
     assert response.status_code == 400
     assert PaymentComplaint.objects.count() == 0
 
+
 def test_payment_complaint_requested_amount_cannot_exceed_checkout_amount(user):
     client = authenticated_client(user)
     checkout = create_checkout(client)
@@ -139,3 +149,139 @@ def test_payment_complaint_requested_amount_cannot_exceed_checkout_amount(user):
     assert response.status_code == 400
     assert PaymentComplaint.objects.count() == 0
 
+
+def test_user_can_cancel_open_payment_complaint(user):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    create_response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "OTHER",
+            "subject": "Błędne zgłoszenie",
+            "message": "To zgłoszenie utworzyłem omyłkowo i chcę je anulować.",
+        },
+        format="json",
+    )
+
+    response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/"
+        f"{create_response.data['uuid']}/cancel/",
+        {},
+        format="json",
+    )
+
+    assert create_response.status_code == 201
+    assert response.status_code == 200
+    assert response.data["status"] == PaymentComplaintStatus.CANCELLED
+    assert response.data["canBeCancelledByUser"] is False
+    assert response.data["handledByEmail"] == user.email
+    assert response.data["handledAt"] is not None
+    assert response.data["resolvedAt"] is not None
+    assert response.data["resolutionNote"] == "Zgłoszenie anulowane przez użytkownika."
+    assert PaymentProviderEvent.objects.filter(
+        event_type=PaymentProviderEventType.COMPLAINT_UPDATED,
+        payload__complaintUuid=create_response.data["uuid"],
+        payload__status=PaymentComplaintStatus.CANCELLED,
+    ).exists()
+
+
+def test_user_cannot_cancel_closed_payment_complaint(user):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    create_response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "OTHER",
+            "subject": "Sprawa zamknięta",
+            "message": "To zgłoszenie zostanie najpierw zamknięte przez support.",
+        },
+        format="json",
+    )
+    complaint = PaymentComplaint.objects.get(uuid=create_response.data["uuid"])
+    complaint.status = PaymentComplaintStatus.RESOLVED
+    complaint.resolution_note = "Sprawa została rozwiązana poza systemem."
+    complaint.save(update_fields=("status", "resolution_note", "updated_at"))
+
+    response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/"
+        f"{create_response.data['uuid']}/cancel/",
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    complaint.refresh_from_db()
+    assert complaint.status == PaymentComplaintStatus.RESOLVED
+
+
+def test_staff_can_list_and_move_complaint_to_review(user):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    create_response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "ACCESS_PROBLEM",
+            "subject": "Brak dostępu po płatności",
+            "message": "Po płatności nadal nie widzę odblokowanej teorii w panelu.",
+        },
+        format="json",
+    )
+    staff_user = get_user_model().objects.create_user(
+        email="support@example.com",
+        password="StrongPass123!",
+        is_staff=True,
+    )
+    staff_client = authenticated_client(staff_user)
+
+    list_response = staff_client.get("/api/v1/payments/admin/complaints/?status=NEW")
+    update_response = staff_client.post(
+        f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
+        {
+            "status": PaymentComplaintStatus.IN_REVIEW,
+            "resolutionNote": "Support weryfikuje dostęp w systemie płatności.",
+        },
+        format="json",
+    )
+
+    assert create_response.status_code == 201
+    assert list_response.status_code == 200
+    assert len(list_response.data) == 1
+    assert list_response.data[0]["uuid"] == create_response.data["uuid"]
+    assert update_response.status_code == 200
+    assert update_response.data["status"] == PaymentComplaintStatus.IN_REVIEW
+    assert update_response.data["handledByEmail"] == staff_user.email
+    assert update_response.data["handledAt"] is not None
+    assert update_response.data["resolvedAt"] is None
+
+
+def test_staff_resolution_requires_note_for_final_status(user):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    create_response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "REFUND_REQUEST",
+            "subject": "Prośba o decyzję",
+            "message": "Proszę o rozpatrzenie zgłoszenia i zapisanie decyzji supportu.",
+        },
+        format="json",
+    )
+    staff_user = get_user_model().objects.create_user(
+        email="support-note@example.com",
+        password="StrongPass123!",
+        is_staff=True,
+    )
+
+    response = authenticated_client(staff_user).post(
+        f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
+        {"status": PaymentComplaintStatus.REJECTED, "resolutionNote": ""},
+        format="json",
+    )
+
+    assert response.status_code == 400
+
+
+def test_non_staff_cannot_access_complaint_admin_queue(user):
+    response = authenticated_client(user).get("/api/v1/payments/admin/complaints/")
+
+    assert response.status_code == 403
