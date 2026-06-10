@@ -9,6 +9,7 @@ from .views import (
     PaymentProductListView,
     PaymentPromotionCodePreviewView,
     PaymentPromotionCodeRedeemView,
+    PaymentPromotionRedemptionListView,
     PaymentSubscriptionCancelView,
     PaymentSubscriptionListView,
 )
@@ -37,6 +38,11 @@ urlpatterns = [
         name="payment-promotion-code-preview",
     ),
     path("promotion-codes/redeem/", PaymentPromotionCodeRedeemView.as_view(), name="payment-promotion-code-redeem"),
+    path(
+        "promotion-redemptions/",
+        PaymentPromotionRedemptionListView.as_view(),
+        name="payment-promotion-redemption-list",
+    ),
     path(
         "subscriptions/",
         PaymentSubscriptionListView.as_view(),

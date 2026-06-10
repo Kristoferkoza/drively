@@ -570,6 +570,49 @@ def test_standalone_promotion_code_grants_short_premium_access(user):
     assert entitlement.expires_at <= timezone.now() + timezone.timedelta(days=4)
 
 
+def test_user_can_list_own_promotion_redemptions(user, django_user_model):
+    premium_product = PaymentProduct.objects.get(code="drively-premium")
+    promotion_code = PaymentPromotionCode.objects.create(
+        code="PREMIUM3",
+        name="3 dni Premium za darmo",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        requires_purchase=False,
+        bonus_product=premium_product,
+        bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
+        bonus_entitlement_label="Drively Premium - kod promocyjny",
+        bonus_duration_days=3,
+    )
+    other_user = django_user_model.objects.create_user(
+        email="promo-history-other@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    PaymentPromotionRedemption.objects.create(
+        promotion_code=promotion_code,
+        user=other_user,
+        status=PaymentPromotionRedemptionStatus.REDEEMED,
+        currency="PLN",
+        metadata={"note": "other user redemption"},
+    )
+
+    client = authenticated_client(user)
+    redeem_response = client.post(
+        "/api/v1/payments/promotion-codes/redeem/",
+        {"code": "premium3"},
+        format="json",
+    )
+    list_response = client.get("/api/v1/payments/promotion-redemptions/")
+
+    assert redeem_response.status_code == 201
+    assert list_response.status_code == 200
+    assert len(list_response.data) == 1
+    assert list_response.data[0]["uuid"] == redeem_response.data["uuid"]
+    assert list_response.data[0]["promotionCode"] == "PREMIUM3"
+    assert list_response.data[0]["promotionName"] == "3 dni Premium za darmo"
+    assert list_response.data[0]["status"] == PaymentPromotionRedemptionStatus.REDEEMED
+    assert list_response.data[0]["bonusEntitlementUuid"] is not None
+
+
 def test_standalone_promotion_code_preview_does_not_redeem_code(user):
     premium_product = PaymentProduct.objects.get(code="drively-premium")
     PaymentPromotionCode.objects.create(

@@ -7,6 +7,7 @@ from .models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
     PaymentProduct,
+    PaymentPromotionRedemption,
     PaymentSubscription,
 )
 from .serializers import (
@@ -98,7 +99,20 @@ class PaymentCheckoutSessionListCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+class PaymentPromotionRedemptionListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = PaymentPromotionRedemptionSerializer
 
+    def get_queryset(self):
+        return (
+            PaymentPromotionRedemption.objects.filter(user=self.request.user)
+            .select_related(
+                "promotion_code",
+                "checkout_session",
+                "bonus_entitlement",
+            )
+            .order_by("-created_at")
+        )
 
 class PaymentPromotionCodeRedeemView(APIView):
     permission_classes = (IsAuthenticated,)

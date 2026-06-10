@@ -22,7 +22,7 @@ Centralny system obejmuje:
 12. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
 13. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
 14. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-15. API produktów, checkoutów, podglądu i samodzielnej realizacji kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+15. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
 16. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
 17. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
 18. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
@@ -83,6 +83,7 @@ GET  /api/v1/payments/checkout-sessions/<uuid>/
 GET  /api/v1/payments/entitlements/
 POST /api/v1/payments/promotion-codes/preview/
 POST /api/v1/payments/promotion-codes/redeem/
+GET  /api/v1/payments/promotion-redemptions/
 GET  /api/v1/payments/subscriptions/
 POST /api/v1/payments/subscriptions/<uuid>/cancel/
 GET  /api/v1/payments/access/
@@ -148,7 +149,7 @@ Samodzielna realizacja kodu bonusowego, który nie tworzy checkoutu, tylko nadaj
 }
 ```
 
-Kody promocyjne obsługują kilka wariantów: rabat procentowy, rabat kwotowy, `100%` zniżki, samodzielny grant dostępu oraz bonusowy dostęp po zakupie. Przykład: kod przy zakupie kursu może nie obniżać ceny, ale po statusie `SUCCEEDED` nadać użytkownikowi `7` dni teorii. Checkout zapisuje `promotion_code`, `promotion_discount_amount`, snapshot kodu oraz `PaymentPromotionRedemption`, więc późniejsza zmiana zasad kampanii nie zmienia historii zamówienia.
+Kody promocyjne obsługują kilka wariantów: rabat procentowy, rabat kwotowy, `100%` zniżki, samodzielny grant dostępu oraz bonusowy dostęp po zakupie. Przykład: kod przy zakupie kursu może nie obniżać ceny, ale po statusie `SUCCEEDED` nadać użytkownikowi `7` dni teorii. Checkout zapisuje `promotion_code`, `promotion_discount_amount`, snapshot kodu oraz `PaymentPromotionRedemption`, więc późniejsza zmiana zasad kampanii nie zmienia historii zamówienia. Endpoint `GET /api/v1/payments/promotion-redemptions/` zwraca wyłącznie realizacje zalogowanego użytkownika, w tym samodzielne bonusy i kody użyte przy checkoutach.
 
 Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 
