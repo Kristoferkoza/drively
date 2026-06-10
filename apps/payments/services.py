@@ -4,9 +4,17 @@ from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
+
+from apps.users.models import (
+    UserNotificationPriority,
+    UserNotificationStatus,
+    UserNotificationType,
+)
+from apps.users.services.notifications import create_user_notification
 
 from .catalog import (
     get_catalog_items,
@@ -362,6 +370,106 @@ def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
     return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
 
 
+def get_payment_complaint_checkout_url(complaint: PaymentComplaint) -> str:
+    return f"/platnosci/{complaint.checkout_session.uuid}"
+
+
+def get_payment_complaint_admin_url(status: str = PaymentComplaintStatus.NEW) -> str:
+    return f"/platnosci/reklamacje?status={status}"
+
+
+def notify_payment_complaint_created(complaint: PaymentComplaint) -> None:
+    create_user_notification(
+        user=complaint.user,
+        notification_type=UserNotificationType.PAYMENT_COMPLAINT,
+        title="Przyjęliśmy zgłoszenie płatności",
+        message=(
+            "Support Drively otrzymał Twoje zgłoszenie płatnicze. "
+            "Decyzja i ewentualny zwrot pojawią się przy tej płatności."
+        ),
+        status=UserNotificationStatus.INFO,
+        priority=UserNotificationPriority.MEDIUM,
+        action_url=get_payment_complaint_checkout_url(complaint),
+        action_label="Otwórz płatność",
+    )
+
+    staff_users = get_user_model().objects.filter(is_active=True, is_staff=True).exclude(
+        id=complaint.user_id,
+    )
+    for staff_user in staff_users:
+        create_user_notification(
+            user=staff_user,
+            notification_type=UserNotificationType.PAYMENT_COMPLAINT,
+            title="Nowe zgłoszenie płatnicze",
+            message=(
+                f"{complaint.user.email} utworzył zgłoszenie: {complaint.subject}. "
+                "Sprawdź kolejkę reklamacji płatności."
+            ),
+            status=UserNotificationStatus.WARNING,
+            priority=UserNotificationPriority.HIGH,
+            action_url=get_payment_complaint_admin_url(PaymentComplaintStatus.NEW),
+            action_label="Otwórz kolejkę",
+        )
+
+
+def notify_payment_complaint_status_updated(
+    *,
+    complaint: PaymentComplaint,
+    actor,
+) -> None:
+    if (
+        complaint.status == PaymentComplaintStatus.CANCELLED
+        and actor.id == complaint.user_id
+    ):
+        return
+
+    if complaint.status == PaymentComplaintStatus.IN_REVIEW:
+        title = "Support weryfikuje zgłoszenie płatności"
+        message = "Twoje zgłoszenie płatnicze jest sprawdzane przez support Drively."
+        notification_status = UserNotificationStatus.INFO
+        priority = UserNotificationPriority.MEDIUM
+    elif complaint.status == PaymentComplaintStatus.RESOLVED:
+        title = "Zgłoszenie płatności zostało rozwiązane"
+        if complaint.refund_id is not None:
+            message = (
+                "Support zaakceptował reklamację i utworzył powiązany zwrot demo. "
+                "Szczegóły znajdziesz przy płatności."
+            )
+        else:
+            message = (
+                "Support zakończył obsługę zgłoszenia płatniczego. "
+                "Szczegóły decyzji znajdziesz przy płatności."
+            )
+        notification_status = UserNotificationStatus.SUCCESS
+        priority = UserNotificationPriority.MEDIUM
+    elif complaint.status == PaymentComplaintStatus.REJECTED:
+        title = "Zgłoszenie płatności zostało odrzucone"
+        message = "Support zapisał decyzję odmowną przy Twoim zgłoszeniu płatniczym."
+        notification_status = UserNotificationStatus.WARNING
+        priority = UserNotificationPriority.MEDIUM
+    elif complaint.status == PaymentComplaintStatus.CANCELLED:
+        title = "Zgłoszenie płatności zostało anulowane"
+        message = (
+            "Support anulował zgłoszenie płatnicze. "
+            "Szczegóły znajdziesz przy płatności."
+        )
+        notification_status = UserNotificationStatus.INFO
+        priority = UserNotificationPriority.LOW
+    else:
+        return
+
+    create_user_notification(
+        user=complaint.user,
+        notification_type=UserNotificationType.PAYMENT_COMPLAINT,
+        title=title,
+        message=message,
+        status=notification_status,
+        priority=priority,
+        action_url=get_payment_complaint_checkout_url(complaint),
+        action_label="Otwórz płatność",
+    )
+
+
 def build_payment_complaint_event_id(
     *,
     complaint: PaymentComplaint,
@@ -426,6 +534,7 @@ def create_payment_complaint(
         event_type=PaymentProviderEventType.COMPLAINT_CREATED,
         actor=user,
     )
+    notify_payment_complaint_created(complaint)
     return complaint
 
 
@@ -475,6 +584,7 @@ def update_payment_complaint_status(
         actor=actor,
         note=complaint.resolution_note,
     )
+    notify_payment_complaint_status_updated(complaint=complaint, actor=actor)
     return complaint
 
 

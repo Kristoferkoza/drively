@@ -21,6 +21,7 @@ class UserNotificationType(models.TextChoices):
     EXAM_RESULT = "exam_result", "Wynik egzaminu"
     PAYMENT_DUE = "payment_due", "Płatność wymagana"
     PAYMENT_OVERDUE = "payment_overdue", "Płatność po terminie"
+    PAYMENT_COMPLAINT = "payment_complaint", "Reklamacja płatności"
     DOCUMENT_READY = "document_ready", "Dokument gotowy"
     ANNOUNCEMENT = "announcement", "Ogłoszenie"
     SYSTEM = "system", "Systemowe"

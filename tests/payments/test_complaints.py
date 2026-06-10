@@ -8,6 +8,7 @@ from apps.payments.choices import (
     PaymentProviderEventType,
 )
 from apps.payments.models import PaymentComplaint, PaymentProviderEvent
+from apps.users.models import UserNotification, UserNotificationType
 
 pytestmark = pytest.mark.django_db
 
@@ -67,6 +68,42 @@ def test_user_can_create_payment_complaint_for_own_checkout(user):
         checkout_session=complaint.checkout_session,
         event_type=PaymentProviderEventType.COMPLAINT_CREATED,
         payload__complaintUuid=str(complaint.uuid),
+    ).exists()
+
+
+def test_payment_complaint_creation_notifies_user_and_staff(user):
+    staff_user = get_user_model().objects.create_user(
+        email="complaint-staff@example.com",
+        password="StrongPass123!",
+        is_staff=True,
+    )
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+
+    response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "ACCESS_PROBLEM",
+            "subject": "Brak dostępu po płatności",
+            "message": "Po płatności nadal nie widzę aktywnego dostępu do teorii.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert UserNotification.objects.filter(
+        user=user,
+        type=UserNotificationType.PAYMENT_COMPLAINT,
+        title="Przyjęliśmy zgłoszenie płatności",
+        action_url=f"/platnosci/{checkout['uuid']}",
+        action_label="Otwórz płatność",
+    ).exists()
+    assert UserNotification.objects.filter(
+        user=staff_user,
+        type=UserNotificationType.PAYMENT_COMPLAINT,
+        title="Nowe zgłoszenie płatnicze",
+        action_url="/platnosci/reklamacje?status=NEW",
+        action_label="Otwórz kolejkę",
     ).exists()
 
 
@@ -337,6 +374,45 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
         event_type=PaymentProviderEventType.COMPLAINT_UPDATED,
         payload__complaintUuid=create_response.data["uuid"],
         payload__refundUuid=response.data["refund"]["uuid"],
+    ).exists()
+
+
+
+
+def test_staff_resolution_notifies_complaint_owner(user):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    create_response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "OTHER",
+            "subject": "Sprawdzenie płatności",
+            "message": "Proszę o sprawdzenie statusu tej płatności przez support.",
+        },
+        format="json",
+    )
+    staff_user = get_user_model().objects.create_user(
+        email="support-notification@example.com",
+        password="StrongPass123!",
+        is_staff=True,
+    )
+
+    response = authenticated_client(staff_user).post(
+        f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
+        {
+            "status": PaymentComplaintStatus.RESOLVED,
+            "resolutionNote": "Support sprawdził płatność i zamyka zgłoszenie.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert UserNotification.objects.filter(
+        user=user,
+        type=UserNotificationType.PAYMENT_COMPLAINT,
+        title="Zgłoszenie płatności zostało rozwiązane",
+        status="success",
+        action_url=f"/platnosci/{checkout['uuid']}",
     ).exists()
 
 
