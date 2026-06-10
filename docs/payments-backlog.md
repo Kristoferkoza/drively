@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Następny etap wprowadził `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Aktualny etap dodaje komendę `expire_payment_checkouts`, która wygasza przeterminowane checkouty oczekujące i aktualizuje sesję, transakcję, zamówienie oraz audit event bez nadawania dostępu. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Następny etap wprowadził `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Aktualny etap dodaje komendę `expire_payment_subscriptions`, która zamyka subskrypcje po końcu opłaconego okresu, wygasza powiązane uprawnienia i zapisuje audit event `SUBSCRIPTION_EXPIRED`. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne odnowienia, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -126,7 +126,7 @@ Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy kro
 
 ### 🟡 14. Audit trail
 
-Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji, anulowania odnowienia subskrypcji, zwrotu i asynchronicznego potwierdzenia demo-webhookiem. `PaymentCheckoutConsent` zapisuje osobny audyt zgód zaakceptowanych przy checkoutach subskrypcji i materiałów cyfrowych. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod realne webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
+Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji, anulowania odnowienia subskrypcji, wygaśnięcia subskrypcji, zwrotu i asynchronicznego potwierdzenia demo-webhookiem. `PaymentCheckoutConsent` zapisuje osobny audyt zgód zaakceptowanych przy checkoutach subskrypcji i materiałów cyfrowych. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod realne webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
 
 ### ⬜ 15. Bezpieczne przechowywanie danych operatora
 
@@ -160,7 +160,7 @@ Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale 
 - nieudane odnowienie subskrypcji,
 - zwrot.
 
-Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera, pierwszy zwrot demo, podpisany demo-webhook domykający checkout oczekujący oraz cykliczne wygaszanie checkoutów po `expires_at`. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
+Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera, pierwszy zwrot demo, podpisany demo-webhook domykający checkout oczekujący, cykliczne wygaszanie checkoutów po `expires_at` oraz cykliczne wygaszanie subskrypcji po końcu opłaconego okresu. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
 
 ### ⬜ 18. Bramka realna jako adapter
 
@@ -256,9 +256,9 @@ Wprowadzić plan premium, który obejmuje:
 
 Nie mieszać premium z pojedynczym zakupem materiału; oba scenariusze powinny tworzyć różne uprawnienia.
 
-### ⬜ 28. Odnowienia i wygasanie
+### 🟡 28. Odnowienia i wygasanie
 
-Subskrypcja powinna mieć okresy rozliczeniowe. Dostęp kończy się zgodnie z opłaconym okresem, a nie na podstawie samego statusu płatności. Nieudane odnowienie powinno oznaczać subskrypcję jako wymagającą działania i wygasić albo ograniczyć dostęp po okresie karencji.
+Subskrypcja ma okres rozliczeniowy, a komenda `expire_payment_subscriptions` zamyka aktywne subskrypcje po `current_period_end`, wygasza powiązane uprawnienia czasowe i zapisuje zdarzenie `SUBSCRIPTION_EXPIRED`. Dostęp kończy się więc zgodnie z opłaconym okresem. Do wdrożenia zostają automatyczne odnowienia, nieudane odnowienie z okresem karencji oraz status `PAST_DUE` po realnym operatorze.
 
 ### ✅ 29. Anulowanie subskrypcji
 
@@ -425,7 +425,7 @@ Spinać system płatności z istniejącymi powiadomieniami:
 
 ## 12. Seed, testy i dane demo
 
-### 🟡 55. Seed planów, produktów i wypłat
+### 🟡 55. Seed planów, produktów, subskrypcji i wypłat
 
 Rozbudować seed o:
 
@@ -440,11 +440,11 @@ Rozbudować seed o:
 - płatności udane/odrzucone/oczekujące,
 - przykładowe wypłaty.
 
-Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, snapshoty prowizji i opłat operatora, transakcje operatora, zdarzenia providerowe i przykładowe wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
+Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, snapshoty prowizji i opłat operatora, transakcje operatora, zdarzenia providerowe, przykładowy aktywny plan premium, przykładową wygasłą subskrypcję teorii i wypłaty szkół, o ile katalog produktów został zsynchronizowany przed seedowaniem szkół.
 
 ### 🟡 56. Testy modeli płatności
 
-Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień, wymaganych zgód checkoutu, anulowania odnowienia bez zwrotu, pełnego i częściowego zwrotu oraz snapshotów opłaty operatora. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień i faktur.
+Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień, wymaganych zgód checkoutu, anulowania odnowienia bez zwrotu, wygaszania subskrypcji po końcu okresu, pełnego i częściowego zwrotu oraz snapshotów opłaty operatora. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień i faktur.
 
 ### ⬜ 57. Testy paywalla teorii
 

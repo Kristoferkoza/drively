@@ -1576,6 +1576,96 @@ def cancel_subscription_at_period_end(
     return subscription
 
 
+
+
+def expire_subscription_period(
+    *,
+    subscription: PaymentSubscription,
+    expired_at=None,
+) -> bool:
+    current_time = expired_at or timezone.now()
+    if subscription.status != PaymentSubscriptionStatus.ACTIVE:
+        return False
+    if subscription.current_period_end > current_time:
+        return False
+
+    with transaction.atomic():
+        subscription = (
+            PaymentSubscription.objects.select_for_update(of=("self",))
+            .select_related("checkout_session", "product", "price")
+            .get(pk=subscription.pk)
+        )
+        if subscription.status != PaymentSubscriptionStatus.ACTIVE:
+            return False
+        if subscription.current_period_end > current_time:
+            return False
+
+        metadata = dict(subscription.metadata or {})
+        metadata["expiredAt"] = current_time.isoformat()
+        metadata["expirationReason"] = "period_end"
+        subscription.status = PaymentSubscriptionStatus.EXPIRED
+        subscription.metadata = metadata
+        subscription.save(update_fields=("status", "metadata", "updated_at"))
+
+        entitlements = subscription.checkout_session.entitlements.filter(
+            status=PaymentEntitlementStatus.ACTIVE,
+            expires_at__lte=current_time,
+        )
+        for entitlement in entitlements:
+            entitlement_metadata = dict(entitlement.metadata or {})
+            entitlement_metadata["expiredBy"] = "payment_subscription_period_end"
+            entitlement_metadata["expiredAt"] = current_time.isoformat()
+            entitlement.status = PaymentEntitlementStatus.EXPIRED
+            entitlement.metadata = entitlement_metadata
+            entitlement.save(update_fields=("status", "metadata", "updated_at"))
+
+        if not subscription.checkout_session.entitlements.filter(
+            status=PaymentEntitlementStatus.ACTIVE,
+        ).exists():
+            subscription.checkout_session.access_granted = False
+            subscription.checkout_session.save(
+                update_fields=("access_granted", "updated_at")
+            )
+
+        record_provider_event(
+            event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,
+            event_id=build_provider_event_id(
+                provider_reference=subscription.checkout_session.provider_reference,
+                event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,
+            ),
+            checkout_session=subscription.checkout_session,
+            payload={
+                "subscriptionUuid": str(subscription.uuid),
+                "currentPeriodEnd": subscription.current_period_end.isoformat(),
+                "expiredAt": current_time.isoformat(),
+                "cancelAtPeriodEnd": subscription.cancel_at_period_end,
+            },
+        )
+        return True
+
+
+def expire_payment_subscriptions(*, now=None, batch_size: int = 100) -> int:
+    current_time = now or timezone.now()
+    subscription_ids = list(
+        PaymentSubscription.objects.filter(
+            status=PaymentSubscriptionStatus.ACTIVE,
+            current_period_end__lte=current_time,
+        )
+        .order_by("current_period_end", "id")
+        .values_list("id", flat=True)[: max(1, batch_size)]
+    )
+
+    expired_count = 0
+    for subscription_id in subscription_ids:
+        subscription = PaymentSubscription.objects.get(pk=subscription_id)
+        if expire_subscription_period(
+            subscription=subscription,
+            expired_at=current_time,
+        ):
+            expired_count += 1
+    return expired_count
+
+
 def create_entitlement(
     *,
     session: PaymentCheckoutSession,

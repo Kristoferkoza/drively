@@ -4,6 +4,7 @@ from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentCheckoutConsentType,
+    PaymentEntitlementStatus,
     PaymentProviderEventType,
     PaymentSubscriptionStatus,
 )
@@ -14,6 +15,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
+from apps.payments.services import expire_payment_subscriptions
 
 pytestmark = pytest.mark.django_db
 
@@ -151,3 +153,46 @@ def test_subscription_cancel_endpoint_is_limited_to_owner(user, django_user_mode
     assert PaymentCheckoutSession.objects.filter(user=owner).count() == 1
     subscription.refresh_from_db()
     assert subscription.cancel_at_period_end is False
+
+
+def test_expire_payment_subscriptions_closes_period_and_entitlements(user):
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    subscription = PaymentSubscription.objects.select_related("checkout_session").get(
+        user=user
+    )
+    current_time = timezone.now()
+    expired_at = current_time - timezone.timedelta(minutes=1)
+    subscription.current_period_end = expired_at
+    subscription.save(update_fields=("current_period_end", "updated_at"))
+    PaymentEntitlement.objects.filter(
+        checkout_session=subscription.checkout_session,
+    ).update(expires_at=expired_at)
+
+    expired_count = expire_payment_subscriptions(now=current_time, batch_size=20)
+
+    assert expired_count == 1
+    subscription.refresh_from_db()
+    subscription.checkout_session.refresh_from_db()
+    assert subscription.status == PaymentSubscriptionStatus.EXPIRED
+    assert subscription.checkout_session.access_granted is False
+    assert PaymentEntitlement.objects.filter(
+        checkout_session=subscription.checkout_session,
+        status=PaymentEntitlementStatus.EXPIRED,
+    ).count() == 1
+    assert PaymentProviderEvent.objects.filter(
+        checkout_session=subscription.checkout_session,
+        event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,
+    ).exists()
+
+
+def test_expire_payment_subscriptions_skips_future_period(user):
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    subscription = PaymentSubscription.objects.get(user=user)
+
+    expired_count = expire_payment_subscriptions(now=timezone.now(), batch_size=20)
+
+    assert expired_count == 0
+    subscription.refresh_from_db()
+    assert subscription.status == PaymentSubscriptionStatus.ACTIVE

@@ -5,7 +5,12 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.payments.services import create_checkout_session_for_price, sync_payment_catalog
+from apps.payments.models import PaymentEntitlement, PaymentSubscription
+from apps.payments.services import (
+    create_checkout_session_for_price,
+    expire_payment_subscriptions,
+    sync_payment_catalog,
+)
 from apps.theory.constants import TOTAL_QUESTIONS
 
 from .driver_zone import create_demo_driver_zone_posts
@@ -91,6 +96,27 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         source_type="demo_seed",
         source_label="Demo Premium",
     )
+    expired_result = create_checkout_session_for_price(
+        user=users["fresh"],
+        price_code="theory-14-days",
+        source_type="demo_seed",
+        source_label="Wygasły plan teorii demo",
+    )
+    expired_subscription_start = now - timedelta(days=16)
+    expired_subscription_end = now - timedelta(days=2)
+    PaymentSubscription.objects.filter(
+        checkout_session=expired_result.session,
+    ).update(
+        current_period_start=expired_subscription_start,
+        current_period_end=expired_subscription_end,
+    )
+    PaymentEntitlement.objects.filter(
+        checkout_session=expired_result.session,
+    ).update(
+        starts_at=expired_subscription_start,
+        expires_at=expired_subscription_end,
+    )
+    expire_payment_subscriptions(now=now, batch_size=20)
 
     if with_admin:
         create_demo_admin_user(now=now)
