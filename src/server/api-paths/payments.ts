@@ -7,6 +7,7 @@ export const paymentsApiPaths = {
     entitlements: path('/api/v1/payments/entitlements/'),
     promotionCodePreview: path('/api/v1/payments/promotion-codes/preview/'),
     promotionCodeRedeem: path('/api/v1/payments/promotion-codes/redeem/'),
+    promotionRedemptions: path('/api/v1/payments/promotion-redemptions/'),
     subscriptions: path('/api/v1/payments/subscriptions/'),
     subscriptionCancel: path(
         '/api/v1/payments/subscriptions/{subscriptionUuid}/cancel/',

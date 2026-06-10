@@ -11,7 +11,7 @@ Ten dokument pokazuje już tylko rzeczy, które nadal wymagają dopracowania po 
 
 ## Stan aktualny
 
-Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, podstawowy podgląd rabatu przed checkoutem, samodzielne kody bonusowe w profilu i rabaty/bonusy widoczne na stronie statusu płatności. UI nadal nie wylicza wygaśnięcia ani rabatu samodzielnie, tylko prezentuje status i kwoty zwrócone przez API.
+Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, podstawowy podgląd rabatu przed checkoutem, samodzielne kody bonusowe w profilu, historię wykorzystanych kodów oraz rabaty/bonusy widoczne na stronie statusu płatności. UI nadal nie wylicza wygaśnięcia ani rabatu samodzielnie, tylko prezentuje status i kwoty zwrócone przez API.
 
 Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, samoobsługowe reklamacje, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora oraz testy frontendowych akcji checkoutu.
 
@@ -55,7 +55,7 @@ Część tras istnieje już dla planów teorii, Premium, historii płatności i 
 
 ### 🟡 4. Kody promocyjne w pełnym checkoutcie
 
-Pierwszy wariant pozwala wpisać kod w `PaymentCheckoutButton`, checkoutcie kursu, sprawdzić podstawowy rabat przed utworzeniem checkoutu oraz samodzielnie zrealizować bonus w profilu. Do dopięcia zostaje docelowy UX pełnego checkoutu:
+Pierwszy wariant pozwala wpisać kod w `PaymentCheckoutButton`, checkoutcie kursu, sprawdzić podstawowy rabat przed utworzeniem checkoutu, samodzielnie zrealizować bonus w profilu oraz zobaczyć historię wykorzystanych kodów. Do dopięcia zostaje docelowy UX pełnego checkoutu:
 
 - zachowanie podglądu kodu jako część pełnej strony checkoutu zamiast małego pola przy przycisku,
 - jasne rozróżnienie rabatu od bonusowego dostępu,

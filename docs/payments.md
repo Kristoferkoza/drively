@@ -30,7 +30,7 @@ Wdrożony frontend obejmuje:
 20. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
 21. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
 22. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
-23. prezentację kodu promocyjnego, rabatu i realizacji bonusów na stronie statusu płatności oraz w historii profilu,
+23. prezentację kodu promocyjnego, rabatu, realizacji bonusów i historii wykorzystanych kodów w profilu,
 24. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
 25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji.
 
@@ -87,7 +87,7 @@ Frontend obsługuje dwa warianty promocji zwracane przez backend:
 - kod wpisany przy checkoutcie, który może obniżyć cenę procentowo, kwotowo albo do `0 PLN`,
 - samodzielny kod bonusowy wpisany w `/profil/platnosci`, który nie tworzy checkoutu, tylko nadaje dostęp promocyjny, np. `3` dni Premium.
 
-Kod promocyjny jest zawsze walidowany przez backend. Frontend nie wylicza rabatu samodzielnie: przed checkoutem może wysłać `code` do route handlera `/api/payments/promotion-codes/preview`, a podczas checkoutu wysyła `promotionCode` i prezentuje `promotionDiscountAmount`, `originalAmount`, `promotionCodeSnapshot` oraz `promotionRedemptions` zwrócone przez API. Podgląd kodu nie rezerwuje realizacji i nie tworzy sesji płatności. Strona statusu płatności pokazuje nazwę kampanii, kwotę przed rabatem, kwotę rabatu i ewentualny bonus dostępu po zakupie. Historia profilu pokazuje kod i rabat przy checkoutach, a aktywne uprawnienia pokazują źródło `PROMOTION`, jeśli kod nadał dodatkowy dostęp.
+Kod promocyjny jest zawsze walidowany przez backend. Frontend nie wylicza rabatu samodzielnie: przed checkoutem może wysłać `code` do route handlera `/api/payments/promotion-codes/preview`, a podczas checkoutu wysyła `promotionCode` i prezentuje `promotionDiscountAmount`, `originalAmount`, `promotionCodeSnapshot` oraz `promotionRedemptions` zwrócone przez API. Podgląd kodu nie rezerwuje realizacji i nie tworzy sesji płatności. Strona statusu płatności pokazuje nazwę kampanii, kwotę przed rabatem, kwotę rabatu i ewentualny bonus dostępu po zakupie. Historia profilu pokazuje kod i rabat przy checkoutach, osobną listę wykorzystanych kodów promocyjnych oraz aktywne uprawnienia ze źródłem `PROMOTION`, jeśli kod nadał dodatkowy dostęp.
 
 Przykładowe kody seeda backendowego do prezentacji:
 

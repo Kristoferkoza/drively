@@ -1,4 +1,10 @@
-import { CreditCard, KeyRound, ReceiptText, RefreshCcw } from 'lucide-react';
+import {
+    BadgePercent,
+    CreditCard,
+    KeyRound,
+    ReceiptText,
+    RefreshCcw,
+} from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import {
@@ -14,6 +20,7 @@ import { formatMoney } from '@/lib/formatters/money';
 import type {
     PaymentCheckoutSession,
     PaymentEntitlement,
+    PaymentPromotionRedemption,
     PaymentSubscription,
 } from '@/lib/payments/schemas';
 
@@ -24,6 +31,7 @@ interface ProfilePaymentsData {
     sessions: PaymentCheckoutSession[];
     entitlements: PaymentEntitlement[];
     subscriptions: PaymentSubscription[];
+    promotionRedemptions: PaymentPromotionRedemption[];
 }
 
 interface ProfilePaymentsTabProps {
@@ -117,6 +125,36 @@ const getEntitlementGrantSourceLabel = (
             return 'Obsługa klienta';
         default:
             return grantSource;
+    }
+};
+
+const getPromotionRedemptionStatusLabel = (
+    status: PaymentPromotionRedemption['status'],
+) => {
+    switch (status) {
+        case 'APPLIED':
+            return 'Zastosowany';
+        case 'REDEEMED':
+            return 'Zrealizowany';
+        case 'CANCELLED':
+            return 'Anulowany';
+        default:
+            return status;
+    }
+};
+
+const getPromotionRedemptionStatusVariant = (
+    status: PaymentPromotionRedemption['status'],
+) => {
+    switch (status) {
+        case 'REDEEMED':
+            return 'success';
+        case 'APPLIED':
+            return 'pending';
+        case 'CANCELLED':
+            return 'secondary';
+        default:
+            return 'default';
     }
 };
 
@@ -307,6 +345,87 @@ const EntitlementsCard = ({
     </Card>
 );
 
+const PromotionRedemptionsCard = ({
+    redemptions,
+}: {
+    redemptions: PaymentPromotionRedemption[];
+}) => (
+    <Card>
+        <CardHeader>
+            <CardTitle>Wykorzystane kody promocyjne</CardTitle>
+            <CardDescription>
+                Historia kodów użytych przy checkoutach oraz samodzielnych
+                bonusów nadanych bez płatności.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+            {redemptions.length === 0 ? (
+                <EmptyState>Nie wykorzystano jeszcze żadnego kodu.</EmptyState>
+            ) : (
+                redemptions.map((redemption) => (
+                    <article
+                        key={redemption.uuid}
+                        className="flex flex-col gap-3 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between"
+                    >
+                        <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-bold">
+                                    {redemption.promotionCode}
+                                </h3>
+                                <Badge
+                                    variant={getPromotionRedemptionStatusVariant(
+                                        redemption.status,
+                                    )}
+                                >
+                                    {getPromotionRedemptionStatusLabel(
+                                        redemption.status,
+                                    )}
+                                </Badge>
+                            </div>
+                            <p className="text-muted-foreground text-sm">
+                                {redemption.promotionName}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                                Dodano: {formatDateTime(redemption.createdAt)}
+                            </p>
+                            {redemption.redeemedAt && (
+                                <p className="text-muted-foreground text-xs">
+                                    Zrealizowano:{' '}
+                                    {formatDateTime(redemption.redeemedAt)}
+                                </p>
+                            )}
+                            {redemption.checkoutSessionUuid && (
+                                <p className="text-muted-foreground text-xs">
+                                    Powiązany checkout:{' '}
+                                    {redemption.checkoutSessionUuid}
+                                </p>
+                            )}
+                            {redemption.bonusEntitlementUuid && (
+                                <p className="text-muted-foreground text-xs">
+                                    Bonusowy dostęp został nadany.
+                                </p>
+                            )}
+                        </div>
+                        <div className="space-y-1 lg:text-right">
+                            <p className="text-lg font-bold">
+                                -{formatMoney(redemption.discountAmount, {
+                                    currency: redemption.currency,
+                                })}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                                Do zapłaty po rabacie:{' '}
+                                {formatMoney(redemption.finalAmount, {
+                                    currency: redemption.currency,
+                                })}
+                            </p>
+                        </div>
+                    </article>
+                ))
+            )}
+        </CardContent>
+    </Card>
+);
+
 const SubscriptionsCard = ({
     subscriptions,
 }: {
@@ -418,6 +537,9 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
     const activeSubscriptions = payments.subscriptions.filter(
         (subscription) => subscription.status === 'ACTIVE',
     );
+    const redeemedPromotions = payments.promotionRedemptions.filter(
+        (redemption) => redemption.status === 'REDEEMED',
+    );
 
     return (
         <section className="space-y-6" aria-labelledby="profile-payments-title">
@@ -431,7 +553,7 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
                 </p>
             </header>
 
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-4">
                 <SummaryTile
                     icon={ReceiptText}
                     label="Opłacone płatności"
@@ -447,9 +569,17 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
                     label="Aktywne subskrypcje"
                     value={activeSubscriptions.length}
                 />
+                <SummaryTile
+                    icon={BadgePercent}
+                    label="Zrealizowane kody"
+                    value={redeemedPromotions.length}
+                />
             </div>
 
             <PromotionCodeRedeemCard />
+            <PromotionRedemptionsCard
+                redemptions={payments.promotionRedemptions}
+            />
             <SubscriptionsCard subscriptions={payments.subscriptions} />
             <EntitlementsCard entitlements={payments.entitlements} />
             <PaymentHistoryCard sessions={payments.sessions} />

@@ -6,6 +6,7 @@ import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     getPaymentCheckoutSessions,
     getPaymentEntitlements,
+    getPaymentPromotionRedemptions,
     getPaymentSubscriptions,
 } from '@/lib/payments/api';
 import { paymentSubscriptionSchema } from '@/lib/payments/schemas';
@@ -13,13 +14,15 @@ import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 
 export const getProfilePaymentsAction = async () => {
-    const [sessions, entitlements, subscriptions] = await Promise.all([
-        getPaymentCheckoutSessions(),
-        getPaymentEntitlements(),
-        getPaymentSubscriptions(),
-    ]);
+    const [sessions, entitlements, subscriptions, promotionRedemptions] =
+        await Promise.all([
+            getPaymentCheckoutSessions(),
+            getPaymentEntitlements(),
+            getPaymentSubscriptions(),
+            getPaymentPromotionRedemptions(),
+        ]);
 
-    return { sessions, entitlements, subscriptions };
+    return { sessions, entitlements, subscriptions, promotionRedemptions };
 };
 
 export const cancelPaymentSubscriptionAction = async (

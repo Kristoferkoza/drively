@@ -263,6 +263,9 @@ export const paymentCheckoutSessionListSchema = z.array(
 );
 export const paymentEntitlementListSchema = z.array(paymentEntitlementSchema);
 export const paymentSubscriptionListSchema = z.array(paymentSubscriptionSchema);
+export const paymentPromotionRedemptionListSchema = z.array(
+    paymentPromotionRedemptionSchema,
+);
 export const paymentPromotionRedemptionResponseSchema = paymentPromotionRedemptionSchema;
 export const paymentPromotionCodePreviewResponseSchema = paymentPromotionCodePreviewSchema;
 

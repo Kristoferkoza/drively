@@ -9,11 +9,13 @@ import {
     paymentCheckoutSessionSchema,
     paymentEntitlementListSchema,
     paymentProductListSchema,
+    paymentPromotionRedemptionListSchema,
     paymentSubscriptionListSchema,
     type PaymentAccessSummary,
     type PaymentCheckoutSession,
     type PaymentEntitlement,
     type PaymentProduct,
+    type PaymentPromotionRedemption,
     type PaymentSubscription,
 } from './schemas';
 
@@ -78,6 +80,19 @@ export const getPaymentSubscriptions = async (): Promise<
     return query(
         paymentsApiPaths.subscriptions.format(),
         paymentSubscriptionListSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getPaymentPromotionRedemptions = async (): Promise<
+    PaymentPromotionRedemption[]
+> => {
+    return query(
+        paymentsApiPaths.promotionRedemptions.format(),
+        paymentPromotionRedemptionListSchema,
         {
             fallback: [],
             fallbackStatuses: [401, 403, 404],
