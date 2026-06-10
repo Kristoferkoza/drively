@@ -16,6 +16,8 @@ from .serializers import (
     PaymentDemoWebhookSerializer,
     PaymentEntitlementSerializer,
     PaymentProductSerializer,
+    PaymentPromotionCodePreviewResponseSerializer,
+    PaymentPromotionCodePreviewSerializer,
     PaymentPromotionCodeRedeemSerializer,
     PaymentPromotionRedemptionSerializer,
     PaymentProviderEventSerializer,
@@ -110,6 +112,20 @@ class PaymentPromotionCodeRedeemView(APIView):
         redemption = serializer.save()
         response_serializer = PaymentPromotionRedemptionSerializer(redemption)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class PaymentPromotionCodePreviewView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = PaymentPromotionCodePreviewSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        preview = serializer.save()
+        response_serializer = PaymentPromotionCodePreviewResponseSerializer(preview)
+        return Response(response_serializer.data)
 
 
 class PaymentSubscriptionListView(generics.ListAPIView):

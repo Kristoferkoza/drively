@@ -460,6 +460,50 @@ def test_checkout_session_applies_percentage_promotion_code(user):
     assert PaymentPromotionCode.objects.get(code="THEORY20").redeemed_count == 1
 
 
+def test_promotion_code_preview_shows_discount_without_creating_checkout(user):
+    price = PaymentPrice.objects.get(code="theory-monthly")
+    PaymentPromotionCode.objects.create(
+        code="THEORY20",
+        name="20% na teorię",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+        applies_to_price=price,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {"code": "theory20", "priceCode": "theory-monthly"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data == {
+        "code": "THEORY20",
+        "name": "20% na teorię",
+        "discountType": PaymentPromotionDiscountType.PERCENTAGE,
+        "discountPercent": "20.00",
+        "configuredDiscountAmount": 0,
+        "originalAmount": 15,
+        "discountAmount": 3,
+        "finalAmount": 12,
+        "currency": "PLN",
+        "requiresPurchase": True,
+        "bonusEntitlementCode": "",
+        "bonusEntitlementLabel": "",
+        "bonusDurationDays": None,
+        "productCode": "theory-access",
+        "productName": "Nauka teorii",
+        "productType": "THEORY_ACCESS",
+        "priceCode": "theory-monthly",
+        "priceLabel": "Miesiąc",
+        "sourceType": "",
+        "sourceId": "",
+        "sourceLabel": "Miesiąc",
+    }
+    assert not PaymentCheckoutSession.objects.filter(user=user).exists()
+    assert not PaymentPromotionRedemption.objects.filter(user=user).exists()
+
+
 def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
     price = PaymentPrice.objects.get(code="theory-monthly")
     PaymentPromotionCode.objects.create(
@@ -524,6 +568,35 @@ def test_standalone_promotion_code_grants_short_premium_access(user):
     assert entitlement.grant_reference == "PREMIUM3"
     assert entitlement.expires_at is not None
     assert entitlement.expires_at <= timezone.now() + timezone.timedelta(days=4)
+
+
+def test_standalone_promotion_code_preview_does_not_redeem_code(user):
+    premium_product = PaymentProduct.objects.get(code="drively-premium")
+    PaymentPromotionCode.objects.create(
+        code="PREMIUM3",
+        name="3 dni Premium za darmo",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        requires_purchase=False,
+        bonus_product=premium_product,
+        bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
+        bonus_entitlement_label="Drively Premium - kod promocyjny",
+        bonus_duration_days=3,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {"code": "premium3"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["code"] == "PREMIUM3"
+    assert response.data["requiresPurchase"] is False
+    assert response.data["bonusEntitlementCode"] == PREMIUM_ACCESS_ENTITLEMENT
+    assert response.data["bonusDurationDays"] == 3
+    assert response.data["finalAmount"] == 0
+    assert not PaymentEntitlement.objects.filter(user=user).exists()
+    assert not PaymentPromotionRedemption.objects.filter(user=user).exists()
 
 
 def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):

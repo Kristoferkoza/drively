@@ -22,7 +22,7 @@ Centralny system obejmuje:
 12. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
 13. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
 14. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-15. API produktów, checkoutów, samodzielnej realizacji kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+15. API produktów, checkoutów, podglądu i samodzielnej realizacji kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
 16. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
 17. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
 18. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
@@ -81,6 +81,7 @@ GET  /api/v1/payments/checkout-sessions/
 POST /api/v1/payments/checkout-sessions/
 GET  /api/v1/payments/checkout-sessions/<uuid>/
 GET  /api/v1/payments/entitlements/
+POST /api/v1/payments/promotion-codes/preview/
 POST /api/v1/payments/promotion-codes/redeem/
 GET  /api/v1/payments/subscriptions/
 POST /api/v1/payments/subscriptions/<uuid>/cancel/
@@ -111,6 +112,17 @@ Checkout planu subskrypcyjnego z opcjonalnym kodem promocyjnym:
   ]
 }
 ```
+
+Podgląd kodu promocyjnego przed utworzeniem checkoutu:
+
+```json
+{
+  "code": "THEORY20",
+  "priceCode": "theory-monthly"
+}
+```
+
+Endpoint `POST /api/v1/payments/promotion-codes/preview/` zwraca kwotę przed rabatem, wyliczony rabat, kwotę końcową, dane produktu oraz ewentualny bonusowy dostęp. Nie tworzy `PaymentCheckoutSession` ani `PaymentPromotionRedemption`, więc sprawdzanie kodu nie rezerwuje jego użycia. Ten sam endpoint obsługuje też podgląd kodu dla materiału (`sourceType=driver_zone_material`) oraz kursu (`sourceType=course_enrollment`, `sourceUuid`, `amount`).
 
 Checkout płatnego materiału w Strefie kierowcy:
 

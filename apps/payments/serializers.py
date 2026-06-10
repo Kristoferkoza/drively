@@ -6,12 +6,14 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
+from apps.schools.models import SchoolCourseOffer
 
 from .choices import (
     PaymentCheckoutConsentType,
     PaymentProviderEventType,
     PaymentScenario,
 )
+from .constants import COURSE_ENROLLMENT_PRODUCT_CODE, DRIVER_ZONE_MATERIAL_PRODUCT_CODE
 from .models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
@@ -35,6 +37,9 @@ from .services import (
     get_required_checkout_consents,
     get_refunded_amount_for_session,
     get_theory_access_status,
+    preview_promotion_code_for_dynamic_checkout,
+    preview_promotion_code_for_price,
+    preview_standalone_promotion_code,
     process_demo_checkout_webhook_event,
     redeem_standalone_promotion_code,
 )
@@ -690,6 +695,131 @@ class PaymentPromotionCodeRedeemSerializer(serializers.Serializer):
                 user=request.user,
                 raw_code=self.validated_data["code"],
             )
+        except PaymentCheckoutError as exc:
+            raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+
+
+class PaymentPromotionCodePreviewResponseSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    discountType = serializers.CharField()
+    discountPercent = serializers.CharField()
+    configuredDiscountAmount = serializers.IntegerField()
+    originalAmount = serializers.IntegerField()
+    discountAmount = serializers.IntegerField()
+    finalAmount = serializers.IntegerField()
+    currency = serializers.CharField()
+    requiresPurchase = serializers.BooleanField()
+    bonusEntitlementCode = serializers.CharField(allow_blank=True)
+    bonusEntitlementLabel = serializers.CharField(allow_blank=True)
+    bonusDurationDays = serializers.IntegerField(allow_null=True)
+    productCode = serializers.CharField(allow_blank=True)
+    productName = serializers.CharField(allow_blank=True)
+    productType = serializers.CharField(allow_blank=True)
+    priceCode = serializers.CharField(allow_blank=True)
+    priceLabel = serializers.CharField(allow_blank=True)
+    sourceType = serializers.CharField(allow_blank=True)
+    sourceId = serializers.CharField(allow_blank=True)
+    sourceLabel = serializers.CharField(allow_blank=True)
+
+
+class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
+    default_error_messages = {
+        "missing_source": "Podaj produkt, materiał albo samodzielny kod do sprawdzenia.",
+        "invalid_source_type": "Nieobsługiwany typ źródła płatności.",
+        "invalid_material": "Materiał edukacyjny nie jest dostępny do zakupu przez Drively.",
+        "invalid_course": "Kurs nie jest dostępny do zakupu przez Drively.",
+        "missing_amount": "Podaj kwotę kursu do sprawdzenia kodu promocyjnego.",
+    }
+
+    code = serializers.CharField(max_length=40, trim_whitespace=True)
+    priceCode = serializers.CharField(required=False, allow_blank=True)
+    sourceType = serializers.CharField(required=False, allow_blank=True)
+    sourceUuid = serializers.UUIDField(required=False)
+    amount = serializers.IntegerField(required=False, min_value=0)
+
+    def save(self, **kwargs):
+        request = self.context["request"]
+        raw_code = self.validated_data["code"]
+        price_code = self.validated_data.get("priceCode", "")
+        source_type = self.validated_data.get("sourceType", "")
+        source_uuid = self.validated_data.get("sourceUuid")
+
+        try:
+            if price_code:
+                return preview_promotion_code_for_price(
+                    user=request.user,
+                    raw_code=raw_code,
+                    price_code=price_code,
+                ).payload
+
+            if source_type or source_uuid:
+                if source_type == "course_enrollment":
+                    if source_uuid is None:
+                        raise serializers.ValidationError(
+                            {"sourceUuid": [self.error_messages["missing_source"]]}
+                        )
+                    amount = self.validated_data.get("amount")
+                    if amount is None:
+                        raise serializers.ValidationError(
+                            {"amount": [self.error_messages["missing_amount"]]}
+                        )
+                    course_offer = SchoolCourseOffer.objects.filter(uuid=source_uuid).first()
+                    if course_offer is None:
+                        raise serializers.ValidationError(
+                            {"sourceUuid": [self.error_messages["invalid_course"]]}
+                        )
+                    return preview_promotion_code_for_dynamic_checkout(
+                        user=request.user,
+                        raw_code=raw_code,
+                        product_code=COURSE_ENROLLMENT_PRODUCT_CODE,
+                        amount=amount,
+                        currency="PLN",
+                        source_type="course_enrollment",
+                        source_id=str(course_offer.uuid),
+                        source_label=course_offer.display_name,
+                    ).payload
+
+                if source_type != "driver_zone_material":
+                    raise serializers.ValidationError(
+                        {"sourceType": [self.error_messages["invalid_source_type"]]}
+                    )
+                if source_uuid is None:
+                    raise serializers.ValidationError(
+                        {"sourceUuid": [self.error_messages["missing_source"]]}
+                    )
+                post = (
+                    DriverZonePost.objects.filter(
+                        uuid=source_uuid,
+                        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+                        status=DriverZonePostStatus.PUBLISHED,
+                        price_type__in=(
+                            DriverZoneMaterialPriceType.PAID,
+                            DriverZoneMaterialPriceType.FREEMIUM,
+                        ),
+                        is_drively_intermediated=True,
+                    )
+                    .first()
+                )
+                if not post or not post.price_amount:
+                    raise serializers.ValidationError(
+                        {"sourceUuid": [self.error_messages["invalid_material"]]}
+                    )
+                return preview_promotion_code_for_dynamic_checkout(
+                    user=request.user,
+                    raw_code=raw_code,
+                    product_code=DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
+                    amount=int(post.price_amount),
+                    currency="PLN",
+                    source_type="driver_zone_material",
+                    source_id=str(post.uuid),
+                    source_label=post.title,
+                ).payload
+
+            return preview_standalone_promotion_code(
+                user=request.user,
+                raw_code=raw_code,
+            ).payload
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
