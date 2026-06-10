@@ -72,7 +72,7 @@ const statusConfig = {
         label: 'Oczekuje',
         title: 'Płatność oczekuje na potwierdzenie',
         description:
-            'Nie odblokowaliśmy jeszcze dostępu. Po wdrożeniu realnego operatora ten ekran będzie odświeżał status po powrocie z bramki płatności.',
+            'Nie odblokowaliśmy jeszcze dostępu. Ten ekran odświeża status automatycznie, a backend wygasi sesję po upływie jej ważności.',
         badgeVariant: 'pending',
         icon: Clock3,
     },
@@ -80,7 +80,7 @@ const statusConfig = {
         label: 'Wymaga działania',
         title: 'Operator wymaga dodatkowego potwierdzenia',
         description:
-            'Dostęp pozostaje zablokowany do momentu potwierdzenia płatności po stronie operatora.',
+            'Dostęp pozostaje zablokowany do momentu potwierdzenia płatności po stronie operatora. Jeżeli potwierdzenie nie nadejdzie przed końcem ważności, backend oznaczy checkout jako wygasły.',
         badgeVariant: 'pending',
         icon: AlertCircle,
     },
@@ -255,6 +255,11 @@ export default async function PaymentResultPage({
                                     ? formatDateTime(session.expiresAt)
                                     : 'Bez terminu'}
                             </p>
+                            {shouldAutoRefresh && session.expiresAt && (
+                                <p className="text-muted-foreground text-xs">
+                                    Po tym terminie backend może wygasić sesję.
+                                </p>
+                            )}
                         </div>
                         <div>
                             <p className="text-muted-foreground">Dostęp</p>

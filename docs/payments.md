@@ -29,9 +29,9 @@ Wdrożony frontend obejmuje:
 19. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
 20. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
 21. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
-22. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`.
+22. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji.
 
-Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka bez ręcznego reloadu.
+Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu.
 
 ## Checkout z frontendu
 
@@ -143,7 +143,7 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
-Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku albo przyszłym powrocie z operatora. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
+Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku, przyszłym powrocie z operatora albo backendowym wygaszeniu przeterminowanej sesji. Frontend nie wylicza wygaśnięcia samodzielnie; pokazuje `expiresAt` i czeka na status zwrócony przez backend. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 
 ## Course checkout flow
 
@@ -177,3 +177,5 @@ Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z c
 - status i datę ostatniego providerowego payoutu.
 
 Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję i opłatę operatora `0`, a kwota należna szkole jest równa kwocie płatności. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.
+
+Backendowa komenda `expire_payment_checkouts` wygasza przeterminowane checkouty oczekujące. Frontend nie wylicza tego samodzielnie, tylko pokazuje `expiresAt` i odświeża status z backendu.
