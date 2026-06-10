@@ -68,6 +68,51 @@ const orderStatusLabels: Record<
     PARTIALLY_REFUNDED: 'Częściowo zwrócone',
 };
 
+const buildPromotionRestrictionLabels = (session: PaymentCheckoutSession) => {
+    const restrictions = session.promotionCodeSnapshot.restrictions;
+    const labels: string[] = [];
+
+    if (restrictions.minimumAmount > 0) {
+        labels.push(
+            `Minimalna kwota: ${formatMoney(restrictions.minimumAmount, {
+                currency: session.currency,
+            })}`,
+        );
+    }
+
+    if (restrictions.appliesToPriceLabel) {
+        labels.push(`Plan: ${restrictions.appliesToPriceLabel}`);
+    } else if (restrictions.appliesToProductName) {
+        labels.push(`Produkt: ${restrictions.appliesToProductName}`);
+    } else if (restrictions.appliesToProductType) {
+        labels.push(`Typ produktu: ${restrictions.appliesToProductType}`);
+    }
+
+    if (restrictions.sourceType) {
+        labels.push(
+            restrictions.sourceId
+                ? `Źródło: ${restrictions.sourceType} / ${restrictions.sourceId}`
+                : `Źródło: ${restrictions.sourceType}`,
+        );
+    }
+
+    if (restrictions.endsAt) {
+        labels.push(`Ważny do: ${formatDateTime(restrictions.endsAt)}`);
+    }
+
+    if (restrictions.maxRedemptionsPerUser > 0) {
+        labels.push(
+            `Limit na użytkownika: ${restrictions.maxRedemptionsPerUser}`,
+        );
+    }
+
+    if (restrictions.maxRedemptions != null) {
+        labels.push(`Limit globalny: ${restrictions.maxRedemptions}`);
+    }
+
+    return labels;
+};
+
 const statusConfig = {
     PENDING: {
         label: 'Oczekuje',
@@ -144,6 +189,7 @@ export default async function PaymentResultPage({
         'Brak';
     const shouldAutoRefresh =
         session.status === 'PENDING' || session.status === 'REQUIRES_ACTION';
+    const promotionRestrictionLabels = buildPromotionRestrictionLabels(session);
 
     return (
         <div className="space-y-6">
@@ -346,6 +392,18 @@ export default async function PaymentResultPage({
                                             : ''}
                                     </p>
                                 </div>
+                                {promotionRestrictionLabels.length > 0 && (
+                                    <div className="space-y-1 sm:col-span-3">
+                                        <p className="font-bold">Warunki kodu</p>
+                                        <ul className="text-muted-foreground list-disc space-y-1 pl-4">
+                                            {promotionRestrictionLabels.map(
+                                                (label) => (
+                                                    <li key={label}>{label}</li>
+                                                ),
+                                            )}
+                                        </ul>
+                                    </div>
+                                )}
                                 {session.promotionRedemptions.map((redemption) => (
                                     <p
                                         key={redemption.uuid}

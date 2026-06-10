@@ -63,6 +63,36 @@ export const paymentProviderFeePolicySnapshotSchema = z.object({
 });
 
 
+export const emptyPaymentPromotionCodeRestrictions = {
+    minimumAmount: 0,
+    startsAt: null,
+    endsAt: null,
+    maxRedemptions: null,
+    maxRedemptionsPerUser: 0,
+    appliesToProductType: '',
+    appliesToProductCode: '',
+    appliesToProductName: '',
+    appliesToPriceCode: '',
+    appliesToPriceLabel: '',
+    sourceType: '',
+    sourceId: '',
+} as const;
+
+export const paymentPromotionCodeRestrictionsSchema = z.object({
+    minimumAmount: z.number().int().nonnegative().optional().default(0),
+    startsAt: z.string().nullable().optional().default(null),
+    endsAt: z.string().nullable().optional().default(null),
+    maxRedemptions: z.number().int().nonnegative().nullable().optional().default(null),
+    maxRedemptionsPerUser: z.number().int().nonnegative().optional().default(0),
+    appliesToProductType: z.string().optional().default(''),
+    appliesToProductCode: z.string().optional().default(''),
+    appliesToProductName: z.string().optional().default(''),
+    appliesToPriceCode: z.string().optional().default(''),
+    appliesToPriceLabel: z.string().optional().default(''),
+    sourceType: z.string().optional().default(''),
+    sourceId: z.string().optional().default(''),
+});
+
 export const paymentPromotionCodeSnapshotSchema = z.object({
     code: z.string(),
     name: z.string(),
@@ -73,6 +103,9 @@ export const paymentPromotionCodeSnapshotSchema = z.object({
     bonusEntitlementLabel: z.string(),
     bonusDurationDays: z.number().int().positive().nullable(),
     requiresPurchase: z.boolean(),
+    restrictions: paymentPromotionCodeRestrictionsSchema
+        .optional()
+        .default(emptyPaymentPromotionCodeRestrictions),
 });
 
 export const paymentPromotionRedemptionSchema = z.object({
@@ -114,6 +147,7 @@ export const paymentPromotionCodePreviewSchema = z.object({
     sourceType: z.string(),
     sourceId: z.string(),
     sourceLabel: z.string(),
+    restrictions: paymentPromotionCodeRestrictionsSchema,
 });
 
 export const paymentOrderLineSchema = z.object({

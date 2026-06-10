@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
 
@@ -51,6 +52,51 @@ const getCheckoutPayload = ({
         sourceType,
         sourceUuid,
     };
+};
+
+const buildPromotionRestrictionLabels = (preview: PaymentPromotionCodePreview) => {
+    const restrictions = preview.restrictions;
+    const labels: string[] = [];
+
+    if (restrictions.minimumAmount > 0) {
+        labels.push(
+            `Minimalna kwota: ${formatMoney(restrictions.minimumAmount, {
+                currency: preview.currency,
+            })}`,
+        );
+    }
+
+    if (restrictions.appliesToPriceLabel) {
+        labels.push(`Plan: ${restrictions.appliesToPriceLabel}`);
+    } else if (restrictions.appliesToProductName) {
+        labels.push(`Produkt: ${restrictions.appliesToProductName}`);
+    } else if (restrictions.appliesToProductType) {
+        labels.push(`Typ produktu: ${restrictions.appliesToProductType}`);
+    }
+
+    if (restrictions.sourceType) {
+        labels.push(
+            restrictions.sourceId
+                ? `Źródło: ${restrictions.sourceType} / ${restrictions.sourceId}`
+                : `Źródło: ${restrictions.sourceType}`,
+        );
+    }
+
+    if (restrictions.endsAt) {
+        labels.push(`Ważny do: ${formatDateTime(restrictions.endsAt)}`);
+    }
+
+    if (restrictions.maxRedemptionsPerUser > 0) {
+        labels.push(
+            `Limit na użytkownika: ${restrictions.maxRedemptionsPerUser}`,
+        );
+    }
+
+    if (restrictions.maxRedemptions != null) {
+        labels.push(`Limit globalny: ${restrictions.maxRedemptions}`);
+    }
+
+    return labels;
 };
 
 const createCheckoutIdempotencyKey = () => {
@@ -268,6 +314,20 @@ export const PaymentCheckoutButton = ({
                         !promotionPreview.bonusEntitlementCode && (
                             <p>Kod jest poprawny dla tej płatności.</p>
                         )}
+                    {buildPromotionRestrictionLabels(promotionPreview).length > 0 && (
+                        <div className="mt-2 space-y-1">
+                            <p className="font-bold text-foreground">
+                                Warunki kodu
+                            </p>
+                            <ul className="list-disc space-y-1 pl-4">
+                                {buildPromotionRestrictionLabels(
+                                    promotionPreview,
+                                ).map((label) => (
+                                    <li key={label}>{label}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </div>
             )}
             <Button
