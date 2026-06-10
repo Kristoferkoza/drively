@@ -1,10 +1,9 @@
-from decimal import Decimal, ROUND_HALF_UP
+import uuid
+from decimal import ROUND_HALF_UP, Decimal
 
-from django.db import migrations, models
 import django.db.models.deletion
 import django.utils.timezone
-import uuid
-
+from django.db import migrations, models
 
 DEFAULT_PROVIDER_FEE_POLICY_CODE = "demo-provider-fee-default"
 DEFAULT_PROVIDER_FEE_RATE = Decimal("1.20")

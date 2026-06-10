@@ -4,7 +4,6 @@ import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
-
 ORDER_STATUS_BY_CHECKOUT_STATUS = {
     "SUCCEEDED": "PAID",
     "FAILED": "FAILED",

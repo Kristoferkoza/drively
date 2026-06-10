@@ -17,9 +17,9 @@ from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentCheckoutConsentType,
     PaymentOrderStatus,
-    PaymentProviderEventStatus,
     PaymentPromotionDiscountType,
     PaymentPromotionRedemptionStatus,
+    PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
     PaymentTransactionStatus,
@@ -35,15 +35,19 @@ from apps.payments.models import (
     PaymentEntitlement,
     PaymentOrder,
     PaymentPrice,
-    PaymentProviderEvent,
-    PaymentProviderFeePolicy,
     PaymentProduct,
     PaymentPromotionCode,
     PaymentPromotionRedemption,
+    PaymentProviderEvent,
+    PaymentProviderFeePolicy,
     PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
     PaymentTransaction,
+)
+from apps.payments.services import (
+    create_demo_refund_for_session,
+    expire_stale_checkout_sessions,
 )
 from apps.schools.models import (
     CourseEnrollment,
@@ -51,10 +55,6 @@ from apps.schools.models import (
     CoursePaymentStatus,
     DrivingSchool,
     SchoolCourseOffer,
-)
-from apps.payments.services import (
-    create_demo_refund_for_session,
-    expire_stale_checkout_sessions,
 )
 from tests.helpers.schools import get_category
 

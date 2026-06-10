@@ -25,10 +25,10 @@ from .choices import (
     PaymentProductType,
     PaymentPromotionDiscountType,
     PaymentPromotionRedemptionStatus,
-    PaymentRefundStatus,
     PaymentProvider,
     PaymentProviderEventStatus,
     PaymentProviderEventType,
+    PaymentRefundStatus,
     PaymentScenario,
     PaymentSellerAccountStatus,
     PaymentSellerAccountType,
@@ -55,17 +55,16 @@ from .models import (
     PaymentOrderLine,
     PaymentPayout,
     PaymentPrice,
+    PaymentProduct,
     PaymentPromotionCode,
     PaymentPromotionRedemption,
     PaymentProviderEvent,
     PaymentProviderFeePolicy,
-    PaymentProduct,
     PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
     PaymentTransaction,
 )
-
 
 PAYMENT_COMPLAINT_OPEN_STATUSES = {
     PaymentComplaintStatus.NEW,
