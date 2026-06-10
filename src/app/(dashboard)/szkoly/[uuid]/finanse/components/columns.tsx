@@ -46,6 +46,13 @@ export const financePaymentColumns = [
         cellClassName: 'tabular-nums',
     }),
     createColumn<FinancePayment, number>({
+        accessorKey: 'providerFeeAmount',
+        header: 'Operator',
+        cell: (_payment, providerFeeAmount) =>
+            providerFeeAmount > 0 ? formatMoney(providerFeeAmount) : '—',
+        cellClassName: 'tabular-nums',
+    }),
+    createColumn<FinancePayment, number>({
         accessorKey: 'sellerAmount',
         header: 'Należne szkole',
         cell: (_payment, sellerAmount) =>

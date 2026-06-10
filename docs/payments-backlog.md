@@ -12,7 +12,7 @@ Ten dokument jest frontendową listą rzeczy do zrobienia dla centralnego system
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Aktualny etap dodaje automatyczne odświeżanie strony `/platnosci/[sessionUuid]` dla statusów oczekujących, żeby UI mógł pokazać wynik asynchronicznego demo-webhooka bez ręcznego reloadu. Wcześniejsze etapy dodały status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, zwroty i klucze idempotencji. Do kolejnych etapów zostają faktury, samoobsługowe reklamacje, panel autora oraz synchronizacja realnych settlementów operatora.
+Pierwszy etap wdrożył provider-neutral route handler checkoutu, typy i helpery API płatności, stronę statusu płatności, kartę planów teorii, blokady płatnych trybów teorii oraz zakup materiałów w szczegółach i porównywarce Strefy kierowcy. Drugi etap dodał zakładkę `/profil/platnosci`, listę historii płatności, listę aktywnych dostępów, listę subskrypcji i mockowe anulowanie odnowienia. Kolejny etap rozszerzył panel finansów szkoły o agregat konta sprzedającego, kwotę dostępną do wypłaty i ostatnią wypłatę demo. Następny etap dodał stronę `/szkoly/[uuid]/rozliczenia`, listę providerowych rozliczeń i listę transakcji. Kolejny etap dodał pełniejszą stronę `/teoria/plany`, stronę `/premium` i wspólny przycisk checkoutu. Poprzedni etap dodał automatyczne odświeżanie strony `/platnosci/[sessionUuid]` dla statusów oczekujących, żeby UI mógł pokazać wynik asynchronicznego demo-webhooka bez ręcznego reloadu. Aktualny etap pokazuje opłatę operatora i kwotę po koszcie operatora na stronie statusu płatności, w historii profilu oraz w panelu finansów i rozliczeń szkoły. Wcześniejsze etapy dodały status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, zwroty i klucze idempotencji. Do kolejnych etapów zostają faktury, samoobsługowe reklamacje, panel autora oraz synchronizacja realnych settlementów operatora.
 
 ## 1. Założenia UX
 
@@ -196,7 +196,7 @@ Realny operator może wymagać przekierowania albo potwierdzenia. UI obsługuje 
 
 ### ✅ 22. Prowizja i wypłaty w panelu szkoły
 
-Panel finansów szkoły pokazuje kwotę brutto od kursanta, prowizję Drively, kwotę należną szkole, providerowe rozliczenia, kwotę oczekującą po stronie operatora i ostatni payout operatora. Osobna strona rozliczeń pokazuje historię providerowych payoutów i transakcje. Do wdrożenia zostają opłata operatora, synchronizacja realnych settlementów i korekty po zwrotach.
+Panel finansów szkoły pokazuje kwotę brutto od kursanta, prowizję Drively, opłatę operatora, kwotę należną szkole, providerowe rozliczenia, kwotę oczekującą po stronie operatora i ostatni payout operatora. Osobna strona rozliczeń pokazuje historię providerowych payoutów, transakcje oraz kwotę po koszcie operatora. Do wdrożenia zostają synchronizacja realnych settlementów i korekty po zwrotach.
 
 ### ⬜ 23. Komunikaty po zapisie
 
@@ -234,7 +234,7 @@ Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów oraz
 
 ### 🟡 28. Widok prowizji i wypłat
 
-Szkoły widzą prowizje, kwoty netto, providerowe payouty, saldo oczekujące po stronie operatora, historię rozliczeń i transakcje dla zapisów na kurs. Autorzy, provider fees i izolowany widok wszystkich sprzedaży sprzedającego poza szkołą pozostają kolejnymi etapami.
+Szkoły widzą prowizje, opłaty operatora, kwoty netto, providerowe payouty, saldo oczekujące po stronie operatora, historię rozliczeń i transakcje dla zapisów na kurs. Autorzy i izolowany widok wszystkich sprzedaży sprzedającego poza szkołą pozostają kolejnymi etapami.
 
 ### ⬜ 29. Produkty autora
 
@@ -259,7 +259,7 @@ Dodać spójne komunikaty dla:
 - braku dostępu mimo opłacenia,
 - nieudanego odnowienia subskrypcji.
 
-Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania oraz politykę prowizji zwróconą przez backend. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
+Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania oraz politykę prowizji i opłaty operatora zwróconą przez backend. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Odnowienia subskrypcji i brak dostępu mimo opłacenia pozostają kolejnymi etapami.
 
 ### ✅ 32. Odświeżanie statusu
 

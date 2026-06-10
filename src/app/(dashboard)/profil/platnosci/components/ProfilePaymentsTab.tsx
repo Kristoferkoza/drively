@@ -203,6 +203,12 @@ const PaymentHistoryCard = ({
                                     currency: session.currency,
                                 })}
                             </p>
+                            <p className="text-muted-foreground text-xs">
+                                Opłata operatora:{' '}
+                                {formatMoney(session.providerFeeAmount, {
+                                    currency: session.currency,
+                                })}
+                            </p>
                         </div>
                     </article>
                 ))

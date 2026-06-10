@@ -38,7 +38,7 @@ const SummaryCard = ({
 export const SettlementSummaryCards = ({
     settlement,
 }: SettlementSummaryCardsProps) => (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <SummaryCard
             label="U operatora"
             value={formatMoney(settlement.providerPendingAmount, {
@@ -62,6 +62,14 @@ export const SettlementSummaryCards = ({
             })}
             helper="Suma providerowych payoutów oznaczonych jako opłacone."
             icon={Banknote}
+        />
+        <SummaryCard
+            label="Opłata operatora"
+            value={formatMoney(settlement.providerFeeAmount, {
+                currency: settlement.currency,
+            })}
+            helper="Techniczny koszt bramki płatności, oddzielony od prowizji Drively."
+            icon={ReceiptText}
         />
         <SummaryCard
             label="Prowizja Drively"

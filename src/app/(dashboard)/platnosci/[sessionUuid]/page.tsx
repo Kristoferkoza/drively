@@ -137,6 +137,10 @@ export default async function PaymentResultPage({
         session.commissionPolicySnapshot.policyName ||
         session.commissionPolicyCode ||
         'Brak';
+    const providerFeePolicyLabel =
+        session.providerFeePolicySnapshot.policyName ||
+        session.providerFeePolicyCode ||
+        'Brak';
     const shouldAutoRefresh =
         session.status === 'PENDING' || session.status === 'REQUIRES_ACTION';
 
@@ -180,7 +184,7 @@ export default async function PaymentResultPage({
 
                     <PaymentStatusAutoRefresh enabled={shouldAutoRefresh} />
 
-                    <div className="grid gap-3 sm:grid-cols-4">
+                    <div className="grid gap-3 sm:grid-cols-5">
                         <div className="rounded-lg border p-4">
                             <p className="text-muted-foreground text-sm">
                                 Kwota
@@ -197,6 +201,16 @@ export default async function PaymentResultPage({
                             </p>
                             <p className="text-xl font-bold">
                                 {formatMoney(session.platformFeeAmount, {
+                                    currency: session.currency,
+                                })}
+                            </p>
+                        </div>
+                        <div className="rounded-lg border p-4">
+                            <p className="text-muted-foreground text-sm">
+                                Opłata operatora
+                            </p>
+                            <p className="text-xl font-bold">
+                                {formatMoney(session.providerFeeAmount, {
                                     currency: session.currency,
                                 })}
                             </p>
@@ -223,7 +237,7 @@ export default async function PaymentResultPage({
                         </div>
                     </div>
 
-                    <div className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-4">
+                    <div className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-5">
                         <div>
                             <p className="text-muted-foreground">
                                 Transakcja operatora
@@ -257,6 +271,15 @@ export default async function PaymentResultPage({
                             <p className="font-bold">{commissionPolicyLabel}</p>
                             <p className="text-muted-foreground">
                                 {session.commissionPolicySnapshot.rate}%
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">
+                                Polityka operatora
+                            </p>
+                            <p className="font-bold">{providerFeePolicyLabel}</p>
+                            <p className="text-muted-foreground">
+                                {session.providerFeePolicySnapshot.rate}%
                             </p>
                         </div>
                     </div>
@@ -327,7 +350,7 @@ export default async function PaymentResultPage({
                                 {session.refunds.map((refund) => (
                                     <div
                                         key={refund.uuid}
-                                        className="grid gap-2 rounded-lg border bg-background p-3 text-sm sm:grid-cols-4"
+                                        className="grid gap-2 rounded-lg border bg-background p-3 text-sm sm:grid-cols-5"
                                     >
                                         <div>
                                             <p className="text-muted-foreground">
@@ -347,6 +370,20 @@ export default async function PaymentResultPage({
                                                 {formatMoney(refund.amount, {
                                                     currency: refund.currency,
                                                 })}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Opłata operatora
+                                            </p>
+                                            <p className="font-bold">
+                                                {formatMoney(
+                                                    refund.providerFeeAmount,
+                                                    {
+                                                        currency:
+                                                            refund.currency,
+                                                    },
+                                                )}
                                             </p>
                                         </div>
                                         <div>
@@ -376,7 +413,7 @@ export default async function PaymentResultPage({
                                             </p>
                                         </div>
                                         {refund.reason && (
-                                            <p className="text-muted-foreground sm:col-span-4">
+                                            <p className="text-muted-foreground sm:col-span-5">
                                                 {refund.reason}
                                             </p>
                                         )}

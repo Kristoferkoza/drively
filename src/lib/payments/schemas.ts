@@ -52,6 +52,16 @@ export const paymentCommissionPolicySnapshotSchema = z.object({
     maxFeeAmount: z.number().int().nonnegative().nullable(),
 });
 
+export const paymentProviderFeePolicySnapshotSchema = z.object({
+    policyCode: z.string(),
+    policyName: z.string(),
+    provider: z.string(),
+    rate: z.string(),
+    fixedFeeAmount: z.number().int().nonnegative(),
+    minFeeAmount: z.number().int().nonnegative(),
+    maxFeeAmount: z.number().int().nonnegative().nullable(),
+});
+
 export const paymentOrderLineSchema = z.object({
     uuid: z.uuid(),
     lineKey: z.string().min(1),
@@ -77,6 +87,7 @@ export const paymentRefundSchema = z.object({
     status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED']),
     amount: z.number().int().nonnegative(),
     platformFeeAmount: z.number().int().nonnegative(),
+    providerFeeAmount: z.number().int().nonnegative(),
     sellerAmount: z.number().int().nonnegative(),
     currency: z.string().min(1),
     reason: z.string(),
@@ -105,10 +116,13 @@ export const paymentCheckoutSessionSchema = z.object({
     amount: z.number().int().nonnegative(),
     currency: z.string().min(1),
     platformFeeAmount: z.number().int().nonnegative(),
+    providerFeeAmount: z.number().int().nonnegative(),
     sellerAmount: z.number().int().nonnegative(),
     platformCommissionRate: z.number().nonnegative(),
     commissionPolicyCode: z.string().nullable(),
     commissionPolicySnapshot: paymentCommissionPolicySnapshotSchema,
+    providerFeePolicyCode: z.string().nullable(),
+    providerFeePolicySnapshot: paymentProviderFeePolicySnapshotSchema,
     sourceType: z.string(),
     sourceId: z.string(),
     sourceLabel: z.string(),

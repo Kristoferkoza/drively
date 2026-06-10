@@ -123,7 +123,7 @@ export const FinanceSettlementCard = ({
                                 settlement.sellerStatus}
                         </Badge>
                     </div>
-                    <div className="mt-4 grid gap-3 text-sm md:grid-cols-4">
+                    <div className="mt-4 grid gap-3 text-sm md:grid-cols-6">
                         <div>
                             <p className="text-muted-foreground">
                                 Prowizja Drively
@@ -136,10 +136,30 @@ export const FinanceSettlementCard = ({
                         </div>
                         <div>
                             <p className="text-muted-foreground">
+                                Opłata operatora
+                            </p>
+                            <p className="font-bold tabular-nums">
+                                {formatMoney(settlement.providerFeeAmount, {
+                                    currency: settlement.currency,
+                                })}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">
                                 Należne szkole
                             </p>
                             <p className="font-bold tabular-nums">
                                 {formatMoney(settlement.sellerAmount, {
+                                    currency: settlement.currency,
+                                })}
+                            </p>
+                        </div>
+                        <div>
+                            <p className="text-muted-foreground">
+                                Po koszcie operatora
+                            </p>
+                            <p className="font-bold tabular-nums">
+                                {formatMoney(settlement.providerNetAmount, {
                                     currency: settlement.currency,
                                 })}
                             </p>

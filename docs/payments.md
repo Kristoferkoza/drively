@@ -18,17 +18,18 @@ Wdrożony frontend obejmuje:
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami i subskrypcjami,
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu,
-11. panel finansów szkoły z agregatem konta sprzedającego u operatora: kwota u operatora, providerowe rozliczenia, ostatni payout operatora i prowizja Drively,
+11. panel finansów szkoły z agregatem konta sprzedającego u operatora: kwota u operatora, providerowe rozliczenia, ostatni payout operatora, prowizja Drively i opłata operatora,
 12. stronę `/szkoly/[uuid]/rozliczenia` z historią providerowych rozliczeń i transakcjami,
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
 16. checkbox zgód checkoutu dla subskrypcji i materiałów cyfrowych,
 17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
-18. prezentację polityki prowizji i stawki wybranej przez backend na stronie statusu płatności,
+18. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
 19. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
 20. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
-21. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`.
+21. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
+22. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`.
 
 Realny operator, faktury, samoobsługowe reklamacje, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka bez ręcznego reloadu.
 
@@ -70,7 +71,7 @@ Przykład zakupu materiału:
 }
 ```
 
-Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
+Odpowiedź jest walidowana przez `paymentCheckoutSessionSchema` i zawiera `checkoutUrl`, który w mocku prowadzi do `/platnosci/[sessionUuid]`. Schema obejmuje też pozycje zamówienia, status zamówienia, politykę opłaty operatora, zwróconą kwotę, listę zwrotów i zaakceptowane zgody. Route handler przepuszcza scenariusze developerskie `success`, `failure`, `pending`, `requires_action`, `cancelled` i `expired`, żeby można było testować pełniejszy stan powrotu z checkoutu bez realnego operatora.
 
 `PaymentCheckoutButton` generuje `idempotencyKey` dla próby kliknięcia, wymaga zaznaczenia zgód i zachowuje klucz do czasu przekierowania albo błędu. Dzięki temu ponowione żądanie tej samej próby checkoutu nie powinno utworzyć zdublowanej sesji po stronie backendu.
 
@@ -114,7 +115,7 @@ Schematy postów w Strefie kierowcy obsługują pola:
 
 Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 
-- historię checkoutów wraz ze statusem powiązanego zamówienia,
+- historię checkoutów wraz ze statusem powiązanego zamówienia, prowizją Drively i opłatą operatora,
 - aktywne i historyczne uprawnienia,
 - subskrypcje teorii oraz premium,
 - datę końca bieżącego okresu,
@@ -131,13 +132,14 @@ Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. D
 - status,
 - kwotę,
 - prowizję platformy,
+- opłatę operatora,
 - kwotę dla sprzedawcy,
 - ostatni status transakcji operatora,
 - ważność checkoutu,
 - informację, czy backend nadał dostęp,
-- politykę prowizji i jej stawkę,
+- politykę prowizji, politykę opłaty operatora i ich stawki,
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
-- listę zwrotów, jeśli istnieją,
+- listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
@@ -165,11 +167,13 @@ Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z c
 
 - kwotę brutto płatności,
 - prowizję Drively,
+- opłatę operatora,
 - kwotę należną szkole,
+- kwotę po koszcie operatora w widoku rozliczeń,
 - te same wartości w podsumowaniu i eksporcie CSV,
 - kwotę oczekującą po stronie operatora,
 - kwotę rozliczoną przez operatora,
 - status onboardingu konta szkoły u operatora,
 - status i datę ostatniego providerowego payoutu.
 
-Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję `0`, a kwota należna szkole jest równa kwocie płatności. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.
+Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję i opłatę operatora `0`, a kwota należna szkole jest równa kwocie płatności. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.

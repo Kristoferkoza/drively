@@ -26,7 +26,7 @@ export const SettlementTransactionsList = ({
                 </div>
             ) : (
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-[48rem] text-sm">
+                    <table className="w-full min-w-[56rem] text-sm">
                         <thead>
                             <tr className="text-muted-foreground border-b text-left">
                                 <th className="py-3 pr-4 font-normal">
@@ -39,8 +39,14 @@ export const SettlementTransactionsList = ({
                                 <th className="px-4 py-3 text-right font-normal">
                                     Prowizja
                                 </th>
-                                <th className="py-3 pl-4 text-right font-normal">
+                                <th className="px-4 py-3 text-right font-normal">
+                                    Operator
+                                </th>
+                                <th className="px-4 py-3 text-right font-normal">
                                     Należne szkole
+                                </th>
+                                <th className="py-3 pl-4 text-right font-normal">
+                                    Po koszcie operatora
                                 </th>
                             </tr>
                         </thead>
@@ -72,10 +78,22 @@ export const SettlementTransactionsList = ({
                                             { currency: transaction.currency },
                                         )}
                                     </td>
-                                    <td className="py-3 pl-4 text-right font-bold tabular-nums">
+                                    <td className="px-4 py-3 text-right tabular-nums">
+                                        {formatMoney(
+                                            transaction.providerFeeAmount,
+                                            { currency: transaction.currency },
+                                        )}
+                                    </td>
+                                    <td className="px-4 py-3 text-right tabular-nums">
                                         {formatMoney(transaction.sellerAmount, {
                                             currency: transaction.currency,
                                         })}
+                                    </td>
+                                    <td className="py-3 pl-4 text-right font-bold tabular-nums">
+                                        {formatMoney(
+                                            transaction.providerNetAmount,
+                                            { currency: transaction.currency },
+                                        )}
                                     </td>
                                 </tr>
                             ))}
