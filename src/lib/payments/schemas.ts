@@ -81,7 +81,13 @@ export const paymentPromotionCodeRestrictionsSchema = z.object({
     minimumAmount: z.number().int().nonnegative().optional().default(0),
     startsAt: z.string().nullable().optional().default(null),
     endsAt: z.string().nullable().optional().default(null),
-    maxRedemptions: z.number().int().nonnegative().nullable().optional().default(null),
+    maxRedemptions: z
+        .number()
+        .int()
+        .nonnegative()
+        .nullable()
+        .optional()
+        .default(null),
     maxRedemptionsPerUser: z.number().int().nonnegative().optional().default(0),
     appliesToProductType: z.string().optional().default(''),
     appliesToProductCode: z.string().optional().default(''),
@@ -197,8 +203,11 @@ export const paymentComplaintSchema = z.object({
     contactEmail: z.string(),
     requestedAmount: z.number().int().nonnegative().nullable(),
     currency: z.string().min(1),
+    handledByEmail: z.string().nullable(),
+    handledAt: z.string().nullable(),
     resolvedAt: z.string().nullable(),
     resolutionNote: z.string(),
+    canBeCancelledByUser: z.boolean(),
     createdAt: z.string().min(1),
     updatedAt: z.string().min(1),
 });
@@ -321,8 +330,10 @@ export const paymentSubscriptionListSchema = z.array(paymentSubscriptionSchema);
 export const paymentPromotionRedemptionListSchema = z.array(
     paymentPromotionRedemptionSchema,
 );
-export const paymentPromotionRedemptionResponseSchema = paymentPromotionRedemptionSchema;
-export const paymentPromotionCodePreviewResponseSchema = paymentPromotionCodePreviewSchema;
+export const paymentPromotionRedemptionResponseSchema =
+    paymentPromotionRedemptionSchema;
+export const paymentPromotionCodePreviewResponseSchema =
+    paymentPromotionCodePreviewSchema;
 export const paymentComplaintResponseSchema = paymentComplaintSchema;
 
 export const paymentAccessSummarySchema = z.object({

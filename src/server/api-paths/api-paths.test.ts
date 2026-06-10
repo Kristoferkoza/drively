@@ -66,6 +66,19 @@ describe('api path builders', () => {
             }),
             '/api/v1/payments/subscriptions/subscription-uuid/cancel/',
         );
+        assert.equal(
+            paymentsApiPaths.checkoutSessionComplaintCancel.format({
+                sessionUuid: 'session-uuid',
+                complaintUuid: 'complaint-uuid',
+            }),
+            '/api/v1/payments/checkout-sessions/session-uuid/complaints/complaint-uuid/cancel/',
+        );
+        assert.equal(
+            paymentsApiPaths.paymentComplaintAdminResolve.format({
+                complaintUuid: 'complaint-uuid',
+            }),
+            '/api/v1/payments/admin/complaints/complaint-uuid/resolve/',
+        );
     });
 
     it('formats auth paths', () => {

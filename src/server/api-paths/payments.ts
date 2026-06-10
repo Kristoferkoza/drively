@@ -7,6 +7,13 @@ export const paymentsApiPaths = {
     checkoutSessionComplaints: path(
         '/api/v1/payments/checkout-sessions/{sessionUuid}/complaints/',
     ),
+    checkoutSessionComplaintCancel: path(
+        '/api/v1/payments/checkout-sessions/{sessionUuid}/complaints/{complaintUuid}/cancel/',
+    ),
+    paymentComplaintAdminList: path('/api/v1/payments/admin/complaints/'),
+    paymentComplaintAdminResolve: path(
+        '/api/v1/payments/admin/complaints/{complaintUuid}/resolve/',
+    ),
     entitlements: path('/api/v1/payments/entitlements/'),
     promotionCodePreview: path('/api/v1/payments/promotion-codes/preview/'),
     promotionCodeRedeem: path('/api/v1/payments/promotion-codes/redeem/'),

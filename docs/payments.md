@@ -33,7 +33,7 @@ Wdrożony frontend obejmuje:
 23. prezentację kodu promocyjnego, rabatu, realizacji bonusów i historii wykorzystanych kodów w profilu,
 24. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
 25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
-26. listę zgłoszeń płatniczych przy checkoutcie i formularz samoobsługowego zgłoszenia albo prośby o zwrot.
+26. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika.
 
 Realny operator, faktury, workflow supportu dla reklamacji, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
@@ -166,6 +166,8 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - realizacje kodu promocyjnego i bonusowe uprawnienia, jeśli istnieją,
 - listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
 - listę reklamacji i zgłoszeń płatniczych powiązanych z checkoutem,
+- datę i autora ostatniej aktualizacji supportu, jeśli backend zwrócił decyzję,
+- anulowanie zgłoszeń, które backend oznaczy jako możliwe do anulowania przez użytkownika,
 - formularz samoobsługowego zgłoszenia sprawy płatniczej albo prośby o zwrot,
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
@@ -174,9 +176,10 @@ Formularz zgłoszenia płatniczego wysyła dane przez route handler:
 
 ```text
 POST /api/payments/checkout-sessions/[sessionUuid]/complaints
+POST /api/payments/checkout-sessions/[sessionUuid]/complaints/[complaintUuid]/cancel
 ```
 
-Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą i statusem zwróconym przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; to przygotowuje audytowalny kanał dla supportu i późniejszego workflow reklamacyjnego.
+Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą, statusem, `canBeCancelledByUser`, danymi ostatniej obsługi supportu i notatką decyzji zwróconą przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; to przygotowuje audytowalny kanał dla supportu. Anulowanie jest dostępne wyłącznie wtedy, gdy backend zwróci flagę `canBeCancelledByUser`, więc UI nie koduje własnych reguł statusów reklamacji.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku, przyszłym powrocie z operatora albo backendowym wygaszeniu przeterminowanej sesji. Frontend nie wylicza wygaśnięcia samodzielnie; pokazuje `expiresAt` i czeka na status zwrócony przez backend. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 

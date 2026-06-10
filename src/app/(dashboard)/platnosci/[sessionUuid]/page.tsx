@@ -35,6 +35,7 @@ import {
 } from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
 
+import { PaymentComplaintCancelButton } from './PaymentComplaintCancelButton';
 import { PaymentComplaintForm } from './PaymentComplaintForm';
 import { PaymentStatusAutoRefresh } from './PaymentStatusAutoRefresh';
 
@@ -351,7 +352,9 @@ export default async function PaymentResultPage({
                             <p className="text-muted-foreground">
                                 Polityka operatora
                             </p>
-                            <p className="font-bold">{providerFeePolicyLabel}</p>
+                            <p className="font-bold">
+                                {providerFeePolicyLabel}
+                            </p>
                             <p className="text-muted-foreground">
                                 {session.providerFeePolicySnapshot.rate}%
                             </p>
@@ -385,7 +388,9 @@ export default async function PaymentResultPage({
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-muted-foreground">Rabat</p>
+                                    <p className="text-muted-foreground">
+                                        Rabat
+                                    </p>
                                     <p className="font-bold">
                                         {formatMoney(
                                             session.promotionDiscountAmount,
@@ -402,7 +407,10 @@ export default async function PaymentResultPage({
                                             session.promotionCode}
                                     </p>
                                     <p className="text-muted-foreground">
-                                        {session.promotionCodeSnapshot.discountType}
+                                        {
+                                            session.promotionCodeSnapshot
+                                                .discountType
+                                        }
                                         {session.promotionCodeSnapshot
                                             .bonusEntitlementCode
                                             ? [
@@ -415,7 +423,9 @@ export default async function PaymentResultPage({
                                 </div>
                                 {promotionRestrictionLabels.length > 0 && (
                                     <div className="space-y-1 sm:col-span-3">
-                                        <p className="font-bold">Warunki kodu</p>
+                                        <p className="font-bold">
+                                            Warunki kodu
+                                        </p>
                                         <ul className="text-muted-foreground list-disc space-y-1 pl-4">
                                             {promotionRestrictionLabels.map(
                                                 (label) => (
@@ -425,17 +435,19 @@ export default async function PaymentResultPage({
                                         </ul>
                                     </div>
                                 )}
-                                {session.promotionRedemptions.map((redemption) => (
-                                    <p
-                                        key={redemption.uuid}
-                                        className="text-muted-foreground sm:col-span-3"
-                                    >
-                                        Realizacja: {redemption.status}
-                                        {redemption.bonusEntitlementUuid
-                                            ? ' · bonusowy dostęp nadany'
-                                            : ''}
-                                    </p>
-                                ))}
+                                {session.promotionRedemptions.map(
+                                    (redemption) => (
+                                        <p
+                                            key={redemption.uuid}
+                                            className="text-muted-foreground sm:col-span-3"
+                                        >
+                                            Realizacja: {redemption.status}
+                                            {redemption.bonusEntitlementUuid
+                                                ? ' · bonusowy dostęp nadany'
+                                                : ''}
+                                        </p>
+                                    ),
+                                )}
                             </CardContent>
                         </Card>
                     )}
@@ -454,7 +466,9 @@ export default async function PaymentResultPage({
                                     Status zamówienia:{' '}
                                     <span className="font-bold">
                                         {session.orderStatus
-                                            ? orderStatusLabels[session.orderStatus]
+                                            ? orderStatusLabels[
+                                                  session.orderStatus
+                                              ]
                                             : 'Brak'}
                                     </span>
                                 </CardDescription>
@@ -589,9 +603,10 @@ export default async function PaymentResultPage({
                                 Reklamacje i zgłoszenia
                             </CardTitle>
                             <CardDescription>
-                                Samoobsługowe zgłoszenia trafiają do backendu jako
-                                osobny audyt sprawy płatniczej. Decyzje o zwrocie i
-                                dokumentach sprzedaży nadal obsługuje support.
+                                Samoobsługowe zgłoszenia trafiają do backendu
+                                jako osobny audyt sprawy płatniczej. Decyzje o
+                                zwrocie i dokumentach sprzedaży nadal obsługuje
+                                support.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -610,7 +625,8 @@ export default async function PaymentResultPage({
                                                     <p className="text-muted-foreground">
                                                         {
                                                             complaintTypeLabels[
-                                                                complaint.complaintType
+                                                                complaint
+                                                                    .complaintType
                                                             ]
                                                         }{' '}
                                                         ·{' '}
@@ -630,7 +646,8 @@ export default async function PaymentResultPage({
                                             <p className="text-muted-foreground mt-2">
                                                 {complaint.message}
                                             </p>
-                                            {complaint.requestedAmount != null && (
+                                            {complaint.requestedAmount !=
+                                                null && (
                                                 <p className="text-muted-foreground mt-2 text-xs">
                                                     Kwota w zgłoszeniu:{' '}
                                                     <span className="font-bold text-foreground">
@@ -644,11 +661,31 @@ export default async function PaymentResultPage({
                                                     </span>
                                                 </p>
                                             )}
+                                            {complaint.handledAt && (
+                                                <p className="text-muted-foreground mt-2 text-xs">
+                                                    Ostatnia aktualizacja
+                                                    supportu:{' '}
+                                                    {formatDateTime(
+                                                        complaint.handledAt,
+                                                    )}
+                                                    {complaint.handledByEmail
+                                                        ? ` · ${complaint.handledByEmail}`
+                                                        : ''}
+                                                </p>
+                                            )}
                                             {complaint.resolutionNote && (
                                                 <p className="text-muted-foreground mt-2 text-xs">
                                                     Odpowiedź supportu:{' '}
                                                     {complaint.resolutionNote}
                                                 </p>
+                                            )}
+                                            {complaint.canBeCancelledByUser && (
+                                                <PaymentComplaintCancelButton
+                                                    sessionUuid={session.uuid}
+                                                    complaintUuid={
+                                                        complaint.uuid
+                                                    }
+                                                />
                                             )}
                                         </div>
                                     ))}
