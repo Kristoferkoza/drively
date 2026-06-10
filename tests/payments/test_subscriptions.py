@@ -4,10 +4,13 @@ from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentCheckoutConsentType,
+    PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
+    PaymentProvider,
     PaymentProviderEventType,
     PaymentSubscriptionStatus,
 )
+from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
@@ -15,7 +18,11 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
-from apps.payments.services import expire_payment_subscriptions
+from apps.payments.services import (
+    PaymentCheckoutError,
+    expire_payment_subscriptions,
+    grant_manual_entitlement,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -196,3 +203,55 @@ def test_expire_payment_subscriptions_skips_future_period(user):
     assert expired_count == 0
     subscription.refresh_from_db()
     assert subscription.status == PaymentSubscriptionStatus.ACTIVE
+
+
+def test_manual_entitlement_grant_is_audited_and_listed(user, django_user_model):
+    support_user = django_user_model.objects.create_user(
+        email="support@example.com",
+        password="testpass123",
+    )
+    expires_at = timezone.now() + timezone.timedelta(days=7)
+
+    entitlement = grant_manual_entitlement(
+        user=user,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        label="Promocyjny dostęp do teorii",
+        expires_at=expires_at,
+        granted_by=support_user,
+        reason="Ręczny grant testowy",
+        reference="SUPPORT-GRANT-001",
+    )
+
+    assert entitlement.checkout_session is None
+    assert entitlement.grant_source == PaymentEntitlementGrantSource.MANUAL
+    assert entitlement.granted_by == support_user
+    assert entitlement.grant_reason == "Ręczny grant testowy"
+    assert entitlement.grant_reference == "SUPPORT-GRANT-001"
+    assert PaymentProviderEvent.objects.filter(
+        provider=PaymentProvider.MANUAL,
+        event_type=PaymentProviderEventType.ENTITLEMENT_GRANTED,
+        payload__entitlementUuid=str(entitlement.uuid),
+    ).exists()
+
+    response = authenticated_client(user).get("/api/v1/payments/entitlements/")
+
+    assert response.status_code == 200
+    assert response.data[0]["code"] == THEORY_ACCESS_ENTITLEMENT
+    assert response.data[0]["checkoutSessionUuid"] is None
+    assert response.data[0]["grantSource"] == PaymentEntitlementGrantSource.MANUAL
+    assert response.data[0]["grantReason"] == "Ręczny grant testowy"
+    assert response.data[0]["grantReference"] == "SUPPORT-GRANT-001"
+    assert response.data[0]["grantedByEmail"] == "support@example.com"
+
+
+def test_manual_entitlement_grant_requires_future_expiration(user):
+    starts_at = timezone.now()
+
+    with pytest.raises(PaymentCheckoutError):
+        grant_manual_entitlement(
+            user=user,
+            code=THEORY_ACCESS_ENTITLEMENT,
+            label="Niepoprawny grant",
+            starts_at=starts_at,
+            expires_at=starts_at,
+        )

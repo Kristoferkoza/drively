@@ -17,6 +17,7 @@ from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
     PaymentCheckoutConsentType,
+    PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
     PaymentOrderStatus,
     PaymentPayoutStatus,
@@ -225,19 +226,21 @@ def record_provider_event(
     checkout_session: PaymentCheckoutSession | None = None,
     payment_transaction: PaymentTransaction | None = None,
     refund: PaymentRefund | None = None,
+    provider: str | None = None,
     payload: dict | None = None,
     status: str = PaymentProviderEventStatus.PROCESSED,
     error: str = "",
 ) -> PaymentProviderEvent:
-    provider = (
-        checkout_session.provider
-        if checkout_session is not None
-        else payment_transaction.provider
-        if payment_transaction is not None
-        else refund.provider
-        if refund is not None
-        else PaymentProvider.DEMO
-    )
+    if provider is None:
+        provider = (
+            checkout_session.provider
+            if checkout_session is not None
+            else payment_transaction.provider
+            if payment_transaction is not None
+            else refund.provider
+            if refund is not None
+            else PaymentProvider.DEMO
+        )
     event, _created = PaymentProviderEvent.objects.update_or_create(
         event_id=event_id,
         defaults={
@@ -1683,6 +1686,10 @@ def create_entitlement(
             "status": PaymentEntitlementStatus.ACTIVE,
             "starts_at": session.completed_at or timezone.now(),
             "expires_at": expires_at,
+            "grant_source": PaymentEntitlementGrantSource.CHECKOUT,
+            "granted_by": None,
+            "grant_reason": "",
+            "grant_reference": session.provider_reference,
             "metadata": {"sourceType": session.source_type, "sourceId": session.source_id},
         },
     )
@@ -1704,6 +1711,72 @@ def create_entitlement(
                 ),
             },
         )
+    return entitlement
+
+
+def grant_manual_entitlement(
+    *,
+    user,
+    code: str,
+    label: str,
+    product: PaymentProduct | None = None,
+    starts_at=None,
+    expires_at=None,
+    granted_by=None,
+    reason: str = "",
+    reference: str = "",
+    metadata: dict | None = None,
+    grant_source: str = PaymentEntitlementGrantSource.MANUAL,
+) -> PaymentEntitlement:
+    current_time = timezone.now()
+    starts_at = starts_at or current_time
+    if expires_at is not None and expires_at <= starts_at:
+        raise PaymentCheckoutError(
+            "Data wygaśnięcia dostępu musi być późniejsza niż początek dostępu."
+        )
+
+    entitlement = PaymentEntitlement.objects.create(
+        user=user,
+        product=product,
+        checkout_session=None,
+        code=code,
+        label=label,
+        status=PaymentEntitlementStatus.ACTIVE,
+        grant_source=grant_source,
+        granted_by=granted_by,
+        grant_reason=reason.strip()[:255],
+        grant_reference=reference.strip()[:120],
+        starts_at=starts_at,
+        expires_at=expires_at,
+        metadata={
+            "manualGrant": True,
+            "source": grant_source,
+            **(metadata or {}),
+        },
+    )
+    event_reference = entitlement.grant_reference or str(entitlement.uuid)
+    record_provider_event(
+        provider=PaymentProvider.MANUAL,
+        event_type=PaymentProviderEventType.ENTITLEMENT_GRANTED,
+        event_id=(
+            f"MANUAL:{event_reference}:{entitlement.uuid}:"
+            f"{PaymentProviderEventType.ENTITLEMENT_GRANTED}"
+        ),
+        payload={
+            "entitlementUuid": str(entitlement.uuid),
+            "userId": entitlement.user_id,
+            "code": entitlement.code,
+            "label": entitlement.label,
+            "grantSource": entitlement.grant_source,
+            "grantReason": entitlement.grant_reason,
+            "grantReference": entitlement.grant_reference,
+            "grantedById": entitlement.granted_by_id,
+            "startsAt": entitlement.starts_at.isoformat(),
+            "expiresAt": entitlement.expires_at.isoformat()
+            if entitlement.expires_at
+            else None,
+        },
+    )
     return entitlement
 
 

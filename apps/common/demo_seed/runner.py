@@ -5,10 +5,12 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import PaymentEntitlement, PaymentSubscription
 from apps.payments.services import (
     create_checkout_session_for_price,
     expire_payment_subscriptions,
+    grant_manual_entitlement,
     sync_payment_catalog,
 )
 from apps.theory.constants import TOTAL_QUESTIONS
@@ -117,6 +119,18 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         expires_at=expired_subscription_end,
     )
     expire_payment_subscriptions(now=now, batch_size=20)
+
+    grant_manual_entitlement(
+        user=users["candidate"],
+        code=THEORY_ACCESS_ENTITLEMENT,
+        label="Promocyjny dostęp do teorii",
+        starts_at=now,
+        expires_at=now + timedelta(days=7),
+        granted_by=users["support"],
+        reason="Demo grant do prezentacji ręcznie nadanego dostępu.",
+        reference="DEMO-MANUAL-THEORY-7D",
+        metadata={"demoSeed": True, "campaign": "manual-access-demo"},
+    )
 
     if with_admin:
         create_demo_admin_user(now=now)

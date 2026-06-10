@@ -283,9 +283,24 @@ class PaymentProviderEventAdmin(admin.ModelAdmin):
 
 @admin.register(PaymentEntitlement)
 class PaymentEntitlementAdmin(admin.ModelAdmin):
-    list_display = ("user", "code", "label", "status", "expires_at")
-    list_filter = ("status", "code")
-    search_fields = ("user__email", "code", "label")
+    list_display = (
+        "user",
+        "code",
+        "label",
+        "status",
+        "grant_source",
+        "granted_by",
+        "expires_at",
+    )
+    list_filter = ("status", "grant_source", "code")
+    search_fields = (
+        "user__email",
+        "granted_by__email",
+        "code",
+        "label",
+        "grant_reason",
+        "grant_reference",
+    )
     readonly_fields = ("uuid", "created_at", "updated_at")
 
 

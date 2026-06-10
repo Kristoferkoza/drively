@@ -87,6 +87,13 @@ class PaymentEntitlementStatus(models.TextChoices):
     REVOKED = "REVOKED", "Cofnięte"
 
 
+class PaymentEntitlementGrantSource(models.TextChoices):
+    CHECKOUT = "CHECKOUT", "Checkout"
+    MANUAL = "MANUAL", "Ręczny grant"
+    PROMOTION = "PROMOTION", "Promocja"
+    SUPPORT = "SUPPORT", "Obsługa klienta"
+
+
 class PaymentSubscriptionStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywna"
     CANCELLED = "CANCELLED", "Anulowana"

@@ -143,7 +143,7 @@ class PaymentEntitlementListView(generics.ListAPIView):
     def get_queryset(self):
         return (
             PaymentEntitlement.objects.filter(user=self.request.user)
-            .select_related("product", "checkout_session")
+            .select_related("product", "checkout_session", "granted_by")
             .order_by("-created_at")
         )
 

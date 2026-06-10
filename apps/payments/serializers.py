@@ -335,6 +335,10 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
     productCode = serializers.CharField(source="product.code", allow_null=True)
     checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid", allow_null=True)
+    grantSource = serializers.CharField(source="grant_source")
+    grantReason = serializers.CharField(source="grant_reason", allow_blank=True)
+    grantReference = serializers.CharField(source="grant_reference", allow_blank=True)
+    grantedByEmail = serializers.EmailField(source="granted_by.email", allow_null=True)
 
     class Meta:
         model = PaymentEntitlement
@@ -347,6 +351,10 @@ class PaymentEntitlementSerializer(serializers.ModelSerializer):
             "expiresAt",
             "productCode",
             "checkoutSessionUuid",
+            "grantSource",
+            "grantReason",
+            "grantReference",
+            "grantedByEmail",
         )
 
 

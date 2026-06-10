@@ -9,6 +9,7 @@ from .choices import (
     PaymentAccessMode,
     PaymentCheckoutConsentType,
     PaymentBillingPeriod,
+    PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
     PaymentOrderStatus,
     PaymentPayoutStatus,
@@ -627,6 +628,20 @@ class PaymentEntitlement(models.Model):
         choices=PaymentEntitlementStatus.choices,
         default=PaymentEntitlementStatus.ACTIVE,
     )
+    grant_source = models.CharField(
+        max_length=20,
+        choices=PaymentEntitlementGrantSource.choices,
+        default=PaymentEntitlementGrantSource.CHECKOUT,
+    )
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="manual_payment_entitlement_grants",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    grant_reason = models.CharField(max_length=255, blank=True)
+    grant_reference = models.CharField(max_length=120, blank=True)
     starts_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
@@ -643,6 +658,9 @@ class PaymentEntitlement(models.Model):
         ]
         indexes = [
             models.Index(fields=("user", "code", "status")),
+            models.Index(fields=("grant_source", "status")),
+            models.Index(fields=("granted_by", "created_at")),
+            models.Index(fields=("grant_reference",)),
             models.Index(fields=("expires_at",)),
         ]
 
