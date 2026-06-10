@@ -47,7 +47,10 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
 )
-from apps.payments.services import create_demo_refund_for_session
+from apps.payments.services import (
+    create_demo_refund_for_session,
+    expire_stale_checkout_sessions,
+)
 from tests.helpers.schools import get_category
 
 pytestmark = pytest.mark.django_db
@@ -552,6 +555,78 @@ def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
         status="ACTIVE",
     ).exists()
 
+
+
+def test_expire_stale_checkout_sessions_closes_pending_order_without_access(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly", paymentScenario="pending"),
+        format="json",
+    )
+    assert response.status_code == 201
+
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    expired_at = timezone.now()
+    session.expires_at = expired_at - timezone.timedelta(minutes=1)
+    session.save(update_fields=("expires_at", "updated_at"))
+
+    expired_count = expire_stale_checkout_sessions(now=expired_at, batch_size=20)
+
+    session.refresh_from_db()
+    transaction = PaymentTransaction.objects.get(checkout_session=session)
+    session.order.refresh_from_db()
+    event = PaymentProviderEvent.objects.get(
+        event_id=f"{session.provider_reference}:CHECKOUT_EXPIRED:auto-expire",
+    )
+
+    assert expired_count == 1
+    assert session.status == CheckoutSessionStatus.EXPIRED
+    assert session.access_granted is False
+    assert session.failure_reason == (
+        "Sesja checkoutu wygasła przed potwierdzeniem płatności."
+    )
+    assert session.metadata["expiredBy"] == "checkout_expiration"
+    assert transaction.status == PaymentTransactionStatus.EXPIRED
+    assert transaction.metadata["expiredBy"] == "checkout_expiration"
+    assert session.order.status == PaymentOrderStatus.EXPIRED
+    assert session.order.closed_at is not None
+    assert event.status == PaymentProviderEventStatus.PROCESSED
+    assert event.event_type == PaymentProviderEventType.CHECKOUT_EXPIRED
+    assert event.transaction == transaction
+    assert event.payload["previousStatus"] == CheckoutSessionStatus.PENDING
+    assert not PaymentEntitlement.objects.filter(user=user).exists()
+
+
+def test_expire_stale_checkout_sessions_skips_future_and_terminal_checkouts(user):
+    client = authenticated_client(user)
+    pending_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly", paymentScenario="pending"),
+        format="json",
+    )
+    paid_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-14-days"),
+        format="json",
+    )
+    assert pending_response.status_code == 201
+    assert paid_response.status_code == 201
+
+    now = timezone.now()
+    paid_session = PaymentCheckoutSession.objects.get(uuid=paid_response.data["uuid"])
+    paid_session.expires_at = now - timezone.timedelta(minutes=1)
+    paid_session.save(update_fields=("expires_at", "updated_at"))
+
+    expired_count = expire_stale_checkout_sessions(now=now, batch_size=20)
+
+    pending_session = PaymentCheckoutSession.objects.get(
+        uuid=pending_response.data["uuid"],
+    )
+    paid_session.refresh_from_db()
+
+    assert expired_count == 0
+    assert pending_session.status == CheckoutSessionStatus.PENDING
+    assert paid_session.status == CheckoutSessionStatus.SUCCEEDED
 
 def test_premium_checkout_grants_premium_and_theory_access(user):
     response = authenticated_client(user).post(

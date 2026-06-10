@@ -26,7 +26,7 @@ Centralny system obejmuje:
 16. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
 17. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów oraz komenda wygaszająca przeterminowane checkouty oczekujące na płatność.
 
 ## Produkty MVP
 
@@ -66,6 +66,8 @@ Obsługiwane statusy checkoutu:
 
 Uprawnienia i subskrypcje powstają tylko dla statusu `SUCCEEDED`. Statusy oczekujące, anulowane, wygasłe i odrzucone zostawiają dostęp zablokowany. Status zamówienia jest mapowany z checkoutu: `SUCCEEDED` daje `PAID`, statusy końcowe negatywne dają odpowiednio `FAILED`, `CANCELLED` albo `EXPIRED`, a `PENDING` i `REQUIRES_ACTION` pozostawiają zamówienie w `PENDING_PAYMENT`.
 
+Checkouty `PENDING` i `REQUIRES_ACTION` mają `expires_at`. Komenda `expire_payment_checkouts` zamyka przeterminowane sesje jako `EXPIRED`, aktualizuje ostatnią transakcję na `EXPIRED`, zamyka zamówienie jako `EXPIRED` i zapisuje zdarzenie `CHECKOUT_EXPIRED`. Wygaszenie nie nadaje dostępu i nie tworzy subskrypcji.
+
 ## API
 
 Endpointy centralnego systemu:
@@ -81,6 +83,14 @@ GET  /api/v1/payments/subscriptions/
 POST /api/v1/payments/subscriptions/<uuid>/cancel/
 GET  /api/v1/payments/access/
 ```
+
+Operacyjnie dostępna jest też komenda Django:
+
+```bash
+python manage.py expire_payment_checkouts --batch-size 100
+```
+
+Komenda jest przeznaczona do uruchamiania cyklicznego w środowisku developerskim lub docelowo przez scheduler.
 
 Checkout planu subskrypcyjnego:
 
@@ -140,7 +150,7 @@ Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
 
 Anulowanie odnowienia subskrypcji zapisuje `SUBSCRIPTION_CANCELLED` z informacją, że użytkownik zachowuje dostęp do końca opłaconego okresu i że nie utworzono automatycznego zwrotu. Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, dzięki czemu przepływ korekty płatności ma ten sam audit trail co checkout.
 
-Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Demo endpoint `POST /api/v1/payments/provider-events/demo/` przyjmuje podpis `X-Drively-Demo-Signature`, zapisuje idempotentne zdarzenie operatora i potrafi przeprowadzić checkout `PENDING` albo `REQUIRES_ACTION` do statusu `SUCCEEDED`, `FAILED`, `CANCELLED` albo `EXPIRED`. Dla sukcesu aktualizuje transakcję, zamówienie oraz nadaje uprawnienia i subskrypcję. Ten endpoint jest wyłącznie kontrolowanym mockiem developerskim; docelowo adapter realnego PSP musi mieć własną weryfikację podpisu, mapowanie payloadów i kolejkę ponownego przetwarzania.
+Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Demo endpoint `POST /api/v1/payments/provider-events/demo/` przyjmuje podpis `X-Drively-Demo-Signature`, zapisuje idempotentne zdarzenie operatora i potrafi przeprowadzić checkout `PENDING` albo `REQUIRES_ACTION` do statusu `SUCCEEDED`, `FAILED`, `CANCELLED` albo `EXPIRED`. Dla sukcesu aktualizuje transakcję, zamówienie oraz nadaje uprawnienia i subskrypcję. Cykliczna komenda `expire_payment_checkouts` zapisuje `CHECKOUT_EXPIRED` dla sesji, które przekroczyły `expires_at` bez potwierdzenia operatora. Ten endpoint i komenda są kontrolowanym mockiem developerskim; docelowo adapter realnego PSP musi mieć własną weryfikację podpisu, mapowanie payloadów, kolejkę ponownego przetwarzania i scheduler wygaszania.
 
 ## Uprawnienia
 

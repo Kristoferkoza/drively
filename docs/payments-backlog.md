@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Aktualny etap wprowadza `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Następny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Kolejny etap dodał kontrolowany, podpisywany demo-webhook operatora, który idempotentnie domyka checkouty oczekujące i aktualizuje transakcję, zamówienie oraz uprawnienia. Następny etap wprowadził `PaymentProviderFeePolicy`, snapshot opłaty operatora na checkoutcie, transakcji, zamówieniu i zwrocie oraz rozróżnienie `sellerAmount` od `providerNetAmount` w rozliczeniach. Aktualny etap dodaje komendę `expire_payment_checkouts`, która wygasza przeterminowane checkouty oczekujące i aktualizuje sesję, transakcję, zamówienie oraz audit event bez nadawania dostępu. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -118,7 +118,7 @@ Rozdzielić status zamówienia od statusu transakcji:
 - zamówienie: `DRAFT`, `PENDING_PAYMENT`, `PAID`, `CANCELLED`, `EXPIRED`, `REFUNDED`, `PARTIALLY_REFUNDED`,
 - transakcja: `CREATED`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `REFUNDED`.
 
-Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy krok dodał `PaymentTransaction` i statusy checkoutu `PENDING`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `EXPIRED`. Następny krok dodał `PaymentProviderEvent` dla lokalnego śladu zdarzeń. Aktualny etap tworzy `PaymentOrder` oraz pierwszą pozycję `PaymentOrderLine` dla każdej sesji checkoutu. Wiele prób płatności na jednym zamówieniu i koszyki wielopozycyjne pozostają do wdrożenia.
+Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy krok dodał `PaymentTransaction` i statusy checkoutu `PENDING`, `REQUIRES_ACTION`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `EXPIRED`. Następny krok dodał `PaymentProviderEvent` dla lokalnego śladu zdarzeń. Każda sesja checkoutu tworzy już `PaymentOrder` oraz pierwszą pozycję `PaymentOrderLine`, a przeterminowane checkouty oczekujące mogą zostać domknięte jako `EXPIRED` przez `expire_payment_checkouts`. Wiele prób płatności na jednym zamówieniu i koszyki wielopozycyjne pozostają do wdrożenia.
 
 ### 🟡 13. Idempotencja
 
@@ -160,7 +160,7 @@ Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale 
 - nieudane odnowienie subskrypcji,
 - zwrot.
 
-Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera, pierwszy zwrot demo oraz podpisany demo-webhook domykający checkout oczekujący. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
+Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera, pierwszy zwrot demo, podpisany demo-webhook domykający checkout oczekujący oraz cykliczne wygaszanie checkoutów po `expires_at`. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
 
 ### ⬜ 18. Bramka realna jako adapter
 
@@ -177,7 +177,7 @@ Wprowadzić endpoint webhooków z:
 - logiem błędów,
 - testami wielokrotnego dostarczenia tego samego eventu.
 
-Pierwszy model `PaymentProviderEvent` już istnieje, a demo endpoint `POST /api/v1/payments/provider-events/demo/` obsługuje podpis `X-Drively-Demo-Signature`, idempotencję `eventId` oraz przejście checkoutu oczekującego do statusów końcowych. Do wdrożenia zostają webhooki realnego operatora, ich produkcyjne podpisy, kolejka przetwarzania, retry i mapowanie settlementów.
+Pierwszy model `PaymentProviderEvent` już istnieje, a demo endpoint `POST /api/v1/payments/provider-events/demo/` obsługuje podpis `X-Drively-Demo-Signature`, idempotencję `eventId` oraz przejście checkoutu oczekującego do statusów końcowych. Komenda `expire_payment_checkouts` tworzy kontrolowane zdarzenie `CHECKOUT_EXPIRED` dla sesji, które przekroczyły `expires_at` bez potwierdzenia operatora. Do wdrożenia zostają webhooki realnego operatora, ich produkcyjne podpisy, kolejka przetwarzania, retry i mapowanie settlementów.
 
 ---
 
@@ -463,7 +463,7 @@ Dodano testy wyboru domyślnej polityki, snapshotu prowizji, zaokrąglenia prowi
 
 ### 🟡 59. Testy webhooków i idempotencji
 
-Dodano testy idempotentnego tworzenia checkoutu, zapisu zdarzeń providera, podpisu demo-webhooka, przejścia pending do paid oraz powtórzonego dostarczenia tego samego eventu. Do dodania zostają testy webhooka w złej kolejności, nieznanego provider reference, realnego podpisu PSP i ponownego przetworzenia po naprawieniu błędu.
+Dodano testy idempotentnego tworzenia checkoutu, zapisu zdarzeń providera, podpisu demo-webhooka, przejścia pending do paid oraz powtórzonego dostarczenia tego samego eventu. Dodano też test wygaszania przeterminowanych checkoutów oczekujących bez nadawania dostępu. Do dodania zostają testy webhooka w złej kolejności, nieznanego provider reference, realnego podpisu PSP i ponownego przetworzenia po naprawieniu błędu.
 
 ---
 

@@ -868,6 +868,21 @@ def get_order_status_for_checkout_status(status: str) -> str:
     return PaymentOrderStatus.PENDING_PAYMENT
 
 
+def get_order_closed_at_for_session(
+    *,
+    session: PaymentCheckoutSession,
+    status: str,
+):
+    if status not in (
+        PaymentOrderStatus.PAID,
+        PaymentOrderStatus.FAILED,
+        PaymentOrderStatus.CANCELLED,
+        PaymentOrderStatus.EXPIRED,
+    ):
+        return None
+    return session.completed_at or timezone.now()
+
+
 def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
     status = get_order_status_for_checkout_status(session.status)
     order, created = PaymentOrder.objects.update_or_create(
@@ -886,14 +901,10 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
             "paid_at": session.completed_at
             if status == PaymentOrderStatus.PAID
             else None,
-            "closed_at": session.completed_at
-            if status in (
-                PaymentOrderStatus.PAID,
-                PaymentOrderStatus.FAILED,
-                PaymentOrderStatus.CANCELLED,
-                PaymentOrderStatus.EXPIRED,
-            )
-            else None,
+            "closed_at": get_order_closed_at_for_session(
+                session=session,
+                status=status,
+            ),
             "expires_at": session.expires_at,
             "metadata": {
                 "checkoutSessionUuid": str(session.uuid),
@@ -1063,6 +1074,146 @@ def is_terminal_checkout_status(status: str) -> bool:
         CheckoutSessionStatus.CANCELLED,
         CheckoutSessionStatus.EXPIRED,
     )
+
+
+def is_expirable_checkout_status(status: str) -> bool:
+    return status in (
+        CheckoutSessionStatus.PENDING,
+        CheckoutSessionStatus.REQUIRES_ACTION,
+    )
+
+
+def update_latest_transaction_for_expired_checkout(
+    *,
+    session: PaymentCheckoutSession,
+    expired_at,
+) -> PaymentTransaction:
+    payment_transaction = get_latest_transaction_for_session(session)
+    if payment_transaction is None:
+        return PaymentTransaction.objects.create(
+            checkout_session=session,
+            provider=session.provider,
+            provider_reference=f"{session.provider_reference}-TXN-1",
+            status=PaymentTransactionStatus.EXPIRED,
+            amount=session.amount,
+            provider_fee_amount=session.provider_fee_amount,
+            currency=session.currency,
+            failure_reason=session.failure_reason,
+            processed_at=expired_at,
+            metadata={
+                "source": "checkout_expiration",
+                "sourceType": session.source_type,
+                "sourceId": session.source_id,
+            },
+        )
+
+    metadata = dict(payment_transaction.metadata or {})
+    metadata["expiredBy"] = "checkout_expiration"
+    metadata["expiredAt"] = expired_at.isoformat()
+    payment_transaction.status = PaymentTransactionStatus.EXPIRED
+    payment_transaction.failure_reason = session.failure_reason
+    payment_transaction.processed_at = expired_at
+    payment_transaction.metadata = metadata
+    payment_transaction.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "processed_at",
+            "metadata",
+            "updated_at",
+        )
+    )
+    return payment_transaction
+
+
+@transaction.atomic
+def expire_checkout_session(
+    *,
+    session: PaymentCheckoutSession,
+    expired_at=None,
+    reason: str = "",
+) -> PaymentCheckoutSession:
+    expired_at = expired_at or timezone.now()
+    session = (
+        PaymentCheckoutSession.objects.select_for_update(of=("self",))
+        .select_related("product", "price", "seller_account")
+        .get(pk=session.pk)
+    )
+
+    if is_terminal_checkout_status(session.status):
+        return session
+    if not is_expirable_checkout_status(session.status):
+        return session
+    if session.expires_at and session.expires_at > expired_at:
+        return session
+
+    failure_reason = (
+        reason.strip()[:255]
+        or "Sesja checkoutu wygasła przed potwierdzeniem płatności."
+    )
+    metadata = dict(session.metadata or {})
+    metadata["expiredBy"] = "checkout_expiration"
+    metadata["expiredAt"] = expired_at.isoformat()
+    previous_status = session.status
+
+    session.status = CheckoutSessionStatus.EXPIRED
+    session.failure_reason = failure_reason
+    session.metadata = metadata
+    session.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "metadata",
+            "updated_at",
+        )
+    )
+
+    payment_transaction = update_latest_transaction_for_expired_checkout(
+        session=session,
+        expired_at=expired_at,
+    )
+    order = ensure_order_for_session(session)
+    record_provider_event(
+        event_type=PaymentProviderEventType.CHECKOUT_EXPIRED,
+        event_id=f"{session.provider_reference}:CHECKOUT_EXPIRED:auto-expire",
+        checkout_session=session,
+        payment_transaction=payment_transaction,
+        payload={
+            "previousStatus": previous_status,
+            "status": session.status,
+            "orderStatus": order.status,
+            "expiredAt": expired_at.isoformat(),
+            "expiresAt": session.expires_at.isoformat() if session.expires_at else None,
+            "reason": session.failure_reason,
+        },
+    )
+    return session
+
+
+def expire_stale_checkout_sessions(*, now=None, batch_size: int = 100) -> int:
+    current_time = now or timezone.now()
+    session_ids = list(
+        PaymentCheckoutSession.objects.filter(
+            status__in=(
+                CheckoutSessionStatus.PENDING,
+                CheckoutSessionStatus.REQUIRES_ACTION,
+            ),
+            expires_at__isnull=False,
+            expires_at__lte=current_time,
+        )
+        .order_by("expires_at", "id")
+        .values_list("id", flat=True)[:batch_size]
+    )
+
+    expired_count = 0
+    for session_id in session_ids:
+        session = PaymentCheckoutSession.objects.get(pk=session_id)
+        previous_status = session.status
+        expire_checkout_session(session=session, expired_at=current_time)
+        session.refresh_from_db()
+        if previous_status != session.status and session.status == CheckoutSessionStatus.EXPIRED:
+            expired_count += 1
+    return expired_count
 
 
 @transaction.atomic
