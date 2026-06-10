@@ -243,14 +243,18 @@ const PaymentHistoryCard = ({
                                 Utworzono: {formatDateTime(session.createdAt)}
                             </p>
                             <p className="text-muted-foreground text-xs">
-                                Zamówienie: {getOrderStatusLabel(session.orderStatus)}
+                                Zamówienie:{' '}
+                                {getOrderStatusLabel(session.orderStatus)}
                             </p>
                             {session.promotionCode && (
                                 <p className="text-muted-foreground text-xs">
                                     Kod: {session.promotionCode} · rabat{' '}
-                                    {formatMoney(session.promotionDiscountAmount, {
-                                        currency: session.currency,
-                                    })}
+                                    {formatMoney(
+                                        session.promotionDiscountAmount,
+                                        {
+                                            currency: session.currency,
+                                        },
+                                    )}
                                 </p>
                             )}
                         </div>
@@ -289,8 +293,8 @@ const EntitlementsCard = ({
         <CardHeader>
             <CardTitle>Aktywne dostępy</CardTitle>
             <CardDescription>
-                Uprawnienia nadane przez płatności, subskrypcje, promocje
-                albo obsługę.
+                Uprawnienia nadane przez płatności, subskrypcje, promocje albo
+                obsługę.
             </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -308,7 +312,8 @@ const EntitlementsCard = ({
                                 Kod dostępu: {entitlement.code}
                             </p>
                             <p className="text-muted-foreground text-xs">
-                                Źródło: {getEntitlementGrantSourceLabel(
+                                Źródło:{' '}
+                                {getEntitlementGrantSourceLabel(
                                     entitlement.grantSource,
                                 )}
                                 {entitlement.grantReference
@@ -407,7 +412,8 @@ const PromotionRedemptionsCard = ({
                         </div>
                         <div className="space-y-1 lg:text-right">
                             <p className="text-lg font-bold">
-                                -{formatMoney(redemption.discountAmount, {
+                                -
+                                {formatMoney(redemption.discountAmount, {
                                     currency: redemption.currency,
                                 })}
                             </p>

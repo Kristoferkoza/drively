@@ -12,7 +12,9 @@ export const dynamic = 'force-dynamic';
 const promotionCodePreviewRequestSchema = z.object({
     code: z.string().trim().min(1).max(40),
     priceCode: z.string().trim().min(1).optional(),
-    sourceType: z.enum(['driver_zone_material', 'course_enrollment']).optional(),
+    sourceType: z
+        .enum(['driver_zone_material', 'course_enrollment'])
+        .optional(),
     sourceUuid: z.uuid().optional(),
     amount: z.number().int().nonnegative().optional(),
 });

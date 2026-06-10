@@ -26,7 +26,9 @@ import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
 import { TermsCard } from './TermsCard';
 
-const buildPromotionRestrictionLabels = (preview: PaymentPromotionCodePreview) => {
+const buildPromotionRestrictionLabels = (
+    preview: PaymentPromotionCodePreview,
+) => {
     const restrictions = preview.restrictions;
     const labels: string[] = [];
 
@@ -148,21 +150,25 @@ export const CourseCheckout = ({
         setPromotionPreview(null);
         setPromotionError('');
         startPreviewTransition(async () => {
-            const response = await fetch('/api/payments/promotion-codes/preview', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    code,
-                    sourceType: 'course_enrollment',
-                    sourceUuid: course.uuid,
-                    amount: totalPrice,
-                }),
-            });
+            const response = await fetch(
+                '/api/payments/promotion-codes/preview',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code,
+                        sourceType: 'course_enrollment',
+                        sourceUuid: course.uuid,
+                        amount: totalPrice,
+                    }),
+                },
+            );
 
             const data = await response.json().catch(() => null);
             if (!response.ok) {
                 setPromotionError(
-                    data?.message || 'Nie udało się sprawdzić kodu promocyjnego.',
+                    data?.message ||
+                        'Nie udało się sprawdzić kodu promocyjnego.',
                 );
                 return;
             }
@@ -267,8 +273,8 @@ export const CourseCheckout = ({
                             dostęp, na przykład tydzień teorii.
                         </p>
                         {promotionPreview && (
-                            <div className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
-                                <p className="font-bold text-foreground">
+                            <div className="bg-muted/30 text-muted-foreground rounded-lg border p-3 text-xs">
+                                <p className="text-foreground font-bold">
                                     Kod {promotionPreview.code}:{' '}
                                     {promotionPreview.name}
                                 </p>
@@ -283,7 +289,7 @@ export const CourseCheckout = ({
                                             },
                                         )}
                                         . Do zapłaty:{' '}
-                                        <span className="font-bold text-foreground">
+                                        <span className="text-foreground font-bold">
                                             {formatMoney(
                                                 promotionPreview.finalAmount,
                                                 {
@@ -317,7 +323,7 @@ export const CourseCheckout = ({
                                     promotionPreview,
                                 ).length > 0 && (
                                     <div className="mt-2 space-y-1">
-                                        <p className="font-bold text-foreground">
+                                        <p className="text-foreground font-bold">
                                             Warunki kodu
                                         </p>
                                         <ul className="list-disc space-y-1 pl-4">

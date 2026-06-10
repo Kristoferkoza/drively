@@ -41,7 +41,7 @@ function Radio({
                     data-slot="radio-indicator"
                     className="flex items-center justify-center"
                 >
-                    <CircleIcon className="fill-primary size-2.5 text-primary" />
+                    <CircleIcon className="fill-primary text-primary size-2.5" />
                 </RadioGroupPrimitive.Indicator>
             )}
         </RadioGroupPrimitive.Item>

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
@@ -54,7 +55,9 @@ const getCheckoutPayload = ({
     };
 };
 
-const buildPromotionRestrictionLabels = (preview: PaymentPromotionCodePreview) => {
+const buildPromotionRestrictionLabels = (
+    preview: PaymentPromotionCodePreview,
+) => {
     const restrictions = preview.restrictions;
     const labels: string[] = [];
 
@@ -150,7 +153,9 @@ export const PaymentCheckoutButton = ({
 
     const startCheckout = () => {
         if (requiresConsents && !hasAcceptedConsents) {
-            setError('Zaakceptuj wymagane zgody przed przejściem do płatności.');
+            setError(
+                'Zaakceptuj wymagane zgody przed przejściem do płatności.',
+            );
             return;
         }
 
@@ -205,19 +210,23 @@ export const PaymentCheckoutButton = ({
                 sourceType,
                 sourceUuid,
             });
-            const response = await fetch('/api/payments/promotion-codes/preview', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...checkoutPayload,
-                    code,
-                }),
-            });
+            const response = await fetch(
+                '/api/payments/promotion-codes/preview',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ...checkoutPayload,
+                        code,
+                    }),
+                },
+            );
 
             const data = await response.json().catch(() => null);
             if (!response.ok) {
                 setError(
-                    data?.message || 'Nie udało się sprawdzić kodu promocyjnego.',
+                    data?.message ||
+                        'Nie udało się sprawdzić kodu promocyjnego.',
                 );
                 return;
             }
@@ -240,7 +249,7 @@ export const PaymentCheckoutButton = ({
                     />
                     <Label
                         htmlFor={consentId}
-                        className="text-muted-foreground text-xs font-normal leading-relaxed"
+                        className="text-muted-foreground text-xs leading-relaxed font-normal"
                     >
                         {consentDescription}
                     </Label>
@@ -278,8 +287,8 @@ export const PaymentCheckoutButton = ({
                 </div>
             </div>
             {promotionPreview && (
-                <div className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
-                    <p className="font-bold text-foreground">
+                <div className="bg-muted/30 text-muted-foreground rounded-lg border p-3 text-xs">
+                    <p className="text-foreground font-bold">
                         Kod {promotionPreview.code}: {promotionPreview.name}
                     </p>
                     {promotionPreview.discountAmount > 0 && (
@@ -289,7 +298,7 @@ export const PaymentCheckoutButton = ({
                                 currency: promotionPreview.currency,
                             })}
                             . Do zapłaty:{' '}
-                            <span className="font-bold text-foreground">
+                            <span className="text-foreground font-bold">
                                 {formatMoney(promotionPreview.finalAmount, {
                                     currency: promotionPreview.currency,
                                 })}
@@ -314,9 +323,10 @@ export const PaymentCheckoutButton = ({
                         !promotionPreview.bonusEntitlementCode && (
                             <p>Kod jest poprawny dla tej płatności.</p>
                         )}
-                    {buildPromotionRestrictionLabels(promotionPreview).length > 0 && (
+                    {buildPromotionRestrictionLabels(promotionPreview).length >
+                        0 && (
                         <div className="mt-2 space-y-1">
-                            <p className="font-bold text-foreground">
+                            <p className="text-foreground font-bold">
                                 Warunki kodu
                             </p>
                             <ul className="list-disc space-y-1 pl-4">

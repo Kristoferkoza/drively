@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState, useTransition, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
@@ -56,8 +56,13 @@ export const PaymentComplaintForm = ({
             ? Math.max(0, Math.round(Number(normalizedAmount) * 100))
             : null;
 
-        if (amount !== null && (!Number.isFinite(amount) || amount > maxRequestedAmount)) {
-            setError('Podaj prawidłową kwotę nie większą niż wartość płatności.');
+        if (
+            amount !== null &&
+            (!Number.isFinite(amount) || amount > maxRequestedAmount)
+        ) {
+            setError(
+                'Podaj prawidłową kwotę nie większą niż wartość płatności.',
+            );
             return;
         }
 
@@ -100,7 +105,9 @@ export const PaymentComplaintForm = ({
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                    <Label htmlFor="payment-complaint-type">Typ zgłoszenia</Label>
+                    <Label htmlFor="payment-complaint-type">
+                        Typ zgłoszenia
+                    </Label>
                     <Select
                         value={complaintType}
                         onValueChange={(value) => {
@@ -183,7 +190,9 @@ export const PaymentComplaintForm = ({
                     placeholder="gdy odpowiedź ma trafić na inny adres"
                 />
             </div>
-            {error && <p className="text-destructive text-sm font-bold">{error}</p>}
+            {error && (
+                <p className="text-destructive text-sm font-bold">{error}</p>
+            )}
             <Button type="submit" disabled={isPending}>
                 {isPending ? 'Wysyłam zgłoszenie...' : 'Wyślij zgłoszenie'}
             </Button>
