@@ -16,6 +16,7 @@ from apps.payments.choices import (
     PaymentOrderStatus,
     PaymentProviderEventType,
     PaymentTransactionStatus,
+    PaymentRefundStatus,
 )
 from apps.payments.constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
@@ -28,6 +29,7 @@ from apps.payments.models import (
     PaymentOrder,
     PaymentProviderEvent,
     PaymentProduct,
+    PaymentRefund,
     PaymentSellerAccount,
     PaymentTransaction,
 )
@@ -38,6 +40,7 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
 )
+from apps.payments.services import create_demo_refund_for_session
 from tests.helpers.schools import get_category
 
 pytestmark = pytest.mark.django_db
@@ -345,6 +348,93 @@ def test_pending_checkout_creates_pending_order(user):
     assert PaymentOrder.objects.get(uuid=response.data["orderUuid"]).status == (
         PaymentOrderStatus.PENDING_PAYMENT
     )
+
+
+def test_full_refund_updates_order_and_revokes_access(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "theory-monthly"},
+        format="json",
+    )
+    assert response.status_code == 201
+
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    refund = create_demo_refund_for_session(
+        session=session,
+        reason="Zwrot testowy",
+    )
+    detail_response = authenticated_client(user).get(
+        f"/api/v1/payments/checkout-sessions/{session.uuid}/",
+    )
+
+    assert refund.status == PaymentRefundStatus.SUCCEEDED
+    assert refund.amount == 15
+    assert refund.platform_fee_amount == 0
+    assert refund.seller_amount == 15
+    assert PaymentRefund.objects.filter(checkout_session=session).count() == 1
+    assert session.order.status == PaymentOrderStatus.REFUNDED
+    assert not PaymentEntitlement.objects.filter(
+        user=user,
+        code=THEORY_ACCESS_ENTITLEMENT,
+        status="ACTIVE",
+    ).exists()
+    assert detail_response.status_code == 200
+    assert detail_response.data["refundedAmount"] == 15
+    assert detail_response.data["orderStatus"] == PaymentOrderStatus.REFUNDED
+    assert detail_response.data["accessGranted"] is False
+    assert len(detail_response.data["refunds"]) == 1
+    refund_data = detail_response.data["refunds"][0]
+    assert refund_data["uuid"] == str(refund.uuid)
+    assert refund_data["checkoutSessionUuid"] == str(session.uuid)
+    assert refund_data["orderUuid"] == str(session.order.uuid)
+    assert refund_data["transactionUuid"] == str(refund.transaction.uuid)
+    assert refund_data["provider"] == "DEMO"
+    assert refund_data["providerReference"] == refund.provider_reference
+    assert refund_data["status"] == PaymentRefundStatus.SUCCEEDED
+    assert refund_data["amount"] == 15
+    assert refund_data["platformFeeAmount"] == 0
+    assert refund_data["sellerAmount"] == 15
+    assert refund_data["currency"] == "PLN"
+    assert refund_data["reason"] == "Zwrot testowy"
+    assert refund_data["processedAt"] is not None
+    assert refund_data["createdAt"] is not None
+    assert set(
+        PaymentProviderEvent.objects.filter(refund=refund).values_list(
+            "event_type",
+            flat=True,
+        )
+    ) == {
+        PaymentProviderEventType.REFUND_CREATED,
+        PaymentProviderEventType.REFUND_SUCCEEDED,
+    }
+
+
+def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {"priceCode": "premium-yearly"},
+        format="json",
+    )
+    assert response.status_code == 201
+
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    refund = create_demo_refund_for_session(
+        session=session,
+        amount=25,
+        reason="Częściowy zwrot testowy",
+    )
+    session.order.refresh_from_db()
+    session.refresh_from_db()
+
+    assert refund.status == PaymentRefundStatus.SUCCEEDED
+    assert session.order.status == PaymentOrderStatus.PARTIALLY_REFUNDED
+    assert session.access_granted is True
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        code=PREMIUM_ACCESS_ENTITLEMENT,
+        status="ACTIVE",
+    ).exists()
+
 
 def test_premium_checkout_grants_premium_and_theory_access(user):
     response = authenticated_client(user).post(

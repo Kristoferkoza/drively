@@ -67,6 +67,13 @@ class PaymentTransactionStatus(models.TextChoices):
     REFUNDED = "REFUNDED", "Zwrócona"
 
 
+class PaymentRefundStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje"
+    SUCCEEDED = "SUCCEEDED", "Zwrócony"
+    FAILED = "FAILED", "Nieudany"
+    CANCELLED = "CANCELLED", "Anulowany"
+
+
 class PaymentEntitlementStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywne"
     EXPIRED = "EXPIRED", "Wygasłe"
@@ -125,3 +132,5 @@ class PaymentProviderEventType(models.TextChoices):
     TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
     ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
     SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"
+    REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
+    REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"

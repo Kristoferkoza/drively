@@ -15,6 +15,7 @@ from .models import (
     PaymentOrderLine,
     PaymentPrice,
     PaymentProduct,
+    PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
 )
@@ -23,6 +24,7 @@ from .services import (
     cancel_subscription_at_period_end,
     create_checkout_session_for_price,
     create_driver_zone_material_checkout,
+    get_refunded_amount_for_session,
     get_theory_access_status,
 )
 
@@ -125,6 +127,36 @@ class PaymentOrderLineSerializer(serializers.ModelSerializer):
         )
 
 
+class PaymentRefundSerializer(serializers.ModelSerializer):
+    checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
+    orderUuid = serializers.UUIDField(source="order.uuid", allow_null=True)
+    transactionUuid = serializers.UUIDField(source="transaction.uuid", allow_null=True)
+    providerReference = serializers.CharField(source="provider_reference")
+    platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
+    sellerAmount = serializers.IntegerField(source="seller_amount")
+    processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = PaymentRefund
+        fields = (
+            "uuid",
+            "checkoutSessionUuid",
+            "orderUuid",
+            "transactionUuid",
+            "provider",
+            "providerReference",
+            "status",
+            "amount",
+            "platformFeeAmount",
+            "sellerAmount",
+            "currency",
+            "reason",
+            "processedAt",
+            "createdAt",
+        )
+
+
 class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     productCode = serializers.CharField(source="product.code")
     productName = serializers.CharField(source="product.name")
@@ -160,6 +192,8 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     orderUuid = serializers.SerializerMethodField()
     orderStatus = serializers.SerializerMethodField()
     orderLines = serializers.SerializerMethodField()
+    refundedAmount = serializers.SerializerMethodField()
+    refunds = serializers.SerializerMethodField()
     latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -196,6 +230,8 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "orderUuid",
             "orderStatus",
             "orderLines",
+            "refundedAmount",
+            "refunds",
             "latestTransactionStatus",
             "checkoutUrl",
             "expiresAt",
@@ -222,6 +258,12 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         if order is None:
             return []
         return PaymentOrderLineSerializer(order.lines.all(), many=True).data
+
+    def get_refundedAmount(self, session):
+        return get_refunded_amount_for_session(session)
+
+    def get_refunds(self, session):
+        return PaymentRefundSerializer(session.refunds.all(), many=True).data
 
     def get_latestTransactionStatus(self, session):
         transaction = session.transactions.first()

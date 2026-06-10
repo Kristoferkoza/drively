@@ -12,7 +12,7 @@ Ten dokument opisuje plan wdrożenia centralnego systemu płatności w Drively. 
 
 ## Stan po pierwszej implementacji technicznej
 
-Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, zwroty, faktury oraz panel administracyjny rozliczeń.
+Pierwszy etap wdrożył centralną aplikację `apps/payments`, katalog produktów i cen, mock checkout, uprawnienia, snapshot prowizji, API produktów/checkoutów/uprawnień oraz integracje z zapisem na kurs, teorią i płatnymi materiałami Strefy kierowcy. Drugi etap dodał `PaymentSubscription`, listę historii płatności, listę subskrypcji i mockowe anulowanie odnowienia przy końcu okresu. Trzeci etap pokazuje w panelu finansów szkoły kwotę brutto, prowizję Drively i kwotę netto do wypłaty z centralnych sesji checkoutu. Czwarty etap dodaje `PaymentSellerAccount`, `PaymentPayout`, przypisywanie checkoutów kursów i materiałów do kont sprzedających oraz agregat rozliczeń szkoły. Piąty etap dodaje osobny widok rozliczeń szkoły, listę providerowych rozliczeń i listę transakcji. Model został skorygowany tak, aby Drively nie przechowywało pieniędzy szkół jazdy i nie przyjmowało wniosków o wypłatę z Drively. Kolejny etap dodał idempotencję tworzenia checkoutu oraz pierwszy `PaymentProviderEvent` jako lokalny audit trail pod przyszłe webhooki. Następny etap wprowadził `PaymentCommissionPolicy`, domyślne polityki prowizji dla kursów, materiałów, teorii i premium oraz snapshot wybranej polityki na checkoutcie. Kolejny etap dodał `PaymentOrder` i `PaymentOrderLine` jako pierwszą warstwę zamówienia pod checkoutem. Aktualny etap dodał `PaymentRefund`, providerowe zdarzenia zwrotów, korektę statusu zamówienia i cofnięcie dostępu po pełnym zwrocie. Nadal do dopracowania zostają koszyki wielopozycyjne, realny operator, provider fees, automatyczne wypłaty, samoobsługowe reklamacje, faktury oraz panel administracyjny rozliczeń.
 
 ## 1. Założenia produktowe
 
@@ -126,7 +126,7 @@ Dzięki temu jedno zamówienie może mieć kilka prób płatności. Pierwszy kro
 
 ### 🟡 14. Audit trail
 
-Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, transakcji, uprawnienia i subskrypcji. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
+Dodano pierwszy `PaymentProviderEvent` dla utworzenia checkoutu, zamówienia, transakcji, uprawnienia, subskrypcji i zwrotu. To lokalny dziennik zdarzeń demo providera i seeda, przygotowany pod webhooki. Docelowo każda zmiana statusu płatności, subskrypcji, zwrotu, prowizji i uprawnienia powinna mieć audytowalne zdarzenie z datą, aktorem, źródłem i znormalizowanym payloadem.
 
 ### ⬜ 15. Bezpieczne przechowywanie danych operatora
 
@@ -160,7 +160,7 @@ Pierwszy etap powinien używać mocka podobnego do obecnego zapisu na kurs, ale 
 - nieudane odnowienie subskrypcji,
 - zwrot.
 
-Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji i podstawowe zdarzenia providera. Scenariusze odnowień oraz zwrotu zostają na etap automatycznych subskrypcji i refundów.
+Mock checkout obsługuje już sukces, odrzucenie, oczekiwanie, dodatkowe potwierdzenie, anulowanie, wygaśnięcie, idempotencję tworzenia sesji, podstawowe zdarzenia providera i pierwszy zwrot demo. Scenariusze odnowień zostają na etap automatycznych subskrypcji.
 
 ### ⬜ 18. Bramka realna jako adapter
 
@@ -226,9 +226,9 @@ Wprowadzić model wypłat do sprzedających. Pierwszy wariant `PaymentPayout` je
 - wypłatę odrzuconą,
 - korektę po zwrocie.
 
-### ⬜ 25. Rozliczenia po zwrotach
+### 🟡 25. Rozliczenia po zwrotach
 
-Zwrot za kurs albo materiał musi korygować prowizję i potencjalnie przyszłą wypłatę. Nie usuwać starych rekordów; dodawać korekty księgowe.
+Dodano `PaymentRefund`, który zapisuje kwotę brutto zwrotu, zwracaną prowizję platformy i korektę części sprzedawcy. Agregat sprzedawcy odejmuje zrealizowane zwroty od sprzedaży. Do dopięcia zostają provider fees, korekty już wypłaconych settlementów oraz samoobsługowy workflow reklamacyjny.
 
 ---
 
@@ -357,9 +357,9 @@ Zapis na kurs tworzy już centralne zamówienie z pierwszą pozycją odpowiadaj�
 
 Przemyśleć, czy zapis tworzy enrollment dopiero po sukcesie płatności, czy rezerwację z czasem wygaśnięcia. Obecny flow tworzy enrollment po sukcesie; przy realnym operatorze przyda się `CheckoutSession` z TTL.
 
-### ⬜ 45. Zwroty za kurs
+### 🟡 45. Zwroty za kurs
 
-Dodać statusy i zasady zwrotów: pełny zwrot, częściowy zwrot, brak zwrotu po rozpoczęciu kursu, ręczna korekta. Nie implementować logiki prawnej na sztywno bez osobnej polityki konfiguracyjnej.
+Dodano model zwrotów i pierwsze zasady techniczne: pełny zwrot oznacza zamówienie jako `REFUNDED` oraz cofa dostęp, a częściowy zwrot oznacza `PARTIALLY_REFUNDED` bez automatycznego cofnięcia dostępu. Do wdrożenia zostają reguły prawno-produktowe, np. brak zwrotu po rozpoczęciu kursu, ręczna korekta i obsługa reklamacji.
 
 ---
 
@@ -443,7 +443,7 @@ Seed demo tworzy już centralne checkouty dla udanych płatności kursowych, tra
 
 ### 🟡 56. Testy modeli płatności
 
-Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego oraz idempotencji bez duplikowania zamówień. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień, zwrotów i faktur.
+Dodano pierwsze testy zamówienia tworzonego przez checkout, statusu zamówienia oczekującego, idempotencji bez duplikowania zamówień oraz pełnego i częściowego zwrotu. Nadal do dodania zostają osobne testy produktów, cen, wielopozycyjnych zamówień, provider fees i faktur.
 
 ### ⬜ 57. Testy paywalla teorii
 

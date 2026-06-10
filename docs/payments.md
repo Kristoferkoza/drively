@@ -13,17 +13,18 @@ Centralny system obejmuje:
 3. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
 4. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
 5. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu i subskrypcji,
-7. uprawnienia użytkownika (`PaymentEntitlement`),
-8. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
-9. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-10. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
-11. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-12. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-13. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-14. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+6. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji i zwrotów,
+7. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
+8. uprawnienia użytkownika (`PaymentEntitlement`),
+9. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia,
+10. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+11. API produktów, checkoutów, uprawnień, subskrypcji i podsumowania dostępu,
+12. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+13. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+14. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+15. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, zwrotów ani synchronizacji realnych payoutów.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków, automatycznych odnowień subskrypcji, samoobsługowych reklamacji ani synchronizacji realnych payoutów.
 
 ## Produkty MVP
 
@@ -121,6 +122,8 @@ Każdy nowy checkout zapisuje zdarzenia `PaymentProviderEvent` dla:
 - nadania uprawnienia,
 - utworzenia subskrypcji.
 
+Mockowy zwrot zapisuje zdarzenia `REFUND_CREATED` i `REFUND_SUCCEEDED`, dzięki czemu przepływ korekty płatności ma ten sam audit trail co checkout.
+
 Dziennik zdarzeń jest pierwszym, lokalnym audit trail pod realne webhooki. Na tym etapie zdarzenia pochodzą z demo providera i seeda, więc nie mają jeszcze weryfikacji podpisu ani kolejki ponownego przetwarzania.
 
 ## Uprawnienia
@@ -133,6 +136,17 @@ Płatność nie powinna bezpośrednio sterować UI. Udany checkout tworzy uprawn
 - `course.enrollment.<uuid>` - audytowe uprawnienie powiązane z zapisem na kurs.
 
 Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczególnie dla modułu teorii i płatnych materiałów.
+
+## Zwroty
+
+`PaymentRefund` zapisuje korektę płatności bez usuwania historycznego checkoutu, zamówienia ani transakcji. Pierwszy wariant jest mockiem developerskim tworzonym po stronie serwisu, a nie jeszcze samoobsługowym formularzem reklamacji. Zwrot zapisuje:
+
+- źródłową sesję checkoutu, zamówienie i transakcję,
+- konto sprzedającego, jeśli płatność była marketplace,
+- kwotę brutto zwrotu, zwracaną prowizję platformy i korektę części sprzedawcy,
+- status, powód, provider reference i datę przetworzenia.
+
+Pełny zwrot oznacza zamówienie jako `REFUNDED`, cofa aktywne uprawnienia z tego checkoutu, anuluje powiązaną subskrypcję i ustawia `access_granted=false`. Częściowy zwrot oznacza zamówienie jako `PARTIALLY_REFUNDED`, ale nie odbiera dostępu, bo decyzja produktowo-prawna wymaga osobnej polityki.
 
 ## Subskrypcje
 
@@ -216,4 +230,4 @@ Domyślne polityki seedowane w migracji i seedzie demo:
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
-Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto oraz providerowy agregat konta sprzedającego. Do kolejnych etapów zostają provider fees, zwroty i pełna synchronizacja settlementów operatora.
+Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, kwotę netto oraz providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy. Do kolejnych etapów zostają provider fees, samoobsługowy proces reklamacji i pełna synchronizacja settlementów operatora.

@@ -10,6 +10,7 @@ from .models import (
     PaymentPrice,
     PaymentProviderEvent,
     PaymentProduct,
+    PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
     PaymentTransaction,
@@ -190,6 +191,28 @@ class PaymentTransactionAdmin(admin.ModelAdmin):
     readonly_fields = ("uuid", "created_at", "updated_at")
 
 
+@admin.register(PaymentRefund)
+class PaymentRefundAdmin(admin.ModelAdmin):
+    list_display = (
+        "provider_reference",
+        "checkout_session",
+        "status",
+        "amount",
+        "platform_fee_amount",
+        "seller_amount",
+        "currency",
+        "processed_at",
+    )
+    list_filter = ("status", "provider", "currency", "seller_account__account_type")
+    search_fields = (
+        "provider_reference",
+        "checkout_session__provider_reference",
+        "checkout_session__user__email",
+        "reason",
+    )
+    readonly_fields = ("uuid", "created_at", "updated_at")
+
+
 @admin.register(PaymentProviderEvent)
 class PaymentProviderEventAdmin(admin.ModelAdmin):
     list_display = (
@@ -199,6 +222,7 @@ class PaymentProviderEventAdmin(admin.ModelAdmin):
         "status",
         "checkout_session",
         "transaction",
+        "refund",
         "processed_at",
     )
     list_filter = ("event_type", "status", "provider")
