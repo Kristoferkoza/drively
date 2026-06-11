@@ -1,111 +1,50 @@
-import uuid
-from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
 
-from .billing_documents import issue_demo_billing_document_for_session
-from .catalog_sync import get_price_or_raise, get_product_or_raise
-from .choices import (
+from ..billing_documents import issue_demo_billing_document_for_session
+from ..catalog_sync import get_price_or_raise, get_product_or_raise
+from ..choices import (
     CheckoutSessionStatus,
     PaymentProvider,
     PaymentProviderEventType,
     PaymentScenario,
 )
-from .constants import (
-    COURSE_ENROLLMENT_COMMISSION_RATE,
-    COURSE_ENROLLMENT_PRODUCT_CODE,
-    DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
-    DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
-)
-from .consents import (
+from ..consents import (
     normalize_checkout_consent_types,
     record_checkout_consents,
     validate_checkout_consents,
 )
-from .demo_provider import (
+from ..demo_provider import (
     create_transaction_for_session,
     get_demo_provider_status_for_scenario,
 )
-from .entitlements import grant_entitlements_for_session
-from .events import build_provider_event_id, record_provider_event
-from .exceptions import PaymentCheckoutError
-from .fees import calculate_commission, calculate_provider_fee
-from .models import (
+from ..entitlements import grant_entitlements_for_session
+from ..events import build_provider_event_id, record_provider_event
+from ..fees import calculate_commission, calculate_provider_fee
+from ..models import (
     PaymentCheckoutSession,
     PaymentPrice,
     PaymentProduct,
-    PaymentPromotionCode,
     PaymentSellerAccount,
 )
-from .notifications import notify_checkout_terminal_status
-from .orders import ensure_order_for_session
-from .promotions import (
+from ..notifications import notify_checkout_terminal_status
+from ..orders import ensure_order_for_session
+from ..promotions import (
     calculate_promotion,
     cancel_promotion_redemptions_for_session,
     create_promotion_redemption_for_session,
 )
-from .seller_accounts import (
-    ensure_driver_zone_material_seller_account,
-    ensure_school_seller_account,
+from ..statuses import is_terminal_checkout_status
+from .references import build_provider_reference
+from .types import CheckoutResult
+from .validation import (
+    ensure_idempotent_checkout_matches_request,
+    normalize_idempotency_key,
+    normalize_payment_scenario,
 )
-from .statuses import is_terminal_checkout_status
-
-
-@dataclass(frozen=True)
-class CheckoutResult:
-    session: PaymentCheckoutSession
-
-    @property
-    def succeeded(self) -> bool:
-        return self.session.status == CheckoutSessionStatus.SUCCEEDED
-
-
-def build_provider_reference() -> str:
-    now = timezone.now().strftime("%Y%m%d%H%M%S")
-    suffix = uuid.uuid4().hex[:8].upper()
-    return f"DEMO-{now}-{suffix}"
-
-
-def normalize_idempotency_key(value) -> str:
-    return str(value or "").strip()[:120]
-
-
-def ensure_idempotent_checkout_matches_request(
-    *,
-    session: PaymentCheckoutSession,
-    product: PaymentProduct,
-    price: PaymentPrice | None,
-    promotion_code: PaymentPromotionCode | None,
-    amount: int,
-    currency: str,
-    source_type: str,
-    source_id: str,
-) -> None:
-    price_id = price.id if price is not None else None
-    promotion_code_id = promotion_code.id if promotion_code is not None else None
-    if (
-        session.product_id != product.id
-        or session.price_id != price_id
-        or session.promotion_code_id != promotion_code_id
-        or session.amount != amount
-        or session.currency != currency
-        or session.source_type != source_type
-        or session.source_id != source_id
-    ):
-        raise PaymentCheckoutError(
-            "Klucz idempotencji został już użyty dla innej płatności."
-        )
-
-
-def normalize_payment_scenario(value) -> str:
-    if value in (None, ""):
-        return PaymentScenario.SUCCESS
-    if value not in PaymentScenario.values:
-        raise PaymentCheckoutError("Nieobsługiwany scenariusz płatności testowej.")
-    return value
 
 
 def create_checkout_session_for_price(
@@ -358,67 +297,3 @@ def create_checkout_session(
     notify_checkout_terminal_status(session)
 
     return CheckoutResult(session=session)
-
-
-def create_course_enrollment_checkout(
-    *,
-    user,
-    course_offer,
-    amount: int,
-    scenario=PaymentScenario.SUCCESS,
-    idempotency_key: str = "",
-    promotion_code: str = "",
-) -> CheckoutResult:
-    return create_dynamic_checkout_session(
-        user=user,
-        product_code=COURSE_ENROLLMENT_PRODUCT_CODE,
-        amount=amount,
-        commission_rate=COURSE_ENROLLMENT_COMMISSION_RATE,
-        scenario=scenario,
-        source_type="course_enrollment",
-        source_id=str(course_offer.uuid),
-        source_label=course_offer.display_name,
-        seller_account=ensure_school_seller_account(course_offer.school),
-        metadata={
-            "schoolUuid": str(course_offer.school.uuid),
-            "courseOfferUuid": str(course_offer.uuid),
-            "commissionPolicyHint": "course-enrollment-default",
-        },
-        idempotency_key=idempotency_key,
-        promotion_code=promotion_code,
-    )
-
-
-def create_driver_zone_material_checkout(
-    *,
-    user,
-    post,
-    scenario=PaymentScenario.SUCCESS,
-    idempotency_key: str = "",
-    promotion_code: str = "",
-    accepted_consents=None,
-    consent_ip_address: str = "",
-    consent_user_agent: str = "",
-    require_consents: bool = False,
-) -> CheckoutResult:
-    if not post.price_amount:
-        raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
-
-    return create_dynamic_checkout_session(
-        user=user,
-        product_code=DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
-        amount=int(post.price_amount),
-        commission_rate=DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
-        scenario=scenario,
-        source_type="driver_zone_material",
-        source_id=str(post.uuid),
-        source_label=post.title,
-        seller_account=ensure_driver_zone_material_seller_account(post),
-        metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
-        idempotency_key=idempotency_key,
-        promotion_code=promotion_code,
-        accepted_consents=accepted_consents,
-        consent_ip_address=consent_ip_address,
-        consent_user_agent=consent_user_agent,
-        require_consents=require_consents,
-    )

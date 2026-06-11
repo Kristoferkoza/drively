@@ -39,8 +39,8 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycle sesji, demo-provider i pozostałe obszary domenowe są wydzielone do osobnych modułów, a API, komendy, seed i testy importują je bezpośrednio z tych modułów. Aktualny podział workflow obejmuje:
 
 - `apps/payments/catalog_sync.py` - synchronizację katalogu produktów, cen oraz polityk prowizji i opłat operatora,
-- `apps/payments/checkouts.py` - tworzenie checkoutów dla cen katalogowych, dynamicznych zakupów, kursów i materiałów Strefy kierowcy,
-- `apps/payments/checkout_lifecycle.py` - wygaśnięcia checkoutów, obsługę demo-webhooków oraz ręczne rozstrzyganie płatności,
+- `apps/payments/checkouts/` - pakiet tworzenia checkoutów dla cen katalogowych, dynamicznych zakupów, kursów i materiałów Strefy kierowcy; podzielony na typy wyniku, referencje operatora, walidację idempotencji, tworzenie sesji i specjalizowane checkouty,
+- `apps/payments/checkout_lifecycle/` - pakiet lifecycle checkoutów; osobno obsługuje wygasanie sesji, demo-webhooki, ręczne rozstrzygnięcia administracyjne i aktualizację transakcji manualnych,
 - `apps/payments/demo_provider.py` - statusy scenariuszy demo, podpis demo-webhooka i transakcje operatora,
 - `apps/payments/statuses.py` - małe predykaty statusów checkoutu współdzielone między workflow,
 - `apps/payments/events.py` - wspólne budowanie identyfikatorów i idempotentne zapisywanie zdarzeń operatora,
