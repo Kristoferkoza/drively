@@ -10,14 +10,17 @@ import { completeMaterial, removeCompletedMaterial } from '../lib/actions';
 interface CompletedMaterialButtonProps {
     postUuid: string;
     isCompleted: boolean;
+    className?: string;
 }
 
 interface CompletedMaterialSubmitButtonProps {
     isCompleted: boolean;
+    className?: string;
 }
 
 const CompletedMaterialSubmitButton = ({
     isCompleted,
+    className,
 }: CompletedMaterialSubmitButtonProps) => {
     const { pending } = useFormStatus();
 
@@ -27,6 +30,7 @@ const CompletedMaterialSubmitButton = ({
             variant={isCompleted ? 'success' : 'outline'}
             size="sm"
             disabled={pending}
+            className={className}
             aria-label={
                 isCompleted
                     ? 'Usuń oznaczenie materiału jako przerobionego'
@@ -46,6 +50,7 @@ const CompletedMaterialSubmitButton = ({
 export const CompletedMaterialButton = ({
     postUuid,
     isCompleted,
+    className,
 }: CompletedMaterialButtonProps) => {
     const action = isCompleted
         ? removeCompletedMaterial.bind(null, postUuid)
@@ -53,7 +58,10 @@ export const CompletedMaterialButton = ({
 
     return (
         <form action={action}>
-            <CompletedMaterialSubmitButton isCompleted={isCompleted} />
+            <CompletedMaterialSubmitButton
+                isCompleted={isCompleted}
+                className={className}
+            />
         </form>
     );
 };

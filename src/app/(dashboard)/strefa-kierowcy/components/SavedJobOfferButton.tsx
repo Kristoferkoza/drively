@@ -10,14 +10,17 @@ import { removeSavedJobOffer, saveJobOffer } from '../lib/actions';
 interface SavedJobOfferButtonProps {
     postUuid: string;
     isSaved: boolean;
+    className?: string;
 }
 
 interface SavedJobOfferSubmitButtonProps {
     isSaved: boolean;
+    className?: string;
 }
 
 const SavedJobOfferSubmitButton = ({
     isSaved,
+    className,
 }: SavedJobOfferSubmitButtonProps) => {
     const { pending } = useFormStatus();
     const Icon = isSaved ? BookmarkCheck : Bookmark;
@@ -28,6 +31,7 @@ const SavedJobOfferSubmitButton = ({
             variant={isSaved ? 'success' : 'outline'}
             size="sm"
             disabled={pending}
+            className={className}
             aria-label={
                 isSaved
                     ? 'Usuń ofertę z zapisanych'
@@ -43,6 +47,7 @@ const SavedJobOfferSubmitButton = ({
 export const SavedJobOfferButton = ({
     postUuid,
     isSaved,
+    className,
 }: SavedJobOfferButtonProps) => {
     const action = isSaved
         ? removeSavedJobOffer.bind(null, postUuid)
@@ -50,7 +55,7 @@ export const SavedJobOfferButton = ({
 
     return (
         <form action={action}>
-            <SavedJobOfferSubmitButton isSaved={isSaved} />
+            <SavedJobOfferSubmitButton isSaved={isSaved} className={className} />
         </form>
     );
 };

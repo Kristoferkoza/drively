@@ -10,14 +10,17 @@ import { removeSavedMaterial, saveMaterial } from '../lib/actions';
 interface SavedMaterialButtonProps {
     postUuid: string;
     isSaved: boolean;
+    className?: string;
 }
 
 interface SavedMaterialSubmitButtonProps {
     isSaved: boolean;
+    className?: string;
 }
 
 const SavedMaterialSubmitButton = ({
     isSaved,
+    className,
 }: SavedMaterialSubmitButtonProps) => {
     const { pending } = useFormStatus();
     const Icon = isSaved ? BookmarkCheck : Bookmark;
@@ -28,6 +31,7 @@ const SavedMaterialSubmitButton = ({
             variant={isSaved ? 'success' : 'outline'}
             size="sm"
             disabled={pending}
+            className={className}
             aria-label={
                 isSaved
                     ? 'Usuń materiał z Mojej listy'
@@ -43,6 +47,7 @@ const SavedMaterialSubmitButton = ({
 export const SavedMaterialButton = ({
     postUuid,
     isSaved,
+    className,
 }: SavedMaterialButtonProps) => {
     const action = isSaved
         ? removeSavedMaterial.bind(null, postUuid)
@@ -50,7 +55,7 @@ export const SavedMaterialButton = ({
 
     return (
         <form action={action}>
-            <SavedMaterialSubmitButton isSaved={isSaved} />
+            <SavedMaterialSubmitButton isSaved={isSaved} className={className} />
         </form>
     );
 };

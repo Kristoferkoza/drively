@@ -46,12 +46,14 @@ interface DriverZoneContentReportDialogProps {
     postUuid: string;
     kind: DriverZonePostKind;
     isReportedByMe: boolean;
+    className?: string;
 }
 
 export const DriverZoneContentReportDialog = ({
     postUuid,
     kind,
     isReportedByMe,
+    className,
 }: DriverZoneContentReportDialogProps) => {
     const [open, setOpen] = useState(false);
     const action = reportDriverZoneContent.bind(null, postUuid, kind);
@@ -63,7 +65,13 @@ export const DriverZoneContentReportDialog = ({
 
     if (isReportedByMe) {
         return (
-            <Button type="button" variant="outline" size="sm" disabled>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled
+                className={className}
+            >
                 <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
                 Zgłoszono
             </Button>
@@ -73,7 +81,12 @@ export const DriverZoneContentReportDialog = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant="destructive-outline" size="sm">
+                <Button
+                    type="button"
+                    variant="destructive-outline"
+                    size="sm"
+                    className={className}
+                >
                     <Flag className="size-4 shrink-0" aria-hidden="true" />
                     Zgłoś treść
                 </Button>

@@ -120,7 +120,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneFilters` owns URL-synchronized filters for list pages.
 - `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
-- `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` owns the detail card layout and tracked external CTA redirect links.
+- `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` composes the detail card from smaller `components/post-details/*` sections. Badges, meta rows, freshness notice, structured educational-material/job-offer/legal sections and tracked external action links should stay in those section components instead of being added back into the page-level card.
 - `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
 - `JobOfferSubmissionForm` owns the client-side form composition for job-offer submissions and delegates persistence to `lib/actions.ts`.
 - `SavedMaterialButton` owns the save/remove form for educational materials and is rendered from material cards and details.
