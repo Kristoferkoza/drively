@@ -35,12 +35,12 @@ Wdrożony frontend obejmuje:
 25. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
 26. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
 27. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
-28. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją supportu i opcjonalnym utworzeniem demo-zwrotu po zaakceptowanej prośbie o zwrot,
+28. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją zespołu obsługi i opcjonalnym utworzeniem zwrotu po zaakceptowanej prośbie o zwrot,
 29. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
 30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
 31. podział strony statusu płatności i zakładki profilu płatności na mniejsze komponenty oraz wspólne słowniki etykiet statusów w `src/lib/payments/labels.ts`.
 
-Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Checkout z frontendu
 
@@ -173,7 +173,7 @@ Lista uprawnień korzysta ze wspólnych etykiet źródeł nadania, dzięki czemu
 - listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
 - listę reklamacji i zgłoszeń płatniczych powiązanych z checkoutem,
 - datę ostatniej aktualizacji obsługi, jeśli backend zwrócił decyzję,
-- powiązany zwrot przy zgłoszeniu, jeśli support zaakceptował prośbę o zwrot,
+- powiązany zwrot przy zgłoszeniu, jeśli zespół obsługi zaakceptował prośbę o zwrot,
 - anulowanie zgłoszeń, które backend oznaczy jako możliwe do anulowania przez użytkownika,
 - formularz samoobsługowego zgłoszenia sprawy płatniczej albo prośby o zwrot,
 - listę zgód zaakceptowanych przy checkoutcie,
@@ -190,17 +190,17 @@ POST /api/payments/checkout-sessions/[sessionUuid]/complaints
 POST /api/payments/checkout-sessions/[sessionUuid]/complaints/[complaintUuid]/cancel
 ```
 
-Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą, statusem, `canBeCancelledByUser`, `refundableAmount`, danymi ostatniej obsługi supportu, notatką decyzji oraz opcjonalnym `refund` zwróconym przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; dopiero akcja staffu na `/platnosci/reklamacje` może zaakceptować prośbę o zwrot i utworzyć demo-zwrot w backendzie. Anulowanie jest dostępne wyłącznie wtedy, gdy backend zwróci flagę `canBeCancelledByUser`, więc UI nie koduje własnych reguł statusów reklamacji.
+Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą, statusem, `canBeCancelledByUser`, `refundableAmount`, danymi ostatniej obsługi, notatką decyzji oraz opcjonalnym `refund` zwróconym przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; dopiero akcja staffu na `/platnosci/reklamacje` może zaakceptować prośbę o zwrot i zlecić utworzenie zwrotu. Anulowanie jest dostępne wyłącznie wtedy, gdy backend zwróci flagę `canBeCancelledByUser`, więc UI nie koduje własnych reguł statusów reklamacji. Formularz zgłoszenia i widok statusu korzystają ze wspólnych helperów etykiet w `src/lib/payments/labels.ts`, żeby nie prezentować technicznych statusów zwrotów ani reklamacji użytkownikowi.
 
 ## Kolejka reklamacji dla staffu
 
-Strona `/platnosci/reklamacje` pobiera `GET /api/v1/payments/admin/complaints/` przez serwerowy helper i pozwala filtrować zgłoszenia po statusie. Jeżeli backend zwróci brak uprawnień dla zwykłego użytkownika, strona od razu przekierowuje do historii własnych płatności, więc kolejka reklamacji pozostaje widokiem staffowym. Akcja decyzji supportu przechodzi przez route handler:
+Strona `/platnosci/reklamacje` pobiera `GET /api/v1/payments/admin/complaints/` przez serwerowy helper i pozwala filtrować zgłoszenia po statusie. Jeżeli backend zwróci brak uprawnień dla zwykłego użytkownika, strona od razu przekierowuje do historii własnych płatności, więc kolejka reklamacji pozostaje widokiem staffowym. Widok jest podzielony na komponenty w `src/app/(dashboard)/platnosci/reklamacje/components`: podsumowanie, filtry statusów, lista, karta zgłoszenia, siatka danych, sekcja powiązanego zwrotu i sekcja decyzji obsługi. Akcja decyzji zespołu obsługi przechodzi przez route handler:
 
 ```text
 POST /api/payments/admin/complaints/[complaintUuid]/resolve
 ```
 
-Dla zwykłej decyzji frontend wysyła docelowy status i notatkę. Dla prośby o zwrot może dodatkowo wysłać `createRefund=true` i kwotę w groszach, ale nie wylicza samodzielnie dostępnego limitu poza podstawową walidacją formularza. Źródłem prawdy pozostaje backendowe `refundableAmount`; po sukcesie strona odświeża dane i pokazuje powiązany `PaymentRefund`. Backend tworzy też powiadomienia platformowe, a frontend obsługuje płatnicze typy `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` tak samo jak inne wpisy w skrzynce powiadomień.
+Dla zwykłej decyzji frontend wysyła docelowy status i notatkę. Dla prośby o zwrot może dodatkowo wysłać `createRefund=true` i kwotę w groszach, ale nie wylicza samodzielnie dostępnego limitu poza podstawową walidacją formularza. Źródłem prawdy pozostaje backendowe `refundableAmount`; po sukcesie strona odświeża dane i pokazuje powiązany `PaymentRefund` z użytkową etykietą statusu. Backend tworzy też powiadomienia platformowe, a frontend obsługuje płatnicze typy `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` tak samo jak inne wpisy w skrzynce powiadomień.
 
 ## Monitoring operacyjny dla staffu
 

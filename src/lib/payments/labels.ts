@@ -68,6 +68,23 @@ export const paymentRefundStatusLabels = {
     CANCELLED: 'Anulowany',
 } as const satisfies Record<PaymentRefund['status'], string>;
 
+export const getPaymentRefundStatusLabel = (status: PaymentRefund['status']) => {
+    switch (status) {
+        case 'PENDING':
+            return paymentRefundStatusLabels.PENDING;
+        case 'SUCCEEDED':
+            return paymentRefundStatusLabels.SUCCEEDED;
+        case 'FAILED':
+            return paymentRefundStatusLabels.FAILED;
+        case 'CANCELLED':
+            return paymentRefundStatusLabels.CANCELLED;
+        default: {
+            const exhaustiveStatus: never = status;
+            return exhaustiveStatus;
+        }
+    }
+};
+
 export const paymentComplaintTypeLabels = {
     REFUND_REQUEST: 'Prośba o zwrot',
     ACCESS_PROBLEM: 'Problem z dostępem',
@@ -82,6 +99,66 @@ export const paymentComplaintStatusLabels = {
     REJECTED: 'Odrzucona',
     CANCELLED: 'Anulowana',
 } as const satisfies Record<PaymentComplaint['status'], string>;
+
+export const getPaymentComplaintTypeLabel = (
+    complaintType: PaymentComplaint['complaintType'],
+) => {
+    switch (complaintType) {
+        case 'REFUND_REQUEST':
+            return paymentComplaintTypeLabels.REFUND_REQUEST;
+        case 'ACCESS_PROBLEM':
+            return paymentComplaintTypeLabels.ACCESS_PROBLEM;
+        case 'INVOICE_REQUEST':
+            return paymentComplaintTypeLabels.INVOICE_REQUEST;
+        case 'OTHER':
+            return paymentComplaintTypeLabels.OTHER;
+        default: {
+            const exhaustiveType: never = complaintType;
+            return exhaustiveType;
+        }
+    }
+};
+
+export const getPaymentComplaintStatusLabel = (
+    status: PaymentComplaint['status'],
+) => {
+    switch (status) {
+        case 'NEW':
+            return paymentComplaintStatusLabels.NEW;
+        case 'IN_REVIEW':
+            return paymentComplaintStatusLabels.IN_REVIEW;
+        case 'RESOLVED':
+            return paymentComplaintStatusLabels.RESOLVED;
+        case 'REJECTED':
+            return paymentComplaintStatusLabels.REJECTED;
+        case 'CANCELLED':
+            return paymentComplaintStatusLabels.CANCELLED;
+        default: {
+            const exhaustiveStatus: never = status;
+            return exhaustiveStatus;
+        }
+    }
+};
+
+export const getPaymentComplaintStatusVariant = (
+    status: PaymentComplaint['status'],
+): PaymentBadgeVariant => {
+    switch (status) {
+        case 'NEW':
+        case 'IN_REVIEW':
+            return 'pending';
+        case 'RESOLVED':
+            return 'success';
+        case 'REJECTED':
+            return 'destructive';
+        case 'CANCELLED':
+            return 'secondary';
+        default: {
+            const exhaustiveStatus: never = status;
+            return exhaustiveStatus;
+        }
+    }
+};
 
 export const paymentTransactionStatusLabels = {
     CREATED: 'Utworzona',

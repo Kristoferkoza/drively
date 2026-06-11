@@ -180,7 +180,7 @@ export const PaymentComplaintAdminActions = ({
                         setResolutionNote(event.target.value);
                         setError('');
                     }}
-                    placeholder="Krótko opisz decyzję supportu albo dalsze kroki."
+                    placeholder="Krótko opisz decyzję zespołu obsługi albo dalsze kroki."
                 />
             </div>
             {canCreateRefund && (
@@ -201,14 +201,14 @@ export const PaymentComplaintAdminActions = ({
                         <Label
                             htmlFor={`payment-complaint-create-refund-${complaint.uuid}`}
                         >
-                            Utwórz demo-zwrot po zaakceptowaniu reklamacji
+                            Utwórz zwrot po zaakceptowaniu reklamacji
                         </Label>
                         <p className="text-muted-foreground">
                             Dostępna kwota:{' '}
                             {formatMoney(complaint.refundableAmount, {
                                 currency: complaint.currency,
                             })}
-                            . Backend powiąże zwrot z tym zgłoszeniem.
+                            . System powiąże zwrot z tym zgłoszeniem.
                         </p>
                     </div>
                 </div>
