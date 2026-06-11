@@ -104,6 +104,10 @@ describe('application route builders', () => {
             paymentRoutes.complaintAdmin.format(),
             '/platnosci/reklamacje',
         );
+        assert.equal(
+            paymentRoutes.operationsAdmin.format(),
+            '/platnosci/operacje',
+        );
         assert.equal(paymentRoutes.premium.format(), '/premium');
     });
 

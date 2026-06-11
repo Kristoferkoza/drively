@@ -11,9 +11,9 @@ Ten dokument pokazuje już tylko rzeczy, które nadal wymagają dopracowania po 
 
 ## Stan aktualny
 
-Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty, zgłoszenia płatnicze oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, podgląd rabatu i warunków kampanii przed checkoutem, samodzielne kody bonusowe w profilu, historię wykorzystanych kodów, rabaty/bonusy widoczne na stronie statusu płatności, formularz samoobsługowego zgłoszenia przy checkoutcie, anulowanie otwartych zgłoszeń, staffową kolejkę reklamacji z decyzją supportu i opcjonalnym demo-zwrotem oraz typ powiadomienia `payment_complaint` w skrzynce powiadomień. UI nadal nie wylicza wygaśnięcia, rabatu ani decyzji reklamacyjnej samodzielnie, tylko prezentuje status, flagi i kwoty zwrócone przez API.
+Frontend ma już centralny mock checkout, stronę statusu płatności, historię profilu, aktywne dostępy, źródło nadania uprawnień, subskrypcje, zgody checkoutu, idempotency key, status ostatniej transakcji operatora, status zamówienia, pozycje zamówienia, politykę prowizji, opłatę operatora, zwroty, zgłoszenia płatnicze oraz automatyczne odświeżanie statusu dla checkoutów `PENDING` i `REQUIRES_ACTION`. Aktualny etap pokazuje też subskrypcje wygasłe przez backend po końcu opłaconego okresu, ręczne granty/promocje zwrócone przez API, kody promocyjne wpisywane przy checkoutcie, podgląd rabatu i warunków kampanii przed checkoutem, samodzielne kody bonusowe w profilu, historię wykorzystanych kodów, rabaty/bonusy widoczne na stronie statusu płatności, formularz samoobsługowego zgłoszenia przy checkoutcie, anulowanie otwartych zgłoszeń, staffową kolejkę reklamacji z decyzją supportu i opcjonalnym demo-zwrotem, typ powiadomienia `payment_complaint` w skrzynce powiadomień oraz staffowy monitoring operacyjny `/platnosci/operacje`. UI nadal nie wylicza wygaśnięcia, rabatu ani decyzji reklamacyjnej samodzielnie, tylko prezentuje status, flagi i kwoty zwrócone przez API.
 
-Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora, powiadomienia dla pozostałych zdarzeń płatniczych oraz testy frontendowych akcji checkoutu.
+Do kolejnych etapów zostają głównie: pełny wspólny checkout, realny operator i redirect, rezerwacja miejsca przy kursach, faktury, panel autora, automatyczne odnowienia i scenariusze `PAST_DUE`, synchronizacja realnych settlementów operatora, powiadomienia dla pozostałych zdarzeń płatniczych, automatyczne alerty monitoringu oraz testy frontendowych akcji checkoutu.
 
 ---
 
@@ -161,9 +161,9 @@ Ekran sukcesu zapisu powinien rozróżniać płatność opłaconą, oczekującą
 
 ## 5. Profil, reklamacje i dostęp po płatności
 
-### 🟡 17. Zwroty i reklamacje
+### 🟡 17. Zwroty, reklamacje i monitoring staffu
 
-Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów, zaakceptowane zgody checkoutu oraz zgłoszenia płatnicze zwrócone przez backend. Użytkownik może utworzyć samoobsługowe zgłoszenie albo prośbę o zwrot przez route handler frontendu, zobaczyć status decyzji supportu, powiązany zwrot i anulować otwarte zgłoszenie, gdy backend zwróci `canBeCancelledByUser=true`. Staff ma stronę `/platnosci/reklamacje`, która jest bramkowana przez backendowy endpoint administracyjny, zapisuje decyzję supportu i może uruchomić backendowe utworzenie demo-zwrotu dla zaakceptowanej prośby o zwrot. Skrzynka powiadomień obsługuje już typ `payment_complaint`, więc backendowe potwierdzenia i decyzje reklamacyjne prowadzą użytkownika do właściwej płatności albo staff do kolejki. Do wdrożenia zostają docelowe komunikaty polityki zwrotów i powiadomienia dla pozostałych zdarzeń płatniczych, nadal bez kodowania logiki prawnej po stronie komponentu.
+Strona statusu płatności pokazuje już zwróconą kwotę, listę zwrotów, zaakceptowane zgody checkoutu oraz zgłoszenia płatnicze zwrócone przez backend. Użytkownik może utworzyć samoobsługowe zgłoszenie albo prośbę o zwrot przez route handler frontendu, zobaczyć status decyzji supportu, powiązany zwrot i anulować otwarte zgłoszenie, gdy backend zwróci `canBeCancelledByUser=true`. Staff ma stronę `/platnosci/reklamacje`, która jest bramkowana przez backendowy endpoint administracyjny, zapisuje decyzję supportu i może uruchomić backendowe utworzenie demo-zwrotu dla zaakceptowanej prośby o zwrot. Staff ma też `/platnosci/operacje` z agregatem problemów płatniczych zwróconym przez backend. Skrzynka powiadomień obsługuje już typ `payment_complaint`, więc backendowe potwierdzenia i decyzje reklamacyjne prowadzą użytkownika do właściwej płatności albo staff do kolejki. Do wdrożenia zostają docelowe komunikaty polityki zwrotów, powiadomienia dla pozostałych zdarzeń płatniczych i automatyczne alerty monitoringu, nadal bez kodowania logiki prawnej po stronie komponentu.
 
 ### ⬜ 18. Dostęp po opłaceniu
 
@@ -193,7 +193,7 @@ Przygotować UI pod zakup wyróżnienia szkoły, kursu, materiału albo oferty p
 
 ## 7. Obsługa błędów i stany graniczne
 
-### 🟡 23. Błędy płatności
+### 🟡 23. Błędy płatności i monitoring operacyjny
 
 Dodać albo doprecyzować spójne komunikaty dla:
 
@@ -201,7 +201,7 @@ Dodać albo doprecyzować spójne komunikaty dla:
 - braku dostępu mimo opłacenia,
 - nieudanego odnowienia subskrypcji.
 
-Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania oraz politykę prowizji i opłaty operatora zwróconą przez backend. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji.
+Centralna strona `/platnosci/[sessionUuid]` pokazuje już komunikaty dla odrzucenia, anulowania, wygaśnięcia i statusu wymagającego działania oraz politykę prowizji i opłaty operatora zwróconą przez backend. Tworzenie checkoutu przekazuje idempotency key, więc przypadkowe ponowienie tej samej próby nie powinno zdublować sesji. Staffowa strona `/platnosci/operacje` pokazuje pierwszy agregat problemów operacyjnych, ale nie ma jeszcze automatycznych alertów ani drill-down list poza linkami do reklamacji i Django Admin.
 
 ---
 

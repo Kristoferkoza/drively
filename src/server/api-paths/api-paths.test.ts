@@ -79,6 +79,10 @@ describe('api path builders', () => {
             }),
             '/api/v1/payments/admin/complaints/complaint-uuid/resolve/',
         );
+        assert.equal(
+            paymentsApiPaths.paymentOperationsSummary.format(),
+            '/api/v1/payments/admin/operations/',
+        );
     });
 
     it('formats auth paths', () => {

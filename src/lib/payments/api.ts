@@ -9,6 +9,7 @@ import {
     paymentCheckoutSessionSchema,
     paymentComplaintAdminListSchema,
     paymentEntitlementListSchema,
+    paymentOperationsSummarySchema,
     paymentProductListSchema,
     paymentPromotionRedemptionListSchema,
     paymentSubscriptionListSchema,
@@ -16,6 +17,7 @@ import {
     type PaymentCheckoutSession,
     type PaymentComplaint,
     type PaymentEntitlement,
+    type PaymentOperationsSummary,
     type PaymentProduct,
     type PaymentPromotionRedemption,
     type PaymentSubscription,
@@ -110,6 +112,18 @@ export const getPaymentAdminComplaints = async (params?: {
         paymentComplaintAdminListSchema,
         {
             params,
+            nullableStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getPaymentOperationsSummary = async (): Promise<
+    PaymentOperationsSummary | null
+> => {
+    return query(
+        paymentsApiPaths.paymentOperationsSummary.format(),
+        paymentOperationsSummarySchema,
+        {
             nullableStatuses: [401, 403, 404],
         },
     );

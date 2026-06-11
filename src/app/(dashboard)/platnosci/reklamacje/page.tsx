@@ -114,7 +114,13 @@ const PaymentComplaintAdminPage = async ({
                 description="Kolejka zgłoszeń płatniczych dla supportu. Decyzja może od razu utworzyć demo-zwrot i powiązać go ze zgłoszeniem."
                 backLinkHref={paymentRoutes.account.format()}
                 backLinkText="Wróć do płatności profilu"
-            />
+            >
+                <Button asChild variant="outline">
+                    <Link href={paymentRoutes.operationsAdmin.format()}>
+                        Monitoring płatności
+                    </Link>
+                </Button>
+            </DashboardHeader>
 
             <div className="grid gap-3 md:grid-cols-3">
                 <Card>

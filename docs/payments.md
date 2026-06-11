@@ -35,9 +35,10 @@ Wdrożony frontend obejmuje:
 25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
 26. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
 27. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją supportu i opcjonalnym utworzeniem demo-zwrotu po zaakceptowanej prośbie o zwrot,
-28. obsługę typu powiadomienia `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności albo kolejki reklamacji.
+28. obsługę typu powiadomienia `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności albo kolejki reklamacji,
+29. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`.
 
-Realny operator, faktury, powiadomienia o pozostałych zdarzeniach płatniczych, automatyczne odnowienia, panel autora i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, faktury, powiadomienia o pozostałych zdarzeniach płatniczych, automatyczne odnowienia, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Checkout z frontendu
 
@@ -193,6 +194,10 @@ POST /api/payments/admin/complaints/[complaintUuid]/resolve
 ```
 
 Dla zwykłej decyzji frontend wysyła docelowy status i notatkę. Dla prośby o zwrot może dodatkowo wysłać `createRefund=true` i kwotę w groszach, ale nie wylicza samodzielnie dostępnego limitu poza podstawową walidacją formularza. Źródłem prawdy pozostaje backendowe `refundableAmount`; po sukcesie strona odświeża dane i pokazuje powiązany `PaymentRefund`. Backend tworzy też powiadomienia platformowe, a frontend obsługuje typ `payment_complaint` tak samo jak inne wpisy w skrzynce powiadomień.
+
+## Monitoring operacyjny dla staffu
+
+Strona `/platnosci/operacje` pobiera `GET /api/v1/payments/admin/operations/` przez serwerowy helper. Zwykły użytkownik jest przekierowywany do historii własnych płatności, gdy backend zwróci brak uprawnień. Widok pokazuje liczniki przeterminowanych checkoutów, checkoutów oczekujących zbyt długo, zaległych albo błędnych zdarzeń operatora, otwartych reklamacji, zwrotów w statusie wymagającym uwagi, subskrypcji `PAST_DUE` i ostatnich odrzuconych płatności. Frontend nie wykonuje automatycznych napraw; linkuje do kolejki reklamacji, Django Admin albo komunikuje, że trzeba uruchomić backendową komendę lub sprawdzić operatora.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku, przyszłym powrocie z operatora albo backendowym wygaszeniu przeterminowanej sesji. Frontend nie wylicza wygaśnięcia samodzielnie; pokazuje `expiresAt` i czeka na status zwrócony przez backend. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 
