@@ -53,7 +53,7 @@ Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycl
 - `apps/payments/billing_documents.py` - numerację, dane nabywcy i wystawienie demo-rachunku po udanym checkoutcie,
 - `apps/payments/notifications.py` - powiadomienia o statusach checkoutu, subskrypcjach, zwrotach i reklamacjach,
 - `apps/payments/subscriptions.py` - tworzenie, anulowanie odnowienia i cykliczne wygaszanie subskrypcji,
-- `apps/payments/promotions.py` - walidację, podgląd, rabaty, redempcje i samodzielne granty kodów promocyjnych,
+- `apps/payments/promotions/` - pakiet walidacji, podglądu, rabatów, redempcji i samodzielnych grantów kodów promocyjnych,
 - `apps/payments/entitlements.py` - nadawanie dostępów po checkoutcie, ręczne granty oraz sprawdzanie aktywnych uprawnień teorii i materiałów,
 - `apps/payments/operations.py` - podsumowanie operacyjne płatności dla panelu administracyjnego,
 - `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
@@ -89,6 +89,8 @@ Administracyjne endpointy katalogu i promocji również są rozbite na pakiety, 
 - `apps/payments/admin_catalog_views/` - administracja produktami, cenami, politykami prowizji, politykami opłat operatora, kontami sprzedawców i payoutami,
 - `apps/payments/admin_promotion_views/` - administracja kodami promocyjnymi i historią ich użycia,
 - `apps/payments/admin_api.py` - wspólne helpery limitowania list i filtrowania query params używane przez administracyjne widoki płatności.
+
+Panel Django admin płatności jest pakietem `apps/payments/admin/`, żeby konfiguracja modeli nie rosła w jednym pliku. Podział obejmuje katalog i polityki finansowe, checkouty i zdarzenia operatora, zamówienia, dokumenty sprzedaży, reklamacje, uprawnienia/subskrypcje oraz konta sprzedawców i payouty.
 
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 
