@@ -104,7 +104,7 @@ Administracyjne endpointy katalogu i promocji również są rozbite na pakiety, 
 
 Panel Django admin płatności jest pakietem `apps/payments/admin/`, żeby konfiguracja modeli nie rosła w jednym pliku. Podział obejmuje katalog i polityki finansowe, checkouty i zdarzenia operatora, zamówienia, dokumenty sprzedaży, reklamacje, uprawnienia/subskrypcje oraz konta sprzedawców i payouty.
 
-Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
+Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a materiały Strefy kierowcy używane w testach checkoutu są w `tests/payments/checkout_materials.py`. Scenariusze checkoutu są rozdzielone na podstawowy przepływ w `tests/payments/test_checkout.py`, promocje w `tests/payments/test_checkout_promotions.py`, zwroty i wygasanie w `tests/payments/test_checkout_refunds_expiration.py`, dostęp po zakupie w `tests/payments/test_checkout_access.py`, webhook demo w `tests/payments/test_checkout_webhooks.py` oraz dokumenty sprzedaży w `tests/payments/test_billing_documents.py`. Dzięki temu pojedynczy plik testów nie przejmuje kolejnych niezależnych obszarów.
 
 ## Produkty MVP
 
