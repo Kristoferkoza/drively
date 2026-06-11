@@ -27,7 +27,7 @@ from apps.payments.models import (
     PaymentPromotionCode,
     PaymentSubscription,
 )
-from apps.payments.services import create_checkout_session_for_price
+from apps.payments.checkouts import create_checkout_session_for_price
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.theory.constants import TOTAL_QUESTIONS
 

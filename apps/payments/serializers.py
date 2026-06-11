@@ -8,6 +8,11 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import SchoolCourseOffer
 
+from .checkout_lifecycle import process_demo_checkout_webhook_event
+from .checkouts import (
+    create_checkout_session_for_price,
+    create_driver_zone_material_checkout,
+)
 from .choices import (
     CheckoutSessionStatus,
     PaymentCheckoutConsentType,
@@ -23,6 +28,7 @@ from .complaints import (
 )
 from .consents import get_required_checkout_consents
 from .constants import COURSE_ENROLLMENT_PRODUCT_CODE, DRIVER_ZONE_MATERIAL_PRODUCT_CODE
+from .demo_provider import get_latest_transaction_for_session
 from .entitlements import get_theory_access_status
 from .exceptions import PaymentCheckoutError
 from .models import (
@@ -53,12 +59,6 @@ from .refunds import (
     create_demo_refund_for_session,
     get_refundable_amount_for_session,
     get_refunded_amount_for_session,
-)
-from .services import (
-    create_checkout_session_for_price,
-    create_driver_zone_material_checkout,
-    get_latest_transaction_for_session,
-    process_demo_checkout_webhook_event,
 )
 from .subscriptions import cancel_subscription_at_period_end
 
@@ -756,7 +756,7 @@ class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
         return value
 
     def save(self, **kwargs):
-        from .services import manually_resolve_checkout_session
+        from .checkout_lifecycle import manually_resolve_checkout_session
 
         return manually_resolve_checkout_session(
             session=self.context["checkout_session"],

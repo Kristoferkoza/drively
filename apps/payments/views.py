@@ -4,6 +4,8 @@ from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .complaints import cancel_payment_complaint_for_user
+from .demo_provider import verify_demo_webhook_signature
 from .exceptions import PaymentCheckoutError
 from .models import (
     PaymentBillingDocument,
@@ -45,8 +47,6 @@ from .serializers import (
     serialize_payment_access_summary,
     serialize_payment_operations_summary,
 )
-from .complaints import cancel_payment_complaint_for_user
-from .services import verify_demo_webhook_signature
 
 
 class PaymentDemoWebhookView(APIView):

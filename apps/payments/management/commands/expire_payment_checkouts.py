@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from apps.payments.services import expire_stale_checkout_sessions
+from apps.payments.checkout_lifecycle import expire_stale_checkout_sessions
 
 
 class Command(BaseCommand):

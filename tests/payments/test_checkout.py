@@ -13,6 +13,7 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost
+from apps.payments.checkout_lifecycle import expire_stale_checkout_sessions
 from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentCheckoutConsentType,
@@ -47,7 +48,6 @@ from apps.payments.models import (
     PaymentTransaction,
 )
 from apps.payments.refunds import create_demo_refund_for_session
-from apps.payments.services import expire_stale_checkout_sessions
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,

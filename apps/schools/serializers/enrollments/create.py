@@ -1,8 +1,8 @@
-from apps.payments.choices import PaymentScenario
-from apps.payments.services import (
+from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
 )
+from apps.payments.choices import PaymentScenario
 
 from ...models import CoursePayment
 from ...services.readiness import sync_required_course_documents

@@ -36,9 +36,13 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 
 ## Struktura kodu modułu płatności
 
-Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, webhooków i ręcznych rozstrzygnięć, ale nie powinien przejmować kolejnych niezależnych obszarów. Zamknięte fragmenty domeny są wydzielane do osobnych modułów, a API, komendy, seed i testy powinny importować je bezpośrednio z modułów domenowych zamiast przez główny serwis. Aktualny podział obejmuje:
+`apps/payments/services.py` nie jest już miejscem dla workflow płatności. Checkouty, lifecycle sesji, demo-provider i pozostałe obszary domenowe są wydzielone do osobnych modułów, a API, komendy, seed i testy importują je bezpośrednio z tych modułów. Aktualny podział obejmuje:
 
 - `apps/payments/catalog_sync.py` - synchronizację katalogu produktów, cen oraz polityk prowizji i opłat operatora,
+- `apps/payments/checkouts.py` - tworzenie checkoutów dla cen katalogowych, dynamicznych zakupów, kursów i materiałów Strefy kierowcy,
+- `apps/payments/checkout_lifecycle.py` - wygaśnięcia checkoutów, obsługę demo-webhooków oraz ręczne rozstrzyganie płatności,
+- `apps/payments/demo_provider.py` - statusy scenariuszy demo, podpis demo-webhooka i transakcje operatora,
+- `apps/payments/statuses.py` - małe predykaty statusów checkoutu współdzielone między workflow,
 - `apps/payments/events.py` - wspólne budowanie identyfikatorów i idempotentne zapisywanie zdarzeń operatora,
 - `apps/payments/fees.py` - wybór polityk prowizji i opłat operatora oraz obliczanie snapshotów finansowych checkoutu,
 - `apps/payments/consents.py` - definicje, walidację i audyt zgód wymaganych przy checkoutcie,
@@ -55,8 +59,6 @@ Największy serwis `apps/payments/services.py` nadal zawiera główny workflow c
 - `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
 - `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,
 - `apps/payments/exceptions.py` - wspólny wyjątek domenowy płatności.
-
-Główny serwis wywołuje te workflow po sukcesie checkoutu, webhooka, ręcznym rozstrzygnięciu albo wygaśnięciu. Dzięki temu kolejne refactory mogą wydzielać następne obszary bez rozbudowywania jednego pliku usługowego.
 
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 

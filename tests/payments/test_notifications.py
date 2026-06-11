@@ -4,6 +4,10 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.payments.checkout_lifecycle import (
+    expire_stale_checkout_sessions,
+    process_demo_checkout_webhook_event,
+)
 from apps.payments.choices import (
     PaymentCheckoutConsentType,
     PaymentProviderEventType,
@@ -16,10 +20,6 @@ from apps.payments.models import (
 )
 from apps.payments.notifications import notify_payment_subscriptions_ending_soon
 from apps.payments.refunds import create_demo_refund_for_session
-from apps.payments.services import (
-    expire_stale_checkout_sessions,
-    process_demo_checkout_webhook_event,
-)
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.users.models import UserNotification, UserNotificationType
 
