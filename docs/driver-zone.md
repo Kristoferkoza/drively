@@ -97,7 +97,7 @@ src/app/(dashboard)/strefa-kierowcy/
 ```
 
 - `page.tsx` renders the hub cards and fetches active legal alerts plus the highlighted posts section.
-- `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`.
+- `materialy/page.tsx`, `aktualnosci/page.tsx` and `praca/page.tsx` render the category lists through `DriverZoneKindPage`. The list-page shell now delegates header actions and URL-to-API query mapping to `components/list-page/*`, so new list actions or filter params should be added there instead of growing the page shell.
 - `egzamin/page.tsx`, `formalnosci/page.tsx`, `po-zdaniu/page.tsx` and `kariera-kierowcy/page.tsx` render thematic guide pages that reuse the public post API and link back to filtered category lists instead of introducing new post kinds. Static guide data and section rendering live in their route-local `components/*` directories, so page files only coordinate fetching and page composition.
 - `narzedzia/page.tsx` renders local calculators, checklist tools and quick generators for learners.
 - `narzedzia/porownywarka-materialow/page.tsx` compares paid and freemium educational materials by price, type, author, rating, learning time and commercial labels while still linking to the normal material details.
@@ -117,7 +117,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneHubGrid`, `DriverZoneHubCard`, `DriverZoneTopicGrid`, `DriverZoneTopicCard`, `DriverZoneLegalAlertsSection` and `DriverZoneFeaturedSection` own the hub layout.
 - `DriverZoneGuideCard` and `DriverZoneMetricCard` own reusable shortcut/metric cards for thematic guide pages.
 - `DriverZoneMaterialComparison` owns the material-comparison shell and composes smaller `components/material-comparison/*` sections for the empty state, summary cards, mobile cards, desktop table and formatting helpers. Keep new comparison rows or actions in those section files instead of growing the shell again.
-- `DriverZoneFilters` owns URL-synchronized filters for list pages and composes smaller `components/filters/*` sections for inline controls, sheet controls, filter query-state parsers and active-filter counting.
+- `DriverZoneKindPage` owns the shared category-list shell and composes `components/list-page/*` helpers for responsive header actions, active-filter detection and backend query parameters. `DriverZoneFilters` owns URL-synchronized filters for list pages and composes smaller `components/filters/*` sections for inline controls, sheet controls, filter query-state parsers and active-filter counting.
 - `DriverZoneSection` owns the category list shell. `DriverZonePostCard` composes the card from smaller `components/post-card/*` sections for status badges, taxonomy tags, metadata rows and responsive card actions.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` composes the detail card from smaller `components/post-details/*` sections. Badges, meta rows, freshness notice, structured educational-material/job-offer/legal sections and tracked external action links should stay in those section components instead of being added back into the page-level card.
