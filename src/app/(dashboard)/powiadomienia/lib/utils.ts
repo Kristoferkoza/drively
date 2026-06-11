@@ -63,6 +63,15 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
         case 'payment_overdue':
             return Receipt;
 
+        case 'payment_status':
+            return CreditCard;
+
+        case 'payment_refund':
+            return Receipt;
+
+        case 'payment_subscription':
+            return CalendarClock;
+
         case 'payment_complaint':
             return LifeBuoy;
 

@@ -35,10 +35,10 @@ Wdrożony frontend obejmuje:
 25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
 26. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
 27. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją supportu i opcjonalnym utworzeniem demo-zwrotu po zaakceptowanej prośbie o zwrot,
-28. obsługę typu powiadomienia `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności albo kolejki reklamacji,
+28. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
 29. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`.
 
-Realny operator, faktury, powiadomienia o pozostałych zdarzeniach płatniczych, automatyczne odnowienia, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, faktury, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Checkout z frontendu
 
@@ -193,7 +193,7 @@ Strona `/platnosci/reklamacje` pobiera `GET /api/v1/payments/admin/complaints/` 
 POST /api/payments/admin/complaints/[complaintUuid]/resolve
 ```
 
-Dla zwykłej decyzji frontend wysyła docelowy status i notatkę. Dla prośby o zwrot może dodatkowo wysłać `createRefund=true` i kwotę w groszach, ale nie wylicza samodzielnie dostępnego limitu poza podstawową walidacją formularza. Źródłem prawdy pozostaje backendowe `refundableAmount`; po sukcesie strona odświeża dane i pokazuje powiązany `PaymentRefund`. Backend tworzy też powiadomienia platformowe, a frontend obsługuje typ `payment_complaint` tak samo jak inne wpisy w skrzynce powiadomień.
+Dla zwykłej decyzji frontend wysyła docelowy status i notatkę. Dla prośby o zwrot może dodatkowo wysłać `createRefund=true` i kwotę w groszach, ale nie wylicza samodzielnie dostępnego limitu poza podstawową walidacją formularza. Źródłem prawdy pozostaje backendowe `refundableAmount`; po sukcesie strona odświeża dane i pokazuje powiązany `PaymentRefund`. Backend tworzy też powiadomienia platformowe, a frontend obsługuje płatnicze typy `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` tak samo jak inne wpisy w skrzynce powiadomień.
 
 ## Monitoring operacyjny dla staffu
 

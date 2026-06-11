@@ -64,3 +64,8 @@ It marks all notifications owned by the current user as read and clears the navi
 - Keep `UserNotification` as the platform inbox entity.
 - Use backend delivery rows for future e-mail, SMS and push processing.
 - Add UI filters only after the backend contract and product behavior for read/unread/channel filters are final.
+
+
+## Typy płatnicze
+
+Skrzynka obsługuje płatnicze typy powiadomień zwracane przez backend: `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint`. Każdy wpis nadal używa tego samego kontraktu `actionUrl`/`actionLabel`; frontend nie wylicza statusu płatności samodzielnie, tylko renderuje wiadomość i link otrzymany z API.
