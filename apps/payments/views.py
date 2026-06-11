@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import (
+    PaymentBillingDocument,
     PaymentCheckoutSession,
     PaymentComplaint,
     PaymentEntitlement,
@@ -22,6 +23,7 @@ from .serializers import (
     PaymentAdminOrderSerializer,
     PaymentAdminRefundCreateSerializer,
     PaymentAdminTransactionSerializer,
+    PaymentBillingDocumentSerializer,
     PaymentCheckoutSessionCreateSerializer,
     PaymentCheckoutSessionSerializer,
     PaymentComplaintCreateSerializer,
@@ -99,6 +101,7 @@ class PaymentCheckoutSessionListCreateView(APIView):
                 "order__lines",
                 "refunds",
                 "consents",
+                "billing_documents__order",
                 "promotion_redemptions__promotion_code",
                 "promotion_redemptions__bonus_entitlement",
                 "complaints",
@@ -118,6 +121,18 @@ class PaymentCheckoutSessionListCreateView(APIView):
         session = serializer.save()
         response_serializer = PaymentCheckoutSessionSerializer(session)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class PaymentBillingDocumentListView(generics.ListAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = PaymentBillingDocumentSerializer
+
+    def get_queryset(self):
+        return (
+            PaymentBillingDocument.objects.filter(user=self.request.user)
+            .select_related("checkout_session", "order")
+            .order_by("-issue_date", "-created_at")
+        )
 
 
 class PaymentPromotionRedemptionListView(generics.ListAPIView):
@@ -216,6 +231,7 @@ class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
                 "order__lines",
                 "refunds",
                 "consents",
+                "billing_documents__order",
                 "promotion_redemptions__promotion_code",
                 "promotion_redemptions__bonus_entitlement",
                 "complaints",
@@ -324,6 +340,7 @@ class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
                 "order__lines",
                 "refunds",
                 "consents",
+                "billing_documents__order",
                 "promotion_redemptions__promotion_code",
                 "promotion_redemptions__bonus_entitlement",
                 "complaints",
@@ -515,6 +532,7 @@ def get_admin_checkout_session_or_404(session_uuid):
             "order__lines",
             "refunds",
             "consents",
+            "billing_documents__order",
             "promotion_redemptions__promotion_code",
             "promotion_redemptions__bonus_entitlement",
             "complaints",

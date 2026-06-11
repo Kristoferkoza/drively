@@ -18,6 +18,7 @@ from .choices import (
 )
 from .constants import COURSE_ENROLLMENT_PRODUCT_CODE, DRIVER_ZONE_MATERIAL_PRODUCT_CODE
 from .models import (
+    PaymentBillingDocument,
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentComplaint,
@@ -195,16 +196,6 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
     processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
 
-    def get_checkoutSessionUuid(self, redemption):
-        if redemption.checkout_session_id is None:
-            return None
-        return redemption.checkout_session.uuid
-
-    def get_bonusEntitlementUuid(self, redemption):
-        if redemption.bonus_entitlement_id is None:
-            return None
-        return redemption.bonus_entitlement.uuid
-
     class Meta:
         model = PaymentRefund
         fields = (
@@ -269,6 +260,44 @@ class PaymentPromotionRedemptionSerializer(serializers.ModelSerializer):
         )
 
 
+class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
+    checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
+    orderUuid = serializers.UUIDField(source="order.uuid", allow_null=True)
+    documentType = serializers.CharField(source="document_type")
+    buyerName = serializers.CharField(source="buyer_name")
+    buyerTaxId = serializers.CharField(source="buyer_tax_id", allow_blank=True)
+    buyerEmail = serializers.EmailField(source="buyer_email", allow_blank=True)
+    issueDate = serializers.DateField(source="issue_date")
+    saleDate = serializers.DateField(source="sale_date")
+    providerReference = serializers.CharField(
+        source="provider_reference",
+        allow_blank=True,
+    )
+    downloadUrl = serializers.CharField(source="download_url", allow_blank=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = PaymentBillingDocument
+        fields = (
+            "uuid",
+            "checkoutSessionUuid",
+            "orderUuid",
+            "documentType",
+            "status",
+            "number",
+            "buyerName",
+            "buyerTaxId",
+            "buyerEmail",
+            "issueDate",
+            "saleDate",
+            "amount",
+            "currency",
+            "providerReference",
+            "downloadUrl",
+            "createdAt",
+        )
+
+
 class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     productCode = serializers.CharField(source="product.code")
     productName = serializers.CharField(source="product.name")
@@ -323,22 +352,13 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     refundedAmount = serializers.SerializerMethodField()
     refunds = serializers.SerializerMethodField()
     acceptedConsents = serializers.SerializerMethodField()
+    billingDocuments = serializers.SerializerMethodField()
     complaints = serializers.SerializerMethodField()
     latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
     completedAt = serializers.DateTimeField(source="completed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
-
-    def get_checkoutSessionUuid(self, redemption):
-        if redemption.checkout_session_id is None:
-            return None
-        return redemption.checkout_session.uuid
-
-    def get_bonusEntitlementUuid(self, redemption):
-        if redemption.bonus_entitlement_id is None:
-            return None
-        return redemption.bonus_entitlement.uuid
 
     class Meta:
         model = PaymentCheckoutSession
@@ -381,6 +401,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "refundedAmount",
             "refunds",
             "acceptedConsents",
+            "billingDocuments",
             "complaints",
             "latestTransactionStatus",
             "checkoutUrl",
@@ -429,6 +450,12 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
 
     def get_acceptedConsents(self, session):
         return PaymentCheckoutConsentSerializer(session.consents.all(), many=True).data
+
+    def get_billingDocuments(self, session):
+        return PaymentBillingDocumentSerializer(
+            session.billing_documents.all(),
+            many=True,
+        ).data
 
     def get_complaints(self, session):
         return PaymentComplaintSerializer(session.complaints.all(), many=True).data
@@ -1204,16 +1231,6 @@ class PaymentProviderEventSerializer(serializers.ModelSerializer):
     latestTransactionStatus = serializers.SerializerMethodField()
     processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
-
-    def get_checkoutSessionUuid(self, redemption):
-        if redemption.checkout_session_id is None:
-            return None
-        return redemption.checkout_session.uuid
-
-    def get_bonusEntitlementUuid(self, redemption):
-        if redemption.bonus_entitlement_id is None:
-            return None
-        return redemption.bonus_entitlement.uuid
 
     class Meta:
         model = PaymentProviderEvent

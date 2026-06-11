@@ -81,6 +81,16 @@ class PaymentRefundStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Anulowany"
 
 
+class PaymentBillingDocumentType(models.TextChoices):
+    RECEIPT = "RECEIPT", "Rachunek"
+    INVOICE = "INVOICE", "Faktura"
+
+
+class PaymentBillingDocumentStatus(models.TextChoices):
+    ISSUED = "ISSUED", "Wystawiony"
+    CANCELLED = "CANCELLED", "Anulowany"
+
+
 class PaymentEntitlementStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywne"
     EXPIRED = "EXPIRED", "Wygasłe"
@@ -183,5 +193,6 @@ class PaymentProviderEventType(models.TextChoices):
     PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Realizacja promocji"
     REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
     REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"
+    BILLING_DOCUMENT_ISSUED = "BILLING_DOCUMENT_ISSUED", "Wystawienie dokumentu sprzedaży"
     COMPLAINT_CREATED = "COMPLAINT_CREATED", "Utworzenie zgłoszenia płatniczego"
     COMPLAINT_UPDATED = "COMPLAINT_UPDATED", "Aktualizacja zgłoszenia płatniczego"

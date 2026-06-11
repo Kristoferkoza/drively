@@ -14,28 +14,29 @@ Centralny system obejmuje:
 4. sesje checkoutu (`PaymentCheckoutSession`) z opcjonalnym kluczem idempotencji,
 5. zamówienia i pozycje zamówień (`PaymentOrder`, `PaymentOrderLine`) tworzone dla każdego checkoutu,
 6. transakcje operatora (`PaymentTransaction`) jako pierwsze rozdzielenie statusu checkoutu od próby płatności,
-7. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów oraz demo-webhooków,
+7. dziennik zdarzeń operatora (`PaymentProviderEvent`) dla checkoutów, zamówień, transakcji, nadań dostępu, subskrypcji, anulowań odnowienia, zwrotów, dokumentów sprzedaży oraz demo-webhooków,
 8. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
-10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika, decyzją supportu oraz opcjonalnym demo-zwrotem,
-11. powiadomienia platformowe o statusach checkoutu, zwrotach, kończącym się okresie subskrypcji, wygaśnięciu subskrypcji oraz workflow reklamacji płatności,
-12. staffowy monitoring operacyjny płatności z agregatem przeterminowanych checkoutów, błędnych zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
-13. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
-14. ręczne granty dostępu dla promocji, wsparcia i danych demo,
-15. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
-16. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
-17. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-18. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
-19. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-20. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-21. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-22. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+10. dokumenty sprzedaży (`PaymentBillingDocument`) wystawiane automatycznie jako demo-rachunek po udanym checkoutcie,
+11. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika, decyzją supportu oraz opcjonalnym demo-zwrotem,
+12. powiadomienia platformowe o statusach checkoutu, zwrotach, kończącym się okresie subskrypcji, wygaśnięciu subskrypcji oraz workflow reklamacji płatności,
+13. staffowy monitoring operacyjny płatności z agregatem przeterminowanych checkoutów, błędnych zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
+14. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
+15. ręczne granty dostępu dla promocji, wsparcia i danych demo,
+16. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
+17. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
+18. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+19. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+20. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+21. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+22. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+23. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, pełnej polityki reklamacyjnej ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność, komenda zamykająca subskrypcje po końcu opłaconego okresu oraz komenda tworząca przypomnienia o subskrypcjach kończących się w najbliższych dniach.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, pełnych plików PDF faktur, pełnej polityki reklamacyjnej ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność, komenda zamykająca subskrypcje po końcu opłaconego okresu oraz komenda tworząca przypomnienia o subskrypcjach kończących się w najbliższych dniach.
 
 ## Produkty MVP
 
-Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`, tworzy przykładowy wygasły plan teorii dla użytkownika demo, ręczny promocyjny grant teorii, otwartą sprawę płatniczą, zaakceptowaną reklamację zwrotową z powiązanym demo-zwrotem oraz przykładowe kody: `THEORY20`, `MATERIAL100`, `PREMIUM3` i `KURS-TEORIA7`. Dzięki temu można pokazać historię zakończonego dostępu, ręcznie nadany dostęp, rabat w checkoutcie, pełną zniżkę, samodzielny trial Premium oraz bonus teorii po zakupie kursu.
+Katalog produktów jest seedowany migracją `apps/payments/migrations/0001_initial.py`, domyślne polityki prowizji migracją `0007_commission_policies.py`, a domyślna polityka opłaty operatora migracją `0013_provider_fee_policies.py`. Seed demo synchronizuje te zestawy danych przez `sync_payment_catalog()`, tworzy przykładowy wygasły plan teorii dla użytkownika demo, ręczny promocyjny grant teorii, otwartą sprawę płatniczą, zaakceptowaną reklamację zwrotową z powiązanym demo-zwrotem, demo-rachunki dla zakończonych checkoutów oraz przykładowe kody: `THEORY20`, `MATERIAL100`, `PREMIUM3` i `KURS-TEORIA7`. Dzięki temu można pokazać historię zakończonego dostępu, ręcznie nadany dostęp, rabat w checkoutcie, pełną zniżkę, samodzielny trial Premium oraz bonus teorii po zakupie kursu.
 
 Aktualne produkty:
 
@@ -80,6 +81,7 @@ Endpointy centralnego systemu:
 ```text
 POST /api/v1/payments/provider-events/demo/
 GET  /api/v1/payments/products/
+GET  /api/v1/payments/billing-documents/
 GET  /api/v1/payments/checkout-sessions/
 POST /api/v1/payments/checkout-sessions/
 GET  /api/v1/payments/checkout-sessions/<uuid>/
@@ -228,6 +230,12 @@ Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczegól
 - status, powód, provider reference i datę przetworzenia.
 
 Pełny zwrot oznacza zamówienie jako `REFUNDED`, cofa aktywne uprawnienia z tego checkoutu, anuluje powiązaną subskrypcję i ustawia `access_granted=false`. Częściowy zwrot oznacza zamówienie jako `PARTIALLY_REFUNDED`, ale nie odbiera dostępu, bo decyzja produktowo-prawna wymaga osobnej polityki. Utworzenie demo-zwrotu tworzy powiadomienie `payment_refund`, które prowadzi użytkownika do szczegółów płatności.
+
+## Dokumenty sprzedaży
+
+Udany checkout wystawia teraz demo-rachunek w `PaymentBillingDocument`. Dokument zapisuje numer, typ, status, dane nabywcy, datę wystawienia, datę sprzedaży, kwotę, walutę, provider reference oraz powiązane zamówienie. Numer ma format `DRV/R/RRRR/MM/<checkout>`, a wystawienie zapisuje zdarzenie `BILLING_DOCUMENT_ISSUED` w `PaymentProviderEvent`. Ten etap nie generuje jeszcze PDF ani nie integruje się z realnym systemem fakturowania; jest to audytowy snapshot sprzedaży, który frontend może pokazać w historii płatności i na stronie statusu checkoutu.
+
+Endpoint `GET /api/v1/payments/billing-documents/` zwraca dokumenty tylko dla zalogowanego użytkownika. Te same dane są również osadzone w serializerze `PaymentCheckoutSession` jako `billingDocuments`, żeby widoki checkoutu nie musiały wykonywać osobnego żądania. Prośba o fakturę nadal może przejść przez `PaymentComplaint` typu `INVOICE_REQUEST`, bo docelowe wystawienie faktury z danymi firmowymi i plikiem PDF będzie osobnym workflow.
 
 ## Powiadomienia płatnicze
 

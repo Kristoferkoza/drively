@@ -24,6 +24,7 @@ from apps.payments.services import (
     calculate_provider_fee,
     ensure_order_for_session,
     ensure_school_seller_account,
+    issue_demo_billing_document_for_session,
     record_provider_event,
 )
 from apps.schools.models import CoursePayment, CoursePaymentStatus
@@ -131,6 +132,10 @@ def create_demo_course_checkout_session(*, enrollment, payment, now):
                 "demoSeed": True,
             },
         },
+    )
+    issue_demo_billing_document_for_session(
+        session=checkout_session,
+        metadata={"demoSeed": True},
     )
     record_provider_event(
         event_type=PaymentProviderEventType.TRANSACTION_CREATED,

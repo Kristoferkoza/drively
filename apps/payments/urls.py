@@ -30,6 +30,7 @@ from .views import (
     PaymentAdminRefundListView,
     PaymentAdminSubscriptionListView,
     PaymentAdminTransactionListView,
+    PaymentBillingDocumentListView,
     PaymentCheckoutSessionDetailView,
     PaymentCheckoutSessionListCreateView,
     PaymentComplaintAdminListView,
@@ -54,6 +55,11 @@ urlpatterns = [
         name="payment-demo-webhook",
     ),
     path("products/", PaymentProductListView.as_view(), name="payment-product-list"),
+    path(
+        "billing-documents/",
+        PaymentBillingDocumentListView.as_view(),
+        name="payment-billing-document-list",
+    ),
     path(
         "checkout-sessions/",
         PaymentCheckoutSessionListCreateView.as_view(),

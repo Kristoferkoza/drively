@@ -15,6 +15,7 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from apps.payments.choices import (
     CheckoutSessionStatus,
+    PaymentBillingDocumentType,
     PaymentCheckoutConsentType,
     PaymentOrderStatus,
     PaymentPromotionDiscountType,
@@ -29,6 +30,7 @@ from apps.payments.constants import (
     THEORY_ACCESS_ENTITLEMENT,
 )
 from apps.payments.models import (
+    PaymentBillingDocument,
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
@@ -184,6 +186,62 @@ def test_checkout_session_for_theory_plan_grants_entitlement(user):
     ).exists()
 
 
+def test_successful_checkout_issues_demo_billing_document(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert len(response.data["billingDocuments"]) == 1
+    document_data = response.data["billingDocuments"][0]
+    assert document_data["documentType"] == PaymentBillingDocumentType.RECEIPT
+    assert document_data["status"] == "ISSUED"
+    assert document_data["amount"] == response.data["amount"]
+    assert document_data["currency"] == "PLN"
+    assert document_data["buyerEmail"] == user.email
+    assert document_data["number"].startswith("DRV/R/")
+
+    document = PaymentBillingDocument.objects.get(uuid=document_data["uuid"])
+    assert str(document.checkout_session.uuid) == response.data["uuid"]
+    assert document.order is not None
+    assert str(document.order.uuid) == str(response.data["orderUuid"])
+    assert document.metadata["demoDocument"] is True
+    assert PaymentProviderEvent.objects.filter(
+        checkout_session=document.checkout_session,
+        event_type=PaymentProviderEventType.BILLING_DOCUMENT_ISSUED,
+    ).exists()
+
+
+def test_billing_documents_list_is_scoped_to_authenticated_user(user):
+    other_user = user.__class__.objects.create_user(
+        email="other-driver@example.com",
+        password="StrongPass123!",
+    )
+    client = authenticated_client(user)
+    first_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+    other_response = authenticated_client(other_user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert other_response.status_code == 201
+
+    response = client.get("/api/v1/payments/billing-documents/")
+
+    assert response.status_code == 200
+    assert {item["uuid"] for item in response.data} == {
+        first_response.data["billingDocuments"][0]["uuid"],
+    }
+
+
 def test_failed_checkout_session_does_not_grant_entitlement(user):
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
@@ -328,6 +386,7 @@ def test_checkout_creation_records_provider_events(user):
         PaymentProviderEventType.TRANSACTION_CREATED,
         PaymentProviderEventType.ENTITLEMENT_GRANTED,
         PaymentProviderEventType.SUBSCRIPTION_CREATED,
+        PaymentProviderEventType.BILLING_DOCUMENT_ISSUED,
     }
 
     checkout_event = PaymentProviderEvent.objects.get(
@@ -680,6 +739,7 @@ def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
         status="ACTIVE",
     ).exists()
     assert PaymentSubscription.objects.filter(user=user).exists()
+    assert response.data["billingDocuments"][0]["amount"] == 0
 
 
 def test_standalone_promotion_code_grants_short_premium_access(user):
@@ -1235,6 +1295,10 @@ def test_demo_webhook_confirms_pending_checkout_and_grants_access(user):
         code=THEORY_ACCESS_ENTITLEMENT,
     ).exists()
     assert PaymentSubscription.objects.filter(user=user).exists()
+    assert PaymentBillingDocument.objects.filter(
+        user=user,
+        checkout_session=session,
+    ).exists()
 
 
 @override_settings(PAYMENTS_DEMO_WEBHOOK_SECRET="test-webhook-secret")
