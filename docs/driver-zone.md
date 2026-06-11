@@ -126,10 +126,10 @@ src/app/(dashboard)/strefa-kierowcy/
 - `CompletedMaterialButton` owns the completed/remove form for educational materials and is rendered from material cards and details.
 - `MaterialRatingControl` owns the 1-5 rating form for educational-material details.
 - `DriverZoneContentReportDialog` owns the report-content dialog shown on post details and delegates persistence to `reportDriverZoneContent`.
-- `DriverZoneMySubmissions` owns the author's submission-status cards for `/strefa-kierowcy/moje-zgloszenia`.
-- `DriverZoneModerationStats` owns the staff moderation dashboard summary shared by both moderation pages.
+- `DriverZoneMySubmissions` owns the author's submission-status shell for `/strefa-kierowcy/moje-zgloszenia` and composes smaller `components/my-submissions/*` cards, badges, status notices, feedback notices and summary helpers.
+- `DriverZoneModerationStats` owns the staff moderation dashboard shell shared by both moderation pages and composes focused `components/moderation-stats/*` cards for primary counters, recent decisions, pending-kind breakdowns, attention signals and rejection reasons.
 - `DriverZoneSubmissionModerationQueue` owns the staff queue shell for pending submissions and composes smaller `components/submission-moderation/*` sections for badges, metadata, link actions, long text blocks and publish/request-changes/reject forms. Moderation decisions still delegate to `resolveDriverZoneSubmission`.
-- `DriverZoneModerationQueue` owns the staff moderation cards for open content reports and delegates restore/archive decisions to `resolveDriverZoneReports`.
+- `DriverZoneModerationQueue` owns the staff open-report queue shell and composes smaller `components/report-moderation/*` cards, badges, report lists and restore/archive forms. Decisions still delegate to `resolveDriverZoneReports`.
 - `SavedJobOfferButton` owns the save/remove form for job offers and is rendered from job-offer cards and details.
 
 Future submission forms should use normal server actions, shared form-field adapters and backend field-error mapping instead of adding client-only mock state.
