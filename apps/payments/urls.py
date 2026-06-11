@@ -1,5 +1,10 @@
 from django.urls import path
 
+from .admin_promotion_views import (
+    PaymentAdminPromotionCodeDetailView,
+    PaymentAdminPromotionCodeListCreateView,
+    PaymentAdminPromotionRedemptionListView,
+)
 from .views import (
     PaymentAccessSummaryView,
     PaymentAdminCheckoutRefundCreateView,
@@ -90,6 +95,21 @@ urlpatterns = [
         "admin/provider-events/",
         PaymentAdminProviderEventListView.as_view(),
         name="payment-admin-provider-event-list",
+    ),
+    path(
+        "admin/promotion-codes/",
+        PaymentAdminPromotionCodeListCreateView.as_view(),
+        name="payment-admin-promotion-code-list-create",
+    ),
+    path(
+        "admin/promotion-codes/<uuid:promotion_uuid>/",
+        PaymentAdminPromotionCodeDetailView.as_view(),
+        name="payment-admin-promotion-code-detail",
+    ),
+    path(
+        "admin/promotion-redemptions/",
+        PaymentAdminPromotionRedemptionListView.as_view(),
+        name="payment-admin-promotion-redemption-list",
     ),
     path(
         "admin/checkout-sessions/<uuid:session_uuid>/resolve/",
