@@ -121,8 +121,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneSection` owns the category list shell. `DriverZonePostCard` composes the card from smaller `components/post-card/*` sections for status badges, taxonomy tags, metadata rows and responsive card actions.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` composes the detail card from smaller `components/post-details/*` sections. Badges, meta rows, freshness notice, structured educational-material/job-offer/legal sections and tracked external action links should stay in those section components instead of being added back into the page-level card.
-- `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
-- `JobOfferSubmissionForm` owns the client-side form composition for job-offer submissions and delegates persistence to `lib/actions.ts`.
+- `EducationalMaterialSubmissionForm` and `JobOfferSubmissionForm` own the client-side submission shells and compose focused `components/submission-forms/*` sections for description, classification/work conditions, access/contact data and shared submit/cancel actions. The shells still delegate persistence to `lib/actions.ts` and keep reset defaults in the shared submission-form defaults file.
 - `SavedMaterialButton` owns the save/remove form for educational materials and is rendered from material cards and details.
 - `CompletedMaterialButton` owns the completed/remove form for educational materials and is rendered from material cards and details.
 - `MaterialRatingControl` owns the 1-5 rating form for educational-material details.
