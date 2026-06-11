@@ -1,0 +1,286 @@
+from rest_framework import serializers
+
+from apps.payments.admin_api import filter_queryset_by_param
+from apps.payments.choices import PaymentProductType, PaymentProvider
+from apps.payments.models import PaymentCommissionPolicy, PaymentProviderFeePolicy
+
+from .base import (
+    ImmutableCodeUpdateMixin,
+    PaymentAdminListCreateAPIView,
+    PaymentAdminRetrieveUpdateAPIView,
+)
+
+
+class PaymentAdminCommissionPolicySerializer(serializers.ModelSerializer):
+    productType = serializers.CharField(source="product_type", allow_blank=True)
+    sourceType = serializers.CharField(source="source_type", allow_blank=True)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True)
+    fixedFeeAmount = serializers.IntegerField(source="fixed_fee_amount")
+    minFeeAmount = serializers.IntegerField(source="min_fee_amount")
+    maxFeeAmount = serializers.IntegerField(source="max_fee_amount", allow_null=True)
+    startsAt = serializers.DateTimeField(source="starts_at")
+    endsAt = serializers.DateTimeField(source="ends_at", allow_null=True)
+    isActive = serializers.BooleanField(source="is_active")
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = PaymentCommissionPolicy
+        fields = (
+            "uuid",
+            "code",
+            "name",
+            "productType",
+            "sourceType",
+            "sourceId",
+            "rate",
+            "fixedFeeAmount",
+            "minFeeAmount",
+            "maxFeeAmount",
+            "currency",
+            "priority",
+            "startsAt",
+            "endsAt",
+            "isActive",
+            "metadata",
+            "createdAt",
+            "updatedAt",
+        )
+
+
+class PaymentAdminCommissionPolicyWriteSerializer(
+    ImmutableCodeUpdateMixin,
+    serializers.ModelSerializer,
+):
+    productType = serializers.ChoiceField(
+        source="product_type",
+        choices=PaymentProductType.choices,
+        allow_blank=True,
+        required=False,
+    )
+    sourceType = serializers.CharField(source="source_type", allow_blank=True, required=False)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True, required=False)
+    fixedFeeAmount = serializers.IntegerField(
+        source="fixed_fee_amount",
+        min_value=0,
+        required=False,
+    )
+    minFeeAmount = serializers.IntegerField(
+        source="min_fee_amount",
+        min_value=0,
+        required=False,
+    )
+    maxFeeAmount = serializers.IntegerField(
+        source="max_fee_amount",
+        min_value=0,
+        allow_null=True,
+        required=False,
+    )
+    startsAt = serializers.DateTimeField(source="starts_at", required=False)
+    endsAt = serializers.DateTimeField(source="ends_at", allow_null=True, required=False)
+    isActive = serializers.BooleanField(source="is_active", required=False)
+
+    class Meta:
+        model = PaymentCommissionPolicy
+        fields = (
+            "code",
+            "name",
+            "productType",
+            "sourceType",
+            "sourceId",
+            "rate",
+            "fixedFeeAmount",
+            "minFeeAmount",
+            "maxFeeAmount",
+            "currency",
+            "priority",
+            "startsAt",
+            "endsAt",
+            "isActive",
+            "metadata",
+        )
+        extra_kwargs = {
+            "rate": {"required": False},
+            "currency": {"required": False},
+            "priority": {"required": False, "min_value": 0},
+            "metadata": {"required": False},
+        }
+
+    def validate_code(self, value: str) -> str:
+        return value.strip().lower()
+
+
+class PaymentAdminProviderFeePolicySerializer(serializers.ModelSerializer):
+    productType = serializers.CharField(source="product_type", allow_blank=True)
+    sourceType = serializers.CharField(source="source_type", allow_blank=True)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True)
+    fixedFeeAmount = serializers.IntegerField(source="fixed_fee_amount")
+    minFeeAmount = serializers.IntegerField(source="min_fee_amount")
+    maxFeeAmount = serializers.IntegerField(source="max_fee_amount", allow_null=True)
+    startsAt = serializers.DateTimeField(source="starts_at")
+    endsAt = serializers.DateTimeField(source="ends_at", allow_null=True)
+    isActive = serializers.BooleanField(source="is_active")
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = PaymentProviderFeePolicy
+        fields = (
+            "uuid",
+            "code",
+            "name",
+            "provider",
+            "productType",
+            "sourceType",
+            "sourceId",
+            "rate",
+            "fixedFeeAmount",
+            "minFeeAmount",
+            "maxFeeAmount",
+            "currency",
+            "priority",
+            "startsAt",
+            "endsAt",
+            "isActive",
+            "metadata",
+            "createdAt",
+            "updatedAt",
+        )
+
+
+class PaymentAdminProviderFeePolicyWriteSerializer(
+    ImmutableCodeUpdateMixin,
+    serializers.ModelSerializer,
+):
+    provider = serializers.ChoiceField(choices=PaymentProvider.choices, required=False)
+    productType = serializers.ChoiceField(
+        source="product_type",
+        choices=PaymentProductType.choices,
+        allow_blank=True,
+        required=False,
+    )
+    sourceType = serializers.CharField(source="source_type", allow_blank=True, required=False)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True, required=False)
+    fixedFeeAmount = serializers.IntegerField(
+        source="fixed_fee_amount",
+        min_value=0,
+        required=False,
+    )
+    minFeeAmount = serializers.IntegerField(
+        source="min_fee_amount",
+        min_value=0,
+        required=False,
+    )
+    maxFeeAmount = serializers.IntegerField(
+        source="max_fee_amount",
+        min_value=0,
+        allow_null=True,
+        required=False,
+    )
+    startsAt = serializers.DateTimeField(source="starts_at", required=False)
+    endsAt = serializers.DateTimeField(source="ends_at", allow_null=True, required=False)
+    isActive = serializers.BooleanField(source="is_active", required=False)
+
+    class Meta:
+        model = PaymentProviderFeePolicy
+        fields = (
+            "code",
+            "name",
+            "provider",
+            "productType",
+            "sourceType",
+            "sourceId",
+            "rate",
+            "fixedFeeAmount",
+            "minFeeAmount",
+            "maxFeeAmount",
+            "currency",
+            "priority",
+            "startsAt",
+            "endsAt",
+            "isActive",
+            "metadata",
+        )
+        extra_kwargs = {
+            "rate": {"required": False},
+            "currency": {"required": False},
+            "priority": {"required": False, "min_value": 0},
+            "metadata": {"required": False},
+        }
+
+    def validate_code(self, value: str) -> str:
+        return value.strip().lower()
+
+
+class PaymentAdminCommissionPolicyListCreateView(PaymentAdminListCreateAPIView):
+    read_serializer_class = PaymentAdminCommissionPolicySerializer
+    write_serializer_class = PaymentAdminCommissionPolicyWriteSerializer
+
+    def get_queryset(self):
+        queryset = PaymentCommissionPolicy.objects.order_by("-priority", "code")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="productType",
+            field="product_type",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="sourceType",
+            field="source_type",
+        )
+        is_active = self.request.query_params.get("isActive")
+        if is_active in {"true", "false"}:
+            queryset = queryset.filter(is_active=is_active == "true")
+        code = self.request.query_params.get("code")
+        if code:
+            queryset = queryset.filter(code__icontains=code)
+        return queryset[: self.get_limit()]
+
+
+class PaymentAdminCommissionPolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
+    queryset = PaymentCommissionPolicy.objects.all()
+    read_serializer_class = PaymentAdminCommissionPolicySerializer
+    write_serializer_class = PaymentAdminCommissionPolicyWriteSerializer
+    lookup_url_kwarg = "policy_uuid"
+
+
+class PaymentAdminProviderFeePolicyListCreateView(PaymentAdminListCreateAPIView):
+    read_serializer_class = PaymentAdminProviderFeePolicySerializer
+    write_serializer_class = PaymentAdminProviderFeePolicyWriteSerializer
+
+    def get_queryset(self):
+        queryset = PaymentProviderFeePolicy.objects.order_by("-priority", "code")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="provider",
+            field="provider",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="productType",
+            field="product_type",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="sourceType",
+            field="source_type",
+        )
+        is_active = self.request.query_params.get("isActive")
+        if is_active in {"true", "false"}:
+            queryset = queryset.filter(is_active=is_active == "true")
+        code = self.request.query_params.get("code")
+        if code:
+            queryset = queryset.filter(code__icontains=code)
+        return queryset[: self.get_limit()]
+
+
+class PaymentAdminProviderFeePolicyDetailView(PaymentAdminRetrieveUpdateAPIView):
+    queryset = PaymentProviderFeePolicy.objects.all()
+    read_serializer_class = PaymentAdminProviderFeePolicySerializer
+    write_serializer_class = PaymentAdminProviderFeePolicyWriteSerializer
+    lookup_url_kwarg = "policy_uuid"

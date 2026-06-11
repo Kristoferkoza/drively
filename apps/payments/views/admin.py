@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ..admin_api import filter_queryset_by_param, get_payment_admin_list_limit
 from ..exceptions import PaymentCheckoutError
 from ..models import (
     PaymentCheckoutSession,
@@ -27,9 +28,6 @@ from ..serializers import (
     PaymentSubscriptionSerializer,
     serialize_payment_operations_summary,
 )
-
-PAYMENT_ADMIN_LIST_DEFAULT_LIMIT = 50
-PAYMENT_ADMIN_LIST_MAX_LIMIT = 200
 
 
 class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
@@ -280,18 +278,3 @@ def get_admin_checkout_session_queryset():
         "promotion_redemptions__bonus_entitlement",
         "complaints",
     )
-
-
-def get_payment_admin_list_limit(request) -> int:
-    try:
-        requested_limit = int(request.query_params.get("limit", PAYMENT_ADMIN_LIST_DEFAULT_LIMIT))
-    except (TypeError, ValueError):
-        return PAYMENT_ADMIN_LIST_DEFAULT_LIMIT
-    return max(1, min(requested_limit, PAYMENT_ADMIN_LIST_MAX_LIMIT))
-
-
-def filter_queryset_by_param(queryset, request, *, param: str, field: str):
-    value = request.query_params.get(param)
-    if value:
-        return queryset.filter(**{field: value})
-    return queryset

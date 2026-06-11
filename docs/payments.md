@@ -84,6 +84,12 @@ Widoki API są pakietem `apps/payments/views/`, żeby publiczne endpointy użytk
 - `apps/payments/views/billing.py` - dokumenty sprzedaży użytkownika,
 - `apps/payments/views/webhooks.py` - demo-webhook operatora.
 
+Administracyjne endpointy katalogu i promocji również są rozbite na pakiety, bo rosną niezależnie od publicznych widoków checkoutu:
+
+- `apps/payments/admin_catalog_views/` - administracja produktami, cenami, politykami prowizji, politykami opłat operatora, kontami sprzedawców i payoutami,
+- `apps/payments/admin_promotion_views/` - administracja kodami promocyjnymi i historią ich użycia,
+- `apps/payments/admin_api.py` - wspólne helpery limitowania list i filtrowania query params używane przez administracyjne widoki płatności.
+
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 
 ## Produkty MVP

@@ -1,0 +1,144 @@
+from rest_framework import serializers
+
+from apps.payments.admin_api import filter_queryset_by_param
+from apps.payments.choices import PaymentBillingPeriod
+from apps.payments.models import PaymentPrice, PaymentProduct
+
+from .base import (
+    ImmutableCodeUpdateMixin,
+    PaymentAdminListCreateAPIView,
+    PaymentAdminRetrieveUpdateAPIView,
+)
+
+
+class PaymentAdminPriceSerializer(serializers.ModelSerializer):
+    productCode = serializers.CharField(source="product.code")
+    productName = serializers.CharField(source="product.name")
+    billingPeriod = serializers.CharField(source="billing_period")
+    durationDays = serializers.IntegerField(source="duration_days", allow_null=True)
+    platformCommissionRate = serializers.DecimalField(
+        source="platform_commission_rate",
+        max_digits=5,
+        decimal_places=2,
+        coerce_to_string=False,
+    )
+    isActive = serializers.BooleanField(source="is_active")
+    sortOrder = serializers.IntegerField(source="sort_order")
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = PaymentPrice
+        fields = (
+            "uuid",
+            "productCode",
+            "productName",
+            "code",
+            "label",
+            "amount",
+            "currency",
+            "billingPeriod",
+            "durationDays",
+            "platformCommissionRate",
+            "isActive",
+            "sortOrder",
+            "metadata",
+            "createdAt",
+            "updatedAt",
+        )
+
+
+class PaymentAdminPriceWriteSerializer(ImmutableCodeUpdateMixin, serializers.ModelSerializer):
+    productCode = serializers.CharField(write_only=True)
+    billingPeriod = serializers.ChoiceField(
+        source="billing_period",
+        choices=PaymentBillingPeriod.choices,
+        required=False,
+    )
+    durationDays = serializers.IntegerField(
+        source="duration_days",
+        min_value=1,
+        allow_null=True,
+        required=False,
+    )
+    platformCommissionRate = serializers.DecimalField(
+        source="platform_commission_rate",
+        max_digits=5,
+        decimal_places=2,
+        coerce_to_string=False,
+    )
+    isActive = serializers.BooleanField(source="is_active", required=False)
+    sortOrder = serializers.IntegerField(source="sort_order", min_value=0, required=False)
+
+    class Meta:
+        model = PaymentPrice
+        fields = (
+            "productCode",
+            "code",
+            "label",
+            "amount",
+            "currency",
+            "billingPeriod",
+            "durationDays",
+            "platformCommissionRate",
+            "isActive",
+            "sortOrder",
+            "metadata",
+        )
+        extra_kwargs = {
+            "amount": {"min_value": 0},
+            "currency": {"required": False},
+            "metadata": {"required": False},
+        }
+
+    def validate_code(self, value: str) -> str:
+        return value.strip().lower()
+
+    def validate_productCode(self, value: str) -> str:
+        if not PaymentProduct.objects.filter(code=value).exists():
+            raise serializers.ValidationError("Nie znaleziono produktu o podanym kodzie.")
+        return value
+
+    def validate(self, attrs):
+        product_code = attrs.pop("productCode", None)
+        if product_code:
+            attrs["product"] = PaymentProduct.objects.get(code=product_code)
+        return attrs
+
+
+class PaymentAdminPriceListCreateView(PaymentAdminListCreateAPIView):
+    read_serializer_class = PaymentAdminPriceSerializer
+    write_serializer_class = PaymentAdminPriceWriteSerializer
+
+    def get_queryset(self):
+        queryset = PaymentPrice.objects.select_related("product").order_by(
+            "product__product_type",
+            "sort_order",
+            "amount",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="productCode",
+            field="product__code",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="billingPeriod",
+            field="billing_period",
+        )
+        is_active = self.request.query_params.get("isActive")
+        if is_active in {"true", "false"}:
+            queryset = queryset.filter(is_active=is_active == "true")
+        code = self.request.query_params.get("code")
+        if code:
+            queryset = queryset.filter(code__icontains=code)
+        return queryset[: self.get_limit()]
+
+
+class PaymentAdminPriceDetailView(PaymentAdminRetrieveUpdateAPIView):
+    queryset = PaymentPrice.objects.select_related("product")
+    read_serializer_class = PaymentAdminPriceSerializer
+    write_serializer_class = PaymentAdminPriceWriteSerializer
+    lookup_url_kwarg = "price_uuid"
