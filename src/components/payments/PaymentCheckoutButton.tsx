@@ -4,31 +4,24 @@ import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
+import { PaymentCheckoutConsent } from '@/components/payments/checkout-button/PaymentCheckoutConsent';
+import { PaymentPromotionCodeField } from '@/components/payments/checkout-button/PaymentPromotionCodeField';
+import {
+    createCheckoutIdempotencyKey,
+    getCheckoutConsents,
+    getCheckoutPayload,
+    getConsentDescription,
+} from '@/components/payments/checkout-button/checkoutHelpers';
+import type { PaymentCheckoutSourceType } from '@/components/payments/checkout-button/types';
 import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPromotionCodePreviewCard';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
-
-const SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    'TERMS_AND_CONDITIONS',
-    'REFUND_POLICY',
-    'DIGITAL_CONTENT_ACCESS',
-    'SUBSCRIPTION_RENEWAL',
-] as const;
-
-const MATERIAL_CHECKOUT_CONSENTS = [
-    'TERMS_AND_CONDITIONS',
-    'REFUND_POLICY',
-    'DIGITAL_CONTENT_ACCESS',
-] as const;
 
 interface PaymentCheckoutButtonProps {
     children: ReactNode;
     priceCode?: string;
-    sourceType?: 'driver_zone_material';
+    sourceType?: PaymentCheckoutSourceType;
     sourceUuid?: string;
     className?: string;
     size?: 'default' | 'sm' | 'xs';
@@ -37,57 +30,6 @@ interface PaymentCheckoutButtonProps {
     requiresConsents?: boolean;
     errorMessage?: string;
 }
-
-const getCheckoutPayload = ({
-    priceCode,
-    sourceType,
-    sourceUuid,
-}: Pick<
-    PaymentCheckoutButtonProps,
-    'priceCode' | 'sourceType' | 'sourceUuid'
->) => {
-    if (priceCode) return { priceCode };
-
-    return {
-        sourceType,
-        sourceUuid,
-    };
-};
-
-const getCheckoutConsents = (
-    sourceType?: PaymentCheckoutButtonProps['sourceType'],
-) => {
-    if (sourceType === 'driver_zone_material') return MATERIAL_CHECKOUT_CONSENTS;
-
-    return SUBSCRIPTION_CHECKOUT_CONSENTS;
-};
-
-const getConsentDescription = (
-    sourceType?: PaymentCheckoutButtonProps['sourceType'],
-) => {
-    if (sourceType === 'driver_zone_material') {
-        return [
-            'Akceptuję regulamin, zasady płatności i rozpoczęcie',
-            'świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu',
-            'dostępu do materiału zwrot nie jest standardowym procesem.',
-        ].join(' ');
-    }
-
-    return [
-        'Akceptuję regulamin, zasady płatności i rozpoczęcie',
-        'świadczenia dostępu cyfrowego. Wiem, że anulowanie',
-        'subskrypcji zatrzymuje kolejne odnowienia, ale nie',
-        'skraca bieżącego opłaconego okresu.',
-    ].join(' ');
-};
-
-const createCheckoutIdempotencyKey = () => {
-    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
-        return `checkout-${crypto.randomUUID()}`;
-    }
-
-    return `checkout-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-};
 
 export const PaymentCheckoutButton = ({
     children,
@@ -117,6 +59,7 @@ export const PaymentCheckoutButton = ({
     const isPromotionPreviewDisabled =
         disabled || isPreviewPending || !promotionCode.trim();
     const consentDescription = getConsentDescription(sourceType);
+    const promotionInputId = `${consentId}-promotion`;
 
     const startCheckout = () => {
         if (requiresConsents && !hasAcceptedConsents) {
@@ -201,55 +144,29 @@ export const PaymentCheckoutButton = ({
     return (
         <div className="space-y-2">
             {requiresConsents && (
-                <div className="flex items-start gap-2 rounded-lg border p-3">
-                    <Checkbox
-                        id={consentId}
-                        checked={hasAcceptedConsents}
-                        onCheckedChange={(checked) => {
-                            setHasAcceptedConsents(checked === true);
-                            setError('');
-                        }}
-                    />
-                    <Label
-                        htmlFor={consentId}
-                        className="text-muted-foreground text-xs leading-relaxed font-normal"
-                    >
-                        {consentDescription}
-                    </Label>
-                </div>
+                <PaymentCheckoutConsent
+                    id={consentId}
+                    checked={hasAcceptedConsents}
+                    description={consentDescription}
+                    onCheckedChange={(checked) => {
+                        setHasAcceptedConsents(checked);
+                        setError('');
+                    }}
+                />
             )}
-            <div className="space-y-1">
-                <Label
-                    htmlFor={`${consentId}-promotion`}
-                    className="text-xs font-normal"
-                >
-                    Kod promocyjny lub bonusowy
-                </Label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                    <Input
-                        id={`${consentId}-promotion`}
-                        value={promotionCode}
-                        onChange={(event) => {
-                            setPromotionCode(event.target.value.toUpperCase());
-                            setPromotionPreview(null);
-                            setError('');
-                        }}
-                        maxLength={40}
-                        placeholder="np. THEORY20"
-                        disabled={isCheckoutPending}
-                    />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full sm:w-auto"
-                        disabled={isPromotionPreviewDisabled}
-                        onClick={previewPromotionCode}
-                    >
-                        {isPreviewPending ? 'Sprawdzam...' : 'Sprawdź'}
-                    </Button>
-                </div>
-            </div>
+            <PaymentPromotionCodeField
+                inputId={promotionInputId}
+                value={promotionCode}
+                disabled={isCheckoutPending}
+                isPreviewPending={isPreviewPending}
+                isPreviewDisabled={isPromotionPreviewDisabled}
+                onChange={(value) => {
+                    setPromotionCode(value);
+                    setPromotionPreview(null);
+                    setError('');
+                }}
+                onPreview={previewPromotionCode}
+            />
             {promotionPreview && (
                 <PaymentPromotionCodePreviewCard preview={promotionPreview} />
             )}

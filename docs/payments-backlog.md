@@ -43,7 +43,7 @@ Część tras istnieje już dla planów teorii, Premium, historii płatności i 
 
 ### 🟡 3. Pełny wspólny checkout
 
-`PaymentCheckoutButton` obsługuje już plany i materiały, przekazuje `idempotencyKey` dla pojedynczej próby kliknięcia oraz wysyła zaakceptowane zgody wymagane przez backend dla subskrypcji i materiałów cyfrowych. Nadal trzeba wydzielić pełny checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
+`PaymentCheckoutButton` obsługuje już plany i materiały, przekazuje `idempotencyKey` dla pojedynczej próby kliknięcia oraz wysyła zaakceptowane zgody wymagane przez backend dla subskrypcji i materiałów cyfrowych. Jego UI jest rozbity na sekcję zgody, pole kodu promocyjnego i helpery w `src/components/payments/checkout-button/*`, więc pełny checkout powinien korzystać z tych samych zasad copy i payloadu zamiast ponownie implementować zgodę oraz podgląd kodu. Nadal trzeba wydzielić pełny checkout podobny do obecnego `CourseCheckout`, ale niezależny od kursów. Powinien obsłużyć:
 
 - produkt jednorazowy,
 - subskrypcję,
