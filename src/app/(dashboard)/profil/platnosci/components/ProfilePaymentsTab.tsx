@@ -97,6 +97,19 @@ const getOrderStatusLabel = (status: PaymentCheckoutSession['orderStatus']) => {
     }
 };
 
+const getBillingDocumentTypeLabel = (
+    documentType: PaymentCheckoutSession['billingDocuments'][number]['documentType'],
+) => {
+    switch (documentType) {
+        case 'RECEIPT':
+            return 'Rachunek';
+        case 'INVOICE':
+            return 'Faktura';
+        default:
+            return documentType;
+    }
+};
+
 const getEntitlementStatusLabel = (status: PaymentEntitlement['status']) => {
     switch (status) {
         case 'ACTIVE':
@@ -256,6 +269,20 @@ const PaymentHistoryCard = ({
                                         },
                                     )}
                                 </p>
+                            )}
+
+                            {session.billingDocuments.length > 0 && (
+                                <div className="text-muted-foreground space-y-1 text-xs">
+                                    {session.billingDocuments.map((document) => (
+                                        <p key={document.uuid}>
+                                            {getBillingDocumentTypeLabel(
+                                                document.documentType,
+                                            )}
+                                            : {document.number} ·{' '}
+                                            {formatDate(document.issueDate)}
+                                        </p>
+                                    ))}
+                                </div>
                             )}
                         </div>
                         <div className="space-y-1 lg:text-right">

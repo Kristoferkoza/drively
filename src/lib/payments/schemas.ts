@@ -197,6 +197,25 @@ export const paymentRefundSchema = z.object({
     createdAt: z.string().min(1),
 });
 
+export const paymentBillingDocumentSchema = z.object({
+    uuid: z.uuid(),
+    checkoutSessionUuid: z.uuid(),
+    orderUuid: z.uuid().nullable(),
+    documentType: z.enum(['RECEIPT', 'INVOICE']),
+    status: z.enum(['ISSUED', 'CANCELLED']),
+    number: z.string().min(1),
+    buyerName: z.string().min(1),
+    buyerTaxId: z.string(),
+    buyerEmail: z.string(),
+    issueDate: z.string().min(1),
+    saleDate: z.string().min(1),
+    amount: z.number().int().nonnegative(),
+    currency: z.string().min(1),
+    providerReference: z.string(),
+    downloadUrl: z.string(),
+    createdAt: z.string().min(1),
+});
+
 export const paymentComplaintSchema = z.object({
     uuid: z.uuid(),
     checkoutSessionUuid: z.uuid(),
@@ -278,6 +297,7 @@ export const paymentCheckoutSessionSchema = z.object({
     refundedAmount: z.number().int().nonnegative(),
     refunds: z.array(paymentRefundSchema),
     acceptedConsents: z.array(paymentCheckoutConsentSchema),
+    billingDocuments: z.array(paymentBillingDocumentSchema),
     complaints: z.array(paymentComplaintSchema),
     latestTransactionStatus: z
         .enum([
@@ -335,6 +355,9 @@ export const paymentSubscriptionSchema = z.object({
 
 export const paymentCheckoutSessionListSchema = z.array(
     paymentCheckoutSessionSchema,
+);
+export const paymentBillingDocumentListSchema = z.array(
+    paymentBillingDocumentSchema,
 );
 export const paymentEntitlementListSchema = z.array(paymentEntitlementSchema);
 export const paymentSubscriptionListSchema = z.array(paymentSubscriptionSchema);
@@ -407,6 +430,9 @@ export type PaymentPromotionCodePreview = z.infer<
 >;
 export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
 export type PaymentRefund = z.infer<typeof paymentRefundSchema>;
+export type PaymentBillingDocument = z.infer<
+    typeof paymentBillingDocumentSchema
+>;
 export type PaymentComplaint = z.infer<typeof paymentComplaintSchema>;
 export type PaymentOperationsSection = z.infer<
     typeof paymentOperationsSectionSchema

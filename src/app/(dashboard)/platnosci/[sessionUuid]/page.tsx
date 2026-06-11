@@ -27,7 +27,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { formatDateTime } from '@/lib/formatters/date';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
     getPaymentCheckoutSession,
@@ -75,6 +75,22 @@ const complaintStatusLabels: Record<
     RESOLVED: 'Rozwiązana',
     REJECTED: 'Odrzucona',
     CANCELLED: 'Anulowana',
+};
+
+const billingDocumentTypeLabels: Record<
+    PaymentCheckoutSession['billingDocuments'][number]['documentType'],
+    string
+> = {
+    RECEIPT: 'Rachunek',
+    INVOICE: 'Faktura',
+};
+
+const billingDocumentStatusLabels: Record<
+    PaymentCheckoutSession['billingDocuments'][number]['status'],
+    string
+> = {
+    ISSUED: 'Wystawiony',
+    CANCELLED: 'Anulowany',
 };
 
 const orderStatusLabels: Record<
@@ -500,6 +516,85 @@ export default async function PaymentResultPage({
                             </CardContent>
                         </Card>
                     )}
+
+                    {session.billingDocuments.length > 0 && (
+                        <Card className="bg-muted/30">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <ReceiptText
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    Dokumenty sprzedaży
+                                </CardTitle>
+                                <CardDescription>
+                                    Rachunki i faktury wystawione dla tego
+                                    checkoutu. W trybie demo zapisujemy numer i
+                                    dane dokumentu bez generowania PDF.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                {session.billingDocuments.map((document) => (
+                                    <div
+                                        key={document.uuid}
+                                        className="bg-background grid gap-2 rounded-lg border p-3 text-sm sm:grid-cols-4"
+                                    >
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Typ
+                                            </p>
+                                            <p className="font-bold">
+                                                {
+                                                    billingDocumentTypeLabels[
+                                                        document.documentType
+                                                    ]
+                                                }
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Numer
+                                            </p>
+                                            <p className="font-bold">
+                                                {document.number}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Data wystawienia
+                                            </p>
+                                            <p className="font-bold">
+                                                {formatDate(document.issueDate)}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">
+                                                Kwota
+                                            </p>
+                                            <p className="font-bold">
+                                                {formatMoney(document.amount, {
+                                                    currency: document.currency,
+                                                })}
+                                            </p>
+                                        </div>
+                                        <p className="text-muted-foreground sm:col-span-4">
+                                            Status:{' '}
+                                            {
+                                                billingDocumentStatusLabels[
+                                                    document.status
+                                                ]
+                                            }
+                                            {' · '}Nabywca: {document.buyerName}
+                                            {document.buyerTaxId
+                                                ? ` · NIP: ${document.buyerTaxId}`
+                                                : ''}
+                                        </p>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
+
 
                     {session.refunds.length > 0 && (
                         <Card className="bg-muted/30">

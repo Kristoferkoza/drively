@@ -5,6 +5,7 @@ import { paymentsApiPaths } from '@/server/api-paths/payments';
 
 import {
     paymentAccessSummarySchema,
+    paymentBillingDocumentListSchema,
     paymentCheckoutSessionListSchema,
     paymentCheckoutSessionSchema,
     paymentComplaintAdminListSchema,
@@ -14,6 +15,7 @@ import {
     paymentPromotionRedemptionListSchema,
     paymentSubscriptionListSchema,
     type PaymentAccessSummary,
+    type PaymentBillingDocument,
     type PaymentCheckoutSession,
     type PaymentComplaint,
     type PaymentEntitlement,
@@ -58,6 +60,19 @@ export const getPaymentCheckoutSessions = async (): Promise<
     return query(
         paymentsApiPaths.checkoutSessions.format(),
         paymentCheckoutSessionListSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getPaymentBillingDocuments = async (): Promise<
+    PaymentBillingDocument[]
+> => {
+    return query(
+        paymentsApiPaths.billingDocuments.format(),
+        paymentBillingDocumentListSchema,
         {
             fallback: [],
             fallbackStatuses: [401, 403, 404],

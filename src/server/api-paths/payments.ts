@@ -2,6 +2,7 @@ import { path } from '@/server/path';
 
 export const paymentsApiPaths = {
     products: path('/api/v1/payments/products/'),
+    billingDocuments: path('/api/v1/payments/billing-documents/'),
     checkoutSessions: path('/api/v1/payments/checkout-sessions/'),
     checkoutSession: path('/api/v1/payments/checkout-sessions/{sessionUuid}/'),
     checkoutSessionComplaints: path(

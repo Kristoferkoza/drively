@@ -29,16 +29,17 @@ Wdrożony frontend obejmuje:
 19. samodzielne kody bonusowe w profilu płatności, np. krótki dostęp Premium bez checkoutu,
 20. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
 21. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
-22. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
-23. prezentację kodu promocyjnego, rabatu, realizacji bonusów i historii wykorzystanych kodów w profilu,
-24. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
-25. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
-26. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
-27. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją supportu i opcjonalnym utworzeniem demo-zwrotu po zaakceptowanej prośbie o zwrot,
-28. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
-29. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`.
+22. prezentację demo-dokumentów sprzedaży na stronie statusu płatności oraz numerów dokumentów w historii profilu,
+23. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
+24. prezentację kodu promocyjnego, rabatu, realizacji bonusów i historii wykorzystanych kodów w profilu,
+25. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
+26. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
+27. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
+28. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją supportu i opcjonalnym utworzeniem demo-zwrotu po zaakceptowanej prośbie o zwrot,
+29. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
+30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`.
 
-Realny operator, faktury, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Checkout z frontendu
 
@@ -140,7 +141,7 @@ Schematy postów w Strefie kierowcy obsługują pola:
 
 Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 
-- historię checkoutów wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem, prowizją Drively i opłatą operatora,
+- historię checkoutów wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem, numerami dokumentów sprzedaży, prowizją Drively i opłatą operatora,
 - aktywne i historyczne uprawnienia wraz ze źródłem nadania, powodem i referencją grantu,
 - subskrypcje teorii oraz premium,
 - datę końca bieżącego okresu,
@@ -166,6 +167,7 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - informację, czy backend nadał dostęp,
 - politykę prowizji, politykę opłaty operatora i ich stawki,
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
+- demo-rachunki i faktury z numerem, datą wystawienia, statusem, kwotą i nabywcą,
 - realizacje kodu promocyjnego i bonusowe uprawnienia, jeśli istnieją,
 - listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
 - listę reklamacji i zgłoszeń płatniczych powiązanych z checkoutem,
@@ -175,6 +177,8 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - formularz samoobsługowego zgłoszenia sprawy płatniczej albo prośby o zwrot,
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
+
+Backend zwraca dokumenty sprzedaży bezpośrednio w `PaymentCheckoutSession.billingDocuments`. Frontend traktuje je jako dane tylko do prezentacji: nie generuje numerów, nie wylicza dat sprzedaży i nie zakłada istnienia pliku PDF, dopóki backend nie zwróci `downloadUrl`.
 
 Formularz zgłoszenia płatniczego wysyła dane przez route handler:
 
