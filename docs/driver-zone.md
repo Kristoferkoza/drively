@@ -129,7 +129,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneContentReportDialog` owns the report-content dialog shown on post details and delegates persistence to `reportDriverZoneContent`.
 - `DriverZoneMySubmissions` owns the author's submission-status cards for `/strefa-kierowcy/moje-zgloszenia`.
 - `DriverZoneModerationStats` owns the staff moderation dashboard summary shared by both moderation pages.
-- `DriverZoneSubmissionModerationQueue` owns the staff cards for pending submissions and delegates publish/request-changes/reject decisions to `resolveDriverZoneSubmission`.
+- `DriverZoneSubmissionModerationQueue` owns the staff queue shell for pending submissions and composes smaller `components/submission-moderation/*` sections for badges, metadata, link actions, long text blocks and publish/request-changes/reject forms. Moderation decisions still delegate to `resolveDriverZoneSubmission`.
 - `DriverZoneModerationQueue` owns the staff moderation cards for open content reports and delegates restore/archive decisions to `resolveDriverZoneReports`.
 - `SavedJobOfferButton` owns the save/remove form for job offers and is rendered from job-offer cards and details.
 
