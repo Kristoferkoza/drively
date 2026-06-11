@@ -10,6 +10,7 @@ from .views import (
     PaymentComplaintListCreateView,
     PaymentDemoWebhookView,
     PaymentEntitlementListView,
+    PaymentOperationsSummaryView,
     PaymentProductListView,
     PaymentPromotionCodePreviewView,
     PaymentPromotionCodeRedeemView,
@@ -54,6 +55,11 @@ urlpatterns = [
         "admin/complaints/<uuid:complaint_uuid>/resolve/",
         PaymentComplaintAdminStatusUpdateView.as_view(),
         name="payment-admin-complaint-status-update",
+    ),
+    path(
+        "admin/operations/",
+        PaymentOperationsSummaryView.as_view(),
+        name="payment-admin-operations-summary",
     ),
     path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
     path(

@@ -40,6 +40,7 @@ from .services import (
     create_driver_zone_material_checkout,
     create_payment_complaint,
     get_latest_transaction_for_session,
+    get_payment_operations_summary,
     get_refundable_amount_for_session,
     get_refunded_amount_for_session,
     get_required_checkout_consents,
@@ -1115,6 +1116,46 @@ class PaymentDemoWebhookSerializer(serializers.Serializer):
             )
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+
+
+class PaymentOperationsTotalsSerializer(serializers.Serializer):
+    pendingCheckoutCount = serializers.IntegerField(min_value=0)
+    overdueCheckoutCount = serializers.IntegerField(min_value=0)
+    staleCheckoutCount = serializers.IntegerField(min_value=0)
+    pendingProviderEventCount = serializers.IntegerField(min_value=0)
+    failedProviderEventCount = serializers.IntegerField(min_value=0)
+    openComplaintCount = serializers.IntegerField(min_value=0)
+    refundAttentionCount = serializers.IntegerField(min_value=0)
+    pastDueSubscriptionCount = serializers.IntegerField(min_value=0)
+    recentFailedCheckoutCount = serializers.IntegerField(min_value=0)
+
+
+class PaymentOperationsSectionSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    title = serializers.CharField()
+    description = serializers.CharField()
+    severity = serializers.ChoiceField(
+        choices=(
+            ("success", "OK"),
+            ("warning", "Ostrzeżenie"),
+            ("critical", "Krytyczne"),
+        )
+    )
+    count = serializers.IntegerField(min_value=0)
+    actionLabel = serializers.CharField(allow_blank=True)
+    actionUrl = serializers.CharField(allow_blank=True)
+
+
+class PaymentOperationsSummarySerializer(serializers.Serializer):
+    generatedAt = serializers.DateTimeField()
+    staleCheckoutMinutes = serializers.IntegerField(min_value=1)
+    recentFailureDays = serializers.IntegerField(min_value=1)
+    totals = PaymentOperationsTotalsSerializer()
+    sections = PaymentOperationsSectionSerializer(many=True)
+
+
+def serialize_payment_operations_summary():
+    return get_payment_operations_summary()
 
 
 class PaymentAccessSummaryResponseSerializer(serializers.Serializer):

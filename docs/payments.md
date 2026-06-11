@@ -19,16 +19,17 @@ Centralny system obejmuje:
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
 10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika, decyzją supportu oraz opcjonalnym demo-zwrotem,
 11. powiadomienia platformowe o utworzeniu zgłoszenia i decyzji supportu w workflow reklamacji płatności,
-12. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
-13. ręczne granty dostępu dla promocji, wsparcia i danych demo,
-14. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
-15. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
-16. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
-17. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
-18. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
-19. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
-20. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
-21. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
+12. staffowy monitoring operacyjny płatności z agregatem przeterminowanych checkoutów, błędnych zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
+13. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
+14. ręczne granty dostępu dla promocji, wsparcia i danych demo,
+15. kody promocyjne (`PaymentPromotionCode`) oraz realizacje (`PaymentPromotionRedemption`) dla rabatów, darmowych checkoutów, bonusowych dostępów i samodzielnych grantów,
+16. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
+17. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
+18. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
+19. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+20. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
+21. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
+22. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
 Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, pełnej polityki reklamacyjnej ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
 
@@ -170,6 +171,8 @@ Zgłoszenie płatnicze albo reklamacyjne powiązane z checkoutem:
 ```
 
 `PaymentComplaint` jest audytowalnym kanałem zgłoszenia użytkownika do supportu. Kwota jest zapisywana w najmniejszej jednostce waluty checkoutu, a dostęp do endpointów użytkownika jest ograniczony do właściciela sesji. Użytkownik może anulować zgłoszenie w statusie `NEW` albo `IN_REVIEW`, a staff może przeglądać kolejkę administracyjną i oznaczać sprawy jako `IN_REVIEW`, `RESOLVED`, `REJECTED` albo `CANCELLED` z notatką decyzji. Przy zaakceptowanej prośbie o zwrot staff może od razu utworzyć demo-zwrot w dostępnym limicie płatności; rekord `PaymentComplaint.refund` wiąże decyzję reklamacyjną z `PaymentRefund`. Zmiany statusu zapisują `handled_by`, `handled_at`, `resolved_at` dla statusów końcowych oraz zdarzenie audytowe `COMPLAINT_UPDATED`. Utworzenie zgłoszenia tworzy też powiadomienie platformowe dla użytkownika i staffu, a decyzja supportu powiadamia właściciela płatności linkiem do szczegółów checkoutu.
+
+Endpoint `GET /api/v1/payments/admin/operations/` jest staffowym agregatem monitoringu operacyjnego. Zwraca sekcje z licznikami przeterminowanych checkoutów oczekujących, checkoutów oczekujących zbyt długo, błędnych i nieprzetworzonych zdarzeń operatora, otwartych reklamacji, zwrotów w statusie `PENDING`/`FAILED`, subskrypcji `PAST_DUE` oraz ostatnich odrzuconych płatności. Ten widok nie zmienia stanu płatności; wskazuje, które procesy wymagają uruchomienia komendy, sprawdzenia operatora albo obsługi supportu.
 
 Backend wymaga zgód dla subskrypcji i materiałów cyfrowych tworzonych przez publiczny endpoint checkoutu. Definicje wymaganych zgód są zwracane także przy produktach jako `requiredConsents`, a zaakceptowane zgody są utrwalane jako `PaymentCheckoutConsent` z wersją, treścią komunikatu, datą, user agentem i adresem IP.
 

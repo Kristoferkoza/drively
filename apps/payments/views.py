@@ -19,6 +19,7 @@ from .serializers import (
     PaymentComplaintCreateSerializer,
     PaymentComplaintSerializer,
     PaymentComplaintStatusUpdateSerializer,
+    PaymentOperationsSummarySerializer,
     PaymentDemoWebhookSerializer,
     PaymentEntitlementSerializer,
     PaymentProductSerializer,
@@ -30,6 +31,7 @@ from .serializers import (
     PaymentSubscriptionCancelSerializer,
     PaymentSubscriptionSerializer,
     serialize_payment_access_summary,
+    serialize_payment_operations_summary,
 )
 from .services import (
     PaymentCheckoutError,
@@ -313,6 +315,16 @@ class PaymentComplaintAdminStatusUpdateView(APIView):
         complaint = serializer.save()
         response_serializer = PaymentComplaintSerializer(complaint)
         return Response(response_serializer.data)
+
+
+class PaymentOperationsSummaryView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def get(self, request):
+        serializer = PaymentOperationsSummarySerializer(
+            serialize_payment_operations_summary()
+        )
+        return Response(serializer.data)
 
 
 class PaymentEntitlementListView(generics.ListAPIView):
