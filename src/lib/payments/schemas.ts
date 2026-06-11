@@ -109,7 +109,13 @@ export const paymentPromotionCodeSnapshotSchema = z.object({
     discountAmount: z.number().int().nonnegative().optional().default(0),
     bonusEntitlementCode: z.string().optional().default(''),
     bonusEntitlementLabel: z.string().optional().default(''),
-    bonusDurationDays: z.number().int().positive().nullable().optional().default(null),
+    bonusDurationDays: z
+        .number()
+        .int()
+        .positive()
+        .nullable()
+        .optional()
+        .default(null),
     requiresPurchase: z.boolean().optional().default(false),
     restrictions: paymentPromotionCodeRestrictionsSchema
         .optional()

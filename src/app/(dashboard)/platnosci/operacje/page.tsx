@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { Activity, AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react';
+import {
+    Activity,
+    AlertTriangle,
+    CheckCircle2,
+    ExternalLink,
+} from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
