@@ -60,6 +60,18 @@ Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycl
 - `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,
 - `apps/payments/exceptions.py` - wspólny wyjątek domenowy płatności.
 
+Modele Django są pakietem `apps/payments/models/`, żeby katalog, checkouty, zamówienia i rozliczenia nie rosły w jednym pliku. Publiczny import `from apps.payments.models import ...` pozostaje punktem wejścia dla reszty aplikacji. Podział obejmuje:
+
+- `apps/payments/models/catalog.py` - produkty, ceny oraz polityki prowizji i opłat operatora,
+- `apps/payments/models/checkouts.py` - sesje checkoutu, transakcje, zgody checkoutu i zdarzenia operatora,
+- `apps/payments/models/orders.py` - zamówienia oraz pozycje zamówień,
+- `apps/payments/models/refunds.py` - zwroty,
+- `apps/payments/models/billing.py` - dokumenty sprzedaży,
+- `apps/payments/models/promotions.py` - kody promocyjne i redempcje,
+- `apps/payments/models/complaints.py` - zgłoszenia płatnicze i reklamacje,
+- `apps/payments/models/access.py` - uprawnienia i subskrypcje,
+- `apps/payments/models/sellers.py` - konta sprzedawców i payouty.
+
 Serializery API są osobnym pakietem `apps/payments/serializers/`, żeby definicje requestów i odpowiedzi nie rosły w jednym pliku. Podział obejmuje:
 
 - `apps/payments/serializers/base.py` - podstawowe serializery modeli płatności używane w wielu odpowiedziach,
