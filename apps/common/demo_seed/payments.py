@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from apps.payments.billing_documents import issue_demo_billing_document_for_session
 from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentPayoutStatus,
@@ -24,7 +25,6 @@ from apps.payments.services import (
     calculate_provider_fee,
     ensure_order_for_session,
     ensure_school_seller_account,
-    issue_demo_billing_document_for_session,
     record_provider_event,
 )
 from apps.schools.models import CoursePayment, CoursePaymentStatus

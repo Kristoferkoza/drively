@@ -15,7 +15,6 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from apps.payments.choices import (
     CheckoutSessionStatus,
-    PaymentBillingDocumentType,
     PaymentCheckoutConsentType,
     PaymentOrderStatus,
     PaymentPromotionDiscountType,
@@ -59,22 +58,13 @@ from apps.schools.models import (
     SchoolCourseOffer,
 )
 from tests.helpers.schools import get_category
+from tests.payments.helpers import (
+    authenticated_client,
+    material_checkout_payload,
+    subscription_checkout_payload,
+)
 
 pytestmark = pytest.mark.django_db
-
-
-SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-]
-
-MATERIAL_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-]
 
 
 def create_paid_driver_zone_material(
@@ -102,28 +92,6 @@ def create_paid_driver_zone_material(
         published_at=timezone.now(),
     )
 
-
-def subscription_checkout_payload(price_code: str, **overrides):
-    return {
-        "priceCode": price_code,
-        "acceptedConsents": SUBSCRIPTION_CHECKOUT_CONSENTS,
-        **overrides,
-    }
-
-
-def material_checkout_payload(source_uuid, **overrides):
-    return {
-        "sourceType": "driver_zone_material",
-        "sourceUuid": str(source_uuid),
-        "acceptedConsents": MATERIAL_CHECKOUT_CONSENTS,
-        **overrides,
-    }
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def test_payment_products_list_exposes_theory_and_premium_plans(user):
@@ -184,62 +152,6 @@ def test_checkout_session_for_theory_plan_grants_entitlement(user):
         code=THEORY_ACCESS_ENTITLEMENT,
         expires_at__gt=timezone.now(),
     ).exists()
-
-
-def test_successful_checkout_issues_demo_billing_document(user):
-    response = authenticated_client(user).post(
-        "/api/v1/payments/checkout-sessions/",
-        subscription_checkout_payload("theory-monthly"),
-        format="json",
-    )
-
-    assert response.status_code == 201
-    assert len(response.data["billingDocuments"]) == 1
-    document_data = response.data["billingDocuments"][0]
-    assert document_data["documentType"] == PaymentBillingDocumentType.RECEIPT
-    assert document_data["status"] == "ISSUED"
-    assert document_data["amount"] == response.data["amount"]
-    assert document_data["currency"] == "PLN"
-    assert document_data["buyerEmail"] == user.email
-    assert document_data["number"].startswith("DRV/R/")
-
-    document = PaymentBillingDocument.objects.get(uuid=document_data["uuid"])
-    assert str(document.checkout_session.uuid) == response.data["uuid"]
-    assert document.order is not None
-    assert str(document.order.uuid) == str(response.data["orderUuid"])
-    assert document.metadata["demoDocument"] is True
-    assert PaymentProviderEvent.objects.filter(
-        checkout_session=document.checkout_session,
-        event_type=PaymentProviderEventType.BILLING_DOCUMENT_ISSUED,
-    ).exists()
-
-
-def test_billing_documents_list_is_scoped_to_authenticated_user(user):
-    other_user = user.__class__.objects.create_user(
-        email="other-driver@example.com",
-        password="StrongPass123!",
-    )
-    client = authenticated_client(user)
-    first_response = client.post(
-        "/api/v1/payments/checkout-sessions/",
-        subscription_checkout_payload("theory-monthly"),
-        format="json",
-    )
-    other_response = authenticated_client(other_user).post(
-        "/api/v1/payments/checkout-sessions/",
-        subscription_checkout_payload("theory-monthly"),
-        format="json",
-    )
-
-    assert first_response.status_code == 201
-    assert other_response.status_code == 201
-
-    response = client.get("/api/v1/payments/billing-documents/")
-
-    assert response.status_code == 200
-    assert {item["uuid"] for item in response.data} == {
-        first_response.data["billingDocuments"][0]["uuid"],
-    }
 
 
 def test_failed_checkout_session_does_not_grant_entitlement(user):

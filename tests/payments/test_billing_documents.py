@@ -1,0 +1,66 @@
+import pytest
+
+from apps.payments.choices import (
+    PaymentBillingDocumentType,
+    PaymentProviderEventType,
+)
+from apps.payments.models import PaymentBillingDocument, PaymentProviderEvent
+from tests.payments.helpers import authenticated_client, subscription_checkout_payload
+
+pytestmark = pytest.mark.django_db
+
+
+def test_successful_checkout_issues_demo_billing_document(user):
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert len(response.data["billingDocuments"]) == 1
+    document_data = response.data["billingDocuments"][0]
+    assert document_data["documentType"] == PaymentBillingDocumentType.RECEIPT
+    assert document_data["status"] == "ISSUED"
+    assert document_data["amount"] == response.data["amount"]
+    assert document_data["currency"] == "PLN"
+    assert document_data["buyerEmail"] == user.email
+    assert document_data["number"].startswith("DRV/R/")
+
+    document = PaymentBillingDocument.objects.get(uuid=document_data["uuid"])
+    assert str(document.checkout_session.uuid) == response.data["uuid"]
+    assert document.order is not None
+    assert str(document.order.uuid) == str(response.data["orderUuid"])
+    assert document.metadata["demoDocument"] is True
+    assert PaymentProviderEvent.objects.filter(
+        checkout_session=document.checkout_session,
+        event_type=PaymentProviderEventType.BILLING_DOCUMENT_ISSUED,
+    ).exists()
+
+
+def test_billing_documents_list_is_scoped_to_authenticated_user(user):
+    other_user = user.__class__.objects.create_user(
+        email="other-driver@example.com",
+        password="StrongPass123!",
+    )
+    client = authenticated_client(user)
+    first_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+    other_response = authenticated_client(other_user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+
+    assert first_response.status_code == 201
+    assert other_response.status_code == 201
+
+    response = client.get("/api/v1/payments/billing-documents/")
+
+    assert response.status_code == 200
+    assert {item["uuid"] for item in response.data} == {
+        first_response.data["billingDocuments"][0]["uuid"],
+    }
