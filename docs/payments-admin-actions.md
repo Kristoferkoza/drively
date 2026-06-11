@@ -18,6 +18,8 @@ GET /api/v1/payments/admin/provider-events/
 
 Obsługiwane są podstawowe filtry operacyjne, między innymi `status`, `userEmail`, `productCode`, `sourceType`, `provider`, `eventType` oraz `code` dla uprawnień. Listy mają służyć do szybkiej diagnostyki i ręcznego rozstrzygania spraw, a nie do publicznej historii płatności użytkownika.
 
+Katalog produktów i cen, polityki prowizji/opłat operatora, konta sprzedających oraz providerowe payouty mają osobny kontrakt opisany w `docs/payments-admin-catalog.md`.
+
 ## Ręczne rozstrzygnięcie checkoutu
 
 Endpoint:

@@ -1,5 +1,19 @@
 from django.urls import path
 
+from .admin_catalog_views import (
+    PaymentAdminCommissionPolicyDetailView,
+    PaymentAdminCommissionPolicyListCreateView,
+    PaymentAdminPayoutDetailView,
+    PaymentAdminPayoutListCreateView,
+    PaymentAdminPriceDetailView,
+    PaymentAdminPriceListCreateView,
+    PaymentAdminProductDetailView,
+    PaymentAdminProductListCreateView,
+    PaymentAdminProviderFeePolicyDetailView,
+    PaymentAdminProviderFeePolicyListCreateView,
+    PaymentAdminSellerAccountDetailView,
+    PaymentAdminSellerAccountListCreateView,
+)
 from .admin_promotion_views import (
     PaymentAdminPromotionCodeDetailView,
     PaymentAdminPromotionCodeListCreateView,
@@ -61,6 +75,66 @@ urlpatterns = [
         name="payment-complaint-cancel",
     ),
 
+    path(
+        "admin/products/",
+        PaymentAdminProductListCreateView.as_view(),
+        name="payment-admin-product-list-create",
+    ),
+    path(
+        "admin/products/<uuid:product_uuid>/",
+        PaymentAdminProductDetailView.as_view(),
+        name="payment-admin-product-detail",
+    ),
+    path(
+        "admin/prices/",
+        PaymentAdminPriceListCreateView.as_view(),
+        name="payment-admin-price-list-create",
+    ),
+    path(
+        "admin/prices/<uuid:price_uuid>/",
+        PaymentAdminPriceDetailView.as_view(),
+        name="payment-admin-price-detail",
+    ),
+    path(
+        "admin/commission-policies/",
+        PaymentAdminCommissionPolicyListCreateView.as_view(),
+        name="payment-admin-commission-policy-list-create",
+    ),
+    path(
+        "admin/commission-policies/<uuid:policy_uuid>/",
+        PaymentAdminCommissionPolicyDetailView.as_view(),
+        name="payment-admin-commission-policy-detail",
+    ),
+    path(
+        "admin/provider-fee-policies/",
+        PaymentAdminProviderFeePolicyListCreateView.as_view(),
+        name="payment-admin-provider-fee-policy-list-create",
+    ),
+    path(
+        "admin/provider-fee-policies/<uuid:policy_uuid>/",
+        PaymentAdminProviderFeePolicyDetailView.as_view(),
+        name="payment-admin-provider-fee-policy-detail",
+    ),
+    path(
+        "admin/seller-accounts/",
+        PaymentAdminSellerAccountListCreateView.as_view(),
+        name="payment-admin-seller-account-list-create",
+    ),
+    path(
+        "admin/seller-accounts/<uuid:seller_account_uuid>/",
+        PaymentAdminSellerAccountDetailView.as_view(),
+        name="payment-admin-seller-account-detail",
+    ),
+    path(
+        "admin/payouts/<uuid:payout_uuid>/",
+        PaymentAdminPayoutDetailView.as_view(),
+        name="payment-admin-payout-detail",
+    ),
+    path(
+        "admin/payouts/",
+        PaymentAdminPayoutListCreateView.as_view(),
+        name="payment-admin-payout-list-create",
+    ),
     path(
         "admin/checkout-sessions/",
         PaymentAdminCheckoutSessionListView.as_view(),
