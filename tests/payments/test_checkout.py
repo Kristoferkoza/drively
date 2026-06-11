@@ -75,6 +75,32 @@ MATERIAL_CHECKOUT_CONSENTS = [
 ]
 
 
+def create_paid_driver_zone_material(
+    *,
+    title: str,
+    is_premium_included: bool,
+) -> DriverZonePost:
+    return DriverZonePost.objects.create(
+        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+        status=DriverZonePostStatus.PUBLISHED,
+        title=title,
+        excerpt=f"Preview materiału: {title}",
+        content=f"Pełna treść materiału premium: {title}. " * 5,
+        material_type=DriverZoneMaterialType.ARTICLE,
+        learning_category=DriverZoneLearningCategory.PRACTICAL_EXAM,
+        course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
+        price_type=DriverZoneMaterialPriceType.PAID,
+        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
+        estimated_learning_minutes=35,
+        learning_goal="Przećwiczyć konkretny problem przed egzaminem praktycznym.",
+        price_amount=39,
+        price_currency="PLN",
+        is_drively_intermediated=True,
+        is_premium_included=is_premium_included,
+        published_at=timezone.now(),
+    )
+
+
 def subscription_checkout_payload(price_code: str, **overrides):
     return {
         "priceCode": price_code,
@@ -1036,6 +1062,39 @@ def test_premium_checkout_grants_premium_and_theory_access(user):
     assert {
         entitlement.code for entitlement in PaymentEntitlement.objects.filter(user=user)
     } == {PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT}
+
+
+def test_premium_checkout_unlocks_only_included_driver_zone_materials(user):
+    included_post = create_paid_driver_zone_material(
+        title="Materiał objęty Drively Premium",
+        is_premium_included=True,
+    )
+    standalone_post = create_paid_driver_zone_material(
+        title="Materiał sprzedawany tylko osobno",
+        is_premium_included=False,
+    )
+
+    client = authenticated_client(user)
+    response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("premium-yearly"),
+        format="json",
+    )
+
+    included_response = client.get(f"/api/v1/driver-zone/posts/{included_post.uuid}/")
+    standalone_response = client.get(
+        f"/api/v1/driver-zone/posts/{standalone_post.uuid}/",
+    )
+
+    assert response.status_code == 201
+    assert included_response.status_code == 200
+    assert included_response.data["isPremiumIncluded"] is True
+    assert included_response.data["hasAccess"] is True
+    assert included_response.data["content"] == included_post.content
+    assert standalone_response.status_code == 200
+    assert standalone_response.data["isPremiumIncluded"] is False
+    assert standalone_response.data["hasAccess"] is False
+    assert standalone_response.data["content"] == standalone_post.excerpt
 
 
 def test_driver_zone_material_checkout_grants_lifetime_access(user):

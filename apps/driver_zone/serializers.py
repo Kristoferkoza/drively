@@ -786,6 +786,7 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
     isDrivelyIntermediated = serializers.BooleanField(
         source="is_drively_intermediated",
     )
+    isPremiumIncluded = serializers.BooleanField(source="is_premium_included")
     requiresPayment = serializers.SerializerMethodField()
     hasAccess = serializers.SerializerMethodField()
     paymentSourceType = serializers.SerializerMethodField()
@@ -908,6 +909,7 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
             "priceCurrency",
             "purchaseUrl",
             "isDrivelyIntermediated",
+            "isPremiumIncluded",
             "requiresPayment",
             "hasAccess",
             "paymentSourceType",
@@ -1046,7 +1048,11 @@ class DriverZoneModerationSubmissionSerializer(serializers.ModelSerializer):
         if not request or not request.user.is_authenticated:
             return False
 
-        return user_has_driver_zone_material_access(request.user, str(post.uuid))
+        return user_has_driver_zone_material_access(
+            request.user,
+            str(post.uuid),
+            premium_included=post.is_premium_included,
+        )
 
     def get_paymentSourceType(self, post):
         if not self.get_requiresPayment(post):
@@ -1266,6 +1272,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
     isDrivelyIntermediated = serializers.BooleanField(
         source="is_drively_intermediated",
     )
+    isPremiumIncluded = serializers.BooleanField(source="is_premium_included")
     requiresPayment = serializers.SerializerMethodField()
     hasAccess = serializers.SerializerMethodField()
     paymentSourceType = serializers.SerializerMethodField()
@@ -1394,6 +1401,7 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "priceCurrency",
             "purchaseUrl",
             "isDrivelyIntermediated",
+            "isPremiumIncluded",
             "requiresPayment",
             "hasAccess",
             "paymentSourceType",
@@ -1459,7 +1467,11 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         if not request or not request.user.is_authenticated:
             return False
 
-        return user_has_driver_zone_material_access(request.user, str(post.uuid))
+        return user_has_driver_zone_material_access(
+            request.user,
+            str(post.uuid),
+            premium_included=post.is_premium_included,
+        )
 
     def get_paymentSourceType(self, post):
         if not self.get_requiresPayment(post):

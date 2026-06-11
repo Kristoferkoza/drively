@@ -114,6 +114,7 @@ def get_demo_material_metadata(item):
         "price_currency": item.get("price_currency", "PLN"),
         "purchase_url": item.get("purchase_url", ""),
         "is_drively_intermediated": item.get("is_drively_intermediated", False),
+        "is_premium_included": item.get("is_premium_included", False),
         "commercial_label": item.get("commercial_label", ""),
         "author_role": item.get("author_role", "Instruktor nauki jazdy"),
         "author_city": item.get("author_city", "Warszawa"),
@@ -243,6 +244,7 @@ def create_demo_driver_zone_posts(
                 "price_currency": material_metadata.get("price_currency", ""),
                 "purchase_url": material_metadata.get("purchase_url", ""),
                 "is_drively_intermediated": material_metadata.get("is_drively_intermediated", False),
+                "is_premium_included": material_metadata.get("is_premium_included", False),
                 "commercial_label": item.get(
                     "commercial_label",
                     DriverZoneCommercialLabel.EXTERNAL_OFFER

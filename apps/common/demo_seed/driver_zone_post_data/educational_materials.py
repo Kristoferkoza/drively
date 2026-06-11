@@ -110,6 +110,7 @@ def build_demo_educational_material_posts(
             "purchase_url": "https://example.com/materialy/parkowanie-rownolegle/premium",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
             "is_drively_intermediated": True,
+            "is_premium_included": True,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (
@@ -822,6 +823,7 @@ def build_demo_educational_material_posts(
             "purchase_url": "https://example.com/materialy/pakiet-teoria-kat-b/kup",
             "commercial_label": DriverZoneCommercialLabel.PROMOTED,
             "is_drively_intermediated": True,
+            "is_premium_included": True,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (
@@ -905,6 +907,7 @@ def build_demo_educational_material_posts(
             "purchase_url": "https://example.com/materialy/stres-egzaminacyjny/freemium",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
             "is_drively_intermediated": True,
+            "is_premium_included": True,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (

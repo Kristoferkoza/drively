@@ -149,6 +149,7 @@ class DriverZonePost(models.Model):
     price_currency = models.CharField(max_length=3, blank=True)
     purchase_url = models.URLField(blank=True)
     is_drively_intermediated = models.BooleanField(default=False)
+    is_premium_included = models.BooleanField(default=False)
     commercial_label = models.CharField(
         max_length=32,
         choices=DriverZoneCommercialLabel.choices,
