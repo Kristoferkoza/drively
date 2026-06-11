@@ -132,7 +132,7 @@ export const PaymentComplaintForm = ({
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="payment-complaint-amount">
-                        Kwota zwrotu opcjonalnie
+                        Kwota zwrotu (opcjonalnie)
                     </Label>
                     <Input
                         id="payment-complaint-amount"
@@ -177,7 +177,7 @@ export const PaymentComplaintForm = ({
             </div>
             <div className="space-y-2">
                 <Label htmlFor="payment-complaint-email">
-                    E-mail kontaktowy opcjonalnie
+                    E-mail kontaktowy (opcjonalnie)
                 </Label>
                 <Input
                     id="payment-complaint-email"
@@ -187,7 +187,7 @@ export const PaymentComplaintForm = ({
                         setContactEmail(event.target.value);
                         setError('');
                     }}
-                    placeholder="gdy odpowiedź ma trafić na inny adres"
+                    placeholder="Gdy odpowiedź ma trafić na inny adres"
                 />
             </div>
             {error && (

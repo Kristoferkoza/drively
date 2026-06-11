@@ -37,7 +37,8 @@ Wdrożony frontend obejmuje:
 27. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
 28. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją supportu i opcjonalnym utworzeniem demo-zwrotu po zaakceptowanej prośbie o zwrot,
 29. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
-30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`.
+30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
+31. podział strony statusu płatności i zakładki profilu płatności na mniejsze komponenty oraz wspólne słowniki etykiet statusów w `src/lib/payments/labels.ts`.
 
 Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów supportu zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
@@ -141,18 +142,18 @@ Schematy postów w Strefie kierowcy obsługują pola:
 
 Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 
-- historię checkoutów wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem, numerami dokumentów sprzedaży, prowizją Drively i opłatą operatora,
-- aktywne i historyczne uprawnienia wraz ze źródłem nadania, powodem i referencją grantu,
+- historię płatności wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem, numerami dokumentów sprzedaży, prowizją Drively i opłatą operatora,
+- aktywne i historyczne uprawnienia wraz z przyjazną etykietą źródła nadania i powodem,
 - subskrypcje teorii oraz premium,
 - datę końca bieżącego okresu,
 - stan anulowania odnowienia,
 - formularz samodzielnej realizacji kodu bonusowego.
 
-Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, promocji, supportu albo ręcznego grantu nie wygląda tak samo. Przycisk anulowania odnowienia wywołuje backendowy mock endpoint subskrypcji. Dostęp pozostaje aktywny do końca opłaconego okresu, a UI wyraźnie komunikuje brak automatycznego zwrotu przy zwykłym anulowaniu. Po backendowym wygaszeniu subskrypcji profil pokazuje status `EXPIRED`, datę końca okresu i informację, że ponowne wykupienie planu utworzy nowy okres rozliczeniowy. Dzięki temu przepływ pasuje później do realnych subskrypcji z operatorem płatności.
+Lista uprawnień korzysta ze wspólnych etykiet źródeł nadania, dzięki czemu dostęp z płatności, promocji, obsługi klienta albo ręcznego nadania nie wygląda tak samo i nie pokazuje użytkownikowi technicznych referencji. Przycisk anulowania odnowienia przechodzi przez akcję profilu płatności. Dostęp pozostaje aktywny do końca opłaconego okresu, a UI wyraźnie komunikuje brak automatycznego zwrotu przy zwykłym anulowaniu. Po backendowym wygaszeniu subskrypcji profil pokazuje status `EXPIRED`, datę końca okresu i informację, że ponowne wykupienie planu utworzy nowy okres rozliczeniowy. Dzięki temu przepływ pasuje później do realnych subskrypcji z operatorem płatności.
 
 ## Strona statusu płatności
 
-`/platnosci/[sessionUuid]` pobiera status checkoutu z backendu i pokazuje:
+`/platnosci/[sessionUuid]` pobiera pojedynczą sesję płatności z backendu i pokazuje:
 
 - produkt,
 - źródło albo nazwę planu,
@@ -163,20 +164,22 @@ Lista uprawnień pokazuje `grantSource`, dzięki czemu dostęp z checkoutu, prom
 - opłatę operatora,
 - kwotę dla sprzedawcy,
 - ostatni status transakcji operatora,
-- ważność checkoutu,
-- informację, czy backend nadał dostęp,
+- ważność płatności,
+- informację, czy dostęp jest aktywny,
 - politykę prowizji, politykę opłaty operatora i ich stawki,
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
-- demo-rachunki i faktury z numerem, datą wystawienia, statusem, kwotą i nabywcą,
+- rachunki i faktury z numerem, datą wystawienia, statusem, kwotą i nabywcą,
 - realizacje kodu promocyjnego i bonusowe uprawnienia, jeśli istnieją,
 - listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
 - listę reklamacji i zgłoszeń płatniczych powiązanych z checkoutem,
-- datę i autora ostatniej aktualizacji supportu, jeśli backend zwrócił decyzję,
+- datę ostatniej aktualizacji obsługi, jeśli backend zwrócił decyzję,
 - powiązany zwrot przy zgłoszeniu, jeśli support zaakceptował prośbę o zwrot,
 - anulowanie zgłoszeń, które backend oznaczy jako możliwe do anulowania przez użytkownika,
 - formularz samoobsługowego zgłoszenia sprawy płatniczej albo prośby o zwrot,
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
+
+Widok jest podzielony na komponenty sekcji w katalogu `src/app/(dashboard)/platnosci/[sessionUuid]/components`, a statusy i etykiety współdzieli z profilem przez `src/lib/payments/labels.ts`. Komunikaty w UI są pisane językiem użytkownika; techniczne szczegóły integracji zostają w dokumentacji i kodzie serwerowym.
 
 Backend zwraca dokumenty sprzedaży bezpośrednio w `PaymentCheckoutSession.billingDocuments`. Frontend traktuje je jako dane tylko do prezentacji: nie generuje numerów, nie wylicza dat sprzedaży i nie zakłada istnienia pliku PDF, dopóki backend nie zwróci `downloadUrl`.
 
