@@ -36,7 +36,7 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 
 ## Struktura kodu modułu płatności
 
-`apps/payments/services.py` nie jest już miejscem dla workflow płatności. Checkouty, lifecycle sesji, demo-provider i pozostałe obszary domenowe są wydzielone do osobnych modułów, a API, komendy, seed i testy importują je bezpośrednio z tych modułów. Aktualny podział obejmuje:
+Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycle sesji, demo-provider i pozostałe obszary domenowe są wydzielone do osobnych modułów, a API, komendy, seed i testy importują je bezpośrednio z tych modułów. Aktualny podział workflow obejmuje:
 
 - `apps/payments/catalog_sync.py` - synchronizację katalogu produktów, cen oraz polityk prowizji i opłat operatora,
 - `apps/payments/checkouts.py` - tworzenie checkoutów dla cen katalogowych, dynamicznych zakupów, kursów i materiałów Strefy kierowcy,
@@ -59,6 +59,18 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 - `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
 - `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,
 - `apps/payments/exceptions.py` - wspólny wyjątek domenowy płatności.
+
+Serializery API są osobnym pakietem `apps/payments/serializers/`, żeby definicje requestów i odpowiedzi nie rosły w jednym pliku. Podział obejmuje:
+
+- `apps/payments/serializers/base.py` - podstawowe serializery modeli płatności używane w wielu odpowiedziach,
+- `apps/payments/serializers/checkout.py` - tworzenie checkoutów i pełna reprezentacja sesji checkoutu,
+- `apps/payments/serializers/complaints.py` - zgłoszenia płatnicze i decyzje supportu,
+- `apps/payments/serializers/admin.py` - administracyjne akcje ręcznego rozstrzygania i zwrotów,
+- `apps/payments/serializers/promotions.py` - podgląd i realizacja kodów promocyjnych,
+- `apps/payments/serializers/provider_events.py` - demo-webhook oraz zdarzenia operatora,
+- `apps/payments/serializers/subscriptions.py` - subskrypcje i anulowanie odnowienia,
+- `apps/payments/serializers/operations.py` - podsumowanie operacyjne płatności,
+- `apps/payments/serializers/access.py` - podsumowanie dostępu użytkownika.
 
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 
