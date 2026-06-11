@@ -6,6 +6,7 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
     PaymentComplaintStatus,
     PaymentComplaintType,
@@ -28,7 +29,6 @@ from apps.payments.services import (
     create_checkout_session_for_price,
     expire_payment_subscriptions,
     grant_manual_entitlement,
-    sync_payment_catalog,
     update_payment_complaint_status,
 )
 from apps.theory.constants import TOTAL_QUESTIONS

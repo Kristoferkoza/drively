@@ -13,7 +13,7 @@ from apps.payments.choices import (
     PaymentScenario,
 )
 from apps.payments.models import PaymentCheckoutSession, PaymentPayout, PaymentProduct
-from apps.payments.services import ensure_school_seller_account
+from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,

@@ -5,10 +5,10 @@ from django.utils import timezone
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.payments.models import PaymentCheckoutSession
-from apps.payments.services import (
+from apps.payments.seller_accounts import ensure_school_seller_account
+from apps.payments.settlements import (
     build_seller_settlement_details,
     build_seller_settlement_summary,
-    ensure_school_seller_account,
 )
 
 from ..models import CoursePaymentStatus

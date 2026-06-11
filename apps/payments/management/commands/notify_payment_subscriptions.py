@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from apps.payments.services import (
+from apps.payments.notifications import (
     PAYMENT_SUBSCRIPTION_ENDING_SOON_DAYS,
     notify_payment_subscriptions_ending_soon,
 )

@@ -1,27 +1,14 @@
 import uuid
 from dataclasses import dataclass
 from datetime import timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.db import models, transaction
 from django.utils import timezone
-from django.utils.text import slugify
-
-from apps.users.models import (
-    UserNotificationPriority,
-    UserNotificationStatus,
-    UserNotificationType,
-)
-from apps.users.services.notifications import create_user_notification
 
 from .billing_documents import issue_demo_billing_document_for_session
-from .catalog import (
-    get_catalog_items,
-    get_commission_policy_items,
-    get_provider_fee_policy_items,
-)
+from .catalog_sync import get_price_or_raise, get_product_or_raise
 from .choices import (
     CheckoutSessionStatus,
     PaymentAccessMode,
@@ -29,19 +16,13 @@ from .choices import (
     PaymentComplaintStatus,
     PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
-    PaymentOrderStatus,
     PaymentProductType,
     PaymentPromotionDiscountType,
     PaymentPromotionRedemptionStatus,
     PaymentProvider,
     PaymentProviderEventStatus,
     PaymentProviderEventType,
-    PaymentRefundStatus,
     PaymentScenario,
-    PaymentSellerAccountStatus,
-    PaymentSellerAccountType,
-    PaymentSellerOnboardingStatus,
-    PaymentSettlementModel,
     PaymentSubscriptionStatus,
     PaymentTransactionStatus,
 )
@@ -54,42 +35,41 @@ from .constants import (
     THEORY_ACCESS_ENTITLEMENT,
 )
 from .events import build_provider_event_id, record_provider_event
-from .refunds import (
-    get_refundable_amount_for_session,
-    get_refunded_amount_for_session,
-    get_succeeded_refunds_for_session,
-)
+from .exceptions import PaymentCheckoutError
 from .models import (
     PaymentCheckoutConsent,
     PaymentCheckoutSession,
     PaymentCommissionPolicy,
     PaymentComplaint,
     PaymentEntitlement,
-    PaymentOrder,
     PaymentPrice,
     PaymentProduct,
     PaymentPromotionCode,
     PaymentPromotionRedemption,
     PaymentProviderEvent,
     PaymentProviderFeePolicy,
-    PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
     PaymentTransaction,
 )
-from .orders import ensure_order_for_session, get_order_status_for_checkout_status
-from .settlements import (
-    build_seller_settlement_details,
-    build_seller_settlement_summary,
+from .money import calculate_percentage_discount, calculate_platform_fee
+from .notifications import (
+    notify_checkout_terminal_status,
+    notify_payment_complaint_created,
+    notify_payment_complaint_status_updated,
+    notify_payment_subscription_expired,
+)
+from .orders import ensure_order_for_session
+from .refunds import create_demo_refund_for_session
+from .seller_accounts import (
+    ensure_driver_zone_material_seller_account,
+    ensure_school_seller_account,
 )
 
 PAYMENT_COMPLAINT_OPEN_STATUSES = {
     PaymentComplaintStatus.NEW,
     PaymentComplaintStatus.IN_REVIEW,
 }
-
-PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES = 30
-PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS = 7
 
 MANUAL_CHECKOUT_STATUS_EVENT_TYPES = {
     CheckoutSessionStatus.SUCCEEDED: PaymentProviderEventType.CHECKOUT_SUCCEEDED,
@@ -105,170 +85,6 @@ MANUAL_CHECKOUT_TRANSACTION_STATUSES = {
     CheckoutSessionStatus.EXPIRED: PaymentTransactionStatus.EXPIRED,
 }
 
-
-def get_payment_operations_summary(*, now=None) -> dict:
-    current_time = now or timezone.now()
-    stale_checkout_cutoff = current_time - timedelta(
-        minutes=PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES,
-    )
-    recent_failure_cutoff = current_time - timedelta(
-        days=PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS,
-    )
-
-    pending_checkout_statuses = (
-        CheckoutSessionStatus.PENDING,
-        CheckoutSessionStatus.REQUIRES_ACTION,
-    )
-    pending_checkouts = PaymentCheckoutSession.objects.filter(
-        status__in=pending_checkout_statuses,
-    )
-    overdue_checkout_count = pending_checkouts.filter(
-        expires_at__isnull=False,
-        expires_at__lte=current_time,
-    ).count()
-    stale_checkout_count = (
-        pending_checkouts.filter(created_at__lte=stale_checkout_cutoff)
-        .exclude(
-            expires_at__isnull=False,
-            expires_at__lte=current_time,
-        )
-        .count()
-    )
-    pending_provider_event_count = PaymentProviderEvent.objects.filter(
-        status=PaymentProviderEventStatus.PENDING,
-        created_at__lte=stale_checkout_cutoff,
-    ).count()
-    failed_provider_event_count = PaymentProviderEvent.objects.filter(
-        status=PaymentProviderEventStatus.FAILED,
-    ).count()
-    open_complaint_count = PaymentComplaint.objects.filter(
-        status__in=PAYMENT_COMPLAINT_OPEN_STATUSES,
-    ).count()
-    refund_attention_count = PaymentRefund.objects.filter(
-        status__in=(PaymentRefundStatus.PENDING, PaymentRefundStatus.FAILED),
-    ).count()
-    past_due_subscription_count = PaymentSubscription.objects.filter(
-        status=PaymentSubscriptionStatus.PAST_DUE,
-    ).count()
-    recent_failed_checkout_count = PaymentCheckoutSession.objects.filter(
-        status=CheckoutSessionStatus.FAILED,
-        created_at__gte=recent_failure_cutoff,
-    ).count()
-
-    totals = {
-        "pendingCheckoutCount": pending_checkouts.count(),
-        "overdueCheckoutCount": overdue_checkout_count,
-        "staleCheckoutCount": stale_checkout_count,
-        "pendingProviderEventCount": pending_provider_event_count,
-        "failedProviderEventCount": failed_provider_event_count,
-        "openComplaintCount": open_complaint_count,
-        "refundAttentionCount": refund_attention_count,
-        "pastDueSubscriptionCount": past_due_subscription_count,
-        "recentFailedCheckoutCount": recent_failed_checkout_count,
-    }
-
-    sections = [
-        {
-            "code": "OVERDUE_CHECKOUTS",
-            "title": "Przeterminowane checkouty",
-            "description": (
-                "Płatności oczekujące przekroczyły expires_at i powinny zostać "
-                "zamknięte przez expire_payment_checkouts."
-            ),
-            "severity": "critical" if overdue_checkout_count else "success",
-            "count": overdue_checkout_count,
-            "actionLabel": "Uruchom wygaszanie",
-            "actionUrl": "",
-        },
-        {
-            "code": "STALE_CHECKOUTS",
-            "title": "Checkouty oczekujące zbyt długo",
-            "description": (
-                "Płatności w statusie oczekującym dłużej niż "
-                f"{PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES} minut, ale jeszcze "
-                "bez przekroczonego expires_at."
-            ),
-            "severity": "warning" if stale_checkout_count else "success",
-            "count": stale_checkout_count,
-            "actionLabel": "Sprawdź operatora",
-            "actionUrl": "",
-        },
-        {
-            "code": "PROVIDER_EVENTS",
-            "title": "Zdarzenia operatora wymagające uwagi",
-            "description": (
-                "Nieprzetworzone albo błędne zdarzenia operatora mogą blokować "
-                "finalizację płatności, zwrotów albo uprawnień."
-            ),
-            "severity": (
-                "critical"
-                if failed_provider_event_count
-                else "warning"
-                if pending_provider_event_count
-                else "success"
-            ),
-            "count": failed_provider_event_count + pending_provider_event_count,
-            "actionLabel": "Otwórz zdarzenia",
-            "actionUrl": "/admin/payments/paymentproviderevent/",
-        },
-        {
-            "code": "OPEN_COMPLAINTS",
-            "title": "Otwarte reklamacje płatnicze",
-            "description": (
-                "Nowe zgłoszenia i sprawy w weryfikacji powinny być obsługiwane "
-                "z kolejki supportu."
-            ),
-            "severity": "warning" if open_complaint_count else "success",
-            "count": open_complaint_count,
-            "actionLabel": "Otwórz reklamację",
-            "actionUrl": "/platnosci/reklamacje?status=NEW",
-        },
-        {
-            "code": "REFUNDS",
-            "title": "Zwroty wymagające uwagi",
-            "description": (
-                "Zwroty oczekujące albo nieudane wymagają ręcznej weryfikacji "
-                "przed rozliczeniem sprzedawcy."
-            ),
-            "severity": "critical" if refund_attention_count else "success",
-            "count": refund_attention_count,
-            "actionLabel": "Otwórz zwroty",
-            "actionUrl": "/admin/payments/paymentrefund/",
-        },
-        {
-            "code": "PAST_DUE_SUBSCRIPTIONS",
-            "title": "Subskrypcje po nieudanej płatności",
-            "description": (
-                "Subskrypcje w statusie PAST_DUE oznaczają niedopięty scenariusz "
-                "odnowienia lub potrzebę kontaktu z użytkownikiem."
-            ),
-            "severity": "warning" if past_due_subscription_count else "success",
-            "count": past_due_subscription_count,
-            "actionLabel": "Otwórz subskrypcje",
-            "actionUrl": "/admin/payments/paymentsubscription/",
-        },
-        {
-            "code": "RECENT_FAILED_CHECKOUTS",
-            "title": "Odrzucone płatności z ostatnich dni",
-            "description": (
-                "Płatności odrzucone w ostatnich "
-                f"{PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS} dniach pomagają "
-                "wykryć problemy UX lub integracji z operatorem."
-            ),
-            "severity": "warning" if recent_failed_checkout_count else "success",
-            "count": recent_failed_checkout_count,
-            "actionLabel": "Otwórz checkouty",
-            "actionUrl": "/admin/payments/paymentcheckoutsession/",
-        },
-    ]
-
-    return {
-        "generatedAt": current_time,
-        "staleCheckoutMinutes": PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES,
-        "recentFailureDays": PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS,
-        "totals": totals,
-        "sections": sections,
-    }
 PAYMENT_COMPLAINT_FINAL_STATUSES = {
     PaymentComplaintStatus.RESOLVED,
     PaymentComplaintStatus.REJECTED,
@@ -435,10 +251,6 @@ class PromotionPreview:
         }
 
 
-class PaymentCheckoutError(ValueError):
-    pass
-
-
 def build_provider_reference() -> str:
     now = timezone.now().strftime("%Y%m%d%H%M%S")
     suffix = uuid.uuid4().hex[:8].upper()
@@ -511,308 +323,9 @@ def validate_checkout_consents(
 
 
 
-PAYMENT_SUBSCRIPTION_ENDING_SOON_DAYS = 3
-
-
-def get_payment_checkout_url(session: PaymentCheckoutSession) -> str:
-    return f"/platnosci/{session.uuid}"
-
-
-
-def get_payment_status_notification_key(status: str) -> str:
-    return f"checkoutStatus:{status}"
-
-
-def has_metadata_notification(metadata: dict | None, key: str) -> bool:
-    notifications = (metadata or {}).get("notifications") or {}
-    return bool(notifications.get(key))
-
-
-def mark_metadata_notification_sent(obj, key: str, *, sent_at=None) -> None:
-    current_time = sent_at or timezone.now()
-    metadata = dict(obj.metadata or {})
-    notifications = dict(metadata.get("notifications") or {})
-    notifications[key] = current_time.isoformat()
-    metadata["notifications"] = notifications
-    obj.metadata = metadata
-    obj.save(update_fields=("metadata", "updated_at"))
-
-
-def notify_checkout_terminal_status(session: PaymentCheckoutSession) -> None:
-    if session.status not in (
-        CheckoutSessionStatus.SUCCEEDED,
-        CheckoutSessionStatus.FAILED,
-        CheckoutSessionStatus.CANCELLED,
-        CheckoutSessionStatus.EXPIRED,
-    ):
-        return
-
-    notification_key = get_payment_status_notification_key(session.status)
-    if has_metadata_notification(session.metadata, notification_key):
-        return
-
-    if session.status == CheckoutSessionStatus.SUCCEEDED:
-        title = "Płatność została przyjęta"
-        message = (
-            "Płatność w Drively została potwierdzona, a dostęp lub zamówienie "
-            "zostały zaktualizowane."
-        )
-        status = UserNotificationStatus.SUCCESS
-        priority = UserNotificationPriority.MEDIUM
-    elif session.status == CheckoutSessionStatus.FAILED:
-        title = "Płatność została odrzucona"
-        message = session.failure_reason or (
-            "Operator odrzucił płatność. Możesz wrócić do produktu i spróbować ponownie."
-        )
-        status = UserNotificationStatus.ERROR
-        priority = UserNotificationPriority.HIGH
-    elif session.status == CheckoutSessionStatus.CANCELLED:
-        title = "Płatność została anulowana"
-        message = session.failure_reason or "Checkout został anulowany przed opłaceniem."
-        status = UserNotificationStatus.WARNING
-        priority = UserNotificationPriority.MEDIUM
-    else:
-        title = "Płatność wygasła"
-        message = session.failure_reason or (
-            "Sesja płatności wygasła przed potwierdzeniem przez operatora."
-        )
-        status = UserNotificationStatus.WARNING
-        priority = UserNotificationPriority.MEDIUM
-
-    create_user_notification(
-        user=session.user,
-        notification_type=UserNotificationType.PAYMENT_STATUS,
-        title=title,
-        message=message,
-        status=status,
-        priority=priority,
-        action_url=get_payment_checkout_url(session),
-        action_label="Otwórz płatność",
-    )
-    mark_metadata_notification_sent(session, notification_key)
-
-
-def notify_payment_refund_succeeded(refund: PaymentRefund) -> None:
-    notification_key = f"refund:{refund.uuid}:succeeded"
-    if has_metadata_notification(refund.metadata, notification_key):
-        return
-
-    create_user_notification(
-        user=refund.checkout_session.user,
-        notification_type=UserNotificationType.PAYMENT_REFUND,
-        title="Zwrot płatności został zapisany",
-        message=(
-            "Support Drively utworzył zwrot powiązany z Twoją płatnością. "
-            "Szczegóły znajdziesz przy płatności."
-        ),
-        status=UserNotificationStatus.SUCCESS,
-        priority=UserNotificationPriority.MEDIUM,
-        action_url=get_payment_checkout_url(refund.checkout_session),
-        action_label="Otwórz płatność",
-    )
-    mark_metadata_notification_sent(refund, notification_key)
-
-
-def notify_payment_subscription_expired(subscription: PaymentSubscription) -> None:
-    notification_key = f"subscription:{subscription.uuid}:expired"
-    if has_metadata_notification(subscription.metadata, notification_key):
-        return
-
-    create_user_notification(
-        user=subscription.user,
-        notification_type=UserNotificationType.PAYMENT_SUBSCRIPTION,
-        title="Subskrypcja wygasła",
-        message=(
-            "Opłacony okres subskrypcji dobiegł końca. Dostęp powiązany z tym "
-            "planem został zaktualizowany."
-        ),
-        status=UserNotificationStatus.WARNING,
-        priority=UserNotificationPriority.MEDIUM,
-        action_url="/profil/platnosci",
-        action_label="Otwórz płatności",
-    )
-    mark_metadata_notification_sent(subscription, notification_key)
-
-
-def notify_payment_subscription_ending_soon(
-    *,
-    subscription: PaymentSubscription,
-    now=None,
-    window_days: int = PAYMENT_SUBSCRIPTION_ENDING_SOON_DAYS,
-) -> bool:
-    current_time = now or timezone.now()
-    notification_key = f"subscription:{subscription.uuid}:ending_soon"
-    if has_metadata_notification(subscription.metadata, notification_key):
-        return False
-
-    create_user_notification(
-        user=subscription.user,
-        notification_type=UserNotificationType.PAYMENT_SUBSCRIPTION,
-        title="Subskrypcja kończy się wkrótce",
-        message=(
-            "Opłacony okres subskrypcji kończy się niedługo. "
-            "Sprawdź swoje płatności, jeśli chcesz zachować dostęp."
-        ),
-        status=UserNotificationStatus.INFO,
-        priority=UserNotificationPriority.MEDIUM,
-        action_url="/profil/platnosci",
-        action_label="Otwórz płatności",
-    )
-    mark_metadata_notification_sent(subscription, notification_key, sent_at=current_time)
-    record_provider_event(
-        provider=PaymentProvider.MANUAL,
-        event_type=PaymentProviderEventType.SUBSCRIPTION_ENDING_SOON,
-        event_id=(
-            f"subscription:{subscription.uuid}:"
-            f"{PaymentProviderEventType.SUBSCRIPTION_ENDING_SOON}"
-        ),
-        checkout_session=subscription.checkout_session,
-        payload={
-            "subscriptionUuid": str(subscription.uuid),
-            "currentPeriodEnd": subscription.current_period_end.isoformat(),
-            "windowDays": window_days,
-            "notifiedAt": current_time.isoformat(),
-        },
-    )
-    return True
-
-
-def notify_payment_subscriptions_ending_soon(
-    *,
-    now=None,
-    days: int = PAYMENT_SUBSCRIPTION_ENDING_SOON_DAYS,
-    batch_size: int = 100,
-) -> int:
-    current_time = now or timezone.now()
-    window_days = max(1, int(days))
-    window_end = current_time + timedelta(days=window_days)
-    subscription_ids = list(
-        PaymentSubscription.objects.filter(
-            status=PaymentSubscriptionStatus.ACTIVE,
-            current_period_end__gt=current_time,
-            current_period_end__lte=window_end,
-        )
-        .order_by("current_period_end", "id")
-        .values_list("id", flat=True)[: max(1, batch_size)]
-    )
-
-    notified_count = 0
-    for subscription_id in subscription_ids:
-        subscription = PaymentSubscription.objects.select_related(
-            "checkout_session",
-            "user",
-        ).get(pk=subscription_id)
-        if notify_payment_subscription_ending_soon(
-            subscription=subscription,
-            now=current_time,
-            window_days=window_days,
-        ):
-            notified_count += 1
-    return notified_count
-
 
 def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
     return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
-
-
-def get_payment_complaint_checkout_url(complaint: PaymentComplaint) -> str:
-    return get_payment_checkout_url(complaint.checkout_session)
-
-
-def get_payment_complaint_admin_url(status: str = PaymentComplaintStatus.NEW) -> str:
-    return f"/platnosci/reklamacje?status={status}"
-
-
-def notify_payment_complaint_created(complaint: PaymentComplaint) -> None:
-    create_user_notification(
-        user=complaint.user,
-        notification_type=UserNotificationType.PAYMENT_COMPLAINT,
-        title="Przyjęliśmy zgłoszenie płatności",
-        message=(
-            "Support Drively otrzymał Twoje zgłoszenie płatnicze. "
-            "Decyzja i ewentualny zwrot pojawią się przy tej płatności."
-        ),
-        status=UserNotificationStatus.INFO,
-        priority=UserNotificationPriority.MEDIUM,
-        action_url=get_payment_complaint_checkout_url(complaint),
-        action_label="Otwórz płatność",
-    )
-
-    staff_users = get_user_model().objects.filter(is_active=True, is_staff=True).exclude(
-        id=complaint.user_id,
-    )
-    for staff_user in staff_users:
-        create_user_notification(
-            user=staff_user,
-            notification_type=UserNotificationType.PAYMENT_COMPLAINT,
-            title="Nowe zgłoszenie płatnicze",
-            message=(
-                f"{complaint.user.email} utworzył zgłoszenie: {complaint.subject}. "
-                "Sprawdź kolejkę reklamacji płatności."
-            ),
-            status=UserNotificationStatus.WARNING,
-            priority=UserNotificationPriority.HIGH,
-            action_url=get_payment_complaint_admin_url(PaymentComplaintStatus.NEW),
-            action_label="Otwórz kolejkę",
-        )
-
-
-def notify_payment_complaint_status_updated(
-    *,
-    complaint: PaymentComplaint,
-    actor,
-) -> None:
-    if (
-        complaint.status == PaymentComplaintStatus.CANCELLED
-        and actor.id == complaint.user_id
-    ):
-        return
-
-    if complaint.status == PaymentComplaintStatus.IN_REVIEW:
-        title = "Support weryfikuje zgłoszenie płatności"
-        message = "Twoje zgłoszenie płatnicze jest sprawdzane przez support Drively."
-        notification_status = UserNotificationStatus.INFO
-        priority = UserNotificationPriority.MEDIUM
-    elif complaint.status == PaymentComplaintStatus.RESOLVED:
-        title = "Zgłoszenie płatności zostało rozwiązane"
-        if complaint.refund_id is not None:
-            message = (
-                "Support zaakceptował reklamację i utworzył powiązany zwrot demo. "
-                "Szczegóły znajdziesz przy płatności."
-            )
-        else:
-            message = (
-                "Support zakończył obsługę zgłoszenia płatniczego. "
-                "Szczegóły decyzji znajdziesz przy płatności."
-            )
-        notification_status = UserNotificationStatus.SUCCESS
-        priority = UserNotificationPriority.MEDIUM
-    elif complaint.status == PaymentComplaintStatus.REJECTED:
-        title = "Zgłoszenie płatności zostało odrzucone"
-        message = "Support zapisał decyzję odmowną przy Twoim zgłoszeniu płatniczym."
-        notification_status = UserNotificationStatus.WARNING
-        priority = UserNotificationPriority.MEDIUM
-    elif complaint.status == PaymentComplaintStatus.CANCELLED:
-        title = "Zgłoszenie płatności zostało anulowane"
-        message = (
-            "Support anulował zgłoszenie płatnicze. "
-            "Szczegóły znajdziesz przy płatności."
-        )
-        notification_status = UserNotificationStatus.INFO
-        priority = UserNotificationPriority.LOW
-    else:
-        return
-
-    create_user_notification(
-        user=complaint.user,
-        notification_type=UserNotificationType.PAYMENT_COMPLAINT,
-        title=title,
-        message=message,
-        status=notification_status,
-        priority=priority,
-        action_url=get_payment_complaint_checkout_url(complaint),
-        action_label="Otwórz płatność",
-    )
 
 
 def build_payment_complaint_event_id(
@@ -1015,32 +528,6 @@ def normalize_payment_scenario(value) -> str:
     if value not in PaymentScenario.values:
         raise PaymentCheckoutError("Nieobsługiwany scenariusz płatności testowej.")
     return value
-
-
-def calculate_platform_fee(amount: int, commission_rate: Decimal) -> int:
-    fee = (Decimal(amount) * commission_rate / Decimal("100")).quantize(
-        Decimal("1"),
-        rounding=ROUND_HALF_UP,
-    )
-    return int(fee)
-
-
-def calculate_proportional_amount(*, base_amount: int, amount: int, total_amount: int) -> int:
-    if not base_amount or not amount or not total_amount:
-        return 0
-    proportional = (Decimal(base_amount) * Decimal(amount) / Decimal(total_amount)).quantize(
-        Decimal("1"),
-        rounding=ROUND_HALF_UP,
-    )
-    return int(proportional)
-
-
-def calculate_percentage_discount(amount: int, discount_percent: Decimal) -> int:
-    discount = (Decimal(amount) * discount_percent / Decimal("100")).quantize(
-        Decimal("1"),
-        rounding=ROUND_HALF_UP,
-    )
-    return int(discount)
 
 
 def promotion_code_matches_checkout(
@@ -1505,169 +992,6 @@ def calculate_provider_fee(
         max_fee_amount=max_fee_amount,
         provider_fee_amount=provider_fee_amount,
     )
-
-
-def ensure_platform_seller_account() -> PaymentSellerAccount:
-    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
-        source_type="platform",
-        source_id="drively",
-        defaults={
-            "account_type": PaymentSellerAccountType.PLATFORM,
-            "display_name": "Drively",
-            "status": PaymentSellerAccountStatus.ACTIVE,
-            "provider": PaymentProvider.DEMO,
-            "provider_account_id": "demo_platform_drively",
-            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
-            "settlement_model": PaymentSettlementModel.PLATFORM_DIRECT,
-            "payouts_managed_by_provider": False,
-            "currency": "PLN",
-        },
-    )
-    return seller_account
-
-
-def ensure_school_seller_account(school) -> PaymentSellerAccount:
-    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
-        source_type="school",
-        source_id=str(school.uuid),
-        defaults={
-            "account_type": PaymentSellerAccountType.SCHOOL,
-            "display_name": school.name,
-            "status": PaymentSellerAccountStatus.ACTIVE,
-            "provider": PaymentProvider.DEMO,
-            "provider_account_id": f"demo_school_{school.uuid}",
-            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
-            "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
-            "payouts_managed_by_provider": True,
-            "currency": "PLN",
-            "metadata": {
-                "schoolUuid": str(school.uuid),
-                "city": getattr(school, "city", ""),
-                "settlementNote": "Środki szkoły są rozdzielane przez operatora płatności.",
-            },
-        },
-    )
-    return seller_account
-
-
-def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
-    author_name = (post.author_name or "Autor materiałów").strip()
-    source_id = slugify(author_name) or str(post.uuid)
-    seller_account, _created = PaymentSellerAccount.objects.update_or_create(
-        source_type="driver_zone_author",
-        source_id=source_id,
-        defaults={
-            "account_type": PaymentSellerAccountType.AUTHOR,
-            "display_name": author_name,
-            "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
-            "provider": PaymentProvider.DEMO,
-            "provider_account_id": f"demo_author_{source_id}",
-            "onboarding_status": PaymentSellerOnboardingStatus.PENDING,
-            "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
-            "payouts_managed_by_provider": True,
-            "currency": "PLN",
-            "metadata": {
-                "authorName": author_name,
-                "samplePostUuid": str(post.uuid),
-                "settlementNote": "Środki autora są rozdzielane przez operatora płatności.",
-            },
-        },
-    )
-    return seller_account
-
-
-def sync_commission_policies():
-    for item in get_commission_policy_items():
-        PaymentCommissionPolicy.objects.update_or_create(
-            code=item["code"],
-            defaults={
-                "name": item["name"],
-                "product_type": item.get("product_type", ""),
-                "source_type": item.get("source_type", ""),
-                "source_id": item.get("source_id", ""),
-                "rate": item.get("rate", Decimal("0.00")),
-                "fixed_fee_amount": item.get("fixed_fee_amount", 0),
-                "min_fee_amount": item.get("min_fee_amount", 0),
-                "max_fee_amount": item.get("max_fee_amount"),
-                "currency": item.get("currency", "PLN"),
-                "priority": item.get("priority", 100),
-                "is_active": item.get("is_active", True),
-                "metadata": item.get("metadata", {}),
-            },
-        )
-
-
-def sync_provider_fee_policies():
-    for item in get_provider_fee_policy_items():
-        PaymentProviderFeePolicy.objects.update_or_create(
-            code=item["code"],
-            defaults={
-                "name": item["name"],
-                "provider": item.get("provider", PaymentProvider.DEMO),
-                "product_type": item.get("product_type", ""),
-                "source_type": item.get("source_type", ""),
-                "source_id": item.get("source_id", ""),
-                "rate": item.get("rate", Decimal("0.00")),
-                "fixed_fee_amount": item.get("fixed_fee_amount", 0),
-                "min_fee_amount": item.get("min_fee_amount", 0),
-                "max_fee_amount": item.get("max_fee_amount"),
-                "currency": item.get("currency", "PLN"),
-                "priority": item.get("priority", 100),
-                "is_active": item.get("is_active", True),
-                "metadata": item.get("metadata", {}),
-            },
-        )
-
-
-def sync_payment_catalog():
-    sync_commission_policies()
-    sync_provider_fee_policies()
-    for item in get_catalog_items():
-        product, _created = PaymentProduct.objects.update_or_create(
-            code=item["code"],
-            defaults={
-                "name": item["name"],
-                "description": item["description"],
-                "product_type": item["product_type"],
-                "access_mode": item["access_mode"],
-                "is_active": True,
-                "metadata": item.get("metadata", {}),
-            },
-        )
-        for price_data in item["prices"]:
-            PaymentPrice.objects.update_or_create(
-                code=price_data["code"],
-                defaults={
-                    "product": product,
-                    "label": price_data["label"],
-                    "amount": price_data["amount"],
-                    "currency": price_data.get("currency", "PLN"),
-                    "billing_period": price_data["billing_period"],
-                    "duration_days": price_data.get("duration_days"),
-                    "platform_commission_rate": price_data["platform_commission_rate"],
-                    "is_active": price_data.get("is_active", True),
-                    "sort_order": price_data.get("sort_order", 0),
-                    "metadata": price_data.get("metadata", {}),
-                },
-            )
-
-
-def get_product_or_raise(code: str) -> PaymentProduct:
-    try:
-        return PaymentProduct.objects.get(code=code, is_active=True)
-    except PaymentProduct.DoesNotExist as exc:
-        raise PaymentCheckoutError("Produkt płatniczy nie jest dostępny.") from exc
-
-
-def get_price_or_raise(code: str) -> PaymentPrice:
-    try:
-        return PaymentPrice.objects.select_related("product").get(
-            code=code,
-            is_active=True,
-            product__is_active=True,
-        )
-    except PaymentPrice.DoesNotExist as exc:
-        raise PaymentCheckoutError("Cena płatnicza nie jest dostępna.") from exc
 
 
 def create_checkout_session_for_price(
@@ -3060,168 +2384,6 @@ def grant_manual_entitlement(
     )
     return entitlement
 
-
-def build_refund_provider_reference(session: PaymentCheckoutSession) -> str:
-    refund_index = session.refunds.count() + 1
-    return f"{session.provider_reference}-REFUND-{refund_index}"
-
-
-def get_order_status_for_refund(*, session: PaymentCheckoutSession) -> str:
-    refunded_amount = get_refunded_amount_for_session(session)
-    if refunded_amount >= session.amount:
-        return PaymentOrderStatus.REFUNDED
-    if refunded_amount > 0:
-        return PaymentOrderStatus.PARTIALLY_REFUNDED
-    return get_order_status_for_checkout_status(session.status)
-
-
-def update_order_status_after_refund(session: PaymentCheckoutSession) -> None:
-    try:
-        order = session.order
-    except PaymentOrder.DoesNotExist:
-        return
-
-    order.status = get_order_status_for_refund(session=session)
-    if order.status in (
-        PaymentOrderStatus.REFUNDED,
-        PaymentOrderStatus.PARTIALLY_REFUNDED,
-    ):
-        order.closed_at = timezone.now()
-    order.save(update_fields=("status", "closed_at", "updated_at"))
-
-
-def revoke_access_after_full_refund(session: PaymentCheckoutSession) -> None:
-    if get_refunded_amount_for_session(session) < session.amount:
-        return
-
-    now = timezone.now()
-    entitlements = session.entitlements.filter(status=PaymentEntitlementStatus.ACTIVE)
-    for entitlement in entitlements:
-        metadata = dict(entitlement.metadata or {})
-        metadata["revokedBy"] = "payment_refund"
-        metadata["revokedAt"] = now.isoformat()
-        entitlement.status = PaymentEntitlementStatus.REVOKED
-        entitlement.metadata = metadata
-        entitlement.save(update_fields=("status", "metadata", "updated_at"))
-
-    try:
-        subscription = session.subscription
-    except PaymentSubscription.DoesNotExist:
-        subscription = None
-    if subscription and subscription.status == PaymentSubscriptionStatus.ACTIVE:
-        metadata = dict(subscription.metadata or {})
-        metadata["cancelledBy"] = "payment_refund"
-        metadata["cancelledAt"] = now.isoformat()
-        subscription.status = PaymentSubscriptionStatus.CANCELLED
-        subscription.cancel_at_period_end = False
-        subscription.cancelled_at = now
-        subscription.cancellation_reason = "Pełny zwrot płatności."
-        subscription.metadata = metadata
-        subscription.save(
-            update_fields=(
-                "status",
-                "cancel_at_period_end",
-                "cancelled_at",
-                "cancellation_reason",
-                "metadata",
-                "updated_at",
-            )
-        )
-
-    if session.access_granted:
-        session.access_granted = False
-        session.save(update_fields=("access_granted", "updated_at"))
-
-
-@transaction.atomic
-def create_demo_refund_for_session(
-    *,
-    session: PaymentCheckoutSession,
-    amount: int | None = None,
-    reason: str = "",
-) -> PaymentRefund:
-    if session.status != CheckoutSessionStatus.SUCCEEDED:
-        raise PaymentCheckoutError("Zwrot można utworzyć tylko dla opłaconego checkoutu.")
-
-    refundable_amount = get_refundable_amount_for_session(session)
-    refund_amount = refundable_amount if amount is None else int(amount)
-    if refund_amount <= 0:
-        raise PaymentCheckoutError("Kwota zwrotu musi być większa od zera.")
-    if refund_amount > refundable_amount:
-        raise PaymentCheckoutError("Kwota zwrotu przekracza dostępną kwotę płatności.")
-
-    transaction_obj = session.transactions.filter(
-        status=PaymentTransactionStatus.SUCCEEDED,
-    ).first()
-    refunded_platform_fee_amount = calculate_proportional_amount(
-        base_amount=session.platform_fee_amount,
-        amount=refund_amount,
-        total_amount=session.amount,
-    )
-    refunded_provider_fee_amount = calculate_proportional_amount(
-        base_amount=session.provider_fee_amount,
-        amount=refund_amount,
-        total_amount=session.amount,
-    )
-    refunded_seller_amount = refund_amount - refunded_platform_fee_amount
-    refund = PaymentRefund.objects.create(
-        checkout_session=session,
-        order=getattr(session, "order", None),
-        transaction=transaction_obj,
-        seller_account=session.seller_account,
-        provider=session.provider,
-        provider_reference=build_refund_provider_reference(session),
-        status=PaymentRefundStatus.SUCCEEDED,
-        amount=refund_amount,
-        platform_fee_amount=refunded_platform_fee_amount,
-        provider_fee_amount=refunded_provider_fee_amount,
-        seller_amount=refunded_seller_amount,
-        currency=session.currency,
-        reason=reason.strip()[:255],
-        processed_at=timezone.now(),
-        metadata={
-            "checkoutSessionUuid": str(session.uuid),
-            "providerReference": session.provider_reference,
-            "fullRefund": refund_amount == session.amount,
-        },
-    )
-    record_provider_event(
-        event_type=PaymentProviderEventType.REFUND_CREATED,
-        event_id=build_provider_event_id(
-            provider_reference=refund.provider_reference,
-            event_type=PaymentProviderEventType.REFUND_CREATED,
-        ),
-        checkout_session=session,
-        payment_transaction=transaction_obj,
-        refund=refund,
-        payload={
-            "refundUuid": str(refund.uuid),
-            "status": refund.status,
-            "amount": refund.amount,
-            "currency": refund.currency,
-            "reason": refund.reason,
-        },
-    )
-    record_provider_event(
-        event_type=PaymentProviderEventType.REFUND_SUCCEEDED,
-        event_id=build_provider_event_id(
-            provider_reference=refund.provider_reference,
-            event_type=PaymentProviderEventType.REFUND_SUCCEEDED,
-        ),
-        checkout_session=session,
-        payment_transaction=transaction_obj,
-        refund=refund,
-        payload={
-            "refundUuid": str(refund.uuid),
-            "platformFeeAmount": refund.platform_fee_amount,
-            "providerFeeAmount": refund.provider_fee_amount,
-            "sellerAmount": refund.seller_amount,
-        },
-    )
-    update_order_status_after_refund(session)
-    revoke_access_after_full_refund(session)
-    notify_payment_refund_succeeded(refund)
-    return refund
 
 @transaction.atomic
 def redeem_standalone_promotion_code(

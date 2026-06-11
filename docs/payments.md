@@ -36,15 +36,21 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 
 ## Struktura kodu modułu płatności
 
-Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, uprawnień, zwrotów i promocji. Nowe, domknięte obszary powinny być wyciągane do osobnych modułów, gdy nie wymagają już bezpośredniego mieszania z całym checkoutem. Aktualny podział porządkuje kilka takich obszarów:
+Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, uprawnień i promocji, ale nie powinien przejmować kolejnych niezależnych obszarów. Zamknięte fragmenty domeny są wydzielane do osobnych modułów, a `services.py` pozostaje warstwą orkiestrującą i eksportuje dotychczasowe funkcje używane przez API, komendy i seed. Aktualny podział obejmuje:
 
+- `apps/payments/catalog_sync.py` - synchronizację katalogu produktów, cen oraz polityk prowizji i opłat operatora,
 - `apps/payments/events.py` - wspólne budowanie identyfikatorów i idempotentne zapisywanie zdarzeń operatora,
 - `apps/payments/orders.py` - mapowanie statusów checkoutu na zamówienia oraz utrzymywanie głównej pozycji zamówienia,
-- `apps/payments/refunds.py` - małe, współdzielone helpery obliczające zrefundowane i możliwe do zwrotu kwoty,
+- `apps/payments/refunds.py` - tworzenie demo-zwrotów, aktualizację statusu zamówienia po zwrocie i cofanie dostępu po pełnym zwrocie,
 - `apps/payments/settlements.py` - podsumowania rozliczeń sprzedawców, payoutów i transakcji używane w panelu szkoły,
-- `apps/payments/billing_documents.py` - numeracja, dane nabywcy i wystawienie demo-rachunku po udanym checkoutcie.
+- `apps/payments/billing_documents.py` - numerację, dane nabywcy i wystawienie demo-rachunku po udanym checkoutcie,
+- `apps/payments/notifications.py` - powiadomienia o statusach checkoutu, subskrypcjach, zwrotach i reklamacjach,
+- `apps/payments/operations.py` - podsumowanie operacyjne płatności dla panelu administracyjnego,
+- `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
+- `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,
+- `apps/payments/exceptions.py` - wspólny wyjątek domenowy płatności.
 
-Główny serwis tylko wywołuje te workflow po sukcesie checkoutu, webhooka, ręcznym rozstrzygnięciu, wygaśnięciu albo zwrocie. Dzięki temu kolejne refactory mogą wydzielać następne obszary bez rozbudowywania jednego pliku usługowego.
+Główny serwis wywołuje te workflow po sukcesie checkoutu, webhooka, ręcznym rozstrzygnięciu, wygaśnięciu albo zwrocie. Dzięki temu kolejne refactory mogą wydzielać następne obszary bez rozbudowywania jednego pliku usługowego.
 
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 

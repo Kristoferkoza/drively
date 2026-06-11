@@ -4,7 +4,7 @@ from rest_framework.test import APIClient
 
 from apps.payments.choices import PaymentCheckoutConsentType
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
-from apps.payments.services import create_demo_refund_for_session
+from apps.payments.refunds import create_demo_refund_for_session
 
 pytestmark = pytest.mark.django_db
 
