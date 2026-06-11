@@ -4,13 +4,12 @@ import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
+import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPromotionCodePreviewCard';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { formatDateTime } from '@/lib/formatters/date';
-import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
 
 const SUBSCRIPTION_CHECKOUT_CONSENTS = [
@@ -55,51 +54,31 @@ const getCheckoutPayload = ({
     };
 };
 
-const buildPromotionRestrictionLabels = (
-    preview: PaymentPromotionCodePreview,
+const getCheckoutConsents = (
+    sourceType?: PaymentCheckoutButtonProps['sourceType'],
 ) => {
-    const restrictions = preview.restrictions;
-    const labels: string[] = [];
+    if (sourceType === 'driver_zone_material') return MATERIAL_CHECKOUT_CONSENTS;
 
-    if (restrictions.minimumAmount > 0) {
-        labels.push(
-            `Minimalna kwota: ${formatMoney(restrictions.minimumAmount, {
-                currency: preview.currency,
-            })}`,
-        );
+    return SUBSCRIPTION_CHECKOUT_CONSENTS;
+};
+
+const getConsentDescription = (
+    sourceType?: PaymentCheckoutButtonProps['sourceType'],
+) => {
+    if (sourceType === 'driver_zone_material') {
+        return [
+            'Akceptuję regulamin, zasady płatności i rozpoczęcie',
+            'świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu',
+            'dostępu do materiału zwrot nie jest standardowym procesem.',
+        ].join(' ');
     }
 
-    if (restrictions.appliesToPriceLabel) {
-        labels.push(`Plan: ${restrictions.appliesToPriceLabel}`);
-    } else if (restrictions.appliesToProductName) {
-        labels.push(`Produkt: ${restrictions.appliesToProductName}`);
-    } else if (restrictions.appliesToProductType) {
-        labels.push(`Typ produktu: ${restrictions.appliesToProductType}`);
-    }
-
-    if (restrictions.sourceType) {
-        labels.push(
-            restrictions.sourceId
-                ? `Źródło: ${restrictions.sourceType} / ${restrictions.sourceId}`
-                : `Źródło: ${restrictions.sourceType}`,
-        );
-    }
-
-    if (restrictions.endsAt) {
-        labels.push(`Ważny do: ${formatDateTime(restrictions.endsAt)}`);
-    }
-
-    if (restrictions.maxRedemptionsPerUser > 0) {
-        labels.push(
-            `Limit na użytkownika: ${restrictions.maxRedemptionsPerUser}`,
-        );
-    }
-
-    if (restrictions.maxRedemptions != null) {
-        labels.push(`Limit globalny: ${restrictions.maxRedemptions}`);
-    }
-
-    return labels;
+    return [
+        'Akceptuję regulamin, zasady płatności i rozpoczęcie',
+        'świadczenia dostępu cyfrowego. Wiem, że anulowanie',
+        'subskrypcji zatrzymuje kolejne odnowienia, ale nie',
+        'skraca bieżącego opłaconego okresu.',
+    ].join(' ');
 };
 
 const createCheckoutIdempotencyKey = () => {
@@ -137,19 +116,7 @@ export const PaymentCheckoutButton = ({
         (requiresConsents && !hasAcceptedConsents);
     const isPromotionPreviewDisabled =
         disabled || isPreviewPending || !promotionCode.trim();
-    const consentDescription =
-        sourceType === 'driver_zone_material'
-            ? [
-                  'Akceptuję regulamin, zasady płatności i rozpoczęcie',
-                  'świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu',
-                  'dostępu do materiału zwrot nie jest standardowym procesem.',
-              ].join(' ')
-            : [
-                  'Akceptuję regulamin, zasady płatności i rozpoczęcie',
-                  'świadczenia dostępu cyfrowego. Wiem, że anulowanie',
-                  'subskrypcji zatrzymuje kolejne odnowienia, ale nie',
-                  'skraca bieżącego opłaconego okresu.',
-              ].join(' ');
+    const consentDescription = getConsentDescription(sourceType);
 
     const startCheckout = () => {
         if (requiresConsents && !hasAcceptedConsents) {
@@ -170,10 +137,6 @@ export const PaymentCheckoutButton = ({
                 sourceType,
                 sourceUuid,
             });
-            const acceptedConsents =
-                sourceType === 'driver_zone_material'
-                    ? MATERIAL_CHECKOUT_CONSENTS
-                    : SUBSCRIPTION_CHECKOUT_CONSENTS;
             const response = await fetch('/api/payments/checkout-sessions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -182,7 +145,7 @@ export const PaymentCheckoutButton = ({
                     idempotencyKey,
                     promotionCode: promotionCode.trim() || undefined,
                     acceptedConsents: requiresConsents
-                        ? acceptedConsents
+                        ? getCheckoutConsents(sourceType)
                         : undefined,
                 }),
             });
@@ -262,7 +225,7 @@ export const PaymentCheckoutButton = ({
                 >
                     Kod promocyjny lub bonusowy
                 </Label>
-                <div className="flex gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row">
                     <Input
                         id={`${consentId}-promotion`}
                         value={promotionCode}
@@ -279,6 +242,7 @@ export const PaymentCheckoutButton = ({
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="w-full sm:w-auto"
                         disabled={isPromotionPreviewDisabled}
                         onClick={previewPromotionCode}
                     >
@@ -287,58 +251,7 @@ export const PaymentCheckoutButton = ({
                 </div>
             </div>
             {promotionPreview && (
-                <div className="bg-muted/30 text-muted-foreground rounded-lg border p-3 text-xs">
-                    <p className="text-foreground font-bold">
-                        Kod {promotionPreview.code}: {promotionPreview.name}
-                    </p>
-                    {promotionPreview.discountAmount > 0 && (
-                        <p>
-                            Rabat{' '}
-                            {formatMoney(promotionPreview.discountAmount, {
-                                currency: promotionPreview.currency,
-                            })}
-                            . Do zapłaty:{' '}
-                            <span className="text-foreground font-bold">
-                                {formatMoney(promotionPreview.finalAmount, {
-                                    currency: promotionPreview.currency,
-                                })}
-                            </span>{' '}
-                            zamiast{' '}
-                            {formatMoney(promotionPreview.originalAmount, {
-                                currency: promotionPreview.currency,
-                            })}
-                            .
-                        </p>
-                    )}
-                    {promotionPreview.bonusEntitlementCode && (
-                        <p>
-                            Bonus: {promotionPreview.bonusEntitlementLabel}
-                            {promotionPreview.bonusDurationDays
-                                ? ` na ${promotionPreview.bonusDurationDays} dni`
-                                : ' bez daty końca'}
-                            .
-                        </p>
-                    )}
-                    {!promotionPreview.discountAmount &&
-                        !promotionPreview.bonusEntitlementCode && (
-                            <p>Kod jest poprawny dla tej płatności.</p>
-                        )}
-                    {buildPromotionRestrictionLabels(promotionPreview).length >
-                        0 && (
-                        <div className="mt-2 space-y-1">
-                            <p className="text-foreground font-bold">
-                                Warunki kodu
-                            </p>
-                            <ul className="list-disc space-y-1 pl-4">
-                                {buildPromotionRestrictionLabels(
-                                    promotionPreview,
-                                ).map((label) => (
-                                    <li key={label}>{label}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                </div>
+                <PaymentPromotionCodePreviewCard preview={promotionPreview} />
             )}
             <Button
                 type="button"

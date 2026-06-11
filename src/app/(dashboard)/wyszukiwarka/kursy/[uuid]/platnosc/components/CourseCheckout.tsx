@@ -7,14 +7,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { formatDateTime } from '@/lib/formatters/date';
-import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
 import { appendQueryString, searchRoutes } from '@/lib/routes';
 
@@ -22,56 +17,10 @@ import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
 import { createCourseEnrollmentAction } from '../lib/actions';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
+import { CoursePromotionCodeCard } from './CoursePromotionCodeCard';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
 import { TermsCard } from './TermsCard';
-
-const buildPromotionRestrictionLabels = (
-    preview: PaymentPromotionCodePreview,
-) => {
-    const restrictions = preview.restrictions;
-    const labels: string[] = [];
-
-    if (restrictions.minimumAmount > 0) {
-        labels.push(
-            `Minimalna kwota: ${formatMoney(restrictions.minimumAmount, {
-                currency: preview.currency,
-            })}`,
-        );
-    }
-
-    if (restrictions.appliesToPriceLabel) {
-        labels.push(`Plan: ${restrictions.appliesToPriceLabel}`);
-    } else if (restrictions.appliesToProductName) {
-        labels.push(`Produkt: ${restrictions.appliesToProductName}`);
-    } else if (restrictions.appliesToProductType) {
-        labels.push(`Typ produktu: ${restrictions.appliesToProductType}`);
-    }
-
-    if (restrictions.sourceType) {
-        labels.push(
-            restrictions.sourceId
-                ? `Źródło: ${restrictions.sourceType} / ${restrictions.sourceId}`
-                : `Źródło: ${restrictions.sourceType}`,
-        );
-    }
-
-    if (restrictions.endsAt) {
-        labels.push(`Ważny do: ${formatDateTime(restrictions.endsAt)}`);
-    }
-
-    if (restrictions.maxRedemptionsPerUser > 0) {
-        labels.push(
-            `Limit na użytkownika: ${restrictions.maxRedemptionsPerUser}`,
-        );
-    }
-
-    if (restrictions.maxRedemptions != null) {
-        labels.push(`Limit globalny: ${restrictions.maxRedemptions}`);
-    }
-
-    return labels;
-};
 
 interface CourseCheckoutProps {
     course: SchoolCourse;
@@ -104,9 +53,9 @@ export const CourseCheckout = ({
         },
     });
 
-    const [acceptedTerms, acceptedPolicy] = useWatch({
+    const [acceptedTerms, acceptedPolicy, promotionCode] = useWatch({
         control: form.control,
-        name: ['acceptedTerms', 'acceptedPolicy'],
+        name: ['acceptedTerms', 'acceptedPolicy', 'promotionCode'],
     });
 
     const extrasByUuid = useMemo(() => {
@@ -133,6 +82,8 @@ export const CourseCheckout = ({
     }, [course.price, selectedExtras]);
 
     const canProceed = acceptedTerms === true && acceptedPolicy === true;
+    const isPromotionPreviewDisabled =
+        isPreviewPending || !promotionCode?.trim();
 
     const promotionCodeField = form.register('promotionCode', {
         setValueAs: (value) =>
@@ -244,106 +195,14 @@ export const CourseCheckout = ({
 
                 <TermsCard control={form.control} />
 
-                <div className="rounded-lg border p-4">
-                    <div className="space-y-1">
-                        <Label
-                            htmlFor="course-promotion-code"
-                            className="font-normal"
-                        >
-                            Kod promocyjny
-                        </Label>
-                        <div className="flex gap-2">
-                            <Input
-                                id="course-promotion-code"
-                                placeholder="np. KURS-TEORIA7"
-                                maxLength={40}
-                                {...promotionCodeField}
-                            />
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={isPreviewPending}
-                                onClick={handlePromotionPreview}
-                            >
-                                {isPreviewPending ? 'Sprawdzam...' : 'Sprawdź'}
-                            </Button>
-                        </div>
-                        <p className="text-muted-foreground text-xs">
-                            Kod może obniżyć cenę kursu albo dodać bonusowy
-                            dostęp, na przykład tydzień teorii.
-                        </p>
-                        {promotionPreview && (
-                            <div className="bg-muted/30 text-muted-foreground rounded-lg border p-3 text-xs">
-                                <p className="text-foreground font-bold">
-                                    Kod {promotionPreview.code}:{' '}
-                                    {promotionPreview.name}
-                                </p>
-                                {promotionPreview.discountAmount > 0 && (
-                                    <p>
-                                        Rabat{' '}
-                                        {formatMoney(
-                                            promotionPreview.discountAmount,
-                                            {
-                                                currency:
-                                                    promotionPreview.currency,
-                                            },
-                                        )}
-                                        . Do zapłaty:{' '}
-                                        <span className="text-foreground font-bold">
-                                            {formatMoney(
-                                                promotionPreview.finalAmount,
-                                                {
-                                                    currency:
-                                                        promotionPreview.currency,
-                                                },
-                                            )}
-                                        </span>{' '}
-                                        zamiast{' '}
-                                        {formatMoney(
-                                            promotionPreview.originalAmount,
-                                            {
-                                                currency:
-                                                    promotionPreview.currency,
-                                            },
-                                        )}
-                                        .
-                                    </p>
-                                )}
-                                {promotionPreview.bonusEntitlementCode && (
-                                    <p>
-                                        Bonus:{' '}
-                                        {promotionPreview.bonusEntitlementLabel}
-                                        {promotionPreview.bonusDurationDays
-                                            ? ` na ${promotionPreview.bonusDurationDays} dni`
-                                            : ' bez daty końca'}
-                                        .
-                                    </p>
-                                )}
-                                {buildPromotionRestrictionLabels(
-                                    promotionPreview,
-                                ).length > 0 && (
-                                    <div className="mt-2 space-y-1">
-                                        <p className="text-foreground font-bold">
-                                            Warunki kodu
-                                        </p>
-                                        <ul className="list-disc space-y-1 pl-4">
-                                            {buildPromotionRestrictionLabels(
-                                                promotionPreview,
-                                            ).map((label) => (
-                                                <li key={label}>{label}</li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {promotionError && (
-                            <p className="text-destructive text-sm font-bold">
-                                {promotionError}
-                            </p>
-                        )}
-                    </div>
-                </div>
+                <CoursePromotionCodeCard
+                    promotionCodeField={promotionCodeField}
+                    promotionPreview={promotionPreview}
+                    promotionError={promotionError}
+                    isPreviewPending={isPreviewPending}
+                    isPreviewDisabled={isPromotionPreviewDisabled}
+                    onPreview={handlePromotionPreview}
+                />
 
                 <PayCTA
                     totalPrice={totalPrice}

@@ -1,6 +1,7 @@
 import { BadgePercent } from 'lucide-react';
 
-import { formatDateTime } from '@/lib/formatters/date';
+import { buildPromotionRestrictionLabels } from '@/components/payments/promotion-code-labels';
+
 import { formatMoney } from '@/lib/formatters/money';
 import { paymentPromotionRedemptionStatusLabels } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
@@ -17,41 +18,6 @@ const promotionDiscountTypeLabels = {
     string
 >;
 
-const buildPromotionRestrictionLabels = (session: PaymentCheckoutSession) => {
-    const restrictions = session.promotionCodeSnapshot.restrictions;
-    const labels: string[] = [];
-
-    if (restrictions.minimumAmount > 0) {
-        labels.push(
-            `Minimalna kwota: ${formatMoney(restrictions.minimumAmount, {
-                currency: session.currency,
-            })}`,
-        );
-    }
-
-    if (restrictions.appliesToPriceLabel) {
-        labels.push(`Plan: ${restrictions.appliesToPriceLabel}`);
-    } else if (restrictions.appliesToProductName) {
-        labels.push(`Produkt: ${restrictions.appliesToProductName}`);
-    }
-
-    if (restrictions.endsAt) {
-        labels.push(`Ważny do: ${formatDateTime(restrictions.endsAt)}`);
-    }
-
-    if (restrictions.maxRedemptionsPerUser > 0) {
-        labels.push(
-            `Limit na użytkownika: ${restrictions.maxRedemptionsPerUser}`,
-        );
-    }
-
-    if (restrictions.maxRedemptions != null) {
-        labels.push(`Limit wszystkich użyć: ${restrictions.maxRedemptions}`);
-    }
-
-    return labels;
-};
-
 interface PaymentPromotionDetailsProps {
     session: PaymentCheckoutSession;
 }
@@ -61,7 +27,11 @@ export const PaymentPromotionDetails = ({
 }: PaymentPromotionDetailsProps) => {
     if (!session.promotionCode) return null;
 
-    const restrictionLabels = buildPromotionRestrictionLabels(session);
+    const restrictionLabels = buildPromotionRestrictionLabels({
+        restrictions: session.promotionCodeSnapshot.restrictions,
+        currency: session.currency,
+        maxRedemptionsLabel: 'Limit wszystkich użyć',
+    });
     const bonusLabel = session.promotionCodeSnapshot.bonusEntitlementLabel;
 
     return (
