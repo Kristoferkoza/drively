@@ -72,6 +72,18 @@ Serializery API są osobnym pakietem `apps/payments/serializers/`, żeby definic
 - `apps/payments/serializers/operations.py` - podsumowanie operacyjne płatności,
 - `apps/payments/serializers/access.py` - podsumowanie dostępu użytkownika.
 
+Widoki API są pakietem `apps/payments/views/`, żeby publiczne endpointy użytkownika, operacje admina i webhook demo nie rosły w jednym pliku. Import `from apps.payments.views import ...` pozostaje publicznym punktem wejścia dla `urls.py`, ale klasy są pogrupowane domenowo:
+
+- `apps/payments/views/checkouts.py` - lista, tworzenie i szczegóły checkoutów użytkownika,
+- `apps/payments/views/admin.py` - listy operacyjne admina, ręczne rozstrzygnięcia checkoutów i zwroty,
+- `apps/payments/views/complaints.py` - użytkownikowe oraz administracyjne widoki reklamacji,
+- `apps/payments/views/promotions.py` - podgląd, realizacja i historia kodów promocyjnych,
+- `apps/payments/views/subscriptions.py` - subskrypcje i anulowanie odnowienia,
+- `apps/payments/views/access.py` - uprawnienia i podsumowanie dostępu,
+- `apps/payments/views/catalog.py` - lista produktów,
+- `apps/payments/views/billing.py` - dokumenty sprzedaży użytkownika,
+- `apps/payments/views/webhooks.py` - demo-webhook operatora.
+
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 
 ## Produkty MVP
