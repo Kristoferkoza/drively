@@ -18,7 +18,7 @@ Centralny system obejmuje:
 8. audyt zgód checkoutu (`PaymentCheckoutConsent`) dla subskrypcji i treści cyfrowych,
 9. zwroty (`PaymentRefund`) z korektą statusu zamówienia oraz cofnięciem dostępu przy pełnym zwrocie,
 10. samoobsługowe zgłoszenia płatnicze i reklamacyjne (`PaymentComplaint`) powiązane z checkoutem, anulowaniem przez użytkownika, decyzją supportu oraz opcjonalnym demo-zwrotem,
-11. powiadomienia platformowe o utworzeniu zgłoszenia i decyzji supportu w workflow reklamacji płatności,
+11. powiadomienia platformowe o statusach checkoutu, zwrotach, kończącym się okresie subskrypcji, wygaśnięciu subskrypcji oraz workflow reklamacji płatności,
 12. staffowy monitoring operacyjny płatności z agregatem przeterminowanych checkoutów, błędnych zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
 13. uprawnienia użytkownika (`PaymentEntitlement`) z rozróżnieniem źródła nadania,
 14. ręczne granty dostępu dla promocji, wsparcia i danych demo,
@@ -31,7 +31,7 @@ Centralny system obejmuje:
 21. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
 22. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
 
-Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, pełnej polityki reklamacyjnej ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność oraz komenda zamykająca subskrypcje po końcu opłaconego okresu.
+Docelowy model dla kursów i materiałów marketplace zakłada split payment u operatora: środki szkoły albo autora trafiają na konto sprzedawcy obsługiwane przez operatora, a Drively otrzymuje wyłącznie prowizję platformową. Opłata operatora jest zapisywana osobno jako koszt PSP, żeby nie mieszać jej z prowizją Drively ani kwotą brutto płaconą przez użytkownika. Drively nie powinno przechowywać pieniędzy szkół jazdy na własnym rachunku. Nie ma jeszcze realnego operatora, webhooków z podpisem realnego PSP, automatycznych odnowień subskrypcji, pełnej polityki reklamacyjnej ani synchronizacji realnych payoutów. Istnieje natomiast kontrolowany endpoint demo-webhooka przygotowujący model pod asynchroniczne potwierdzanie checkoutów, komenda wygaszająca przeterminowane checkouty oczekujące na płatność, komenda zamykająca subskrypcje po końcu opłaconego okresu oraz komenda tworząca przypomnienia o subskrypcjach kończących się w najbliższych dniach.
 
 ## Produkty MVP
 
@@ -102,9 +102,10 @@ Operacyjnie dostępne są też komendy Django:
 ```bash
 python manage.py expire_payment_checkouts --batch-size 100
 python manage.py expire_payment_subscriptions --batch-size 100
+python manage.py notify_payment_subscriptions --ending-soon-days 3 --batch-size 100
 ```
 
-Komendy są przeznaczone do uruchamiania cyklicznego w środowisku developerskim lub docelowo przez scheduler. Pierwsza zamyka przeterminowane checkouty oczekujące na płatność, a druga wygasza aktywne subskrypcje, których opłacony okres już się zakończył.
+Komendy są przeznaczone do uruchamiania cyklicznego w środowisku developerskim lub docelowo przez scheduler. Pierwsza zamyka przeterminowane checkouty oczekujące na płatność, druga wygasza aktywne subskrypcje, których opłacony okres już się zakończył, a trzecia tworzy idempotentne powiadomienia o subskrypcjach kończących się w najbliższych dniach.
 
 Checkout planu subskrypcyjnego z opcjonalnym kodem promocyjnym:
 
@@ -226,7 +227,18 @@ Backend sprawdza uprawnienia niezależnie od frontendu. To jest ważne szczegól
 - kwotę brutto zwrotu, zwracaną prowizję platformy, zwracaną opłatę operatora i korektę części sprzedawcy,
 - status, powód, provider reference i datę przetworzenia.
 
-Pełny zwrot oznacza zamówienie jako `REFUNDED`, cofa aktywne uprawnienia z tego checkoutu, anuluje powiązaną subskrypcję i ustawia `access_granted=false`. Częściowy zwrot oznacza zamówienie jako `PARTIALLY_REFUNDED`, ale nie odbiera dostępu, bo decyzja produktowo-prawna wymaga osobnej polityki.
+Pełny zwrot oznacza zamówienie jako `REFUNDED`, cofa aktywne uprawnienia z tego checkoutu, anuluje powiązaną subskrypcję i ustawia `access_granted=false`. Częściowy zwrot oznacza zamówienie jako `PARTIALLY_REFUNDED`, ale nie odbiera dostępu, bo decyzja produktowo-prawna wymaga osobnej polityki. Utworzenie demo-zwrotu tworzy powiadomienie `payment_refund`, które prowadzi użytkownika do szczegółów płatności.
+
+## Powiadomienia płatnicze
+
+Backend tworzy platformowe powiadomienia dla użytkownika przy terminalnych statusach checkoutu: `SUCCEEDED`, `FAILED`, `CANCELLED` i `EXPIRED`. Dla checkoutów domykanych przez demo-webhook powiadomienie powstaje dopiero po przejściu ze statusu oczekującego do terminalnego. Znacznik w `PaymentCheckoutSession.metadata.notifications` zapobiega duplikatom przy ponowionym przetwarzaniu zdarzenia.
+
+Osobne typy powiadomień obejmują:
+
+- `payment_status` - status checkoutu i link do `/platnosci/<uuid>/`,
+- `payment_refund` - wykonany demo-zwrot i link do płatności,
+- `payment_subscription` - kończący się lub wygasły okres subskrypcji,
+- `payment_complaint` - reklamacje płatności i decyzje supportu.
 
 ## Subskrypcje
 
@@ -241,7 +253,9 @@ Udany checkout produktu z `access_mode = SUBSCRIPTION` tworzy rekord `PaymentSub
 
 Anulowanie w mocku nie odbiera dostępu natychmiast i nie tworzy automatycznego zwrotu. Użytkownik zachowuje aktywne uprawnienie do końca opłaconego okresu, a rekord subskrypcji zapisuje `cancel_at_period_end=true`, `cancellationPolicy=access_until_period_end_no_refund`, `accessRetainedUntil` i `refundCreated=false`.
 
-Komenda `expire_payment_subscriptions` wygasza subskrypcje w statusie `ACTIVE`, których `current_period_end` minął. Operacja ustawia status subskrypcji na `EXPIRED`, oznacza powiązane uprawnienia czasowe jako `EXPIRED`, wyłącza `access_granted` na źródłowym checkoutcie, jeśli nie ma już aktywnych uprawnień z tej sesji, oraz zapisuje zdarzenie `SUBSCRIPTION_EXPIRED`. To domyka obecny mock bez automatycznych odnowień; docelowe odnowienia i komunikacja z operatorem zostają w adapterze providerowym.
+Komenda `notify_payment_subscriptions` wyszukuje aktywne subskrypcje kończące się w wybranym oknie, domyślnie w ciągu 3 dni, tworzy platformowe powiadomienie dla użytkownika i zapisuje audyt `SUBSCRIPTION_ENDING_SOON`. Powiadomienie jest idempotentne dzięki znacznikowi w `PaymentSubscription.metadata`, więc cykliczny scheduler nie powiela wpisów w skrzynce.
+
+Komenda `expire_payment_subscriptions` wygasza subskrypcje w statusie `ACTIVE`, których `current_period_end` minął. Operacja ustawia status subskrypcji na `EXPIRED`, oznacza powiązane uprawnienia czasowe jako `EXPIRED`, wyłącza `access_granted` na źródłowym checkoutcie, jeśli nie ma już aktywnych uprawnień z tej sesji, zapisuje zdarzenie `SUBSCRIPTION_EXPIRED` oraz tworzy powiadomienie o wygaśnięciu dostępu. To domyka obecny mock bez automatycznych odnowień; docelowe odnowienia i komunikacja z operatorem zostają w adapterze providerowym.
 
 ## Moduł teorii
 

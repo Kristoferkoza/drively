@@ -1,0 +1,42 @@
+# Generated for Drively payment lifecycle notifications.
+
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ("users", "0011_alter_usernotification_type"),
+    ]
+
+    operations = [
+        migrations.AlterField(
+            model_name="usernotification",
+            name="type",
+            field=models.CharField(
+                choices=[
+                    ("lesson_reminder", "Przypomnienie o jeździe"),
+                    ("lesson_confirmed", "Jazda potwierdzona"),
+                    ("lesson_rescheduled", "Zmiana terminu jazdy"),
+                    ("lesson_cancelled", "Jazda odwołana"),
+                    ("availability_request", "Prośba o dostępność"),
+                    ("new_student_assigned", "Nowy kursant"),
+                    ("requirement_missing", "Brak wymagania"),
+                    ("deadline_reminder", "Przypomnienie o terminie"),
+                    ("exam_scheduled", "Egzamin zaplanowany"),
+                    ("exam_result", "Wynik egzaminu"),
+                    ("payment_due", "Płatność wymagana"),
+                    ("payment_overdue", "Płatność po terminie"),
+                    ("payment_status", "Status płatności"),
+                    ("payment_refund", "Zwrot płatności"),
+                    ("payment_subscription", "Subskrypcja płatnicza"),
+                    ("payment_complaint", "Reklamacja płatności"),
+                    ("document_ready", "Dokument gotowy"),
+                    ("announcement", "Ogłoszenie"),
+                    ("system", "Systemowe"),
+                ],
+                default="system",
+                max_length=40,
+            ),
+        ),
+    ]

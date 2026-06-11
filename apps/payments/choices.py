@@ -178,6 +178,7 @@ class PaymentProviderEventType(models.TextChoices):
     ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
     SUBSCRIPTION_CREATED = "SUBSCRIPTION_CREATED", "Utworzenie subskrypcji"
     SUBSCRIPTION_CANCELLED = "SUBSCRIPTION_CANCELLED", "Anulowanie odnowienia subskrypcji"
+    SUBSCRIPTION_ENDING_SOON = "SUBSCRIPTION_ENDING_SOON", "Subskrypcja kończy się wkrótce"
     SUBSCRIPTION_EXPIRED = "SUBSCRIPTION_EXPIRED", "Wygaśnięcie subskrypcji"
     PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Realizacja promocji"
     REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
