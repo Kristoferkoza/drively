@@ -116,7 +116,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
 - `DriverZoneHubGrid`, `DriverZoneHubCard`, `DriverZoneTopicGrid`, `DriverZoneTopicCard`, `DriverZoneLegalAlertsSection` and `DriverZoneFeaturedSection` own the hub layout.
 - `DriverZoneGuideCard` and `DriverZoneMetricCard` own reusable shortcut/metric cards for thematic guide pages.
-- `DriverZoneMaterialComparison` owns the comparison cards and desktop table for premium/freemium educational materials.
+- `DriverZoneMaterialComparison` owns the material-comparison shell and composes smaller `components/material-comparison/*` sections for the empty state, summary cards, mobile cards, desktop table and formatting helpers. Keep new comparison rows or actions in those section files instead of growing the shell again.
 - `DriverZoneFilters` owns URL-synchronized filters for list pages and composes smaller `components/filters/*` sections for inline controls, sheet controls, filter query-state parsers and active-filter counting.
 - `DriverZoneSection` owns the category list shell. `DriverZonePostCard` composes the card from smaller `components/post-card/*` sections for status badges, taxonomy tags, metadata rows and responsive card actions.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
