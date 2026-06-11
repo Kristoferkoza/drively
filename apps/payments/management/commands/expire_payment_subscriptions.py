@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from apps.payments.services import expire_payment_subscriptions
+from apps.payments.subscriptions import expire_payment_subscriptions
 
 
 class Command(BaseCommand):

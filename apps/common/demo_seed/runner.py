@@ -13,6 +13,7 @@ from apps.payments.choices import (
     PaymentProductType,
     PaymentPromotionDiscountType,
 )
+from apps.payments.complaints import update_payment_complaint_status
 from apps.payments.constants import (
     COURSE_ENROLLMENT_PRODUCT_CODE,
     PREMIUM_ACCESS_ENTITLEMENT,
@@ -27,10 +28,9 @@ from apps.payments.models import (
 )
 from apps.payments.services import (
     create_checkout_session_for_price,
-    expire_payment_subscriptions,
     grant_manual_entitlement,
-    update_payment_complaint_status,
 )
+from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.theory.constants import TOTAL_QUESTIONS
 
 from .driver_zone import create_demo_driver_zone_posts

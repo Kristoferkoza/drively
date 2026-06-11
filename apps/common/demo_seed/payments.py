@@ -22,7 +22,7 @@ from apps.payments.models import (
 )
 from apps.payments.orders import ensure_order_for_session
 from apps.payments.seller_accounts import ensure_school_seller_account
-from apps.payments.services import calculate_commission, calculate_provider_fee
+from apps.payments.fees import calculate_commission, calculate_provider_fee
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 
 from .constants import FRESH_USER_EMAIL

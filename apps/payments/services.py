@@ -11,9 +11,6 @@ from .billing_documents import issue_demo_billing_document_for_session
 from .catalog_sync import get_price_or_raise, get_product_or_raise
 from .choices import (
     CheckoutSessionStatus,
-    PaymentAccessMode,
-    PaymentCheckoutConsentType,
-    PaymentComplaintStatus,
     PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
     PaymentProductType,
@@ -23,7 +20,6 @@ from .choices import (
     PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentScenario,
-    PaymentSubscriptionStatus,
     PaymentTransactionStatus,
 )
 from .constants import (
@@ -34,42 +30,34 @@ from .constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
 )
+from .consents import (
+    normalize_checkout_consent_types,
+    record_checkout_consents,
+    validate_checkout_consents,
+)
 from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
+from .fees import calculate_commission, calculate_provider_fee
 from .models import (
-    PaymentCheckoutConsent,
     PaymentCheckoutSession,
-    PaymentCommissionPolicy,
-    PaymentComplaint,
     PaymentEntitlement,
     PaymentPrice,
     PaymentProduct,
     PaymentPromotionCode,
     PaymentPromotionRedemption,
     PaymentProviderEvent,
-    PaymentProviderFeePolicy,
     PaymentSellerAccount,
-    PaymentSubscription,
     PaymentTransaction,
 )
-from .money import calculate_percentage_discount, calculate_platform_fee
-from .notifications import (
-    notify_checkout_terminal_status,
-    notify_payment_complaint_created,
-    notify_payment_complaint_status_updated,
-    notify_payment_subscription_expired,
-)
+from .money import calculate_percentage_discount
+from .notifications import notify_checkout_terminal_status
 from .orders import ensure_order_for_session
-from .refunds import create_demo_refund_for_session
 from .seller_accounts import (
     ensure_driver_zone_material_seller_account,
     ensure_school_seller_account,
 )
+from .subscriptions import create_subscription_for_session
 
-PAYMENT_COMPLAINT_OPEN_STATUSES = {
-    PaymentComplaintStatus.NEW,
-    PaymentComplaintStatus.IN_REVIEW,
-}
 
 MANUAL_CHECKOUT_STATUS_EVENT_TYPES = {
     CheckoutSessionStatus.SUCCEEDED: PaymentProviderEventType.CHECKOUT_SUCCEEDED,
@@ -85,41 +73,6 @@ MANUAL_CHECKOUT_TRANSACTION_STATUSES = {
     CheckoutSessionStatus.EXPIRED: PaymentTransactionStatus.EXPIRED,
 }
 
-PAYMENT_COMPLAINT_FINAL_STATUSES = {
-    PaymentComplaintStatus.RESOLVED,
-    PaymentComplaintStatus.REJECTED,
-    PaymentComplaintStatus.CANCELLED,
-}
-
-CHECKOUT_CONSENT_VERSION = "2026-06"
-CHECKOUT_CONSENT_DEFINITIONS = {
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS: {
-        "label": "Regulamin i polityka prywatności",
-        "statement": "Akceptuję regulamin Drively oraz politykę prywatności.",
-    },
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS: {
-        "label": "Rozpoczęcie dostępu cyfrowego",
-        "statement": (
-            "Wyrażam zgodę na rozpoczęcie dostarczania treści lub usługi "
-            "cyfrowej przed upływem terminu odstąpienia od umowy."
-        ),
-    },
-    PaymentCheckoutConsentType.REFUND_POLICY: {
-        "label": "Polityka odstąpienia i zwrotów",
-        "statement": (
-            "Przyjmuję do wiadomości zasady odstąpienia od umowy, reklamacji "
-            "i wyjątkowych zwrotów opisane dla kupowanego produktu."
-        ),
-    },
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL: {
-        "label": "Automatyczne odnowienie subskrypcji",
-        "statement": (
-            "Rozumiem, że subskrypcja odnawia się automatycznie, a anulowanie "
-            "zatrzymuje kolejne odnowienia bez skracania bieżącego opłaconego okresu."
-        ),
-    },
-}
-
 
 @dataclass(frozen=True)
 class CheckoutResult:
@@ -128,51 +81,6 @@ class CheckoutResult:
     @property
     def succeeded(self) -> bool:
         return self.session.status == CheckoutSessionStatus.SUCCEEDED
-
-
-@dataclass(frozen=True)
-class CommissionCalculation:
-    policy: PaymentCommissionPolicy | None
-    rate: Decimal
-    fixed_fee_amount: int
-    min_fee_amount: int
-    max_fee_amount: int | None
-    platform_fee_amount: int
-    seller_amount: int
-
-    @property
-    def snapshot(self) -> dict:
-        return {
-            "policyCode": self.policy.code if self.policy else "",
-            "policyName": self.policy.name if self.policy else "",
-            "rate": str(self.rate),
-            "fixedFeeAmount": self.fixed_fee_amount,
-            "minFeeAmount": self.min_fee_amount,
-            "maxFeeAmount": self.max_fee_amount,
-        }
-
-
-@dataclass(frozen=True)
-class ProviderFeeCalculation:
-    policy: PaymentProviderFeePolicy | None
-    rate: Decimal
-    fixed_fee_amount: int
-    min_fee_amount: int
-    max_fee_amount: int | None
-    provider_fee_amount: int
-
-    @property
-    def snapshot(self) -> dict:
-        return {
-            "policyCode": self.policy.code if self.policy else "",
-            "policyName": self.policy.name if self.policy else "",
-            "provider": self.policy.provider if self.policy else PaymentProvider.DEMO,
-            "rate": str(self.rate),
-            "fixedFeeAmount": self.fixed_fee_amount,
-            "minFeeAmount": self.min_fee_amount,
-            "maxFeeAmount": self.max_fee_amount,
-        }
-
 
 
 @dataclass(frozen=True)
@@ -263,236 +171,6 @@ def normalize_idempotency_key(value) -> str:
 
 def normalize_promotion_code(value) -> str:
     return str(value or "").strip().upper()[:40]
-
-
-def normalize_checkout_consent_types(value) -> set[str]:
-    if not value:
-        return set()
-    return {str(item).strip() for item in value if str(item).strip()}
-
-
-def get_checkout_consent_definition(consent_type: str) -> dict:
-    definition = CHECKOUT_CONSENT_DEFINITIONS[consent_type]
-    return {
-        "consentType": consent_type,
-        "version": CHECKOUT_CONSENT_VERSION,
-        "label": definition["label"],
-        "statement": definition["statement"],
-    }
-
-
-def get_required_checkout_consent_types(product: PaymentProduct) -> list[str]:
-    consent_types = [
-        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-        PaymentCheckoutConsentType.REFUND_POLICY,
-    ]
-
-    if product.access_mode == PaymentAccessMode.SUBSCRIPTION:
-        consent_types.extend(
-            (
-                PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-                PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-            )
-        )
-    elif product.product_type == PaymentProductType.DRIVER_ZONE_MATERIAL:
-        consent_types.append(PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS)
-
-    return list(dict.fromkeys(consent_types))
-
-
-def get_required_checkout_consents(product: PaymentProduct) -> list[dict]:
-    return [
-        get_checkout_consent_definition(consent_type)
-        for consent_type in get_required_checkout_consent_types(product)
-    ]
-
-
-def validate_checkout_consents(
-    *,
-    product: PaymentProduct,
-    accepted_consents,
-) -> set[str]:
-    accepted = normalize_checkout_consent_types(accepted_consents)
-    required = set(get_required_checkout_consent_types(product))
-    missing = sorted(required - accepted)
-    if missing:
-        raise PaymentCheckoutError(
-            "Zaakceptuj wymagane zgody checkoutu przed utworzeniem płatności."
-        )
-    return accepted
-
-
-
-
-def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
-    return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
-
-
-def build_payment_complaint_event_id(
-    *,
-    complaint: PaymentComplaint,
-    event_type: str,
-) -> str:
-    if event_type == PaymentProviderEventType.COMPLAINT_UPDATED:
-        return f"complaint:{complaint.uuid}:{event_type}:{uuid.uuid4().hex[:12]}"
-    return f"complaint:{complaint.uuid}:{event_type}"
-
-
-def record_payment_complaint_event(
-    *,
-    complaint: PaymentComplaint,
-    event_type: str,
-    actor=None,
-    note: str = "",
-) -> PaymentProviderEvent:
-    return record_provider_event(
-        event_type=event_type,
-        event_id=build_payment_complaint_event_id(
-            complaint=complaint,
-            event_type=event_type,
-        ),
-        checkout_session=complaint.checkout_session,
-        provider=PaymentProvider.MANUAL,
-        payload={
-            "complaintUuid": str(complaint.uuid),
-            "complaintType": complaint.complaint_type,
-            "status": complaint.status,
-            "requestedAmount": complaint.requested_amount,
-            "currency": complaint.currency,
-            "refundUuid": str(complaint.refund.uuid) if complaint.refund_id else "",
-            "refundAmount": complaint.refund.amount if complaint.refund_id else None,
-            "actorEmail": getattr(actor, "email", "") or "",
-            "note": note,
-        },
-    )
-
-
-def create_payment_complaint(
-    *,
-    user,
-    checkout_session: PaymentCheckoutSession,
-    complaint_type: str,
-    subject: str,
-    message: str,
-    contact_email: str = "",
-    requested_amount: int | None = None,
-) -> PaymentComplaint:
-    complaint = PaymentComplaint.objects.create(
-        user=user,
-        checkout_session=checkout_session,
-        complaint_type=complaint_type,
-        subject=subject.strip(),
-        message=message.strip(),
-        contact_email=contact_email.strip(),
-        requested_amount=requested_amount,
-        currency=checkout_session.currency,
-    )
-    record_payment_complaint_event(
-        complaint=complaint,
-        event_type=PaymentProviderEventType.COMPLAINT_CREATED,
-        actor=user,
-    )
-    notify_payment_complaint_created(complaint)
-    return complaint
-
-
-@transaction.atomic
-def update_payment_complaint_status(
-    *,
-    complaint: PaymentComplaint,
-    status: str,
-    actor,
-    resolution_note: str = "",
-    create_refund: bool = False,
-    refund_amount: int | None = None,
-) -> PaymentComplaint:
-    now = timezone.now()
-    complaint.status = status
-    complaint.handled_by = actor
-    complaint.handled_at = now
-    complaint.resolution_note = resolution_note.strip()
-    complaint.resolved_at = now if status in PAYMENT_COMPLAINT_FINAL_STATUSES else None
-
-    if create_refund:
-        if status != PaymentComplaintStatus.RESOLVED:
-            raise PaymentCheckoutError("Zwrot można utworzyć tylko przy zaakceptowanej reklamacji.")
-        if complaint.refund_id is not None:
-            raise PaymentCheckoutError("To zgłoszenie ma już powiązany zwrot.")
-        refund = create_demo_refund_for_session(
-            session=complaint.checkout_session,
-            amount=refund_amount,
-            reason=complaint.resolution_note,
-        )
-        complaint.refund = refund
-
-    complaint.save(
-        update_fields=(
-            "status",
-            "refund",
-            "handled_by",
-            "handled_at",
-            "resolved_at",
-            "resolution_note",
-            "updated_at",
-        )
-    )
-    record_payment_complaint_event(
-        complaint=complaint,
-        event_type=PaymentProviderEventType.COMPLAINT_UPDATED,
-        actor=actor,
-        note=complaint.resolution_note,
-    )
-    notify_payment_complaint_status_updated(complaint=complaint, actor=actor)
-    return complaint
-
-
-def cancel_payment_complaint_for_user(
-    *,
-    complaint: PaymentComplaint,
-    user,
-) -> PaymentComplaint:
-    if complaint.user_id != user.id or not can_cancel_payment_complaint(complaint):
-        raise PaymentCheckoutError("Tego zgłoszenia nie można już anulować.")
-    return update_payment_complaint_status(
-        complaint=complaint,
-        status=PaymentComplaintStatus.CANCELLED,
-        actor=user,
-        resolution_note="Zgłoszenie anulowane przez użytkownika.",
-    )
-
-
-def record_checkout_consents(
-    *,
-    session: PaymentCheckoutSession,
-    accepted_consents,
-    ip_address: str = "",
-    user_agent: str = "",
-) -> list[PaymentCheckoutConsent]:
-    accepted = normalize_checkout_consent_types(accepted_consents)
-    consent_records = []
-    for consent_type in get_required_checkout_consent_types(session.product):
-        if consent_type not in accepted:
-            continue
-        definition = get_checkout_consent_definition(consent_type)
-        consent, _created = PaymentCheckoutConsent.objects.update_or_create(
-            checkout_session=session,
-            consent_type=consent_type,
-            version=definition["version"],
-            defaults={
-                "label": definition["label"],
-                "statement": definition["statement"],
-                "ip_address": ip_address or None,
-                "user_agent": user_agent[:255],
-                "metadata": {
-                    "productCode": session.product.code,
-                    "priceCode": session.price.code if session.price_id else "",
-                    "sourceType": session.source_type,
-                    "sourceId": session.source_id,
-                },
-            },
-        )
-        consent_records.append(consent)
-    return consent_records
 
 
 def ensure_idempotent_checkout_matches_request(
@@ -854,143 +532,6 @@ def preview_standalone_promotion_code(
         amount=0,
         currency=promotion_code.currency,
         requires_purchase=False,
-    )
-
-
-def resolve_commission_policy(
-    *,
-    product: PaymentProduct,
-    source_type: str = "",
-    source_id: str = "",
-    at=None,
-) -> PaymentCommissionPolicy | None:
-    current_time = at or timezone.now()
-    policies = (
-        PaymentCommissionPolicy.objects.filter(is_active=True)
-        .filter(models.Q(starts_at__lte=current_time))
-        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
-        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
-        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
-        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
-    )
-
-    def policy_score(policy: PaymentCommissionPolicy) -> tuple[int, int, int, int]:
-        source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
-        source_type_score = (
-            1 if policy.source_type and policy.source_type == source_type else 0
-        )
-        product_score = 1 if policy.product_type == product.product_type else 0
-        return (source_id_score, source_type_score, product_score, policy.priority)
-
-    return max(policies, key=policy_score, default=None)
-
-
-def calculate_commission(
-    *,
-    amount: int,
-    product: PaymentProduct,
-    commission_rate: Decimal | None = None,
-    source_type: str = "",
-    source_id: str = "",
-) -> CommissionCalculation:
-    policy = resolve_commission_policy(
-        product=product,
-        source_type=source_type,
-        source_id=source_id,
-    )
-    rate = policy.rate if policy is not None else commission_rate or Decimal("0.00")
-    fixed_fee_amount = policy.fixed_fee_amount if policy is not None else 0
-    min_fee_amount = policy.min_fee_amount if policy is not None else 0
-    max_fee_amount = policy.max_fee_amount if policy is not None else None
-
-    platform_fee_amount = calculate_platform_fee(amount, rate) + fixed_fee_amount
-    if min_fee_amount:
-        platform_fee_amount = max(platform_fee_amount, min_fee_amount)
-    if max_fee_amount is not None:
-        platform_fee_amount = min(platform_fee_amount, max_fee_amount)
-    platform_fee_amount = min(platform_fee_amount, amount)
-
-    return CommissionCalculation(
-        policy=policy,
-        rate=rate,
-        fixed_fee_amount=fixed_fee_amount,
-        min_fee_amount=min_fee_amount,
-        max_fee_amount=max_fee_amount,
-        platform_fee_amount=platform_fee_amount,
-        seller_amount=amount - platform_fee_amount,
-    )
-
-
-def resolve_provider_fee_policy(
-    *,
-    product: PaymentProduct,
-    provider: str = PaymentProvider.DEMO,
-    source_type: str = "",
-    source_id: str = "",
-    at=None,
-) -> PaymentProviderFeePolicy | None:
-    current_time = at or timezone.now()
-    policies = (
-        PaymentProviderFeePolicy.objects.filter(is_active=True)
-        .filter(models.Q(starts_at__lte=current_time))
-        .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=current_time))
-        .filter(models.Q(provider="") | models.Q(provider=provider))
-        .filter(models.Q(product_type="") | models.Q(product_type=product.product_type))
-        .filter(models.Q(source_type="") | models.Q(source_type=source_type))
-        .filter(models.Q(source_id="") | models.Q(source_id=source_id))
-    )
-
-    def policy_score(policy: PaymentProviderFeePolicy) -> tuple[int, int, int, int, int]:
-        source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
-        source_type_score = (
-            1 if policy.source_type and policy.source_type == source_type else 0
-        )
-        product_score = 1 if policy.product_type == product.product_type else 0
-        provider_score = 1 if policy.provider == provider else 0
-        return (
-            source_id_score,
-            source_type_score,
-            product_score,
-            provider_score,
-            policy.priority,
-        )
-
-    return max(policies, key=policy_score, default=None)
-
-
-def calculate_provider_fee(
-    *,
-    amount: int,
-    product: PaymentProduct,
-    provider: str = PaymentProvider.DEMO,
-    source_type: str = "",
-    source_id: str = "",
-) -> ProviderFeeCalculation:
-    policy = resolve_provider_fee_policy(
-        product=product,
-        provider=provider,
-        source_type=source_type,
-        source_id=source_id,
-    )
-    rate = policy.rate if policy is not None else Decimal("0.00")
-    fixed_fee_amount = policy.fixed_fee_amount if policy is not None else 0
-    min_fee_amount = policy.min_fee_amount if policy is not None else 0
-    max_fee_amount = policy.max_fee_amount if policy is not None else None
-
-    provider_fee_amount = calculate_platform_fee(amount, rate) + fixed_fee_amount
-    if min_fee_amount:
-        provider_fee_amount = max(provider_fee_amount, min_fee_amount)
-    if max_fee_amount is not None:
-        provider_fee_amount = min(provider_fee_amount, max_fee_amount)
-    provider_fee_amount = min(provider_fee_amount, amount)
-
-    return ProviderFeeCalculation(
-        policy=policy,
-        rate=rate,
-        fixed_fee_amount=fixed_fee_amount,
-        min_fee_amount=min_fee_amount,
-        max_fee_amount=max_fee_amount,
-        provider_fee_amount=provider_fee_amount,
     )
 
 
@@ -1403,7 +944,6 @@ def cancel_promotion_redemptions_for_session(
         redemption.status = PaymentPromotionRedemptionStatus.CANCELLED
         redemption.metadata = metadata
         redemption.save(update_fields=("status", "metadata", "updated_at"))
-
 
 
 def get_demo_webhook_secret() -> str:
@@ -2079,199 +1619,6 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
     entitlements.extend(redeem_promotions_for_session(session))
 
     return entitlements
-
-
-def create_subscription_for_session(
-    *,
-    session: PaymentCheckoutSession,
-    expires_at,
-) -> PaymentSubscription | None:
-    if session.product.access_mode != PaymentAccessMode.SUBSCRIPTION:
-        return None
-    if not session.price_id or not expires_at:
-        return None
-
-    subscription, created = PaymentSubscription.objects.update_or_create(
-        checkout_session=session,
-        defaults={
-            "user": session.user,
-            "product": session.product,
-            "price": session.price,
-            "status": PaymentSubscriptionStatus.ACTIVE,
-            "current_period_start": session.completed_at or timezone.now(),
-            "current_period_end": expires_at,
-            "cancel_at_period_end": False,
-            "cancelled_at": None,
-            "cancellation_reason": "",
-            "metadata": {
-                "provider": session.provider,
-                "providerReference": session.provider_reference,
-                "sourceType": session.source_type,
-                "sourceId": session.source_id,
-            },
-        },
-    )
-    if created:
-        record_provider_event(
-            event_type=PaymentProviderEventType.SUBSCRIPTION_CREATED,
-            event_id=build_provider_event_id(
-                provider_reference=session.provider_reference,
-                event_type=PaymentProviderEventType.SUBSCRIPTION_CREATED,
-            ),
-            checkout_session=session,
-            payload={
-                "subscriptionUuid": str(subscription.uuid),
-                "priceCode": session.price.code if session.price_id else "",
-                "currentPeriodEnd": subscription.current_period_end.isoformat(),
-            },
-        )
-    return subscription
-
-
-def cancel_subscription_at_period_end(
-    *,
-    user,
-    subscription_uuid,
-    reason: str = "",
-) -> PaymentSubscription:
-    try:
-        subscription = PaymentSubscription.objects.select_related(
-            "product",
-            "price",
-            "checkout_session",
-        ).get(uuid=subscription_uuid, user=user)
-    except PaymentSubscription.DoesNotExist as exc:
-        raise PaymentCheckoutError("Subskrypcja nie jest dostępna.") from exc
-
-    if subscription.cancel_at_period_end:
-        return subscription
-
-    now = timezone.now()
-    subscription.cancel_at_period_end = True
-    subscription.cancelled_at = now
-    subscription.cancellation_reason = reason.strip()[:255]
-    metadata = dict(subscription.metadata or {})
-    metadata["cancellationPolicy"] = "access_until_period_end_no_refund"
-    metadata["accessRetainedUntil"] = subscription.current_period_end.isoformat()
-    metadata["refundCreated"] = False
-    subscription.metadata = metadata
-    subscription.save(
-        update_fields=(
-            "cancel_at_period_end",
-            "cancelled_at",
-            "cancellation_reason",
-            "metadata",
-            "updated_at",
-        )
-    )
-    record_provider_event(
-        event_type=PaymentProviderEventType.SUBSCRIPTION_CANCELLED,
-        event_id=build_provider_event_id(
-            provider_reference=subscription.checkout_session.provider_reference,
-            event_type=PaymentProviderEventType.SUBSCRIPTION_CANCELLED,
-        ),
-        checkout_session=subscription.checkout_session,
-        payload={
-            "subscriptionUuid": str(subscription.uuid),
-            "cancelAtPeriodEnd": True,
-            "cancelledAt": now.isoformat(),
-            "currentPeriodEnd": subscription.current_period_end.isoformat(),
-            "refundCreated": False,
-            "reason": subscription.cancellation_reason,
-        },
-    )
-    return subscription
-
-
-
-
-def expire_subscription_period(
-    *,
-    subscription: PaymentSubscription,
-    expired_at=None,
-) -> bool:
-    current_time = expired_at or timezone.now()
-    if subscription.status != PaymentSubscriptionStatus.ACTIVE:
-        return False
-    if subscription.current_period_end > current_time:
-        return False
-
-    with transaction.atomic():
-        subscription = (
-            PaymentSubscription.objects.select_for_update(of=("self",))
-            .select_related("checkout_session", "product", "price")
-            .get(pk=subscription.pk)
-        )
-        if subscription.status != PaymentSubscriptionStatus.ACTIVE:
-            return False
-        if subscription.current_period_end > current_time:
-            return False
-
-        metadata = dict(subscription.metadata or {})
-        metadata["expiredAt"] = current_time.isoformat()
-        metadata["expirationReason"] = "period_end"
-        subscription.status = PaymentSubscriptionStatus.EXPIRED
-        subscription.metadata = metadata
-        subscription.save(update_fields=("status", "metadata", "updated_at"))
-
-        entitlements = subscription.checkout_session.entitlements.filter(
-            status=PaymentEntitlementStatus.ACTIVE,
-            expires_at__lte=current_time,
-        )
-        for entitlement in entitlements:
-            entitlement_metadata = dict(entitlement.metadata or {})
-            entitlement_metadata["expiredBy"] = "payment_subscription_period_end"
-            entitlement_metadata["expiredAt"] = current_time.isoformat()
-            entitlement.status = PaymentEntitlementStatus.EXPIRED
-            entitlement.metadata = entitlement_metadata
-            entitlement.save(update_fields=("status", "metadata", "updated_at"))
-
-        if not subscription.checkout_session.entitlements.filter(
-            status=PaymentEntitlementStatus.ACTIVE,
-        ).exists():
-            subscription.checkout_session.access_granted = False
-            subscription.checkout_session.save(
-                update_fields=("access_granted", "updated_at")
-            )
-
-        record_provider_event(
-            event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,
-            event_id=build_provider_event_id(
-                provider_reference=subscription.checkout_session.provider_reference,
-                event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,
-            ),
-            checkout_session=subscription.checkout_session,
-            payload={
-                "subscriptionUuid": str(subscription.uuid),
-                "currentPeriodEnd": subscription.current_period_end.isoformat(),
-                "expiredAt": current_time.isoformat(),
-                "cancelAtPeriodEnd": subscription.cancel_at_period_end,
-            },
-        )
-        notify_payment_subscription_expired(subscription)
-        return True
-
-
-def expire_payment_subscriptions(*, now=None, batch_size: int = 100) -> int:
-    current_time = now or timezone.now()
-    subscription_ids = list(
-        PaymentSubscription.objects.filter(
-            status=PaymentSubscriptionStatus.ACTIVE,
-            current_period_end__lte=current_time,
-        )
-        .order_by("current_period_end", "id")
-        .values_list("id", flat=True)[: max(1, batch_size)]
-    )
-
-    expired_count = 0
-    for subscription_id in subscription_ids:
-        subscription = PaymentSubscription.objects.get(pk=subscription_id)
-        if expire_subscription_period(
-            subscription=subscription,
-            expired_at=current_time,
-        ):
-            expired_count += 1
-    return expired_count
 
 
 def create_entitlement(

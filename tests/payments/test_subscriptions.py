@@ -19,7 +19,8 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
-from apps.payments.services import expire_payment_subscriptions, grant_manual_entitlement
+from apps.payments.services import grant_manual_entitlement
+from apps.payments.subscriptions import expire_payment_subscriptions
 
 pytestmark = pytest.mark.django_db
 
