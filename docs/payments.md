@@ -36,7 +36,13 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 
 ## Struktura kodu modułu płatności
 
-Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, uprawnień, zamówień, zwrotów, promocji i zdarzeń operatora. Nowe, domknięte obszary powinny być wyciągane do osobnych modułów, gdy nie wymagają już bezpośredniego mieszania z całym checkoutem. Dokumenty sprzedaży są pierwszym takim wydzieleniem: numeracja, dane nabywcy i wystawienie demo-rachunku znajdują się w `apps/payments/billing_documents.py`, a główny serwis tylko wywołuje ten workflow po sukcesie checkoutu, webhooka albo ręcznym rozstrzygnięciu.
+Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, uprawnień, zwrotów i promocji. Nowe, domknięte obszary powinny być wyciągane do osobnych modułów, gdy nie wymagają już bezpośredniego mieszania z całym checkoutem. Aktualny podział porządkuje trzy takie obszary:
+
+- `apps/payments/events.py` - wspólne budowanie identyfikatorów i idempotentne zapisywanie zdarzeń operatora,
+- `apps/payments/orders.py` - mapowanie statusów checkoutu na zamówienia oraz utrzymywanie głównej pozycji zamówienia,
+- `apps/payments/billing_documents.py` - numeracja, dane nabywcy i wystawienie demo-rachunku po udanym checkoutcie.
+
+Główny serwis tylko wywołuje te workflow po sukcesie checkoutu, webhooka, ręcznym rozstrzygnięciu, wygaśnięciu albo zwrocie. Dzięki temu kolejne refactory mogą wydzielać następne obszary bez rozbudowywania jednego pliku usługowego.
 
 Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a scenariusze dokumentów sprzedaży w `tests/payments/test_billing_documents.py`, żeby `tests/payments/test_checkout.py` nie przejmował kolejnych niezależnych obszarów.
 

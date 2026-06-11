@@ -6,7 +6,9 @@ from apps.payments.choices import (
     PaymentBillingDocumentType,
     PaymentProviderEventType,
 )
+from apps.payments.events import build_provider_event_id, record_provider_event
 from apps.payments.models import PaymentBillingDocument, PaymentCheckoutSession
+from apps.payments.orders import ensure_order_for_session
 
 
 def get_payment_billing_document_number_prefix(document_type: str) -> str:
@@ -44,12 +46,6 @@ def issue_demo_billing_document_for_session(
 ) -> PaymentBillingDocument | None:
     if session.status != CheckoutSessionStatus.SUCCEEDED:
         return None
-
-    from apps.payments.services import (
-        build_provider_event_id,
-        ensure_order_for_session,
-        record_provider_event,
-    )
 
     order = ensure_order_for_session(session)
     issue_date = timezone.localdate()

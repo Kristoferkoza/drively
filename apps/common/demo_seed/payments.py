@@ -13,19 +13,18 @@ from apps.payments.constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
     COURSE_ENROLLMENT_PRODUCT_CODE,
 )
+from apps.payments.events import build_provider_event_id, record_provider_event
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentPayout,
     PaymentProduct,
     PaymentTransaction,
 )
+from apps.payments.orders import ensure_order_for_session
 from apps.payments.services import (
-    build_provider_event_id,
     calculate_commission,
     calculate_provider_fee,
-    ensure_order_for_session,
     ensure_school_seller_account,
-    record_provider_event,
 )
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 
