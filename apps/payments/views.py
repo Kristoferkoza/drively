@@ -14,6 +14,8 @@ from .models import (
 )
 from .serializers import (
     PaymentAccessSummaryResponseSerializer,
+    PaymentAdminCheckoutResolveSerializer,
+    PaymentAdminRefundCreateSerializer,
     PaymentCheckoutSessionCreateSerializer,
     PaymentCheckoutSessionSerializer,
     PaymentComplaintCreateSerializer,
@@ -28,6 +30,7 @@ from .serializers import (
     PaymentPromotionCodeRedeemSerializer,
     PaymentPromotionRedemptionSerializer,
     PaymentProviderEventSerializer,
+    PaymentRefundSerializer,
     PaymentSubscriptionCancelSerializer,
     PaymentSubscriptionSerializer,
     serialize_payment_access_summary,
@@ -272,6 +275,65 @@ class PaymentComplaintCancelView(APIView):
 
         response_serializer = PaymentComplaintSerializer(complaint)
         return Response(response_serializer.data)
+
+
+def get_admin_checkout_session_or_404(session_uuid):
+    return get_object_or_404(
+        PaymentCheckoutSession.objects.select_related(
+            "product",
+            "price",
+            "seller_account",
+            "commission_policy",
+            "provider_fee_policy",
+            "promotion_code",
+            "order",
+        ).prefetch_related(
+            "transactions",
+            "order__lines",
+            "refunds",
+            "consents",
+            "promotion_redemptions__promotion_code",
+            "promotion_redemptions__bonus_entitlement",
+            "complaints",
+        ),
+        uuid=session_uuid,
+    )
+
+
+class PaymentAdminCheckoutResolveView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def post(self, request, session_uuid):
+        checkout_session = get_admin_checkout_session_or_404(session_uuid)
+        serializer = PaymentAdminCheckoutResolveSerializer(
+            data=request.data,
+            context={"request": request, "checkout_session": checkout_session},
+        )
+        serializer.is_valid(raise_exception=True)
+        try:
+            checkout_session = serializer.save()
+        except PaymentCheckoutError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        response_serializer = PaymentCheckoutSessionSerializer(checkout_session)
+        return Response(response_serializer.data)
+
+
+class PaymentAdminCheckoutRefundCreateView(APIView):
+    permission_classes = (IsAdminUser,)
+
+    def post(self, request, session_uuid):
+        checkout_session = get_admin_checkout_session_or_404(session_uuid)
+        serializer = PaymentAdminRefundCreateSerializer(
+            data=request.data,
+            context={"request": request, "checkout_session": checkout_session},
+        )
+        serializer.is_valid(raise_exception=True)
+        try:
+            refund = serializer.save()
+        except PaymentCheckoutError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        response_serializer = PaymentRefundSerializer(refund)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
 class PaymentComplaintAdminListView(generics.ListAPIView):

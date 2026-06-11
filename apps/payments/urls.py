@@ -2,6 +2,8 @@ from django.urls import path
 
 from .views import (
     PaymentAccessSummaryView,
+    PaymentAdminCheckoutRefundCreateView,
+    PaymentAdminCheckoutResolveView,
     PaymentCheckoutSessionDetailView,
     PaymentCheckoutSessionListCreateView,
     PaymentComplaintAdminListView,
@@ -45,6 +47,17 @@ urlpatterns = [
         "checkout-sessions/<uuid:session_uuid>/complaints/<uuid:complaint_uuid>/cancel/",
         PaymentComplaintCancelView.as_view(),
         name="payment-complaint-cancel",
+    ),
+
+    path(
+        "admin/checkout-sessions/<uuid:session_uuid>/resolve/",
+        PaymentAdminCheckoutResolveView.as_view(),
+        name="payment-admin-checkout-resolve",
+    ),
+    path(
+        "admin/checkout-sessions/<uuid:session_uuid>/refunds/",
+        PaymentAdminCheckoutRefundCreateView.as_view(),
+        name="payment-admin-checkout-refund-create",
     ),
     path(
         "admin/complaints/",

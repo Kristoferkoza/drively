@@ -82,6 +82,20 @@ PAYMENT_COMPLAINT_OPEN_STATUSES = {
 PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES = 30
 PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS = 7
 
+MANUAL_CHECKOUT_STATUS_EVENT_TYPES = {
+    CheckoutSessionStatus.SUCCEEDED: PaymentProviderEventType.CHECKOUT_SUCCEEDED,
+    CheckoutSessionStatus.FAILED: PaymentProviderEventType.CHECKOUT_FAILED,
+    CheckoutSessionStatus.CANCELLED: PaymentProviderEventType.CHECKOUT_CANCELLED,
+    CheckoutSessionStatus.EXPIRED: PaymentProviderEventType.CHECKOUT_EXPIRED,
+}
+
+MANUAL_CHECKOUT_TRANSACTION_STATUSES = {
+    CheckoutSessionStatus.SUCCEEDED: PaymentTransactionStatus.SUCCEEDED,
+    CheckoutSessionStatus.FAILED: PaymentTransactionStatus.FAILED,
+    CheckoutSessionStatus.CANCELLED: PaymentTransactionStatus.CANCELLED,
+    CheckoutSessionStatus.EXPIRED: PaymentTransactionStatus.EXPIRED,
+}
+
 
 def get_payment_operations_summary(*, now=None) -> dict:
     current_time = now or timezone.now()
@@ -2573,6 +2587,157 @@ def process_demo_checkout_webhook_event(
         )
     )
     return event
+
+
+def get_manual_checkout_failure_reason(*, target_status: str, reason: str) -> str:
+    if target_status == CheckoutSessionStatus.SUCCEEDED:
+        return ""
+    return reason.strip()[:255]
+
+
+def update_latest_transaction_for_manual_checkout_resolution(
+    *,
+    session: PaymentCheckoutSession,
+    target_status: str,
+    reason: str,
+    actor,
+    processed_at,
+) -> PaymentTransaction:
+    payment_transaction = get_latest_transaction_for_session(session)
+    transaction_status = MANUAL_CHECKOUT_TRANSACTION_STATUSES[target_status]
+    failure_reason = get_manual_checkout_failure_reason(
+        target_status=target_status,
+        reason=reason,
+    )
+    metadata = {
+        "source": "manual_admin_resolution",
+        "targetCheckoutStatus": target_status,
+        "resolvedById": actor.id,
+        "resolvedByEmail": actor.email,
+        "resolvedAt": processed_at.isoformat(),
+        "reason": reason.strip(),
+    }
+
+    if payment_transaction is None:
+        return PaymentTransaction.objects.create(
+            checkout_session=session,
+            provider=PaymentProvider.MANUAL,
+            provider_reference=f"MANUAL-{session.uuid}-TXN",
+            status=transaction_status,
+            amount=session.amount,
+            provider_fee_amount=session.provider_fee_amount,
+            currency=session.currency,
+            failure_reason=failure_reason,
+            processed_at=processed_at,
+            metadata=metadata,
+        )
+
+    metadata = {**dict(payment_transaction.metadata or {}), **metadata}
+    payment_transaction.status = transaction_status
+    payment_transaction.failure_reason = failure_reason
+    payment_transaction.processed_at = processed_at
+    payment_transaction.metadata = metadata
+    payment_transaction.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "processed_at",
+            "metadata",
+            "updated_at",
+        )
+    )
+    return payment_transaction
+
+
+@transaction.atomic
+def manually_resolve_checkout_session(
+    *,
+    session: PaymentCheckoutSession,
+    target_status: str,
+    reason: str,
+    actor,
+) -> PaymentCheckoutSession:
+    normalized_reason = reason.strip()
+    if target_status not in MANUAL_CHECKOUT_STATUS_EVENT_TYPES:
+        raise PaymentCheckoutError("Nieobsługiwany docelowy status checkoutu.")
+    if len(normalized_reason) < 5:
+        raise PaymentCheckoutError("Podaj powód ręcznej zmiany statusu płatności.")
+
+    session = (
+        PaymentCheckoutSession.objects.select_for_update(of=("self",))
+        .select_related("product", "price", "seller_account")
+        .get(pk=session.pk)
+    )
+    if is_terminal_checkout_status(session.status):
+        raise PaymentCheckoutError("Checkout ma już status końcowy.")
+
+    resolved_at = timezone.now()
+    previous_status = session.status
+    metadata = dict(session.metadata or {})
+    metadata["manualResolution"] = {
+        "previousStatus": previous_status,
+        "targetStatus": target_status,
+        "reason": normalized_reason,
+        "resolvedAt": resolved_at.isoformat(),
+        "resolvedById": actor.id,
+        "resolvedByEmail": actor.email,
+    }
+
+    session.status = target_status
+    session.failure_reason = get_manual_checkout_failure_reason(
+        target_status=target_status,
+        reason=normalized_reason,
+    )
+    session.completed_at = resolved_at if target_status == CheckoutSessionStatus.SUCCEEDED else None
+    session.metadata = metadata
+    session.save(
+        update_fields=(
+            "status",
+            "failure_reason",
+            "completed_at",
+            "metadata",
+            "updated_at",
+        )
+    )
+
+    payment_transaction = update_latest_transaction_for_manual_checkout_resolution(
+        session=session,
+        target_status=target_status,
+        reason=normalized_reason,
+        actor=actor,
+        processed_at=resolved_at,
+    )
+    order = ensure_order_for_session(session)
+
+    if target_status == CheckoutSessionStatus.SUCCEEDED:
+        grant_entitlements_for_session(session)
+    else:
+        cancel_promotion_redemptions_for_session(
+            session=session,
+            reason=session.failure_reason or normalized_reason,
+        )
+
+    record_provider_event(
+        provider=PaymentProvider.MANUAL,
+        event_type=MANUAL_CHECKOUT_STATUS_EVENT_TYPES[target_status],
+        event_id=(
+            f"MANUAL:{session.uuid}:{MANUAL_CHECKOUT_STATUS_EVENT_TYPES[target_status]}:"
+            f"{uuid.uuid4().hex[:12]}"
+        ),
+        checkout_session=session,
+        payment_transaction=payment_transaction,
+        payload={
+            "previousStatus": previous_status,
+            "status": session.status,
+            "orderStatus": order.status,
+            "reason": normalized_reason,
+            "resolvedAt": resolved_at.isoformat(),
+            "resolvedById": actor.id,
+            "resolvedByEmail": actor.email,
+        },
+    )
+    notify_checkout_terminal_status(session)
+    return session
 
 
 def get_demo_provider_status_for_scenario(scenario: str) -> dict:

@@ -627,6 +627,84 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
         )
 
 
+class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
+    targetStatus = serializers.ChoiceField(
+        choices=(
+            (CheckoutSessionStatus.SUCCEEDED, CheckoutSessionStatus.SUCCEEDED.label),
+            (CheckoutSessionStatus.FAILED, CheckoutSessionStatus.FAILED.label),
+            (CheckoutSessionStatus.CANCELLED, CheckoutSessionStatus.CANCELLED.label),
+            (CheckoutSessionStatus.EXPIRED, CheckoutSessionStatus.EXPIRED.label),
+        )
+    )
+    reason = serializers.CharField(
+        max_length=4000,
+        trim_whitespace=True,
+    )
+
+    def validate_reason(self, value):
+        if len(value.strip()) < 5:
+            raise serializers.ValidationError(
+                "Podaj powód ręcznej zmiany statusu płatności."
+            )
+        return value
+
+    def save(self, **kwargs):
+        from .services import manually_resolve_checkout_session
+
+        return manually_resolve_checkout_session(
+            session=self.context["checkout_session"],
+            target_status=self.validated_data["targetStatus"],
+            reason=self.validated_data["reason"],
+            actor=self.context["request"].user,
+        )
+
+
+class PaymentAdminRefundCreateSerializer(serializers.Serializer):
+    amount = serializers.IntegerField(
+        min_value=1,
+        required=False,
+        allow_null=True,
+    )
+    reason = serializers.CharField(
+        max_length=4000,
+        trim_whitespace=True,
+    )
+
+    def validate_reason(self, value):
+        if len(value.strip()) < 5:
+            raise serializers.ValidationError(
+                "Podaj powód ręcznego zwrotu płatności."
+            )
+        return value
+
+    def validate(self, attrs):
+        checkout_session = self.context["checkout_session"]
+        requested_amount = attrs.get("amount")
+        refundable_amount = get_refundable_amount_for_session(checkout_session)
+        if requested_amount is not None and requested_amount > refundable_amount:
+            raise serializers.ValidationError(
+                {"amount": ["Kwota zwrotu przekracza dostępną kwotę płatności."]}
+            )
+        return attrs
+
+    def save(self, **kwargs):
+        from .services import create_demo_refund_for_session
+
+        refund = create_demo_refund_for_session(
+            session=self.context["checkout_session"],
+            amount=self.validated_data.get("amount"),
+            reason=self.validated_data["reason"],
+        )
+        metadata = dict(refund.metadata or {})
+        metadata["createdByAdmin"] = {
+            "userId": self.context["request"].user.id,
+            "email": self.context["request"].user.email,
+        }
+        refund.metadata = metadata
+        refund.save(update_fields=("metadata", "updated_at"))
+        return refund
+
+
 class PaymentEntitlementSerializer(serializers.ModelSerializer):
     startsAt = serializers.DateTimeField(source="starts_at")
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
