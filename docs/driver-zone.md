@@ -110,7 +110,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `materialy/zglos/page.tsx` renders the educational material submission form and fetches license category/tag options for the form.
 - `praca/zglos/page.tsx` renders the job-offer submission form and fetches license category/tag options for the form.
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
-- `lib/schemas.ts` validates driver-zone API payloads.
+- `lib/schemas.ts` is now a barrel for focused schemas under `lib/schemas/*`: enums, shared filter options, public post payloads, submission forms, moderation payloads and submission validation helpers. Keep new Driver Zone contracts in the matching file instead of growing the barrel.
 - `lib/api.ts` keeps server-only API reads and submission mutations.
 - `lib/searchParams.ts` parses paginated list filters from URL state.
 - `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
