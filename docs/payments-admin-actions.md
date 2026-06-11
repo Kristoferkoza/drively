@@ -2,6 +2,22 @@
 
 Ten dokument opisuje staffowe akcje operacyjne dostępne w centralnym module płatności. Akcje są przeznaczone dla supportu i administracji Drively, dlatego endpointy wymagają uprawnień `is_staff`.
 
+## Listy operacyjne
+
+Endpointy listowe są przeznaczone do budowy panelu operacyjnego bez wchodzenia w Django Admin. Każdy endpoint wymaga `is_staff`, zwraca najnowsze rekordy i przyjmuje opcjonalny parametr `limit` ograniczony do 200 rekordów.
+
+```text
+GET /api/v1/payments/admin/checkout-sessions/
+GET /api/v1/payments/admin/orders/
+GET /api/v1/payments/admin/transactions/
+GET /api/v1/payments/admin/subscriptions/
+GET /api/v1/payments/admin/entitlements/
+GET /api/v1/payments/admin/refunds/
+GET /api/v1/payments/admin/provider-events/
+```
+
+Obsługiwane są podstawowe filtry operacyjne, między innymi `status`, `userEmail`, `productCode`, `sourceType`, `provider`, `eventType` oraz `code` dla uprawnień. Listy mają służyć do szybkiej diagnostyki i ręcznego rozstrzygania spraw, a nie do publicznej historii płatności użytkownika.
+
 ## Ręczne rozstrzygnięcie checkoutu
 
 Endpoint:

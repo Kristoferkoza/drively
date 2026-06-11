@@ -31,6 +31,7 @@ from .models import (
     PaymentRefund,
     PaymentSellerAccount,
     PaymentSubscription,
+    PaymentTransaction,
 )
 from .services import (
     PaymentCheckoutError,
@@ -624,6 +625,78 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             resolution_note=self.validated_data.get("resolutionNote", ""),
             create_refund=self.validated_data.get("createRefund", False),
             refund_amount=self.validated_data.get("refundAmount"),
+        )
+
+
+
+class PaymentAdminOrderSerializer(serializers.ModelSerializer):
+    userEmail = serializers.EmailField(source="user.email")
+    checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
+    checkoutStatus = serializers.CharField(source="checkout_session.status")
+    sourceType = serializers.CharField(source="source_type", allow_blank=True)
+    sourceId = serializers.CharField(source="source_id", allow_blank=True)
+    sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
+    platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
+    providerFeeAmount = serializers.IntegerField(source="provider_fee_amount")
+    sellerAmount = serializers.IntegerField(source="seller_amount")
+    paidAt = serializers.DateTimeField(source="paid_at", allow_null=True)
+    closedAt = serializers.DateTimeField(source="closed_at", allow_null=True)
+    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+    lines = PaymentOrderLineSerializer(many=True)
+
+    class Meta:
+        model = PaymentOrder
+        fields = (
+            "uuid",
+            "userEmail",
+            "checkoutSessionUuid",
+            "checkoutStatus",
+            "status",
+            "amount",
+            "currency",
+            "platformFeeAmount",
+            "providerFeeAmount",
+            "sellerAmount",
+            "sourceType",
+            "sourceId",
+            "sourceLabel",
+            "lines",
+            "paidAt",
+            "closedAt",
+            "expiresAt",
+            "createdAt",
+        )
+
+
+class PaymentAdminTransactionSerializer(serializers.ModelSerializer):
+    checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
+    checkoutStatus = serializers.CharField(source="checkout_session.status")
+    userEmail = serializers.EmailField(source="checkout_session.user.email")
+    productCode = serializers.CharField(source="checkout_session.product.code")
+    providerReference = serializers.CharField(source="provider_reference")
+    providerFeeAmount = serializers.IntegerField(source="provider_fee_amount")
+    failureReason = serializers.CharField(source="failure_reason", allow_blank=True)
+    processedAt = serializers.DateTimeField(source="processed_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = PaymentTransaction
+        fields = (
+            "uuid",
+            "checkoutSessionUuid",
+            "checkoutStatus",
+            "userEmail",
+            "productCode",
+            "provider",
+            "providerReference",
+            "status",
+            "amount",
+            "providerFeeAmount",
+            "currency",
+            "failureReason",
+            "processedAt",
+            "createdAt",
         )
 
 

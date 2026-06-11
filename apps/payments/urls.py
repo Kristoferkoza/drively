@@ -4,6 +4,13 @@ from .views import (
     PaymentAccessSummaryView,
     PaymentAdminCheckoutRefundCreateView,
     PaymentAdminCheckoutResolveView,
+    PaymentAdminCheckoutSessionListView,
+    PaymentAdminEntitlementListView,
+    PaymentAdminOrderListView,
+    PaymentAdminProviderEventListView,
+    PaymentAdminRefundListView,
+    PaymentAdminSubscriptionListView,
+    PaymentAdminTransactionListView,
     PaymentCheckoutSessionDetailView,
     PaymentCheckoutSessionListCreateView,
     PaymentComplaintAdminListView,
@@ -49,6 +56,41 @@ urlpatterns = [
         name="payment-complaint-cancel",
     ),
 
+    path(
+        "admin/checkout-sessions/",
+        PaymentAdminCheckoutSessionListView.as_view(),
+        name="payment-admin-checkout-session-list",
+    ),
+    path(
+        "admin/orders/",
+        PaymentAdminOrderListView.as_view(),
+        name="payment-admin-order-list",
+    ),
+    path(
+        "admin/transactions/",
+        PaymentAdminTransactionListView.as_view(),
+        name="payment-admin-transaction-list",
+    ),
+    path(
+        "admin/subscriptions/",
+        PaymentAdminSubscriptionListView.as_view(),
+        name="payment-admin-subscription-list",
+    ),
+    path(
+        "admin/entitlements/",
+        PaymentAdminEntitlementListView.as_view(),
+        name="payment-admin-entitlement-list",
+    ),
+    path(
+        "admin/refunds/",
+        PaymentAdminRefundListView.as_view(),
+        name="payment-admin-refund-list",
+    ),
+    path(
+        "admin/provider-events/",
+        PaymentAdminProviderEventListView.as_view(),
+        name="payment-admin-provider-event-list",
+    ),
     path(
         "admin/checkout-sessions/<uuid:session_uuid>/resolve/",
         PaymentAdminCheckoutResolveView.as_view(),

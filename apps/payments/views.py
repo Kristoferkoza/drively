@@ -8,14 +8,20 @@ from .models import (
     PaymentCheckoutSession,
     PaymentComplaint,
     PaymentEntitlement,
+    PaymentOrder,
     PaymentProduct,
     PaymentPromotionRedemption,
+    PaymentProviderEvent,
+    PaymentRefund,
     PaymentSubscription,
+    PaymentTransaction,
 )
 from .serializers import (
     PaymentAccessSummaryResponseSerializer,
     PaymentAdminCheckoutResolveSerializer,
+    PaymentAdminOrderSerializer,
     PaymentAdminRefundCreateSerializer,
+    PaymentAdminTransactionSerializer,
     PaymentCheckoutSessionCreateSerializer,
     PaymentCheckoutSessionSerializer,
     PaymentComplaintCreateSerializer,
@@ -275,6 +281,223 @@ class PaymentComplaintCancelView(APIView):
 
         response_serializer = PaymentComplaintSerializer(complaint)
         return Response(response_serializer.data)
+
+
+
+PAYMENT_ADMIN_LIST_DEFAULT_LIMIT = 50
+PAYMENT_ADMIN_LIST_MAX_LIMIT = 200
+
+
+def get_payment_admin_list_limit(request) -> int:
+    try:
+        requested_limit = int(request.query_params.get("limit", PAYMENT_ADMIN_LIST_DEFAULT_LIMIT))
+    except (TypeError, ValueError):
+        return PAYMENT_ADMIN_LIST_DEFAULT_LIMIT
+    return max(1, min(requested_limit, PAYMENT_ADMIN_LIST_MAX_LIMIT))
+
+
+def filter_queryset_by_param(queryset, request, *, param: str, field: str):
+    value = request.query_params.get(param)
+    if value:
+        return queryset.filter(**{field: value})
+    return queryset
+
+
+class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentCheckoutSessionSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentCheckoutSession.objects.select_related(
+                "user",
+                "product",
+                "price",
+                "seller_account",
+                "commission_policy",
+                "provider_fee_policy",
+                "promotion_code",
+                "order",
+            )
+            .prefetch_related(
+                "transactions",
+                "order__lines",
+                "refunds",
+                "consents",
+                "promotion_redemptions__promotion_code",
+                "promotion_redemptions__bonus_entitlement",
+                "complaints",
+            )
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="productCode",
+            field="product__code",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="sourceType",
+            field="source_type",
+        )
+        user_email = self.request.query_params.get("userEmail")
+        if user_email:
+            queryset = queryset.filter(user__email__icontains=user_email)
+        return queryset[: get_payment_admin_list_limit(self.request)]
+
+
+class PaymentAdminOrderListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentAdminOrderSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentOrder.objects.select_related("user", "checkout_session")
+            .prefetch_related("lines")
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="sourceType",
+            field="source_type",
+        )
+        user_email = self.request.query_params.get("userEmail")
+        if user_email:
+            queryset = queryset.filter(user__email__icontains=user_email)
+        return queryset[: get_payment_admin_list_limit(self.request)]
+
+
+class PaymentAdminTransactionListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentAdminTransactionSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentTransaction.objects.select_related(
+                "checkout_session",
+                "checkout_session__user",
+                "checkout_session__product",
+            )
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="provider",
+            field="provider",
+        )
+        user_email = self.request.query_params.get("userEmail")
+        if user_email:
+            queryset = queryset.filter(checkout_session__user__email__icontains=user_email)
+        return queryset[: get_payment_admin_list_limit(self.request)]
+
+
+class PaymentAdminSubscriptionListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentSubscriptionSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentSubscription.objects.select_related(
+                "user",
+                "product",
+                "price",
+                "checkout_session",
+            )
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="productCode",
+            field="product__code",
+        )
+        user_email = self.request.query_params.get("userEmail")
+        if user_email:
+            queryset = queryset.filter(user__email__icontains=user_email)
+        return queryset[: get_payment_admin_list_limit(self.request)]
+
+
+class PaymentAdminEntitlementListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentEntitlementSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentEntitlement.objects.select_related(
+                "user",
+                "product",
+                "checkout_session",
+                "granted_by",
+            )
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(queryset, self.request, param="code", field="code")
+        user_email = self.request.query_params.get("userEmail")
+        if user_email:
+            queryset = queryset.filter(user__email__icontains=user_email)
+        return queryset[: get_payment_admin_list_limit(self.request)]
+
+
+class PaymentAdminRefundListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentRefundSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentRefund.objects.select_related(
+                "checkout_session",
+                "order",
+                "transaction",
+            )
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="provider",
+            field="provider",
+        )
+        return queryset[: get_payment_admin_list_limit(self.request)]
+
+
+class PaymentAdminProviderEventListView(generics.ListAPIView):
+    permission_classes = (IsAdminUser,)
+    serializer_class = PaymentProviderEventSerializer
+
+    def get_queryset(self):
+        queryset = (
+            PaymentProviderEvent.objects.select_related(
+                "checkout_session",
+                "checkout_session__user",
+                "transaction",
+                "refund",
+            )
+            .order_by("-created_at")
+        )
+        queryset = filter_queryset_by_param(queryset, self.request, param="status", field="status")
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="eventType",
+            field="event_type",
+        )
+        queryset = filter_queryset_by_param(
+            queryset,
+            self.request,
+            param="provider",
+            field="provider",
+        )
+        return queryset[: get_payment_admin_list_limit(self.request)]
 
 
 def get_admin_checkout_session_or_404(session_uuid):
