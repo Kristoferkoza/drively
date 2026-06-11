@@ -11,6 +11,7 @@ from apps.payments.choices import (
     PaymentSubscriptionStatus,
 )
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+from apps.payments.entitlements import grant_manual_entitlement
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import (
     PaymentCheckoutSession,
@@ -19,7 +20,6 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
-from apps.payments.services import grant_manual_entitlement
 from apps.payments.subscriptions import expire_payment_subscriptions
 
 pytestmark = pytest.mark.django_db

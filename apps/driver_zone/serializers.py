@@ -30,7 +30,7 @@ from apps.driver_zone.models import (
     DriverZoneTag,
 )
 from apps.driver_zone.validators import validate_driver_zone_submission_policy
-from apps.payments.services import user_has_driver_zone_material_access
+from apps.payments.entitlements import user_has_driver_zone_material_access
 
 
 class DriverZoneSubmissionTagMixin:

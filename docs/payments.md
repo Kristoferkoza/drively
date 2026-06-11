@@ -36,7 +36,7 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 
 ## Struktura kodu modułu płatności
 
-Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, webhooków, promocji i uprawnień, ale nie powinien przejmować kolejnych niezależnych obszarów. Zamknięte fragmenty domeny są wydzielane do osobnych modułów, a API, komendy, seed i testy powinny importować je bezpośrednio z modułów domenowych zamiast przez główny serwis. Aktualny podział obejmuje:
+Największy serwis `apps/payments/services.py` nadal zawiera główny workflow checkoutu, webhooków i ręcznych rozstrzygnięć, ale nie powinien przejmować kolejnych niezależnych obszarów. Zamknięte fragmenty domeny są wydzielane do osobnych modułów, a API, komendy, seed i testy powinny importować je bezpośrednio z modułów domenowych zamiast przez główny serwis. Aktualny podział obejmuje:
 
 - `apps/payments/catalog_sync.py` - synchronizację katalogu produktów, cen oraz polityk prowizji i opłat operatora,
 - `apps/payments/events.py` - wspólne budowanie identyfikatorów i idempotentne zapisywanie zdarzeń operatora,
@@ -49,6 +49,8 @@ Największy serwis `apps/payments/services.py` nadal zawiera główny workflow c
 - `apps/payments/billing_documents.py` - numerację, dane nabywcy i wystawienie demo-rachunku po udanym checkoutcie,
 - `apps/payments/notifications.py` - powiadomienia o statusach checkoutu, subskrypcjach, zwrotach i reklamacjach,
 - `apps/payments/subscriptions.py` - tworzenie, anulowanie odnowienia i cykliczne wygaszanie subskrypcji,
+- `apps/payments/promotions.py` - walidację, podgląd, rabaty, redempcje i samodzielne granty kodów promocyjnych,
+- `apps/payments/entitlements.py` - nadawanie dostępów po checkoutcie, ręczne granty oraz sprawdzanie aktywnych uprawnień teorii i materiałów,
 - `apps/payments/operations.py` - podsumowanie operacyjne płatności dla panelu administracyjnego,
 - `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
 - `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,

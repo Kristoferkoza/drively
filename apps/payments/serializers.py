@@ -23,6 +23,7 @@ from .complaints import (
 )
 from .consents import get_required_checkout_consents
 from .constants import COURSE_ENROLLMENT_PRODUCT_CODE, DRIVER_ZONE_MATERIAL_PRODUCT_CODE
+from .entitlements import get_theory_access_status
 from .exceptions import PaymentCheckoutError
 from .models import (
     PaymentBillingDocument,
@@ -42,6 +43,12 @@ from .models import (
     PaymentTransaction,
 )
 from .operations import get_payment_operations_summary
+from .promotions import (
+    preview_promotion_code_for_dynamic_checkout,
+    preview_promotion_code_for_price,
+    preview_standalone_promotion_code,
+    redeem_standalone_promotion_code,
+)
 from .refunds import (
     create_demo_refund_for_session,
     get_refundable_amount_for_session,
@@ -51,12 +58,7 @@ from .services import (
     create_checkout_session_for_price,
     create_driver_zone_material_checkout,
     get_latest_transaction_for_session,
-    get_theory_access_status,
-    preview_promotion_code_for_dynamic_checkout,
-    preview_promotion_code_for_price,
-    preview_standalone_promotion_code,
     process_demo_checkout_webhook_event,
-    redeem_standalone_promotion_code,
 )
 from .subscriptions import cancel_subscription_at_period_end
 

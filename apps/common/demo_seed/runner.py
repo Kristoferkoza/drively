@@ -19,6 +19,7 @@ from apps.payments.constants import (
     PREMIUM_ACCESS_ENTITLEMENT,
     THEORY_ACCESS_ENTITLEMENT,
 )
+from apps.payments.entitlements import grant_manual_entitlement
 from apps.payments.models import (
     PaymentComplaint,
     PaymentEntitlement,
@@ -26,10 +27,7 @@ from apps.payments.models import (
     PaymentPromotionCode,
     PaymentSubscription,
 )
-from apps.payments.services import (
-    create_checkout_session_for_price,
-    grant_manual_entitlement,
-)
+from apps.payments.services import create_checkout_session_for_price
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.theory.constants import TOTAL_QUESTIONS
 

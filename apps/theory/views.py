@@ -5,7 +5,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.payments.services import get_theory_access_status, user_has_theory_access
+from apps.payments.entitlements import get_theory_access_status, user_has_theory_access
 
 from .constants import (
     DEFAULT_LICENSE_CATEGORY_CODE,
