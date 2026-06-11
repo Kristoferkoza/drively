@@ -57,7 +57,7 @@ The job-offer list exposes `Status firmy` and `Typ umowy` filters. These map to 
 
 ## Implemented product analytics
 
-Public post payloads now include `viewCount` and `ctaClickCount`. Opening a detail page increments the view counter on the backend, and external CTA links on details go through the tracked backend redirect for `external`, `purchase`, `source`, `employer` and `author` targets. Cards and details show the counters so staff can quickly identify popular materials, legal updates and job offers.
+Public post payloads now include `viewCount` and `ctaClickCount`. Opening a detail page increments the view counter on the backend, and external CTA links on details go through the tracked backend redirect for `external`, `purchase`, `source`, `employer` and `author` targets. Public cards show view counts only; detailed interaction counters stay out of user-facing copy and should be reserved for staff-facing moderation or analytics surfaces.
 
 The list filter exposes `Najpopularniejsze`, mapped to `sort=POPULAR`. This works for every Driver Zone section and orders content by views, CTA clicks and publication date. It complements the existing `Najnowsze`, `Polecane` and material-only `Najwyżej oceniane` options.
 
@@ -118,7 +118,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `DriverZoneGuideCard` and `DriverZoneMetricCard` own reusable shortcut/metric cards for thematic guide pages.
 - `DriverZoneMaterialComparison` owns the comparison cards and desktop table for premium/freemium educational materials.
 - `DriverZoneFilters` owns URL-synchronized filters for list pages.
-- `DriverZoneSection` and `DriverZonePostCard` own the category list and post-card layout.
+- `DriverZoneSection` owns the category list shell. `DriverZonePostCard` composes the card from smaller `components/post-card/*` sections for status badges, taxonomy tags, metadata rows and responsive card actions.
 - `DriverZonePagination` wraps shared URL pagination for driver-zone lists.
 - `DriverZonePostDetailsPage` owns route-level fetching and kind guards; `DriverZonePostDetails` composes the detail card from smaller `components/post-details/*` sections. Badges, meta rows, freshness notice, structured educational-material/job-offer/legal sections and tracked external action links should stay in those section components instead of being added back into the page-level card.
 - `EducationalMaterialSubmissionForm` owns the client-side form composition for educational material submissions and delegates persistence to `lib/actions.ts`.
