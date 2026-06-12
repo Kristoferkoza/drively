@@ -25,6 +25,7 @@ class UserNotificationType(models.TextChoices):
     PAYMENT_REFUND = "payment_refund", "Zwrot płatności"
     PAYMENT_SUBSCRIPTION = "payment_subscription", "Subskrypcja płatnicza"
     PAYMENT_COMPLAINT = "payment_complaint", "Reklamacja płatności"
+    DRIVER_ZONE_SUBMISSION = "driver_zone_submission", "Zgłoszenie w Strefie kierowcy"
     DOCUMENT_READY = "document_ready", "Dokument gotowy"
     ANNOUNCEMENT = "announcement", "Ogłoszenie"
     SYSTEM = "system", "Systemowe"

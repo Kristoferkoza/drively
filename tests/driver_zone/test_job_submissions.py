@@ -13,6 +13,10 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
     DriverZoneSubmissionRejectionReason,
 )
+from apps.driver_zone.constants import (
+    DRIVER_ZONE_JOB_OFFER_DAILY_SUBMISSION_LIMIT,
+    DRIVER_ZONE_JOB_OFFER_MONTHLY_SUBMISSION_LIMIT,
+)
 from apps.driver_zone.models import DriverZonePost
 from tests.driver_zone.helpers import (
     authenticated_client,
@@ -176,6 +180,107 @@ def test_job_offer_submission_is_rate_limited_per_author():
         title="Kierowca kat. B do przewozów lokalnych",
     ).count() == 0
 
+
+
+
+def _set_created_at(posts, created_at):
+    DriverZonePost.objects.filter(id__in=[post.id for post in posts]).update(
+        created_at=created_at,
+    )
+
+
+def test_job_offer_submission_rejects_daily_volume_limit():
+    user = create_user(email="daily-limited-job-author@example.com")
+    existing_posts = [
+        create_post(
+            author=user,
+            kind=DriverZonePostKind.JOB_OFFER,
+            status=DriverZonePostStatus.PENDING,
+            published_at=None,
+            title=f"Dzienne zgłoszenie {index}",
+        )
+        for index in range(DRIVER_ZONE_JOB_OFFER_DAILY_SUBMISSION_LIMIT)
+    ]
+    _set_created_at(existing_posts, timezone.now() - timedelta(hours=1))
+    client = authenticated_client(user)
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B ponad limit dzienny",
+            "excerpt": "Oferta przekraczająca dzienny limit zgłoszeń ofert pracy.",
+            "content": (
+                "Firma szuka kierowcy, ale autor przekroczył dzienny limit "
+                "zgłoszeń ofert pracy w Strefie kierowcy."
+            ),
+            "organizationName": "Daily Limit Demo",
+            "contactEmail": "jobs@example.com",
+            "city": "Warszawa",
+            "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.COURIER,
+            "jobContractType": DriverZoneJobContractType.MANDATE_CONTRACT,
+            "jobRequirements": "Prawo jazdy kat. B i punktualność.",
+            "jobResponsibilities": "Realizacja dostaw miejskich.",
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne",
+            "jobSalary": "Nie podano",
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "dzienny limit" in response.data["nonFieldErrors"][0]
+    assert not DriverZonePost.objects.filter(
+        title="Kierowca kat. B ponad limit dzienny",
+    ).exists()
+
+
+def test_job_offer_submission_rejects_monthly_volume_limit():
+    user = create_user(email="monthly-limited-job-author@example.com")
+    existing_posts = [
+        create_post(
+            author=user,
+            kind=DriverZonePostKind.JOB_OFFER,
+            status=DriverZonePostStatus.REJECTED,
+            published_at=None,
+            title=f"Miesięczne zgłoszenie {index}",
+        )
+        for index in range(DRIVER_ZONE_JOB_OFFER_MONTHLY_SUBMISSION_LIMIT)
+    ]
+    _set_created_at(existing_posts, timezone.now() - timedelta(days=2))
+    client = authenticated_client(user)
+
+    response = client.post(
+        "/api/v1/driver-zone/job-offer-submissions/",
+        {
+            "title": "Kierowca kat. B ponad limit miesięczny",
+            "excerpt": "Oferta przekraczająca miesięczny limit zgłoszeń ofert pracy.",
+            "content": (
+                "Firma szuka kierowcy, ale autor przekroczył miesięczny limit "
+                "zgłoszeń ofert pracy w Strefie kierowcy."
+            ),
+            "organizationName": "Monthly Limit Demo",
+            "contactEmail": "jobs@example.com",
+            "city": "Kraków",
+            "licenseCategory": "B",
+            "jobOfferType": DriverZoneJobOfferType.DELIVERY_DRIVER,
+            "jobContractType": DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
+            "jobRequirements": "Prawo jazdy kat. B i punktualność.",
+            "jobResponsibilities": "Realizacja dostaw lokalnych.",
+            "jobWorkMode": DriverZoneJobWorkMode.LOCAL,
+            "jobWorkSystem": "Zmiany dzienne",
+            "jobSalary": "Nie podano",
+            "jobExperienceLevel": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "miesięczny limit" in response.data["nonFieldErrors"][0]
+    assert not DriverZonePost.objects.filter(
+        title="Kierowca kat. B ponad limit miesięczny",
+    ).exists()
 
 def test_job_offer_submission_rejects_invalid_salary_range():
     client = authenticated_client()

@@ -7,6 +7,11 @@ from apps.driver_zone.choices import (
     DriverZoneSubmissionRejectionReason,
 )
 from apps.driver_zone.models import DriverZoneContentReport
+from apps.users.models import (
+    UserNotification,
+    UserNotificationStatus,
+    UserNotificationType,
+)
 from tests.driver_zone.helpers import (
     authenticated_client,
     create_post,
@@ -94,6 +99,100 @@ def test_staff_user_can_publish_pending_driver_zone_submission():
     assert post.published_at is not None
     assert post.rejection_reason == ""
     assert post.moderation_note == "Zweryfikowano i zaakceptowano."
+
+
+
+def test_publishing_submission_notifies_author():
+    moderator = create_user(
+        email="publish-notification-moderator@example.com",
+        is_staff=True,
+    )
+    author = create_user(email="publish-notification-author@example.com")
+    post = create_post(
+        title="Materiał z powiadomieniem po publikacji",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        author=author,
+    )
+    client = authenticated_client(moderator)
+
+    response = client.post(
+        f"/api/v1/driver-zone/moderation/submissions/{post.uuid}/resolve/",
+        {"action": DriverZoneSubmissionModerationAction.PUBLISH},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    notification = UserNotification.objects.get(user=author)
+    assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
+    assert notification.status == UserNotificationStatus.SUCCESS
+    assert notification.title == "Zgłoszenie zostało opublikowane"
+    assert notification.action_url == "/strefa-kierowcy/moje-zgloszenia"
+    assert notification.deliveries.count() == 1
+
+
+def test_rejecting_submission_notifies_author_with_reason_and_note():
+    moderator = create_user(
+        email="reject-notification-moderator@example.com",
+        is_staff=True,
+    )
+    author = create_user(email="reject-notification-author@example.com")
+    post = create_post(
+        title="Materiał z powiadomieniem po odrzuceniu",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        author=author,
+    )
+    client = authenticated_client(moderator)
+
+    response = client.post(
+        f"/api/v1/driver-zone/moderation/submissions/{post.uuid}/resolve/",
+        {
+            "action": DriverZoneSubmissionModerationAction.REJECT,
+            "rejectionReason": DriverZoneSubmissionRejectionReason.LOW_QUALITY,
+            "note": "Brakuje konkretnych wskazówek dla kursanta.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    notification = UserNotification.objects.get(user=author)
+    assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
+    assert notification.status == UserNotificationStatus.WARNING
+    assert notification.title == "Zgłoszenie zostało odrzucone"
+    assert "Niska jakość" in notification.message
+    assert "Brakuje konkretnych wskazówek" in notification.message
+
+
+def test_requesting_submission_changes_notifies_author():
+    moderator = create_user(
+        email="changes-notification-moderator@example.com",
+        is_staff=True,
+    )
+    author = create_user(email="changes-notification-author@example.com")
+    post = create_post(
+        title="Materiał z prośbą o poprawki",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        author=author,
+    )
+    client = authenticated_client(moderator)
+
+    response = client.post(
+        f"/api/v1/driver-zone/moderation/submissions/{post.uuid}/resolve/",
+        {
+            "action": DriverZoneSubmissionModerationAction.REQUEST_CHANGES,
+            "note": "Dopisz ćwiczenia do wykonania po obejrzeniu materiału.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    notification = UserNotification.objects.get(user=author)
+    assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
+    assert notification.status == UserNotificationStatus.WARNING
+    assert notification.title == "Zgłoszenie wymaga poprawek"
+    assert "Dopisz ćwiczenia" in notification.message
 
 def test_staff_user_can_reject_pending_driver_zone_submission_with_reason():
     moderator = create_user(email="reject-submission-moderator@example.com", is_staff=True)

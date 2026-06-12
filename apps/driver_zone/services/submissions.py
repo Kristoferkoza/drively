@@ -9,7 +9,8 @@ from apps.driver_zone.choices import (
     DriverZoneSubmissionModerationAction,
 )
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
-from apps.driver_zone.services.publication import validate_publication_cooldown
+from apps.driver_zone.services.notifications import notify_driver_zone_submission_decision
+from apps.driver_zone.services.publication import validate_submission_limits
 
 
 def _normalize_tag_slug(value: str) -> str:
@@ -26,7 +27,10 @@ def get_submission_tags(tag_values: list[str]) -> list[DriverZoneTag]:
 
 @transaction.atomic
 def create_educational_material_submission(*, author, data: dict) -> DriverZonePost:
-    validate_publication_cooldown(author=author)
+    validate_submission_limits(
+        author=author,
+        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+    )
 
     tags = get_submission_tags(data.get("tags", []))
     post = DriverZonePost.objects.create(
@@ -70,7 +74,10 @@ def create_educational_material_submission(*, author, data: dict) -> DriverZoneP
 
 @transaction.atomic
 def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
-    validate_publication_cooldown(author=author)
+    validate_submission_limits(
+        author=author,
+        kind=DriverZonePostKind.JOB_OFFER,
+    )
 
     tags = get_submission_tags(data.get("tags", []))
     post = DriverZonePost.objects.create(
@@ -137,6 +144,7 @@ def moderate_driver_zone_submission(
                 "updated_at",
             )
         )
+        notify_driver_zone_submission_decision(post=post)
         return post
 
     if action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES:
@@ -156,6 +164,7 @@ def moderate_driver_zone_submission(
                 "updated_at",
             )
         )
+        notify_driver_zone_submission_decision(post=post)
         return post
 
     if action == DriverZoneSubmissionModerationAction.REJECT:
@@ -175,6 +184,7 @@ def moderate_driver_zone_submission(
                 "updated_at",
             )
         )
+        notify_driver_zone_submission_decision(post=post)
         return post
 
     raise ValueError("Unsupported driver zone submission moderation action.")

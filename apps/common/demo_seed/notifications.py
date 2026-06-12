@@ -104,6 +104,22 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
+            "user": student,
+            "type": UserNotificationType.DRIVER_ZONE_SUBMISSION,
+            "title": "Materiał w Strefie kierowcy opublikowany",
+            "message": (
+                "Twój poradnik o przygotowaniu do egzaminu jest już widoczny "
+                "dla kursantów."
+            ),
+            "status": UserNotificationStatus.SUCCESS,
+            "priority": UserNotificationPriority.MEDIUM,
+            "school_name": "",
+            "action_url": "/strefa-kierowcy/moje-zgloszenia",
+            "action_label": "Zobacz zgłoszenia",
+            "created_at": now - timedelta(hours=7),
+            "read_at": None,
+        },
+        {
             "user": candidate,
             "type": UserNotificationType.SYSTEM,
             "title": "Zgłoszenie wysłane",

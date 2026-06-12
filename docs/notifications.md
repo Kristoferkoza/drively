@@ -47,7 +47,7 @@ from apps.users.services.notifications import create_user_notification
 
 The helper creates the logical notification and one delivery row per selected channel. If no channel list is provided, the notification uses the `platform` channel. The platform delivery row is created as `delivered`; external delivery rows are created as `pending`.
 
-Avoid creating new `UserNotification` rows directly in domain services when the notification should participate in the delivery pipeline.
+Avoid creating new `UserNotification` rows directly in domain services when the notification should participate in the delivery pipeline. Driver Zone moderation decisions use the `driver_zone_submission` type and are created by `apps.driver_zone.services.notifications` after publish, request-changes or reject actions.
 
 ## API
 
