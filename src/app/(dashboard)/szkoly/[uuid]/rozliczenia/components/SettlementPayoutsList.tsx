@@ -4,6 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
+import {
+    getFinancePayoutStatusLabel,
+    getFinancePayoutStatusVariant,
+} from '../../finanse/lib/settlement-labels';
 import type { FinancePayout } from '../../finanse/lib/schemas';
 
 interface SettlementPayoutsListProps {
@@ -11,34 +15,18 @@ interface SettlementPayoutsListProps {
     payoutsTotalCount: number;
 }
 
-const PROVIDER_PAYOUT_STATUS_LABELS: Record<string, string> = {
-    DRAFT: 'Szkic operatora',
-    PENDING: 'Oczekuje u operatora',
-    PAID: 'Rozliczona przez operatora',
-    FAILED: 'Odrzucona',
-    CANCELLED: 'Anulowana',
-};
-
-const getPayoutVariant = (status: string) => {
-    if (status === 'PAID') return 'success';
-    if (status === 'PENDING') return 'pending';
-    if (status === 'FAILED') return 'destructive';
-    return 'secondary';
-};
-
 export const SettlementPayoutsList = ({
     payouts,
     payoutsTotalCount,
 }: SettlementPayoutsListProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Rozliczenia operatora</CardTitle>
+            <CardTitle>Wypłaty dla szkoły</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
             {payouts.length === 0 ? (
                 <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-                    Nie ma jeszcze żadnych rozliczeń przesłanych przez operatora
-                    płatności.
+                    Nie ma jeszcze żadnych wypłat powiązanych z kontem szkoły.
                 </div>
             ) : (
                 payouts.map((payout) => (
@@ -55,13 +43,13 @@ export const SettlementPayoutsList = ({
                                         })}
                                     </h3>
                                     <Badge
-                                        variant={getPayoutVariant(
+                                        variant={getFinancePayoutStatusVariant(
                                             payout.status,
                                         )}
                                     >
-                                        {PROVIDER_PAYOUT_STATUS_LABELS[
-                                            payout.status
-                                        ] ?? payout.status}
+                                        {getFinancePayoutStatusLabel(
+                                            payout.status,
+                                        )}
                                     </Badge>
                                 </div>
                                 <p className="text-muted-foreground text-sm">
@@ -70,7 +58,7 @@ export const SettlementPayoutsList = ({
                                 </p>
                                 {payout.payoutReference && (
                                     <p className="text-muted-foreground text-sm">
-                                        Referencja operatora:{' '}
+                                        Numer rozliczenia:{' '}
                                         <span className="text-foreground font-bold">
                                             {payout.payoutReference}
                                         </span>
@@ -90,7 +78,7 @@ export const SettlementPayoutsList = ({
                                     </span>
                                 </p>
                                 <p>
-                                    Rozliczono:{' '}
+                                    Wypłacono:{' '}
                                     <span className="font-bold">
                                         {formatDateTime(payout.paidAt)}
                                     </span>
@@ -102,7 +90,7 @@ export const SettlementPayoutsList = ({
             )}
             {payoutsTotalCount > payouts.length && (
                 <p className="text-muted-foreground text-sm">
-                    Pokazano {payouts.length} z {payoutsTotalCount} rozliczeń.
+                    Pokazano {payouts.length} z {payoutsTotalCount} wypłat.
                 </p>
             )}
         </CardContent>

@@ -24,3 +24,7 @@ Avoid creating route-specific copies of the same search + sheet markup. Route fi
 Full school-panel lists that can grow should use `createPaginationLoader()` in route-local `lib/searchParams.ts`, pass `limit`/`offset` to the backend fetcher and render the shared `Pagination` component next to the list content. This includes students, lessons, documents, reviews, staff, exams, finances and practical WORD exam attempts on the pass-rate page.
 
 Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` and `(upcoming-lessons)` are intentionally short previews. Their local `slice(...)` calls are acceptable only for dashboard excerpts and should link to a full list route when users need to browse more records.
+
+## Finance and settlement copy
+
+Finance and settlement views should use business-facing labels for schools. Prefer `wypłaty`, `koszt obsługi płatności`, `konto rozliczeniowe` and `środki szkoły` over implementation-oriented wording such as provider payouts or operator internals. Shared settlement status labels live in `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts` and are reused by both the finance overview and `/szkoly/[uuid]/rozliczenia`.

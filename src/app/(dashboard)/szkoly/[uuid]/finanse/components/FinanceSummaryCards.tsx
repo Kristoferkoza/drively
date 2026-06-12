@@ -33,7 +33,7 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: Landmark,
                 label: 'Należne szkołom',
                 value: formatMoney(summary.totalSellerAmount),
-                helper: `${formatMoney(summary.totalPlatformFeeAmount)} prowizji · ${formatMoney(summary.totalProviderFeeAmount)} operator`,
+                helper: `${formatMoney(summary.totalPlatformFeeAmount)} prowizji · ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`,
             },
             {
                 icon: AlertTriangle,

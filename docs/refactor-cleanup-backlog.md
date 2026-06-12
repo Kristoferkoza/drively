@@ -19,12 +19,10 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 ## Payments
 
 - Review `src/components/payments/PaymentCheckoutButton.tsx`; move any newly added checkout concerns into `components/payments/checkout-button/*` instead of growing the orchestration component.
-- Review `src/app/(dashboard)/platnosci/operacje/page.tsx`; split the operational monitoring page into summary, sections and empty/error states if it grows during staff tooling work.
 - Manually test the payment status page, profile payment tab, course checkout and promotion-code flows on mobile widths.
 
 ## School panel filters and forms
 
-- Review school finance and settlement copy so school users see business-facing language rather than implementation details about payment operators.
 - Manually test school panel tables and dense cards on mobile/tablet widths, especially finances, exams, students, staff and vehicles.
 
 ## Theory learning

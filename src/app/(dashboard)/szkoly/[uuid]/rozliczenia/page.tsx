@@ -34,7 +34,7 @@ export default async function SchoolSettlementsPage({
         <div className="space-y-6">
             <DashboardHeader
                 title="Rozliczenia"
-                description="Kontroluj sprzedaż, prowizję Drively i providerowe rozliczenia konta szkoły. Środki szkoły nie są przechowywane na rachunku Drively."
+                description="Kontroluj sprzedaż, prowizję Drively i wypłaty dla konta szkoły. Środki szkoły nie są przechowywane na rachunku Drively."
                 icon={Landmark}
                 iconColor="purple"
                 backLinkHref={schoolRoutes.finances.format({
@@ -47,21 +47,21 @@ export default async function SchoolSettlementsPage({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Model rozliczeń marketplace</CardTitle>
+                    <CardTitle>Model rozliczeń</CardTitle>
                     <CardDescription>
-                        Operator płatności rozdziela środki między szkołę jazdy
-                        i Drively.
+                        Płatności są rozdzielane między szkołę jazdy i Drively
+                        zgodnie z modelem marketplace.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="text-muted-foreground space-y-3 text-sm">
                     <p>
                         Drively nie przyjmuje pieniędzy szkoły na własny
                         rachunek i nie udostępnia wniosków o wypłatę. Panel
-                        pokazuje tylko statusy i kwoty zsynchronizowane z
-                        operatorem płatności.
+                        pokazuje statusy, kwoty i wypłaty przypisane do konta
+                        rozliczeniowego szkoły.
                     </p>
                     <p>
-                        Konto operatora:{' '}
+                        Konto rozliczeniowe:{' '}
                         <span className="text-foreground font-bold">
                             {settlement.summary.providerAccountId || 'demo'}
                         </span>{' '}

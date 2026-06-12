@@ -21,8 +21,8 @@ export const SettlementTransactionsList = ({
         <CardContent>
             {transactions.length === 0 ? (
                 <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-                    Brak zakończonych transakcji przypisanych do tego
-                    sprzedawcy.
+                    Brak zakończonych transakcji przypisanych do tej
+                    szkoły.
                 </div>
             ) : (
                 <div className="overflow-x-auto">
@@ -40,13 +40,13 @@ export const SettlementTransactionsList = ({
                                     Prowizja
                                 </th>
                                 <th className="px-4 py-3 text-right font-normal">
-                                    Operator
+                                    Koszt płatności
                                 </th>
                                 <th className="px-4 py-3 text-right font-normal">
                                     Należne szkole
                                 </th>
                                 <th className="py-3 pl-4 text-right font-normal">
-                                    Po koszcie operatora
+                                    Po kosztach płatności
                                 </th>
                             </tr>
                         </thead>
@@ -59,6 +59,7 @@ export const SettlementTransactionsList = ({
                                                 transaction.productName}
                                         </p>
                                         <p className="text-muted-foreground text-xs">
+                                            Numer transakcji:{' '}
                                             {transaction.providerReference}
                                         </p>
                                     </td>

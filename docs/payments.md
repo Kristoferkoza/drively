@@ -18,8 +18,8 @@ Wdrożony frontend obejmuje:
 8. przyciski zakupu materiałów w szczegółach i porównywarce Strefy kierowcy,
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami, źródłem nadania uprawnień i subskrypcjami,
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu i prezentację subskrypcji wygasłych po końcu opłaconego okresu,
-11. panel finansów szkoły z agregatem konta sprzedającego u operatora: kwota u operatora, providerowe rozliczenia, ostatni payout operatora, prowizja Drively i opłata operatora,
-12. stronę `/szkoly/[uuid]/rozliczenia` z historią providerowych rozliczeń i transakcjami,
+11. panel finansów szkoły z agregatem konta rozliczeniowego szkoły: kwota oczekująca, zaplanowane wypłaty, ostatnia wypłata, prowizja Drively i koszt obsługi płatności,
+12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat i transakcjami rozliczeniowymi,
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
 15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
@@ -37,11 +37,13 @@ Wdrożony frontend obejmuje:
 27. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
 28. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją zespołu obsługi i opcjonalnym utworzeniem zwrotu po zaakceptowanej prośbie o zwrot,
 29. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
-30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
+30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń płatności, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
 31. podział strony statusu płatności i zakładki profilu płatności na mniejsze komponenty oraz wspólne słowniki etykiet statusów w `src/lib/payments/labels.ts`,
 32. wspólną prezentację podglądu kodu promocyjnego w `PaymentPromotionCodePreviewCard`, używaną przez checkout planów, materiałów i kursów,
 33. podział płatniczych schematów Zod na mniejsze moduły w `src/lib/payments/schemas/*` z jawnymi eksportami przez `src/lib/payments/schemas.ts`,
-34. podział płatniczych etykiet statusów na mniejsze moduły w `src/lib/payments/labels/*` z jawnymi eksportami przez `src/lib/payments/labels.ts`.
+34. podział płatniczych etykiet statusów na mniejsze moduły w `src/lib/payments/labels/*` z jawnymi eksportami przez `src/lib/payments/labels.ts`,
+35. podział staffowego widoku `/platnosci/operacje` na metryki, kartę progów i karty sekcji w `src/app/(dashboard)/platnosci/operacje/components/payment-operations/*`,
+36. biznesowe etykiety rozliczeń szkoły współdzielone przez panel finansów i stronę rozliczeń w `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts`.
 
 Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
@@ -235,7 +237,7 @@ Dla zwykłej decyzji frontend wysyła docelowy status i notatkę. Dla prośby o 
 
 ## Monitoring operacyjny dla staffu
 
-Strona `/platnosci/operacje` pobiera `GET /api/v1/payments/admin/operations/` przez serwerowy helper. Zwykły użytkownik jest przekierowywany do historii własnych płatności, gdy backend zwróci brak uprawnień. Widok pokazuje liczniki przeterminowanych checkoutów, checkoutów oczekujących zbyt długo, zaległych albo błędnych zdarzeń operatora, otwartych reklamacji, zwrotów w statusie wymagającym uwagi, subskrypcji `PAST_DUE` i ostatnich odrzuconych płatności. Frontend nie wykonuje automatycznych napraw; linkuje do kolejki reklamacji, Django Admin albo komunikuje, że trzeba uruchomić backendową komendę lub sprawdzić operatora.
+Strona `/platnosci/operacje` pobiera `GET /api/v1/payments/admin/operations/` przez serwerowy helper. Zwykły użytkownik jest przekierowywany do historii własnych płatności, gdy backend zwróci brak uprawnień. Widok jest podzielony na metryki, kartę progów monitoringu i karty sekcji w `components/payment-operations/*`. Pokazuje liczniki przeterminowanych checkoutów, checkoutów oczekujących zbyt długo, zaległych albo błędnych zdarzeń płatności, otwartych reklamacji, zwrotów w statusie wymagającym uwagi, subskrypcji `PAST_DUE` i ostatnich odrzuconych płatności. Frontend nie wykonuje automatycznych napraw; linkuje do kolejki reklamacji, Django Admin albo pokazuje neutralny komunikat o braku osobnego widoku obsługi dla danej sekcji.
 
 Strona nie ufa parametrom URL po powrocie z checkoutu; zawsze pobiera pojedynczą sesję z backendu. Dla statusów `PENDING` i `REQUIRES_ACTION` uruchamia lekkie automatyczne odświeżanie przez `router.refresh()`, żeby pokazać zmianę statusu po demo-webhooku, przyszłym powrocie z operatora albo backendowym wygaszeniu przeterminowanej sesji. Frontend nie wylicza wygaśnięcia samodzielnie; pokazuje `expiresAt` i czeka na status zwrócony przez backend. Dzięki temu jest gotowa na realny redirect operatora i statusy `PENDING`, `REQUIRES_ACTION`, `CANCELLED` oraz `EXPIRED`.
 
@@ -257,19 +259,19 @@ Backend przepina ten zapis na centralny checkout i utrzymuje dotychczasowy kszta
 
 ## Panel finansów szkoły
 
-Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z centralnego checkoutu kursów i konta sprzedającego szkoły:
+Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z centralnego checkoutu kursów i konta rozliczeniowego szkoły:
 
 - kwotę brutto płatności,
 - prowizję Drively,
-- opłatę operatora,
+- koszt obsługi płatności,
 - kwotę należną szkole,
-- kwotę po koszcie operatora w widoku rozliczeń,
+- kwotę po kosztach płatności w widoku rozliczeń,
 - te same wartości w podsumowaniu i eksporcie CSV,
-- kwotę oczekującą po stronie operatora,
-- kwotę rozliczoną przez operatora,
-- status onboardingu konta szkoły u operatora,
-- status i datę ostatniego providerowego payoutu.
+- kwotę oczekującą na wypłatę,
+- kwotę wypłaconą,
+- status onboardingu konta rozliczeniowego szkoły,
+- status i datę ostatniej wypłaty.
 
-Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję i opłatę operatora `0`, a kwota należna szkole jest równa kwocie płatności. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.
+Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję i koszt obsługi płatności `0`, a kwota należna szkole jest równa kwocie płatności. Widoki finansów i rozliczeń używają języka biznesowego szkoły: „wypłaty”, „koszt obsługi płatności”, „konto rozliczeniowe” i „środki szkoły”. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.
 
 Backendowa komenda `expire_payment_checkouts` wygasza przeterminowane checkouty oczekujące. Frontend nie wylicza tego samodzielnie, tylko pokazuje `expiresAt` i odświeża status z backendu.
