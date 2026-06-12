@@ -6,8 +6,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Driver Zone domain layer
 
-- Review `src/app/(dashboard)/strefa-kierowcy/lib/schemas/enums.ts` and split it if new Driver Zone enums keep accumulating in one file.
-- Review `src/app/(dashboard)/strefa-kierowcy/lib/schemas/jobOfferSubmission.ts` after the next job-offer changes; split field groups if the form grows again.
 - Keep the existing explicit barrel-export rule intact for Driver Zone `lib/*` modules; do not reintroduce `export *` while adding new submodules.
 
 ## Driver Zone UI
