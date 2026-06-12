@@ -76,6 +76,7 @@ export const FinanceFilters = ({
             onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
+            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -109,7 +110,7 @@ export const FinanceFilters = ({
                 options={categoryOptions}
                 value={filters.kategoria}
                 onValueChange={setCategory}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="w-full min-w-0 sm:flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
         </EntitySearchFilters>

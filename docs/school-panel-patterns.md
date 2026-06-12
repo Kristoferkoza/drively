@@ -11,7 +11,7 @@ Interactive list filters should use the shared filter primitives from `src/compo
 - `createFilterValueSetter`, `createNullableFilterSetter`, `setDateRangeFilter` and `setFiltersWithPageReset` update paginated `useQueryStates` filters and reset `page` to `0` in one place.
 - `useUrlStringFilter` creates a single string `nuqs` filter with `shallow: false`; keep it for simple non-paginated filters.
 
-Keep the most frequently changed filters inline, for example search, category and sorting. Put secondary filters, such as statuses, date ranges and detailed flags, inside the sheet. The active count should include only filters hidden in the sheet.
+Keep the most frequently changed filters inline, for example search, category and sorting. Put secondary filters, such as statuses, date ranges and detailed flags, inside the sheet. The active count should include only filters hidden in the sheet. School-panel list filters should let inline controls stack on mobile and return to a horizontal layout from `sm`, usually by passing `inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"` to `EntitySearchFilters` and `w-full sm:w-*` widths to sorting/select controls.
 
 ## URL state
 

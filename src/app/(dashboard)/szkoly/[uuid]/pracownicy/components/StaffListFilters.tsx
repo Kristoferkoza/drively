@@ -66,6 +66,7 @@ export const StaffListFilters = ({
             onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
+            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -95,7 +96,7 @@ export const StaffListFilters = ({
                 options={roleOptions}
                 value={rola}
                 onValueChange={setRole}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="w-full min-w-0 sm:flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
@@ -106,7 +107,7 @@ export const StaffListFilters = ({
                 options={sortByOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="w-42"
+                containerClassName="w-full sm:w-42"
             />
         </EntitySearchFilters>
     );

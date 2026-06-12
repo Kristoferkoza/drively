@@ -1,12 +1,6 @@
 'use server';
 
-import {
-    createMutationAction,
-    runMutationAction,
-    type ValidationResult,
-} from '@/lib/actions';
-import { createFieldGetter } from '@/lib/form';
-import { schoolRoutes } from '@/lib/routes';
+import { createMutationAction, runMutationAction } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -15,84 +9,27 @@ import {
     updateAnnouncementService,
 } from './api';
 import {
-    createAnnouncementSchema,
-    updateAnnouncementSchema,
-    type Announcement,
-    type UpdateAnnouncementInput,
-} from './schemas';
+    ANNOUNCEMENT_CREATED_MESSAGE,
+    ANNOUNCEMENT_DELETED_MESSAGE,
+    CHANGES_SAVED_DESCRIPTION,
+    INVALID_ANNOUNCEMENT_MESSAGE,
+    UNEXPECTED_SERVER_ERROR,
+} from './announcement-actions/constants';
+import {
+    parseCreateAnnouncementInput,
+    getAnnouncementUpdateInput,
+    toPublishedAt,
+} from './announcement-actions/payload';
+import { getAnnouncementPaths } from './announcement-actions/revalidation';
+import {
+    announcementMutationSucceeded,
+    getAnnouncementMutationErrorMessage,
+} from './announcement-actions/results';
+import type { AnnouncementActionResult } from './announcement-actions/types';
+import type { Announcement, UpdateAnnouncementInput } from './schemas';
 import type { AnnouncementMutationResult } from './types';
 
-const INVALID_ANNOUNCEMENT_MESSAGE = 'Nieprawidłowe dane ogłoszenia.';
-const UNEXPECTED_SERVER_ERROR = 'Wystąpił nieoczekiwany błąd serwera.';
-const ANNOUNCEMENT_CREATED_MESSAGE = 'Dodano ogłoszenie.';
-const CHANGES_SAVED_DESCRIPTION = 'Zmiany zostały zapisane.';
-
-export interface AnnouncementActionResult extends FormState {
-    announcement?: Announcement;
-}
-
-interface CreateAnnouncementInput {
-    schoolUuid: string;
-    title: string;
-    content: string;
-    pinned: boolean;
-    deadline?: string;
-}
-
-interface UpdateAnnouncementActionInput {
-    schoolUuid: string;
-    announcementUuid: string;
-    payload: UpdateAnnouncementInput;
-}
-
-const toBoolean = (v: unknown): boolean => {
-    if (v === true) return true;
-    if (v === false) return false;
-    if (typeof v === 'string') {
-        const s = v.trim().toLowerCase();
-        return s === 'true' || s === '1' || s === 'on' || s === 'yes';
-    }
-    return false;
-};
-
-const toPublishedAt = (value?: string): string | undefined => {
-    const trimmed = value?.trim();
-    if (!trimmed) return undefined;
-
-    return new Date(`${trimmed}T00:00:00.000Z`).toISOString();
-};
-
-const getAnnouncementPaths = (schoolUuid: string) => [
-    schoolRoutes.dashboard.format({ schoolUuid }),
-    schoolRoutes.announcements.format({ schoolUuid }),
-];
-
-const parseCreateAnnouncementInput = (
-    formData: FormData,
-): ValidationResult<CreateAnnouncementInput> => {
-    const field = createFieldGetter(formData);
-
-    const validatedFields = createAnnouncementSchema.safeParse({
-        schoolUuid: field('schoolUuid'),
-        title: field('title'),
-        content: field('content'),
-        pinned: toBoolean(field('pinned')),
-        deadline: field('deadline'),
-    });
-
-    if (!validatedFields.success) {
-        return { success: false };
-    }
-
-    return { success: true, data: validatedFields.data };
-};
-
-const announcementMutationSucceeded = (result: AnnouncementMutationResult) =>
-    result.success;
-
-const getAnnouncementMutationErrorMessage = (
-    result: AnnouncementMutationResult,
-): string => result.error?.message ?? UNEXPECTED_SERVER_ERROR;
+export type { AnnouncementActionResult } from './announcement-actions/types';
 
 export const createAnnouncement = createMutationAction({
     parse: parseCreateAnnouncementInput,
@@ -118,26 +55,6 @@ export const createAnnouncement = createMutationAction({
     errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createAnnouncement',
 });
-
-const getAnnouncementUpdateInput = (
-    schoolUuid: string,
-    announcementUuid: string,
-    input: UpdateAnnouncementInput,
-): ValidationResult<UpdateAnnouncementActionInput> => {
-    const validatedFields = updateAnnouncementSchema.safeParse(input);
-    if (!validatedFields.success) {
-        return { success: false };
-    }
-
-    return {
-        success: true,
-        data: {
-            schoolUuid,
-            announcementUuid,
-            payload: validatedFields.data,
-        },
-    };
-};
 
 export const updateAnnouncement = async (
     schoolUuid: string,
@@ -196,7 +113,7 @@ export const deleteAnnouncement = async (
         }),
         success: () => ({
             success: true,
-            message: 'Ogłoszenie zostało usunięte.',
+            message: ANNOUNCEMENT_DELETED_MESSAGE,
         }),
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deleteAnnouncement',

@@ -95,7 +95,7 @@ export const ExamFilters = ({
             onSearchClear={() => updateSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
-            inlineControlsClassName="flex-col sm:flex-row"
+            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -142,7 +142,7 @@ export const ExamFilters = ({
                 options={categoryOptions}
                 value={filters.kategoria}
                 onValueChange={updateCategory}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="w-full min-w-0 sm:flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
