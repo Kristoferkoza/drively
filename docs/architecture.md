@@ -53,6 +53,9 @@ Use files only when they are needed:
 
 Avoid creating a parallel `service.ts` next to `api.ts` in school modules. Those files previously duplicated API calls for announcements, course offers, documents, exams, finances, and vehicles; the canonical location is now `lib/api.ts`.
 
+Barrel files are allowed when they make imports shorter, but they must list exported names explicitly.
+Do not use `export * from ...`; explicit `export { name, type TypeName } from ...` keeps public module contracts visible, makes refactors safer, and prevents accidentally leaking new internals from nested files.
+
 ## Shared code
 
 ```text
@@ -97,6 +100,7 @@ The lint configuration intentionally enforces a few project-specific conventions
 - Boolean fields managed by React Hook Form should use `CheckboxFormField` when they must submit through `FormData`, because it serializes explicit `true`/`false` values for server actions.
 - Dynamic form rows should use React Hook Form field arrays and dotted `FormData` names, not separate local collections serialized into JSON hidden inputs. Server actions should rebuild the array shape and validate it with the same Zod schema.
 - Zod schemas should not use deprecated chained string formats such as `z.string().email()`, `z.string().url()` or `z.string().uuid()`.
+- Barrel files must not use `export *`; list all exported names explicitly, including type-only exports with inline `type` specifiers.
 - `eslint-disable` comments are treated as code debt and must stay useful; unused disable directives fail lint.
 
 ## Local development port

@@ -14,6 +14,14 @@ const compat = new FlatCompat({
     allConfig: js.configs.all,
 });
 
+const restrictedExportAllDeclarations = [
+    {
+        selector: 'ExportAllDeclaration',
+        message:
+            'Nie używaj export * w plikach projektu. Eksportuj jawnie nazwy z modułu, żeby barrel był czytelny i bezpieczny przy refaktorach.',
+    },
+];
+
 const restrictedTailwindFontWeights = [
     {
         selector:
@@ -130,6 +138,7 @@ const eslintConfig = [
             ],
             'no-restricted-syntax': [
                 'error',
+                ...restrictedExportAllDeclarations,
                 ...restrictedNativeSelectControls,
                 ...restrictedZodStringFormats,
             ],
@@ -182,6 +191,7 @@ const eslintConfig = [
             ],
             'no-restricted-syntax': [
                 'error',
+                ...restrictedExportAllDeclarations,
                 ...restrictedTailwindFontWeights,
                 ...restrictedNativeSelectControls,
                 ...restrictedNativeChoiceInputs,
