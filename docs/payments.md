@@ -40,7 +40,8 @@ Wdrożony frontend obejmuje:
 30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
 31. podział strony statusu płatności i zakładki profilu płatności na mniejsze komponenty oraz wspólne słowniki etykiet statusów w `src/lib/payments/labels.ts`,
 32. wspólną prezentację podglądu kodu promocyjnego w `PaymentPromotionCodePreviewCard`, używaną przez checkout planów, materiałów i kursów,
-33. podział płatniczych schematów Zod na mniejsze moduły w `src/lib/payments/schemas/*` z jawnymi eksportami przez `src/lib/payments/schemas.ts`.
+33. podział płatniczych schematów Zod na mniejsze moduły w `src/lib/payments/schemas/*` z jawnymi eksportami przez `src/lib/payments/schemas.ts`,
+34. podział płatniczych etykiet statusów na mniejsze moduły w `src/lib/payments/labels/*` z jawnymi eksportami przez `src/lib/payments/labels.ts`.
 
 Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
@@ -59,6 +60,21 @@ Centralny barrel `src/lib/payments/schemas.ts` zachowuje dotychczasowy kontrakt 
 - `schemas/operations.ts` - staffowy monitoring operacyjny płatności.
 
 Nie używamy `export *` w barrelach. Nowe schematy powinny trafiać do pliku domenowego i zostać jawnie dopisane do `src/lib/payments/schemas.ts` oraz, jeśli są częścią publicznego kontraktu modułu, do `src/lib/payments/index.ts`.
+
+## Etykiety płatności
+
+Centralny barrel `src/lib/payments/labels.ts` zachowuje dotychczasowy kontrakt importów, ale eksportuje jawnie nazwy z mniejszych modułów domenowych:
+
+- `labels/checkoutSessions.ts` - statusy checkoutu, zamówienia i ostatniej transakcji,
+- `labels/billingDocuments.ts` - typy i statusy dokumentów sprzedaży,
+- `labels/refunds.ts` - statusy zwrotów i helper prezentacyjny,
+- `labels/complaints.ts` - typy, statusy i warianty reklamacji,
+- `labels/access.ts` - statusy uprawnień i źródła nadania dostępu,
+- `labels/promotionRedemptions.ts` - statusy realizacji kodów promocyjnych,
+- `labels/subscriptions.ts` - statusy subskrypcji,
+- `labels/types.ts` - współdzielone typy prezentacyjne badge'y.
+
+Nowe etykiety statusów powinny trafiać do modułu odpowiadającego domenie i zostać jawnie dopisane do `src/lib/payments/labels.ts`. Jeżeli UI potrzebuje etykiety dla wartości opcjonalnej lub wymaga fallbacku, dodaj helper z `switch` zamiast indeksowania mapy niepewną wartością.
 
 ## Checkout z frontendu
 
@@ -197,7 +213,7 @@ Lista uprawnień korzysta ze wspólnych etykiet źródeł nadania, dzięki czemu
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
-Widok jest podzielony na komponenty sekcji w katalogu `src/app/(dashboard)/platnosci/[sessionUuid]/components`, a statusy i etykiety współdzieli z profilem przez `src/lib/payments/labels.ts`. Warunki kodów promocyjnych korzystają ze wspólnego helpera `buildPromotionRestrictionLabels`, żeby status płatności i podglądy checkoutu nie dublowały formatowania minimalnej kwoty, planu, produktu, ważności oraz limitów użyć. Komunikaty w UI są pisane językiem użytkownika; techniczne szczegóły integracji zostają w dokumentacji i kodzie serwerowym.
+Widok jest podzielony na komponenty sekcji w katalogu `src/app/(dashboard)/platnosci/[sessionUuid]/components`, a statusy i etykiety współdzieli z profilem przez jawny barrel `src/lib/payments/labels.ts` oraz moduły domenowe w `src/lib/payments/labels/*`. Warunki kodów promocyjnych korzystają ze wspólnego helpera `buildPromotionRestrictionLabels`, żeby status płatności i podglądy checkoutu nie dublowały formatowania minimalnej kwoty, planu, produktu, ważności oraz limitów użyć. Komunikaty w UI są pisane językiem użytkownika; techniczne szczegóły integracji zostają w dokumentacji i kodzie serwerowym.
 
 Backend zwraca dokumenty sprzedaży bezpośrednio w `PaymentCheckoutSession.billingDocuments`. Frontend traktuje je jako dane tylko do prezentacji: nie generuje numerów, nie wylicza dat sprzedaży i nie zakłada istnienia pliku PDF, dopóki backend nie zwróci `downloadUrl`.
 
@@ -208,7 +224,7 @@ POST /api/payments/checkout-sessions/[sessionUuid]/complaints
 POST /api/payments/checkout-sessions/[sessionUuid]/complaints/[complaintUuid]/cancel
 ```
 
-Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą, statusem, `canBeCancelledByUser`, `refundableAmount`, danymi ostatniej obsługi, notatką decyzji oraz opcjonalnym `refund` zwróconym przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; dopiero akcja staffu na `/platnosci/reklamacje` może zaakceptować prośbę o zwrot i zlecić utworzenie zwrotu. Anulowanie jest dostępne wyłącznie wtedy, gdy backend zwróci flagę `canBeCancelledByUser`, więc UI nie koduje własnych reguł statusów reklamacji. Formularz zgłoszenia jest podzielony na sekcje w `src/app/(dashboard)/platnosci/[sessionUuid]/complaint-form/*`: typ i kwota, treść zgłoszenia, kontakt oraz helpery walidacji kwoty. Formularz zgłoszenia i widok statusu korzystają ze wspólnych helperów etykiet w `src/lib/payments/labels.ts`, żeby nie prezentować technicznych statusów zwrotów ani reklamacji użytkownikowi.
+Frontend waliduje tylko minimalną kompletność formularza, a backend zapisuje zgłoszenie jako `PaymentComplaint` z walutą, statusem, `canBeCancelledByUser`, `refundableAmount`, danymi ostatniej obsługi, notatką decyzji oraz opcjonalnym `refund` zwróconym przez API. Samo wysłanie zgłoszenia nie wykonuje zwrotu ani nie zmienia statusu płatności; dopiero akcja staffu na `/platnosci/reklamacje` może zaakceptować prośbę o zwrot i zlecić utworzenie zwrotu. Anulowanie jest dostępne wyłącznie wtedy, gdy backend zwróci flagę `canBeCancelledByUser`, więc UI nie koduje własnych reguł statusów reklamacji. Formularz zgłoszenia jest podzielony na sekcje w `src/app/(dashboard)/platnosci/[sessionUuid]/complaint-form/*`: typ i kwota, treść zgłoszenia, kontakt oraz helpery walidacji kwoty. Formularz zgłoszenia i widok statusu korzystają ze wspólnych helperów etykiet z `src/lib/payments/labels/*`, eksportowanych jawnie przez `src/lib/payments/labels.ts`, żeby nie prezentować technicznych statusów zwrotów ani reklamacji użytkownikowi.
 
 ## Kolejka reklamacji dla staffu
 
