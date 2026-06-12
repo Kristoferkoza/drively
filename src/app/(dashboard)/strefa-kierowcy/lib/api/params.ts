@@ -20,6 +20,10 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     priceType?: string;
     materialDifficultyLevel?: string;
     materialDurationRange?: string;
+    authorVerificationStatus?: string;
+    publishedAtRange?: string;
+    effectiveFromRange?: string;
+    lastVerifiedAtRange?: string;
     featuredOnly?: boolean;
     legalScope?: string;
     legalImpactLevel?: string;
@@ -54,6 +58,10 @@ export const buildDriverZonePostsParams = ({
     priceType,
     materialDifficultyLevel,
     materialDurationRange,
+    authorVerificationStatus,
+    publishedAtRange,
+    effectiveFromRange,
+    lastVerifiedAtRange,
     featuredOnly,
     legalScope,
     legalImpactLevel,
@@ -81,6 +89,10 @@ export const buildDriverZonePostsParams = ({
     priceType,
     materialDifficultyLevel,
     materialDurationRange,
+    authorVerificationStatus,
+    publishedAtRange,
+    effectiveFromRange,
+    lastVerifiedAtRange,
     featuredOnly,
     legalScope,
     legalImpactLevel,

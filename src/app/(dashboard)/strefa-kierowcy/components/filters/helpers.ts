@@ -18,6 +18,7 @@ export const getActiveSheetFiltersCount = (
             values.typCeny,
             values.poziomMaterialu,
             values.czasMaterialu,
+            values.statusAutora,
         ].filter(Boolean).length;
     }
 
@@ -27,6 +28,9 @@ export const getActiveSheetFiltersCount = (
             values.miasto,
             values.poziomWplywu,
             values.alerty,
+            values.dataPublikacji,
+            values.dataObowiazywania,
+            values.dataWeryfikacji,
         ].filter(Boolean).length;
     }
 

@@ -13,6 +13,10 @@ export interface DriverZoneListSearchParams {
     typCeny: string;
     poziomMaterialu: string;
     czasMaterialu: string;
+    statusAutora: string;
+    dataPublikacji: string;
+    dataObowiazywania: string;
+    dataWeryfikacji: string;
     zakres: string;
     poziomWplywu: string;
     alerty: string;
@@ -39,6 +43,10 @@ export const hasActiveDriverZoneListFilters = ({
     typCeny,
     poziomMaterialu,
     czasMaterialu,
+    statusAutora,
+    dataPublikacji,
+    dataObowiazywania,
+    dataWeryfikacji,
     zakres,
     poziomWplywu,
     alerty,
@@ -62,6 +70,10 @@ export const hasActiveDriverZoneListFilters = ({
         typCeny ||
         poziomMaterialu ||
         czasMaterialu ||
+        statusAutora ||
+        dataPublikacji ||
+        dataObowiazywania ||
+        dataWeryfikacji ||
         zakres ||
         poziomWplywu ||
         alerty ||
@@ -89,6 +101,10 @@ export const buildDriverZoneListRequestParams = (
         typCeny,
         poziomMaterialu,
         czasMaterialu,
+        statusAutora,
+        dataPublikacji,
+        dataObowiazywania,
+        dataWeryfikacji,
         zakres,
         poziomWplywu,
         alerty,
@@ -115,6 +131,10 @@ export const buildDriverZoneListRequestParams = (
     priceType: typCeny,
     materialDifficultyLevel: poziomMaterialu,
     materialDurationRange: czasMaterialu,
+    authorVerificationStatus: statusAutora,
+    publishedAtRange: dataPublikacji,
+    effectiveFromRange: dataObowiazywania,
+    lastVerifiedAtRange: dataWeryfikacji,
     legalScope: zakres,
     legalImpactLevel: poziomWplywu,
     legalAlertOnly: alerty === 'true',

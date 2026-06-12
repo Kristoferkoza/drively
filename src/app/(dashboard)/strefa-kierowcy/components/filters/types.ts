@@ -13,6 +13,10 @@ export interface DriverZoneFilterValues {
     typCeny: string;
     poziomMaterialu: string;
     czasMaterialu: string;
+    statusAutora: string;
+    dataPublikacji: string;
+    dataObowiazywania: string;
+    dataWeryfikacji: string;
     zakres: string;
     poziomWplywu: string;
     alerty: string;
@@ -36,6 +40,10 @@ export interface DriverZoneFilterActions {
     onPriceTypeChange: DriverZoneFilterSetter;
     onMaterialDifficultyLevelChange: DriverZoneFilterSetter;
     onMaterialDurationRangeChange: DriverZoneFilterSetter;
+    onAuthorVerificationStatusChange: DriverZoneFilterSetter;
+    onPublishedAtRangeChange: DriverZoneFilterSetter;
+    onEffectiveFromRangeChange: DriverZoneFilterSetter;
+    onLastVerifiedAtRangeChange: DriverZoneFilterSetter;
     onLegalScopeChange: DriverZoneFilterSetter;
     onLegalImpactLevelChange: DriverZoneFilterSetter;
     onLegalAlertOnlyChange: DriverZoneFilterSetter;

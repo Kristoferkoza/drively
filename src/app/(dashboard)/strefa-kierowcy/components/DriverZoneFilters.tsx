@@ -55,6 +55,10 @@ export const DriverZoneFilters = ({
         typCeny,
         poziomMaterialu,
         czasMaterialu,
+        statusAutora,
+        dataPublikacji,
+        dataObowiazywania,
+        dataWeryfikacji,
         zakres,
         poziomWplywu,
         alerty,
@@ -78,6 +82,10 @@ export const DriverZoneFilters = ({
         typCeny,
         poziomMaterialu,
         czasMaterialu,
+        statusAutora,
+        dataPublikacji,
+        dataObowiazywania,
+        dataWeryfikacji,
         zakres,
         poziomWplywu,
         alerty,
@@ -122,6 +130,22 @@ export const DriverZoneFilters = ({
             setFilters,
             'czasMaterialu',
         ),
+        onAuthorVerificationStatusChange: createFilterValueSetter(
+            setFilters,
+            'statusAutora',
+        ),
+        onPublishedAtRangeChange: createFilterValueSetter(
+            setFilters,
+            'dataPublikacji',
+        ),
+        onEffectiveFromRangeChange: createFilterValueSetter(
+            setFilters,
+            'dataObowiazywania',
+        ),
+        onLastVerifiedAtRangeChange: createFilterValueSetter(
+            setFilters,
+            'dataWeryfikacji',
+        ),
         onLegalScopeChange: createFilterValueSetter(setFilters, 'zakres'),
         onLegalImpactLevelChange: createFilterValueSetter(
             setFilters,
@@ -165,6 +189,7 @@ export const DriverZoneFilters = ({
                 typCeny: '',
                 poziomMaterialu: '',
                 czasMaterialu: '',
+                statusAutora: '',
             });
             return;
         }
@@ -175,6 +200,9 @@ export const DriverZoneFilters = ({
                 tag: '',
                 miasto: '',
                 poziomWplywu: '',
+                dataPublikacji: '',
+                dataObowiazywania: '',
+                dataWeryfikacji: '',
                 alerty: '',
             });
             return;

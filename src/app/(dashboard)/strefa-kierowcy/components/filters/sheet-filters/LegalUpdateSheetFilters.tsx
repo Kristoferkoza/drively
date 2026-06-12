@@ -40,6 +40,30 @@ const LegalUpdateSheetFilters = ({
                 value={values.alerty}
                 onValueChange={actions.onLegalAlertOnlyChange}
             />
+
+            <DriverZoneFilterSelect
+                label="Data publikacji"
+                placeholder="Data publikacji"
+                options={filterOptions.publishedAtRanges}
+                value={values.dataPublikacji}
+                onValueChange={actions.onPublishedAtRangeChange}
+            />
+
+            <DriverZoneFilterSelect
+                label="Data obowiązywania"
+                placeholder="Data obowiązywania"
+                options={filterOptions.effectiveFromRanges}
+                value={values.dataObowiazywania}
+                onValueChange={actions.onEffectiveFromRangeChange}
+            />
+
+            <DriverZoneFilterSelect
+                label="Data weryfikacji"
+                placeholder="Data weryfikacji"
+                options={filterOptions.lastVerifiedAtRanges}
+                value={values.dataWeryfikacji}
+                onValueChange={actions.onLastVerifiedAtRangeChange}
+            />
         </>
     );
 };

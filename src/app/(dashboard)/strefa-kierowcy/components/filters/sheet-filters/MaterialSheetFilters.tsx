@@ -63,6 +63,14 @@ const MaterialSheetFilters = ({
                 value={values.czasMaterialu}
                 onValueChange={actions.onMaterialDurationRangeChange}
             />
+
+            <DriverZoneFilterSelect
+                label="Status autora"
+                placeholder="Status autora"
+                options={filterOptions.authorVerificationStatuses}
+                value={values.statusAutora}
+                onValueChange={actions.onAuthorVerificationStatusChange}
+            />
         </>
     );
 };
