@@ -86,3 +86,8 @@ export const getJobAlertRevalidationPaths = (): string[] => [
     driverZoneRoutes.jobOffers.format(),
     driverZoneRoutes.jobAlerts.format(),
 ];
+
+export const getLegalUpdateSubscriptionRevalidationPaths = (): string[] => [
+    driverZoneRoutes.legalUpdates.format(),
+    driverZoneRoutes.legalUpdateSubscriptions.format(),
+];

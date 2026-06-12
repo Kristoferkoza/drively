@@ -8,6 +8,7 @@ export {
     getCompletedDriverZoneMaterials,
     getDriverZoneGlossaryTerms,
     getDriverZoneJobAlerts,
+    getDriverZoneLegalUpdateSubscriptions,
     getDriverZonePost,
     getDriverZonePostFilterOptions,
     getDriverZonePostKinds,
@@ -19,7 +20,9 @@ export {
 export {
     completeMaterialService,
     createJobAlertService,
+    createLegalUpdateSubscriptionService,
     deleteJobAlertService,
+    deleteLegalUpdateSubscriptionService,
     rateMaterialService,
     removeCompletedMaterialService,
     removeMaterialRatingService,
@@ -29,7 +32,9 @@ export {
     saveJobOfferService,
     saveMaterialService,
     updateJobAlertService,
+    updateLegalUpdateSubscriptionService,
     type DriverZoneJobAlertInput,
+    type DriverZoneLegalUpdateSubscriptionInput,
 } from './api/interactions';
 export {
     getDriverZoneModerationReports,

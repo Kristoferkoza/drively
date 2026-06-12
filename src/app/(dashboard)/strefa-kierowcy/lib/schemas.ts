@@ -61,6 +61,12 @@ export {
     type DriverZoneJobAlertsResponse,
 } from './schemas/jobAlerts';
 export {
+    driverZoneLegalUpdateSubscriptionSchema,
+    driverZoneLegalUpdateSubscriptionsResponseSchema,
+    type DriverZoneLegalUpdateSubscription,
+    type DriverZoneLegalUpdateSubscriptionsResponse,
+} from './schemas/legalUpdateSubscriptions';
+export {
     driverZoneModerationPostSchema,
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationReportSchema,

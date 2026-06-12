@@ -27,6 +27,12 @@ export const driverZoneApiPaths = {
     moderationResolveReports: path(
         '/api/v1/driver-zone/moderation/posts/{postUuid}/resolve-reports/',
     ),
+    legalUpdateSubscriptions: path(
+        '/api/v1/driver-zone/legal-update-subscriptions/',
+    ),
+    legalUpdateSubscriptionDetail: path(
+        '/api/v1/driver-zone/legal-update-subscriptions/{subscriptionUuid}/',
+    ),
     jobAlerts: path('/api/v1/driver-zone/job-alerts/'),
     jobAlertDetail: path('/api/v1/driver-zone/job-alerts/{alertUuid}/'),
     savedJobOffers: path('/api/v1/driver-zone/saved-job-offers/'),

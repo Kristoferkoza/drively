@@ -117,6 +117,23 @@ export const DriverZoneKindPageHeaderActions = ({
                 </>
             )}
 
+            {kind === 'LEGAL_UPDATE' && (
+                <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                >
+                    <Link href={driverZoneRoutes.legalUpdateSubscriptions.format()}>
+                        <BellRing
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        Powiadomienia
+                    </Link>
+                </Button>
+            )}
+
             {submissionAction && (
                 <>
                     <Button

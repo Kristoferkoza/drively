@@ -6,10 +6,12 @@ import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 import {
     contentReportResponseSchema,
     driverZoneJobAlertSchema,
+    driverZoneLegalUpdateSubscriptionSchema,
     driverZonePostSchema,
     type ContentReportFormData,
     type ContentReportResponse,
     type DriverZoneJobAlert,
+    type DriverZoneLegalUpdateSubscription,
     type DriverZonePost,
     type MaterialRatingFormData,
 } from '../schemas';
@@ -120,7 +122,6 @@ export const reportDriverZoneContentService = async (
     return contentReportResponseSchema.parse(await response.json());
 };
 
-
 export interface DriverZoneJobAlertInput {
     name: string;
     city?: string;
@@ -159,6 +160,57 @@ export const updateJobAlertService = async (
 export const deleteJobAlertService = async (alertUuid: string): Promise<void> => {
     const response = await api.del(
         driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
+    );
+
+    if (!response.ok) throw response;
+};
+
+export interface DriverZoneLegalUpdateSubscriptionInput {
+    name: string;
+    city?: string;
+    licenseCategory?: string;
+    legalScope?: string;
+    legalImpactLevel?: string;
+    importantOnly?: boolean;
+    isActive?: boolean;
+}
+
+export const createLegalUpdateSubscriptionService = async (
+    input: DriverZoneLegalUpdateSubscriptionInput,
+): Promise<DriverZoneLegalUpdateSubscription> => {
+    const response = await api.post(
+        driverZoneApiPaths.legalUpdateSubscriptions.format(),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZoneLegalUpdateSubscriptionSchema.parse(await response.json());
+};
+
+export const updateLegalUpdateSubscriptionService = async (
+    subscriptionUuid: string,
+    input: Partial<DriverZoneLegalUpdateSubscriptionInput>,
+): Promise<DriverZoneLegalUpdateSubscription> => {
+    const response = await api.patch(
+        driverZoneApiPaths.legalUpdateSubscriptionDetail.format({
+            subscriptionUuid,
+        }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZoneLegalUpdateSubscriptionSchema.parse(await response.json());
+};
+
+export const deleteLegalUpdateSubscriptionService = async (
+    subscriptionUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.legalUpdateSubscriptionDetail.format({
+            subscriptionUuid,
+        }),
     );
 
     if (!response.ok) throw response;

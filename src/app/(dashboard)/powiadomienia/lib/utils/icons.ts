@@ -14,6 +14,7 @@ import {
     LifeBuoy,
     Megaphone,
     Receipt,
+    Scale,
     Settings,
     UserPlus,
     type LucideIcon,
@@ -76,6 +77,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         case 'driver_zone_job_alert':
             return BriefcaseBusiness;
+
+        case 'driver_zone_legal_update':
+            return Scale;
 
         case 'document_ready':
             return FileText;

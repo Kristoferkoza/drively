@@ -15,6 +15,7 @@ The module is intentionally organized as one sidebar entry with separate interna
 - `/strefa-kierowcy/materialy/przerobione` - authenticated list of the current user's completed educational materials.
 - `/strefa-kierowcy/materialy/zglos` - authenticated submission form for educational materials.
 - `/strefa-kierowcy/aktualnosci` - legal and regulatory updates published by the Drively administration.
+- `/strefa-kierowcy/aktualnosci/powiadomienia` - authenticated legal-update notification subscriptions for selected categories, cities, scopes, impact levels or important alerts.
 - `/strefa-kierowcy/aktualnosci/[postUuid]` - details of a single legal update.
 - `/strefa-kierowcy/praca` - job offers from transport, logistics and courier companies.
 - `/strefa-kierowcy/praca/zapisane` - authenticated list of the current user's saved job offers.
@@ -111,8 +112,8 @@ src/app/(dashboard)/strefa-kierowcy/
 - `praca/zglos/page.tsx` renders the job-offer submission form and fetches license category/tag options plus the current author's submission limits for the form.
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
 - `lib/schemas.ts` is now a barrel for focused schemas under `lib/schemas/*`: shared filter options, public post payloads, glossary terms, submission forms and submission validation helpers. Enum groups stay split under `lib/schemas/enums/*` for posts, materials, legal updates, job offers and moderation. Moderation contracts stay split under `lib/schemas/moderation/*` for submission queues, open-report queues and stats payloads. The job-offer submission schema composes `lib/schemas/jobOfferSubmission/*` field groups and validation refinements. Keep new Driver Zone contracts in the matching file instead of growing the barrel.
-- `lib/api.ts` is now a server-only barrel for focused API modules under `lib/api/*`: list/post reads, user interactions, submissions, moderation and shared query-param builders. Keep new endpoints in the matching API module instead of growing the barrel.
-- `lib/actions.ts` is now a server-action barrel with explicit exports from focused modules under `lib/actions/*`: submissions, material interactions, saved job offers, content reports and moderation decisions. Keep parsing and revalidation helpers in the action submodules instead of growing the barrel.
+- `lib/api.ts` is now a server-only barrel for focused API modules under `lib/api/*`: list/post reads, user interactions, user alert reads, submissions, moderation and shared query-param builders. Keep new endpoints in the matching API module instead of growing the barrel.
+- `lib/actions.ts` is now a server-action barrel with explicit exports from focused modules under `lib/actions/*`: submissions, material interactions, saved job offers, job alerts, legal-update subscriptions, content reports and moderation decisions. Keep parsing and revalidation helpers in the action submodules instead of growing the barrel.
 - `lib/searchParams.ts` parses paginated list filters from URL state.
 - `lib/utils.ts` is now a small barrel with explicit exports from focused utility modules under `lib/utils/*`: filter option labels, price summaries, kind labels/icons, post href helpers and section/topic definitions. Keep new Driver Zone helpers in the matching utility module instead of growing the barrel.
 - `DriverZoneHubGrid`, `DriverZoneHubCard`, `DriverZoneTopicGrid`, `DriverZoneTopicCard`, `DriverZoneLegalAlertsSection` and `DriverZoneFeaturedSection` own the hub layout.

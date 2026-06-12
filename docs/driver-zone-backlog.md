@@ -29,10 +29,6 @@ Materiały mają już strukturalne pole `Polecaj po problemie`, dzięki któremu
 
 Aktualności mają jawny zakres `krajowe/lokalne`, miasto i filtr zakresu. Do domknięcia zostaje struktura powiązana z konkretnymi WORD-ami.
 
-### ⬜ 30. Newsletter/powiadomienia o zmianach
-
-Użytkownik może zapisać się na powiadomienia typu: „informuj mnie o zmianach dotyczących kat. B” albo „informuj mnie o zmianach dla kierowców zawodowych”.
-
 ### 🟡 32. Poradniki formalne
 
 Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dokumentów oraz działań po wyniku egzaminu. Seed zawiera wpisy redakcyjne o PKK, zapisie na egzamin, zdanym i niezdanym egzaminie oraz formalne checklisty. Do domknięcia zostaje poradnik zmiany szkoły jazdy i ewentualne głębsze powiązanie z dokumentami kursanta.
@@ -178,10 +174,6 @@ Osobna podstrona z rekomendacjami treści.
 ---
 
 ## 13. Powiadomienia
-
-### 🟡 106. Alert ważnych zmian prawnych
-
-Admin może oznaczyć aktualność jako alert, dodać tytuł, opis i datę wygaśnięcia, a użytkownik widzi aktywne alerty na dashboardzie oraz w Strefie kierowcy. Do domknięcia zostaje wysyłanie powiadomień do odpowiednich użytkowników.
 
 ### ⬜ 107. Digest tygodniowy
 
