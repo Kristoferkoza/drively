@@ -1,3 +1,7 @@
+from .job_alerts import (
+    DriverZoneJobAlertDetailView,
+    DriverZoneJobAlertListCreateView,
+)
 from .jobs import (
     DriverZoneRenewJobOfferView,
     DriverZoneSavedJobOfferListView,
@@ -44,6 +48,8 @@ __all__ = [
     "DriverZoneEducationalMaterialRatingView",
     "DriverZoneEducationalMaterialSubmissionView",
     "DriverZoneGlossaryTermListView",
+    "DriverZoneJobAlertDetailView",
+    "DriverZoneJobAlertListCreateView",
     "DriverZoneJobOfferSubmissionView",
     "DriverZoneModerationReportQueueView",
     "DriverZoneModerationResolveReportsView",

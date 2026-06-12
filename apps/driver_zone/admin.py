@@ -5,6 +5,7 @@ from .models import (
     DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZoneGlossaryTerm,
+    DriverZoneJobAlert,
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
@@ -27,6 +28,34 @@ class DriverZoneGlossaryTermAdmin(admin.ModelAdmin):
     search_fields = ("term", "slug", "short_description", "description")
     prepopulated_fields = {"slug": ("term",)}
     readonly_fields = ("uuid", "created_at", "updated_at")
+
+
+@admin.register(DriverZoneJobAlert)
+class DriverZoneJobAlertAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "user",
+        "is_active",
+        "city",
+        "license_category",
+        "job_offer_type",
+        "job_work_mode",
+        "job_experience_level",
+        "last_notified_at",
+        "updated_at",
+    )
+    list_filter = (
+        "is_active",
+        "license_category",
+        "job_offer_type",
+        "job_contract_type",
+        "job_work_mode",
+        "job_experience_level",
+        "last_notified_at",
+        "updated_at",
+    )
+    search_fields = ("name", "city", "user__email")
+    readonly_fields = ("uuid", "created_at", "updated_at", "last_notified_at")
 
 
 @admin.register(DriverZonePost)

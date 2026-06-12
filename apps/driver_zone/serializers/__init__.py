@@ -7,6 +7,7 @@ from .glossary import (
     DriverZoneGlossaryTermListSerializer,
     DriverZoneGlossaryTermSerializer,
 )
+from .job_alerts import DriverZoneJobAlertListSerializer, DriverZoneJobAlertSerializer
 from .job_submissions import DriverZoneJobOfferSubmissionSerializer
 from .material_submissions import DriverZoneEducationalMaterialSubmissionSerializer
 from .moderation_reports import (
@@ -53,6 +54,8 @@ __all__ = [
     "DriverZoneEducationalMaterialSubmissionSerializer",
     "DriverZoneFilterOptionSerializer",
     "DriverZoneGlossaryTermListSerializer",
+    "DriverZoneJobAlertListSerializer",
+    "DriverZoneJobAlertSerializer",
     "DriverZoneGlossaryTermSerializer",
     "DriverZoneJobOfferSubmissionSerializer",
     "DriverZoneModerationPostSerializer",

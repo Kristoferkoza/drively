@@ -7,6 +7,8 @@ from apps.driver_zone.views import (
     DriverZoneEducationalMaterialRatingView,
     DriverZoneEducationalMaterialSubmissionView,
     DriverZoneGlossaryTermListView,
+    DriverZoneJobAlertDetailView,
+    DriverZoneJobAlertListCreateView,
     DriverZoneJobOfferSubmissionView,
     DriverZoneModerationReportQueueView,
     DriverZoneModerationResolveReportsView,
@@ -68,6 +70,17 @@ urlpatterns = [
         "posts/<uuid:post_uuid>/completed-material/",
         DriverZoneCompletedEducationalMaterialView.as_view(),
         name="driver-zone-completed-material",
+    ),
+
+    path(
+        "job-alerts/",
+        DriverZoneJobAlertListCreateView.as_view(),
+        name="driver-zone-job-alert-list",
+    ),
+    path(
+        "job-alerts/<uuid:alert_uuid>/",
+        DriverZoneJobAlertDetailView.as_view(),
+        name="driver-zone-job-alert-detail",
     ),
     path(
         "saved-job-offers/",

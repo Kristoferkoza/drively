@@ -18,6 +18,7 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
+    DriverZoneJobAlert,
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
@@ -195,6 +196,46 @@ def create_demo_driver_zone_status_histories(*, posts, moderator, now):
             rejection_reason=post.rejection_reason,
             created_at=post.reviewed_at or now,
         )
+
+def create_demo_driver_zone_job_alerts(*, users):
+    demo_users = tuple(users)
+    if len(demo_users) < 3:
+        return
+
+    alert_payloads = (
+        (
+            demo_users[0],
+            {
+                "name": "Kat. B w Warszawie",
+                "city": "Warszawa",
+                "license_category": "B",
+            },
+        ),
+        (
+            demo_users[1],
+            {
+                "name": "Dostawy lokalne",
+                "job_offer_type": "DELIVERY_DRIVER",
+                "job_work_mode": "LOCAL",
+            },
+        ),
+        (
+            demo_users[2],
+            {
+                "name": "Praca C+E",
+                "license_category": "C+E",
+                "job_work_mode": "INTERNATIONAL",
+            },
+        ),
+    )
+
+    for user, defaults in alert_payloads:
+        DriverZoneJobAlert.objects.update_or_create(
+            user=user,
+            name=defaults["name"],
+            defaults=defaults,
+        )
+
 
 def create_demo_driver_zone_user_state(*, posts, users):
     demo_users = tuple(users)
@@ -389,3 +430,4 @@ def create_demo_driver_zone_posts(
             posts=created_posts,
             users=tuple(user_state_users),
         )
+        create_demo_driver_zone_job_alerts(users=tuple(user_state_users))

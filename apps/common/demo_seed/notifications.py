@@ -120,6 +120,22 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
+            "user": fresh,
+            "type": UserNotificationType.DRIVER_ZONE_JOB_ALERT,
+            "title": "Nowe oferty pracy w Strefie kierowcy",
+            "message": (
+                "Znaleźliśmy 2 nowe oferty pracy pasujące do alertu "
+                "„Kat. B w Warszawie”."
+            ),
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.MEDIUM,
+            "school_name": "",
+            "action_url": "/strefa-kierowcy/praca?miasto=Warszawa&kategoria=B",
+            "action_label": "Zobacz oferty",
+            "created_at": now - timedelta(hours=4),
+            "read_at": None,
+        },
+        {
             "user": candidate,
             "type": UserNotificationType.SYSTEM,
             "title": "Zgłoszenie wysłane",

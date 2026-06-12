@@ -47,7 +47,7 @@ from apps.users.services.notifications import create_user_notification
 
 The helper creates the logical notification and one delivery row per selected channel. If no channel list is provided, the notification uses the `platform` channel. The platform delivery row is created as `delivered`; external delivery rows are created as `pending`.
 
-Avoid creating new `UserNotification` rows directly in domain services when the notification should participate in the delivery pipeline. Driver Zone moderation decisions use the `driver_zone_submission` type and are created by `apps.driver_zone.services.notifications` after publish, request-changes or reject actions.
+Avoid creating new `UserNotification` rows directly in domain services when the notification should participate in the delivery pipeline. Driver Zone moderation decisions use the `driver_zone_submission` type and are created by `apps.driver_zone.services.notifications` after publish, request-changes or reject actions. Driver Zone job-offer alert notifications use the `driver_zone_job_alert` type and are created by the alert notification command.
 
 ## API
 
@@ -130,4 +130,4 @@ The endpoint marks all unread notifications owned by the authenticated user as r
 
 The frontend currently renders platform notifications only. The response still includes `channels` and `deliveredChannels`, so the UI can later expose per-channel delivery state or user preferences without replacing the API contract.
 
-Driver Zone moderation decisions use the `driver_zone_submission` type. Job offer expiry reminders reuse the existing `deadline_reminder` type, link to `/strefa-kierowcy/moje-zgloszenia`, and are created by the `notify_expiring_driver_zone_job_offers` command.
+Driver Zone moderation decisions use the `driver_zone_submission` type. New matching job offers use the `driver_zone_job_alert` type, link to the filtered `/strefa-kierowcy/praca` list, and are created by the `notify_driver_zone_job_alerts` command. Job offer expiry reminders reuse the existing `deadline_reminder` type, link to `/strefa-kierowcy/moje-zgloszenia`, and are created by the `notify_expiring_driver_zone_job_offers` command.
