@@ -21,6 +21,7 @@ export {
     driverZoneModerationActionSchema,
     driverZonePostKindSchema,
     driverZonePostSortSchema,
+    driverZonePreferenceTopicSchema,
     driverZoneReminderTypeSchema,
     driverZoneSubmissionModerationActionSchema,
     driverZoneSubmissionRejectionReasonSchema,
@@ -46,6 +47,7 @@ export {
     type DriverZoneModerationAction,
     type DriverZonePostKind,
     type DriverZonePostSort,
+    type DriverZonePreferenceTopic,
     type DriverZoneReminderType,
     type DriverZoneSubmissionModerationAction,
     type DriverZoneSubmissionRejectionReason,
@@ -74,6 +76,10 @@ export {
     type DriverZoneReminder,
     type DriverZoneRemindersResponse,
 } from './schemas/reminders';
+export {
+    driverZoneUserPreferencesSchema,
+    type DriverZoneUserPreferences,
+} from './schemas/preferences';
 export {
     driverZoneModerationPostSchema,
     driverZoneModerationQueueResponseSchema,

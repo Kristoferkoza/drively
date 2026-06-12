@@ -9,12 +9,14 @@ import {
     driverZoneLegalUpdateSubscriptionSchema,
     driverZoneReminderSchema,
     driverZonePostSchema,
+    driverZoneUserPreferencesSchema,
     type ContentReportFormData,
     type ContentReportResponse,
     type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
     type DriverZoneReminder,
     type DriverZonePost,
+    type DriverZoneUserPreferences,
     type MaterialRatingFormData,
 } from '../schemas';
 
@@ -262,4 +264,24 @@ export const deleteReminderService = async (
     );
 
     if (!response.ok) throw response;
+};
+
+export interface DriverZoneUserPreferencesInput {
+    city?: string;
+    courseStage?: string;
+    licenseCategories?: string[];
+    topics?: string[];
+    learningCategories?: string[];
+    jobOfferTypes?: string[];
+    notifyAboutRecommendations?: boolean;
+}
+
+export const updateDriverZoneUserPreferencesService = async (
+    input: DriverZoneUserPreferencesInput,
+): Promise<DriverZoneUserPreferences> => {
+    const response = await api.patch(driverZoneApiPaths.preferences.format(), input);
+
+    if (!response.ok) throw response;
+
+    return driverZoneUserPreferencesSchema.parse(await response.json());
 };

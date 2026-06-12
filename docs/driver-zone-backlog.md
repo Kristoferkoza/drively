@@ -147,10 +147,6 @@ Działa `Najnowsze`, `Polecane`, `Najpopularniejsze` oraz `Najwyżej oceniane` d
 
 ## 12. Personalizacja
 
-### ⬜ 98. Preferencje użytkownika
-
-Użytkownik wybiera interesujące go kategorie: kat. B, egzamin, praca, zmiany prawne, materiały.
-
 ### ⬜ 99. Personalizowany hub
 
 Na stronie głównej Strefy kierowcy można pokazywać kafelki i rekomendacje zgodnie z profilem.

@@ -15,6 +15,7 @@ export {
     getDriverZoneReminders,
     getDriverZonePosts,
     getDriverZoneSubmissionLimits,
+    getDriverZoneUserPreferences,
     getSavedDriverZoneJobOffers,
     getSavedDriverZoneMaterials,
 } from './api/posts';
@@ -37,9 +38,11 @@ export {
     updateJobAlertService,
     updateLegalUpdateSubscriptionService,
     updateReminderService,
+    updateDriverZoneUserPreferencesService,
     type DriverZoneJobAlertInput,
     type DriverZoneLegalUpdateSubscriptionInput,
     type DriverZoneReminderInput,
+    type DriverZoneUserPreferencesInput,
 } from './api/interactions';
 export {
     getDriverZoneModerationReports,

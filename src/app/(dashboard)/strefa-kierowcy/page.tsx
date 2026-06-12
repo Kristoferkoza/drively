@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ClipboardList, Compass } from 'lucide-react';
+import { ClipboardList, Compass, SlidersHorizontal } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -47,15 +47,26 @@ export default async function DriverZonePage() {
                 description="Wybierz obszar, który chcesz przeglądać: materiały, aktualności prawne albo oferty pracy."
                 iconColor="green"
             >
-                <Button asChild size="sm" variant="outline">
-                    <Link href={driverZoneRoutes.mySubmissions.format()}>
-                        <ClipboardList
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Moje zgłoszenia
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                        <Link href={driverZoneRoutes.preferences.format()}>
+                            <SlidersHorizontal
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Preferencje
+                        </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline">
+                        <Link href={driverZoneRoutes.mySubmissions.format()}>
+                            <ClipboardList
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Moje zgłoszenia
+                        </Link>
+                    </Button>
+                </div>
             </DashboardHeader>
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />

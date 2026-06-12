@@ -25,6 +25,7 @@ export {
     saveJobOffer,
 } from './actions/jobOfferInteractions';
 export { reportDriverZoneContent } from './actions/reports';
+export { updateDriverZoneUserPreferences } from './actions/preferences';
 export {
     resolveDriverZoneReports,
     resolveDriverZoneSubmission,
