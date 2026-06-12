@@ -5,15 +5,15 @@ import type {
     PaymentProduct,
 } from '@/lib/payments/schemas';
 
-import {
-    getPremiumPrices,
-    getTheoryPrices,
-} from './theory-access-card/planHelpers';
 import { PremiumPlanSection } from './theory-access-card/PremiumPlanSection';
 import { TheoryAccessActions } from './theory-access-card/TheoryAccessActions';
 import { TheoryAccessHeader } from './theory-access-card/TheoryAccessHeader';
 import { TheoryFreeLimitCard } from './theory-access-card/TheoryFreeLimitCard';
 import { TheoryPlanGrid } from './theory-access-card/TheoryPlanGrid';
+import {
+    getPremiumPrices,
+    getTheoryPrices,
+} from './theory-access-card/planHelpers';
 
 interface TheoryAccessCardProps {
     access: PaymentAccessSummary['theory'];

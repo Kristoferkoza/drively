@@ -19,7 +19,12 @@ export const DriverZonePostCardActions = ({
     detailsHref,
 }: DriverZonePostCardActionsProps) => (
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap [&_form]:w-full sm:[&_form]:w-auto">
-        <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+        <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+        >
             <Link href={detailsHref}>
                 Czytaj więcej
                 <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

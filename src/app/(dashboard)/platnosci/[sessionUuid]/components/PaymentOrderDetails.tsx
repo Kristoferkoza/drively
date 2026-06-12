@@ -25,7 +25,9 @@ export const PaymentOrderDetails = ({ session }: PaymentOrderDetailsProps) => {
                     className="bg-background flex flex-col gap-2 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                 >
                     <div className="min-w-0 space-y-1">
-                        <p className="wrap-break-word font-bold">{line.label}</p>
+                        <p className="font-bold wrap-break-word">
+                            {line.label}
+                        </p>
                         <p className="text-muted-foreground">
                             {line.quantity} ×{' '}
                             {formatMoney(line.unitAmount, {

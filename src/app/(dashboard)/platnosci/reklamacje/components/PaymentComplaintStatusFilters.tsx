@@ -22,7 +22,9 @@ export const PaymentComplaintStatusFilters = ({
                 key={filter.value || 'all'}
                 asChild
                 size="sm"
-                variant={filter.value === (status ?? '') ? 'default' : 'outline'}
+                variant={
+                    filter.value === (status ?? '') ? 'default' : 'outline'
+                }
             >
                 <Link href={buildComplaintStatusFilterHref(filter.value)}>
                     {filter.label}

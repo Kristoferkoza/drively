@@ -21,8 +21,7 @@ export const SettlementTransactionsList = ({
         <CardContent>
             {transactions.length === 0 ? (
                 <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-                    Brak zakończonych transakcji przypisanych do tej
-                    szkoły.
+                    Brak zakończonych transakcji przypisanych do tej szkoły.
                 </div>
             ) : (
                 <div className="overflow-x-auto">

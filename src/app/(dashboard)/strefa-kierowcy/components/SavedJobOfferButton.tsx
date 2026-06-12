@@ -55,7 +55,10 @@ export const SavedJobOfferButton = ({
 
     return (
         <form action={action}>
-            <SavedJobOfferSubmitButton isSaved={isSaved} className={className} />
+            <SavedJobOfferSubmitButton
+                isSaved={isSaved}
+                className={className}
+            />
         </form>
     );
 };

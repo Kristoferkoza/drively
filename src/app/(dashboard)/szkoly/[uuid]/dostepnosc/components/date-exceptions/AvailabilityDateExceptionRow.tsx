@@ -1,6 +1,5 @@
-import type { UseFormReturn } from 'react-hook-form';
-
 import { Trash2 } from 'lucide-react';
+import type { UseFormReturn } from 'react-hook-form';
 
 import {
     BoolSelectFormField,

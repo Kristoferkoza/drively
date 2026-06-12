@@ -1,6 +1,5 @@
-import type { UseFieldArrayAppend } from 'react-hook-form';
-
 import { Plus, Save } from 'lucide-react';
+import type { UseFieldArrayAppend } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';

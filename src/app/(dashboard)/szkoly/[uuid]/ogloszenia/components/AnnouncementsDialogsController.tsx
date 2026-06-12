@@ -1,9 +1,9 @@
 'use client';
 
 import type { Announcement } from '../lib/schemas';
+import { AnnouncementsList } from './AnnouncementsList';
 import { ManagedAnnouncementDialogs } from './announcement-dialogs/ManagedAnnouncementDialogs';
 import { useAnnouncementDialogs } from './announcement-dialogs/useAnnouncementDialogs';
-import { AnnouncementsList } from './AnnouncementsList';
 
 interface AnnouncementsDialogsControllerProps {
     schoolUuid: string;

@@ -1,5 +1,4 @@
 import type { DriverZoneModerationSubmission } from '../lib/schemas';
-
 import { SubmissionModerationCard } from './submission-moderation/SubmissionModerationCard';
 import { SubmissionModerationEmptyState } from './submission-moderation/SubmissionModerationEmptyState';
 

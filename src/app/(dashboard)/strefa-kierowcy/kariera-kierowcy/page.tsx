@@ -15,9 +15,9 @@ import { CareerFeaturedSections } from './components/CareerFeaturedSections';
 import { CareerGuideSummaryGrid } from './components/CareerGuideSummaryGrid';
 import { CareerPathGrid } from './components/CareerPathGrid';
 import { CareerQualificationSection } from './components/CareerQualificationSection';
-import { careerGuidePostQueries } from './components/careerGuideData';
 import { FirstDriverJobNotice } from './components/FirstDriverJobNotice';
 import { ProfessionalJobOffersSection } from './components/ProfessionalJobOffersSection';
+import { careerGuidePostQueries } from './components/careerGuideData';
 
 export const metadata: Metadata = {
     title: 'Kariera kierowcy - Strefa kierowcy',

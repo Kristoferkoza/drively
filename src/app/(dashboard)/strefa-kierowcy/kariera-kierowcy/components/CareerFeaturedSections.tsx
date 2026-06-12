@@ -1,6 +1,6 @@
+import { DriverZoneSection } from '../../components/DriverZoneSection';
 import type { DriverZonePostsResponse } from '../../lib/schemas';
 import { getDriverZoneSectionByKind } from '../../lib/utils';
-import { DriverZoneSection } from '../../components/DriverZoneSection';
 
 interface CareerFeaturedSectionsProps {
     careerMaterials: DriverZonePostsResponse;

@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 
-export type JobOfferSubmissionIssuePath = [keyof JobOfferSubmissionValidationValue];
+export type JobOfferSubmissionIssuePath = [
+    keyof JobOfferSubmissionValidationValue,
+];
 
 export type JobOfferSubmissionValidationContext = z.RefinementCtx;
 

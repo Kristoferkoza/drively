@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 
 import type { LucideIcon } from 'lucide-react';
 
@@ -23,7 +23,7 @@ export const DriverZoneResourceActionLink = ({
     <Button
         asChild
         variant={variant}
-        className="h-auto min-h-10 w-full justify-start whitespace-normal text-left sm:w-auto"
+        className="h-auto min-h-10 w-full justify-start text-left whitespace-normal sm:w-auto"
     >
         <Link
             href={href}

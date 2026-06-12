@@ -27,7 +27,9 @@ interface DriverZonePostMetaGridProps {
     post: DriverZonePost;
 }
 
-export const DriverZonePostMetaGrid = ({ post }: DriverZonePostMetaGridProps) => {
+export const DriverZonePostMetaGrid = ({
+    post,
+}: DriverZonePostMetaGridProps) => {
     const displayAuthor = post.organizationName || post.authorName;
     const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
     const contractType = post.jobContractTypeLabel || post.jobContractType;

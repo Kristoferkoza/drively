@@ -25,10 +25,7 @@ export const requestPasswordReset = async (
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    return runMutationAction<
-        Response,
-        { success: boolean; message: string }
-    >({
+    return runMutationAction<Response, { success: boolean; message: string }>({
         mutate: () =>
             fetch(getAuthUrl(authApiPaths.passwordResetRequest.format()), {
                 method: 'POST',

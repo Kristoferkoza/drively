@@ -8,9 +8,7 @@ interface MySubmissionBadgesProps {
     submission: DriverZoneModerationSubmission;
 }
 
-export const MySubmissionBadges = ({
-    submission,
-}: MySubmissionBadgesProps) => (
+export const MySubmissionBadges = ({ submission }: MySubmissionBadgesProps) => (
     <div className="flex flex-wrap items-center gap-2">
         <Badge variant={getDriverZoneKindBadgeVariant(submission.kind)}>
             {submission.kindLabel}

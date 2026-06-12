@@ -2,9 +2,9 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
+import { DriverZoneSection } from '../../components/DriverZoneSection';
 import type { DriverZonePost } from '../../lib/schemas';
 import { getDriverZoneSectionByKind } from '../../lib/utils';
-import { DriverZoneSection } from '../../components/DriverZoneSection';
 
 interface AfterPassingLegalUpdatesSectionProps {
     legalUpdates: DriverZonePost[];
@@ -31,7 +31,12 @@ export const AfterPassingLegalUpdatesSection = ({
                         do odbioru dokumentu i pierwszej jazdy.
                     </p>
                 </div>
-                <Button asChild size="sm" variant="outline" className="sm:w-auto">
+                <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="sm:w-auto"
+                >
                     <Link href={legalUpdatesHref}>Zobacz wszystkie</Link>
                 </Button>
             </div>

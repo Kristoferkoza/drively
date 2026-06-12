@@ -1,6 +1,6 @@
+import { DriverZoneSection } from '../../components/DriverZoneSection';
 import type { DriverZonePost } from '../../lib/schemas';
 import type { DriverZoneSectionDefinition } from '../../lib/utils';
-import { DriverZoneSection } from '../../components/DriverZoneSection';
 
 interface FormalityContentSectionsProps {
     materialSection: DriverZoneSectionDefinition;

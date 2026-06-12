@@ -1,9 +1,9 @@
+import { TheoryPracticeResultReviewItem } from './TheoryPracticeResultReviewItem';
 import type {
     TheoryPracticeResult,
     TheoryPracticeResultQuestion,
     TheoryPracticeResultSummaryItem,
 } from './types';
-import { TheoryPracticeResultReviewItem } from './TheoryPracticeResultReviewItem';
 
 interface TheoryPracticeResultReviewListProps<
     TQuestion extends TheoryPracticeResultQuestion<TAnswer>,
@@ -17,7 +17,9 @@ export const TheoryPracticeResultReviewList = <
     TQuestion extends TheoryPracticeResultQuestion<TAnswer>,
     TAnswer extends string,
     TResult extends TheoryPracticeResult<TAnswer>,
->({ items }: TheoryPracticeResultReviewListProps<TQuestion, TAnswer, TResult>) => (
+>({
+    items,
+}: TheoryPracticeResultReviewListProps<TQuestion, TAnswer, TResult>) => (
     <div className="space-y-3">
         {items.map((item, index) => (
             <TheoryPracticeResultReviewItem

@@ -12,8 +12,8 @@ export const FormalityUsageNotice = () => (
                 <p className="text-muted-foreground text-sm">
                     Zacznij od PKK i dokumentów startowych, a później przejdź do
                     checklist przed egzaminem. Po ogłoszeniu wyniku wróć do
-                    sekcji z kolejnymi krokami, żeby uporządkować termin,
-                    opłaty i odbiór dokumentu.
+                    sekcji z kolejnymi krokami, żeby uporządkować termin, opłaty
+                    i odbiór dokumentu.
                 </p>
             </div>
         </div>

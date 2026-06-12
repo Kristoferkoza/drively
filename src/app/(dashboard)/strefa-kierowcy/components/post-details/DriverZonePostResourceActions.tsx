@@ -7,8 +7,8 @@ import { DriverZoneContentReportDialog } from '../DriverZoneContentReportDialog'
 import { DriverZoneMaterialCheckoutButton } from '../DriverZoneMaterialCheckoutButton';
 import { SavedJobOfferButton } from '../SavedJobOfferButton';
 import { SavedMaterialButton } from '../SavedMaterialButton';
-import { getDriverZoneCtaRedirectHref } from './helpers';
 import { DriverZoneResourceActionLink } from './DriverZoneResourceActionLink';
+import { getDriverZoneCtaRedirectHref } from './helpers';
 
 interface DriverZonePostResourceActionsProps {
     post: DriverZonePost;

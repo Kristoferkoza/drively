@@ -33,12 +33,15 @@ export const getCheckoutPayload = ({
 };
 
 export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
-    if (sourceType === 'driver_zone_material') return MATERIAL_CHECKOUT_CONSENTS;
+    if (sourceType === 'driver_zone_material')
+        return MATERIAL_CHECKOUT_CONSENTS;
 
     return SUBSCRIPTION_CHECKOUT_CONSENTS;
 };
 
-export const getConsentDescription = (sourceType?: PaymentCheckoutSourceType) => {
+export const getConsentDescription = (
+    sourceType?: PaymentCheckoutSourceType,
+) => {
     if (sourceType === 'driver_zone_material') {
         return [
             'Akceptuję regulamin, zasady płatności i rozpoczęcie',

@@ -43,7 +43,7 @@ export const ProfileEntitlementsCard = ({
                         className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
-                            <h3 className="wrap-break-word font-bold">
+                            <h3 className="font-bold wrap-break-word">
                                 {entitlement.label}
                             </h3>
                             <p className="text-muted-foreground text-sm">

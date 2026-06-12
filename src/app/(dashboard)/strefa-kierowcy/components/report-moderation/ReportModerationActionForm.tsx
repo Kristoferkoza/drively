@@ -43,7 +43,12 @@ export const ReportModerationActionForm = ({
                 placeholder="Dodaj krótkie uzasadnienie decyzji."
             />
         </div>
-        <Button type="submit" variant={variant} size="sm" className="w-full sm:w-auto">
+        <Button
+            type="submit"
+            variant={variant}
+            size="sm"
+            className="w-full sm:w-auto"
+        >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
             {label}
         </Button>

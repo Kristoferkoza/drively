@@ -2,9 +2,9 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
+import { DriverZoneSection } from '../../components/DriverZoneSection';
 import type { DriverZonePostsResponse } from '../../lib/schemas';
 import { getDriverZoneSectionByKind } from '../../lib/utils';
-import { DriverZoneSection } from '../../components/DriverZoneSection';
 import { careerGuideJobFilterHrefs } from './careerGuideData';
 
 interface ProfessionalJobOffersSectionProps {
@@ -25,7 +25,12 @@ export const ProfessionalJobOffersSection = ({
                     dalszej ścieżce po kategoriach C lub C+E.
                 </p>
             </div>
-            <Button asChild size="sm" variant="outline" className="w-full sm:w-auto">
+            <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="w-full sm:w-auto"
+            >
                 <Link href={careerGuideJobFilterHrefs.internationalOffers}>
                     Więcej ofert
                 </Link>

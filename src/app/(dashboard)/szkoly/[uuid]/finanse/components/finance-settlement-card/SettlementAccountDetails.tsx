@@ -3,12 +3,12 @@ import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
+import type { FinanceSettlement } from '../../lib/schemas';
 import {
     getFinanceOnboardingStatusLabel,
     getFinancePayoutStatusLabel,
     getFinanceSellerStatusLabel,
 } from '../../lib/settlement-labels';
-import type { FinanceSettlement } from '../../lib/schemas';
 import { SettlementInfoItem } from './SettlementInfoItem';
 
 interface SettlementAccountDetailsProps {

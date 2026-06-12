@@ -63,7 +63,9 @@ export const JobOfferStructuredDetails = ({
                     <h2 className="text-base font-bold">Wymagania</h2>
                     <div className="text-muted-foreground space-y-2 text-sm leading-6">
                         {requirements.map((paragraph) => (
-                            <p key={paragraph} className="wrap-break-word">{paragraph}</p>
+                            <p key={paragraph} className="wrap-break-word">
+                                {paragraph}
+                            </p>
                         ))}
                     </div>
                 </div>
@@ -74,7 +76,9 @@ export const JobOfferStructuredDetails = ({
                     <h2 className="text-base font-bold">Obowiązki</h2>
                     <div className="text-muted-foreground space-y-2 text-sm leading-6">
                         {responsibilities.map((paragraph) => (
-                            <p key={paragraph} className="wrap-break-word">{paragraph}</p>
+                            <p key={paragraph} className="wrap-break-word">
+                                {paragraph}
+                            </p>
                         ))}
                     </div>
                 </div>
@@ -118,7 +122,7 @@ export const JobOfferStructuredDetails = ({
             {post.jobBenefits && (
                 <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
                     <h2 className="text-base font-bold">Benefity i wsparcie</h2>
-                    <p className="text-muted-foreground wrap-break-word text-sm leading-6">
+                    <p className="text-muted-foreground text-sm leading-6 wrap-break-word">
                         {post.jobBenefits}
                     </p>
                 </div>
@@ -147,7 +151,7 @@ export const JobOfferStructuredDetails = ({
                                 asChild
                                 size="sm"
                                 variant="outline"
-                                className="h-auto min-h-9 w-full justify-start whitespace-normal text-left sm:w-auto"
+                                className="h-auto min-h-9 w-full justify-start text-left whitespace-normal sm:w-auto"
                             >
                                 <Link
                                     href={getDriverZoneCtaRedirectHref(

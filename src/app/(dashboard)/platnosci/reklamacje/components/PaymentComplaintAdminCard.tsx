@@ -33,8 +33,8 @@ export const PaymentComplaintAdminCard = ({
                 <div className="space-y-1">
                     <CardTitle>{complaint.subject}</CardTitle>
                     <CardDescription>
-                        {getPaymentComplaintTypeLabel(complaint.complaintType)} ·{' '}
-                        {formatDateTime(complaint.createdAt)}
+                        {getPaymentComplaintTypeLabel(complaint.complaintType)}{' '}
+                        · {formatDateTime(complaint.createdAt)}
                     </CardDescription>
                 </div>
                 <Badge

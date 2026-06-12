@@ -12,7 +12,9 @@ interface PaymentRefundsDetailsProps {
     session: PaymentCheckoutSession;
 }
 
-export const PaymentRefundsDetails = ({ session }: PaymentRefundsDetailsProps) => {
+export const PaymentRefundsDetails = ({
+    session,
+}: PaymentRefundsDetailsProps) => {
     if (session.refunds.length === 0) return null;
 
     return (

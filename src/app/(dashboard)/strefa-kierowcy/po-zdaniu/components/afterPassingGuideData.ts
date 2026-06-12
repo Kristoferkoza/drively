@@ -36,7 +36,9 @@ const createLegalHref = (params: Record<string, string>) =>
         new URLSearchParams(params),
     );
 
-export const postExamLegalUpdatesHref = createLegalHref({ tag: 'po-egzaminie' });
+export const postExamLegalUpdatesHref = createLegalHref({
+    tag: 'po-egzaminie',
+});
 
 export const afterPassingShortcuts: AfterPassingShortcut[] = [
     {

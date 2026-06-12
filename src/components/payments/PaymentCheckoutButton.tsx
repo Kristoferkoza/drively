@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { CreditCard } from 'lucide-react';
 
+import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPromotionCodePreviewCard';
 import { PaymentCheckoutConsent } from '@/components/payments/checkout-button/PaymentCheckoutConsent';
 import { PaymentPromotionCodeField } from '@/components/payments/checkout-button/PaymentPromotionCodeField';
 import {
@@ -13,7 +14,6 @@ import {
     getConsentDescription,
 } from '@/components/payments/checkout-button/checkoutHelpers';
 import type { PaymentCheckoutSourceType } from '@/components/payments/checkout-button/types';
-import { PaymentPromotionCodePreviewCard } from '@/components/payments/PaymentPromotionCodePreviewCard';
 import { Button } from '@/components/ui/button';
 
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';

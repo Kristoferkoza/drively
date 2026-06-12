@@ -1,4 +1,7 @@
-import type { SchoolSearchActions, SchoolSearchFlags } from '../../lib/filterTypes';
+import type {
+    SchoolSearchActions,
+    SchoolSearchFlags,
+} from '../../lib/filterTypes';
 import { CheckboxFilterOption } from './CheckboxFilterOption';
 
 interface BooleanFiltersProps {

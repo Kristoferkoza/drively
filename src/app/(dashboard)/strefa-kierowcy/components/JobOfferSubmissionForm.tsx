@@ -14,11 +14,11 @@ import { submitJobOffer } from '../lib/actions';
 import { jobOfferSubmissionFormSchema } from '../lib/schemas';
 import { DriverZonePublicationRules } from './DriverZonePublicationRules';
 import { DriverZoneSubmissionFormActions } from './submission-forms/DriverZoneSubmissionFormActions';
-import { JOB_OFFER_SUBMISSION_DEFAULT_VALUES } from './submission-forms/defaultValues';
 import { JobOfferContactSection } from './submission-forms/JobOfferContactSection';
 import { JobOfferDescriptionSection } from './submission-forms/JobOfferDescriptionSection';
 import { JobOfferRequirementsSection } from './submission-forms/JobOfferRequirementsSection';
 import { JobOfferWorkConditionsSection } from './submission-forms/JobOfferWorkConditionsSection';
+import { JOB_OFFER_SUBMISSION_DEFAULT_VALUES } from './submission-forms/defaultValues';
 
 interface JobOfferSubmissionFormProps {
     licenseCategoryOptions: SelectOption[];

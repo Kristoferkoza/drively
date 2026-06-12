@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    useTransition,
+} from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -26,7 +32,9 @@ const setNotificationReadInSections = (
     sections.map((section) => ({
         ...section,
         items: section.items.map((notification) =>
-            notification.uuid === uuid ? { ...notification, read } : notification,
+            notification.uuid === uuid
+                ? { ...notification, read }
+                : notification,
         ),
     }));
 

@@ -39,7 +39,10 @@ export const PaymentBillingDocumentsDetails = ({
                             ]
                         }
                     />
-                    <PaymentResultInfoItem label="Numer" value={document.number} />
+                    <PaymentResultInfoItem
+                        label="Numer"
+                        value={document.number}
+                    />
                     <PaymentResultInfoItem
                         label="Data wystawienia"
                         value={formatDate(document.issueDate)}
@@ -51,9 +54,12 @@ export const PaymentBillingDocumentsDetails = ({
                         })}
                     />
                     <p className="text-muted-foreground sm:col-span-2 lg:col-span-4">
-                        Status: {paymentBillingDocumentStatusLabels[document.status]}
+                        Status:{' '}
+                        {paymentBillingDocumentStatusLabels[document.status]}
                         {' · '}Nabywca: {document.buyerName}
-                        {document.buyerTaxId ? ` · NIP: ${document.buyerTaxId}` : ''}
+                        {document.buyerTaxId
+                            ? ` · NIP: ${document.buyerTaxId}`
+                            : ''}
                     </p>
                 </div>
             ))}

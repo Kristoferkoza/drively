@@ -9,15 +9,15 @@ import { Button } from '@/components/ui/button';
 
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 
+import { PaymentComplaintDecisionFields } from './admin-actions/PaymentComplaintDecisionFields';
+import { PaymentComplaintRefundAmountField } from './admin-actions/PaymentComplaintRefundAmountField';
+import { PaymentComplaintRefundToggle } from './admin-actions/PaymentComplaintRefundToggle';
+import { PaymentComplaintResolutionNoteField } from './admin-actions/PaymentComplaintResolutionNoteField';
 import {
     canCreatePaymentComplaintRefund,
     isInvalidRefundAmount,
     parseRefundAmount,
 } from './admin-actions/adminComplaintActionHelpers';
-import { PaymentComplaintDecisionFields } from './admin-actions/PaymentComplaintDecisionFields';
-import { PaymentComplaintRefundAmountField } from './admin-actions/PaymentComplaintRefundAmountField';
-import { PaymentComplaintRefundToggle } from './admin-actions/PaymentComplaintRefundToggle';
-import { PaymentComplaintResolutionNoteField } from './admin-actions/PaymentComplaintResolutionNoteField';
 import type { PaymentComplaintSupportStatus } from './admin-actions/types';
 
 interface PaymentComplaintAdminActionsProps {
@@ -52,7 +52,10 @@ export const PaymentComplaintAdminActions = ({
 
         if (
             createRefund &&
-            isInvalidRefundAmount(parsedRefundAmount, complaint.refundableAmount)
+            isInvalidRefundAmount(
+                parsedRefundAmount,
+                complaint.refundableAmount,
+            )
         ) {
             setError('Podaj kwotę zwrotu w dostępnym limicie płatności.');
             return;

@@ -19,7 +19,9 @@ export const PaymentResultInfoItem = ({
 }: PaymentResultInfoItemProps) => (
     <div className={cn('min-w-0 space-y-1', className)}>
         <p className="text-muted-foreground text-sm">{label}</p>
-        <p className={cn('wrap-break-word font-bold', valueClassName)}>{value}</p>
+        <p className={cn('font-bold wrap-break-word', valueClassName)}>
+            {value}
+        </p>
         {description && (
             <p className="text-muted-foreground text-xs">{description}</p>
         )}

@@ -1,9 +1,6 @@
 import type { QueryParams } from '@/server';
 
-import type {
-    DriverZonePostKind,
-    DriverZonePostSort,
-} from '../schemas';
+import type { DriverZonePostKind, DriverZonePostSort } from '../schemas';
 
 export interface DriverZonePaginationParams {
     limit: number;

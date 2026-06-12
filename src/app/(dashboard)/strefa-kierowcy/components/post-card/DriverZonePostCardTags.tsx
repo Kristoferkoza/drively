@@ -6,7 +6,9 @@ interface DriverZonePostCardTagsProps {
     post: DriverZonePost;
 }
 
-export const DriverZonePostCardTags = ({ post }: DriverZonePostCardTagsProps) => {
+export const DriverZonePostCardTags = ({
+    post,
+}: DriverZonePostCardTagsProps) => {
     const displayTags = post.tags.slice(0, 3);
     const hasTags =
         post.licenseCategory ||
@@ -41,7 +43,9 @@ export const DriverZonePostCardTags = ({ post }: DriverZonePostCardTagsProps) =>
             )}
 
             {post.contentFreshnessStatus !== 'CURRENT' && (
-                <Badge variant="secondary">{post.contentFreshnessStatusLabel}</Badge>
+                <Badge variant="secondary">
+                    {post.contentFreshnessStatusLabel}
+                </Badge>
             )}
 
             {post.materialTypeLabel && (

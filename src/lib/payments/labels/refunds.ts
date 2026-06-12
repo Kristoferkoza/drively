@@ -7,7 +7,9 @@ export const paymentRefundStatusLabels = {
     CANCELLED: 'Anulowany',
 } as const satisfies Record<PaymentRefund['status'], string>;
 
-export const getPaymentRefundStatusLabel = (status: PaymentRefund['status']) => {
+export const getPaymentRefundStatusLabel = (
+    status: PaymentRefund['status'],
+) => {
     switch (status) {
         case 'PENDING':
             return paymentRefundStatusLabels.PENDING;

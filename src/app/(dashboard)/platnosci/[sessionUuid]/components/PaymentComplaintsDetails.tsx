@@ -35,7 +35,7 @@ export const PaymentComplaintsDetails = ({
                     >
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 space-y-1">
-                                <p className="wrap-break-word font-bold">
+                                <p className="font-bold wrap-break-word">
                                     {complaint.subject}
                                 </p>
                                 <p className="text-muted-foreground">

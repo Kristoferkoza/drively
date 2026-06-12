@@ -34,10 +34,10 @@ export const LegalUpdateStructuredDetails = ({
         .join(' · ');
     const hasLegalMeta = Boolean(
         post.legalScopeLabel ||
-            post.legalImpactLevelLabel ||
-            post.effectiveFrom ||
-            post.lastVerifiedAt ||
-            checkedBy,
+        post.legalImpactLevelLabel ||
+        post.effectiveFrom ||
+        post.lastVerifiedAt ||
+        checkedBy,
     );
 
     return (

@@ -26,7 +26,9 @@ export const DriverZonePostBadges = ({ post }: DriverZonePostBadgesProps) => (
         </Badge>
 
         {post.authorVerificationStatusLabel && (
-            <Badge variant="success">{post.authorVerificationStatusLabel}</Badge>
+            <Badge variant="success">
+                {post.authorVerificationStatusLabel}
+            </Badge>
         )}
 
         {post.kind === 'JOB_OFFER' && post.employerVerificationStatusLabel && (
@@ -60,7 +62,9 @@ export const DriverZonePostBadges = ({ post }: DriverZonePostBadgesProps) => (
         )}
 
         {post.materialDifficultyLevelLabel && (
-            <Badge variant="secondary">{post.materialDifficultyLevelLabel}</Badge>
+            <Badge variant="secondary">
+                {post.materialDifficultyLevelLabel}
+            </Badge>
         )}
 
         {post.materialDurationRangeLabel && (

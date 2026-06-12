@@ -23,7 +23,12 @@ export const FinanceSettlementCard = ({
     <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle>Rozliczenia szkoły</CardTitle>
-            <Button asChild variant="outline" size="sm" className="w-full sm:w-fit">
+            <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-fit"
+            >
                 <Link href={schoolRoutes.settlements.format({ schoolUuid })}>
                     <Landmark className="size-4" aria-hidden="true" />
                     Szczegóły rozliczeń

@@ -55,7 +55,9 @@ export const PaymentOperationsSectionCard = ({
             </CardHeader>
             <CardContent className="space-y-4">
                 <div>
-                    <p className="text-muted-foreground text-sm">Liczba spraw</p>
+                    <p className="text-muted-foreground text-sm">
+                        Liczba spraw
+                    </p>
                     <p className="text-3xl font-bold">{section.count}</p>
                 </div>
                 {section.actionUrl ? (
@@ -66,13 +68,16 @@ export const PaymentOperationsSectionCard = ({
                     >
                         <Link href={section.actionUrl}>
                             {section.actionLabel}
-                            <ExternalLink className="size-4" aria-hidden="true" />
+                            <ExternalLink
+                                className="size-4"
+                                aria-hidden="true"
+                            />
                         </Link>
                     </Button>
                 ) : (
                     <p className="text-muted-foreground rounded-lg border p-3 text-sm">
-                        {section.actionLabel}. Ten obszar nie ma jeszcze osobnego
-                        widoku obsługi.
+                        {section.actionLabel}. Ten obszar nie ma jeszcze
+                        osobnego widoku obsługi.
                     </p>
                 )}
             </CardContent>

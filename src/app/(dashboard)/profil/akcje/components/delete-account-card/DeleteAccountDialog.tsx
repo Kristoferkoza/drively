@@ -19,16 +19,11 @@ import type {
     DeleteAccountFormInput,
     DeleteAccountPayload,
 } from '../../lib/schemas';
-
 import { DeleteAccountWarning } from './DeleteAccountWarning';
 
 interface DeleteAccountDialogProps {
     confirmation: string;
-    form: UseFormReturn<
-        DeleteAccountFormInput,
-        unknown,
-        DeleteAccountPayload
-    >;
+    form: UseFormReturn<DeleteAccountFormInput, unknown, DeleteAccountPayload>;
     onOpenChange: (open: boolean) => void;
     onSubmit: FormEventHandler<HTMLFormElement>;
     open: boolean;
@@ -66,8 +61,8 @@ export const DeleteAccountDialog = ({
                         name="confirmation"
                         label={
                             <>
-                                Wpisz <b>{DELETE_ACCOUNT_CONFIRM_PHRASE}</b>{' '}
-                                aby potwierdzić
+                                Wpisz <b>{DELETE_ACCOUNT_CONFIRM_PHRASE}</b> aby
+                                potwierdzić
                             </>
                         }
                         placeholder={DELETE_ACCOUNT_CONFIRM_PHRASE}

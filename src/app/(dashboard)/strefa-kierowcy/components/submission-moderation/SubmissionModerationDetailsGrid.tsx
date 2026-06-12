@@ -2,12 +2,8 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
-
-import {
-    getBooleanLabel,
-    getSubmissionSalaryRangeLabel,
-} from './helpers';
 import { SubmissionModerationField } from './SubmissionModerationField';
+import { getBooleanLabel, getSubmissionSalaryRangeLabel } from './helpers';
 
 interface SubmissionModerationDetailsGridProps {
     post: DriverZoneModerationSubmission;

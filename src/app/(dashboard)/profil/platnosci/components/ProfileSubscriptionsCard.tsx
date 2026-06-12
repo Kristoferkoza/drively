@@ -43,7 +43,7 @@ export const ProfileSubscriptionsCard = ({
                     >
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="wrap-break-word font-bold">
+                                <h3 className="font-bold wrap-break-word">
                                     {subscription.productName}
                                 </h3>
                                 <Badge
@@ -67,7 +67,8 @@ export const ProfileSubscriptionsCard = ({
                                 })}
                             </p>
                             <p className="text-muted-foreground text-xs">
-                                Okres: {formatDate(subscription.currentPeriodStart)} -{' '}
+                                Okres:{' '}
+                                {formatDate(subscription.currentPeriodStart)} -{' '}
                                 {formatDate(subscription.currentPeriodEnd)}
                             </p>
                             {subscription.cancelAtPeriodEnd && (

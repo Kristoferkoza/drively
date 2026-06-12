@@ -52,26 +52,26 @@ export const hasActiveDriverZoneListFilters = ({
 }: DriverZoneListSearchParams) => {
     return Boolean(
         szukaj ||
-            kategoria ||
-            aktualnoscTresci ||
-            tag ||
-            miasto ||
-            typMaterialu ||
-            tematNauki ||
-            etapKursu ||
-            typCeny ||
-            poziomMaterialu ||
-            czasMaterialu ||
-            zakres ||
-            poziomWplywu ||
-            alerty ||
-            statusFirmy ||
-            typPracy ||
-            typUmowy ||
-            trybPracy ||
-            doswiadczenie ||
-            wynagrodzenie ||
-            sortowanie !== 'NEWEST',
+        kategoria ||
+        aktualnoscTresci ||
+        tag ||
+        miasto ||
+        typMaterialu ||
+        tematNauki ||
+        etapKursu ||
+        typCeny ||
+        poziomMaterialu ||
+        czasMaterialu ||
+        zakres ||
+        poziomWplywu ||
+        alerty ||
+        statusFirmy ||
+        typPracy ||
+        typUmowy ||
+        trybPracy ||
+        doswiadczenie ||
+        wynagrodzenie ||
+        sortowanie !== 'NEWEST',
     );
 };
 

@@ -11,14 +11,14 @@ export const DriverZonePostResourceBox = ({
 }: DriverZonePostResourceBoxProps) => {
     const hasResourceBox = Boolean(
         post.kind === 'EDUCATIONAL_MATERIAL' ||
-            post.kind === 'JOB_OFFER' ||
-            post.kind === 'LEGAL_UPDATE' ||
-            post.sourceLabel ||
-            post.sourceUrl ||
-            post.externalUrl ||
-            post.purchaseUrl ||
-            post.contactEmail ||
-            post.contactPhone,
+        post.kind === 'JOB_OFFER' ||
+        post.kind === 'LEGAL_UPDATE' ||
+        post.sourceLabel ||
+        post.sourceUrl ||
+        post.externalUrl ||
+        post.purchaseUrl ||
+        post.contactEmail ||
+        post.contactPhone,
     );
 
     if (!hasResourceBox) return null;

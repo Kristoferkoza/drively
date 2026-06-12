@@ -46,7 +46,7 @@ export const ProfilePaymentHistoryCard = ({
                     >
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="wrap-break-word font-bold">
+                                <h3 className="font-bold wrap-break-word">
                                     {session.productName}
                                 </h3>
                                 <Badge
@@ -56,7 +56,11 @@ export const ProfilePaymentHistoryCard = ({
                                         ]
                                     }
                                 >
-                                    {paymentCheckoutStatusLabels[session.status]}
+                                    {
+                                        paymentCheckoutStatusLabels[
+                                            session.status
+                                        ]
+                                    }
                                 </Badge>
                             </div>
                             <p className="text-muted-foreground text-sm">
@@ -87,17 +91,19 @@ export const ProfilePaymentHistoryCard = ({
 
                             {session.billingDocuments.length > 0 && (
                                 <div className="text-muted-foreground space-y-1 text-xs">
-                                    {session.billingDocuments.map((document) => (
-                                        <p key={document.uuid}>
-                                            {
-                                                paymentBillingDocumentTypeLabels[
-                                                    document.documentType
-                                                ]
-                                            }
-                                            : {document.number} ·{' '}
-                                            {formatDate(document.issueDate)}
-                                        </p>
-                                    ))}
+                                    {session.billingDocuments.map(
+                                        (document) => (
+                                            <p key={document.uuid}>
+                                                {
+                                                    paymentBillingDocumentTypeLabels[
+                                                        document.documentType
+                                                    ]
+                                                }
+                                                : {document.number} ·{' '}
+                                                {formatDate(document.issueDate)}
+                                            </p>
+                                        ),
+                                    )}
                                 </div>
                             )}
                         </div>

@@ -51,9 +51,7 @@ export const driverZoneJobSalaryRangeSchema = z.enum([
 export type DriverZoneJobOfferType = z.infer<
     typeof driverZoneJobOfferTypeSchema
 >;
-export type DriverZoneJobWorkMode = z.infer<
-    typeof driverZoneJobWorkModeSchema
->;
+export type DriverZoneJobWorkMode = z.infer<typeof driverZoneJobWorkModeSchema>;
 export type DriverZoneJobExperienceLevel = z.infer<
     typeof driverZoneJobExperienceLevelSchema
 >;

@@ -2,7 +2,6 @@ import { Badge } from '@/components/ui/badge';
 
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { getDriverZoneKindBadgeVariant } from '../../lib/utils';
-
 import { getSubmissionStatusBadgeVariant } from './helpers';
 
 interface SubmissionModerationBadgesProps {

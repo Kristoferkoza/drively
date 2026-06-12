@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type {
-    ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session.types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 
-import {
-    createExamSession,
-    getExamSession,
-} from '../../api/examSessionClient';
+import { createExamSession, getExamSession } from '../../api/examSessionClient';
 import {
     clearActiveExamSessionId,
     getActiveExamSessionId,

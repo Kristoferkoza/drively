@@ -1,8 +1,8 @@
 'use client';
 
-import { useExamClock } from './useExamClock';
 import { useExamAnswerSubmission } from './exam-session/useExamAnswerSubmission';
 import { useExamSessionLifecycle } from './exam-session/useExamSessionLifecycle';
+import { useExamClock } from './useExamClock';
 import { useNow } from './useNow';
 
 interface UseExamSessionOptions {
@@ -14,14 +14,8 @@ export const useExamSession = ({
 }: UseExamSessionOptions) => {
     const nowMs = useNow(500);
 
-    const {
-        session,
-        loading,
-        error,
-        setError,
-        applySession,
-        startNewSession,
-    } = useExamSessionLifecycle({ licenseCategoryCode });
+    const { session, loading, error, setError, applySession, startNewSession } =
+        useExamSessionLifecycle({ licenseCategoryCode });
 
     const {
         currentQuestion,

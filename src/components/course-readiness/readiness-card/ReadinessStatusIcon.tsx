@@ -1,8 +1,4 @@
-import {
-    CheckCircle2,
-    CircleDashed,
-    XCircle,
-} from 'lucide-react';
+import { CheckCircle2, CircleDashed, XCircle } from 'lucide-react';
 
 import type { CourseReadinessItemStatus } from '@/lib/course-readiness/schemas';
 

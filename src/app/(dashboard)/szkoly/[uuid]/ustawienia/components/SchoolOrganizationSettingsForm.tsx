@@ -21,6 +21,7 @@ import {
     schoolSettingsOrganizationUpdateSchema,
     type SchoolSettingsOrganization,
 } from '../lib/schemas';
+import { SettingsFormNotice } from './SettingsFormNotice';
 import { SchoolOrganizationEditableFields } from './school-organization-settings/SchoolOrganizationEditableFields';
 import {
     SchoolJoinCodeField,
@@ -28,7 +29,6 @@ import {
     SchoolRegistryStatus,
 } from './school-organization-settings/SchoolOrganizationMetadata';
 import { getSchoolOrganizationDefaultValues } from './school-organization-settings/schoolOrganizationFormDefaults';
-import { SettingsFormNotice } from './SettingsFormNotice';
 
 interface SchoolOrganizationSettingsFormProps {
     schoolUuid: string;

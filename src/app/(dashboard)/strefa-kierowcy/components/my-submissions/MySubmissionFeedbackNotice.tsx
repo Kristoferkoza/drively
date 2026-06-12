@@ -27,7 +27,7 @@ export const MySubmissionFeedbackNotice = ({
                       'Moderator nie wybrał strukturalnego powodu.'}
             </p>
             {submission.moderationNote && (
-                <p className="text-muted-foreground whitespace-pre-line leading-6">
+                <p className="text-muted-foreground leading-6 whitespace-pre-line">
                     {submission.moderationNote}
                 </p>
             )}

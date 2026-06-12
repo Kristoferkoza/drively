@@ -1,8 +1,6 @@
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 
-export const canCreatePaymentComplaintRefund = (
-    complaint: PaymentComplaint,
-) =>
+export const canCreatePaymentComplaintRefund = (complaint: PaymentComplaint) =>
     complaint.complaintType === 'REFUND_REQUEST' &&
     complaint.refund == null &&
     complaint.refundableAmount > 0;

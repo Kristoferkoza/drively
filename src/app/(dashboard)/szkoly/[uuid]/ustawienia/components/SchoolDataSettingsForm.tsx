@@ -21,12 +21,12 @@ import {
     schoolSettingsDataUpdateSchema,
     type SchoolSettingsData,
 } from '../lib/schemas';
+import { SettingsFormNotice } from './SettingsFormNotice';
 import { SchoolDataAddressFields } from './school-data-settings/SchoolDataAddressFields';
 import { SchoolDataContactFields } from './school-data-settings/SchoolDataContactFields';
 import { SchoolDataLinksFields } from './school-data-settings/SchoolDataLinksFields';
 import { SchoolDataPublicFields } from './school-data-settings/SchoolDataPublicFields';
 import { getSchoolDataDefaultValues } from './school-data-settings/schoolDataFormDefaults';
-import { SettingsFormNotice } from './SettingsFormNotice';
 
 interface SchoolDataSettingsFormProps {
     schoolUuid: string;
@@ -43,10 +43,7 @@ export const SchoolDataSettingsForm = ({
         useHookFormActionState({
             action: updateSchoolSettingsAction,
             schema: schoolSettingsDataUpdateSchema,
-            defaultFormValues: getSchoolDataDefaultValues(
-                schoolUuid,
-                settings,
-            ),
+            defaultFormValues: getSchoolDataDefaultValues(schoolUuid, settings),
         });
 
     const fieldsDisabled = !canEdit || pending;

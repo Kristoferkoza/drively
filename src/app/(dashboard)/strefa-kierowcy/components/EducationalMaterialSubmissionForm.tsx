@@ -14,11 +14,11 @@ import { submitEducationalMaterial } from '../lib/actions';
 import { educationalMaterialSubmissionFormSchema } from '../lib/schemas';
 import { DriverZonePublicationRules } from './DriverZonePublicationRules';
 import { DriverZoneSubmissionFormActions } from './submission-forms/DriverZoneSubmissionFormActions';
-import { EDUCATIONAL_MATERIAL_SUBMISSION_DEFAULT_VALUES } from './submission-forms/defaultValues';
 import { EducationalMaterialAccessSection } from './submission-forms/EducationalMaterialAccessSection';
 import { EducationalMaterialAuthorSection } from './submission-forms/EducationalMaterialAuthorSection';
 import { EducationalMaterialClassificationSection } from './submission-forms/EducationalMaterialClassificationSection';
 import { EducationalMaterialDescriptionSection } from './submission-forms/EducationalMaterialDescriptionSection';
+import { EDUCATIONAL_MATERIAL_SUBMISSION_DEFAULT_VALUES } from './submission-forms/defaultValues';
 
 interface EducationalMaterialSubmissionFormProps {
     licenseCategoryOptions: SelectOption[];

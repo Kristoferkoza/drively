@@ -27,7 +27,6 @@ The page currently requests `status=all`, renders the shared `EmptyState` when n
 - last 30 days,
 - older.
 
-
 ## Frontend structure
 
 The notification inbox keeps the page and browser component thin:

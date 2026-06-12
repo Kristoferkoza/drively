@@ -55,7 +55,10 @@ export const SavedMaterialButton = ({
 
     return (
         <form action={action}>
-            <SavedMaterialSubmitButton isSaved={isSaved} className={className} />
+            <SavedMaterialSubmitButton
+                isSaved={isSaved}
+                className={className}
+            />
         </form>
     );
 };

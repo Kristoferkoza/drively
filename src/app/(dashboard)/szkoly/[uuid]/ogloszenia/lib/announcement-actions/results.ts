@@ -1,5 +1,4 @@
 import type { AnnouncementMutationResult } from '../types';
-
 import { UNEXPECTED_SERVER_ERROR } from './constants';
 
 export const announcementMutationSucceeded = (

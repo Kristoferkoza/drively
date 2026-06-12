@@ -10,13 +10,13 @@ import { Button } from '@/components/ui/button';
 import { getPaymentAdminComplaints } from '@/lib/payments/api';
 import { paymentRoutes } from '@/lib/routes';
 
+import { PaymentComplaintAdminList } from './components/PaymentComplaintAdminList';
+import { PaymentComplaintAdminSummary } from './components/PaymentComplaintAdminSummary';
+import { PaymentComplaintStatusFilters } from './components/PaymentComplaintStatusFilters';
 import {
     getPaymentComplaintAdminStats,
     resolveComplaintStatusFilter,
 } from './components/complaintAdminHelpers';
-import { PaymentComplaintAdminList } from './components/PaymentComplaintAdminList';
-import { PaymentComplaintAdminSummary } from './components/PaymentComplaintAdminSummary';
-import { PaymentComplaintStatusFilters } from './components/PaymentComplaintStatusFilters';
 
 export const metadata: Metadata = {
     title: 'Reklamacje płatności',

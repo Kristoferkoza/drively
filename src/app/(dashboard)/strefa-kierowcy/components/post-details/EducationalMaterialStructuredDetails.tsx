@@ -44,10 +44,10 @@ export const EducationalMaterialStructuredDetails = ({
     ].filter(Boolean);
     const hasAuthorProfile = Boolean(
         authorDetails.length > 0 ||
-            post.authorUrl ||
-            post.authorBio ||
-            post.authorVerificationStatusLabel ||
-            post.authorPublishedMaterialsCount > 0,
+        post.authorUrl ||
+        post.authorBio ||
+        post.authorVerificationStatusLabel ||
+        post.authorPublishedMaterialsCount > 0,
     );
 
     if (
@@ -168,7 +168,7 @@ export const EducationalMaterialStructuredDetails = ({
                                 asChild
                                 size="sm"
                                 variant="outline"
-                                className="h-auto min-h-9 w-full justify-start whitespace-normal text-left sm:w-auto"
+                                className="h-auto min-h-9 w-full justify-start text-left whitespace-normal sm:w-auto"
                             >
                                 <Link
                                     href={getDriverZoneCtaRedirectHref(

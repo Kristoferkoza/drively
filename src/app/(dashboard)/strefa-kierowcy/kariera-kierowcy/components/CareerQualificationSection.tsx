@@ -34,7 +34,12 @@ export const CareerQualificationSection = () => (
                     prywatnej do zawodowej.
                 </p>
             </div>
-            <Button asChild size="sm" variant="outline" className="w-full sm:w-auto">
+            <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="w-full sm:w-auto"
+            >
                 <Link href={careerGuideJobFilterHrefs.qualifications}>
                     Materiały o kwalifikacjach
                 </Link>

@@ -31,7 +31,9 @@ const getPaymentAmountTiles = (
     },
 ];
 
-export const PaymentAmountSummary = ({ session }: PaymentAmountSummaryProps) => (
+export const PaymentAmountSummary = ({
+    session,
+}: PaymentAmountSummaryProps) => (
     <div className="grid gap-3 sm:grid-cols-3">
         {getPaymentAmountTiles(session).map((tile) => (
             <div key={tile.label} className="rounded-lg border p-4">

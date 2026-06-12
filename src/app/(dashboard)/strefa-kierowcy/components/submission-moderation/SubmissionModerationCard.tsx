@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
-
 import { SubmissionModerationActions } from './SubmissionModerationActions';
 import { SubmissionModerationBadges } from './SubmissionModerationBadges';
 import { SubmissionModerationContentPreview } from './SubmissionModerationContentPreview';
