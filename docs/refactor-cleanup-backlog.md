@@ -9,11 +9,9 @@ Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym za
 
 ## Backend Strefy kierowcy
 
-- [ ] Przejrzeć `tests/driver_zone/test_moderation.py` i rozbić go na mniejsze scenariusze moderacji zgłoszeń, raportów i statystyk.
 
 ## Seed demo
 
-- [ ] Rozbić `apps/common/demo_seed/driver_zone_post_data/educational_materials.py` na pakiet tematyczny materiałów edukacyjnych.
 - [ ] Uporządkować `apps/common/demo_seed/school_profiles.py`, dzieląc dane profili szkół od helperów/fabryk.
 - [ ] Uporządkować `apps/schools/management/commands/seed_school_course_offers.py`, żeby dane ofert kursów nie były wymieszane z logiką komendy.
 - [ ] Przejrzeć `apps/common/demo_seed/runner.py` i ograniczyć jego odpowiedzialność do orkiestracji seedowania.
