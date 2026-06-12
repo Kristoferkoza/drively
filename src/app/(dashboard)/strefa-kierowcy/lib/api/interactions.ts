@@ -1,0 +1,119 @@
+import 'server-only';
+
+import { api } from '@/server';
+import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
+
+import {
+    contentReportResponseSchema,
+    driverZonePostSchema,
+    type ContentReportFormData,
+    type ContentReportResponse,
+    type DriverZonePost,
+    type MaterialRatingFormData,
+} from '../schemas';
+
+export const saveMaterialService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.savedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeSavedMaterialService = async (
+    postUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.savedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+};
+
+export const completeMaterialService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.completedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeCompletedMaterialService = async (
+    postUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.completedMaterial.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+};
+
+export const rateMaterialService = async (
+    postUuid: string,
+    input: MaterialRatingFormData,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.materialRating.format({ postUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeMaterialRatingService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.del(
+        driverZoneApiPaths.materialRating.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const saveJobOfferService = async (
+    postUuid: string,
+): Promise<DriverZonePost> => {
+    const response = await api.post(
+        driverZoneApiPaths.savedJobOffer.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZonePostSchema.parse(await response.json());
+};
+
+export const removeSavedJobOfferService = async (
+    postUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.savedJobOffer.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+};
+
+export const reportDriverZoneContentService = async (
+    postUuid: string,
+    input: ContentReportFormData,
+): Promise<ContentReportResponse> => {
+    const response = await api.post(
+        driverZoneApiPaths.contentReport.format({ postUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return contentReportResponseSchema.parse(await response.json());
+};
