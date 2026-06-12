@@ -13,7 +13,7 @@ from apps.driver_zone.choices import (
     DriverZonePostKind,
     DriverZonePostStatus,
 )
-from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.models import DriverZonePost, DriverZonePostStatusHistory
 from tests.driver_zone.helpers import (
     authenticated_client,
     create_post,
@@ -96,6 +96,12 @@ def test_user_can_submit_educational_material_for_moderation():
     assert response.data["materialDurationRangeLabel"] == "30-60 min"
     assert response.data["priceType"] == DriverZoneMaterialPriceType.FREEMIUM
     assert response.data["publishedAt"] is None
+
+    history_entry = DriverZonePostStatusHistory.objects.get(post=post)
+    assert history_entry.old_status == ""
+    assert history_entry.new_status == DriverZonePostStatus.PENDING
+    assert history_entry.actor == user
+    assert "kolejki moderacji" in history_entry.note
 
 
 def test_material_submission_is_rate_limited_per_author():

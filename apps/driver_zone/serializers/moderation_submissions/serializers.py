@@ -5,6 +5,7 @@ from apps.driver_zone.models import DriverZonePost
 from .access import DriverZoneModerationSubmissionAccessMixin
 from .authors import DriverZoneModerationSubmissionAuthorMixin
 from .labels import DriverZoneModerationSubmissionLabelMixin
+from .status_history import DriverZonePostStatusHistorySerializer
 from .tags import DriverZoneModerationSubmissionTagMixin
 
 
@@ -192,6 +193,7 @@ class DriverZoneModerationSubmissionSerializer(
     viewCount = serializers.IntegerField(source="view_count")
     ctaClickCount = serializers.IntegerField(source="cta_click_count")
     tags = serializers.SerializerMethodField()
+    statusHistory = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
 
@@ -294,6 +296,14 @@ class DriverZoneModerationSubmissionSerializer(
             "viewCount",
             "ctaClickCount",
             "tags",
+            "statusHistory",
             "createdAt",
             "updatedAt",
         )
+
+    def get_statusHistory(self, obj):
+        status_history = sorted(
+            obj.status_history.all(),
+            key=lambda entry: (entry.created_at, entry.id),
+        )
+        return DriverZonePostStatusHistorySerializer(status_history, many=True).data

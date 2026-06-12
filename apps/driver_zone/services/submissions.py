@@ -11,6 +11,7 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 from apps.driver_zone.services.notifications import notify_driver_zone_submission_decision
 from apps.driver_zone.services.publication import validate_submission_limits
+from apps.driver_zone.services.status_history import create_post_status_history_entry
 
 
 def _normalize_tag_slug(value: str) -> str:
@@ -69,6 +70,13 @@ def create_educational_material_submission(*, author, data: dict) -> DriverZoneP
     if tags:
         post.tags.set(tags)
 
+    create_post_status_history_entry(
+        post=post,
+        new_status=DriverZonePostStatus.PENDING,
+        actor=author,
+        note="Zgłoszenie materiału trafiło do kolejki moderacji.",
+    )
+
     return post
 
 
@@ -114,6 +122,13 @@ def create_job_offer_submission(*, author, data: dict) -> DriverZonePost:
     if tags:
         post.tags.set(tags)
 
+    create_post_status_history_entry(
+        post=post,
+        new_status=DriverZonePostStatus.PENDING,
+        actor=author,
+        note="Zgłoszenie oferty pracy trafiło do kolejki moderacji.",
+    )
+
     return post
 
 
@@ -127,6 +142,7 @@ def moderate_driver_zone_submission(
     note: str = "",
 ) -> DriverZonePost:
     now = timezone.now()
+    old_status = post.status
     if action == DriverZoneSubmissionModerationAction.PUBLISH:
         post.publish(reviewer=moderator)
         post.moderation_note = note
@@ -143,6 +159,13 @@ def moderate_driver_zone_submission(
                 "rejection_reason",
                 "updated_at",
             )
+        )
+        create_post_status_history_entry(
+            post=post,
+            old_status=old_status,
+            new_status=DriverZonePostStatus.PUBLISHED,
+            actor=moderator,
+            note=note,
         )
         notify_driver_zone_submission_decision(post=post)
         return post
@@ -164,6 +187,13 @@ def moderate_driver_zone_submission(
                 "updated_at",
             )
         )
+        create_post_status_history_entry(
+            post=post,
+            old_status=old_status,
+            new_status=DriverZonePostStatus.CHANGES_REQUESTED,
+            actor=moderator,
+            note=note,
+        )
         notify_driver_zone_submission_decision(post=post)
         return post
 
@@ -183,6 +213,14 @@ def moderate_driver_zone_submission(
                 "rejection_reason",
                 "updated_at",
             )
+        )
+        create_post_status_history_entry(
+            post=post,
+            old_status=old_status,
+            new_status=DriverZonePostStatus.REJECTED,
+            actor=moderator,
+            note=note,
+            rejection_reason=rejection_reason,
         )
         notify_driver_zone_submission_decision(post=post)
         return post

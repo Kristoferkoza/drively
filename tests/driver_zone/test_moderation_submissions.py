@@ -6,7 +6,10 @@ from apps.driver_zone.choices import (
     DriverZoneSubmissionModerationAction,
     DriverZoneSubmissionRejectionReason,
 )
-from apps.driver_zone.models import DriverZoneContentReport
+from apps.driver_zone.models import (
+    DriverZoneContentReport,
+    DriverZonePostStatusHistory,
+)
 from apps.users.models import (
     UserNotification,
     UserNotificationStatus,
@@ -42,6 +45,12 @@ def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
         author=author,
         content="Opis materiału czekającego w kolejce moderacji." * 3,
     )
+    DriverZonePostStatusHistory.objects.create(
+        post=pending_post,
+        new_status=DriverZonePostStatus.PENDING,
+        actor=author,
+        note="Zgłoszenie czeka na decyzję moderatora.",
+    )
     reported_post = create_post(
         title="Materiał ukryty przez zgłoszenia",
         status=DriverZonePostStatus.PENDING,
@@ -66,6 +75,9 @@ def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
     assert item["status"] == DriverZonePostStatus.PENDING
     assert item["authorEmail"] == author.email
     assert item["content"] == pending_post.content
+    assert item["statusHistory"][0]["newStatus"] == DriverZonePostStatus.PENDING
+    assert item["statusHistory"][0]["newStatusLabel"] == "Do weryfikacji"
+    assert item["statusHistory"][0]["actorName"] == author.get_full_name()
 
 def test_staff_user_can_publish_pending_driver_zone_submission():
     moderator = create_user(email="publish-submission-moderator@example.com", is_staff=True)
@@ -100,6 +112,11 @@ def test_staff_user_can_publish_pending_driver_zone_submission():
     assert post.rejection_reason == ""
     assert post.moderation_note == "Zweryfikowano i zaakceptowano."
 
+    history_entry = DriverZonePostStatusHistory.objects.get(post=post)
+    assert history_entry.old_status == DriverZonePostStatus.PENDING
+    assert history_entry.new_status == DriverZonePostStatus.PUBLISHED
+    assert history_entry.actor == moderator
+    assert history_entry.note == "Zweryfikowano i zaakceptowano."
 
 
 def test_publishing_submission_notifies_author():
@@ -123,6 +140,10 @@ def test_publishing_submission_notifies_author():
     )
 
     assert response.status_code == 200
+    history_entry = DriverZonePostStatusHistory.objects.get(post=post)
+    assert history_entry.new_status == DriverZonePostStatus.PUBLISHED
+    assert history_entry.actor == moderator
+
     notification = UserNotification.objects.get(user=author)
     assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
     assert notification.status == UserNotificationStatus.SUCCESS
@@ -156,6 +177,14 @@ def test_rejecting_submission_notifies_author_with_reason_and_note():
     )
 
     assert response.status_code == 200
+    history_entry = DriverZonePostStatusHistory.objects.get(post=post)
+    assert history_entry.new_status == DriverZonePostStatus.REJECTED
+    assert (
+        history_entry.rejection_reason
+        == DriverZoneSubmissionRejectionReason.LOW_QUALITY
+    )
+    assert history_entry.note == "Brakuje konkretnych wskazówek dla kursanta."
+
     notification = UserNotification.objects.get(user=author)
     assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
     assert notification.status == UserNotificationStatus.WARNING
@@ -188,11 +217,16 @@ def test_requesting_submission_changes_notifies_author():
     )
 
     assert response.status_code == 200
+    history_entry = DriverZonePostStatusHistory.objects.get(post=post)
+    assert history_entry.new_status == DriverZonePostStatus.CHANGES_REQUESTED
+    assert history_entry.note == "Dopisz ćwiczenia do wykonania po obejrzeniu materiału."
+
     notification = UserNotification.objects.get(user=author)
     assert notification.type == UserNotificationType.DRIVER_ZONE_SUBMISSION
     assert notification.status == UserNotificationStatus.WARNING
     assert notification.title == "Zgłoszenie wymaga poprawek"
     assert "Dopisz ćwiczenia" in notification.message
+
 
 def test_staff_user_can_reject_pending_driver_zone_submission_with_reason():
     moderator = create_user(email="reject-submission-moderator@example.com", is_staff=True)
@@ -261,6 +295,7 @@ def test_staff_user_can_request_changes_for_pending_driver_zone_submission():
     assert post.moderation_note == (
         "Dopisz konkretny cel materiału i usuń ogólny opis oferty."
     )
+
 
 def test_staff_user_cannot_request_changes_without_note():
     moderator = create_user(email="changes-no-note@example.com", is_staff=True)

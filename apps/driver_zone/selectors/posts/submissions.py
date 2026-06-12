@@ -13,7 +13,7 @@ def user_driver_zone_submissions(*, user) -> QuerySet[DriverZonePost]:
         DriverZonePost.objects.filter(author=user)
         .exclude(status=DriverZonePostStatus.ARCHIVED)
         .select_related("author", "reviewed_by")
-        .prefetch_related("tags")
+        .prefetch_related("tags", "status_history__actor")
         .order_by("-created_at")
     )
 
@@ -40,7 +40,7 @@ def pending_driver_zone_submissions_for_moderation() -> QuerySet[DriverZonePost]
             report_count=0,
         )
         .select_related("author", "reviewed_by")
-        .prefetch_related("tags")
+        .prefetch_related("tags", "status_history__actor")
         .order_by("created_at")
     )
 

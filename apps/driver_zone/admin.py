@@ -5,6 +5,7 @@ from .models import (
     DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZonePost,
+    DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
     DriverZoneTag,
@@ -166,3 +167,17 @@ class DriverZoneContentReportAdmin(admin.ModelAdmin):
     list_filter = ("status", "reason", "updated_at", "resolved_at")
     search_fields = ("post__title", "post__organization_name", "user__email", "note")
     readonly_fields = ("created_at", "updated_at", "resolved_at")
+
+@admin.register(DriverZonePostStatusHistory)
+class DriverZonePostStatusHistoryAdmin(admin.ModelAdmin):
+    list_display = (
+        "post",
+        "old_status",
+        "new_status",
+        "actor",
+        "rejection_reason",
+        "created_at",
+    )
+    list_filter = ("new_status", "old_status", "rejection_reason", "created_at")
+    search_fields = ("post__title", "actor__email", "note")
+    readonly_fields = ("created_at",)

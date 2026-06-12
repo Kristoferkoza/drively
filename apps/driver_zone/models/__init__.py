@@ -6,6 +6,7 @@ from .saved import (
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
 )
+from .status_history import DriverZonePostStatusHistory
 from .tags import DriverZoneTag
 
 __all__ = [
@@ -13,6 +14,7 @@ __all__ = [
     "DriverZoneContentReport",
     "DriverZoneEducationalMaterialRating",
     "DriverZonePost",
+    "DriverZonePostStatusHistory",
     "DriverZoneSavedEducationalMaterial",
     "DriverZoneSavedJobOffer",
     "DriverZoneTag",

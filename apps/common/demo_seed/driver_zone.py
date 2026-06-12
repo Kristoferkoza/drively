@@ -19,6 +19,7 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
     DriverZonePost,
+    DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
 )
@@ -167,6 +168,33 @@ def get_demo_job_offer_metadata(item, now):
         "is_remote_recruitment": item.get("is_remote_recruitment", False),
     }
 
+
+
+def create_demo_driver_zone_status_histories(*, posts, moderator, now):
+    DriverZonePostStatusHistory.objects.filter(post__in=posts).delete()
+
+    for post in posts:
+        created_at = post.created_at or now
+        DriverZonePostStatusHistory.objects.create(
+            post=post,
+            new_status=DriverZonePostStatus.PENDING,
+            actor=post.author,
+            note="Zgłoszenie trafiło do kolejki moderacji w seedzie demo.",
+            created_at=created_at,
+        )
+
+        if post.status == DriverZonePostStatus.PENDING:
+            continue
+
+        DriverZonePostStatusHistory.objects.create(
+            post=post,
+            old_status=DriverZonePostStatus.PENDING,
+            new_status=post.status,
+            actor=moderator,
+            note=post.moderation_note or "Decyzja redakcyjna zapisana w seedzie demo.",
+            rejection_reason=post.rejection_reason,
+            created_at=post.reviewed_at or now,
+        )
 
 def create_demo_driver_zone_user_state(*, posts, users):
     demo_users = tuple(users)
@@ -348,6 +376,12 @@ def create_demo_driver_zone_posts(
         )
         post.tags.set(get_demo_driver_zone_tags(tag_slugs))
         created_posts.append(post)
+
+    create_demo_driver_zone_status_histories(
+        posts=created_posts,
+        moderator=editorial_author,
+        now=now,
+    )
 
     if user_state_users:
         create_demo_driver_zone_user_state(
