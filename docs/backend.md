@@ -204,7 +204,7 @@ require_any_school_permission(membership, ["canViewStudents", "canManageStudents
 
 ## Demo seed
 
-The `seed_demo_data` command is owned by `apps.common` and implemented with domain builders in `apps/common/demo_seed/`. The command should remain idempotent. It does not create fake theory questions; import the official XLSX catalog first so demo exam progress is based on real questions.
+The `seed_demo_data` command is owned by `apps.common` and implemented with domain builders in `apps/common/demo_seed/`. The `runner.py` module stays limited to command orchestration: offer seeding, catalog sync, user creation and calls to domain seed builders. Payment promo campaigns live in `payment_promotions.py`, richer payment/demo operational states live in `payment_showcase.py`, school data remains in school-focused builders, and Driver Zone user-state fixtures stay with the Driver Zone seed module. The command should remain idempotent. It does not create fake theory questions; import the official XLSX catalog first so demo exam progress is based on real questions.
 
 The public search seed command `seed_school_course_offers` also reuses `apps/common/demo_seed/` for static school data. Keep large fictional datasets in packages or modules such as `school_profiles/`, `course_offers.py`, `instructors.py`, `vehicles.py` and `reviews.py`; reusable database writes for the command live in `apps/schools/services/seed_course_offers.py`, while the management command should stay focused on argument handling and orchestration.
 

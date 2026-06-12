@@ -16,7 +16,13 @@ from apps.driver_zone.choices import (
     DriverZonePostKind,
     DriverZonePostStatus,
 )
-from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.models import (
+    DriverZoneCompletedEducationalMaterial,
+    DriverZonePost,
+    DriverZoneSavedEducationalMaterial,
+    DriverZoneSavedJobOffer,
+)
+from apps.driver_zone.services.material_ratings import rate_educational_material_for_user
 
 from .driver_zone_posts import build_demo_driver_zone_posts
 from .driver_zone_tags import get_demo_driver_zone_tags, remove_legacy_license_category_tags
@@ -162,12 +168,66 @@ def get_demo_job_offer_metadata(item, now):
     }
 
 
+def create_demo_driver_zone_user_state(*, posts, users):
+    demo_users = tuple(users)
+    if len(demo_users) < 4:
+        return
+
+    published_materials = [
+        post
+        for post in posts
+        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+        and post.status == DriverZonePostStatus.PUBLISHED
+    ]
+    published_job_offers = [
+        post
+        for post in posts
+        if post.kind == DriverZonePostKind.JOB_OFFER
+        and post.status == DriverZonePostStatus.PUBLISHED
+    ]
+    if not published_materials and not published_job_offers:
+        return
+
+    for user, material_indexes, completed_indexes, ratings, job_indexes in (
+        (demo_users[0], (0, 1, 2, 3), (0, 1), ((0, 5), (1, 4), (2, 4)), (0, 1)),
+        (demo_users[1], (1, 4), (1,), ((4, 3),), (1,)),
+        (demo_users[2], (2, 5, 6), (2, 5), ((2, 5), (5, 5), (6, 4)), (2, 3)),
+        (demo_users[3], (0, 6), (), ((0, 4),), (0, 4)),
+    ):
+        for material_index in material_indexes:
+            if material_index < len(published_materials):
+                DriverZoneSavedEducationalMaterial.objects.get_or_create(
+                    user=user,
+                    post=published_materials[material_index],
+                )
+        for material_index in completed_indexes:
+            if material_index < len(published_materials):
+                DriverZoneCompletedEducationalMaterial.objects.get_or_create(
+                    user=user,
+                    post=published_materials[material_index],
+                )
+        for material_index, value in ratings:
+            if material_index < len(published_materials):
+                rate_educational_material_for_user(
+                    user=user,
+                    post=published_materials[material_index],
+                    value=value,
+                )
+        for job_index in job_indexes:
+            if job_index < len(published_job_offers):
+                DriverZoneSavedJobOffer.objects.get_or_create(
+                    user=user,
+                    post=published_job_offers[job_index],
+                )
+
+
 def create_demo_driver_zone_posts(
     *,
     editorial_author,
     material_author,
     job_author,
     now,
+    user_state_users=(),
 ):
     remove_legacy_license_category_tags()
 
@@ -177,6 +237,7 @@ def create_demo_driver_zone_posts(
         job_author=job_author,
         now=now,
     )
+    created_posts = []
     for index, item in enumerate(demo_posts):
         tag_slugs = item["tags"]
         status = item.get("status", DriverZonePostStatus.PUBLISHED)
@@ -286,3 +347,10 @@ def create_demo_driver_zone_posts(
             },
         )
         post.tags.set(get_demo_driver_zone_tags(tag_slugs))
+        created_posts.append(post)
+
+    if user_state_users:
+        create_demo_driver_zone_user_state(
+            posts=created_posts,
+            users=tuple(user_state_users),
+        )

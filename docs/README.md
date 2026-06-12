@@ -13,7 +13,6 @@ This directory describes the current architecture and business rules of Drively.
 7. [Course lifecycle](course-lifecycle.md)
 8. [Permissions](permissions.md)
 9. [Testing](testing.md)
-10. [Backlog refactoru i porządków backendu](refactor-cleanup-backlog.md)
 
 ## Domain documentation
 
