@@ -29,6 +29,9 @@ export const driverZoneApiPaths = {
     savedJobOffer: path(
         '/api/v1/driver-zone/posts/{postUuid}/saved-job-offer/',
     ),
+    renewJobOffer: path(
+        '/api/v1/driver-zone/posts/{postUuid}/renew-job-offer/',
+    ),
     educationalMaterialSubmissions: path(
         '/api/v1/driver-zone/educational-material-submissions/',
     ),

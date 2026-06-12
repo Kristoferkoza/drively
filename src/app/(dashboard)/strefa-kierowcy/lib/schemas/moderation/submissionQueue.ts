@@ -115,6 +115,7 @@ export const driverZoneModerationSubmissionSchema = z.object({
     ctaClickCount: z.number().int().min(0),
     tags: z.array(driverZoneFilterOptionSchema),
     statusHistory: z.array(driverZoneSubmissionStatusHistorySchema),
+    expiresAt: dateTimeSchema.nullable(),
     createdAt: dateTimeSchema,
     updatedAt: dateTimeSchema,
 });

@@ -33,6 +33,7 @@ export {
     resolveDriverZoneSubmissionService,
 } from './api/moderation';
 export {
+    renewJobOfferService,
     submitEducationalMaterialService,
     submitJobOfferService,
 } from './api/submissions';

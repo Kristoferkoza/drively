@@ -57,6 +57,15 @@ export const getJobOfferSaveRevalidationPaths = (
     driverZoneRoutes.jobOfferDetails.format({ postUuid }),
 ];
 
+export const getJobOfferRenewalRevalidationPaths = (
+    postUuid: string,
+): string[] => [
+    driverZoneRoutes.hub.format(),
+    driverZoneRoutes.mySubmissions.format(),
+    driverZoneRoutes.jobOffers.format(),
+    driverZoneRoutes.jobOfferDetails.format({ postUuid }),
+];
+
 export const getSubmissionModerationRevalidationPaths = (): string[] => [
     driverZoneRoutes.moderationSubmissions.format(),
     driverZoneRoutes.hub.format(),

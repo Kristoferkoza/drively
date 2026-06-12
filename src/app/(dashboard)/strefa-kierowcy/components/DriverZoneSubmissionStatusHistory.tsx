@@ -32,7 +32,7 @@ export const DriverZoneSubmissionStatusHistory = ({
             <ol className="mt-4 space-y-3">
                 {items.map((item, index) => (
                     <li
-                        key={`${item.newStatus}-${item.createdAt}-${index}`}
+                        key={`${item.newStatus}-${item.createdAt.toISOString()}-${index}`}
                         className="border-l pl-4"
                     >
                         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">

@@ -45,10 +45,6 @@ Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dok
 
 ## 4. Oferty pracy
 
-### 🟡 42. Data ważności oferty
-
-Oferty mają `expiresAt` i domyślne wygasanie po publikacji. Do domknięcia zostaje odnawianie oferty i ewentualny proces przypominania autorowi o wygaśnięciu.
-
 ### ⬜ 45. Alerty ofert pracy
 
 Użytkownik ustawia alert, np. „kat. B, Warszawa, praca weekendowa” albo „C+E, dolnośląskie, transport międzynarodowy”.

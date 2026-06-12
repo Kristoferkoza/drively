@@ -18,6 +18,7 @@ export {
     resolveDriverZoneSubmission,
 } from './actions/moderation';
 export {
+    renewJobOffer,
     submitEducationalMaterial,
     submitJobOffer,
 } from './actions/submissions';

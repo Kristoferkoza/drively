@@ -11,6 +11,7 @@ import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { MySubmissionBadges } from './MySubmissionBadges';
 import { MySubmissionFeedbackNotice } from './MySubmissionFeedbackNotice';
 import { MySubmissionInfoGrid } from './MySubmissionInfoGrid';
+import { MySubmissionRenewJobOfferButton } from './MySubmissionRenewJobOfferButton';
 import { MySubmissionStatusNotice } from './MySubmissionStatusNotice';
 import {
     getMySubmissionDetailsHref,
@@ -24,6 +25,8 @@ interface MySubmissionCardProps {
 export const MySubmissionCard = ({ submission }: MySubmissionCardProps) => {
     const detailsHref = getMySubmissionDetailsHref(submission);
     const summary = getMySubmissionSummary(submission);
+    const canRenewJobOffer =
+        submission.kind === 'JOB_OFFER' && submission.status === 'PUBLISHED';
 
     return (
         <Card>
@@ -45,21 +48,30 @@ export const MySubmissionCard = ({ submission }: MySubmissionCardProps) => {
                         )}
                     </div>
 
-                    {detailsHref && (
-                        <Button
-                            asChild
-                            size="sm"
-                            variant="outline"
-                            className="w-full sm:w-auto"
-                        >
-                            <Link href={detailsHref}>
-                                <FileText
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
+                    {(detailsHref || canRenewJobOffer) && (
+                        <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                            {detailsHref && (
+                                <Button
+                                    asChild
+                                    size="sm"
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                >
+                                    <Link href={detailsHref}>
+                                        <FileText
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        Zobacz wpis
+                                    </Link>
+                                </Button>
+                            )}
+                            {canRenewJobOffer && (
+                                <MySubmissionRenewJobOfferButton
+                                    postUuid={submission.uuid}
                                 />
-                                Zobacz wpis
-                            </Link>
-                        </Button>
+                            )}
+                        </div>
                     )}
                 </div>
             </CardHeader>

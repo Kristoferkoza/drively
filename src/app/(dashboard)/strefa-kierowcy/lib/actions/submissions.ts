@@ -1,10 +1,15 @@
 'use server';
 
-import { createMutationAction, getApiErrorMessage } from '@/lib/actions';
+import {
+    createMutationAction,
+    getApiErrorMessage,
+    revalidatePaths,
+} from '@/lib/actions';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    renewJobOfferService,
     submitEducationalMaterialService,
     submitJobOfferService,
 } from '../api';
@@ -16,6 +21,7 @@ import {
     getEducationalMaterialSubmissionInput,
     getJobOfferSubmissionInput,
 } from './parsers';
+import { getJobOfferRenewalRevalidationPaths } from './revalidationPaths';
 
 const INVALID_MATERIAL_DATA_MESSAGE =
     'Nieprawidłowe dane zgłoszenia materiału.';
@@ -95,3 +101,11 @@ export const submitJobOffer = createMutationAction<
     errorMessage: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
     logLabel: 'submitJobOffer',
 });
+
+export const renewJobOffer = async (
+    postUuid: string,
+    _formData?: FormData,
+): Promise<void> => {
+    await renewJobOfferService(postUuid);
+    revalidatePaths(getJobOfferRenewalRevalidationPaths(postUuid));
+};

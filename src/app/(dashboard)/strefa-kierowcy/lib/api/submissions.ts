@@ -96,3 +96,11 @@ export const submitJobOfferService = async (
 
     return driverZonePostSchema.parse(await response.json());
 };
+
+export const renewJobOfferService = async (postUuid: string): Promise<void> => {
+    const response = await api.post(
+        driverZoneApiPaths.renewJobOffer.format({ postUuid }),
+    );
+
+    if (!response.ok) throw response;
+};
