@@ -60,6 +60,7 @@ export {
     driverZoneModerationSubmissionSchema,
     driverZoneMySubmissionQueueResponseSchema,
     driverZoneSubmissionModerationResponseSchema,
+    driverZoneSubmissionStatusHistorySchema,
     type DriverZoneModerationPost,
     type DriverZoneModerationQueueResponse,
     type DriverZoneModerationReport,
@@ -71,6 +72,7 @@ export {
     type DriverZoneModerationSubmissionQueueResponse,
     type DriverZoneMySubmissionQueueResponse,
     type DriverZoneSubmissionModerationResponse,
+    type DriverZoneSubmissionStatusHistory,
 } from './schemas/moderation';
 export {
     driverZonePostFilterOptionsSchema,

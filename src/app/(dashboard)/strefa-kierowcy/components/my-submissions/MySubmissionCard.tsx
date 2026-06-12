@@ -5,6 +5,8 @@ import { FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+import { DriverZoneSubmissionStatusHistory } from '../DriverZoneSubmissionStatusHistory';
+
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { MySubmissionBadges } from './MySubmissionBadges';
 import { MySubmissionFeedbackNotice } from './MySubmissionFeedbackNotice';
@@ -66,6 +68,9 @@ export const MySubmissionCard = ({ submission }: MySubmissionCardProps) => {
                 <MySubmissionInfoGrid submission={submission} />
                 <MySubmissionStatusNotice submission={submission} />
                 <MySubmissionFeedbackNotice submission={submission} />
+                <DriverZoneSubmissionStatusHistory
+                    items={submission.statusHistory}
+                />
             </CardContent>
         </Card>
     );

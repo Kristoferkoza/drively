@@ -20,7 +20,7 @@ The module is intentionally organized as one sidebar entry with separate interna
 - `/strefa-kierowcy/praca/zapisane` - authenticated list of the current user's saved job offers.
 - `/strefa-kierowcy/praca/zglos` - authenticated submission form for job offers.
 - `/strefa-kierowcy/praca/[postUuid]` - details of a single job offer.
-- `/strefa-kierowcy/moje-zgloszenia` - authenticated list of the current user's own submissions with moderation status, rejection reason and moderator note.
+- `/strefa-kierowcy/moje-zgloszenia` - authenticated list of the current user's own submissions with moderation status, rejection reason, moderator note and status-history timeline.
 - `/strefa-kierowcy/egzamin` - thematic exam guide that groups exam checklists, theory/practical materials, common mistakes, last-week preparation and learner-relevant legal updates.
 - `/strefa-kierowcy/kariera-kierowcy` - thematic career guide for new and future professional drivers, including path comparison, extra qualification cards, career materials and entry-level job offers.
 - `/strefa-kierowcy/formalnosci` - thematic formalities guide with PKK/WORD steps, formal checklists, post-result guidance and a short glossary.
@@ -73,7 +73,7 @@ User submissions enforce the backend cooldown from `DRIVER_ZONE_PUBLICATION_COOL
 
 Every post detail view includes a `Zgłoś treść` action. The client sends a report reason and optional note to the backend. If the backend says the post was auto-hidden after crossing the report threshold, the success toast explains that the entry went back to moderation; otherwise it confirms that moderators will review the content. A post already reported by the current user shows a disabled `Zgłoszono` button.
 
-Staff users can open `/strefa-kierowcy/moderacja/oczekujace` to review new submitted materials and job offers. The page starts with `DriverZoneModerationStats`, which shows pending submissions, content returned for changes, open user reports, recent decisions, oldest pending item, average decision time and rejection reasons from the backend stats endpoint. The queue shows the full content, author data, tags, content freshness status, employer metadata, contract type, benefits, application deadline, contact fields and structured job-offer details. Each card has `Opublikuj wpis`, `Poproś o poprawki` and `Odrzuć zgłoszenie` server-action forms. Requesting changes requires a moderator note for the author; rejection requires a normalized reason and supports an optional moderator note. Backend moderation decisions create `driver_zone_submission` notifications that the existing `/powiadomienia` inbox can parse and render.
+Staff users can open `/strefa-kierowcy/moderacja/oczekujace` to review new submitted materials and job offers. The page starts with `DriverZoneModerationStats`, which shows pending submissions, content returned for changes, open user reports, recent decisions, oldest pending item, average decision time and rejection reasons from the backend stats endpoint. The queue shows the full content, author data, tags, content freshness status, employer metadata, contract type, benefits, application deadline, contact fields, structured job-offer details and the status-history timeline returned by the backend. Each card has `Opublikuj wpis`, `Poproś o poprawki` and `Odrzuć zgłoszenie` server-action forms. Requesting changes requires a moderator note for the author; rejection requires a normalized reason and supports an optional moderator note. Backend moderation decisions create `driver_zone_submission` notifications that the existing `/powiadomienia` inbox can parse and render.
 
 Staff users can open `/strefa-kierowcy/moderacja/zgloszenia` to review posts with open reports. The queue shows the post summary, current moderation status, open report count, moderation note and latest reports. Each item has two server-action forms: `Przywróć publikację` resolves open reports and republishes the post, while `Zarchiwizuj wpis` resolves open reports and hides the post as archived. Both forms accept a moderator note.
 
@@ -104,7 +104,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `materialy/zapisane/page.tsx` renders the current user's saved educational materials through the same card and pagination components as the public material list.
 - `materialy/przerobione/page.tsx` renders the current user's completed educational materials through the same card and pagination components as the public material list.
 - `praca/zapisane/page.tsx` renders the current user's saved job offers through the same card and pagination components as the public job-offer list.
-- `moje-zgloszenia/page.tsx` renders the current user's own submissions and their moderation status.
+- `moje-zgloszenia/page.tsx` renders the current user's own submissions, moderation status and status-history timeline.
 - `moderacja/oczekujace/page.tsx` renders the staff-only moderation stats and queue for new submitted content.
 - `moderacja/zgloszenia/page.tsx` renders the staff-only moderation stats and queue for open content reports.
 - `materialy/zglos/page.tsx` renders the educational material submission form and fetches license category/tag options for the form.
@@ -127,9 +127,9 @@ src/app/(dashboard)/strefa-kierowcy/
 - `CompletedMaterialButton` owns the completed/remove form for educational materials and is rendered from material cards and details.
 - `MaterialRatingControl` owns the 1-5 rating form for educational-material details.
 - `DriverZoneContentReportDialog` owns the report-content dialog shown on post details and delegates persistence to `reportDriverZoneContent`.
-- `DriverZoneMySubmissions` owns the author's submission-status shell for `/strefa-kierowcy/moje-zgloszenia` and composes smaller `components/my-submissions/*` cards, badges, status notices, feedback notices and summary helpers.
+- `DriverZoneMySubmissions` owns the author's submission-status shell for `/strefa-kierowcy/moje-zgloszenia` and composes smaller `components/my-submissions/*` cards, badges, status notices, feedback notices, the shared status-history timeline and summary helpers.
 - `DriverZoneModerationStats` owns the staff moderation dashboard shell shared by both moderation pages and composes focused `components/moderation-stats/*` cards for primary counters, recent decisions, pending-kind breakdowns, attention signals and rejection reasons.
-- `DriverZoneSubmissionModerationQueue` owns the staff queue shell for pending submissions and composes smaller `components/submission-moderation/*` sections for badges, metadata, link actions, long text blocks and publish/request-changes/reject forms. Moderation decisions still delegate to `resolveDriverZoneSubmission`.
+- `DriverZoneSubmissionModerationQueue` owns the staff queue shell for pending submissions and composes smaller `components/submission-moderation/*` sections for badges, metadata, link actions, long text blocks, the shared status-history timeline and publish/request-changes/reject forms. Moderation decisions still delegate to `resolveDriverZoneSubmission`.
 - `DriverZoneModerationQueue` owns the staff open-report queue shell and composes smaller `components/report-moderation/*` cards, badges, report lists and restore/archive forms. Decisions still delegate to `resolveDriverZoneReports`.
 - `SavedJobOfferButton` owns the save/remove form for job offers and is rendered from job-offer cards and details.
 

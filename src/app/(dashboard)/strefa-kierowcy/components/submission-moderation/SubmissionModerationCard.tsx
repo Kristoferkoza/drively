@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
 
+import { DriverZoneSubmissionStatusHistory } from '../DriverZoneSubmissionStatusHistory';
+
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { SubmissionModerationActions } from './SubmissionModerationActions';
 import { SubmissionModerationBadges } from './SubmissionModerationBadges';
@@ -45,6 +47,7 @@ export const SubmissionModerationCard = ({
                 <SubmissionModerationContentPreview content={post.content} />
                 <SubmissionModerationDetailsGrid post={post} />
                 <SubmissionModerationLinkActions post={post} />
+                <DriverZoneSubmissionStatusHistory items={post.statusHistory} />
 
                 <SubmissionModerationTextSection
                     title="Zadania po materiale"

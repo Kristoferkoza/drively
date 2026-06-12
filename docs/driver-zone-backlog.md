@@ -105,10 +105,6 @@ OC, przegląd, wymiana opon, badania, termin ważności prawa jazdy.
 
 ## 8. Moderacja i antyspam
 
-### 🟡 74. Historia zmian statusu
-
-Wpisy i zgłoszenia zapisują podstawowe metadane recenzji/rozwiązania oraz obsługują status `Wymaga poprawek`, ale nie ma jeszcze osobnej historii zmian statusu z pełnym audytem.
-
 ### ⬜ 76. Limity dzienne
 
 Np. maks. 10 zgłoszeń dziennie dla zwykłego użytkownika, więcej dla zweryfikowanych partnerów.

@@ -21,8 +21,10 @@ export {
     driverZoneModerationSubmissionSchema,
     driverZoneMySubmissionQueueResponseSchema,
     driverZoneSubmissionModerationResponseSchema,
+    driverZoneSubmissionStatusHistorySchema,
     type DriverZoneModerationSubmission,
     type DriverZoneModerationSubmissionQueueResponse,
     type DriverZoneMySubmissionQueueResponse,
     type DriverZoneSubmissionModerationResponse,
+    type DriverZoneSubmissionStatusHistory,
 } from './moderation/submissionQueue';

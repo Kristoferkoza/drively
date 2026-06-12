@@ -6,6 +6,18 @@ import { driverZonePostKindSchema } from '../enums';
 import { driverZoneFilterOptionSchema } from '../shared';
 import { driverZoneModerationStatusSchema } from './status';
 
+export const driverZoneSubmissionStatusHistorySchema = z.object({
+    oldStatus: z.string(),
+    oldStatusLabel: z.string(),
+    newStatus: driverZoneModerationStatusSchema,
+    newStatusLabel: z.string(),
+    actorName: z.string(),
+    note: z.string(),
+    rejectionReason: z.string(),
+    rejectionReasonLabel: z.string(),
+    createdAt: dateTimeSchema,
+});
+
 export const driverZoneModerationSubmissionSchema = z.object({
     uuid: z.uuid(),
     kind: driverZonePostKindSchema,
@@ -102,6 +114,7 @@ export const driverZoneModerationSubmissionSchema = z.object({
     viewCount: z.number().int().min(0),
     ctaClickCount: z.number().int().min(0),
     tags: z.array(driverZoneFilterOptionSchema),
+    statusHistory: z.array(driverZoneSubmissionStatusHistorySchema),
     createdAt: dateTimeSchema,
     updatedAt: dateTimeSchema,
 });
@@ -124,6 +137,9 @@ export const driverZoneSubmissionModerationResponseSchema = z.object({
     rejectionReasonLabel: z.string(),
 });
 
+export type DriverZoneSubmissionStatusHistory = z.infer<
+    typeof driverZoneSubmissionStatusHistorySchema
+>;
 export type DriverZoneModerationSubmission = z.infer<
     typeof driverZoneModerationSubmissionSchema
 >;
