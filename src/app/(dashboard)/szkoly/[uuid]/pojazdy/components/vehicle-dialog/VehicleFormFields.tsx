@@ -10,9 +10,9 @@ import {
 
 import type { LicenseCategory } from '@/lib/category';
 
-import {
+import type {
+    SchoolVehicleFormInput,
     schoolVehicleFormSchema,
-    type SchoolVehicleFormInput,
 } from '../../lib/schemas';
 import {
     getVehicleLicenseCategoryOptions,
@@ -24,11 +24,7 @@ type SchoolVehicleFormValues = z.input<typeof schoolVehicleFormSchema>;
 
 interface VehicleFormFieldsProps {
     categories: LicenseCategory[];
-    control: Control<
-        SchoolVehicleFormValues,
-        unknown,
-        SchoolVehicleFormInput
-    >;
+    control: Control<SchoolVehicleFormValues, unknown, SchoolVehicleFormInput>;
 }
 
 export const VehicleFormFields = ({

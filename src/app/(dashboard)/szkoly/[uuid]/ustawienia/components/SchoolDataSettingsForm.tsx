@@ -2,7 +2,6 @@
 
 import { Save } from 'lucide-react';
 
-import { InputFormField, TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -22,6 +21,11 @@ import {
     schoolSettingsDataUpdateSchema,
     type SchoolSettingsData,
 } from '../lib/schemas';
+import { SchoolDataAddressFields } from './school-data-settings/SchoolDataAddressFields';
+import { SchoolDataContactFields } from './school-data-settings/SchoolDataContactFields';
+import { SchoolDataLinksFields } from './school-data-settings/SchoolDataLinksFields';
+import { SchoolDataPublicFields } from './school-data-settings/SchoolDataPublicFields';
+import { getSchoolDataDefaultValues } from './school-data-settings/schoolDataFormDefaults';
 import { SettingsFormNotice } from './SettingsFormNotice';
 
 interface SchoolDataSettingsFormProps {
@@ -39,23 +43,13 @@ export const SchoolDataSettingsForm = ({
         useHookFormActionState({
             action: updateSchoolSettingsAction,
             schema: schoolSettingsDataUpdateSchema,
-            defaultFormValues: {
+            defaultFormValues: getSchoolDataDefaultValues(
                 schoolUuid,
-                section: 'data',
-                name: settings.name,
-                description: settings.description,
-                city: settings.city,
-                street: settings.street,
-                postalCode: settings.postalCode,
-                latitude: settings.latitude?.toString() ?? '',
-                longitude: settings.longitude?.toString() ?? '',
-                phone: settings.phone,
-                email: settings.email,
-                website: settings.website,
-                imageUrl: settings.imageUrl,
-                openingHours: settings.openingHours,
-            },
+                settings,
+            ),
         });
+
+    const fieldsDisabled = !canEdit || pending;
 
     useFormStateToast(state);
 
@@ -90,115 +84,28 @@ export const SchoolDataSettingsForm = ({
                         <SettingsFormNotice canEdit={canEdit} />
 
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <InputFormField
+                            <SchoolDataPublicFields
                                 control={form.control}
-                                name="name"
-                                label="Nazwa szkoły"
-                                className="sm:col-span-2"
-                                disabled={!canEdit || pending}
-                                required
+                                disabled={fieldsDisabled}
                             />
-
-                            <TextareaFormField
+                            <SchoolDataAddressFields
                                 control={form.control}
-                                name="description"
-                                label="Opis szkoły"
-                                className="sm:col-span-2"
-                                disabled={!canEdit || pending}
-                                placeholder="Krótki opis oferty, zespołu i sposobu prowadzenia kursów."
+                                disabled={fieldsDisabled}
                             />
-
-                            <InputFormField
+                            <SchoolDataContactFields
                                 control={form.control}
-                                name="city"
-                                label="Miasto"
-                                disabled={!canEdit || pending}
-                                required
+                                disabled={fieldsDisabled}
                             />
-
-                            <InputFormField
+                            <SchoolDataLinksFields
                                 control={form.control}
-                                name="street"
-                                label="Ulica i numer"
-                                disabled={!canEdit || pending}
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="postalCode"
-                                label="Kod pocztowy"
-                                disabled={!canEdit || pending}
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="latitude"
-                                label="Szerokość geograficzna"
-                                type="number"
-                                step="0.000001"
-                                inputMode="decimal"
-                                disabled={!canEdit || pending}
-                                placeholder="np. 52.229700"
-                                description="Uzupełnij razem z długością, aby pokazać link Google Maps i filtrować szkoły po odległości."
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="longitude"
-                                label="Długość geograficzna"
-                                type="number"
-                                step="0.000001"
-                                inputMode="decimal"
-                                disabled={!canEdit || pending}
-                                placeholder="np. 21.013200"
-                                description="Wartość możesz skopiować z dokładnej lokalizacji szkoły w Google Maps."
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="phone"
-                                label="Telefon"
-                                disabled={!canEdit || pending}
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="email"
-                                label="E-mail"
-                                type="email"
-                                disabled={!canEdit || pending}
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="website"
-                                label="Strona internetowa"
-                                type="url"
-                                disabled={!canEdit || pending}
-                                placeholder="https://"
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="imageUrl"
-                                label="Adres zdjęcia"
-                                type="url"
-                                disabled={!canEdit || pending}
-                                placeholder="https://"
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="openingHours"
-                                label="Godziny otwarcia"
-                                disabled={!canEdit || pending}
-                                placeholder="np. Pon-Pt 8:00-18:00"
+                                disabled={fieldsDisabled}
                             />
                         </div>
 
-                        <div className="flex justify-end">
+                        <div className="flex sm:justify-end">
                             <Button
                                 type="submit"
+                                className="w-full sm:w-auto"
                                 disabled={!canEdit || pending}
                             >
                                 {pending ? (

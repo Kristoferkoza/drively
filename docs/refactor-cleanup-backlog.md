@@ -32,8 +32,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 - Review school panel filters for students, staff, finances and exams; align them with the same responsive filter pattern where practical.
 - Split `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx` into exception row, list and date helper modules.
-- Split `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx` into public data, contact and links sections.
-- Split `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx` into organization metadata and editable settings sections.
 - Split `src/app/(dashboard)/szkoly/[uuid]/ogloszenia/components/AnnouncementsDialogsController.tsx` so dialog orchestration is separated from announcement form rendering.
 - Review `src/app/(dashboard)/szkoly/[uuid]/ogloszenia/lib/actions.ts`; extract repeated payload parsing, revalidation and backend error mapping if more announcement actions are added.
 - Review school finance and settlement copy so school users see business-facing language rather than implementation details about payment operators.

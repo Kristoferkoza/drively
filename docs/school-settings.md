@@ -99,7 +99,7 @@ Current editable preference:
 - The settings layout filters available tabs on the server and passes only serializable tab values to `SchoolSettingsTabs`; the client component maps those values back to local tab metadata and icons.
 - Pages fetch settings on the server with `getSchoolSettings()`.
 - Client forms submit through `updateSchoolSettingsAction()`.
-- Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action.
+- Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action. Data fields are split into public, address/location, contact and links sections under `components/school-data-settings/*`. Organization metadata, counters and editable registry fields live under `components/school-organization-settings/*`.
 - The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together.
 - The action sends a partial nested payload to the backend, based on the edited tab.
 - After successful save, the school dashboard, public Google Maps links and all settings tabs are revalidated. The main school overview card reads the same public-profile fields from the membership detail endpoint, so changes to profile data are visible without duplicating settings state in the UI.
@@ -112,5 +112,7 @@ Current editable preference:
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/actions.ts`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/schemas.ts`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/school-data-settings/*`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/school-organization-settings/*`
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
