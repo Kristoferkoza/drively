@@ -237,3 +237,5 @@ Panel finansów szkoły ma już stan demonstracyjny providerowych rozliczeń z b
 ### 🟡 27. Aktualizowanie dokumentacji
 
 Przy każdej zmianie płatności aktualizować `docs/payments.md`, ten backlog i dokumentację modułu, który został podpięty pod płatności, np. `docs/theory-learning.md` albo `docs/driver-zone.md`.
+
+- [x] Rozbić checkout kursu na cienki shell formularza oraz hooki dla wyboru instruktora/dodatków, podglądu kodu promocyjnego i submitu zapisu na kurs.
