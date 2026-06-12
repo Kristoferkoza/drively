@@ -24,6 +24,7 @@ from apps.driver_zone.views import (
     DriverZonePostKindListView,
     DriverZonePostListView,
     DriverZoneReminderDetailView,
+    DriverZoneUserPreferenceView,
     DriverZoneReminderListCreateView,
     DriverZoneRenewJobOfferView,
     DriverZoneSavedEducationalMaterialListView,
@@ -35,6 +36,12 @@ from apps.driver_zone.views import (
 
 urlpatterns = [
     path("posts/", DriverZonePostListView.as_view(), name="driver-zone-post-list"),
+
+    path(
+        "preferences/",
+        DriverZoneUserPreferenceView.as_view(),
+        name="driver-zone-preferences",
+    ),
     path(
         "glossary/",
         DriverZoneGlossaryTermListView.as_view(),

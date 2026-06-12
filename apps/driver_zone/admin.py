@@ -9,6 +9,7 @@ from .models import (
     DriverZoneLegalUpdateSubscription,
     DriverZonePost,
     DriverZoneReminder,
+    DriverZoneUserPreference,
     DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
@@ -260,6 +261,20 @@ class DriverZoneContentReportAdmin(admin.ModelAdmin):
     list_filter = ("status", "reason", "updated_at", "resolved_at")
     search_fields = ("post__title", "post__organization_name", "user__email", "note")
     readonly_fields = ("created_at", "updated_at", "resolved_at")
+
+
+@admin.register(DriverZoneUserPreference)
+class DriverZoneUserPreferenceAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "city",
+        "course_stage",
+        "notify_about_recommendations",
+        "updated_at",
+    )
+    list_filter = ("course_stage", "notify_about_recommendations", "updated_at")
+    search_fields = ("user__email", "city")
+    readonly_fields = ("uuid", "created_at", "updated_at")
 
 @admin.register(DriverZonePostStatusHistory)
 class DriverZonePostStatusHistoryAdmin(admin.ModelAdmin):

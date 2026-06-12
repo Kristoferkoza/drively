@@ -167,6 +167,16 @@ class DriverZoneContentFreshnessStatus(models.TextChoices):
     ARCHIVAL = "ARCHIVAL", "Archiwalne"
 
 
+class DriverZonePreferenceTopic(models.TextChoices):
+    EDUCATIONAL_MATERIALS = "EDUCATIONAL_MATERIALS", "Materiały edukacyjne"
+    LEGAL_UPDATES = "LEGAL_UPDATES", "Zmiany prawne"
+    JOB_OFFERS = "JOB_OFFERS", "Oferty pracy"
+    EXAM_PREPARATION = "EXAM_PREPARATION", "Egzamin"
+    FORMALITIES = "FORMALITIES", "Formalności"
+    AFTER_PASSING = "AFTER_PASSING", "Po zdaniu"
+    DRIVER_CAREER = "DRIVER_CAREER", "Kariera kierowcy"
+
+
 class DriverZoneReminderType(models.TextChoices):
     OC_INSURANCE = "OC_INSURANCE", "OC"
     TECHNICAL_INSPECTION = "TECHNICAL_INSPECTION", "Przegląd techniczny"

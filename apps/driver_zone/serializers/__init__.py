@@ -45,6 +45,7 @@ from .posts import (
     DriverZonePostListResponseSerializer,
     DriverZonePostSerializer,
 )
+from .preferences import DriverZoneUserPreferenceSerializer
 from .reminders import DriverZoneReminderListSerializer, DriverZoneReminderSerializer
 from .submission_moderation import (
     DriverZoneSubmissionModerationResponseSerializer,
@@ -87,6 +88,7 @@ __all__ = [
     "DriverZoneSubmissionModerationSerializer",
     "DriverZoneSubmissionTagMixin",
     "DriverZoneTagSerializer",
+    "DriverZoneUserPreferenceSerializer",
     "DriverZoneUserSubmissionQueueResponseSerializer",
     "get_driver_zone_kind_payload",
     "get_material_duration_range_label",

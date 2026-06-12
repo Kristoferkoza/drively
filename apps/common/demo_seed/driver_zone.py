@@ -15,6 +15,7 @@ from apps.driver_zone.choices import (
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
+    DriverZonePreferenceTopic,
     DriverZoneReminderType,
 )
 from apps.driver_zone.models import (
@@ -24,6 +25,7 @@ from apps.driver_zone.models import (
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneReminder,
+    DriverZoneUserPreference,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
 )
@@ -198,6 +200,68 @@ def create_demo_driver_zone_status_histories(*, posts, moderator, now):
             note=post.moderation_note or "Decyzja redakcyjna zapisana w seedzie demo.",
             rejection_reason=post.rejection_reason,
             created_at=post.reviewed_at or now,
+        )
+
+
+def create_demo_driver_zone_preferences(*, users):
+    demo_users = tuple(users)
+    if len(demo_users) < 3:
+        return
+
+    preference_payloads = (
+        (
+            demo_users[0],
+            {
+                "city": "Warszawa",
+                "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
+                "license_categories": ["B"],
+                "topics": [
+                    DriverZonePreferenceTopic.EDUCATIONAL_MATERIALS,
+                    DriverZonePreferenceTopic.LEGAL_UPDATES,
+                    DriverZonePreferenceTopic.EXAM_PREPARATION,
+                ],
+                "learning_categories": [
+                    DriverZoneLearningCategory.PARKING,
+                    DriverZoneLearningCategory.PRACTICAL_EXAM,
+                ],
+                "job_offer_types": [],
+            },
+        ),
+        (
+            demo_users[1],
+            {
+                "city": "Kraków",
+                "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+                "license_categories": ["B"],
+                "topics": [
+                    DriverZonePreferenceTopic.JOB_OFFERS,
+                    DriverZonePreferenceTopic.AFTER_PASSING,
+                ],
+                "learning_categories": [DriverZoneLearningCategory.CITY_DRIVING],
+                "job_offer_types": ["DELIVERY_DRIVER", "COURIER"],
+            },
+        ),
+        (
+            demo_users[2],
+            {
+                "city": "Poznań",
+                "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
+                "license_categories": ["C", "C+E"],
+                "topics": [
+                    DriverZonePreferenceTopic.DRIVER_CAREER,
+                    DriverZonePreferenceTopic.JOB_OFFERS,
+                    DriverZonePreferenceTopic.LEGAL_UPDATES,
+                ],
+                "learning_categories": [],
+                "job_offer_types": ["DRIVER_CATEGORY_C", "DRIVER_CATEGORY_CE"],
+            },
+        ),
+    )
+
+    for user, defaults in preference_payloads:
+        DriverZoneUserPreference.objects.update_or_create(
+            user=user,
+            defaults=defaults,
         )
 
 def create_demo_driver_zone_job_alerts(*, users):
@@ -524,6 +588,7 @@ def create_demo_driver_zone_posts(
             posts=created_posts,
             users=tuple(user_state_users),
         )
+        create_demo_driver_zone_preferences(users=tuple(user_state_users))
         create_demo_driver_zone_job_alerts(users=tuple(user_state_users))
         create_demo_driver_zone_legal_update_subscriptions(
             users=tuple(user_state_users),
