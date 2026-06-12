@@ -10,17 +10,28 @@ import { driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneModerationInfo } from '../../components/DriverZoneModerationInfo';
 import { EducationalMaterialSubmissionForm } from '../../components/EducationalMaterialSubmissionForm';
-import { getDriverZonePostFilterOptions } from '../../lib/api';
+import {
+    getDriverZonePostFilterOptions,
+    getDriverZoneSubmissionLimits,
+} from '../../lib/api';
 
 export const metadata: Metadata = {
     title: 'Zgłoś materiał edukacyjny - Strefa kierowcy',
 };
 
 export default async function DriverZoneEducationalMaterialSubmissionPage() {
-    const [categories, filterOptions] = await Promise.all([
+    const [categories, filterOptions, submissionLimits] = await Promise.all([
         getLicenseCategories(),
         getDriverZonePostFilterOptions('EDUCATIONAL_MATERIAL'),
+        getDriverZoneSubmissionLimits(),
     ]);
+    const submissionLimit = submissionLimits.find(
+        (item) => item.kind === 'EDUCATIONAL_MATERIAL',
+    );
+
+    if (!submissionLimit) {
+        throw new Error('Nie udało się pobrać limitów zgłoszeń.');
+    }
 
     return (
         <div className="space-y-6">
@@ -39,6 +50,7 @@ export default async function DriverZoneEducationalMaterialSubmissionPage() {
                 licenseCategoryOptions={getLicenseCategoryShortOptions(
                     categories,
                 )}
+                submissionLimit={submissionLimit}
                 tagOptions={filterOptions.tags}
             />
         </div>

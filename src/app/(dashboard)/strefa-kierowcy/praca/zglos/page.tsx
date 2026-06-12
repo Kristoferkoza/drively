@@ -10,17 +10,28 @@ import { driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneModerationInfo } from '../../components/DriverZoneModerationInfo';
 import { JobOfferSubmissionForm } from '../../components/JobOfferSubmissionForm';
-import { getDriverZonePostFilterOptions } from '../../lib/api';
+import {
+    getDriverZonePostFilterOptions,
+    getDriverZoneSubmissionLimits,
+} from '../../lib/api';
 
 export const metadata: Metadata = {
     title: 'Zgłoś ofertę pracy - Strefa kierowcy',
 };
 
 export default async function DriverZoneJobOfferSubmissionPage() {
-    const [categories, filterOptions] = await Promise.all([
+    const [categories, filterOptions, submissionLimits] = await Promise.all([
         getLicenseCategories(),
         getDriverZonePostFilterOptions('JOB_OFFER'),
+        getDriverZoneSubmissionLimits(),
     ]);
+    const submissionLimit = submissionLimits.find(
+        (item) => item.kind === 'JOB_OFFER',
+    );
+
+    if (!submissionLimit) {
+        throw new Error('Nie udało się pobrać limitów zgłoszeń.');
+    }
 
     return (
         <div className="space-y-6">
@@ -42,6 +53,7 @@ export default async function DriverZoneJobOfferSubmissionPage() {
                 licenseCategoryOptions={getLicenseCategoryShortOptions(
                     categories,
                 )}
+                submissionLimit={submissionLimit}
                 tagOptions={filterOptions.tags}
             />
         </div>

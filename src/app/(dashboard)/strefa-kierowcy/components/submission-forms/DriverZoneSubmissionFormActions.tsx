@@ -6,17 +6,19 @@ import { Spinner } from '@/components/ui/spinner';
 interface DriverZoneSubmissionFormActionsProps {
     cancelHref: string;
     pending: boolean;
+    submitDisabled?: boolean;
 }
 
 export const DriverZoneSubmissionFormActions = ({
     cancelHref,
     pending,
+    submitDisabled = false,
 }: DriverZoneSubmissionFormActionsProps) => (
     <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button asChild variant="ghost">
             <Link href={cancelHref}>Anuluj</Link>
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || submitDisabled}>
             Wyślij do weryfikacji
             {pending && <Spinner />}
         </Button>

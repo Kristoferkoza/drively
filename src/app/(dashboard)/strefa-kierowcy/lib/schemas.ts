@@ -80,10 +80,14 @@ export {
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
+    driverZoneSubmissionLimitStatusSchema,
+    driverZoneSubmissionLimitsResponseSchema,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKindOption,
     type DriverZonePostsResponse,
+    type DriverZoneSubmissionLimitStatus,
+    type DriverZoneSubmissionLimitsResponse,
 } from './schemas/posts';
 export {
     driverZoneFilterOptionSchema,

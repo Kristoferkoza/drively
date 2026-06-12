@@ -8,11 +8,13 @@ import {
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
+    driverZoneSubmissionLimitsResponseSchema,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
     type DriverZonePostKindOption,
     type DriverZonePostsResponse,
+    type DriverZoneSubmissionLimitStatus,
 } from '../schemas';
 import {
     buildDriverZonePaginationParams,
@@ -88,5 +90,15 @@ export const getDriverZonePostFilterOptions = async (
         driverZoneApiPaths.postFilters.format(),
         driverZonePostFilterOptionsSchema,
         { params: { kind } },
+    );
+};
+
+export const getDriverZoneSubmissionLimits = async (): Promise<
+    DriverZoneSubmissionLimitStatus[]
+> => {
+    return queryRequired(
+        driverZoneApiPaths.submissionLimits.format(),
+        driverZoneSubmissionLimitsResponseSchema,
+        { select: (response) => response.items },
     );
 };

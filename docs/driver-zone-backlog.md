@@ -101,13 +101,7 @@ OC, przegląd, wymiana opon, badania, termin ważności prawa jazdy.
 
 ## 8. Moderacja i antyspam
 
-### ⬜ 76. Limity dzienne
-
-Np. maks. 10 zgłoszeń dziennie dla zwykłego użytkownika, więcej dla zweryfikowanych partnerów.
-
-### ⬜ 78. Status zaufania autora
-
-Nowy autor ma bardziej restrykcyjne limity. Zweryfikowany autor może publikować więcej, ale nadal przez moderację.
+Aktualnie nie ma otwartych punktów z tej grupy.
 
 ---
 

@@ -11,7 +11,10 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import { submitJobOffer } from '../lib/actions';
-import { jobOfferSubmissionFormSchema } from '../lib/schemas';
+import {
+    jobOfferSubmissionFormSchema,
+    type DriverZoneSubmissionLimitStatus,
+} from '../lib/schemas';
 import { DriverZonePublicationRules } from './DriverZonePublicationRules';
 import { DriverZoneSubmissionFormActions } from './submission-forms/DriverZoneSubmissionFormActions';
 import { JobOfferContactSection } from './submission-forms/JobOfferContactSection';
@@ -22,11 +25,13 @@ import { JOB_OFFER_SUBMISSION_DEFAULT_VALUES } from './submission-forms/defaultV
 
 interface JobOfferSubmissionFormProps {
     licenseCategoryOptions: SelectOption[];
+    submissionLimit: DriverZoneSubmissionLimitStatus;
     tagOptions: SelectOption[];
 }
 
 export const JobOfferSubmissionForm = ({
     licenseCategoryOptions,
+    submissionLimit,
     tagOptions,
 }: JobOfferSubmissionFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
@@ -53,7 +58,10 @@ export const JobOfferSubmissionForm = ({
                         className="space-y-8"
                         noValidate
                     >
-                        <DriverZonePublicationRules variant="jobOffer" />
+                        <DriverZonePublicationRules
+                            submissionLimit={submissionLimit}
+                            variant="jobOffer"
+                        />
                         <JobOfferDescriptionSection />
                         <JobOfferWorkConditionsSection
                             licenseCategoryOptions={licenseCategoryOptions}
@@ -63,6 +71,7 @@ export const JobOfferSubmissionForm = ({
                         <DriverZoneSubmissionFormActions
                             cancelHref={driverZoneRoutes.jobOffers.format()}
                             pending={pending}
+                            submitDisabled={!submissionLimit.canSubmit}
                         />
                     </form>
                 </Form>

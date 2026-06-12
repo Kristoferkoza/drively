@@ -1,5 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 
+import type { DriverZoneSubmissionLimitStatus } from '../lib/schemas';
+
 const MATERIAL_RULES = [
     'używaj pełnych linków do źródeł lub materiału, bez skracaczy URL',
     'nie dodawaj więcej niż 3 linków w opisach; najważniejsze adresy wpisz w dedykowane pola',
@@ -13,10 +15,12 @@ const JOB_OFFER_RULES = [
 ];
 
 interface DriverZonePublicationRulesProps {
+    submissionLimit: DriverZoneSubmissionLimitStatus;
     variant: 'material' | 'jobOffer';
 }
 
 export const DriverZonePublicationRules = ({
+    submissionLimit,
     variant,
 }: DriverZonePublicationRulesProps) => {
     const isMaterial = variant === 'material';
@@ -24,7 +28,7 @@ export const DriverZonePublicationRules = ({
 
     return (
         <Card className="bg-muted/30 border-dashed">
-            <CardContent className="space-y-3 pt-6">
+            <CardContent className="space-y-4 pt-6">
                 <div className="space-y-1">
                     <h2 className="text-foreground text-base font-bold">
                         Zasady publikacji w Strefie kierowcy
@@ -35,6 +39,36 @@ export const DriverZonePublicationRules = ({
                             : 'Oferta trafi do moderacji. Moderator sprawdzi kompletność danych, wiarygodność kontaktu i zgodność ogłoszenia z zasadami bezpieczeństwa.'}
                     </p>
                 </div>
+
+                <div className="grid gap-3 rounded-lg border bg-background p-4 text-sm md:grid-cols-3">
+                    <div>
+                        <p className="text-muted-foreground">Status autora</p>
+                        <p className="text-foreground font-bold">
+                            {submissionLimit.trustLevelLabel}
+                        </p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">Limit dzienny</p>
+                        <p className="text-foreground font-bold">
+                            {submissionLimit.dailyUsed}/
+                            {submissionLimit.dailyLimit} zgłoszeń
+                        </p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">Limit 30 dni</p>
+                        <p className="text-foreground font-bold">
+                            {submissionLimit.monthlyUsed}/
+                            {submissionLimit.monthlyLimit} zgłoszeń
+                        </p>
+                    </div>
+                </div>
+
+                {submissionLimit.blockingReason && (
+                    <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                        {submissionLimit.blockingReason}
+                    </p>
+                )}
+
                 <ul className="text-muted-foreground space-y-2 text-sm">
                     {rules.map((rule) => (
                         <li key={rule} className="flex gap-2">

@@ -148,6 +148,25 @@ export const driverZonePostFilterOptionsSchema = z.object({
     tags: z.array(driverZoneFilterOptionSchema),
 });
 
+export const driverZoneSubmissionLimitStatusSchema = z.object({
+    kind: driverZonePostKindSchema,
+    kindLabel: z.string(),
+    trustLevel: z.string(),
+    trustLevelLabel: z.string(),
+    dailyLimit: z.number().int().min(0),
+    dailyUsed: z.number().int().min(0),
+    monthlyLimit: z.number().int().min(0),
+    monthlyUsed: z.number().int().min(0),
+    cooldownSeconds: z.number().int().min(0),
+    cooldownRemainingSeconds: z.number().int().min(0),
+    canSubmit: z.boolean(),
+    blockingReason: z.string(),
+});
+
+export const driverZoneSubmissionLimitsResponseSchema = z.object({
+    items: z.array(driverZoneSubmissionLimitStatusSchema),
+});
+
 export type DriverZonePost = z.infer<typeof driverZonePostSchema>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema
@@ -157,4 +176,10 @@ export type DriverZonePostKindOption = z.infer<
 >;
 export type DriverZonePostFilterOptions = z.infer<
     typeof driverZonePostFilterOptionsSchema
+>;
+export type DriverZoneSubmissionLimitStatus = z.infer<
+    typeof driverZoneSubmissionLimitStatusSchema
+>;
+export type DriverZoneSubmissionLimitsResponse = z.infer<
+    typeof driverZoneSubmissionLimitsResponseSchema
 >;

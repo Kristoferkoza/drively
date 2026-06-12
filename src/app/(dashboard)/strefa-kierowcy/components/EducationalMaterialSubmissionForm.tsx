@@ -11,7 +11,10 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import { submitEducationalMaterial } from '../lib/actions';
-import { educationalMaterialSubmissionFormSchema } from '../lib/schemas';
+import {
+    educationalMaterialSubmissionFormSchema,
+    type DriverZoneSubmissionLimitStatus,
+} from '../lib/schemas';
 import { DriverZonePublicationRules } from './DriverZonePublicationRules';
 import { DriverZoneSubmissionFormActions } from './submission-forms/DriverZoneSubmissionFormActions';
 import { EducationalMaterialAccessSection } from './submission-forms/EducationalMaterialAccessSection';
@@ -22,11 +25,13 @@ import { EDUCATIONAL_MATERIAL_SUBMISSION_DEFAULT_VALUES } from './submission-for
 
 interface EducationalMaterialSubmissionFormProps {
     licenseCategoryOptions: SelectOption[];
+    submissionLimit: DriverZoneSubmissionLimitStatus;
     tagOptions: SelectOption[];
 }
 
 export const EducationalMaterialSubmissionForm = ({
     licenseCategoryOptions,
+    submissionLimit,
     tagOptions,
 }: EducationalMaterialSubmissionFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
@@ -53,7 +58,10 @@ export const EducationalMaterialSubmissionForm = ({
                         className="space-y-8"
                         noValidate
                     >
-                        <DriverZonePublicationRules variant="material" />
+                        <DriverZonePublicationRules
+                            submissionLimit={submissionLimit}
+                            variant="material"
+                        />
                         <EducationalMaterialDescriptionSection />
                         <EducationalMaterialClassificationSection
                             licenseCategoryOptions={licenseCategoryOptions}
@@ -64,6 +72,7 @@ export const EducationalMaterialSubmissionForm = ({
                         <DriverZoneSubmissionFormActions
                             cancelHref={driverZoneRoutes.educationalMaterials.format()}
                             pending={pending}
+                            submitDisabled={!submissionLimit.canSubmit}
                         />
                     </form>
                 </Form>

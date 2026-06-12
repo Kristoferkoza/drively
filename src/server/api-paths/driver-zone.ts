@@ -6,6 +6,7 @@ export const driverZoneApiPaths = {
     postCtaRedirect: path('/api/v1/driver-zone/posts/{postUuid}/cta-redirect/'),
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
     postFilters: path('/api/v1/driver-zone/post-filters/'),
+    submissionLimits: path('/api/v1/driver-zone/submission-limits/'),
     savedMaterials: path('/api/v1/driver-zone/saved-materials/'),
     savedMaterial: path('/api/v1/driver-zone/posts/{postUuid}/saved-material/'),
     completedMaterials: path('/api/v1/driver-zone/completed-materials/'),
