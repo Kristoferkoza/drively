@@ -12,7 +12,7 @@ Payment-related theory access is implemented through central payment helpers. Th
 
 ## Payment access UI
 
-`TheoryAccessCard` renders the current access state, remaining daily free exam attempt and available theory/premium plans. Browser checkout calls go through `POST /api/payments/checkout-sessions`; the component only uses backend product data and the returned `checkoutUrl`.
+`TheoryAccessCard` renders the current access state, remaining daily free exam attempt and available theory/premium plans. The card shell stays thin: access header, free limit, theory plans, premium plans and comparison links live in `components/payments/theory-access-card/*`. Browser checkout calls go through `POST /api/payments/checkout-sessions`; the component only uses backend product data and the returned `checkoutUrl`.
 
 `TheoryQuickModesSection` receives the backend access summary and disables paid modes when the user has no active entitlement. `TheoryCategoriesSection` renders a paywall card instead of category links for free users, because the backend also blocks those endpoints.
 

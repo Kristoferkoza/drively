@@ -234,6 +234,7 @@ src/app/(dashboard)/profil/akcje/page.tsx
 src/app/(dashboard)/profil/akcje/components/ProfileActionsTab.tsx
 src/app/(dashboard)/profil/akcje/components/LogoutCard.tsx
 src/app/(dashboard)/profil/akcje/components/DeleteAccountCard.tsx
+src/app/(dashboard)/profil/akcje/components/delete-account-card/*
 src/app/(dashboard)/profil/akcje/lib/actions.ts
 src/app/(dashboard)/profil/akcje/lib/schemas.ts
 ```
@@ -253,7 +254,7 @@ confirmation
 refresh
 ```
 
-The confirmation value must match `DELETE_ACCOUNT_CONFIRM_PHRASE`. On a successful `204` response, the frontend clears auth cookies.
+The confirmation value must match `DELETE_ACCOUNT_CONFIRM_PHRASE`. `DeleteAccountCard` keeps the card shell small and delegates dialog copy, confirmation form and submit state to `components/delete-account-card/*`. On a successful `204` response, the frontend clears auth cookies.
 
 ## Maintenance rules
 

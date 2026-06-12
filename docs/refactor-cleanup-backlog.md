@@ -24,10 +24,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 - Review `src/app/(dashboard)/platnosci/operacje/page.tsx`; split the operational monitoring page into summary, sections and empty/error states if it grows during staff tooling work.
 - Manually test the payment status page, profile payment tab, course checkout and promotion-code flows on mobile widths.
 
-## Auth and account UI
-
-- Review `src/app/(dashboard)/profil/akcje/components/DeleteAccountCard.tsx`; split confirmation, consequences and submit handling if account-deletion copy or policy logic grows.
-
 ## School panel filters and forms
 
 - Review school finance and settlement copy so school users see business-facing language rather than implementation details about payment operators.
@@ -35,7 +31,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Theory learning
 
-- Review `src/app/(dashboard)/teoria/components/payments/TheoryAccessCard.tsx`; split access state, plan list and checkout CTA if theory monetization grows.
 - Manually test theory practice and trial-exam flows on mobile widths, including long question text and answer explanations.
 
 ## Notifications and shared UI

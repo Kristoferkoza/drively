@@ -1,0 +1,104 @@
+import type { FormEventHandler } from 'react';
+
+import { Trash2 } from 'lucide-react';
+import type { UseFormReturn } from 'react-hook-form';
+
+import { InputFormField } from '@/components/form-fields';
+import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogFooter,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
+
+import { DELETE_ACCOUNT_CONFIRM_PHRASE } from '../../lib/constants';
+import type {
+    DeleteAccountFormInput,
+    DeleteAccountPayload,
+} from '../../lib/schemas';
+
+import { DeleteAccountWarning } from './DeleteAccountWarning';
+
+interface DeleteAccountDialogProps {
+    confirmation: string;
+    form: UseFormReturn<
+        DeleteAccountFormInput,
+        unknown,
+        DeleteAccountPayload
+    >;
+    onOpenChange: (open: boolean) => void;
+    onSubmit: FormEventHandler<HTMLFormElement>;
+    open: boolean;
+    pending: boolean;
+}
+
+export const DeleteAccountDialog = ({
+    confirmation,
+    form,
+    onOpenChange,
+    onSubmit,
+    open,
+    pending,
+}: DeleteAccountDialogProps) => (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+        <AlertDialogTrigger asChild>
+            <Button variant="destructive" className="w-full gap-2 sm:w-auto">
+                <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                Usuń konto
+            </Button>
+        </AlertDialogTrigger>
+
+        <AlertDialogContent>
+            <DeleteAccountWarning />
+
+            <Form {...form}>
+                <form
+                    onSubmit={onSubmit}
+                    className="space-y-4 py-4"
+                    aria-label="Formularz dezaktywacji konta"
+                    noValidate
+                >
+                    <InputFormField
+                        control={form.control}
+                        name="confirmation"
+                        label={
+                            <>
+                                Wpisz <b>{DELETE_ACCOUNT_CONFIRM_PHRASE}</b>{' '}
+                                aby potwierdzić
+                            </>
+                        }
+                        placeholder={DELETE_ACCOUNT_CONFIRM_PHRASE}
+                        disabled={pending}
+                        autoComplete="off"
+                    />
+
+                    <AlertDialogFooter>
+                        <AlertDialogCancel
+                            type="button"
+                            className="w-full sm:w-auto"
+                            disabled={pending}
+                        >
+                            Anuluj
+                        </AlertDialogCancel>
+
+                        <Button
+                            type="submit"
+                            variant="destructive"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            disabled={
+                                pending ||
+                                confirmation !== DELETE_ACCOUNT_CONFIRM_PHRASE
+                            }
+                        >
+                            {pending ? 'Dezaktywowanie...' : 'Dezaktywuj konto'}
+                        </Button>
+                    </AlertDialogFooter>
+                </form>
+            </Form>
+        </AlertDialogContent>
+    </AlertDialog>
+);
