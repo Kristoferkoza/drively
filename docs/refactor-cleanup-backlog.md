@@ -5,7 +5,6 @@ Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym za
 ## Backend płatności
 
 - [ ] Uporządkować `apps/payments/entitlements.py`, jeśli zacznie rosnąć przy kolejnych typach dostępów; wydzielić wtedy granty, statusy dostępu i zapytania dostępowe.
-- [ ] Rozbić `tests/payments/test_complaints.py` na scenariusze tworzenia, anulowania, decyzji admina, powiadomień i zwrotów reklamacyjnych.
 - [ ] Rozważyć dalsze rozbicie `tests/payments/test_checkout_promotions.py`, jeśli przy kolejnych funkcjach przekroczy zakres kodów rabatowych i bonusów.
 
 ## Backend Strefy kierowcy
@@ -15,7 +14,6 @@ Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym za
 - [ ] Rozbić `apps/driver_zone/models.py` na pakiet modeli domenowych, analogicznie do `apps/payments/models/`.
 - [ ] Przejrzeć `tests/driver_zone/test_moderation.py` i rozbić go na mniejsze scenariusze moderacji zgłoszeń, raportów i statystyk.
 - [ ] Przejrzeć `tests/driver_zone/test_filters.py` i wydzielić osobno testy filtrów materiałów, aktualności prawnych, ofert pracy i sortowania.
-- [ ] Przejrzeć `tests/driver_zone/test_user_actions.py` i rozdzielić zapisane materiały, ukończone materiały, oceny, zapisane oferty pracy i CTA.
 
 ## Seed demo
 
