@@ -1,0 +1,131 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
+from apps.payments.choices import (
+    PaymentEntitlementGrantSource,
+    PaymentEntitlementStatus,
+    PaymentProductType,
+    PaymentProviderEventType,
+)
+from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT
+from apps.payments.events import record_provider_event
+from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement
+from apps.payments.subscriptions import create_subscription_for_session
+
+from .codes import get_driver_zone_material_entitlement_code
+
+
+def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
+    from apps.payments.promotions import redeem_promotions_for_session
+
+    if session.access_granted:
+        return [
+            *list(session.entitlements.all()),
+            *redeem_promotions_for_session(session),
+        ]
+
+    product = session.product
+    entitlements = []
+    now = timezone.now()
+    duration_days = session.price.duration_days if session.price_id else None
+    expires_at = now + timedelta(days=duration_days) if duration_days else None
+
+    if product.product_type == PaymentProductType.THEORY_ACCESS:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=THEORY_ACCESS_ENTITLEMENT,
+                label="Pełny dostęp do nauki teorii",
+                expires_at=expires_at,
+            )
+        )
+    elif product.product_type == PaymentProductType.PREMIUM_ACCESS:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=PREMIUM_ACCESS_ENTITLEMENT,
+                label="Drively Premium",
+                expires_at=expires_at,
+            )
+        )
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=THEORY_ACCESS_ENTITLEMENT,
+                label="Pełny dostęp do nauki teorii",
+                expires_at=expires_at,
+            )
+        )
+    elif product.product_type == PaymentProductType.DRIVER_ZONE_MATERIAL:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=get_driver_zone_material_entitlement_code(session.source_id),
+                label=session.source_label or "Materiał edukacyjny premium",
+                expires_at=None,
+            )
+        )
+    elif product.product_type == PaymentProductType.COURSE_ENROLLMENT and session.source_id:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=f"course.enrollment.{session.source_id}",
+                label=session.source_label or "Zapis na kurs prawa jazdy",
+                expires_at=None,
+            )
+        )
+
+    if entitlements:
+        session.access_granted = True
+        session.save(update_fields=("access_granted", "updated_at"))
+
+    create_subscription_for_session(session=session, expires_at=expires_at)
+    entitlements.extend(redeem_promotions_for_session(session))
+
+    return entitlements
+
+
+def create_entitlement(
+    *,
+    session: PaymentCheckoutSession,
+    code: str,
+    label: str,
+    expires_at,
+) -> PaymentEntitlement:
+    entitlement, created = PaymentEntitlement.objects.update_or_create(
+        user=session.user,
+        code=code,
+        checkout_session=session,
+        defaults={
+            "product": session.product,
+            "label": label,
+            "status": PaymentEntitlementStatus.ACTIVE,
+            "starts_at": session.completed_at or timezone.now(),
+            "expires_at": expires_at,
+            "grant_source": PaymentEntitlementGrantSource.CHECKOUT,
+            "granted_by": None,
+            "grant_reason": "",
+            "grant_reference": session.provider_reference,
+            "metadata": {"sourceType": session.source_type, "sourceId": session.source_id},
+        },
+    )
+    if created:
+        record_provider_event(
+            event_type=PaymentProviderEventType.ENTITLEMENT_GRANTED,
+            event_id=(
+                f"{session.provider_reference}:"
+                f"{PaymentProviderEventType.ENTITLEMENT_GRANTED}:{code}"
+            ),
+            checkout_session=session,
+            payload={
+                "entitlementUuid": str(entitlement.uuid),
+                "code": code,
+                "expiresAt": (
+                    entitlement.expires_at.isoformat()
+                    if entitlement.expires_at
+                    else None
+                ),
+            },
+        )
+    return entitlement

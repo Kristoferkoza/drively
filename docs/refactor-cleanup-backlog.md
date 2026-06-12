@@ -2,11 +2,6 @@
 
 Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym zakończeniu punktu usuń go z listy w tym samym patchu. Gdy lista będzie pusta, usuń cały plik.
 
-## Backend płatności
-
-- [ ] Uporządkować `apps/payments/entitlements.py`, jeśli zacznie rosnąć przy kolejnych typach dostępów; wydzielić wtedy granty, statusy dostępu i zapytania dostępowe.
-- [ ] Rozważyć dalsze rozbicie `tests/payments/test_checkout_promotions.py`, jeśli przy kolejnych funkcjach przekroczy zakres kodów rabatowych i bonusów.
-
 ## Seed demo
 
 - [ ] Przejrzeć `apps/common/demo_seed/runner.py` i ograniczyć jego odpowiedzialność do orkiestracji seedowania.

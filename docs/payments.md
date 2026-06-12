@@ -54,7 +54,7 @@ Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycl
 - `apps/payments/notifications/` - pakiet powiadomień płatności podzielony na statusy checkoutu, zwroty, subskrypcje oraz reklamacje,
 - `apps/payments/subscriptions.py` - tworzenie, anulowanie odnowienia i cykliczne wygaszanie subskrypcji,
 - `apps/payments/promotions/` - pakiet walidacji, podglądu, rabatów, redempcji i samodzielnych grantów kodów promocyjnych,
-- `apps/payments/entitlements.py` - nadawanie dostępów po checkoutcie, ręczne granty oraz sprawdzanie aktywnych uprawnień teorii i materiałów,
+- `apps/payments/entitlements/` - nadawanie dostępów po checkoutcie, ręczne granty, statusy teorii oraz zapytania aktywnych uprawnień,
 - `apps/payments/operations.py` - podsumowanie operacyjne płatności dla panelu administracyjnego,
 - `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
 - `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,
@@ -108,7 +108,7 @@ Routing płatności zostaje w `apps/payments/urls.py`, ale jest podzielony na ja
 
 Panel Django admin płatności jest pakietem `apps/payments/admin/`, żeby konfiguracja modeli nie rosła w jednym pliku. Podział obejmuje katalog i polityki finansowe, checkouty i zdarzenia operatora, zamówienia, dokumenty sprzedaży, reklamacje, uprawnienia/subskrypcje oraz konta sprzedawców i payouty.
 
-Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a materiały Strefy kierowcy używane w testach checkoutu są w `tests/payments/checkout_materials.py`. Scenariusze checkoutu są rozdzielone na podstawowy przepływ w `tests/payments/test_checkout.py`, promocje w `tests/payments/test_checkout_promotions.py`, zwroty i wygasanie w `tests/payments/test_checkout_refunds_expiration.py`, dostęp po zakupie w `tests/payments/test_checkout_access.py`, webhook demo w `tests/payments/test_checkout_webhooks.py` oraz dokumenty sprzedaży w `tests/payments/test_billing_documents.py`. Reklamacje płatności są testowane w osobnych plikach dla tworzenia, anulowania, decyzji admina i refundów, a współdzielone setupy zostają w `tests/payments/complaint_helpers.py`. Dzięki temu pojedynczy plik testów nie przejmuje kolejnych niezależnych obszarów.
+Testy powinny podążać za tym podziałem. Wspólne helpery checkoutowe są w `tests/payments/helpers.py`, a materiały Strefy kierowcy używane w testach checkoutu są w `tests/payments/checkout_materials.py`. Scenariusze checkoutu są rozdzielone na podstawowy przepływ w `tests/payments/test_checkout.py`, rabaty checkoutu w `tests/payments/test_checkout_promotion_discounts.py`, preview kodów w `tests/payments/test_promotion_previews.py`, limity użyć w `tests/payments/test_promotion_limits.py`, samodzielne kody w `tests/payments/test_standalone_promotions.py`, bonusy kursowe w `tests/payments/test_course_promotion_bonus.py`, zwroty i wygasanie w `tests/payments/test_checkout_refunds_expiration.py`, dostęp po zakupie w `tests/payments/test_checkout_access.py`, webhook demo w `tests/payments/test_checkout_webhooks.py` oraz dokumenty sprzedaży w `tests/payments/test_billing_documents.py`. Reklamacje płatności są testowane w osobnych plikach dla tworzenia, anulowania, decyzji admina i refundów, a współdzielone setupy zostają w `tests/payments/complaint_helpers.py`. Dzięki temu pojedynczy plik testów nie przejmuje kolejnych niezależnych obszarów.
 
 ## Produkty MVP
 
