@@ -1,44 +1,26 @@
-from django.utils import timezone
 from rest_framework import serializers
 
-from apps.driver_zone.choices import (
-    DriverZoneContentReportStatus,
-    DriverZoneMaterialPriceType,
-    DriverZonePostKind,
-    DriverZonePostStatus,
-)
-from apps.driver_zone.models import (
-    DriverZoneCompletedEducationalMaterial,
-    DriverZoneContentReport,
-    DriverZoneEducationalMaterialRating,
-    DriverZonePost,
-    DriverZoneSavedEducationalMaterial,
-    DriverZoneSavedJobOffer,
-)
-from apps.payments.entitlements import user_has_driver_zone_material_access
+from apps.driver_zone.models import DriverZonePost
 
-from .common import DriverZoneTagSerializer, get_material_duration_range_label
+from .access import DriverZoneModerationSubmissionAccessMixin
+from .authors import DriverZoneModerationSubmissionAuthorMixin
+from .labels import DriverZoneModerationSubmissionLabelMixin
+from .tags import DriverZoneModerationSubmissionTagMixin
 
 
-class DriverZonePostSerializer(serializers.ModelSerializer):
+class DriverZoneModerationSubmissionSerializer(
+    DriverZoneModerationSubmissionAccessMixin,
+    DriverZoneModerationSubmissionAuthorMixin,
+    DriverZoneModerationSubmissionLabelMixin,
+    DriverZoneModerationSubmissionTagMixin,
+    serializers.ModelSerializer,
+):
     kindLabel = serializers.CharField(source="get_kind_display")
-    content = serializers.SerializerMethodField()
+    statusLabel = serializers.CharField(source="get_status_display")
     authorName = serializers.SerializerMethodField()
+    authorEmail = serializers.SerializerMethodField()
     organizationName = serializers.CharField(
         source="organization_name",
-        allow_blank=True,
-    )
-    employerVerificationStatus = serializers.CharField(
-        source="employer_verification_status",
-        allow_blank=True,
-    )
-    employerVerificationStatusLabel = serializers.SerializerMethodField()
-    employerDescription = serializers.CharField(
-        source="employer_description",
-        allow_blank=True,
-    )
-    employerWebsiteUrl = serializers.URLField(
-        source="employer_website_url",
         allow_blank=True,
     )
     contentFreshnessStatus = serializers.CharField(
@@ -53,8 +35,19 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         source="content_last_reviewed_at",
         allow_null=True,
     )
-    sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
-    sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
+    employerVerificationStatus = serializers.CharField(
+        source="employer_verification_status",
+        allow_blank=True,
+    )
+    employerVerificationStatusLabel = serializers.SerializerMethodField()
+    employerDescription = serializers.CharField(
+        source="employer_description",
+        allow_blank=True,
+    )
+    employerWebsiteUrl = serializers.URLField(
+        source="employer_website_url",
+        allow_blank=True,
+    )
     externalUrl = serializers.URLField(source="external_url", allow_blank=True)
     legalScope = serializers.CharField(source="legal_scope", allow_blank=True)
     legalScopeLabel = serializers.SerializerMethodField()
@@ -190,24 +183,17 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
         allow_blank=True,
     )
     jobExperienceLevelLabel = serializers.SerializerMethodField()
-    isSaved = serializers.SerializerMethodField()
-    isCompleted = serializers.SerializerMethodField()
-    ratingAverage = serializers.DecimalField(
-        source="rating_average",
-        max_digits=3,
-        decimal_places=2,
-        coerce_to_string=False,
+    moderationNote = serializers.CharField(source="moderation_note", allow_blank=True)
+    rejectionReason = serializers.CharField(
+        source="rejection_reason",
+        allow_blank=True,
     )
-    ratingCount = serializers.IntegerField(source="rating_count")
+    rejectionReasonLabel = serializers.SerializerMethodField()
     viewCount = serializers.IntegerField(source="view_count")
     ctaClickCount = serializers.IntegerField(source="cta_click_count")
-    myRating = serializers.SerializerMethodField()
-    isFeatured = serializers.BooleanField(source="is_featured")
-    isReportedByMe = serializers.SerializerMethodField()
-    tags = DriverZoneTagSerializer(many=True)
-    publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
+    tags = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
-    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
 
     class Meta:
         model = DriverZonePost
@@ -215,10 +201,13 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "uuid",
             "kind",
             "kindLabel",
+            "status",
+            "statusLabel",
             "title",
             "excerpt",
             "content",
             "authorName",
+            "authorEmail",
             "organizationName",
             "contentFreshnessStatus",
             "contentFreshnessStatusLabel",
@@ -228,8 +217,6 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "employerVerificationStatusLabel",
             "employerDescription",
             "employerWebsiteUrl",
-            "sourceLabel",
-            "sourceUrl",
             "externalUrl",
             "legalScope",
             "legalScopeLabel",
@@ -301,240 +288,12 @@ class DriverZonePostSerializer(serializers.ModelSerializer):
             "isRemoteRecruitment",
             "jobExperienceLevel",
             "jobExperienceLevelLabel",
-            "isSaved",
-            "isCompleted",
-            "ratingAverage",
-            "ratingCount",
+            "moderationNote",
+            "rejectionReason",
+            "rejectionReasonLabel",
             "viewCount",
             "ctaClickCount",
-            "myRating",
-            "isFeatured",
-            "isReportedByMe",
             "tags",
-            "publishedAt",
+            "createdAt",
             "updatedAt",
-            "expiresAt",
         )
-
-
-    def get_requiresPayment(self, post):
-        return (
-            post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
-            and post.is_drively_intermediated
-            and post.price_type in (
-                DriverZoneMaterialPriceType.PAID,
-                DriverZoneMaterialPriceType.FREEMIUM,
-            )
-            and bool(post.price_amount)
-        )
-
-    def get_hasAccess(self, post):
-        if not self.get_requiresPayment(post):
-            return True
-
-        request = self.context.get("request")
-        if not request or not request.user.is_authenticated:
-            return False
-
-        return user_has_driver_zone_material_access(
-            request.user,
-            str(post.uuid),
-            premium_included=post.is_premium_included,
-        )
-
-    def get_paymentSourceType(self, post):
-        if not self.get_requiresPayment(post):
-            return ""
-
-        return "driver_zone_material"
-
-    def get_content(self, post):
-        if self.get_requiresPayment(post) and not self.get_hasAccess(post):
-            return post.excerpt
-
-        return post.content
-
-    def get_contentFreshnessStatusLabel(self, post):
-        if not post.content_freshness_status:
-            return ""
-
-        return post.get_content_freshness_status_display()
-
-    def get_legalScopeLabel(self, post):
-        return post.get_legal_scope_display() if post.legal_scope else ""
-
-    def get_legalImpactLevelLabel(self, post):
-        if not post.legal_impact_level:
-            return ""
-
-        return post.get_legal_impact_level_display()
-
-    def get_isReportedByMe(self, post):
-        reported_post_ids = self.context.get("reported_post_ids")
-        if reported_post_ids is not None:
-            return post.pk in reported_post_ids
-
-        request = self.context.get("request")
-        if not request or not request.user.is_authenticated:
-            return False
-
-        return DriverZoneContentReport.objects.filter(
-            user=request.user,
-            post=post,
-            status=DriverZoneContentReportStatus.OPEN,
-        ).exists()
-
-    def get_isSaved(self, post):
-        if post.kind not in (
-            DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            DriverZonePostKind.JOB_OFFER,
-        ):
-            return False
-
-        saved_post_ids = self.context.get("saved_post_ids")
-        if saved_post_ids is not None:
-            return post.pk in saved_post_ids
-
-        request = self.context.get("request")
-        if not request or not request.user.is_authenticated:
-            return False
-
-        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL:
-            return DriverZoneSavedEducationalMaterial.objects.filter(
-                user=request.user,
-                post=post,
-            ).exists()
-
-        return DriverZoneSavedJobOffer.objects.filter(
-            user=request.user,
-            post=post,
-        ).exists()
-
-    def get_isCompleted(self, post):
-        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
-            return False
-
-        completed_post_ids = self.context.get("completed_post_ids")
-        if completed_post_ids is not None:
-            return post.pk in completed_post_ids
-
-        request = self.context.get("request")
-        if not request or not request.user.is_authenticated:
-            return False
-
-        return DriverZoneCompletedEducationalMaterial.objects.filter(
-            user=request.user,
-            post=post,
-        ).exists()
-
-    def get_myRating(self, post):
-        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
-            return None
-
-        material_rating_values = self.context.get("material_rating_values")
-        if material_rating_values is not None:
-            return material_rating_values.get(post.pk)
-
-        request = self.context.get("request")
-        if not request or not request.user.is_authenticated:
-            return None
-
-        return DriverZoneEducationalMaterialRating.objects.filter(
-            user=request.user,
-            post=post,
-        ).values_list("value", flat=True).first()
-
-    def get_materialTypeLabel(self, post):
-        return post.get_material_type_display() if post.material_type else ""
-
-    def get_learningCategoryLabel(self, post):
-        return post.get_learning_category_display() if post.learning_category else ""
-
-    def get_courseStageLabel(self, post):
-        return post.get_course_stage_display() if post.course_stage else ""
-
-    def get_priceTypeLabel(self, post):
-        return post.get_price_type_display() if post.price_type else ""
-
-    def get_materialDifficultyLevelLabel(self, post):
-        if not post.material_difficulty_level:
-            return ""
-
-        return post.get_material_difficulty_level_display()
-
-    def get_materialDurationRangeLabel(self, post):
-        return get_material_duration_range_label(post.estimated_learning_minutes)
-
-    def get_commercialLabelLabel(self, post):
-        return post.get_commercial_label_display() if post.commercial_label else ""
-
-    def get_authorVerificationStatusLabel(self, post):
-        if not post.author_verification_status:
-            return ""
-
-        return post.get_author_verification_status_display()
-
-    def get_authorPublishedMaterialsCount(self, post):
-        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
-            return 0
-
-        if post.author_id:
-            return DriverZonePost.objects.filter(
-                kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-                status=DriverZonePostStatus.PUBLISHED,
-                published_at__lte=timezone.now(),
-                author_id=post.author_id,
-            ).count()
-
-        if not post.author_name:
-            return 0
-
-        return DriverZonePost.objects.filter(
-            kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            status=DriverZonePostStatus.PUBLISHED,
-            published_at__lte=timezone.now(),
-            author_name=post.author_name,
-            organization_name=post.organization_name,
-        ).count()
-
-    def get_employerVerificationStatusLabel(self, post):
-        if not post.employer_verification_status:
-            return ""
-
-        return post.get_employer_verification_status_display()
-
-    def get_jobOfferTypeLabel(self, post):
-        if not post.job_offer_type:
-            return ""
-
-        return post.get_job_offer_type_display()
-
-    def get_jobContractTypeLabel(self, post):
-        return post.get_job_contract_type_display() if post.job_contract_type else ""
-
-    def get_jobWorkModeLabel(self, post):
-        if not post.job_work_mode:
-            return ""
-
-        return post.get_job_work_mode_display()
-
-    def get_jobExperienceLevelLabel(self, post):
-        if not post.job_experience_level:
-            return ""
-
-        return post.get_job_experience_level_display()
-
-    def get_authorName(self, post):
-        if post.author_name:
-            return post.author_name
-
-        if post.author_id:
-            full_name = post.author.get_full_name().strip()
-            return full_name or post.author.email
-
-        return "Zespół Drively"
-
-
-class DriverZonePostListResponseSerializer(serializers.Serializer):
-    items = DriverZonePostSerializer(many=True)
-    totalCount = serializers.IntegerField(min_value=0)
