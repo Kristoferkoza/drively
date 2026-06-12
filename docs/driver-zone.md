@@ -114,7 +114,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `lib/api.ts` is now a server-only barrel for focused API modules under `lib/api/*`: list/post reads, user interactions, submissions, moderation and shared query-param builders. Keep new endpoints in the matching API module instead of growing the barrel.
 - `lib/actions.ts` is now a server-action barrel with explicit exports from focused modules under `lib/actions/*`: submissions, material interactions, saved job offers, content reports and moderation decisions. Keep parsing and revalidation helpers in the action submodules instead of growing the barrel.
 - `lib/searchParams.ts` parses paginated list filters from URL state.
-- `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
+- `lib/utils.ts` is now a small barrel with explicit exports from focused utility modules under `lib/utils/*`: filter option labels, price summaries, kind labels/icons, post href helpers and section/topic definitions. Keep new Driver Zone helpers in the matching utility module instead of growing the barrel.
 - `DriverZoneHubGrid`, `DriverZoneHubCard`, `DriverZoneTopicGrid`, `DriverZoneTopicCard`, `DriverZoneLegalAlertsSection` and `DriverZoneFeaturedSection` own the hub layout.
 - `DriverZoneGuideCard` and `DriverZoneMetricCard` own reusable shortcut/metric cards for thematic guide pages.
 - `DriverZoneMaterialComparison` owns the material-comparison shell and composes smaller `components/material-comparison/*` sections for the empty state, summary cards, mobile cards, desktop table and formatting helpers. Keep new comparison rows or actions in those section files instead of growing the shell again.
