@@ -4,12 +4,6 @@ import { useMemo, useState } from 'react';
 
 import { Edit, Plus } from 'lucide-react';
 
-import {
-    DatePickerFormField,
-    InputFormField,
-    SingleSelectFormField,
-    TextareaFormField,
-} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -30,11 +24,9 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
 
 import { createSchoolVehicle, updateSchoolVehicle } from '../lib/actions';
-import {
-    schoolVehicleFormSchema,
-    type SchoolVehicle,
-    type SchoolVehicleFormInput,
-} from '../lib/schemas';
+import { schoolVehicleFormSchema, type SchoolVehicle } from '../lib/schemas';
+import { VehicleFormFields } from './vehicle-dialog/VehicleFormFields';
+import { getVehicleFormDefaultValues } from './vehicle-dialog/vehicleFormDefaults';
 
 interface VehicleDialogProps {
     schoolUuid: string;
@@ -42,26 +34,6 @@ interface VehicleDialogProps {
     triggerLabel?: string;
     categories: LicenseCategory[];
 }
-
-const getCurrentYear = () => new Date().getFullYear();
-
-const getDefaultFormValues = (
-    schoolUuid: string,
-    vehicle?: SchoolVehicle,
-): SchoolVehicleFormInput => ({
-    schoolUuid,
-    vehicleUuid: vehicle?.uuid,
-    brand: vehicle?.brand ?? '',
-    model: vehicle?.model ?? '',
-    year: vehicle?.year ?? getCurrentYear(),
-    registrationNumber: vehicle?.registrationNumber ?? '',
-    licenseCategory: vehicle?.licenseCategory ?? 'B',
-    transmission: vehicle?.transmission ?? 'MANUAL',
-    status: vehicle?.status ?? 'ACTIVE',
-    inspectionValidUntil: vehicle?.inspectionValidUntil ?? '',
-    insuranceValidUntil: vehicle?.insuranceValidUntil ?? '',
-    serviceNotes: vehicle?.serviceNotes ?? '',
-});
 
 export const VehicleDialog = ({
     schoolUuid,
@@ -71,7 +43,7 @@ export const VehicleDialog = ({
 }: VehicleDialogProps) => {
     const [open, setOpen] = useState(false);
     const defaultFormValues = useMemo(
-        () => getDefaultFormValues(schoolUuid, vehicle),
+        () => getVehicleFormDefaultValues(schoolUuid, vehicle),
         [schoolUuid, vehicle],
     );
     const { form, formRef, handleSubmit, state, pending } =
@@ -132,101 +104,17 @@ export const VehicleDialog = ({
                             />
                         )}
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <InputFormField
-                                control={form.control}
-                                name="brand"
-                                label="Marka"
-                                placeholder="np. Toyota"
-                                required
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="model"
-                                label="Model"
-                                placeholder="np. Yaris"
-                                required
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="year"
-                                label="Rocznik"
-                                type="number"
-                                min={1950}
-                                max={2100}
-                                required
-                            />
-
-                            <InputFormField
-                                control={form.control}
-                                name="registrationNumber"
-                                label="Numer rejestracyjny"
-                                placeholder="np. KR 123AB"
-                            />
-
-                            <SingleSelectFormField
-                                control={form.control}
-                                name="licenseCategory"
-                                label="Kategoria prawa jazdy"
-                                options={categories.map((category) => ({
-                                    value: category.code,
-                                    label: `${category.code} · ${category.description}`,
-                                }))}
-                                showClearOption={false}
-                            />
-
-                            <SingleSelectFormField
-                                control={form.control}
-                                name="transmission"
-                                label="Skrzynia biegów"
-                                options={[
-                                    { value: 'MANUAL', label: 'Manualna' },
-                                    {
-                                        value: 'AUTOMATIC',
-                                        label: 'Automatyczna',
-                                    },
-                                ]}
-                                showClearOption={false}
-                            />
-
-                            <SingleSelectFormField
-                                control={form.control}
-                                name="status"
-                                label="Status"
-                                options={[
-                                    { value: 'ACTIVE', label: 'Aktywny' },
-                                    { value: 'SERVICE', label: 'Serwis' },
-                                    { value: 'RETIRED', label: 'Wycofany' },
-                                ]}
-                                showClearOption={false}
-                            />
-
-                            <DatePickerFormField
-                                control={form.control}
-                                name="inspectionValidUntil"
-                                label="Przegląd ważny do"
-                                placeholder="Wybierz datę przeglądu"
-                            />
-
-                            <DatePickerFormField
-                                control={form.control}
-                                name="insuranceValidUntil"
-                                label="Ubezpieczenie ważne do"
-                                placeholder="Wybierz datę ubezpieczenia"
-                            />
-                        </div>
-
-                        <TextareaFormField
+                        <VehicleFormFields
+                            categories={categories}
                             control={form.control}
-                            name="serviceNotes"
-                            label="Notatki serwisowe"
-                            placeholder="np. Najbliższy serwis, uwagi techniczne, historia napraw."
                         />
 
                         <DialogFooter>
-                            <Button type="submit" disabled={pending}>
+                            <Button
+                                type="submit"
+                                className="w-full sm:w-auto"
+                                disabled={pending}
+                            >
                                 {vehicle ? 'Zapisz zmiany' : 'Dodaj pojazd'}
                                 {pending && <Spinner />}
                             </Button>

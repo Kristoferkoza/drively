@@ -30,9 +30,7 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## School panel filters and forms
 
-- Refactor `src/app/(dashboard)/wyszukiwarka/szkoly/components/SchoolAdvancedFilters.tsx` toward the current pattern: search and key filters inline, secondary filters in a sheet, clear active-filter affordances.
 - Review school panel filters for students, staff, finances and exams; align them with the same responsive filter pattern where practical.
-- Split `src/app/(dashboard)/szkoly/[uuid]/pojazdy/components/VehicleDialog.tsx` into dialog shell, form fields, defaults and payload helpers.
 - Split `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx` into exception row, list and date helper modules.
 - Split `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx` into public data, contact and links sections.
 - Split `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx` into organization metadata and editable settings sections.

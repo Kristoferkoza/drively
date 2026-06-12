@@ -42,7 +42,7 @@ export const SchoolTopFilters = ({
             />
         </div>
 
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto] sm:items-center">
             <SingleSelect
                 label="Kategoria"
                 placeholder="Wybierz kategorię"
@@ -50,7 +50,7 @@ export const SchoolTopFilters = ({
                 options={categoryOptions}
                 value={kategoria}
                 onValueChange={onCategoryChange}
-                containerClassName="flex-1 min-w-0"
+                containerClassName="min-w-0"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
@@ -61,10 +61,12 @@ export const SchoolTopFilters = ({
                 options={sortByOptions}
                 value={sortowanie}
                 onValueChange={onSortChange}
-                containerClassName="w-30"
+                containerClassName="min-w-0"
             />
 
-            {advancedFilters}
+            <div className="justify-self-start sm:justify-self-end">
+                {advancedFilters}
+            </div>
         </div>
     </>
 );
