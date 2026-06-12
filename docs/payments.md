@@ -39,9 +39,26 @@ Wdrożony frontend obejmuje:
 29. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
 30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń operatora, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
 31. podział strony statusu płatności i zakładki profilu płatności na mniejsze komponenty oraz wspólne słowniki etykiet statusów w `src/lib/payments/labels.ts`,
-32. wspólną prezentację podglądu kodu promocyjnego w `PaymentPromotionCodePreviewCard`, używaną przez checkout planów, materiałów i kursów.
+32. wspólną prezentację podglądu kodu promocyjnego w `PaymentPromotionCodePreviewCard`, używaną przez checkout planów, materiałów i kursów,
+33. podział płatniczych schematów Zod na mniejsze moduły w `src/lib/payments/schemas/*` z jawnymi eksportami przez `src/lib/payments/schemas.ts`.
 
 Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+
+## Schematy płatności
+
+Centralny barrel `src/lib/payments/schemas.ts` zachowuje dotychczasowy kontrakt importów, ale eksportuje już wyłącznie jawne nazwy z mniejszych modułów domenowych:
+
+- `schemas/products.ts` - produkty, ceny i zgody checkoutu,
+- `schemas/policies.ts` - snapshoty polityk prowizji i opłat operatora,
+- `schemas/promotionCodes.ts` - kody promocyjne, ograniczenia, podgląd i realizacje,
+- `schemas/checkoutSessions.ts` - sesje checkoutu, statusy zamówienia i linie zamówienia,
+- `schemas/refunds.ts` - zwroty,
+- `schemas/billingDocuments.ts` - dokumenty sprzedaży,
+- `schemas/complaints.ts` - zgłoszenia i reklamacje płatnicze,
+- `schemas/access.ts` - uprawnienia, subskrypcje i podsumowanie dostępu,
+- `schemas/operations.ts` - staffowy monitoring operacyjny płatności.
+
+Nie używamy `export *` w barrelach. Nowe schematy powinny trafiać do pliku domenowego i zostać jawnie dopisane do `src/lib/payments/schemas.ts` oraz, jeśli są częścią publicznego kontraktu modułu, do `src/lib/payments/index.ts`.
 
 ## Checkout z frontendu
 
