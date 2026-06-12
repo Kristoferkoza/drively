@@ -129,3 +129,5 @@ The endpoint marks all unread notifications owned by the authenticated user as r
 ## Frontend contract
 
 The frontend currently renders platform notifications only. The response still includes `channels` and `deliveredChannels`, so the UI can later expose per-channel delivery state or user preferences without replacing the API contract.
+
+Driver Zone moderation decisions use the `driver_zone_submission` type. Job offer expiry reminders reuse the existing `deadline_reminder` type, link to `/strefa-kierowcy/moje-zgloszenia`, and are created by the `notify_expiring_driver_zone_job_offers` command.

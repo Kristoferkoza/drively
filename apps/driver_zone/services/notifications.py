@@ -1,3 +1,5 @@
+from django.utils import timezone
+
 from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
 from apps.users.models import (
     UserNotificationPriority,
@@ -74,4 +76,26 @@ def notify_driver_zone_submission_decision(*, post) -> None:
         action_url=DRIVER_ZONE_SUBMISSIONS_URL,
         action_label="Zobacz moje zgłoszenia",
         **payload,
+    )
+
+
+def notify_driver_zone_job_offer_expiring(*, post) -> None:
+    if not post.author_id:
+        return
+
+    expires_at = timezone.localtime(post.expires_at) if post.expires_at else None
+    expires_label = expires_at.strftime("%d.%m.%Y") if expires_at else "wkrótce"
+
+    create_user_notification(
+        user=post.author,
+        title="Oferta pracy wkrótce wygaśnie",
+        message=(
+            f"Oferta „{post.title}” wygaśnie {expires_label}. "
+            "Możesz odnowić ją z poziomu listy swoich zgłoszeń."
+        ),
+        notification_type=UserNotificationType.DEADLINE_REMINDER,
+        status=UserNotificationStatus.WARNING,
+        priority=UserNotificationPriority.MEDIUM,
+        action_url=DRIVER_ZONE_SUBMISSIONS_URL,
+        action_label="Odnów ofertę",
     )

@@ -188,6 +188,7 @@ class DriverZonePost(models.Model):
     )
     published_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
+    job_offer_expiry_notified_at = models.DateTimeField(null=True, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -317,6 +318,10 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "expires_at"),
                 name="dz_post_expiry_idx",
+            ),
+            models.Index(
+                fields=("kind", "status", "job_offer_expiry_notified_at"),
+                name="dz_post_job_exp_notif_idx",
             ),
             models.Index(
                 fields=("status", "kind", "rating_average"),

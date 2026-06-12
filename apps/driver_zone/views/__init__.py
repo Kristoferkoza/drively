@@ -1,4 +1,8 @@
-from .jobs import DriverZoneSavedJobOfferListView, DriverZoneSavedJobOfferView
+from .jobs import (
+    DriverZoneRenewJobOfferView,
+    DriverZoneSavedJobOfferListView,
+    DriverZoneSavedJobOfferView,
+)
 from .materials import (
     DriverZoneCompletedEducationalMaterialListView,
     DriverZoneCompletedEducationalMaterialView,
@@ -46,6 +50,7 @@ __all__ = [
     "DriverZonePostFilterOptionsView",
     "DriverZonePostKindListView",
     "DriverZonePostListView",
+    "DriverZoneRenewJobOfferView",
     "DriverZoneSavedEducationalMaterialListView",
     "DriverZoneSavedEducationalMaterialView",
     "DriverZoneSavedJobOfferListView",

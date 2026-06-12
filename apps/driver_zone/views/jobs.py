@@ -5,6 +5,10 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.driver_zone.selectors.posts import get_saved_job_offer_page
+from apps.driver_zone.services.job_offers import (
+    get_renewable_job_offer_for_user_or_404,
+    renew_job_offer,
+)
 from apps.driver_zone.services.saved_job_offers import (
     remove_saved_job_offer_for_user,
     save_job_offer_for_user,
@@ -46,4 +50,16 @@ class DriverZoneSavedJobOfferView(APIView):
     def delete(self, request, post_uuid):
         post = get_published_job_offer_or_404(post_uuid)
         remove_saved_job_offer_for_user(user=request.user, post=post)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DriverZoneRenewJobOfferView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, post_uuid):
+        post = get_renewable_job_offer_for_user_or_404(
+            post_uuid=post_uuid,
+            user=request.user,
+        )
+        renew_job_offer(post=post, actor=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)

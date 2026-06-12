@@ -366,6 +366,7 @@ def create_demo_driver_zone_posts(
                 "is_featured": item.get("is_featured", False),
                 "published_at": item.get("published_at"),
                 "expires_at": get_demo_driver_zone_post_expires_at(item),
+                "job_offer_expiry_notified_at": item.get("job_offer_expiry_notified_at"),
                 "reviewed_by": None
                 if status == DriverZonePostStatus.PENDING
                 else editorial_author,

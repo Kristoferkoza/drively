@@ -18,6 +18,7 @@ from apps.driver_zone.views import (
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
     DriverZonePostListView,
+    DriverZoneRenewJobOfferView,
     DriverZoneSavedEducationalMaterialListView,
     DriverZoneSavedEducationalMaterialView,
     DriverZoneSavedJobOfferListView,
@@ -70,6 +71,11 @@ urlpatterns = [
         "posts/<uuid:post_uuid>/saved-job-offer/",
         DriverZoneSavedJobOfferView.as_view(),
         name="driver-zone-saved-job-offer",
+    ),
+    path(
+        "posts/<uuid:post_uuid>/renew-job-offer/",
+        DriverZoneRenewJobOfferView.as_view(),
+        name="driver-zone-renew-job-offer",
     ),
     path(
         "educational-material-submissions/",

@@ -194,6 +194,7 @@ class DriverZoneModerationSubmissionSerializer(
     ctaClickCount = serializers.IntegerField(source="cta_click_count")
     tags = serializers.SerializerMethodField()
     statusHistory = serializers.SerializerMethodField()
+    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
 
@@ -297,6 +298,7 @@ class DriverZoneModerationSubmissionSerializer(
             "ctaClickCount",
             "tags",
             "statusHistory",
+            "expiresAt",
             "createdAt",
             "updatedAt",
         )
