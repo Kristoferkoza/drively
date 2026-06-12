@@ -1,12 +1,14 @@
 import { formatDateTime } from '@/lib/formatters/date';
 
-import type { DriverZoneSubmissionStatusHistory } from '../lib/schemas';
+import type {
+    DriverZoneSubmissionStatusHistory as DriverZoneSubmissionStatusHistoryItem,
+} from '../lib/schemas';
 
 interface DriverZoneSubmissionStatusHistoryProps {
-    items: DriverZoneSubmissionStatusHistory[];
+    items: DriverZoneSubmissionStatusHistoryItem[];
 }
 
-const getStatusChangeLabel = (item: DriverZoneSubmissionStatusHistory) => {
+const getStatusChangeLabel = (item: DriverZoneSubmissionStatusHistoryItem) => {
     if (!item.oldStatusLabel) return item.newStatusLabel;
 
     return `${item.oldStatusLabel} → ${item.newStatusLabel}`;
