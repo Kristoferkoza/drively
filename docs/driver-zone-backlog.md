@@ -81,10 +81,6 @@ Widok `Formalności` pokazuje wpisy po wyniku egzaminu, a seed zawiera poradnik 
 
 Praktyczny przewodnik, ale tylko z aktualizowanymi źródłami admina.
 
-### ⬜ 69. Przypomnienia dla kierowcy
-
-OC, przegląd, wymiana opon, badania, termin ważności prawa jazdy.
-
 ---
 
 ## 8. Moderacja i antyspam

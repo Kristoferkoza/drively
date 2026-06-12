@@ -10,6 +10,12 @@ export {
 } from './actions/materialInteractions';
 export { createJobAlert, deleteJobAlert, toggleJobAlert } from './actions/jobAlerts';
 export {
+    completeReminder,
+    createReminder,
+    deleteReminder,
+    toggleReminder,
+} from './actions/reminders';
+export {
     createLegalUpdateSubscription,
     deleteLegalUpdateSubscription,
     toggleLegalUpdateSubscription,

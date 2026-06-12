@@ -91,3 +91,8 @@ export const getLegalUpdateSubscriptionRevalidationPaths = (): string[] => [
     driverZoneRoutes.legalUpdates.format(),
     driverZoneRoutes.legalUpdateSubscriptions.format(),
 ];
+
+export const getReminderRevalidationPaths = (): string[] => [
+    driverZoneRoutes.afterPassing.format(),
+    driverZoneRoutes.driverReminders.format(),
+];

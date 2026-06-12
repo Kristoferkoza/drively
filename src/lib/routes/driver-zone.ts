@@ -9,6 +9,7 @@ export const driverZoneRoutes = {
     careerGuide: routePath('/strefa-kierowcy/kariera-kierowcy'),
     formalities: routePath('/strefa-kierowcy/formalnosci'),
     afterPassing: routePath('/strefa-kierowcy/po-zdaniu'),
+    driverReminders: routePath('/strefa-kierowcy/po-zdaniu/przypomnienia'),
     tools: routePath('/strefa-kierowcy/narzedzia'),
     materialComparison: routePath(
         '/strefa-kierowcy/narzedzia/porownywarka-materialow',

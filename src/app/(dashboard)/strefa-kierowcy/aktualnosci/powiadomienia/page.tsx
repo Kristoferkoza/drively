@@ -4,9 +4,10 @@ import { BellRing, PauseCircle, PlayCircle, Scale, Trash2 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-import type { SelectOption } from '@/components/select';
+import { SingleSelect, type SelectOption } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -46,22 +47,15 @@ const SubscriptionSelect = ({
     name,
     options,
 }: SubscriptionSelectProps) => (
-    <div className="space-y-2">
-        <Label htmlFor={name}>{label}</Label>
-        <select
-            id={name}
-            name={name}
-            className="border-input bg-background w-full rounded-md border px-4 py-3 shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-            defaultValue={ALL_OPTION_VALUE}
-        >
-            <option value={ALL_OPTION_VALUE}>Dowolnie</option>
-            {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                    {option.label}
-                </option>
-            ))}
-        </select>
-    </div>
+    <SingleSelect
+        id={name}
+        name={name}
+        label={label}
+        options={options}
+        placeholder="Dowolnie"
+        defaultValue={ALL_OPTION_VALUE}
+        clearOptionText="Dowolnie"
+    />
 );
 
 const getOptionLabel = (options: SelectOption[], value: string): string => {
@@ -182,12 +176,7 @@ const LegalUpdateSubscriptionCreateForm = ({
                         options={options.legalImpactLevels}
                     />
                     <div className="flex items-center gap-3 rounded-md border p-4">
-                        <input
-                            id="importantOnly"
-                            name="importantOnly"
-                            type="checkbox"
-                            className="size-4 rounded border"
-                        />
+                        <Checkbox id="importantOnly" name="importantOnly" />
                         <Label htmlFor="importantOnly" className="leading-relaxed">
                             Informuj tylko o ważnych alertach prawnych
                         </Label>

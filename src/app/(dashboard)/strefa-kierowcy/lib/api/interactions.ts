@@ -7,11 +7,13 @@ import {
     contentReportResponseSchema,
     driverZoneJobAlertSchema,
     driverZoneLegalUpdateSubscriptionSchema,
+    driverZoneReminderSchema,
     driverZonePostSchema,
     type ContentReportFormData,
     type ContentReportResponse,
     type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
+    type DriverZoneReminder,
     type DriverZonePost,
     type MaterialRatingFormData,
 } from '../schemas';
@@ -211,6 +213,52 @@ export const deleteLegalUpdateSubscriptionService = async (
         driverZoneApiPaths.legalUpdateSubscriptionDetail.format({
             subscriptionUuid,
         }),
+    );
+
+    if (!response.ok) throw response;
+};
+
+
+export interface DriverZoneReminderInput {
+    title: string;
+    reminderType?: string;
+    dueDate?: string;
+    notifyDaysBefore?: number;
+    repeatIntervalMonths?: number | null;
+    note?: string;
+    isActive?: boolean;
+    isCompleted?: boolean;
+}
+
+export const createReminderService = async (
+    input: DriverZoneReminderInput,
+): Promise<DriverZoneReminder> => {
+    const response = await api.post(driverZoneApiPaths.reminders.format(), input);
+
+    if (!response.ok) throw response;
+
+    return driverZoneReminderSchema.parse(await response.json());
+};
+
+export const updateReminderService = async (
+    reminderUuid: string,
+    input: Partial<DriverZoneReminderInput>,
+): Promise<DriverZoneReminder> => {
+    const response = await api.patch(
+        driverZoneApiPaths.reminderDetail.format({ reminderUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZoneReminderSchema.parse(await response.json());
+};
+
+export const deleteReminderService = async (
+    reminderUuid: string,
+): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.reminderDetail.format({ reminderUuid }),
     );
 
     if (!response.ok) throw response;

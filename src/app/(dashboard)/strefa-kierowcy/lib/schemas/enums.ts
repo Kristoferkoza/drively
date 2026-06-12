@@ -49,6 +49,10 @@ export {
     type DriverZoneSubmissionRejectionReason,
 } from './enums/moderation';
 export {
+    driverZoneReminderTypeSchema,
+    type DriverZoneReminderType,
+} from './enums/reminders';
+export {
     driverZoneContentFreshnessStatusSchema,
     driverZonePostKindSchema,
     driverZonePostSortSchema,

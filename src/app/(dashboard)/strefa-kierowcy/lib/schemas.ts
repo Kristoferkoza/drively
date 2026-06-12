@@ -21,6 +21,7 @@ export {
     driverZoneModerationActionSchema,
     driverZonePostKindSchema,
     driverZonePostSortSchema,
+    driverZoneReminderTypeSchema,
     driverZoneSubmissionModerationActionSchema,
     driverZoneSubmissionRejectionReasonSchema,
     type DriverZoneAuthorVerificationStatus,
@@ -45,6 +46,7 @@ export {
     type DriverZoneModerationAction,
     type DriverZonePostKind,
     type DriverZonePostSort,
+    type DriverZoneReminderType,
     type DriverZoneSubmissionModerationAction,
     type DriverZoneSubmissionRejectionReason,
 } from './schemas/enums';
@@ -66,6 +68,12 @@ export {
     type DriverZoneLegalUpdateSubscription,
     type DriverZoneLegalUpdateSubscriptionsResponse,
 } from './schemas/legalUpdateSubscriptions';
+export {
+    driverZoneReminderSchema,
+    driverZoneRemindersResponseSchema,
+    type DriverZoneReminder,
+    type DriverZoneRemindersResponse,
+} from './schemas/reminders';
 export {
     driverZoneModerationPostSchema,
     driverZoneModerationQueueResponseSchema,

@@ -4,7 +4,7 @@ import { BellRing, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
-import type { SelectOption } from '@/components/select';
+import { SingleSelect, type SelectOption } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,22 +32,15 @@ interface AlertSelectProps {
 }
 
 const AlertSelect = ({ label, name, options }: AlertSelectProps) => (
-    <div className="space-y-2">
-        <Label htmlFor={name}>{label}</Label>
-        <select
-            id={name}
-            name={name}
-            className="border-input bg-background w-full rounded-md border px-4 py-3 shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-            defaultValue={ALL_OPTION_VALUE}
-        >
-            <option value={ALL_OPTION_VALUE}>Dowolnie</option>
-            {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                    {option.label}
-                </option>
-            ))}
-        </select>
-    </div>
+    <SingleSelect
+        id={name}
+        name={name}
+        label={label}
+        options={options}
+        placeholder="Dowolnie"
+        defaultValue={ALL_OPTION_VALUE}
+        clearOptionText="Dowolnie"
+    />
 );
 
 const getOptionLabel = (options: SelectOption[], value: string): string => {

@@ -33,6 +33,8 @@ export const driverZoneApiPaths = {
     legalUpdateSubscriptionDetail: path(
         '/api/v1/driver-zone/legal-update-subscriptions/{subscriptionUuid}/',
     ),
+    reminders: path('/api/v1/driver-zone/reminders/'),
+    reminderDetail: path('/api/v1/driver-zone/reminders/{reminderUuid}/'),
     jobAlerts: path('/api/v1/driver-zone/job-alerts/'),
     jobAlertDetail: path('/api/v1/driver-zone/job-alerts/{alertUuid}/'),
     savedJobOffers: path('/api/v1/driver-zone/saved-job-offers/'),

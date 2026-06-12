@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { CarFront } from 'lucide-react';
+import { AlarmClock, CarFront } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -84,6 +84,12 @@ export default async function DriverZoneAfterPassingPage() {
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
+                <Button asChild size="sm" variant="outline">
+                    <Link href={driverZoneRoutes.driverReminders.format()}>
+                        <AlarmClock className="size-4 shrink-0" aria-hidden="true" />
+                        Przypomnienia
+                    </Link>
+                </Button>
                 <Button asChild size="sm" variant="outline">
                     <Link href={driverZoneRoutes.educationalMaterials.format()}>
                         Wszystkie materiały
