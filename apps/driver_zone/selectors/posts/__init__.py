@@ -13,8 +13,12 @@ from apps.driver_zone.selectors.posts.querysets import (
     published_driver_zone_posts,
 )
 from apps.driver_zone.selectors.posts.ranges import (
+    filter_date_range,
+    filter_datetime_range,
     filter_job_salary_range,
     filter_material_duration_range,
+    has_posts_in_date_range,
+    has_posts_in_datetime_range,
     has_posts_in_material_duration_range,
     has_posts_in_salary_range,
 )
@@ -61,6 +65,8 @@ __all__ = [
     "active_legal_alert_posts",
     "completed_educational_material_rows_for_user",
     "filter_driver_zone_posts",
+    "filter_date_range",
+    "filter_datetime_range",
     "filter_job_salary_range",
     "filter_material_duration_range",
     "get_choice_filter_options",
@@ -79,6 +85,8 @@ __all__ = [
     "get_saved_educational_material_page",
     "get_saved_job_offer_page",
     "get_user_driver_zone_submission_page",
+    "has_posts_in_date_range",
+    "has_posts_in_datetime_range",
     "has_posts_in_material_duration_range",
     "has_posts_in_salary_range",
     "pending_driver_zone_submissions_for_moderation",

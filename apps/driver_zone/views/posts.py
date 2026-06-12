@@ -50,6 +50,19 @@ class DriverZonePostListView(APIView):
                     "materialDurationRange",
                     "",
                 ),
+                author_verification_status=request.query_params.get(
+                    "authorVerificationStatus",
+                    "",
+                ),
+                published_at_range=request.query_params.get("publishedAtRange", ""),
+                effective_from_range=request.query_params.get(
+                    "effectiveFromRange",
+                    "",
+                ),
+                last_verified_at_range=request.query_params.get(
+                    "lastVerifiedAtRange",
+                    "",
+                ),
                 legal_scope=request.query_params.get("legalScope", ""),
                 legal_impact_level=request.query_params.get("legalImpactLevel", ""),
                 legal_alert_only=request.query_params.get("legalAlertOnly") == "true",

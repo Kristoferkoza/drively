@@ -115,6 +115,14 @@ class DriverZoneMaterialDurationRange(models.TextChoices):
     FROM_60 = "FROM_60", "powyżej 60 min"
 
 
+class DriverZoneDateRange(models.TextChoices):
+    LAST_7_DAYS = "LAST_7_DAYS", "Ostatnie 7 dni"
+    LAST_30_DAYS = "LAST_30_DAYS", "Ostatnie 30 dni"
+    LAST_90_DAYS = "LAST_90_DAYS", "Ostatnie 90 dni"
+    NEXT_30_DAYS = "NEXT_30_DAYS", "Następne 30 dni"
+    OLDER_THAN_90_DAYS = "OLDER_THAN_90_DAYS", "Starsze niż 90 dni"
+
+
 class DriverZoneCommercialLabel(models.TextChoices):
     PARTNER_MATERIAL = "PARTNER_MATERIAL", "Materiał partnera"
     EXTERNAL_OFFER = "EXTERNAL_OFFER", "Oferta zewnętrzna"

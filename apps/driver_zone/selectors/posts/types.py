@@ -19,6 +19,10 @@ class DriverZonePostFilters:
     price_type: str = ""
     material_difficulty_level: str = ""
     material_duration_range: str = ""
+    author_verification_status: str = ""
+    published_at_range: str = ""
+    effective_from_range: str = ""
+    last_verified_at_range: str = ""
     legal_scope: str = ""
     legal_impact_level: str = ""
     legal_alert_only: bool = False
@@ -60,6 +64,10 @@ class DriverZoneFilterOptions:
     price_types: Iterable[DriverZoneFilterOption]
     material_difficulty_levels: Iterable[DriverZoneFilterOption]
     material_duration_ranges: Iterable[DriverZoneFilterOption]
+    author_verification_statuses: Iterable[DriverZoneFilterOption]
+    published_at_ranges: Iterable[DriverZoneFilterOption]
+    effective_from_ranges: Iterable[DriverZoneFilterOption]
+    last_verified_at_ranges: Iterable[DriverZoneFilterOption]
     legal_scopes: Iterable[DriverZoneFilterOption]
     legal_impact_levels: Iterable[DriverZoneFilterOption]
     content_freshness_statuses: Iterable[DriverZoneFilterOption]

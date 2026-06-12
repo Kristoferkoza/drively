@@ -48,6 +48,22 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
         source="material_duration_ranges",
         many=True,
     )
+    authorVerificationStatuses = DriverZoneFilterOptionSerializer(
+        source="author_verification_statuses",
+        many=True,
+    )
+    publishedAtRanges = DriverZoneFilterOptionSerializer(
+        source="published_at_ranges",
+        many=True,
+    )
+    effectiveFromRanges = DriverZoneFilterOptionSerializer(
+        source="effective_from_ranges",
+        many=True,
+    )
+    lastVerifiedAtRanges = DriverZoneFilterOptionSerializer(
+        source="last_verified_at_ranges",
+        many=True,
+    )
     legalScopes = DriverZoneFilterOptionSerializer(
         source="legal_scopes",
         many=True,

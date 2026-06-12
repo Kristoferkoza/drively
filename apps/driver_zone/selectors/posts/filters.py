@@ -3,8 +3,10 @@ from uuid import UUID
 from django.db.models import Q, QuerySet
 
 from apps.driver_zone.choices import (
+    DriverZoneAuthorVerificationStatus,
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
+    DriverZoneDateRange,
     DriverZoneEmployerVerificationStatus,
     DriverZoneJobContractType,
     DriverZoneJobExperienceLevel,
@@ -27,6 +29,8 @@ from apps.driver_zone.selectors.posts.querysets import (
     published_driver_zone_posts,
 )
 from apps.driver_zone.selectors.posts.ranges import (
+    filter_date_range,
+    filter_datetime_range,
     filter_job_salary_range,
     filter_material_duration_range,
 )
@@ -75,6 +79,11 @@ def filter_driver_zone_posts(
             | Q(summary_for_professional_drivers__icontains=search)
             | Q(checked_by_name__icontains=search)
             | Q(checked_by_role__icontains=search)
+            | Q(author_role__icontains=search)
+            | Q(author_city__icontains=search)
+            | Q(author_school_name__icontains=search)
+            | Q(author_bio__icontains=search)
+            | Q(author_verification_status__icontains=search)
             | Q(job_offer_type__icontains=search)
             | Q(job_contract_type__icontains=search)
             | Q(job_requirements__icontains=search)
@@ -124,6 +133,32 @@ def filter_driver_zone_posts(
         queryset = filter_material_duration_range(
             queryset,
             filters.material_duration_range,
+        )
+
+    if filters.author_verification_status in DriverZoneAuthorVerificationStatus.values:
+        queryset = queryset.filter(
+            author_verification_status=filters.author_verification_status
+        )
+
+    if filters.published_at_range in DriverZoneDateRange.values:
+        queryset = filter_datetime_range(
+            queryset,
+            field_name="published_at",
+            date_range=filters.published_at_range,
+        )
+
+    if filters.effective_from_range in DriverZoneDateRange.values:
+        queryset = filter_date_range(
+            queryset,
+            field_name="effective_from",
+            date_range=filters.effective_from_range,
+        )
+
+    if filters.last_verified_at_range in DriverZoneDateRange.values:
+        queryset = filter_datetime_range(
+            queryset,
+            field_name="last_verified_at",
+            date_range=filters.last_verified_at_range,
         )
 
     if filters.legal_scope in DriverZoneLegalUpdateScope.values:
