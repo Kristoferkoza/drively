@@ -23,6 +23,8 @@ from apps.driver_zone.views import (
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
     DriverZonePostListView,
+    DriverZoneReminderDetailView,
+    DriverZoneReminderListCreateView,
     DriverZoneRenewJobOfferView,
     DriverZoneSavedEducationalMaterialListView,
     DriverZoneSavedEducationalMaterialView,
@@ -84,6 +86,16 @@ urlpatterns = [
         "legal-update-subscriptions/<uuid:subscription_uuid>/",
         DriverZoneLegalUpdateSubscriptionDetailView.as_view(),
         name="driver-zone-legal-update-subscription-detail",
+    ),
+    path(
+        "reminders/",
+        DriverZoneReminderListCreateView.as_view(),
+        name="driver-zone-reminder-list",
+    ),
+    path(
+        "reminders/<uuid:reminder_uuid>/",
+        DriverZoneReminderDetailView.as_view(),
+        name="driver-zone-reminder-detail",
     ),
     path(
         "job-alerts/",

@@ -8,6 +8,7 @@ from .models import (
     DriverZoneJobAlert,
     DriverZoneLegalUpdateSubscription,
     DriverZonePost,
+    DriverZoneReminder,
     DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
@@ -83,6 +84,31 @@ class DriverZoneLegalUpdateSubscriptionAdmin(admin.ModelAdmin):
         "updated_at",
     )
     search_fields = ("name", "city", "user__email")
+    readonly_fields = ("uuid", "created_at", "updated_at", "last_notified_at")
+
+
+
+
+@admin.register(DriverZoneReminder)
+class DriverZoneReminderAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "user",
+        "reminder_type",
+        "due_date",
+        "notify_days_before",
+        "is_active",
+        "completed_at",
+        "last_notified_at",
+    )
+    list_filter = (
+        "reminder_type",
+        "is_active",
+        "completed_at",
+        "due_date",
+        "last_notified_at",
+    )
+    search_fields = ("title", "note", "user__email")
     readonly_fields = ("uuid", "created_at", "updated_at", "last_notified_at")
 
 

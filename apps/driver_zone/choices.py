@@ -167,6 +167,15 @@ class DriverZoneContentFreshnessStatus(models.TextChoices):
     ARCHIVAL = "ARCHIVAL", "Archiwalne"
 
 
+class DriverZoneReminderType(models.TextChoices):
+    OC_INSURANCE = "OC_INSURANCE", "OC"
+    TECHNICAL_INSPECTION = "TECHNICAL_INSPECTION", "Przegląd techniczny"
+    TIRE_CHANGE = "TIRE_CHANGE", "Wymiana opon"
+    MEDICAL_EXAM = "MEDICAL_EXAM", "Badanie lekarskie"
+    LICENSE_EXPIRY = "LICENSE_EXPIRY", "Ważność prawa jazdy"
+    OTHER = "OTHER", "Inny termin"
+
+
 class DriverZonePostSort(models.TextChoices):
     NEWEST = "NEWEST", "Najnowsze"
     FEATURED = "FEATURED", "Polecane"

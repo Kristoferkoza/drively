@@ -3,6 +3,7 @@ from .job_alerts import DriverZoneJobAlert
 from .legal_update_subscriptions import DriverZoneLegalUpdateSubscription
 from .posts import DriverZonePost
 from .ratings import DriverZoneEducationalMaterialRating
+from .reminders import DriverZoneReminder
 from .reports import DriverZoneContentReport
 from .saved import (
     DriverZoneCompletedEducationalMaterial,
@@ -20,6 +21,7 @@ __all__ = [
     "DriverZoneJobAlert",
     "DriverZoneLegalUpdateSubscription",
     "DriverZonePost",
+    "DriverZoneReminder",
     "DriverZonePostStatusHistory",
     "DriverZoneSavedEducationalMaterial",
     "DriverZoneSavedJobOffer",

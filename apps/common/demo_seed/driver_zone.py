@@ -15,6 +15,7 @@ from apps.driver_zone.choices import (
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
+    DriverZoneReminderType,
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
@@ -22,6 +23,7 @@ from apps.driver_zone.models import (
     DriverZoneLegalUpdateSubscription,
     DriverZonePost,
     DriverZonePostStatusHistory,
+    DriverZoneReminder,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
 )
@@ -280,6 +282,55 @@ def create_demo_driver_zone_legal_update_subscriptions(*, users):
         )
 
 
+def create_demo_driver_zone_reminders(*, users, now):
+    demo_users = tuple(users)
+    if len(demo_users) < 3:
+        return
+
+    reminder_payloads = (
+        (
+            demo_users[0],
+            {
+                "title": "OC samochodu szkoleniowego",
+                "reminder_type": DriverZoneReminderType.OC_INSURANCE,
+                "due_date": (now + timedelta(days=10)).date(),
+                "notify_days_before": 14,
+                "repeat_interval_months": 12,
+                "note": "Przykładowy termin używany do prezentacji przypomnień kierowcy.",
+            },
+        ),
+        (
+            demo_users[1],
+            {
+                "title": "Przegląd techniczny auta",
+                "reminder_type": DriverZoneReminderType.TECHNICAL_INSPECTION,
+                "due_date": (now + timedelta(days=25)).date(),
+                "notify_days_before": 14,
+                "repeat_interval_months": 12,
+                "note": "Sprawdź termin w dowodzie rejestracyjnym albo aplikacji mObywatel.",
+            },
+        ),
+        (
+            demo_users[2],
+            {
+                "title": "Wymiana opon na zimowe",
+                "reminder_type": DriverZoneReminderType.TIRE_CHANGE,
+                "due_date": (now + timedelta(days=45)).date(),
+                "notify_days_before": 21,
+                "repeat_interval_months": 6,
+                "note": "Umów wizytę wcześniej, zanim pojawią się kolejki sezonowe.",
+            },
+        ),
+    )
+
+    for user, defaults in reminder_payloads:
+        DriverZoneReminder.objects.update_or_create(
+            user=user,
+            title=defaults["title"],
+            defaults=defaults,
+        )
+
+
 def create_demo_driver_zone_user_state(*, posts, users):
     demo_users = tuple(users)
     if len(demo_users) < 4:
@@ -476,4 +527,8 @@ def create_demo_driver_zone_posts(
         create_demo_driver_zone_job_alerts(users=tuple(user_state_users))
         create_demo_driver_zone_legal_update_subscriptions(
             users=tuple(user_state_users),
+        )
+        create_demo_driver_zone_reminders(
+            users=tuple(user_state_users),
+            now=now,
         )
