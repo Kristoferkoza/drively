@@ -1,0 +1,147 @@
+import type { ValidationResult } from '@/lib/actions';
+
+import {
+    contentReportFormSchema,
+    educationalMaterialSubmissionFormSchema,
+    jobOfferSubmissionFormSchema,
+    materialRatingFormSchema,
+    submissionModerationFormSchema,
+    type ContentReportFormData,
+    type EducationalMaterialSubmissionFormData,
+    type JobOfferSubmissionFormData,
+    type MaterialRatingFormData,
+    type SubmissionModerationFormData,
+} from '../schemas';
+import {
+    getBooleanValue,
+    getStringArrayValue,
+    getStringValue,
+} from './formData';
+
+export const getEducationalMaterialSubmissionInput = (
+    formData: FormData,
+): ValidationResult<EducationalMaterialSubmissionFormData> => {
+    const parsed = educationalMaterialSubmissionFormSchema.safeParse({
+        title: getStringValue(formData, 'title'),
+        excerpt: getStringValue(formData, 'excerpt'),
+        content: getStringValue(formData, 'content'),
+        authorName: getStringValue(formData, 'authorName'),
+        organizationName: getStringValue(formData, 'organizationName'),
+        externalUrl: getStringValue(formData, 'externalUrl'),
+        city: getStringValue(formData, 'city'),
+        licenseCategory: getStringValue(formData, 'licenseCategory'),
+        materialType: getStringValue(formData, 'materialType'),
+        learningCategory: getStringValue(formData, 'learningCategory'),
+        courseStage: getStringValue(formData, 'courseStage'),
+        priceType: getStringValue(formData, 'priceType'),
+        materialDifficultyLevel: getStringValue(
+            formData,
+            'materialDifficultyLevel',
+        ),
+        estimatedLearningMinutes: getStringValue(
+            formData,
+            'estimatedLearningMinutes',
+        ),
+        learningGoal: getStringValue(formData, 'learningGoal'),
+        practiceTasks: getStringValue(formData, 'practiceTasks'),
+        recommendedAfterProblem: getStringValue(
+            formData,
+            'recommendedAfterProblem',
+        ),
+        priceAmount: getStringValue(formData, 'priceAmount'),
+        priceCurrency: getStringValue(formData, 'priceCurrency'),
+        purchaseUrl: getStringValue(formData, 'purchaseUrl'),
+        isDrivelyIntermediated: getBooleanValue(
+            formData,
+            'isDrivelyIntermediated',
+        ),
+        commercialLabel: getStringValue(formData, 'commercialLabel'),
+        authorRole: getStringValue(formData, 'authorRole'),
+        authorCity: getStringValue(formData, 'authorCity'),
+        authorSchoolName: getStringValue(formData, 'authorSchoolName'),
+        authorUrl: getStringValue(formData, 'authorUrl'),
+        authorBio: getStringValue(formData, 'authorBio'),
+        tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getJobOfferSubmissionInput = (
+    formData: FormData,
+): ValidationResult<JobOfferSubmissionFormData> => {
+    const parsed = jobOfferSubmissionFormSchema.safeParse({
+        title: getStringValue(formData, 'title'),
+        excerpt: getStringValue(formData, 'excerpt'),
+        content: getStringValue(formData, 'content'),
+        organizationName: getStringValue(formData, 'organizationName'),
+        employerDescription: getStringValue(formData, 'employerDescription'),
+        employerWebsiteUrl: getStringValue(formData, 'employerWebsiteUrl'),
+        externalUrl: getStringValue(formData, 'externalUrl'),
+        contactEmail: getStringValue(formData, 'contactEmail'),
+        contactPhone: getStringValue(formData, 'contactPhone'),
+        city: getStringValue(formData, 'city'),
+        licenseCategory: getStringValue(formData, 'licenseCategory'),
+        jobOfferType: getStringValue(formData, 'jobOfferType'),
+        jobContractType: getStringValue(formData, 'jobContractType'),
+        jobRequirements: getStringValue(formData, 'jobRequirements'),
+        jobResponsibilities: getStringValue(formData, 'jobResponsibilities'),
+        jobWorkMode: getStringValue(formData, 'jobWorkMode'),
+        jobWorkSystem: getStringValue(formData, 'jobWorkSystem'),
+        jobSalary: getStringValue(formData, 'jobSalary'),
+        jobSalaryMin: getStringValue(formData, 'jobSalaryMin'),
+        jobSalaryMax: getStringValue(formData, 'jobSalaryMax'),
+        jobBenefits: getStringValue(formData, 'jobBenefits'),
+        jobApplicationDeadline: getStringValue(
+            formData,
+            'jobApplicationDeadline',
+        ),
+        isRemoteRecruitment: getBooleanValue(formData, 'isRemoteRecruitment'),
+        jobExperienceLevel: getStringValue(formData, 'jobExperienceLevel'),
+        tags: getStringArrayValue(formData, 'tags'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getSubmissionModerationInput = (
+    formData: FormData,
+): ValidationResult<SubmissionModerationFormData> => {
+    const parsed = submissionModerationFormSchema.safeParse({
+        rejectionReason: getStringValue(formData, 'rejectionReason'),
+        note: getStringValue(formData, 'note'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getContentReportInput = (
+    formData: FormData,
+): ValidationResult<ContentReportFormData> => {
+    const parsed = contentReportFormSchema.safeParse({
+        reason: getStringValue(formData, 'reason'),
+        note: getStringValue(formData, 'note'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const getMaterialRatingInput = (
+    formData: FormData,
+): ValidationResult<MaterialRatingFormData> => {
+    const parsed = materialRatingFormSchema.safeParse({
+        value: getStringValue(formData, 'value'),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};

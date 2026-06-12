@@ -112,6 +112,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `materialy/[postUuid]/page.tsx`, `aktualnosci/[postUuid]/page.tsx` and `praca/[postUuid]/page.tsx` render post details through `DriverZonePostDetailsPage`.
 - `lib/schemas.ts` is now a barrel for focused schemas under `lib/schemas/*`: enums, shared filter options, public post payloads, submission forms, moderation payloads and submission validation helpers. Keep new Driver Zone contracts in the matching file instead of growing the barrel.
 - `lib/api.ts` is now a server-only barrel for focused API modules under `lib/api/*`: list/post reads, user interactions, submissions, moderation and shared query-param builders. Keep new endpoints in the matching API module instead of growing the barrel.
+- `lib/actions.ts` is now a server-action barrel with explicit exports from focused modules under `lib/actions/*`: submissions, material interactions, saved job offers, content reports and moderation decisions. Keep parsing and revalidation helpers in the action submodules instead of growing the barrel.
 - `lib/searchParams.ts` parses paginated list filters from URL state.
 - `lib/utils.ts` owns labels, icons, badge variants, route hrefs and section definitions.
 - `DriverZoneHubGrid`, `DriverZoneHubCard`, `DriverZoneTopicGrid`, `DriverZoneTopicCard`, `DriverZoneLegalAlertsSection` and `DriverZoneFeaturedSection` own the hub layout.
