@@ -33,10 +33,6 @@ Aktualności mają jawny zakres `krajowe/lokalne`, miasto i filtr zakresu. Do do
 
 Użytkownik może zapisać się na powiadomienia typu: „informuj mnie o zmianach dotyczących kat. B” albo „informuj mnie o zmianach dla kierowców zawodowych”.
 
-### 🟡 31. Słownik pojęć
-
-Widok `Formalności` zawiera statyczny słownik podstawowych pojęć, m.in. PKK, WORD, OSK, egzamin wewnętrzny, egzamin państwowy i kod 95. Do domknięcia zostaje edytowalna baza słownikowa albo osobny typ treści, który pozwoli redakcji rozwijać definicje bez zmiany kodu.
-
 ### 🟡 32. Poradniki formalne
 
 Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dokumentów oraz działań po wyniku egzaminu. Seed zawiera wpisy redakcyjne o PKK, zapisie na egzamin, zdanym i niezdanym egzaminie oraz formalne checklisty. Do domknięcia zostaje poradnik zmiany szkoły jazdy i ewentualne głębsze powiązanie z dokumentami kursanta.

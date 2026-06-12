@@ -9,17 +9,14 @@ import { Button } from '@/components/ui/button';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
-import { getDriverZonePosts } from '../lib/api';
+import { getDriverZoneGlossaryTerms, getDriverZonePosts } from '../lib/api';
 import { getDriverZoneSectionByKind } from '../lib/utils';
 import { FormalityContentSections } from './components/FormalityContentSections';
 import { FormalityGlossarySection } from './components/FormalityGlossarySection';
 import { FormalityShortcutsSection } from './components/FormalityShortcutsSection';
 import { FormalitySummarySection } from './components/FormalitySummarySection';
 import { FormalityUsageNotice } from './components/FormalityUsageNotice';
-import {
-    formalityShortcuts,
-    glossaryItems,
-} from './components/formalityGuideData';
+import { formalityShortcuts } from './components/formalityGuideData';
 
 export const metadata: Metadata = {
     title: 'Formalności - Strefa kierowcy',
@@ -30,38 +27,44 @@ export const metadata: Metadata = {
 export default async function DriverZoneFormalitiesPage() {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const legalSection = getDriverZoneSectionByKind('LEGAL_UPDATE');
-    const [formalLegalUpdates, formalChecklists, pkkUpdates, resultUpdates] =
-        await Promise.all([
-            getDriverZonePosts({
-                kind: 'LEGAL_UPDATE',
-                tag: 'formalnosci',
-                sort: 'NEWEST',
-                limit: 3,
-                offset: 0,
-            }),
-            getDriverZonePosts({
-                kind: 'EDUCATIONAL_MATERIAL',
-                tag: 'formalnosci',
-                materialType: 'CHECKLIST',
-                sort: 'FEATURED',
-                limit: 3,
-                offset: 0,
-            }),
-            getDriverZonePosts({
-                kind: 'LEGAL_UPDATE',
-                tag: 'pkk',
-                sort: 'NEWEST',
-                limit: 2,
-                offset: 0,
-            }),
-            getDriverZonePosts({
-                kind: 'LEGAL_UPDATE',
-                tag: 'po-egzaminie',
-                sort: 'NEWEST',
-                limit: 2,
-                offset: 0,
-            }),
-        ]);
+    const [
+        formalLegalUpdates,
+        formalChecklists,
+        pkkUpdates,
+        resultUpdates,
+        glossaryItems,
+    ] = await Promise.all([
+        getDriverZonePosts({
+            kind: 'LEGAL_UPDATE',
+            tag: 'formalnosci',
+            sort: 'NEWEST',
+            limit: 3,
+            offset: 0,
+        }),
+        getDriverZonePosts({
+            kind: 'EDUCATIONAL_MATERIAL',
+            tag: 'formalnosci',
+            materialType: 'CHECKLIST',
+            sort: 'FEATURED',
+            limit: 3,
+            offset: 0,
+        }),
+        getDriverZonePosts({
+            kind: 'LEGAL_UPDATE',
+            tag: 'pkk',
+            sort: 'NEWEST',
+            limit: 2,
+            offset: 0,
+        }),
+        getDriverZonePosts({
+            kind: 'LEGAL_UPDATE',
+            tag: 'po-egzaminie',
+            sort: 'NEWEST',
+            limit: 2,
+            offset: 0,
+        }),
+        getDriverZoneGlossaryTerms(),
+    ]);
 
     return (
         <div className="space-y-6">

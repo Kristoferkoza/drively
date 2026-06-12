@@ -19,11 +19,6 @@ export interface FormalityShortcut {
     badge: string;
 }
 
-export interface FormalityGlossaryItem {
-    term: string;
-    description: string;
-}
-
 const createMaterialHref = (params: Record<string, string>) =>
     appendQueryString(
         driverZoneRoutes.educationalMaterials.format(),
@@ -75,38 +70,5 @@ export const formalityShortcuts: FormalityShortcut[] = [
         icon: RefreshCw,
         color: 'yellow',
         badge: 'Co dalej?',
-    },
-];
-
-export const glossaryItems: FormalityGlossaryItem[] = [
-    {
-        term: 'PKK',
-        description:
-            'Profil kandydata na kierowcę. Łączy dane kursanta, urzędu, szkoły jazdy i ośrodka egzaminowania.',
-    },
-    {
-        term: 'WORD',
-        description:
-            'Wojewódzki ośrodek ruchu drogowego, czyli miejsce egzaminów państwowych.',
-    },
-    {
-        term: 'OSK',
-        description:
-            'Ośrodek szkolenia kierowców. W Drively to szkoła jazdy, która prowadzi kurs i jazdy.',
-    },
-    {
-        term: 'Egzamin wewnętrzny',
-        description:
-            'Sprawdzenie gotowości w szkole jazdy przed dopuszczeniem do egzaminu państwowego.',
-    },
-    {
-        term: 'Egzamin państwowy',
-        description:
-            'Egzamin w WORD, zwykle podzielony na część teoretyczną i praktyczną.',
-    },
-    {
-        term: 'Kod 95',
-        description:
-            'Oznaczenie kwalifikacji zawodowych kierowcy, ważne przy planowaniu pracy w transporcie zawodowym.',
     },
 ];

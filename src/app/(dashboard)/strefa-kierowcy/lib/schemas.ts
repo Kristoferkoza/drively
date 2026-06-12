@@ -49,6 +49,12 @@ export {
     type DriverZoneSubmissionRejectionReason,
 } from './schemas/enums';
 export {
+    driverZoneGlossaryTermSchema,
+    driverZoneGlossaryTermsResponseSchema,
+    type DriverZoneGlossaryTerm,
+    type DriverZoneGlossaryTermsResponse,
+} from './schemas/glossary';
+export {
     driverZoneModerationPostSchema,
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationReportSchema,
