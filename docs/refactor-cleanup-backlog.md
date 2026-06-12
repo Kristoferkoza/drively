@@ -37,8 +37,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Theory learning
 
-- Split `src/app/(dashboard)/teoria/egzamin-probny/hooks/useExamSession.ts` into timer, answer management and question-navigation helpers.
-- Split `src/app/(dashboard)/teoria/components/TheoryPracticeResultSummary.tsx` into focused result cards and section components.
 - Review `src/app/(dashboard)/teoria/components/payments/TheoryAccessCard.tsx`; split access state, plan list and checkout CTA if theory monetization grows.
 - Manually test theory practice and trial-exam flows on mobile widths, including long question text and answer explanations.
 

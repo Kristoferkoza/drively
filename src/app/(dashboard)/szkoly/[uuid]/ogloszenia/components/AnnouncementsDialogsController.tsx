@@ -24,7 +24,6 @@ export const AnnouncementsDialogsController = ({
         handleDeleteSuccess,
         handleEditSuccess,
         handleTogglePin,
-        openDeleteDialog,
         openEditDialog,
         openViewDialog,
         setActiveDialog,

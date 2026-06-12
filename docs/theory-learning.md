@@ -47,9 +47,9 @@ Backend data is normalized: a question can belong to multiple driving license ca
 
 Quick review, mistakes and category practice use a small set of shared building blocks:
 
-- `useTheoryPracticeFlow()` owns the client state machine: current question, selected answer, pending state, backend result, error, restart, next-question handling and final review items. Use `mode: { type: 'feedback' }` when the user should see immediate feedback before moving on, and `mode: { type: 'summary' }` when the mode should behave like a short untimed exam with a final review.
+- `useTheoryPracticeFlow()` owns the client state machine for untimed modes: current question, selected answer, pending state, backend result, error, restart, next-question handling and final review items. Use `mode: { type: 'feedback' }` when the user should see immediate feedback before moving on, and `mode: { type: 'summary' }` when the mode should behave like a short untimed exam with a final review.
 - `TheoryPracticeSessionView` owns the repeated question UI shell: question card, badges slot, answer options, error message, optional feedback panel and action row.
-- `TheoryPracticeResultSummary` owns final score/review cards for summary-style modes.
+- `TheoryPracticeResultSummary` owns the final summary shell. Keep metrics, review items and action buttons in `components/practice-result-summary/*` instead of growing the shell component.
 - `TheoryPracticeEmptyState` owns the repeated empty/error copy for practice modes and delegates the visual layout to the shared `EmptyState` component.
 
 Mode-specific clients should keep only copy, links, metadata badges, submit action wiring and routing locally. Shared answer labels and scope labels live in `lib/question-format.ts`.
@@ -73,6 +73,16 @@ Answer options should stay visually consistent across all theory flows:
 - keep answer option cards full-width, rounded and keyboard-focusable.
 
 The timed trial exam still uses `ExamAnswerOption` because it needs native radio semantics and strict disabling during timed phases. It imports the same `AnswerOptionKey`, so visual changes to the answer marker should be made once in `components/AnswerOptionKey.tsx`.
+
+## Timed trial exam session state
+
+`useExamSession()` is the public hook consumed by the trial exam client, but its internal responsibilities are split:
+
+- `hooks/exam-session/useExamSessionLifecycle.ts` restores or creates the active session, keeps local loading/error state and synchronizes the active session id in storage,
+- `hooks/exam-session/useExamAnswerSubmission.ts` owns selected answer state, submit locking, answer reset after question changes and automatic empty submission when the question or global timer expires,
+- `useExamClock()` continues to calculate the current question, phase, countdowns and progress from the session payload.
+
+Keep new trial-exam behavior in those focused helpers instead of adding more state branches directly to `useExamSession()`.
 
 ## Feedback panels
 

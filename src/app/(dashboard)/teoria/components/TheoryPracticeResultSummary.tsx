@@ -1,12 +1,6 @@
-import type { ReactNode } from 'react';
-import Link from 'next/link';
-
-import { CheckCircle2, RotateCcw, Trophy, XCircle } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
-import { MetricTile, MetricTileGrid } from '@/components/metrics';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -15,62 +9,18 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { calculatePercent, formatPercent } from '@/lib/formatters/number';
+import { TheoryPracticeResultActions } from './practice-result-summary/TheoryPracticeResultActions';
+import { TheoryPracticeResultMetrics } from './practice-result-summary/TheoryPracticeResultMetrics';
+import { TheoryPracticeResultReviewList } from './practice-result-summary/TheoryPracticeResultReviewList';
+import { getTheoryPracticeSummary } from './practice-result-summary/summaryHelpers';
+import type {
+    TheoryPracticeResult,
+    TheoryPracticeResultQuestion,
+    TheoryPracticeResultSummaryItem,
+    TheoryPracticeResultSummaryProps,
+} from './practice-result-summary/types';
 
-import { getTheoryQuestionAnswerLabel } from '../lib/question-format';
-
-interface TheoryPracticeResultQuestion<TAnswer extends string> {
-    sourceQuestionId: string;
-    text: string;
-    options: Array<{
-        key: TAnswer;
-        label: string;
-    }>;
-}
-
-interface TheoryPracticeResult<TAnswer extends string> {
-    isCorrect: boolean;
-    selectedAnswer: TAnswer;
-    correctAnswer: TAnswer;
-}
-
-export interface TheoryPracticeResultSummaryItem<
-    TQuestion extends TheoryPracticeResultQuestion<TAnswer>,
-    TAnswer extends string,
-    TResult extends TheoryPracticeResult<TAnswer>,
-> {
-    question: TQuestion;
-    result: TResult;
-}
-
-interface TheoryPracticeResultSummaryProps<
-    TQuestion extends TheoryPracticeResultQuestion<TAnswer>,
-    TAnswer extends string,
-    TResult extends TheoryPracticeResult<TAnswer>,
-> {
-    title: string;
-    description: ReactNode;
-    modeLabel: string;
-    items: TheoryPracticeResultSummaryItem<TQuestion, TAnswer, TResult>[];
-    backHref: string;
-    backLabel?: string;
-    restartLabel?: string;
-    onRestart: () => void;
-}
-
-const getSummary = <
-    TQuestion extends TheoryPracticeResultQuestion<TAnswer>,
-    TAnswer extends string,
-    TResult extends TheoryPracticeResult<TAnswer>,
->(
-    items: TheoryPracticeResultSummaryItem<TQuestion, TAnswer, TResult>[],
-) => {
-    const correctAnswers = items.filter((item) => item.result.isCorrect).length;
-    const totalAnswers = items.length;
-    const score = calculatePercent(correctAnswers, totalAnswers);
-
-    return { correctAnswers, totalAnswers, score };
-};
+export type { TheoryPracticeResultSummaryItem };
 
 export const TheoryPracticeResultSummary = <
     TQuestion extends TheoryPracticeResultQuestion<TAnswer>,
@@ -86,7 +36,8 @@ export const TheoryPracticeResultSummary = <
     restartLabel = 'Uruchom ponownie',
     onRestart,
 }: TheoryPracticeResultSummaryProps<TQuestion, TAnswer, TResult>) => {
-    const { correctAnswers, totalAnswers, score } = getSummary(items);
+    const { correctAnswers, totalAnswers, score } =
+        getTheoryPracticeSummary(items);
 
     return (
         <Card className="rounded-lg shadow-sm">
@@ -104,104 +55,21 @@ export const TheoryPracticeResultSummary = <
             </CardHeader>
 
             <CardContent className="space-y-5">
-                <MetricTileGrid className="sm:grid-cols-3 xl:grid-cols-3">
-                    <MetricTile
-                        variant="bordered"
-                        label="Poprawne"
-                        value={`${correctAnswers}/${totalAnswers}`}
-                        valueClassName="text-2xl font-bold tabular-nums"
-                    />
-                    <MetricTile
-                        variant="bordered"
-                        label="Wynik"
-                        value={formatPercent(score)}
-                        valueClassName="text-2xl font-bold tabular-nums"
-                    />
-                    <MetricTile
-                        variant="bordered"
-                        label="Tryb"
-                        value={modeLabel}
-                        valueClassName="text-lg font-bold"
-                    />
-                </MetricTileGrid>
+                <TheoryPracticeResultMetrics
+                    correctAnswers={correctAnswers}
+                    totalAnswers={totalAnswers}
+                    score={score}
+                    modeLabel={modeLabel}
+                />
 
-                <div className="space-y-3">
-                    {items.map((item, index) => {
-                        const isCorrect = item.result.isCorrect;
-                        const Icon = isCorrect ? CheckCircle2 : XCircle;
-                        const selectedLabel = getTheoryQuestionAnswerLabel(
-                            item.question,
-                            item.result.selectedAnswer,
-                        );
-                        const correctLabel = getTheoryQuestionAnswerLabel(
-                            item.question,
-                            item.result.correctAnswer,
-                        );
+                <TheoryPracticeResultReviewList items={items} />
 
-                        return (
-                            <div
-                                key={item.question.sourceQuestionId}
-                                className="rounded-lg border p-4"
-                            >
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="flex min-w-0 items-start gap-3">
-                                        <BgIcon
-                                            icon={Icon}
-                                            color={isCorrect ? 'green' : 'red'}
-                                            className="size-10 shrink-0"
-                                            iconClassName="size-5"
-                                        />
-                                        <div className="min-w-0 space-y-2">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <Badge
-                                                    variant={
-                                                        isCorrect
-                                                            ? 'success'
-                                                            : 'destructive'
-                                                    }
-                                                >
-                                                    {isCorrect
-                                                        ? 'Poprawna'
-                                                        : 'Błędna'}
-                                                </Badge>
-                                                <Badge showIcon={false}>
-                                                    Pytanie {index + 1}/
-                                                    {totalAnswers}
-                                                </Badge>
-                                            </div>
-                                            <p className="leading-snug font-bold">
-                                                {item.question.text}
-                                            </p>
-                                            <p className="text-muted-foreground text-sm">
-                                                Twoja odpowiedź:{' '}
-                                                <strong>{selectedLabel}</strong>
-                                                {!isCorrect && (
-                                                    <>
-                                                        {' '}
-                                                        · poprawna:{' '}
-                                                        <strong>
-                                                            {correctLabel}
-                                                        </strong>
-                                                    </>
-                                                )}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                <div className="flex flex-wrap justify-end gap-2">
-                    <Button variant="outline" onClick={onRestart}>
-                        {restartLabel}
-                        <RotateCcw className="size-4 shrink-0" />
-                    </Button>
-                    <Button asChild>
-                        <Link href={backHref}>{backLabel}</Link>
-                    </Button>
-                </div>
+                <TheoryPracticeResultActions
+                    backHref={backHref}
+                    backLabel={backLabel}
+                    restartLabel={restartLabel}
+                    onRestart={onRestart}
+                />
             </CardContent>
         </Card>
     );
