@@ -21,6 +21,18 @@ The temporary `.tmp/` directory is ignored by Git and can be removed safely.
 - discriminated status mappings should handle every union member explicitly, including nullable backend fields,
 - native choice/date/time controls should not be reintroduced in feature code; use shared UI primitives such as `Checkbox`, `Radio`, `DatePicker` and `TimeInput`.
 
+
+## Manual responsive checks
+
+Run the automated checks first, then manually review visible UI changes on mobile and tablet widths before merging larger refactors. Keep the check focused on the changed domain, but use these baseline areas when a refactor touches shared layout, filters or cards:
+
+- Driver Zone hub, list pages, post cards, post details, comparison table and submission forms.
+- Payment status page, profile payment tab, course checkout and promotion-code flows.
+- School-panel tables and dense cards, especially finances, exams, students, staff and vehicles.
+- Theory practice and trial-exam flows, including long question text and answer explanations.
+
+When a change introduces or materially changes user-visible states that are hard to verify manually, expand backend seed/demo data in the same patch so local testing and project demos stay representative.
+
 ## Current test scope
 
 The first test batch covers code that is deterministic and independent from React rendering:

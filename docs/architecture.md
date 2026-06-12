@@ -101,6 +101,8 @@ The lint configuration intentionally enforces a few project-specific conventions
 - Dynamic form rows should use React Hook Form field arrays and dotted `FormData` names, not separate local collections serialized into JSON hidden inputs. Server actions should rebuild the array shape and validate it with the same Zod schema.
 - Zod schemas should not use deprecated chained string formats such as `z.string().email()`, `z.string().url()` or `z.string().uuid()`.
 - Barrel files must not use `export *`; list all exported names explicitly, including type-only exports with inline `type` specifiers.
+- Do not add compatibility-only route aliases, service wrappers or fallback code paths when one current implementation is enough; remove stale compatibility shims instead of documenting them as supported behavior.
+- Review shared components above roughly 180 lines before adding new behavior. Generic primitives should stay generic, while domain copy and domain decisions belong in route-level or domain-level components.
 - `eslint-disable` comments are treated as code debt and must stay useful; unused disable directives fail lint.
 
 ## Local development port
