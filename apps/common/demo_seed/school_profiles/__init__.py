@@ -1,0 +1,16 @@
+from .archived import ARCHIVED_SCHOOLS
+from .warsaw_extended import WARSAW_EXTENDED_SCHOOLS
+from .warsaw_primary import WARSAW_PRIMARY_SCHOOLS
+
+SCHOOLS = [
+    *WARSAW_PRIMARY_SCHOOLS,
+    *WARSAW_EXTENDED_SCHOOLS,
+    *ARCHIVED_SCHOOLS,
+]
+
+__all__ = [
+    "ARCHIVED_SCHOOLS",
+    "SCHOOLS",
+    "WARSAW_EXTENDED_SCHOOLS",
+    "WARSAW_PRIMARY_SCHOOLS",
+]

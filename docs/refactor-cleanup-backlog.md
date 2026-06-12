@@ -7,13 +7,8 @@ Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym za
 - [ ] Uporządkować `apps/payments/entitlements.py`, jeśli zacznie rosnąć przy kolejnych typach dostępów; wydzielić wtedy granty, statusy dostępu i zapytania dostępowe.
 - [ ] Rozważyć dalsze rozbicie `tests/payments/test_checkout_promotions.py`, jeśli przy kolejnych funkcjach przekroczy zakres kodów rabatowych i bonusów.
 
-## Backend Strefy kierowcy
-
-
 ## Seed demo
 
-- [ ] Uporządkować `apps/common/demo_seed/school_profiles.py`, dzieląc dane profili szkół od helperów/fabryk.
-- [ ] Uporządkować `apps/schools/management/commands/seed_school_course_offers.py`, żeby dane ofert kursów nie były wymieszane z logiką komendy.
 - [ ] Przejrzeć `apps/common/demo_seed/runner.py` i ograniczyć jego odpowiedzialność do orkiestracji seedowania.
 - [ ] Rozbudować seed płatności o więcej wariantów statusów checkoutu, dokumentów sprzedaży, reklamacji, zwrotów, subskrypcji, payoutów i kodów promocyjnych.
 - [ ] Rozbudować seed Strefy kierowcy o więcej materiałów premium, ofert pracy, aktualności prawnych, zgłoszeń do moderacji i stanów użytkownika.
