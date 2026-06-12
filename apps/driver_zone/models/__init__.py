@@ -1,3 +1,4 @@
+from .glossary import DriverZoneGlossaryTerm
 from .posts import DriverZonePost
 from .ratings import DriverZoneEducationalMaterialRating
 from .reports import DriverZoneContentReport
@@ -13,6 +14,7 @@ __all__ = [
     "DriverZoneCompletedEducationalMaterial",
     "DriverZoneContentReport",
     "DriverZoneEducationalMaterialRating",
+    "DriverZoneGlossaryTerm",
     "DriverZonePost",
     "DriverZonePostStatusHistory",
     "DriverZoneSavedEducationalMaterial",

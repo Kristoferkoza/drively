@@ -6,6 +6,7 @@ from apps.driver_zone.views import (
     DriverZoneContentReportView,
     DriverZoneEducationalMaterialRatingView,
     DriverZoneEducationalMaterialSubmissionView,
+    DriverZoneGlossaryTermListView,
     DriverZoneJobOfferSubmissionView,
     DriverZoneModerationReportQueueView,
     DriverZoneModerationResolveReportsView,
@@ -28,6 +29,11 @@ from apps.driver_zone.views import (
 
 urlpatterns = [
     path("posts/", DriverZonePostListView.as_view(), name="driver-zone-post-list"),
+    path(
+        "glossary/",
+        DriverZoneGlossaryTermListView.as_view(),
+        name="driver-zone-glossary",
+    ),
     path(
         "posts/<uuid:post_uuid>/",
         DriverZonePostDetailView.as_view(),

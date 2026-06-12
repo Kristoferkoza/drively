@@ -8,7 +8,7 @@ Post selectors are split under `apps/driver_zone/selectors/posts/`: public query
 
 Views are split under `apps/driver_zone/views/`: post listing/details/CTA redirects live in `posts.py`, saved/completed/rating material actions in `materials.py`, saved job-offer actions in `jobs.py`, user submissions in `submissions.py`, reports and report moderation in `reports.py`, moderation stats/submission queues in `moderation.py`, filter/kind options in `options.py` and shared response helpers in `helpers.py`. Keep `apps.driver_zone.views` as the public import surface for URL configuration.
 
-Models are split under `apps/driver_zone/models/`: tags live in `tags.py`, the shared post model in `posts.py`, content reports in `reports.py`, saved/completed user relations in `saved.py`, material ratings in `ratings.py` and post status audit entries in `status_history.py`. Keep `apps.driver_zone.models` as the public import surface so migrations, tests and application code do not import from deep model modules.
+Models are split under `apps/driver_zone/models/`: tags live in `tags.py`, the shared post model in `posts.py`, editable glossary terms in `glossary.py`, content reports in `reports.py`, saved/completed user relations in `saved.py`, material ratings in `ratings.py` and post status audit entries in `status_history.py`. Keep `apps.driver_zone.models` as the public import surface so migrations, tests and application code do not import from deep model modules.
 
 ## Content model
 
@@ -31,6 +31,10 @@ Posts have a moderation status:
 - `ARCHIVED` - hidden without deleting historical data.
 
 Published content is exposed through read-only list/detail endpoints, while user-submitted educational materials and job offers enter the same model with `PENDING` status. Posts can also carry optional `license_category`, `city` and normalized `DriverZoneTag` values so list pages can expose consistent filters without parsing free-form content. Legal-update search checks scope, impact level, audience summaries and editorial verification fields. Job-offer search also checks employer metadata, contract type, benefits, requirements, responsibilities, work system, experience level and salary summaries. Salary filtering uses numeric min/max values instead of parsing the visible salary summary.
+
+## Formality glossary
+
+`DriverZoneGlossaryTerm` stores editable dictionary entries for the `Formalności` page. Each term has a stable slug, short public definition, optional longer explanation, category, optional source link, active flag and ordering value. The public endpoint `GET /api/v1/driver-zone/glossary/` returns only active terms ordered by `order` and `term`, so editorial users can extend the glossary from Django admin without changing frontend code. Demo seed populates core driving-course terms such as PKK, WORD, OSK, internal/state exams, kod 95 and professional-driver profile terms.
 
 ## Product analytics
 

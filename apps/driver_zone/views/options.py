@@ -2,14 +2,26 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.driver_zone.selectors.glossary import get_active_driver_zone_glossary_terms
 from apps.driver_zone.selectors.posts import get_driver_zone_filter_options
 from apps.driver_zone.serializers import (
+    DriverZoneGlossaryTermListSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZoneSubmissionLimitStatusListSerializer,
     get_driver_zone_kind_payload,
 )
 from apps.driver_zone.services.publication import get_submission_limit_statuses
+
+
+class DriverZoneGlossaryTermListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        serializer = DriverZoneGlossaryTermListSerializer(
+            {"items": get_active_driver_zone_glossary_terms()},
+        )
+        return Response(serializer.data)
 
 
 class DriverZonePostKindListView(APIView):
