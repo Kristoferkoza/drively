@@ -38,13 +38,13 @@ The same endpoint accepts partial updates. The weekly form sends only `weeklyAva
 
 ## Date exceptions
 
-`AvailabilityDateExceptionsEditor` edits one-off date slots:
+`AvailabilityDateExceptionsEditor` edits one-off date slots and now acts as a form shell. Date row rendering, the empty state and add/save actions live in `components/date-exceptions/*`, while date normalization, sorting and the default new-row value live in `dateExceptionHelpers.ts`.
 
 - `isAvailable=false` marks an unavailable range, such as instructor leave or school closure,
 - `isAvailable=true` marks an additional available range, such as a weekend duty outside the weekly schedule,
 - `00:00-23:59` is used for full-day leave or closure.
 
-Date exceptions are submitted as a full replacement list for the selected owner. Removing a row from the form removes that exception on save.
+Date exceptions are submitted as a full replacement list for the selected owner. Removing a row from the form removes that exception on save. Keep future row-level UI changes in `date-exceptions/AvailabilityDateExceptionRow.tsx` instead of growing the editor shell again.
 
 ## Conflict handling
 
@@ -56,6 +56,7 @@ The backend rejects availability changes that would invalidate future scheduled 
 - `src/app/(dashboard)/szkoly/[uuid]/ustawienia/dostepnosc/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/date-exceptions/*`
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-actions.ts` - action exports for instructor and school availability.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-payload.ts` - `FormData` parsing, Zod validation and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-action-factory.ts` - shared PATCH action factory.
