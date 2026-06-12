@@ -2,6 +2,8 @@
 
 `apps.driver_zone` stores and exposes moderated content for the dashboard `Strefa kierowcy` module.
 
+Serializers are split by responsibility under `apps/driver_zone/serializers/`: shared option/tag helpers live in `common.py`, user-submitted educational materials and job offers in `material_submissions.py` and `job_submissions.py`, moderation actions/reports/submission queues/stats in focused moderation files, and public post/read payloads in `posts.py` plus `post_filters.py`. The package `__init__.py` remains the public import surface for views, so new serializers should be added to the matching domain file instead of recreating a large catch-all module.
+
 ## Content model
 
 `DriverZonePost` supports three content kinds:
