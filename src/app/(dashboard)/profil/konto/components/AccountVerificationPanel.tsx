@@ -59,9 +59,6 @@ export const AccountVerificationPanel = ({
     const [verificationError, setVerificationError] = useState<string | null>(
         null,
     );
-    const [debugVerificationUrl, setDebugVerificationUrl] = useState<
-        string | null
-    >(null);
     const [isVerificationPending, startVerificationTransition] =
         useTransition();
 
@@ -71,8 +68,6 @@ export const AccountVerificationPanel = ({
     const handleRequestVerification = () => {
         setVerificationMessage(null);
         setVerificationError(null);
-        setDebugVerificationUrl(null);
-
         startVerificationTransition(async () => {
             const result = await requestEmailVerificationAction();
             if (!result.success) {
@@ -87,7 +82,6 @@ export const AccountVerificationPanel = ({
                 result.message ??
                     'Wysłaliśmy link potwierdzający adres e-mail.',
             );
-            setDebugVerificationUrl(result.debugEmailVerificationUrl ?? null);
         });
     };
 
@@ -157,15 +151,6 @@ export const AccountVerificationPanel = ({
                                 <p className="text-destructive text-sm">
                                     {verificationError}
                                 </p>
-                            )}
-
-                            {debugVerificationUrl && (
-                                <a
-                                    href={debugVerificationUrl}
-                                    className="text-primary block text-xs break-all underline underline-offset-4"
-                                >
-                                    Link testowy: {debugVerificationUrl}
-                                </a>
                             )}
                         </div>
                     )}

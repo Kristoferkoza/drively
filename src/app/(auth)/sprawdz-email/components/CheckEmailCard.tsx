@@ -28,7 +28,6 @@ interface CheckEmailCardProps {
 export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [debugUrl, setDebugUrl] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
 
     const form = useForm<
@@ -43,8 +42,6 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
     const handleResend = form.handleSubmit(({ email }) => {
         setMessage(null);
         setError(null);
-        setDebugUrl(null);
-
         startTransition(async () => {
             const result = await requestPublicEmailVerificationAction(email);
             if (!result.success) {
@@ -59,7 +56,6 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                 result.message ??
                     'Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.',
             );
-            setDebugUrl(result.debugEmailVerificationUrl ?? null);
         });
     });
 
@@ -100,15 +96,6 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                         <div className="rounded-xl border border-green-600/20 bg-green-600/5 p-4 text-sm text-green-700">
                             {message}
                         </div>
-                    )}
-
-                    {debugUrl && (
-                        <a
-                            href={debugUrl}
-                            className="text-primary block text-xs break-all underline underline-offset-4"
-                        >
-                            Link testowy: {debugUrl}
-                        </a>
                     )}
 
                     <Button type="submit" className="w-full" disabled={pending}>

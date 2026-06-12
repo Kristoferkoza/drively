@@ -11,7 +11,6 @@ import { emailVerificationRequestSchema } from './schemas';
 interface EmailVerificationRequestResult {
     success: boolean;
     message?: string;
-    debugEmailVerificationUrl?: string;
 }
 
 const getAuthUrl = (path: string): string => {
@@ -54,10 +53,6 @@ export async function requestPublicEmailVerificationAction(
                     typeof raw.detail === 'string'
                         ? raw.detail
                         : 'Jeśli konto wymaga weryfikacji, wysłaliśmy link potwierdzający.',
-                debugEmailVerificationUrl:
-                    typeof raw.debugEmailVerificationUrl === 'string'
-                        ? raw.debugEmailVerificationUrl
-                        : undefined,
             };
         },
         errorMessage: UNEXPECTED_SERVER_ERROR,

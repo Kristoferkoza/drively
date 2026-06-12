@@ -9,7 +9,6 @@ import { authApiPaths } from '@/server/api-paths/auth';
 interface RequestEmailVerificationResult {
     success: boolean;
     message?: string;
-    debugEmailVerificationUrl?: string;
 }
 
 export async function requestEmailVerificationAction(): Promise<RequestEmailVerificationResult> {
@@ -35,10 +34,6 @@ export async function requestEmailVerificationAction(): Promise<RequestEmailVeri
                     typeof raw.detail === 'string'
                         ? raw.detail
                         : 'Wysłaliśmy link potwierdzający adres e-mail.',
-                debugEmailVerificationUrl:
-                    typeof raw.debugEmailVerificationUrl === 'string'
-                        ? raw.debugEmailVerificationUrl
-                        : undefined,
             };
         },
         errorMessage: UNEXPECTED_SERVER_ERROR,

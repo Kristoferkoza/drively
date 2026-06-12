@@ -151,7 +151,7 @@ Backend endpoint:
 POST /api/v1/auth/email/verification/request/
 ```
 
-The action accepts either the public email value from the form or, in the profile account tab, the authenticated user context. In debug backend mode the response may include `debugEmailVerificationUrl`; the frontend displays it only when the backend provides it.
+The action accepts either the public email value from the form or, in the profile account tab, the authenticated user context. User-facing auth views only display neutral delivery messages; development-only verification links returned by the backend are not exposed in the UI.
 
 ## Email verification confirmation
 
@@ -190,7 +190,7 @@ Backend endpoint:
 POST /api/v1/auth/password/reset/request/
 ```
 
-In debug backend mode the response may include `debugResetUrl`; the frontend displays it only when present.
+Development-only reset links returned by the backend are intentionally not exposed in the user-facing UI. The page always directs the user to their mailbox after a successful request.
 
 ## Password reset confirmation
 

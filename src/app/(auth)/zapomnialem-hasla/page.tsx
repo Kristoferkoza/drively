@@ -30,7 +30,6 @@ export default function ForgotPasswordPage() {
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submittedEmail, setSubmittedEmail] = useState('');
     const [error, setError] = useState<string | null>(null);
-    const [debugResetUrl, setDebugResetUrl] = useState<string | null>(null);
 
     const form = useForm<PasswordResetRequestFormValues>({
         resolver: zodResolver(passwordResetRequestSchema),
@@ -39,8 +38,6 @@ export default function ForgotPasswordPage() {
 
     const handleSubmit = form.handleSubmit(({ email }) => {
         setError(null);
-        setDebugResetUrl(null);
-
         startTransition(async () => {
             const result = await requestPasswordReset(email);
             if (!result.success) {
@@ -49,7 +46,6 @@ export default function ForgotPasswordPage() {
             }
 
             setSubmittedEmail(email);
-            setDebugResetUrl(result.debugResetUrl ?? null);
             setIsSubmitted(true);
         });
     });
@@ -155,26 +151,6 @@ export default function ForgotPasswordPage() {
                             </span>
                             .
                         </p>
-
-                        {debugResetUrl && (
-                            <div className="border-primary/20 bg-primary/10 mb-6 rounded-xl border p-4 text-left text-sm">
-                                <p className="font-bold">Tryb developerski</p>
-                                <p className="text-muted-foreground mt-1">
-                                    Backend działa w trybie debug, więc możesz
-                                    użyć linku testowego bez konfiguracji
-                                    poczty.
-                                </p>
-                                <Button
-                                    asChild
-                                    variant="link"
-                                    className="mt-2 px-0"
-                                >
-                                    <Link href={debugResetUrl}>
-                                        Otwórz link resetowania hasła
-                                    </Link>
-                                </Button>
-                            </div>
-                        )}
 
                         <div className="bg-secondary/50 mb-6 rounded-xl p-4 text-sm">
                             <p>

@@ -29,7 +29,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Auth and account UI
 
-- Remove or hide user-facing developer/debug copy from `src/app/(auth)/zapomnialem-hasla/page.tsx`, especially text about debug backend mode.
 - Review `src/app/(dashboard)/profil/akcje/components/DeleteAccountCard.tsx`; split confirmation, consequences and submit handling if account-deletion copy or policy logic grows.
 
 ## School panel filters and forms

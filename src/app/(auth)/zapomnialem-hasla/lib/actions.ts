@@ -11,7 +11,6 @@ import { passwordResetRequestSchema } from './schemas';
 
 const passwordResetResponseSchema = z.object({
     detail: z.string().optional(),
-    debugResetUrl: z.url().optional(),
 });
 
 const getAuthUrl = (path: string): string => {
@@ -20,7 +19,7 @@ const getAuthUrl = (path: string): string => {
 
 export const requestPasswordReset = async (
     email: string,
-): Promise<{ success: boolean; message: string; debugResetUrl?: string }> => {
+): Promise<{ success: boolean; message: string }> => {
     const validated = passwordResetRequestSchema.safeParse({ email });
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
@@ -28,7 +27,7 @@ export const requestPasswordReset = async (
 
     return runMutationAction<
         Response,
-        { success: boolean; message: string; debugResetUrl?: string }
+        { success: boolean; message: string }
     >({
         mutate: () =>
             fetch(getAuthUrl(authApiPaths.passwordResetRequest.format()), {
@@ -52,7 +51,6 @@ export const requestPasswordReset = async (
                 message:
                     parsed.data.detail ??
                     'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
-                debugResetUrl: parsed.data.debugResetUrl,
             };
         },
         errorMessage: UNEXPECTED_SERVER_ERROR,
