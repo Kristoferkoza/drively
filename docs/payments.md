@@ -27,12 +27,12 @@ Wdrożony frontend obejmuje:
 17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
 18. opcjonalne kody promocyjne w `PaymentCheckoutButton` i checkoutcie kursu z podglądem rabatu przed utworzeniem checkoutu,
 19. samodzielne kody bonusowe w profilu płatności, np. krótki dostęp Premium bez checkoutu,
-20. prezentację polityki prowizji, polityki opłaty operatora i stawek wybranych przez backend na stronie statusu płatności,
+20. prezentację użytkowego podsumowania kwoty, rabatu, zwrotu, statusu płatności i dostępu na stronie statusu płatności,
 21. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
 22. prezentację demo-dokumentów sprzedaży na stronie statusu płatności oraz numerów dokumentów w historii profilu,
 23. prezentację zwrotów, zwróconej kwoty i zaakceptowanych zgód na stronie `/platnosci/[sessionUuid]`,
 24. prezentację kodu promocyjnego, rabatu, realizacji bonusów i historii wykorzystanych kodów w profilu,
-25. prezentację opłaty operatora w historii profilu, panelu finansów szkoły i rozliczeniach,
+25. prezentację kosztów rozliczeniowych w panelu finansów szkoły i rozliczeniach, bez eksponowania ich w zwykłej historii płatności użytkownika,
 26. automatyczne odświeżanie strony statusu płatności dla checkoutów `PENDING` i `REQUIRES_ACTION`, również po backendowym wygaśnięciu sesji,
 27. listę zgłoszeń płatniczych przy checkoutcie, formularz samoobsługowego zgłoszenia albo prośby o zwrot oraz anulowanie otwartych zgłoszeń przez użytkownika,
 28. stronę `/platnosci/reklamacje` dla staffu z kolejką zgłoszeń, decyzją zespołu obsługi i opcjonalnym utworzeniem zwrotu po zaakceptowanej prośbie o zwrot,
@@ -176,7 +176,7 @@ Schematy postów w Strefie kierowcy obsługują pola:
 
 Zakładka `/profil/platnosci` korzysta z centralnego API płatności i pokazuje:
 
-- historię płatności wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem, numerami dokumentów sprzedaży, prowizją Drively i opłatą operatora,
+- historię płatności wraz ze statusem powiązanego zamówienia, kodem promocyjnym, rabatem i numerami dokumentów sprzedaży,
 - aktywne i historyczne uprawnienia wraz z przyjazną etykietą źródła nadania i powodem,
 - subskrypcje teorii oraz premium,
 - datę końca bieżącego okresu,
@@ -193,18 +193,15 @@ Lista uprawnień korzysta ze wspólnych etykiet źródeł nadania, dzięki czemu
 - źródło albo nazwę planu,
 - status,
 - kwotę,
-- prowizję platformy,
 - kod promocyjny, kwotę rabatu i warunki kampanii, jeśli zostały użyte,
-- opłatę operatora,
-- kwotę dla sprzedawcy,
-- ostatni status transakcji operatora,
+- zwróconą kwotę,
+- ostatni status płatności,
 - ważność płatności,
 - informację, czy dostęp jest aktywny,
-- politykę prowizji, politykę opłaty operatora i ich stawki,
 - status zamówienia oraz pozycje zamówienia zwrócone przez backend,
 - rachunki i faktury z numerem, datą wystawienia, statusem, kwotą i nabywcą,
 - realizacje kodu promocyjnego i bonusowe uprawnienia, jeśli istnieją,
-- listę zwrotów wraz z korektą opłaty operatora, jeśli istnieją,
+- listę zwrotów wraz z kwotą i statusem, jeśli istnieją,
 - listę reklamacji i zgłoszeń płatniczych powiązanych z checkoutem,
 - datę ostatniej aktualizacji obsługi, jeśli backend zwrócił decyzję,
 - powiązany zwrot przy zgłoszeniu, jeśli zespół obsługi zaakceptował prośbę o zwrot,
@@ -213,7 +210,7 @@ Lista uprawnień korzysta ze wspólnych etykiet źródeł nadania, dzięki czemu
 - listę zgód zaakceptowanych przy checkoutcie,
 - komunikat błędu dla płatności odrzuconej, anulowanej, wygasłej albo wymagającej działania.
 
-Widok jest podzielony na komponenty sekcji w katalogu `src/app/(dashboard)/platnosci/[sessionUuid]/components`, a statusy i etykiety współdzieli z profilem przez jawny barrel `src/lib/payments/labels.ts` oraz moduły domenowe w `src/lib/payments/labels/*`. Warunki kodów promocyjnych korzystają ze wspólnego helpera `buildPromotionRestrictionLabels`, żeby status płatności i podglądy checkoutu nie dublowały formatowania minimalnej kwoty, planu, produktu, ważności oraz limitów użyć. Komunikaty w UI są pisane językiem użytkownika; techniczne szczegóły integracji zostają w dokumentacji i kodzie serwerowym.
+Widok jest podzielony na komponenty sekcji w katalogu `src/app/(dashboard)/platnosci/[sessionUuid]/components`, a główny status płatności ma dodatkowe podsekcje w `components/payment-status-overview/*`: hero statusu, podsumowanie kwot i podsumowanie płatności. Statusy i etykiety współdzieli z profilem przez jawny barrel `src/lib/payments/labels.ts` oraz moduły domenowe w `src/lib/payments/labels/*`. Warunki kodów promocyjnych korzystają ze wspólnego helpera `buildPromotionRestrictionLabels`, żeby status płatności i podglądy checkoutu nie dublowały formatowania minimalnej kwoty, planu, produktu, ważności oraz limitów użyć. Komunikaty w UI są pisane językiem użytkownika; techniczne szczegóły integracji zostają w dokumentacji i kodzie serwerowym. Zwykłe widoki użytkownika nie pokazują prowizji Drively, opłaty operatora ani kwoty dla sprzedawcy; te dane zostają w widokach rozliczeniowych szkoły i staffu.
 
 Backend zwraca dokumenty sprzedaży bezpośrednio w `PaymentCheckoutSession.billingDocuments`. Frontend traktuje je jako dane tylko do prezentacji: nie generuje numerów, nie wylicza dat sprzedaży i nie zakłada istnienia pliku PDF, dopóki backend nie zwróci `downloadUrl`.
 

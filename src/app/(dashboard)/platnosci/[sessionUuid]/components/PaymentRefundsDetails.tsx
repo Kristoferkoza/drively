@@ -24,7 +24,7 @@ export const PaymentRefundsDetails = ({ session }: PaymentRefundsDetailsProps) =
             {session.refunds.map((refund) => (
                 <div
                     key={refund.uuid}
-                    className="bg-background grid gap-3 rounded-lg border p-3 text-sm sm:grid-cols-2 xl:grid-cols-5"
+                    className="bg-background grid gap-3 rounded-lg border p-3 text-sm sm:grid-cols-3"
                 >
                     <PaymentResultInfoItem
                         label="Status"
@@ -37,18 +37,6 @@ export const PaymentRefundsDetails = ({ session }: PaymentRefundsDetailsProps) =
                         })}
                     />
                     <PaymentResultInfoItem
-                        label="Opłata operatora"
-                        value={formatMoney(refund.providerFeeAmount, {
-                            currency: refund.currency,
-                        })}
-                    />
-                    <PaymentResultInfoItem
-                        label="Dla sprzedawcy"
-                        value={formatMoney(refund.sellerAmount, {
-                            currency: refund.currency,
-                        })}
-                    />
-                    <PaymentResultInfoItem
                         label="Data"
                         value={
                             refund.processedAt
@@ -57,7 +45,7 @@ export const PaymentRefundsDetails = ({ session }: PaymentRefundsDetailsProps) =
                         }
                     />
                     {refund.reason && (
-                        <p className="text-muted-foreground sm:col-span-2 xl:col-span-5">
+                        <p className="text-muted-foreground sm:col-span-3">
                             {refund.reason}
                         </p>
                     )}

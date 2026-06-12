@@ -20,11 +20,8 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Payments
 
-- Review `src/app/(dashboard)/platnosci/[sessionUuid]/components/PaymentStatusOverview.tsx`; split the status hero, amount summary and transaction summary if the page gains more payment states.
 - Review `src/components/payments/PaymentCheckoutButton.tsx`; move any newly added checkout concerns into `components/payments/checkout-button/*` instead of growing the orchestration component.
 - Review `src/app/(dashboard)/platnosci/operacje/page.tsx`; split the operational monitoring page into summary, sections and empty/error states if it grows during staff tooling work.
-- Review profile payment history copy and decide whether values such as Drively commission and operator fee should remain visible to ordinary users or only to staff/school-facing views.
-- Replace remaining technical payment copy with user-facing language, especially wording around operator events, payment confirmations, refunds and support decisions.
 - Manually test the payment status page, profile payment tab, course checkout and promotion-code flows on mobile widths.
 
 ## Auth and account UI

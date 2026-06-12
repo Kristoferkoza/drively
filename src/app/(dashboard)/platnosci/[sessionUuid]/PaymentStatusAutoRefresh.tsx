@@ -28,7 +28,7 @@ export function PaymentStatusAutoRefresh({
 
     return (
         <p className="text-muted-foreground text-sm">
-            Status oczekuje na zdarzenie operatora. Odświeżamy ten widok
+            Czekamy na potwierdzenie płatności. Ten widok odświeża się
             automatycznie co kilka sekund.
         </p>
     );
