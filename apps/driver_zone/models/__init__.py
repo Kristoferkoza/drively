@@ -1,5 +1,6 @@
 from .glossary import DriverZoneGlossaryTerm
 from .job_alerts import DriverZoneJobAlert
+from .legal_update_subscriptions import DriverZoneLegalUpdateSubscription
 from .posts import DriverZonePost
 from .ratings import DriverZoneEducationalMaterialRating
 from .reports import DriverZoneContentReport
@@ -17,6 +18,7 @@ __all__ = [
     "DriverZoneEducationalMaterialRating",
     "DriverZoneGlossaryTerm",
     "DriverZoneJobAlert",
+    "DriverZoneLegalUpdateSubscription",
     "DriverZonePost",
     "DriverZonePostStatusHistory",
     "DriverZoneSavedEducationalMaterial",

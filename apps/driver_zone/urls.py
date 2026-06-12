@@ -10,6 +10,8 @@ from apps.driver_zone.views import (
     DriverZoneJobAlertDetailView,
     DriverZoneJobAlertListCreateView,
     DriverZoneJobOfferSubmissionView,
+    DriverZoneLegalUpdateSubscriptionDetailView,
+    DriverZoneLegalUpdateSubscriptionListCreateView,
     DriverZoneModerationReportQueueView,
     DriverZoneModerationResolveReportsView,
     DriverZoneModerationResolveSubmissionView,
@@ -72,6 +74,17 @@ urlpatterns = [
         name="driver-zone-completed-material",
     ),
 
+
+    path(
+        "legal-update-subscriptions/",
+        DriverZoneLegalUpdateSubscriptionListCreateView.as_view(),
+        name="driver-zone-legal-update-subscription-list",
+    ),
+    path(
+        "legal-update-subscriptions/<uuid:subscription_uuid>/",
+        DriverZoneLegalUpdateSubscriptionDetailView.as_view(),
+        name="driver-zone-legal-update-subscription-detail",
+    ),
     path(
         "job-alerts/",
         DriverZoneJobAlertListCreateView.as_view(),

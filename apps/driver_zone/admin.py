@@ -6,6 +6,7 @@ from .models import (
     DriverZoneEducationalMaterialRating,
     DriverZoneGlossaryTerm,
     DriverZoneJobAlert,
+    DriverZoneLegalUpdateSubscription,
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
@@ -51,6 +52,33 @@ class DriverZoneJobAlertAdmin(admin.ModelAdmin):
         "job_contract_type",
         "job_work_mode",
         "job_experience_level",
+        "last_notified_at",
+        "updated_at",
+    )
+    search_fields = ("name", "city", "user__email")
+    readonly_fields = ("uuid", "created_at", "updated_at", "last_notified_at")
+
+
+@admin.register(DriverZoneLegalUpdateSubscription)
+class DriverZoneLegalUpdateSubscriptionAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "user",
+        "is_active",
+        "important_only",
+        "city",
+        "license_category",
+        "legal_scope",
+        "legal_impact_level",
+        "last_notified_at",
+        "updated_at",
+    )
+    list_filter = (
+        "is_active",
+        "important_only",
+        "license_category",
+        "legal_scope",
+        "legal_impact_level",
         "last_notified_at",
         "updated_at",
     )

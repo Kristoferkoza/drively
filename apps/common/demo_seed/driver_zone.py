@@ -19,6 +19,7 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
     DriverZoneJobAlert,
+    DriverZoneLegalUpdateSubscription,
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneSavedEducationalMaterial,
@@ -237,6 +238,48 @@ def create_demo_driver_zone_job_alerts(*, users):
         )
 
 
+def create_demo_driver_zone_legal_update_subscriptions(*, users):
+    demo_users = tuple(users)
+    if len(demo_users) < 3:
+        return
+
+    subscription_payloads = (
+        (
+            demo_users[0],
+            {
+                "name": "Ważne zmiany dla kat. B",
+                "license_category": "B",
+                "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
+                "important_only": True,
+            },
+        ),
+        (
+            demo_users[1],
+            {
+                "name": "Aktualności lokalne WORD",
+                "city": "Warszawa",
+                "legal_scope": DriverZoneLegalUpdateScope.LOCAL,
+            },
+        ),
+        (
+            demo_users[2],
+            {
+                "name": "Zmiany dla kierowców zawodowych",
+                "legal_impact_level": (
+                    DriverZoneLegalImpactLevel.IMPORTANT_FOR_PROFESSIONAL_DRIVERS
+                ),
+            },
+        ),
+    )
+
+    for user, defaults in subscription_payloads:
+        DriverZoneLegalUpdateSubscription.objects.update_or_create(
+            user=user,
+            name=defaults["name"],
+            defaults=defaults,
+        )
+
+
 def create_demo_driver_zone_user_state(*, posts, users):
     demo_users = tuple(users)
     if len(demo_users) < 4:
@@ -431,3 +474,6 @@ def create_demo_driver_zone_posts(
             users=tuple(user_state_users),
         )
         create_demo_driver_zone_job_alerts(users=tuple(user_state_users))
+        create_demo_driver_zone_legal_update_subscriptions(
+            users=tuple(user_state_users),
+        )

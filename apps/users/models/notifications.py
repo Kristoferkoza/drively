@@ -27,6 +27,10 @@ class UserNotificationType(models.TextChoices):
     PAYMENT_COMPLAINT = "payment_complaint", "Reklamacja płatności"
     DRIVER_ZONE_SUBMISSION = "driver_zone_submission", "Zgłoszenie w Strefie kierowcy"
     DRIVER_ZONE_JOB_ALERT = "driver_zone_job_alert", "Alert ofert pracy"
+    DRIVER_ZONE_LEGAL_UPDATE = (
+        "driver_zone_legal_update",
+        "Aktualność prawna Strefy kierowcy",
+    )
     DOCUMENT_READY = "document_ready", "Dokument gotowy"
     ANNOUNCEMENT = "announcement", "Ogłoszenie"
     SYSTEM = "system", "Systemowe"

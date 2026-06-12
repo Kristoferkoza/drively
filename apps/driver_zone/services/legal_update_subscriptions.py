@@ -1,0 +1,173 @@
+from urllib.parse import urlencode
+
+from django.db.models import QuerySet
+from django.utils import timezone
+
+from apps.driver_zone.choices import DriverZonePostKind
+from apps.driver_zone.models import DriverZoneLegalUpdateSubscription, DriverZonePost
+from apps.driver_zone.selectors.legal_update_subscriptions import (
+    active_driver_zone_legal_update_subscriptions,
+)
+from apps.driver_zone.selectors.posts.querysets import (
+    active_legal_alert_posts,
+    published_driver_zone_posts,
+)
+from apps.users.models import (
+    UserNotificationPriority,
+    UserNotificationStatus,
+    UserNotificationType,
+)
+from apps.users.services.notifications import create_user_notification
+
+LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL = "/strefa-kierowcy/aktualnosci"
+LEGAL_UPDATE_SUBSCRIPTION_MATCH_PREVIEW_LIMIT = 3
+
+
+def apply_legal_update_subscription_filters(
+    queryset: QuerySet[DriverZonePost],
+    subscription: DriverZoneLegalUpdateSubscription,
+) -> QuerySet[DriverZonePost]:
+    if subscription.city:
+        queryset = queryset.filter(city__iexact=subscription.city)
+    if subscription.license_category:
+        queryset = queryset.filter(
+            license_category__iexact=subscription.license_category,
+        )
+    if subscription.legal_scope:
+        queryset = queryset.filter(legal_scope=subscription.legal_scope)
+    if subscription.legal_impact_level:
+        queryset = queryset.filter(legal_impact_level=subscription.legal_impact_level)
+    if subscription.important_only:
+        queryset = active_legal_alert_posts(queryset)
+    return queryset
+
+
+def get_legal_update_subscription_matching_posts(
+    *,
+    subscription: DriverZoneLegalUpdateSubscription,
+    since,
+) -> QuerySet[DriverZonePost]:
+    queryset = published_driver_zone_posts().filter(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        published_at__gt=since,
+    )
+    return apply_legal_update_subscription_filters(queryset, subscription).order_by(
+        "-is_legal_alert",
+        "-published_at",
+        "-id",
+    )
+
+
+def get_legal_update_subscription_action_url(
+    subscription: DriverZoneLegalUpdateSubscription,
+) -> str:
+    params = {
+        "miasto": subscription.city,
+        "kategoria": subscription.license_category,
+        "zakres": subscription.legal_scope,
+        "poziomWplywu": subscription.legal_impact_level,
+        "alerty": "1" if subscription.important_only else "",
+    }
+    query = urlencode({key: value for key, value in params.items() if value})
+    if not query:
+        return LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL
+    return f"{LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL}?{query}"
+
+
+def is_active_legal_alert(post: DriverZonePost, *, now) -> bool:
+    return bool(
+        post.is_legal_alert
+        and (
+            post.legal_alert_expires_at is None
+            or post.legal_alert_expires_at > now
+        )
+    )
+
+
+def build_legal_update_subscription_notification_message(
+    *,
+    subscription: DriverZoneLegalUpdateSubscription,
+    match_count: int,
+    matching_posts: list[DriverZonePost],
+    has_important_alert: bool,
+) -> str:
+    preview_titles = ", ".join(f"„{post.title}”" for post in matching_posts)
+    if match_count == 1:
+        count_label = "1 nową aktualność prawną"
+    else:
+        count_label = f"{match_count} nowe aktualności prawne"
+    message = (
+        f"Znaleźliśmy {count_label} pasujące do powiadomienia „{subscription.name}”."
+    )
+    if has_important_alert:
+        message = f"{message} Wśród nich jest ważny alert prawny."
+    if preview_titles:
+        message = f"{message} Najnowsze: {preview_titles}."
+    return message
+
+
+def notify_driver_zone_legal_update_subscription(
+    *,
+    subscription: DriverZoneLegalUpdateSubscription,
+    now,
+) -> bool:
+    since = subscription.last_notified_at or subscription.created_at
+    matching_queryset = get_legal_update_subscription_matching_posts(
+        subscription=subscription,
+        since=since,
+    )
+    match_count = matching_queryset.count()
+    if match_count == 0:
+        subscription.last_notified_at = now
+        subscription.save(update_fields=("last_notified_at", "updated_at"))
+        return False
+
+    matching_posts = list(
+        matching_queryset[:LEGAL_UPDATE_SUBSCRIPTION_MATCH_PREVIEW_LIMIT]
+    )
+    has_important_alert = any(
+        is_active_legal_alert(post, now=now)
+        for post in matching_posts
+    )
+    create_user_notification(
+        user=subscription.user,
+        title=(
+            "Ważna zmiana prawna w Strefie kierowcy"
+            if has_important_alert
+            else "Nowe aktualności prawne w Strefie kierowcy"
+        ),
+        message=build_legal_update_subscription_notification_message(
+            subscription=subscription,
+            match_count=match_count,
+            matching_posts=matching_posts,
+            has_important_alert=has_important_alert,
+        ),
+        notification_type=UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
+        status=(
+            UserNotificationStatus.WARNING
+            if has_important_alert
+            else UserNotificationStatus.INFO
+        ),
+        priority=(
+            UserNotificationPriority.HIGH
+            if has_important_alert
+            else UserNotificationPriority.MEDIUM
+        ),
+        action_url=get_legal_update_subscription_action_url(subscription),
+        action_label="Zobacz aktualności",
+    )
+    subscription.last_notified_at = now
+    subscription.save(update_fields=("last_notified_at", "updated_at"))
+    return True
+
+
+def notify_driver_zone_legal_update_subscriptions() -> int:
+    now = timezone.now()
+    sent_count = 0
+    for subscription in active_driver_zone_legal_update_subscriptions().iterator():
+        if notify_driver_zone_legal_update_subscription(
+            subscription=subscription,
+            now=now,
+        ):
+            sent_count += 1
+    return sent_count

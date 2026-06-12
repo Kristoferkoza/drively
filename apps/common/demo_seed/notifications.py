@@ -136,6 +136,22 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
+            "user": perfect,
+            "type": UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
+            "title": "Ważna zmiana prawna w Strefie kierowcy",
+            "message": (
+                "W Strefie kierowcy pojawił się ważny alert dotyczący "
+                "egzaminu praktycznego kat. B."
+            ),
+            "status": UserNotificationStatus.WARNING,
+            "priority": UserNotificationPriority.HIGH,
+            "school_name": "",
+            "action_url": "/strefa-kierowcy/aktualnosci?kategoria=B&alerty=1",
+            "action_label": "Zobacz aktualność",
+            "created_at": now - timedelta(hours=2),
+            "read_at": None,
+        },
+        {
             "user": candidate,
             "type": UserNotificationType.SYSTEM,
             "title": "Zgłoszenie wysłane",
