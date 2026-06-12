@@ -9,9 +9,7 @@ Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym za
 
 ## Backend Strefy kierowcy
 
-- [ ] Rozbić `apps/driver_zone/models.py` na pakiet modeli domenowych, analogicznie do `apps/payments/models/`.
 - [ ] Przejrzeć `tests/driver_zone/test_moderation.py` i rozbić go na mniejsze scenariusze moderacji zgłoszeń, raportów i statystyk.
-- [ ] Przejrzeć `tests/driver_zone/test_filters.py` i wydzielić osobno testy filtrów materiałów, aktualności prawnych, ofert pracy i sortowania.
 
 ## Seed demo
 
