@@ -13,10 +13,7 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
     DriverZoneSubmissionRejectionReason,
 )
-from apps.driver_zone.constants import (
-    DRIVER_ZONE_JOB_OFFER_DAILY_SUBMISSION_LIMIT,
-    DRIVER_ZONE_JOB_OFFER_MONTHLY_SUBMISSION_LIMIT,
-)
+from apps.driver_zone.constants import DRIVER_ZONE_SUBMISSION_LIMITS
 from apps.driver_zone.models import DriverZonePost
 from tests.driver_zone.helpers import (
     authenticated_client,
@@ -26,6 +23,10 @@ from tests.driver_zone.helpers import (
 )
 
 pytestmark = pytest.mark.django_db
+
+NEW_AUTHOR_JOB_LIMITS = DRIVER_ZONE_SUBMISSION_LIMITS["NEW_AUTHOR"][
+    DriverZonePostKind.JOB_OFFER.value
+]
 
 
 def test_user_can_submit_job_offer_for_moderation():
@@ -181,8 +182,6 @@ def test_job_offer_submission_is_rate_limited_per_author():
     ).count() == 0
 
 
-
-
 def _set_created_at(posts, created_at):
     DriverZonePost.objects.filter(id__in=[post.id for post in posts]).update(
         created_at=created_at,
@@ -199,7 +198,7 @@ def test_job_offer_submission_rejects_daily_volume_limit():
             published_at=None,
             title=f"Dzienne zgłoszenie {index}",
         )
-        for index in range(DRIVER_ZONE_JOB_OFFER_DAILY_SUBMISSION_LIMIT)
+        for index in range(NEW_AUTHOR_JOB_LIMITS["daily"])
     ]
     _set_created_at(existing_posts, timezone.now() - timedelta(hours=1))
     client = authenticated_client(user)
@@ -246,7 +245,7 @@ def test_job_offer_submission_rejects_monthly_volume_limit():
             published_at=None,
             title=f"Miesięczne zgłoszenie {index}",
         )
-        for index in range(DRIVER_ZONE_JOB_OFFER_MONTHLY_SUBMISSION_LIMIT)
+        for index in range(NEW_AUTHOR_JOB_LIMITS["monthly"])
     ]
     _set_created_at(existing_posts, timezone.now() - timedelta(days=2))
     client = authenticated_client(user)

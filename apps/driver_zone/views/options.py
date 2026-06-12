@@ -6,8 +6,10 @@ from apps.driver_zone.selectors.posts import get_driver_zone_filter_options
 from apps.driver_zone.serializers import (
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
+    DriverZoneSubmissionLimitStatusListSerializer,
     get_driver_zone_kind_payload,
 )
+from apps.driver_zone.services.publication import get_submission_limit_statuses
 
 
 class DriverZonePostKindListView(APIView):
@@ -26,5 +28,15 @@ class DriverZonePostFilterOptionsView(APIView):
     def get(self, request):
         serializer = DriverZonePostFilterOptionsSerializer(
             get_driver_zone_filter_options(kind=request.query_params.get("kind"))
+        )
+        return Response(serializer.data)
+
+
+class DriverZoneSubmissionLimitStatusView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        serializer = DriverZoneSubmissionLimitStatusListSerializer(
+            {"items": get_submission_limit_statuses(author=request.user)},
         )
         return Response(serializer.data)

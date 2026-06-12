@@ -23,6 +23,7 @@ from apps.driver_zone.views import (
     DriverZoneSavedEducationalMaterialView,
     DriverZoneSavedJobOfferListView,
     DriverZoneSavedJobOfferView,
+    DriverZoneSubmissionLimitStatusView,
 )
 
 urlpatterns = [
@@ -131,5 +132,10 @@ urlpatterns = [
         "post-filters/",
         DriverZonePostFilterOptionsView.as_view(),
         name="driver-zone-post-filter-options",
+    ),
+    path(
+        "submission-limits/",
+        DriverZoneSubmissionLimitStatusView.as_view(),
+        name="driver-zone-submission-limits",
     ),
 ]

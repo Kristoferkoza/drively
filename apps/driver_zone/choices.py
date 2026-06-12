@@ -123,6 +123,12 @@ class DriverZoneDateRange(models.TextChoices):
     OLDER_THAN_90_DAYS = "OLDER_THAN_90_DAYS", "Starsze niż 90 dni"
 
 
+class DriverZoneAuthorTrustLevel(models.TextChoices):
+    NEW_AUTHOR = "NEW_AUTHOR", "Nowy autor"
+    STANDARD_AUTHOR = "STANDARD_AUTHOR", "Standardowy autor"
+    TRUSTED_AUTHOR = "TRUSTED_AUTHOR", "Zaufany autor"
+
+
 class DriverZoneCommercialLabel(models.TextChoices):
     PARTNER_MATERIAL = "PARTNER_MATERIAL", "Materiał partnera"
     EXTERNAL_OFFER = "EXTERNAL_OFFER", "Oferta zewnętrzna"
@@ -152,8 +158,6 @@ class DriverZoneLegalImpactLevel(models.TextChoices):
         "IMPORTANT_FOR_PROFESSIONAL_DRIVERS",
         "Ważna dla kierowców zawodowych",
     )
-
-
 
 
 class DriverZoneContentFreshnessStatus(models.TextChoices):

@@ -103,5 +103,26 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
     tags = DriverZoneFilterOptionSerializer(many=True)
 
 
+class DriverZoneSubmissionLimitStatusSerializer(serializers.Serializer):
+    kind = serializers.CharField()
+    kindLabel = serializers.CharField(source="kind_label")
+    trustLevel = serializers.CharField(source="trust_level")
+    trustLevelLabel = serializers.CharField(source="trust_level_label")
+    dailyLimit = serializers.IntegerField(source="daily_limit")
+    dailyUsed = serializers.IntegerField(source="daily_used")
+    monthlyLimit = serializers.IntegerField(source="monthly_limit")
+    monthlyUsed = serializers.IntegerField(source="monthly_used")
+    cooldownSeconds = serializers.IntegerField(source="cooldown_seconds")
+    cooldownRemainingSeconds = serializers.IntegerField(
+        source="cooldown_remaining_seconds",
+    )
+    canSubmit = serializers.BooleanField(source="can_submit")
+    blockingReason = serializers.CharField(source="blocking_reason")
+
+
+class DriverZoneSubmissionLimitStatusListSerializer(serializers.Serializer):
+    items = DriverZoneSubmissionLimitStatusSerializer(many=True)
+
+
 def get_driver_zone_kind_payload():
     return [{"value": kind.value, "label": kind.label} for kind in DriverZonePostKind]
