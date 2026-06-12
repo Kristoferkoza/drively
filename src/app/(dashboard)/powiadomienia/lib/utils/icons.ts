@@ -70,6 +70,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
         case 'payment_complaint':
             return LifeBuoy;
 
+        case 'driver_zone_submission':
+            return FileText;
+
         case 'document_ready':
             return FileText;
 

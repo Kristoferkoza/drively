@@ -45,10 +45,6 @@ Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dok
 
 ## 4. Oferty pracy
 
-### 🟡 41. Limit publikacji ofert
-
-Działa backendowy limit 5 minut między zgłoszeniami. Do domknięcia zostają limity dzienne i miesięczne, szczególnie dla firm i partnerów.
-
 ### 🟡 42. Data ważności oferty
 
 Oferty mają `expiresAt` i domyślne wygasanie po publikacji. Do domknięcia zostaje odnawianie oferty i ewentualny proces przypominania autorowi o wygaśnięciu.
@@ -204,14 +200,6 @@ Osobna podstrona z rekomendacjami treści.
 ---
 
 ## 13. Powiadomienia
-
-### ⬜ 103. Powiadomienie o akceptacji zgłoszenia
-
-Autor dostaje informację, że materiał/oferta została opublikowana.
-
-### ⬜ 104. Powiadomienie o odrzuceniu
-
-Autor dostaje powód odrzucenia i może poprawić zgłoszenie.
 
 ### ⬜ 105. Alert nowych ofert pracy
 

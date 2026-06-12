@@ -79,6 +79,6 @@ It marks all notifications owned by the current user as read and clears the navi
 - Use backend delivery rows for future e-mail, SMS and push processing.
 - Add UI filters only after the backend contract and product behavior for read/unread/channel filters are final.
 
-## Typy płatnicze
+## Typy domenowe
 
-Skrzynka obsługuje płatnicze typy powiadomień zwracane przez backend: `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint`. Każdy wpis nadal używa tego samego kontraktu `actionUrl`/`actionLabel`; frontend nie wylicza statusu płatności samodzielnie, tylko renderuje wiadomość i link otrzymany z API.
+Skrzynka obsługuje płatnicze typy powiadomień zwracane przez backend: `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint`. Obsługuje też `driver_zone_submission` dla decyzji moderacyjnych w Strefie kierowcy, czyli publikacji, prośby o poprawki albo odrzucenia zgłoszenia. Każdy wpis nadal używa tego samego kontraktu `actionUrl`/`actionLabel`; frontend nie wylicza statusu domenowego samodzielnie, tylko renderuje wiadomość i link otrzymany z API.
