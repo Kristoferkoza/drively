@@ -10,7 +10,6 @@ from tests.driver_zone.helpers import (
     create_user,
 )
 
-
 pytestmark = pytest.mark.django_db
 
 

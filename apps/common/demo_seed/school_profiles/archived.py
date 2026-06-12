@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from apps.schools.models import VehicleTransmission
-
 from ..course_offers import offer
 from ..instructors import instructor
 from ..vehicles import fleet

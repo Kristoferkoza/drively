@@ -2,13 +2,6 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from apps.users.models import (
-    UserNotificationPriority,
-    UserNotificationStatus,
-    UserNotificationType,
-)
-from apps.users.services.notifications import create_user_notification
-
 from apps.payments.choices import (
     PaymentProvider,
     PaymentProviderEventType,
@@ -16,6 +9,12 @@ from apps.payments.choices import (
 )
 from apps.payments.events import record_provider_event
 from apps.payments.models import PaymentSubscription
+from apps.users.models import (
+    UserNotificationPriority,
+    UserNotificationStatus,
+    UserNotificationType,
+)
+from apps.users.services.notifications import create_user_notification
 
 from .base import has_metadata_notification, mark_metadata_notification_sent
 

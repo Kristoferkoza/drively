@@ -1,9 +1,6 @@
 from datetime import timedelta
 
 from apps.driver_zone.choices import (
-    DriverZoneAuthorVerificationStatus,
-    DriverZoneCommercialLabel,
-    DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,

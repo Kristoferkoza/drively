@@ -14,6 +14,7 @@ from apps.payments.constants import (
     COURSE_ENROLLMENT_PRODUCT_CODE,
 )
 from apps.payments.events import build_provider_event_id, record_provider_event
+from apps.payments.fees import calculate_commission, calculate_provider_fee
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentPayout,
@@ -22,7 +23,6 @@ from apps.payments.models import (
 )
 from apps.payments.orders import ensure_order_for_session
 from apps.payments.seller_accounts import ensure_school_seller_account
-from apps.payments.fees import calculate_commission, calculate_provider_fee
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 
 from .constants import FRESH_USER_EMAIL

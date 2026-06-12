@@ -3,7 +3,6 @@ from rest_framework import serializers
 from apps.driver_zone.models import DriverZonePost
 
 from ..common import DriverZoneTagSerializer
-
 from .access import DriverZonePostAccessMixin
 from .authors import DriverZonePostAuthorMixin
 from .labels import DriverZonePostLabelMixin

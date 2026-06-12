@@ -5,28 +5,12 @@ import pytest
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
-    DriverZoneContentFreshnessStatus,
-    DriverZoneCourseStage,
-    DriverZoneEmployerVerificationStatus,
-    DriverZoneJobContractType,
-    DriverZoneJobExperienceLevel,
-    DriverZoneJobOfferType,
-    DriverZoneJobSalaryRange,
-    DriverZoneJobWorkMode,
-    DriverZoneLearningCategory,
-    DriverZoneLegalImpactLevel,
-    DriverZoneLegalUpdateScope,
-    DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialDurationRange,
-    DriverZoneMaterialPriceType,
-    DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostSort,
 )
 from tests.driver_zone.helpers import (
     authenticated_client,
     create_post,
-    create_tag,
 )
 
 pytestmark = pytest.mark.django_db

@@ -1,3 +1,5 @@
+from apps.payments.choices import CheckoutSessionStatus
+from apps.payments.models import PaymentCheckoutSession
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
@@ -5,16 +7,12 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-from apps.payments.choices import CheckoutSessionStatus
-from apps.payments.models import PaymentCheckoutSession
-
 from .base import (
     get_payment_checkout_url,
     get_payment_status_notification_key,
     has_metadata_notification,
     mark_metadata_notification_sent,
 )
-
 
 TERMINAL_CHECKOUT_STATUSES = (
     CheckoutSessionStatus.SUCCEEDED,

@@ -17,7 +17,6 @@ from .notifications import (
 )
 from .refunds import create_demo_refund_for_session
 
-
 PAYMENT_COMPLAINT_OPEN_STATUSES = {
     PaymentComplaintStatus.NEW,
     PaymentComplaintStatus.IN_REVIEW,

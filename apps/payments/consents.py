@@ -6,7 +6,6 @@ from .choices import (
 from .exceptions import PaymentCheckoutError
 from .models import PaymentCheckoutConsent, PaymentCheckoutSession, PaymentProduct
 
-
 CHECKOUT_CONSENT_VERSION = "2026-06"
 
 

@@ -1,11 +1,10 @@
+from apps.payments.models import PaymentRefund
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
     UserNotificationType,
 )
 from apps.users.services.notifications import create_user_notification
-
-from apps.payments.models import PaymentRefund
 
 from .base import (
     get_payment_checkout_url,

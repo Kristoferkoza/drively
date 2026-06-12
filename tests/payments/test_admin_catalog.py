@@ -17,9 +17,7 @@ from apps.payments.choices import (
 from apps.payments.models import (
     PaymentCommissionPolicy,
     PaymentPayout,
-    PaymentProduct,
     PaymentProviderFeePolicy,
-    PaymentSellerAccount,
 )
 
 pytestmark = pytest.mark.django_db

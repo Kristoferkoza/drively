@@ -1,14 +1,13 @@
 from django.contrib.auth import get_user_model
 
+from apps.payments.choices import PaymentComplaintStatus
+from apps.payments.models import PaymentComplaint
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
     UserNotificationType,
 )
 from apps.users.services.notifications import create_user_notification
-
-from apps.payments.choices import PaymentComplaintStatus
-from apps.payments.models import PaymentComplaint
 
 from .base import get_payment_checkout_url
 

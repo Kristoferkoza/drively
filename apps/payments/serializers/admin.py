@@ -1,10 +1,10 @@
 from rest_framework import serializers
 
-from ..choices import CheckoutSessionStatus
 from ..checkout_lifecycle import manually_resolve_checkout_session
+from ..choices import CheckoutSessionStatus
 from ..models import PaymentOrder, PaymentTransaction
 from ..refunds import create_demo_refund_for_session, get_refundable_amount_for_session
-from .base import PaymentOrderLineSerializer, PaymentRefundSerializer
+from .base import PaymentOrderLineSerializer
 
 
 class PaymentAdminOrderSerializer(serializers.ModelSerializer):

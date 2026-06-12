@@ -2,7 +2,6 @@ from rest_framework.test import APIClient
 
 from apps.payments.choices import PaymentCheckoutConsentType
 
-
 SUBSCRIPTION_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
     PaymentCheckoutConsentType.REFUND_POLICY,
