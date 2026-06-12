@@ -153,16 +153,23 @@ export const EducationalMaterialStructuredDetails = ({
                         )}
 
                         {post.authorPublishedMaterialsCount > 0 && (
-                            <p>
+                            <p className="wrap-break-word">
                                 Opublikowane materiały autora:{' '}
                                 {post.authorPublishedMaterialsCount}
                             </p>
                         )}
 
-                        {post.authorBio && <p>{post.authorBio}</p>}
+                        {post.authorBio && (
+                            <p className="wrap-break-word">{post.authorBio}</p>
+                        )}
 
                         {post.authorUrl && (
-                            <Button asChild size="sm" variant="outline">
+                            <Button
+                                asChild
+                                size="sm"
+                                variant="outline"
+                                className="h-auto min-h-9 w-full justify-start whitespace-normal text-left sm:w-auto"
+                            >
                                 <Link
                                     href={getDriverZoneCtaRedirectHref(
                                         post.uuid,
@@ -171,7 +178,9 @@ export const EducationalMaterialStructuredDetails = ({
                                     target="_blank"
                                     rel="noreferrer"
                                 >
-                                    Profil autora
+                                    <span className="min-w-0 wrap-break-word">
+                                        Profil autora
+                                    </span>
                                     <ArrowUpRight
                                         className="size-4 shrink-0"
                                         aria-hidden="true"

@@ -12,8 +12,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Driver Zone UI
 
-- Review `src/app/(dashboard)/strefa-kierowcy/components/post-card/DriverZonePostCardMetaList.tsx` and move repeated metadata rows into smaller components if the job-offer metadata list grows.
-- Review `src/app/(dashboard)/strefa-kierowcy/components/post-details/DriverZonePostResourceBox.tsx` and structured details components for clearer mobile spacing around long links, author names and resource summaries.
 - Manually test the Driver Zone hub, list pages, post cards, post details, comparison table and submission forms on mobile widths after each visible UI refactor.
 
 ## Payments
