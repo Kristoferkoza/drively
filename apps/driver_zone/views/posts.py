@@ -1,0 +1,112 @@
+from django.shortcuts import redirect
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+
+from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.driver_zone.selectors.posts import (
+    DriverZonePostFilters,
+    get_driver_zone_post_page,
+    get_published_driver_zone_post_by_uuid,
+)
+from apps.driver_zone.services.analytics import (
+    increment_driver_zone_post_cta_click,
+    increment_driver_zone_post_view,
+)
+
+from .helpers import (
+    get_driver_zone_post_cta_url,
+    serialize_driver_zone_post,
+    serialize_driver_zone_posts,
+)
+
+
+class DriverZonePostListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request, default=12)
+        page = get_driver_zone_post_page(
+            filters=DriverZonePostFilters(
+                kind=request.query_params.get("kind"),
+                search=request.query_params.get("search", ""),
+                license_category=request.query_params.get("licenseCategory", ""),
+                content_freshness_status=request.query_params.get(
+                    "contentFreshnessStatus",
+                    "",
+                ),
+                tag=request.query_params.get("tag", ""),
+                city=request.query_params.get("city", ""),
+                material_type=request.query_params.get("materialType", ""),
+                learning_category=request.query_params.get("learningCategory", ""),
+                course_stage=request.query_params.get("courseStage", ""),
+                price_type=request.query_params.get("priceType", ""),
+                material_difficulty_level=request.query_params.get(
+                    "materialDifficultyLevel",
+                    "",
+                ),
+                material_duration_range=request.query_params.get(
+                    "materialDurationRange",
+                    "",
+                ),
+                legal_scope=request.query_params.get("legalScope", ""),
+                legal_impact_level=request.query_params.get("legalImpactLevel", ""),
+                legal_alert_only=request.query_params.get("legalAlertOnly") == "true",
+                employer_verification_status=request.query_params.get(
+                    "employerVerificationStatus",
+                    "",
+                ),
+                job_offer_type=request.query_params.get("jobOfferType", ""),
+                job_contract_type=request.query_params.get("jobContractType", ""),
+                job_work_mode=request.query_params.get("jobWorkMode", ""),
+                job_experience_level=request.query_params.get(
+                    "jobExperienceLevel",
+                    "",
+                ),
+                job_salary_range=request.query_params.get("jobSalaryRange", ""),
+                sort=request.query_params.get("sort", ""),
+                featured_only=request.query_params.get("featuredOnly") == "true",
+            ),
+            offset=offset,
+            limit=limit,
+        )
+        return serialize_driver_zone_posts(
+            request=request,
+            posts=page.items,
+            total_count=page.total_count,
+        )
+
+
+class DriverZonePostDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, post_uuid):
+        post = get_published_driver_zone_post_by_uuid(post_uuid)
+
+        if not post:
+            raise NotFound()
+
+        increment_driver_zone_post_view(post)
+
+        return serialize_driver_zone_post(request=request, post=post)
+
+
+class DriverZonePostCtaRedirectView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, post_uuid):
+        post = get_published_driver_zone_post_by_uuid(post_uuid)
+        if not post:
+            raise NotFound()
+
+        target_url = get_driver_zone_post_cta_url(
+            post,
+            request.query_params.get("target", ""),
+        )
+        if not target_url:
+            raise NotFound()
+
+        increment_driver_zone_post_cta_click(post)
+
+        return redirect(target_url)

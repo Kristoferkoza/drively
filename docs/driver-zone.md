@@ -6,6 +6,8 @@ Serializers are split by responsibility under `apps/driver_zone/serializers/`: s
 
 Post selectors are split under `apps/driver_zone/selectors/posts/`: public queryset and alert visibility helpers live in `querysets.py`, list filtering/sorting in `filters.py`, filter option building in `options.py`, saved/completed list pages in `saved.py`, per-user state lookups in `user_state.py`, moderation report queues in `reports.py`, author submission queues in `submissions.py`, range filters in `ranges.py` and shared dataclasses in `types.py`. Keep `apps.driver_zone.selectors.posts` as the public import surface for views and tests instead of importing from deep selector modules unless a new module is extending the same focused area.
 
+Views are split under `apps/driver_zone/views/`: post listing/details/CTA redirects live in `posts.py`, saved/completed/rating material actions in `materials.py`, saved job-offer actions in `jobs.py`, user submissions in `submissions.py`, reports and report moderation in `reports.py`, moderation stats/submission queues in `moderation.py`, filter/kind options in `options.py` and shared response helpers in `helpers.py`. Keep `apps.driver_zone.views` as the public import surface for URL configuration.
+
 ## Content model
 
 `DriverZonePost` supports three content kinds:
