@@ -48,18 +48,24 @@ from .views import (
     PaymentSubscriptionListView,
 )
 
-urlpatterns = [
+webhook_urlpatterns = [
     path(
         "provider-events/demo/",
         PaymentDemoWebhookView.as_view(),
         name="payment-demo-webhook",
     ),
+]
+
+user_catalog_urlpatterns = [
     path("products/", PaymentProductListView.as_view(), name="payment-product-list"),
     path(
         "billing-documents/",
         PaymentBillingDocumentListView.as_view(),
         name="payment-billing-document-list",
     ),
+]
+
+user_checkout_urlpatterns = [
     path(
         "checkout-sessions/",
         PaymentCheckoutSessionListCreateView.as_view(),
@@ -80,7 +86,42 @@ urlpatterns = [
         PaymentComplaintCancelView.as_view(),
         name="payment-complaint-cancel",
     ),
+]
 
+user_access_urlpatterns = [
+    path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
+    path(
+        "subscriptions/",
+        PaymentSubscriptionListView.as_view(),
+        name="payment-subscription-list",
+    ),
+    path(
+        "subscriptions/<uuid:subscription_uuid>/cancel/",
+        PaymentSubscriptionCancelView.as_view(),
+        name="payment-subscription-cancel",
+    ),
+    path("access/", PaymentAccessSummaryView.as_view(), name="payment-access-summary"),
+]
+
+user_promotion_urlpatterns = [
+    path(
+        "promotion-codes/preview/",
+        PaymentPromotionCodePreviewView.as_view(),
+        name="payment-promotion-code-preview",
+    ),
+    path(
+        "promotion-codes/redeem/",
+        PaymentPromotionCodeRedeemView.as_view(),
+        name="payment-promotion-code-redeem",
+    ),
+    path(
+        "promotion-redemptions/",
+        PaymentPromotionRedemptionListView.as_view(),
+        name="payment-promotion-redemption-list",
+    ),
+]
+
+admin_catalog_urlpatterns = [
     path(
         "admin/products/",
         PaymentAdminProductListCreateView.as_view(),
@@ -132,20 +173,36 @@ urlpatterns = [
         name="payment-admin-seller-account-detail",
     ),
     path(
-        "admin/payouts/<uuid:payout_uuid>/",
-        PaymentAdminPayoutDetailView.as_view(),
-        name="payment-admin-payout-detail",
-    ),
-    path(
         "admin/payouts/",
         PaymentAdminPayoutListCreateView.as_view(),
         name="payment-admin-payout-list-create",
     ),
     path(
+        "admin/payouts/<uuid:payout_uuid>/",
+        PaymentAdminPayoutDetailView.as_view(),
+        name="payment-admin-payout-detail",
+    ),
+]
+
+admin_checkout_urlpatterns = [
+    path(
         "admin/checkout-sessions/",
         PaymentAdminCheckoutSessionListView.as_view(),
         name="payment-admin-checkout-session-list",
     ),
+    path(
+        "admin/checkout-sessions/<uuid:session_uuid>/resolve/",
+        PaymentAdminCheckoutResolveView.as_view(),
+        name="payment-admin-checkout-resolve",
+    ),
+    path(
+        "admin/checkout-sessions/<uuid:session_uuid>/refunds/",
+        PaymentAdminCheckoutRefundCreateView.as_view(),
+        name="payment-admin-checkout-refund-create",
+    ),
+]
+
+admin_operations_urlpatterns = [
     path(
         "admin/orders/",
         PaymentAdminOrderListView.as_view(),
@@ -177,6 +234,14 @@ urlpatterns = [
         name="payment-admin-provider-event-list",
     ),
     path(
+        "admin/operations/",
+        PaymentOperationsSummaryView.as_view(),
+        name="payment-admin-operations-summary",
+    ),
+]
+
+admin_promotion_urlpatterns = [
+    path(
         "admin/promotion-codes/",
         PaymentAdminPromotionCodeListCreateView.as_view(),
         name="payment-admin-promotion-code-list-create",
@@ -191,16 +256,9 @@ urlpatterns = [
         PaymentAdminPromotionRedemptionListView.as_view(),
         name="payment-admin-promotion-redemption-list",
     ),
-    path(
-        "admin/checkout-sessions/<uuid:session_uuid>/resolve/",
-        PaymentAdminCheckoutResolveView.as_view(),
-        name="payment-admin-checkout-resolve",
-    ),
-    path(
-        "admin/checkout-sessions/<uuid:session_uuid>/refunds/",
-        PaymentAdminCheckoutRefundCreateView.as_view(),
-        name="payment-admin-checkout-refund-create",
-    ),
+]
+
+admin_complaint_urlpatterns = [
     path(
         "admin/complaints/",
         PaymentComplaintAdminListView.as_view(),
@@ -211,32 +269,17 @@ urlpatterns = [
         PaymentComplaintAdminStatusUpdateView.as_view(),
         name="payment-admin-complaint-status-update",
     ),
-    path(
-        "admin/operations/",
-        PaymentOperationsSummaryView.as_view(),
-        name="payment-admin-operations-summary",
-    ),
-    path("entitlements/", PaymentEntitlementListView.as_view(), name="payment-entitlement-list"),
-    path(
-        "promotion-codes/preview/",
-        PaymentPromotionCodePreviewView.as_view(),
-        name="payment-promotion-code-preview",
-    ),
-    path("promotion-codes/redeem/", PaymentPromotionCodeRedeemView.as_view(), name="payment-promotion-code-redeem"),
-    path(
-        "promotion-redemptions/",
-        PaymentPromotionRedemptionListView.as_view(),
-        name="payment-promotion-redemption-list",
-    ),
-    path(
-        "subscriptions/",
-        PaymentSubscriptionListView.as_view(),
-        name="payment-subscription-list",
-    ),
-    path(
-        "subscriptions/<uuid:subscription_uuid>/cancel/",
-        PaymentSubscriptionCancelView.as_view(),
-        name="payment-subscription-cancel",
-    ),
-    path("access/", PaymentAccessSummaryView.as_view(), name="payment-access-summary"),
+]
+
+urlpatterns = [
+    *webhook_urlpatterns,
+    *user_catalog_urlpatterns,
+    *user_checkout_urlpatterns,
+    *user_access_urlpatterns,
+    *user_promotion_urlpatterns,
+    *admin_catalog_urlpatterns,
+    *admin_checkout_urlpatterns,
+    *admin_operations_urlpatterns,
+    *admin_promotion_urlpatterns,
+    *admin_complaint_urlpatterns,
 ]
