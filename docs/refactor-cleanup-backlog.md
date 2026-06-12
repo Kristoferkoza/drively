@@ -40,8 +40,6 @@ When an item is fully completed, remove it from this file in the same patch. Do 
 
 ## Notifications and shared UI
 
-- Review `src/app/(dashboard)/powiadomienia/components/NotificationsList.tsx` and `src/app/(dashboard)/powiadomienia/lib/utils.ts`; split list state, grouping and formatting helpers if notification types grow.
-- Review `src/components/course-readiness/CourseReadinessCard.tsx`; split readiness metrics and recommendations if the course-readiness feature grows.
 - Review shared components above roughly 180 lines before adding new behavior to them, especially `NoticeBox`, `SelectCard`, `StaticTable`, `MultiSelect`, `InputGroup` and local shadcn wrappers.
 - Keep shared UI primitives generic; move domain copy and domain decisions back to route-level or domain-level components.
 

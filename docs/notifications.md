@@ -27,6 +27,21 @@ The page currently requests `status=all`, renders the shared `EmptyState` when n
 - last 30 days,
 - older.
 
+
+## Frontend structure
+
+The notification inbox keeps the page and browser component thin:
+
+- `components/NotificationsList.tsx` composes the inbox toolbar, date sections and pagination,
+- `components/notifications-list/useNotificationsListState.ts` owns optimistic read-state updates and navigation badge synchronization,
+- `components/notifications-list/*` renders the empty state, toolbar and date sections,
+- `lib/utils.ts` is an explicit barrel for notification helpers,
+- `lib/utils/icons.ts` maps notification types to icons,
+- `lib/utils/sections.ts` maps date section ids to labels,
+- `lib/utils/grouping.ts` groups backend items into date sections for the current page.
+
+Keep user-facing notification copy product-focused. Do not expose implementation notes about inactive delivery channels in the inbox UI.
+
 ## Backend response
 
 The frontend validates the response with `src/app/(dashboard)/powiadomienia/lib/schemas.ts`.

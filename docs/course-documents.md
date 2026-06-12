@@ -41,7 +41,8 @@ item as completed. A school staff member must verify the file and set the docume
 
 - `CourseDocumentUploadForm` is the shared upload form used by student and school views.
 - `CourseReadinessCard` can receive `uploadDocumentAction` to render upload controls for
-  non-accepted documents.
+  non-accepted documents. The card composes smaller `readiness-card/*` presentation
+  components for checklist items, document rows, school notes and status icons.
 - `DocumentsTable` shows the newest uploaded file and lets authorized staff upload a file
   on behalf of a student.
 - Document status badges should use `DocumentStatusBadge` from `src/components/status`, with labels and variants from `src/lib/status/documents.ts`, instead of rendering raw API status values or route-local maps.
