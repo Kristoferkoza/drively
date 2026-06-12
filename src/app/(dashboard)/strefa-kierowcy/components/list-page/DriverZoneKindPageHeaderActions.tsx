@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { BookmarkCheck, CheckCircle2, ClipboardList, Plus } from 'lucide-react';
+import { BellRing, BookmarkCheck, CheckCircle2, ClipboardList, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -85,20 +85,36 @@ export const DriverZoneKindPageHeaderActions = ({
             )}
 
             {kind === 'JOB_OFFER' && (
-                <Button
-                    asChild
-                    size="sm"
-                    variant="outline"
-                    className="w-full sm:w-auto"
-                >
-                    <Link href={driverZoneRoutes.savedJobOffers.format()}>
-                        <BookmarkCheck
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Zapisane oferty
-                    </Link>
-                </Button>
+                <>
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="w-full sm:w-auto"
+                    >
+                        <Link href={driverZoneRoutes.savedJobOffers.format()}>
+                            <BookmarkCheck
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Zapisane oferty
+                        </Link>
+                    </Button>
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="w-full sm:w-auto"
+                    >
+                        <Link href={driverZoneRoutes.jobAlerts.format()}>
+                            <BellRing
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Alerty ofert
+                        </Link>
+                    </Button>
+                </>
             )}
 
             {submissionAction && (

@@ -2,6 +2,7 @@ import {
     AlarmClock,
     BadgeCheck,
     Bell,
+    BriefcaseBusiness,
     CalendarCheck,
     CalendarClock,
     CalendarSync,
@@ -72,6 +73,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         case 'driver_zone_submission':
             return FileText;
+
+        case 'driver_zone_job_alert':
+            return BriefcaseBusiness;
 
         case 'document_ready':
             return FileText;

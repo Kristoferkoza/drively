@@ -5,12 +5,14 @@ import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
     driverZoneGlossaryTermsResponseSchema,
+    driverZoneJobAlertsResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
     driverZoneSubmissionLimitsResponseSchema,
     type DriverZoneGlossaryTerm,
+    type DriverZoneJobAlert,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
@@ -81,6 +83,15 @@ export const getDriverZoneGlossaryTerms = async (): Promise<
     return queryRequired(
         driverZoneApiPaths.glossary.format(),
         driverZoneGlossaryTermsResponseSchema,
+        { select: (response) => response.items },
+    );
+};
+
+
+export const getDriverZoneJobAlerts = async (): Promise<DriverZoneJobAlert[]> => {
+    return queryRequired(
+        driverZoneApiPaths.jobAlerts.format(),
+        driverZoneJobAlertsResponseSchema,
         { select: (response) => response.items },
     );
 };

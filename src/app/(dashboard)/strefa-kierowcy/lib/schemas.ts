@@ -55,6 +55,12 @@ export {
     type DriverZoneGlossaryTermsResponse,
 } from './schemas/glossary';
 export {
+    driverZoneJobAlertSchema,
+    driverZoneJobAlertsResponseSchema,
+    type DriverZoneJobAlert,
+    type DriverZoneJobAlertsResponse,
+} from './schemas/jobAlerts';
+export {
     driverZoneModerationPostSchema,
     driverZoneModerationQueueResponseSchema,
     driverZoneModerationReportSchema,

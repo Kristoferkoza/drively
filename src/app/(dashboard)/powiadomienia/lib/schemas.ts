@@ -10,7 +10,7 @@ import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
  * - Course progress: milestones, missing requirements, deadlines.
  * - Exams (internal / state): exam scheduling, results, preparation reminders.
  * - Payments & documents: invoices, overdue payments, required documents, expiring eligibility.
- * - Driver Zone: submission moderation decisions.
+ * - Driver Zone: submission moderation decisions and job offer alerts.
  * - Communication: announcements.
  * - Account & system: security, policy changes, maintenance, general system info.
  */
@@ -32,6 +32,7 @@ export const notificationTypeSchema = z.enum([
     'payment_subscription',
     'payment_complaint',
     'driver_zone_submission',
+    'driver_zone_job_alert',
     'document_ready',
     'announcement',
     'system',

@@ -41,10 +41,6 @@ Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dok
 
 ## 4. Oferty pracy
 
-### ⬜ 45. Alerty ofert pracy
-
-Użytkownik ustawia alert, np. „kat. B, Warszawa, praca weekendowa” albo „C+E, dolnośląskie, transport międzynarodowy”.
-
 ### ⬜ 46. Dopasowanie ofert do profilu użytkownika
 
 Jeśli użytkownik ma w profilu kategorię prawa jazdy, miasto i status kursu, można pokazywać mu trafniejsze oferty.
@@ -182,10 +178,6 @@ Osobna podstrona z rekomendacjami treści.
 ---
 
 ## 13. Powiadomienia
-
-### ⬜ 105. Alert nowych ofert pracy
-
-Użytkownik dostaje powiadomienie, jeśli pojawi się oferta pasująca do filtrów.
 
 ### 🟡 106. Alert ważnych zmian prawnych
 

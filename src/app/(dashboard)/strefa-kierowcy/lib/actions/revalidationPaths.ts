@@ -81,3 +81,8 @@ export const getReportModerationRevalidationPaths = (): string[] => [
     driverZoneRoutes.legalUpdates.format(),
     driverZoneRoutes.jobOffers.format(),
 ];
+
+export const getJobAlertRevalidationPaths = (): string[] => [
+    driverZoneRoutes.jobOffers.format(),
+    driverZoneRoutes.jobAlerts.format(),
+];

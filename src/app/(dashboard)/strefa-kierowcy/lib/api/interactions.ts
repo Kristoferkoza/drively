@@ -5,9 +5,11 @@ import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
     contentReportResponseSchema,
+    driverZoneJobAlertSchema,
     driverZonePostSchema,
     type ContentReportFormData,
     type ContentReportResponse,
+    type DriverZoneJobAlert,
     type DriverZonePost,
     type MaterialRatingFormData,
 } from '../schemas';
@@ -116,4 +118,48 @@ export const reportDriverZoneContentService = async (
     if (!response.ok) throw response;
 
     return contentReportResponseSchema.parse(await response.json());
+};
+
+
+export interface DriverZoneJobAlertInput {
+    name: string;
+    city?: string;
+    licenseCategory?: string;
+    jobOfferType?: string;
+    jobContractType?: string;
+    jobWorkMode?: string;
+    jobExperienceLevel?: string;
+    isActive?: boolean;
+}
+
+export const createJobAlertService = async (
+    input: DriverZoneJobAlertInput,
+): Promise<DriverZoneJobAlert> => {
+    const response = await api.post(driverZoneApiPaths.jobAlerts.format(), input);
+
+    if (!response.ok) throw response;
+
+    return driverZoneJobAlertSchema.parse(await response.json());
+};
+
+export const updateJobAlertService = async (
+    alertUuid: string,
+    input: Partial<DriverZoneJobAlertInput>,
+): Promise<DriverZoneJobAlert> => {
+    const response = await api.patch(
+        driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
+        input,
+    );
+
+    if (!response.ok) throw response;
+
+    return driverZoneJobAlertSchema.parse(await response.json());
+};
+
+export const deleteJobAlertService = async (alertUuid: string): Promise<void> => {
+    const response = await api.del(
+        driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
+    );
+
+    if (!response.ok) throw response;
 };
