@@ -51,7 +51,7 @@ Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycl
 - `apps/payments/complaints.py` - workflow zgłoszeń płatniczych, reklamacji, decyzji supportu i opcjonalnych zwrotów reklamacyjnych,
 - `apps/payments/settlements.py` - podsumowania rozliczeń sprzedawców, payoutów i transakcji używane w panelu szkoły,
 - `apps/payments/billing_documents.py` - numerację, dane nabywcy i wystawienie demo-rachunku po udanym checkoutcie,
-- `apps/payments/notifications.py` - powiadomienia o statusach checkoutu, subskrypcjach, zwrotach i reklamacjach,
+- `apps/payments/notifications/` - pakiet powiadomień płatności podzielony na statusy checkoutu, zwroty, subskrypcje oraz reklamacje,
 - `apps/payments/subscriptions.py` - tworzenie, anulowanie odnowienia i cykliczne wygaszanie subskrypcji,
 - `apps/payments/promotions/` - pakiet walidacji, podglądu, rabatów, redempcji i samodzielnych grantów kodów promocyjnych,
 - `apps/payments/entitlements.py` - nadawanie dostępów po checkoutcie, ręczne granty oraz sprawdzanie aktywnych uprawnień teorii i materiałów,
@@ -59,6 +59,8 @@ Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycl
 - `apps/payments/seller_accounts.py` - utrzymywanie kont sprzedających dla Drively, szkół i autorów materiałów,
 - `apps/payments/money.py` - proste obliczenia kwot, prowizji i proporcji używane przez różne workflow,
 - `apps/payments/exceptions.py` - wspólny wyjątek domenowy płatności.
+
+Powiadomienia płatności są pakietem `apps/payments/notifications/`, żeby idempotencja metadanych, komunikaty statusów checkoutu, zwroty, przypomnienia subskrypcyjne i reklamacje nie rosły w jednym pliku. Publiczny import `from apps.payments.notifications import ...` pozostaje punktem wejścia dla workflow płatności i komend.
 
 Modele Django są pakietem `apps/payments/models/`, żeby katalog, checkouty, zamówienia i rozliczenia nie rosły w jednym pliku. Publiczny import `from apps.payments.models import ...` pozostaje punktem wejścia dla reszty aplikacji. Podział obejmuje:
 
