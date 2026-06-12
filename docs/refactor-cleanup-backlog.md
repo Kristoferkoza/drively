@@ -4,7 +4,6 @@ Ten plik zawiera wyłącznie otwarte backendowe prace porządkowe. Po pełnym za
 
 ## Backend płatności
 
-- [ ] Rozbić `apps/payments/admin_promotion_views/serializers.py` na mniejsze serializery kodów promocyjnych i redempcji albo przenieść je do pakietu `apps/payments/serializers/`.
 - [ ] Uporządkować `apps/payments/entitlements.py`, jeśli zacznie rosnąć przy kolejnych typach dostępów; wydzielić wtedy granty, statusy dostępu i zapytania dostępowe.
 - [ ] Uporządkować `apps/payments/urls.py` przez grupy URL-i użytkownika, admina, promocji i webhooków bez zmiany ścieżek API.
 - [ ] Rozbić `tests/payments/test_complaints.py` na scenariusze tworzenia, anulowania, decyzji admina, powiadomień i zwrotów reklamacyjnych.
