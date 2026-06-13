@@ -24,6 +24,7 @@ from .moderation import (
     DriverZoneModerationSubmissionQueueView,
 )
 from .options import (
+    DriverZoneCareerGoalListView,
     DriverZoneExamMistakeListView,
     DriverZoneGlossaryTermListView,
     DriverZonePostFilterOptionsView,
@@ -53,6 +54,7 @@ from .submissions import (
 )
 
 __all__ = [
+    "DriverZoneCareerGoalListView",
     "DriverZoneCompletedEducationalMaterialListView",
     "DriverZoneCompletedEducationalMaterialView",
     "DriverZoneContentReportView",

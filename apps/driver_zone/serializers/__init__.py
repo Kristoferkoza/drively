@@ -1,3 +1,7 @@
+from .career_goals import (
+    DriverZoneCareerGoalListSerializer,
+    DriverZoneCareerGoalSerializer,
+)
 from .common import (
     DriverZoneFilterOptionSerializer,
     DriverZoneTagSerializer,
@@ -59,6 +63,8 @@ from .submission_moderation import (
 from .submission_tags import DriverZoneSubmissionTagMixin
 
 __all__ = [
+    "DriverZoneCareerGoalListSerializer",
+    "DriverZoneCareerGoalSerializer",
     "DriverZoneContentReportResponseSerializer",
     "DriverZoneContentReportSerializer",
     "DriverZoneEducationalMaterialRatingSerializer",

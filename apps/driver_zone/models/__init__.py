@@ -1,3 +1,4 @@
+from .career_goals import DriverZoneCareerGoal, DriverZoneCareerGoalCostLevel
 from .exam_mistakes import DriverZoneExamMistake, DriverZoneExamMistakeSeverity
 from .glossary import DriverZoneGlossaryTerm
 from .job_alerts import DriverZoneJobAlert
@@ -16,6 +17,8 @@ from .status_history import DriverZonePostStatusHistory
 from .tags import DriverZoneTag
 
 __all__ = [
+    "DriverZoneCareerGoal",
+    "DriverZoneCareerGoalCostLevel",
     "DriverZoneCompletedEducationalMaterial",
     "DriverZoneContentReport",
     "DriverZoneEducationalMaterialRating",

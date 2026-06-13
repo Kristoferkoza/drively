@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    DriverZoneCareerGoal,
     DriverZoneCompletedEducationalMaterial,
     DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
@@ -16,6 +17,28 @@ from .models import (
     DriverZoneSavedJobOffer,
     DriverZoneTag,
 )
+
+
+@admin.register(DriverZoneCareerGoal)
+class DriverZoneCareerGoalAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "slug",
+        "cost_level",
+        "job_offer_type",
+        "is_active",
+        "order",
+        "updated_at",
+    )
+    list_filter = ("is_active", "cost_level", "job_offer_type", "updated_at")
+    search_fields = (
+        "title",
+        "slug",
+        "description",
+        "material_search_tag",
+    )
+    prepopulated_fields = {"slug": ("title",)}
+    readonly_fields = ("uuid", "created_at", "updated_at")
 
 
 @admin.register(DriverZoneTag)
