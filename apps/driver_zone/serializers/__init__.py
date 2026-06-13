@@ -3,6 +3,10 @@ from .common import (
     DriverZoneTagSerializer,
     get_material_duration_range_label,
 )
+from .exam_mistakes import (
+    DriverZoneExamMistakeListSerializer,
+    DriverZoneExamMistakeSerializer,
+)
 from .glossary import (
     DriverZoneGlossaryTermListSerializer,
     DriverZoneGlossaryTermSerializer,
@@ -59,6 +63,8 @@ __all__ = [
     "DriverZoneContentReportSerializer",
     "DriverZoneEducationalMaterialRatingSerializer",
     "DriverZoneEducationalMaterialSubmissionSerializer",
+    "DriverZoneExamMistakeListSerializer",
+    "DriverZoneExamMistakeSerializer",
     "DriverZoneFilterOptionSerializer",
     "DriverZoneGlossaryTermListSerializer",
     "DriverZoneJobAlertListSerializer",

@@ -1,3 +1,4 @@
+from .exam_mistakes import DriverZoneExamMistake, DriverZoneExamMistakeSeverity
 from .glossary import DriverZoneGlossaryTerm
 from .job_alerts import DriverZoneJobAlert
 from .legal_update_subscriptions import DriverZoneLegalUpdateSubscription
@@ -18,6 +19,8 @@ __all__ = [
     "DriverZoneCompletedEducationalMaterial",
     "DriverZoneContentReport",
     "DriverZoneEducationalMaterialRating",
+    "DriverZoneExamMistake",
+    "DriverZoneExamMistakeSeverity",
     "DriverZoneGlossaryTerm",
     "DriverZoneJobAlert",
     "DriverZoneLegalUpdateSubscription",

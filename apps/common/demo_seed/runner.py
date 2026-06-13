@@ -9,6 +9,7 @@ from apps.payments.catalog_sync import sync_payment_catalog
 from apps.theory.constants import TOTAL_QUESTIONS
 
 from .driver_zone import create_demo_driver_zone_posts
+from .driver_zone_exam_mistakes import create_demo_driver_zone_exam_mistakes
 from .driver_zone_glossary import create_demo_driver_zone_glossary_terms
 from .output import write_demo_seed_summary
 from .payment_promotions import create_demo_promotion_codes
@@ -52,6 +53,7 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         now=now,
     )
     create_demo_driver_zone_glossary_terms()
+    create_demo_driver_zone_exam_mistakes()
     create_demo_driver_zone_posts(
         editorial_author=users["manager"],
         material_author=users["instructor"],

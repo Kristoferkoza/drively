@@ -6,6 +6,7 @@ from apps.driver_zone.views import (
     DriverZoneContentReportView,
     DriverZoneEducationalMaterialRatingView,
     DriverZoneEducationalMaterialSubmissionView,
+    DriverZoneExamMistakeListView,
     DriverZoneGlossaryTermListView,
     DriverZoneJobAlertDetailView,
     DriverZoneJobAlertListCreateView,
@@ -47,6 +48,12 @@ urlpatterns = [
         "recommendations/",
         DriverZoneRecommendationListView.as_view(),
         name="driver-zone-recommendations",
+    ),
+
+    path(
+        "exam-mistakes/",
+        DriverZoneExamMistakeListView.as_view(),
+        name="driver-zone-exam-mistake-list",
     ),
     path(
         "glossary/",

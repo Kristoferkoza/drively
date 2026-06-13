@@ -4,6 +4,7 @@ from .models import (
     DriverZoneCompletedEducationalMaterial,
     DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
+    DriverZoneExamMistake,
     DriverZoneGlossaryTerm,
     DriverZoneJobAlert,
     DriverZoneLegalUpdateSubscription,
@@ -22,6 +23,24 @@ class DriverZoneTagAdmin(admin.ModelAdmin):
     list_display = ("label", "slug")
     search_fields = ("label", "slug")
     prepopulated_fields = {"slug": ("label",)}
+
+
+@admin.register(DriverZoneExamMistake)
+class DriverZoneExamMistakeAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "slug",
+        "severity",
+        "license_category",
+        "city",
+        "is_active",
+        "order",
+        "updated_at",
+    )
+    list_filter = ("is_active", "severity", "license_category", "city", "updated_at")
+    search_fields = ("title", "slug", "description", "recommended_action")
+    prepopulated_fields = {"slug": ("title",)}
+    readonly_fields = ("uuid", "created_at", "updated_at")
 
 
 @admin.register(DriverZoneGlossaryTerm)
