@@ -4,6 +4,7 @@ import { query, queryRequired } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
+    driverZoneExamMistakesResponseSchema,
     driverZoneGlossaryTermsResponseSchema,
     driverZoneJobAlertsResponseSchema,
     driverZoneLegalUpdateSubscriptionsResponseSchema,
@@ -15,6 +16,7 @@ import {
     driverZonePostsResponseSchema,
     driverZoneSubmissionLimitsResponseSchema,
     driverZoneUserPreferencesSchema,
+    type DriverZoneExamMistake,
     type DriverZoneGlossaryTerm,
     type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
@@ -82,6 +84,16 @@ export const getDriverZonePost = async (
         driverZoneApiPaths.postDetail.format({ postUuid }),
         driverZonePostSchema,
         { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getDriverZoneExamMistakes = async (): Promise<
+    DriverZoneExamMistake[]
+> => {
+    return queryRequired(
+        driverZoneApiPaths.examMistakes.format(),
+        driverZoneExamMistakesResponseSchema,
+        { select: (response) => response.items },
     );
 };
 

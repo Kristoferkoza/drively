@@ -7,6 +7,7 @@ export const driverZoneApiPaths = {
     postKinds: path('/api/v1/driver-zone/post-kinds/'),
     postFilters: path('/api/v1/driver-zone/post-filters/'),
     glossary: path('/api/v1/driver-zone/glossary/'),
+    examMistakes: path('/api/v1/driver-zone/exam-mistakes/'),
     preferences: path('/api/v1/driver-zone/preferences/'),
     recommendations: path('/api/v1/driver-zone/recommendations/'),
     submissionLimits: path('/api/v1/driver-zone/submission-limits/'),

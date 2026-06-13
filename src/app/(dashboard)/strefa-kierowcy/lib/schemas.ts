@@ -53,6 +53,14 @@ export {
     type DriverZoneSubmissionRejectionReason,
 } from './schemas/enums';
 export {
+    driverZoneExamMistakeSchema,
+    driverZoneExamMistakeSeveritySchema,
+    driverZoneExamMistakesResponseSchema,
+    type DriverZoneExamMistake,
+    type DriverZoneExamMistakeSeverity,
+    type DriverZoneExamMistakesResponse,
+} from './schemas/examMistakes';
+export {
     driverZoneGlossaryTermSchema,
     driverZoneGlossaryTermsResponseSchema,
     type DriverZoneGlossaryTerm,

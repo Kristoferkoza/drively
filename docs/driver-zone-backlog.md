@@ -51,10 +51,6 @@ Użytkownik wybiera cel, np. „chcę jeździć ciężarówką za granicą”, a
 
 ## 6. Egzamin i przygotowanie praktyczne
 
-### 🟡 57. Baza najczęstszych błędów
-
-Sekcja `Egzamin` pokazuje karty najczęstszych błędów i seed zawiera materiał zbiorczy. Do domknięcia zostaje osobna edytowalna baza artykułów/kart błędów z możliwością rozbudowy przez moderatorów albo autorów.
-
 ### ⬜ 58. Mapy trudnych miejsc egzaminacyjnych
 
 Użytkownicy/szkoły mogliby dodawać miejsca, które często sprawiają problem: ronda, skrzyżowania, strefy tempo 30, przejazdy kolejowe.

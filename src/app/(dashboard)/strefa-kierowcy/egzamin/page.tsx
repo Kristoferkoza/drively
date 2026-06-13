@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
-import { getDriverZonePosts } from '../lib/api';
+import { getDriverZoneExamMistakes, getDriverZonePosts } from '../lib/api';
 import { getDriverZoneSectionByKind } from '../lib/utils';
 import { ExamLegalUpdatesSection } from './components/ExamLegalUpdatesSection';
 import { ExamMaterialsSections } from './components/ExamMaterialsSections';
@@ -19,7 +19,6 @@ import { ExamShortcutsSection } from './components/ExamShortcutsSection';
 import { ExamSummarySection } from './components/ExamSummarySection';
 import {
     examLegalUpdatesHref,
-    examMistakes,
     examShortcuts,
     lastWeekPreparationHref,
 } from './components/examGuideData';
@@ -38,6 +37,7 @@ export default async function DriverZoneExamPage() {
         practicalMaterials,
         checklistMaterials,
         latestLegalUpdates,
+        examMistakes,
     ] = await Promise.all([
         getDriverZonePosts({
             kind: 'EDUCATIONAL_MATERIAL',
@@ -74,6 +74,7 @@ export default async function DriverZoneExamPage() {
             limit: 2,
             offset: 0,
         }),
+        getDriverZoneExamMistakes(),
     ]);
 
     return (

@@ -19,12 +19,6 @@ export interface ExamShortcut {
     badge: string;
 }
 
-export interface ExamMistake {
-    title: string;
-    description: string;
-    href: string;
-}
-
 export const createExamMaterialHref = (params: Record<string, string>) =>
     appendQueryString(
         driverZoneRoutes.educationalMaterials.format(),
@@ -89,32 +83,5 @@ export const examShortcuts: ExamShortcut[] = [
         icon: CheckCircle2,
         color: 'yellow',
         badge: 'Co dalej?',
-    },
-];
-
-export const examMistakes: ExamMistake[] = [
-    {
-        title: 'Wymuszenie pierwszeństwa',
-        description:
-            'Przypomnij znaki, obserwację i moment podejmowania decyzji przed wjazdem na skrzyżowanie.',
-        href: createExamMaterialHref({ tag: 'bledy-egzaminacyjne' }),
-    },
-    {
-        title: 'Zbyt późna obserwacja',
-        description:
-            'Ćwicz planowanie toru jazdy, lusterka i martwe pole przed manewrem, a nie w trakcie manewru.',
-        href: createExamMaterialHref({ tag: 'egzamin-praktyczny' }),
-    },
-    {
-        title: 'Niepewność na rondach',
-        description:
-            'Połącz pracę wzrokiem, kierunkowskaz i wybór pasa z konkretnym układem ronda w mieście egzaminacyjnym.',
-        href: createExamMaterialHref({ tag: 'ronda' }),
-    },
-    {
-        title: 'Parkowanie bez planu',
-        description:
-            'Rozbij manewr na punkty obserwacyjne i sprawdzaj tor jazdy przed każdą korektą.',
-        href: createExamMaterialHref({ tag: 'parkowanie' }),
     },
 ];

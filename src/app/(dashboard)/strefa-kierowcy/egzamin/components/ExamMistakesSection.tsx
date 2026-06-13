@@ -2,32 +2,56 @@ import Link from 'next/link';
 
 import { AlertTriangle } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader } from '@/components/ui/card';
 
-import type { ExamMistake } from './examGuideData';
+import type { DriverZoneExamMistake } from '../../lib/schemas';
+import { createExamMaterialHref } from './examGuideData';
 
 interface ExamMistakeCardProps {
-    mistake: ExamMistake;
+    mistake: DriverZoneExamMistake;
 }
 
 interface ExamMistakesSectionProps {
-    mistakes: ExamMistake[];
+    mistakes: DriverZoneExamMistake[];
 }
 
+const severityLabels: Record<DriverZoneExamMistake['severity'], string> = {
+    LOW: 'Niski wpływ',
+    MEDIUM: 'Częsty błąd',
+    HIGH: 'Wysokie ryzyko',
+};
+
+const getMistakeHref = (mistake: DriverZoneExamMistake) => {
+    if (!mistake.materialSearchTag) {
+        return createExamMaterialHref({ tag: 'bledy-egzaminacyjne' });
+    }
+
+    return createExamMaterialHref({ tag: mistake.materialSearchTag });
+};
+
 const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
-    <Link href={mistake.href} className="group block rounded-xl">
+    <Link href={getMistakeHref(mistake)} className="group block rounded-xl">
         <Card className="group-hover:border-primary/40 h-full transition-colors">
-            <CardHeader className="space-y-2">
-                <div className="flex items-center gap-2">
-                    <AlertTriangle
-                        className="size-4 shrink-0 text-yellow-700"
-                        aria-hidden="true"
-                    />
-                    <h3 className="font-bold">{mistake.title}</h3>
+            <CardHeader className="space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                        <AlertTriangle
+                            className="size-4 shrink-0 text-yellow-700"
+                            aria-hidden="true"
+                        />
+                        <h3 className="font-bold">{mistake.title}</h3>
+                    </div>
+                    <Badge variant="secondary">
+                        {severityLabels[mistake.severity]}
+                    </Badge>
                 </div>
                 <p className="text-muted-foreground text-sm">
                     {mistake.description}
                 </p>
+                {mistake.recommendedAction ? (
+                    <p className="text-sm">{mistake.recommendedAction}</p>
+                ) : null}
             </CardHeader>
         </Card>
     </Link>
@@ -40,14 +64,27 @@ export const ExamMistakesSection = ({ mistakes }: ExamMistakesSectionProps) => (
                 Najczęstsze błędy do przepracowania
             </h2>
             <p className="text-muted-foreground max-w-3xl text-sm">
-                To szybka baza problemów, które można powiązać z materiałami,
-                jazdą kontrolną albo rozmową z instruktorem.
+                To baza problemów zarządzana z panelu administracyjnego. Każdy
+                błąd może prowadzić do materiałów, jazdy kontrolnej albo rozmowy
+                z instruktorem.
             </p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {mistakes.map((mistake) => (
-                <ExamMistakeCard key={mistake.title} mistake={mistake} />
-            ))}
-        </div>
+        {mistakes.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {mistakes.map((mistake) => (
+                    <ExamMistakeCard key={mistake.uuid} mistake={mistake} />
+                ))}
+            </div>
+        ) : (
+            <Card>
+                <CardHeader>
+                    <p className="text-muted-foreground text-sm">
+                        Baza błędów egzaminacyjnych jest jeszcze uzupełniana.
+                        Wróć do sekcji materiałów, żeby znaleźć poradniki przed
+                        egzaminem.
+                    </p>
+                </CardHeader>
+            </Card>
+        )}
     </section>
 );
