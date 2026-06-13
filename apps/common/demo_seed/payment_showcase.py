@@ -3,7 +3,10 @@ from datetime import timedelta
 from django.utils import timezone
 
 from apps.payments.billing_documents import issue_demo_billing_document_for_session
-from apps.payments.checkouts import create_checkout_session_for_price, create_dynamic_checkout_session
+from apps.payments.checkouts import (
+    create_checkout_session_for_price,
+    create_dynamic_checkout_session,
+)
 from apps.payments.choices import (
     PaymentBillingDocumentStatus,
     PaymentBillingDocumentType,
@@ -32,7 +35,10 @@ from apps.payments.models import (
     PaymentSubscription,
 )
 from apps.payments.refunds import create_demo_refund_for_session
-from apps.payments.subscriptions import cancel_subscription_at_period_end, expire_payment_subscriptions
+from apps.payments.subscriptions import (
+    cancel_subscription_at_period_end,
+    expire_payment_subscriptions,
+)
 
 
 def create_demo_price_checkout(*, user, price_code: str, scenario: str, label: str, key: str):

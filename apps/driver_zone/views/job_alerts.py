@@ -1,6 +1,6 @@
 from rest_framework import generics
-from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from apps.driver_zone.models import DriverZoneJobAlert
 from apps.driver_zone.selectors.job_alerts import user_driver_zone_job_alerts

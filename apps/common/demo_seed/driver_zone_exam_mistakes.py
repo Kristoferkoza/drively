@@ -1,6 +1,5 @@
 from apps.driver_zone.models import DriverZoneExamMistake
 
-
 DEMO_DRIVER_ZONE_EXAM_MISTAKES = [
     {
         "slug": "wymuszenie-pierwszenstwa",

@@ -25,9 +25,9 @@ from apps.driver_zone.models import (
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneReminder,
-    DriverZoneUserPreference,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
+    DriverZoneUserPreference,
 )
 from apps.driver_zone.services.material_ratings import rate_educational_material_for_user
 

@@ -2,14 +2,14 @@ from .job_alerts import (
     DriverZoneJobAlertDetailView,
     DriverZoneJobAlertListCreateView,
 )
-from .legal_update_subscriptions import (
-    DriverZoneLegalUpdateSubscriptionDetailView,
-    DriverZoneLegalUpdateSubscriptionListCreateView,
-)
 from .jobs import (
     DriverZoneRenewJobOfferView,
     DriverZoneSavedJobOfferListView,
     DriverZoneSavedJobOfferView,
+)
+from .legal_update_subscriptions import (
+    DriverZoneLegalUpdateSubscriptionDetailView,
+    DriverZoneLegalUpdateSubscriptionListCreateView,
 )
 from .materials import (
     DriverZoneCompletedEducationalMaterialListView,

@@ -10,12 +10,12 @@ from .models import (
     DriverZoneJobAlert,
     DriverZoneLegalUpdateSubscription,
     DriverZonePost,
-    DriverZoneReminder,
-    DriverZoneUserPreference,
     DriverZonePostStatusHistory,
+    DriverZoneReminder,
     DriverZoneSavedEducationalMaterial,
     DriverZoneSavedJobOffer,
     DriverZoneTag,
+    DriverZoneUserPreference,
 )
 
 

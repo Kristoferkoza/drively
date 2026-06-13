@@ -1,6 +1,5 @@
 from apps.driver_zone.models import DriverZoneGlossaryTerm
 
-
 DEMO_DRIVER_ZONE_GLOSSARY_TERMS = [
     {
         "slug": "pkk",

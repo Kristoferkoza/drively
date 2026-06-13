@@ -16,11 +16,11 @@ from .glossary import (
     DriverZoneGlossaryTermSerializer,
 )
 from .job_alerts import DriverZoneJobAlertListSerializer, DriverZoneJobAlertSerializer
+from .job_submissions import DriverZoneJobOfferSubmissionSerializer
 from .legal_update_subscriptions import (
     DriverZoneLegalUpdateSubscriptionListSerializer,
     DriverZoneLegalUpdateSubscriptionSerializer,
 )
-from .job_submissions import DriverZoneJobOfferSubmissionSerializer
 from .material_submissions import DriverZoneEducationalMaterialSubmissionSerializer
 from .moderation_reports import (
     DriverZoneContentReportResponseSerializer,
