@@ -35,6 +35,7 @@ from .posts import (
     DriverZonePostListView,
 )
 from .preferences import DriverZoneUserPreferenceView
+from .recommendations import DriverZoneRecommendationListView
 from .reminders import (
     DriverZoneReminderDetailView,
     DriverZoneReminderListCreateView,
@@ -73,6 +74,7 @@ __all__ = [
     "DriverZonePostFilterOptionsView",
     "DriverZonePostKindListView",
     "DriverZonePostListView",
+    "DriverZoneRecommendationListView",
     "DriverZoneUserPreferenceView",
     "DriverZoneReminderDetailView",
     "DriverZoneReminderListCreateView",

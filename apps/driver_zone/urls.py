@@ -23,8 +23,8 @@ from apps.driver_zone.views import (
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
     DriverZonePostListView,
+    DriverZoneRecommendationListView,
     DriverZoneReminderDetailView,
-    DriverZoneUserPreferenceView,
     DriverZoneReminderListCreateView,
     DriverZoneRenewJobOfferView,
     DriverZoneSavedEducationalMaterialListView,
@@ -32,6 +32,7 @@ from apps.driver_zone.views import (
     DriverZoneSavedJobOfferListView,
     DriverZoneSavedJobOfferView,
     DriverZoneSubmissionLimitStatusView,
+    DriverZoneUserPreferenceView,
 )
 
 urlpatterns = [
@@ -41,6 +42,11 @@ urlpatterns = [
         "preferences/",
         DriverZoneUserPreferenceView.as_view(),
         name="driver-zone-preferences",
+    ),
+    path(
+        "recommendations/",
+        DriverZoneRecommendationListView.as_view(),
+        name="driver-zone-recommendations",
     ),
     path(
         "glossary/",
