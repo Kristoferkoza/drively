@@ -29,10 +29,11 @@ This directory describes the current frontend implementation. Keep these files i
 23. [Course documents](course-documents.md)
 24. [Theory learning](theory-learning.md)
 25. [Strefa kierowcy](driver-zone.md)
-26. [Backlog produktowy](backlog/README.md)
-27. [Backlog startu w Warszawie i okolicy](backlog/warsaw-launch.md)
-28. [Backlog jakości i refactorów](backlog/quality-and-refactors.md)
-29. [Project status](project-status.md)
+26. [Driver Zone manual testing](driver-zone-manual-testing.md)
+27. [Backlog produktowy](backlog/README.md)
+28. [Backlog startu w Warszawie i okolicy](backlog/warsaw-launch.md)
+29. [Backlog jakości i refactorów](backlog/quality-and-refactors.md)
+30. [Project status](project-status.md)
 
 ## Documentation rules
 

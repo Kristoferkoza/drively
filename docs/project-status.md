@@ -25,7 +25,7 @@ The following areas have current backend integrations and should be treated as s
 - theory dashboard, category practice, quick review, mistakes, trial exam session and attempt history; quick review, mistakes and category practice now share the same practice flow, practice-session view, empty states, quick-review result summary and answer-key marker/selected/correct/wrong visual states as the trial exam,
 - profile preferences and security actions,
 - platform notification inbox with read-state actions and navigation badge synchronization,
-- Strefa kierowcy hub with separate published-content subpages backed by `/api/v1/driver-zone/posts/`, a moderated educational-material submission form, a structured moderated job-offer submission form, job-offer list filters for type, work mode, experience level and salary range, saved educational materials backed by `/api/v1/driver-zone/saved-materials/`, completed educational materials backed by `/api/v1/driver-zone/completed-materials/`, material ratings backed by `/api/v1/driver-zone/posts/{postUuid}/material-rating/`, saved job offers backed by `/api/v1/driver-zone/saved-job-offers/`, and staff submission moderation backed by `/api/v1/driver-zone/moderation/submissions/`.
+- Strefa kierowcy hub with separate published-content subpages backed by `/api/v1/driver-zone/posts/`, a preference-driven `Droga do prawa jazdy` learner journey, a moderated educational-material submission form, a structured moderated job-offer submission form, job-offer list filters for type, work mode, experience level and salary range, saved educational materials backed by `/api/v1/driver-zone/saved-materials/`, completed educational materials backed by `/api/v1/driver-zone/completed-materials/`, material ratings backed by `/api/v1/driver-zone/posts/{postUuid}/material-rating/`, saved job offers backed by `/api/v1/driver-zone/saved-job-offers/`, reminder and notification-subscription flows, user submission history, reported-content moderation and staff submission moderation backed by `/api/v1/driver-zone/moderation/submissions/`.
 
 ## Automated tests
 
@@ -37,7 +37,7 @@ Future product ideas, known backlog bugs and open planning notes now live only u
 
 ## Known placeholders
 
-There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings and saved job offers. It should be developed incrementally through remaining moderation history/statistics and personalization features.
+There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, preference-driven learner journey, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings, saved job offers, reminders, notification subscriptions, user submission history and staff moderation queues. Use `docs/driver-zone-manual-testing.md` for the full manual QA pass; further Driver Zone work should focus on deeper course/school/theory/exam integrations rather than replacing placeholders.
 
 ## User-flow documentation
 
