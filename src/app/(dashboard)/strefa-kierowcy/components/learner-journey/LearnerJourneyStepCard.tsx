@@ -1,0 +1,80 @@
+import Link from 'next/link';
+
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+
+import { BgIcon } from '@/components/BgIcon';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+
+import type { LearnerJourneyStep } from './learnerJourneyData';
+
+interface LearnerJourneyStepCardProps {
+    step: LearnerJourneyStep;
+}
+
+export const LearnerJourneyStepCard = ({
+    step,
+}: LearnerJourneyStepCardProps) => {
+    const Icon = step.icon;
+
+    return (
+        <Card className="h-full">
+            <CardHeader className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <BgIcon icon={Icon} color={step.color} />
+                        <div className="space-y-1">
+                            <Badge variant="default">Krok {step.order}</Badge>
+                            <p className="text-muted-foreground text-xs">
+                                {step.stage}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="space-y-2">
+                    <h2 className="text-lg font-bold text-balance">
+                        {step.title}
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                        {step.description}
+                    </p>
+                </div>
+            </CardHeader>
+
+            <CardContent className="flex flex-1 flex-col gap-4">
+                <ul className="space-y-2 text-sm">
+                    {step.checklist.map((item) => (
+                        <li key={item} className="flex gap-2">
+                            <CheckCircle2
+                                className="text-primary mt-0.5 size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className="mt-auto flex flex-wrap gap-2">
+                    <Button asChild size="sm">
+                        <Link href={step.primaryAction.href}>
+                            {step.primaryAction.label}
+                            <ArrowRight
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </Button>
+                    {step.secondaryAction && (
+                        <Button asChild size="sm" variant="outline">
+                            <Link href={step.secondaryAction.href}>
+                                {step.secondaryAction.label}
+                            </Link>
+                        </Button>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    );
+};

@@ -16,6 +16,7 @@ import { driverZoneRoutes } from '@/lib/routes';
 import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSection';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
+import { DriverZoneLearnerJourneyPreview } from './components/learner-journey/DriverZoneLearnerJourneyPreview';
 import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
 import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { getDriverZonePosts } from './lib/api';
@@ -82,6 +83,8 @@ export default async function DriverZonePage() {
                     </Button>
                 </div>
             </DashboardHeader>
+
+            <DriverZoneLearnerJourneyPreview />
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
 

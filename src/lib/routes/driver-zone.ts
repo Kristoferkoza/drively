@@ -7,6 +7,7 @@ export const driverZoneRoutes = {
     mySubmissions: routePath('/strefa-kierowcy/moje-zgloszenia'),
     preferences: routePath('/strefa-kierowcy/preferencje'),
     forMe: routePath('/strefa-kierowcy/dla-mnie'),
+    learnerJourney: routePath('/strefa-kierowcy/droga-do-prawa-jazdy'),
     exam: routePath('/strefa-kierowcy/egzamin'),
     careerGuide: routePath('/strefa-kierowcy/kariera-kierowcy'),
     careerRequirementCalculator: routePath(
