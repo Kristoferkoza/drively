@@ -152,6 +152,22 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
+            "user": student,
+            "type": UserNotificationType.DRIVER_ZONE_WEEKLY_DIGEST,
+            "title": "Tygodniowy przegląd Strefy kierowcy",
+            "message": (
+                "Twój tygodniowy przegląd Strefy kierowcy zawiera: "
+                "materiały edukacyjne: 3, aktualności prawne: 1, oferty pracy: 2."
+            ),
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.LOW,
+            "school_name": "",
+            "action_url": "/strefa-kierowcy/dla-mnie",
+            "action_label": "Zobacz rekomendacje",
+            "created_at": now - timedelta(hours=6),
+            "read_at": None,
+        },
+        {
             "user": fresh,
             "type": UserNotificationType.DEADLINE_REMINDER,
             "title": "Przypomnienie: OC samochodu",

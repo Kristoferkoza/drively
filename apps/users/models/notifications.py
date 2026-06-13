@@ -31,6 +31,10 @@ class UserNotificationType(models.TextChoices):
         "driver_zone_legal_update",
         "Aktualność prawna Strefy kierowcy",
     )
+    DRIVER_ZONE_WEEKLY_DIGEST = (
+        "driver_zone_weekly_digest",
+        "Tygodniowy przegląd Strefy kierowcy",
+    )
     DOCUMENT_READY = "document_ready", "Dokument gotowy"
     ANNOUNCEMENT = "announcement", "Ogłoszenie"
     SYSTEM = "system", "Systemowe"
