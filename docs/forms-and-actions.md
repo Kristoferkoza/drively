@@ -41,6 +41,12 @@ When a mutation works directly with a `Response`, use:
 
 When a service already returns `ApiMutationResult<T>`, the action should use `result.error?.message` in `failure` and read successful payloads from `result.data`.
 
+## `use server` entrypoints
+
+Files marked with `'use server'` must export only async server-action functions. Do not use them as re-export barrels, even when every re-exported symbol points to an async action in another file. Next.js treats the re-export itself as an invalid export and can fail the build under Turbopack.
+
+When a route needs a stable import surface, keep implementation helpers and mutation factories in focused submodules without the `'use server'` directive, then expose them through explicit async wrappers from the single `'use server'` entrypoint. Factory-created actions should be called from those wrappers instead of being exported directly from a server-action boundary, so the module boundary remains easy for Next.js to validate.
+
 ## Recommended action shape
 
 ```ts

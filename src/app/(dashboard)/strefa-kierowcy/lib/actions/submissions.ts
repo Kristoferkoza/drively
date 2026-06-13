@@ -1,5 +1,3 @@
-'use server';
-
 import {
     createMutationAction,
     getApiErrorMessage,
@@ -32,7 +30,7 @@ const INVALID_JOB_OFFER_DATA_MESSAGE =
 const UNEXPECTED_JOB_OFFER_ERROR_MESSAGE =
     'Nie udało się wysłać zgłoszenia oferty pracy.';
 
-export const submitEducationalMaterial = createMutationAction<
+const submitEducationalMaterialMutation = createMutationAction<
     EducationalMaterialSubmissionFormData,
     Awaited<ReturnType<typeof submitEducationalMaterialService>>,
     FormState
@@ -67,7 +65,7 @@ export const submitEducationalMaterial = createMutationAction<
     logLabel: 'submitEducationalMaterial',
 });
 
-export const submitJobOffer = createMutationAction<
+const submitJobOfferMutation = createMutationAction<
     JobOfferSubmissionFormData,
     Awaited<ReturnType<typeof submitJobOfferService>>,
     FormState
@@ -101,6 +99,20 @@ export const submitJobOffer = createMutationAction<
     errorMessage: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
     logLabel: 'submitJobOffer',
 });
+
+export const submitEducationalMaterial = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    return await submitEducationalMaterialMutation(previousState, formData);
+};
+
+export const submitJobOffer = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    return await submitJobOfferMutation(previousState, formData);
+};
 
 export const renewJobOffer = async (
     postUuid: string,

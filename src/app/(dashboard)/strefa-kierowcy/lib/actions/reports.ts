@@ -1,5 +1,3 @@
-'use server';
-
 import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
 import type { FormState } from '@/types/formState';
 

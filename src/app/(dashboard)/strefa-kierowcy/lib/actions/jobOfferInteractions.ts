@@ -1,5 +1,3 @@
-'use server';
-
 import { revalidatePaths } from '@/lib/actions';
 
 import { removeSavedJobOfferService, saveJobOfferService } from '../api';
