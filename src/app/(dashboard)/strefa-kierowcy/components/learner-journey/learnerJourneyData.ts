@@ -54,6 +54,25 @@ export interface LearnerJourneyRecommendedAction extends LearnerJourneyAction {
     tag: string;
 }
 
+export type LearnerJourneyChecklistItemStatus =
+    | 'completed'
+    | 'active'
+    | 'upcoming';
+
+export interface LearnerJourneyChecklistItem {
+    id: string;
+    title: string;
+    description: string;
+    status: LearnerJourneyChecklistItemStatus;
+    action: LearnerJourneyAction;
+}
+
+export interface LearnerJourneyChecklistSummary {
+    completedCount: number;
+    totalCount: number;
+    activeItemTitle: string;
+}
+
 export interface LearnerJourneyProfile {
     title: string;
     description: string;
@@ -656,6 +675,173 @@ export const getLearnerJourneyStepStatus = (
     }
 
     return 'upcoming';
+};
+
+const hasBasicLearnerPreferences = (
+    preferences: DriverZoneUserPreferences,
+): boolean => {
+    return Boolean(
+        preferences.city &&
+            preferences.courseStage &&
+            preferences.licenseCategories.length > 0,
+    );
+};
+
+const getPreferencesChecklistStatus = (
+    preferences: DriverZoneUserPreferences,
+): LearnerJourneyChecklistItemStatus => {
+    return hasBasicLearnerPreferences(preferences) ? 'completed' : 'active';
+};
+
+const getStepChecklistStatus = (
+    stepId: string,
+    activeStepId: string,
+    preferencesCompleted: boolean,
+): LearnerJourneyChecklistItemStatus => {
+    const stepStatus = getLearnerJourneyStepStatus(stepId, activeStepId);
+
+    if (stepStatus === 'completed') {
+        return 'completed';
+    }
+
+    if (stepStatus === 'active') {
+        return preferencesCompleted ? 'active' : 'upcoming';
+    }
+
+    return 'upcoming';
+};
+
+const getFirstActiveChecklistItemTitle = (
+    items: LearnerJourneyChecklistItem[],
+): string => {
+    const activeItem = items.find((item) => item.status === 'active');
+
+    return activeItem?.title ?? 'Przejdź do kolejnego kroku ścieżki';
+};
+
+export const getLearnerJourneyChecklist = (
+    preferences: DriverZoneUserPreferences,
+    activeStepId: string,
+): LearnerJourneyChecklistItem[] => {
+    const preferencesCompleted = hasBasicLearnerPreferences(preferences);
+
+    return [
+        {
+            id: 'preferences',
+            title: 'Ustaw preferencje ścieżki',
+            description:
+                'Wybierz kategorię, miasto oraz etap kursu, żeby kolejne sekcje Strefy Kierowcy działały na wspólnym kontekście.',
+            status: getPreferencesChecklistStatus(preferences),
+            action: {
+                label: 'Przejdź do preferencji',
+                href: driverZoneRoutes.preferences.format(),
+            },
+        },
+        {
+            id: 'formalities',
+            title: 'Przejdź przez formalności i PKK',
+            description:
+                'Sprawdź dokumenty, badanie lekarskie, zdjęcie oraz profil kandydata na kierowcę przed zapisem do szkoły.',
+            status: getStepChecklistStatus(
+                'formalities',
+                activeStepId,
+                preferencesCompleted,
+            ),
+            action: {
+                label: 'Otwórz formalności',
+                href: driverZoneRoutes.formalities.format(),
+            },
+        },
+        {
+            id: 'school',
+            title: 'Porównaj i wybierz szkołę jazdy',
+            description:
+                'Porównaj szkoły w Warszawie i okolicy pod kątem lokalizacji, opinii, oferty, cen oraz dostępności.',
+            status: getStepChecklistStatus(
+                'school',
+                activeStepId,
+                preferencesCompleted,
+            ),
+            action: {
+                label: 'Szukaj szkół',
+                href: searchRoutes.schools.format(),
+            },
+        },
+        {
+            id: 'theory',
+            title: 'Ułóż plan nauki teorii',
+            description:
+                'Połącz materiały edukacyjne, powtórki i codzienny czas nauki, żeby nie zostawiać testów na ostatni tydzień.',
+            status: getStepChecklistStatus(
+                'theory',
+                activeStepId,
+                preferencesCompleted,
+            ),
+            action: {
+                label: 'Otwórz narzędzia',
+                href: driverZoneRoutes.tools.format(),
+            },
+        },
+        {
+            id: 'practice',
+            title: 'Kontroluj postęp jazd',
+            description:
+                'Zapisuj tematy do powtórki, pytania do instruktora i obszary, które trzeba przećwiczyć przed egzaminem.',
+            status: getStepChecklistStatus(
+                'practice',
+                activeStepId,
+                preferencesCompleted,
+            ),
+            action: {
+                label: 'Przejdź do kursów',
+                href: myCourseRoutes.list.format(),
+            },
+        },
+        {
+            id: 'exam',
+            title: 'Sprawdź gotowość do WORD',
+            description:
+                'Przejdź przez najczęstsze błędy, rzeczy do zabrania, stres i ostatnią jazdę kontrolną.',
+            status: getStepChecklistStatus(
+                'exam',
+                activeStepId,
+                preferencesCompleted,
+            ),
+            action: {
+                label: 'Przygotuj egzamin',
+                href: driverZoneRoutes.exam.format(),
+            },
+        },
+        {
+            id: 'after-passing',
+            title: 'Zadbaj o etap po zdaniu',
+            description:
+                'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, przypomnienia i podstawowe koszty świeżego kierowcy.',
+            status: getStepChecklistStatus(
+                'after-passing',
+                activeStepId,
+                preferencesCompleted,
+            ),
+            action: {
+                label: 'Zobacz etap po zdaniu',
+                href: driverZoneRoutes.afterPassing.format(),
+            },
+        },
+    ];
+};
+
+export const getLearnerJourneyChecklistSummary = (
+    items: LearnerJourneyChecklistItem[],
+): LearnerJourneyChecklistSummary => {
+    const completedCount = items.filter(
+        (item) => item.status === 'completed',
+    ).length;
+
+    return {
+        completedCount,
+        totalCount: items.length,
+        activeItemTitle: getFirstActiveChecklistItemTitle(items),
+    };
 };
 
 export const learnerJourneyNextStepCards: LearnerJourneyStep[] =

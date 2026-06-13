@@ -10,10 +10,13 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 
 import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
+import { LearnerJourneyChecklistPanel } from '../components/learner-journey/LearnerJourneyChecklistPanel';
 import { LearnerJourneyMetricGrid } from '../components/learner-journey/LearnerJourneyMetricGrid';
 import { LearnerJourneyStepCard } from '../components/learner-journey/LearnerJourneyStepCard';
 import { LearnerJourneyStatusPanel } from '../components/learner-journey/LearnerJourneyStatusPanel';
 import {
+    getLearnerJourneyChecklist,
+    getLearnerJourneyChecklistSummary,
     getLearnerJourneyProfile,
     getLearnerJourneyStepStatus,
     learnerJourneyMetrics,
@@ -31,6 +34,13 @@ export const metadata: Metadata = {
 export default async function LearnerJourneyPage() {
     const preferences = await getDriverZoneUserPreferences();
     const learnerJourneyProfile = getLearnerJourneyProfile(preferences);
+    const learnerJourneyChecklist = getLearnerJourneyChecklist(
+        preferences,
+        learnerJourneyProfile.activeStepId,
+    );
+    const learnerJourneyChecklistSummary = getLearnerJourneyChecklistSummary(
+        learnerJourneyChecklist,
+    );
 
     return (
         <div className="space-y-6">
@@ -61,6 +71,11 @@ export default async function LearnerJourneyPage() {
             <LearnerJourneyMetricGrid metrics={learnerJourneyMetrics} />
 
             <LearnerJourneyStatusPanel profile={learnerJourneyProfile} />
+
+            <LearnerJourneyChecklistPanel
+                items={learnerJourneyChecklist}
+                summary={learnerJourneyChecklistSummary}
+            />
 
             <Card variant="summary">
                 <CardHeader className="space-y-2">
