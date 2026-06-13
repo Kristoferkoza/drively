@@ -108,6 +108,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `materialy/zapisane/page.tsx` renders the current user's saved educational materials through the same card and pagination components as the public material list.
 - `materialy/przerobione/page.tsx` renders the current user's completed educational materials through the same card and pagination components as the public material list.
 - `praca/zapisane/page.tsx` renders the current user's saved job offers through the same card and pagination components as the public job-offer list.
+- `dla-mnie/page.tsx` renders personalized recommendations from `GET /api/v1/driver-zone/recommendations/`; weekly digest notifications link back to this page as the landing place for newly recommended materials, legal updates and job offers.
 - `moje-zgloszenia/page.tsx` renders the current user's own submissions, moderation status, status-history timeline and the renewal action for published job offers.
 - `moderacja/oczekujace/page.tsx` renders the staff-only moderation stats and queue for new submitted content.
 - `moderacja/zgloszenia/page.tsx` renders the staff-only moderation stats and queue for open content reports.

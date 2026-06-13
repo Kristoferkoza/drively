@@ -151,9 +151,7 @@ Aktualnie nie ma otwartych punktów z tej grupy.
 
 ## 13. Powiadomienia
 
-### ⬜ 107. Digest tygodniowy
-
-„Nowe materiały, aktualności i oferty pracy z ostatniego tygodnia”.
+Aktualnie nie ma otwartych punktów z tej grupy.
 
 ---
 

@@ -81,6 +81,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
         case 'driver_zone_legal_update':
             return Scale;
 
+        case 'driver_zone_weekly_digest':
+            return Megaphone;
+
         case 'document_ready':
             return FileText;
 
