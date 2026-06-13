@@ -2,7 +2,7 @@
 
 Frontend korzysta teraz z centralnego mock checkoutu backendowego. Płatności są provider-neutral: UI nie zna szczegółów operatora, tylko tworzy checkout i przechodzi na zwrócony `checkoutUrl`.
 
-Szerszy frontendowy backlog jest w `docs/payments-backlog.md`.
+Szerszy frontendowy backlog jest w `docs/backlog/payments.md`.
 
 ## Aktualny zakres
 

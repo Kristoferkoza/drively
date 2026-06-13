@@ -29,8 +29,10 @@ This directory describes the current frontend implementation. Keep these files i
 23. [Course documents](course-documents.md)
 24. [Theory learning](theory-learning.md)
 25. [Strefa kierowcy](driver-zone.md)
-26. [Backlog Strefy kierowcy](driver-zone-backlog.md)
-27. [Project status](project-status.md)
+26. [Backlog produktowy](backlog/README.md)
+27. [Backlog startu w Warszawie i okolicy](backlog/warsaw-launch.md)
+28. [Backlog jakości i refactorów](backlog/quality-and-refactors.md)
+29. [Project status](project-status.md)
 
 ## Documentation rules
 
@@ -39,3 +41,4 @@ This directory describes the current frontend implementation. Keep these files i
 - When a frontend feature depends on a backend endpoint, document both the page-level contract and the API contract.
 - When a manual-test bug is fixed, add or update the document that explains the affected flow.
 - Keep known placeholders and intentionally unfinished pages visible in [Project status](project-status.md) until they are replaced by real integrations.
+- Keep product ideas and future feature lists in `docs/backlog/`; keep implemented behavior in the domain documents outside that folder.

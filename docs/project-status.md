@@ -31,6 +31,10 @@ The following areas have current backend integrations and should be treated as s
 
 The frontend now has a real `pnpm test` command for deterministic unit tests. The first suite covers path builders, formatter helpers, schema transforms, API error parsing and pure theory-practice flow state with Node's built-in `node:test` runner. See `docs/testing.md` before adding tests that require a browser-like React environment.
 
+## Product backlog documentation
+
+Future product ideas, known backlog bugs and open planning notes now live only under `docs/backlog/`. The backlog is split into the platform roadmap, Warsaw launch, Driver Zone, school operations, landing/discovery, seed/demo-data and quality/refactor documents so implementation patches can update the relevant planning note without mixing planned work into current-state documentation or leaving redirect files outside the backlog folder.
+
 ## Known placeholders
 
 There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings and saved job offers. It should be developed incrementally through remaining moderation history/statistics and personalization features.
