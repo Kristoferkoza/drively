@@ -51,6 +51,10 @@ describe('application route builders', () => {
             '/strefa-kierowcy/aktualnosci',
         );
         assert.equal(
+            driverZoneRoutes.careerRequirementCalculator.format(),
+            '/strefa-kierowcy/kariera-kierowcy/kalkulator',
+        );
+        assert.equal(
             driverZoneRoutes.educationalMaterialSubmission.format(),
             '/strefa-kierowcy/materialy/zglos',
         );

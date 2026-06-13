@@ -53,6 +53,14 @@ export {
     type DriverZoneSubmissionRejectionReason,
 } from './schemas/enums';
 export {
+    driverZoneCareerGoalCostLevelSchema,
+    driverZoneCareerGoalSchema,
+    driverZoneCareerGoalsResponseSchema,
+    type DriverZoneCareerGoal,
+    type DriverZoneCareerGoalCostLevel,
+    type DriverZoneCareerGoalsResponse,
+} from './schemas/careerGoals';
+export {
     driverZoneExamMistakeSchema,
     driverZoneExamMistakeSeveritySchema,
     driverZoneExamMistakesResponseSchema,

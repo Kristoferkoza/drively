@@ -6,6 +6,7 @@ export type {
 } from './api/params';
 export {
     getCompletedDriverZoneMaterials,
+    getDriverZoneCareerGoals,
     getDriverZoneExamMistakes,
     getDriverZoneGlossaryTerms,
     getDriverZoneJobAlerts,

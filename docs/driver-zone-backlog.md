@@ -43,9 +43,7 @@ Aktualnie nie ma otwartych punktów z tej grupy.
 
 ## 5. Ścieżki kariery kierowcy
 
-### ⬜ 49. Kalkulator „co muszę zdobyć?”
-
-Użytkownik wybiera cel, np. „chcę jeździć ciężarówką za granicą”, a system pokazuje wymagania: kategoria, kwalifikacje, badania, dokumenty.
+Aktualnie nie ma otwartych punktów z tej grupy.
 
 ---
 

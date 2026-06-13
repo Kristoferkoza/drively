@@ -9,6 +9,9 @@ export const driverZoneRoutes = {
     forMe: routePath('/strefa-kierowcy/dla-mnie'),
     exam: routePath('/strefa-kierowcy/egzamin'),
     careerGuide: routePath('/strefa-kierowcy/kariera-kierowcy'),
+    careerRequirementCalculator: routePath(
+        '/strefa-kierowcy/kariera-kierowcy/kalkulator',
+    ),
     formalities: routePath('/strefa-kierowcy/formalnosci'),
     afterPassing: routePath('/strefa-kierowcy/po-zdaniu'),
     driverReminders: routePath('/strefa-kierowcy/po-zdaniu/przypomnienia'),

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Route } from 'lucide-react';
+import { Calculator, Route } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -43,11 +43,26 @@ export default async function DriverZoneCareerGuidePage() {
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
-                <Button asChild size="sm" variant="outline">
-                    <Link href={driverZoneRoutes.jobOffers.format()}>
-                        Przeglądaj oferty
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                        <Link
+                            href={
+                                driverZoneRoutes.careerRequirementCalculator.format()
+                            }
+                        >
+                            <Calculator
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Kalkulator celu
+                        </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline">
+                        <Link href={driverZoneRoutes.jobOffers.format()}>
+                            Przeglądaj oferty
+                        </Link>
+                    </Button>
+                </div>
             </DashboardHeader>
 
             <DriverZoneModerationInfo />
