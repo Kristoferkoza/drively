@@ -37,9 +37,7 @@ Widok `Formalności` grupuje kroki dotyczące PKK, zapisu do WORD, checklist dok
 
 ## 4. Oferty pracy
 
-### ⬜ 46. Dopasowanie ofert do profilu użytkownika
-
-Jeśli użytkownik ma w profilu kategorię prawa jazdy, miasto i status kursu, można pokazywać mu trafniejsze oferty.
+Aktualnie nie ma otwartych punktów z tej grupy.
 
 ---
 
@@ -147,21 +145,7 @@ Działa `Najnowsze`, `Polecane`, `Najpopularniejsze` oraz `Najwyżej oceniane` d
 
 ## 12. Personalizacja
 
-### ⬜ 99. Personalizowany hub
-
-Na stronie głównej Strefy kierowcy można pokazywać kafelki i rekomendacje zgodnie z profilem.
-
-### ⬜ 100. Rekomendacje na podstawie statusu kursu
-
-Kursant przed egzaminem widzi materiały egzaminacyjne. Osoba po zdaniu widzi „pierwsze auto” i „bezpieczna jazda”.
-
-### ⬜ 101. Rekomendacje lokalne
-
-Jeśli użytkownik ma miasto, można pokazywać lokalne oferty pracy i aktualności WORD.
-
-### ⬜ 102. „Dla mnie” jako przyszły kafelek
-
-Osobna podstrona z rekomendacjami treści.
+Aktualnie nie ma otwartych punktów z tej grupy.
 
 ---
 

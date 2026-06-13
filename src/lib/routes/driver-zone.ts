@@ -6,6 +6,7 @@ export const driverZoneRoutes = {
     moderationReports: routePath('/strefa-kierowcy/moderacja/zgloszenia'),
     mySubmissions: routePath('/strefa-kierowcy/moje-zgloszenia'),
     preferences: routePath('/strefa-kierowcy/preferencje'),
+    forMe: routePath('/strefa-kierowcy/dla-mnie'),
     exam: routePath('/strefa-kierowcy/egzamin'),
     careerGuide: routePath('/strefa-kierowcy/kariera-kierowcy'),
     formalities: routePath('/strefa-kierowcy/formalnosci'),

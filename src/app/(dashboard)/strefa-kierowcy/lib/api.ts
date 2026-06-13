@@ -10,6 +10,7 @@ export {
     getDriverZoneJobAlerts,
     getDriverZoneLegalUpdateSubscriptions,
     getDriverZonePost,
+    getDriverZoneRecommendations,
     getDriverZonePostFilterOptions,
     getDriverZonePostKinds,
     getDriverZoneReminders,

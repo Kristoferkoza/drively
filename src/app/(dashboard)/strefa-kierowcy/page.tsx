@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ClipboardList, Compass, SlidersHorizontal } from 'lucide-react';
+import {
+    ClipboardList,
+    Compass,
+    SlidersHorizontal,
+    Sparkles,
+} from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -48,6 +53,15 @@ export default async function DriverZonePage() {
                 iconColor="green"
             >
                 <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                        <Link href={driverZoneRoutes.forMe.format()}>
+                            <Sparkles
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Dla mnie
+                        </Link>
+                    </Button>
                     <Button asChild size="sm" variant="outline">
                         <Link href={driverZoneRoutes.preferences.format()}>
                             <SlidersHorizontal

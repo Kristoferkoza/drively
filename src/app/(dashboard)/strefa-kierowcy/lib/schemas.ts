@@ -71,6 +71,15 @@ export {
     type DriverZoneLegalUpdateSubscriptionsResponse,
 } from './schemas/legalUpdateSubscriptions';
 export {
+    driverZoneRecommendationPreferenceSummarySchema,
+    driverZoneRecommendationsResponseSchema,
+    driverZoneRecommendationSectionSchema,
+    driverZoneRecommendationSectionIdSchema,
+    type DriverZoneRecommendationPreferenceSummary,
+    type DriverZoneRecommendationsResponse,
+    type DriverZoneRecommendationSection,
+} from './schemas/recommendations';
+export {
     driverZoneReminderSchema,
     driverZoneRemindersResponseSchema,
     type DriverZoneReminder,

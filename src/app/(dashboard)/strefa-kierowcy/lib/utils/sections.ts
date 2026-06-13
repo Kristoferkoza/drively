@@ -7,6 +7,7 @@ import {
     FileText,
     GraduationCap,
     Route,
+    Sparkles,
 } from 'lucide-react';
 
 import { driverZoneRoutes } from '@/lib/routes';
@@ -65,6 +66,17 @@ const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {
         'Po akceptacji przez moderację nowe oferty pracy pojawią się w tej sekcji.',
 };
 
+const DRIVER_ZONE_FOR_ME_TOPIC: DriverZoneTopicDefinition = {
+    id: 'for-me',
+    title: 'Dla mnie',
+    description:
+        'Osobisty skrót do materiałów, aktualności i ofert pracy dobranych do Twojego miasta, kategorii oraz etapu kursu.',
+    icon: Sparkles,
+    color: 'green',
+    href: driverZoneRoutes.forMe.format(),
+    actionLabel: 'Zobacz rekomendacje',
+};
+
 const DRIVER_ZONE_EXAM_TOPIC: DriverZoneTopicDefinition = {
     id: 'exam',
     title: 'Egzamin',
@@ -121,6 +133,7 @@ const DRIVER_ZONE_TOOLS_TOPIC: DriverZoneTopicDefinition = {
 };
 
 export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
+    DRIVER_ZONE_FOR_ME_TOPIC,
     DRIVER_ZONE_EXAM_TOPIC,
     DRIVER_ZONE_FORMALITIES_TOPIC,
     DRIVER_ZONE_AFTER_PASSING_TOPIC,

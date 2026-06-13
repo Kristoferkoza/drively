@@ -43,6 +43,10 @@ describe('application route builders', () => {
             '/strefa-kierowcy/moje-zgloszenia',
         );
         assert.equal(
+            driverZoneRoutes.forMe.format(),
+            '/strefa-kierowcy/dla-mnie',
+        );
+        assert.equal(
             driverZoneRoutes.legalUpdates.format(),
             '/strefa-kierowcy/aktualnosci',
         );

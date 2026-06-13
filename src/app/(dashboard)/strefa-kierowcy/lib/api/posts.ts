@@ -8,8 +8,9 @@ import {
     driverZoneJobAlertsResponseSchema,
     driverZoneLegalUpdateSubscriptionsResponseSchema,
     driverZonePostFilterOptionsSchema,
-    driverZoneRemindersResponseSchema,
     driverZonePostKindsResponseSchema,
+    driverZoneRecommendationsResponseSchema,
+    driverZoneRemindersResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
     driverZoneSubmissionLimitsResponseSchema,
@@ -21,8 +22,9 @@ import {
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
     type DriverZonePostKindOption,
-    type DriverZoneReminder,
+    type DriverZoneRecommendationsResponse,
     type DriverZonePostsResponse,
+    type DriverZoneReminder,
     type DriverZoneSubmissionLimitStatus,
     type DriverZoneUserPreferences,
 } from '../schemas';
@@ -103,7 +105,6 @@ export const getDriverZoneLegalUpdateSubscriptions = async (): Promise<
     );
 };
 
-
 export const getDriverZoneReminders = async (): Promise<DriverZoneReminder[]> => {
     return queryRequired(
         driverZoneApiPaths.reminders.format(),
@@ -117,6 +118,15 @@ export const getDriverZoneJobAlerts = async (): Promise<DriverZoneJobAlert[]> =>
         driverZoneApiPaths.jobAlerts.format(),
         driverZoneJobAlertsResponseSchema,
         { select: (response) => response.items },
+    );
+};
+
+export const getDriverZoneRecommendations = async (): Promise<
+    DriverZoneRecommendationsResponse
+> => {
+    return queryRequired(
+        driverZoneApiPaths.recommendations.format(),
+        driverZoneRecommendationsResponseSchema,
     );
 };
 

@@ -8,6 +8,7 @@ export const driverZoneApiPaths = {
     postFilters: path('/api/v1/driver-zone/post-filters/'),
     glossary: path('/api/v1/driver-zone/glossary/'),
     preferences: path('/api/v1/driver-zone/preferences/'),
+    recommendations: path('/api/v1/driver-zone/recommendations/'),
     submissionLimits: path('/api/v1/driver-zone/submission-limits/'),
     savedMaterials: path('/api/v1/driver-zone/saved-materials/'),
     savedMaterial: path('/api/v1/driver-zone/posts/{postUuid}/saved-material/'),
