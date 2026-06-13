@@ -14,12 +14,13 @@ import { LearnerJourneyMetricGrid } from '../components/learner-journey/LearnerJ
 import { LearnerJourneyStepCard } from '../components/learner-journey/LearnerJourneyStepCard';
 import { LearnerJourneyStatusPanel } from '../components/learner-journey/LearnerJourneyStatusPanel';
 import {
+    getLearnerJourneyProfile,
     getLearnerJourneyStepStatus,
     learnerJourneyMetrics,
-    learnerJourneyProfile,
     learnerJourneyPrimaryActions,
     learnerJourneySteps,
 } from '../components/learner-journey/learnerJourneyData';
+import { getDriverZoneUserPreferences } from '../lib/api';
 
 export const metadata: Metadata = {
     title: 'Droga do prawa jazdy - Strefa kierowcy',
@@ -27,7 +28,10 @@ export const metadata: Metadata = {
         'Uporządkowany plan zdobycia prawa jazdy: preferencje, PKK, wybór szkoły, teoria, praktyka, egzamin i pierwsze kroki po zdaniu.',
 };
 
-export default function LearnerJourneyPage() {
+export default async function LearnerJourneyPage() {
+    const preferences = await getDriverZoneUserPreferences();
+    const learnerJourneyProfile = getLearnerJourneyProfile(preferences);
+
     return (
         <div className="space-y-6">
             <DashboardHeader

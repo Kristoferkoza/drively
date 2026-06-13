@@ -15,6 +15,8 @@ import type { BgIconColor } from '@/components/BgIcon';
 
 import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
 
+import type { DriverZoneUserPreferences } from '../../lib/schemas';
+
 export interface LearnerJourneyAction {
     label: string;
     href: string;
@@ -55,6 +57,7 @@ export interface LearnerJourneyRecommendedAction extends LearnerJourneyAction {
 export interface LearnerJourneyProfile {
     title: string;
     description: string;
+    sourceBadge: string;
     activeStepId: string;
     progressPercent: number;
     statusItems: LearnerJourneyStatusItem[];
@@ -257,57 +260,376 @@ export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
     },
 ];
 
-export const learnerJourneyProfile: LearnerJourneyProfile = {
-    title: 'Kandydat przed wyborem szkoły',
-    description:
-        'Domyślny scenariusz startowy dla osoby z Warszawy i okolic, która chce zdobyć prawo jazdy kat. B i jeszcze porównuje szkoły jazdy.',
-    activeStepId: 'school',
-    progressPercent: 38,
-    statusItems: [
-        {
-            label: 'Cel',
-            value: 'Prawo jazdy kat. B',
-            description: 'najczęstszy scenariusz startowy Drively',
-        },
-        {
-            label: 'Etap',
-            value: 'Wybór szkoły',
-            description: 'po decyzji i podstawowych formalnościach',
-        },
-        {
-            label: 'PKK',
-            value: 'Do przygotowania',
-            description: 'krok formalny przed zapisem na kurs',
-        },
-        {
-            label: 'Region',
-            value: 'Warszawa i okolice',
-            description: 'pierwszy rynek wdrożenia aplikacji',
-        },
-    ],
-    recommendedActions: [
-        {
-            label: 'Porównaj szkoły jazdy',
-            description:
-                'Sprawdź lokalizacje, opinie, ceny i dostępność szkół pasujących do Twojego tygodnia.',
-            tag: 'Najważniejsze teraz',
-            href: searchRoutes.schools.format(),
-        },
-        {
-            label: 'Dokończ formalności PKK',
-            description:
-                'Przejdź przez dokumenty, badanie lekarskie i przygotowanie do profilu kandydata na kierowcę.',
-            tag: 'Formalności',
-            href: driverZoneRoutes.formalities.format(),
-        },
-        {
-            label: 'Policz realny koszt kursu',
-            description:
-                'Uwzględnij kurs, badanie, zdjęcie, egzaminy, dokument i ewentualne jazdy dodatkowe.',
-            tag: 'Budżet',
-            href: driverZoneRoutes.tools.format(),
-        },
-    ],
+const getPreferredLicenseCategory = (
+    preferences: DriverZoneUserPreferences,
+): string => {
+    const [firstCategory] = preferences.licenseCategories;
+    return firstCategory ?? 'B';
+};
+
+const hasLearnerJourneyPreferences = (
+    preferences: DriverZoneUserPreferences,
+): boolean => {
+    return Boolean(
+        preferences.city ||
+            preferences.courseStage ||
+            preferences.licenseCategories.length > 0 ||
+            preferences.topics.length > 0 ||
+            preferences.learningCategories.length > 0 ||
+            preferences.jobOfferTypes.length > 0,
+    );
+};
+
+const getCourseStageLabel = (
+    courseStage: DriverZoneUserPreferences['courseStage'],
+): string => {
+    switch (courseStage) {
+        case 'BEFORE_COURSE':
+            return 'Przed kursem';
+        case 'THEORY_IN_PROGRESS':
+            return 'W trakcie teorii';
+        case 'FIRST_DRIVES':
+            return 'Pierwsze jazdy';
+        case 'BEFORE_INTERNAL_EXAM':
+            return 'Przed egzaminem wewnętrznym';
+        case 'BEFORE_STATE_EXAM':
+            return 'Przed egzaminem państwowym';
+        case 'AFTER_FAILED_EXAM':
+            return 'Po niezdanym egzaminie';
+        case 'AFTER_PASSED_EXAM':
+            return 'Po zdanym egzaminie';
+        case '':
+            return 'Nie ustawiono';
+        default:
+            return 'Nie ustawiono';
+    }
+};
+
+const getStepTitle = (stepId: string): string => {
+    const step = learnerJourneySteps.find((item) => item.id === stepId);
+    return step?.stage ?? 'Start';
+};
+
+const getPkkStatusLabel = (activeStepId: string): string => {
+    switch (activeStepId) {
+        case 'goal':
+        case 'formalities':
+            return 'Do przygotowania';
+        case 'school':
+            return 'Potrzebny przy zapisie';
+        case 'theory':
+        case 'practice':
+        case 'exam':
+        case 'after-passing':
+            return 'Powinien być już założony';
+        default:
+            return 'Do sprawdzenia';
+    }
+};
+
+const getLearnerJourneyActiveStepId = (
+    preferences: DriverZoneUserPreferences,
+): string => {
+    const hasCorePreferences = Boolean(
+        preferences.city || preferences.licenseCategories.length > 0,
+    );
+
+    switch (preferences.courseStage) {
+        case 'BEFORE_COURSE':
+            return hasCorePreferences ? 'formalities' : 'goal';
+        case 'THEORY_IN_PROGRESS':
+            return 'theory';
+        case 'FIRST_DRIVES':
+        case 'BEFORE_INTERNAL_EXAM':
+            return 'practice';
+        case 'BEFORE_STATE_EXAM':
+        case 'AFTER_FAILED_EXAM':
+            return 'exam';
+        case 'AFTER_PASSED_EXAM':
+            return 'after-passing';
+        case '':
+            return hasCorePreferences ? 'school' : 'goal';
+        default:
+            return hasCorePreferences ? 'school' : 'goal';
+    }
+};
+
+const getLearnerJourneyProgressPercent = (activeStepId: string): number => {
+    const activeStepIndex = learnerJourneySteps.findIndex(
+        (step) => step.id === activeStepId,
+    );
+
+    if (activeStepIndex === -1) return 0;
+
+    return Math.round(
+        ((activeStepIndex + 1) / learnerJourneySteps.length) * 100,
+    );
+};
+
+const getGoalRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Ustaw preferencje',
+        description:
+            'Wybierz kategorię, miasto i etap kursu, żeby Drively mogło dopasować kolejne kroki.',
+        tag: 'Start',
+        href: driverZoneRoutes.preferences.format(),
+    },
+    {
+        label: 'Sprawdź formalności PKK',
+        description:
+            'Zobacz dokumenty, badanie lekarskie i rzeczy wymagane przed zapisem do szkoły.',
+        tag: 'Formalności',
+        href: driverZoneRoutes.formalities.format(),
+    },
+    {
+        label: 'Poznaj rekomendacje',
+        description:
+            'Przejdź do materiałów i aktualności dopasowanych do pierwszych preferencji.',
+        tag: 'Dla mnie',
+        href: driverZoneRoutes.forMe.format(),
+    },
+];
+
+const getFormalitiesRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Dokończ formalności PKK',
+        description:
+            'Przejdź przez dokumenty, badanie lekarskie i przygotowanie do profilu kandydata na kierowcę.',
+        tag: 'Najważniejsze teraz',
+        href: driverZoneRoutes.formalities.format(),
+    },
+    {
+        label: 'Porównaj szkoły jazdy',
+        description:
+            'Sprawdź lokalizacje, opinie, ceny i dostępność szkół pasujących do Twojego tygodnia.',
+        tag: 'Wybór szkoły',
+        href: searchRoutes.schools.format(),
+    },
+    {
+        label: 'Policz realny koszt kursu',
+        description:
+            'Uwzględnij kurs, badanie, zdjęcie, egzaminy, dokument i ewentualne jazdy dodatkowe.',
+        tag: 'Budżet',
+        href: driverZoneRoutes.tools.format(),
+    },
+];
+
+const getSchoolRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Porównaj szkoły jazdy',
+        description:
+            'Sprawdź lokalizacje, opinie, ceny i dostępność szkół pasujących do Twojego tygodnia.',
+        tag: 'Najważniejsze teraz',
+        href: searchRoutes.schools.format(),
+    },
+    {
+        label: 'Dokończ formalności PKK',
+        description:
+            'Upewnij się, że masz komplet dokumentów potrzebnych do zapisu na kurs.',
+        tag: 'Formalności',
+        href: driverZoneRoutes.formalities.format(),
+    },
+    {
+        label: 'Zobacz rekomendacje',
+        description:
+            'Sprawdź materiały i lokalne aktualności dopasowane do zapisanych preferencji.',
+        tag: 'Dla mnie',
+        href: driverZoneRoutes.forMe.format(),
+    },
+];
+
+const getTheoryRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Ułóż plan nauki teorii',
+        description:
+            'Skorzystaj z narzędzi kursanta, żeby rozłożyć naukę i powtórki przed egzaminem.',
+        tag: 'Najważniejsze teraz',
+        href: driverZoneRoutes.tools.format(),
+    },
+    {
+        label: 'Materiały edukacyjne',
+        description:
+            'Wróć do materiałów, które pomagają przejść przez trudniejsze tematy teorii.',
+        tag: 'Nauka',
+        href: driverZoneRoutes.educationalMaterials.format(),
+    },
+    {
+        label: 'Sprawdź rekomendacje',
+        description:
+            'Zobacz treści dopasowane do kategorii, miasta i etapu kursu.',
+        tag: 'Dla mnie',
+        href: driverZoneRoutes.forMe.format(),
+    },
+];
+
+const getPracticeRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Kontroluj postęp jazd',
+        description:
+            'Zapisuj tematy do przećwiczenia i pytania do instruktora przed kolejnymi lekcjami.',
+        tag: 'Najważniejsze teraz',
+        href: driverZoneRoutes.tools.format(),
+    },
+    {
+        label: 'Przejdź do kursów',
+        description:
+            'Sprawdź kursy, lekcje i elementy organizacyjne powiązane z Twoją szkołą.',
+        tag: 'Mój kurs',
+        href: myCourseRoutes.list.format(),
+    },
+    {
+        label: 'Przygotuj egzamin',
+        description:
+            'Zobacz typowe błędy, checklisty i materiały przed egzaminem praktycznym.',
+        tag: 'Egzamin',
+        href: driverZoneRoutes.exam.format(),
+    },
+];
+
+const getExamRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Przygotuj egzamin',
+        description:
+            'Przejdź przez najczęstsze błędy, rzeczy do zabrania i ostatnią jazdę kontrolną.',
+        tag: 'Najważniejsze teraz',
+        href: driverZoneRoutes.exam.format(),
+    },
+    {
+        label: 'Sprawdź gotowość',
+        description:
+            'Oceń manewry, jazdę miejską, teorię i stres przed rezerwacją terminu.',
+        tag: 'Gotowość',
+        href: driverZoneRoutes.tools.format(),
+    },
+    {
+        label: 'Wróć do materiałów',
+        description:
+            'Powtórz tematy, które najczęściej powodują błędy na egzaminie.',
+        tag: 'Powtórka',
+        href: driverZoneRoutes.educationalMaterials.format(),
+    },
+];
+
+const getAfterPassingRecommendedActions = (): [
+    LearnerJourneyRecommendedAction,
+    ...LearnerJourneyRecommendedAction[],
+] => [
+    {
+        label: 'Zadbaj o etap po zdaniu',
+        description:
+            'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, koszty auta i bezpieczne nawyki.',
+        tag: 'Najważniejsze teraz',
+        href: driverZoneRoutes.afterPassing.format(),
+    },
+    {
+        label: 'Ustaw przypomnienia',
+        description:
+            'Dodaj terminy OC, przeglądu, opon albo ważności dokumentów świeżego kierowcy.',
+        tag: 'Terminy',
+        href: driverZoneRoutes.driverReminders.format(),
+    },
+    {
+        label: 'Poznaj ścieżki kariery',
+        description:
+            'Sprawdź, czy prawo jazdy może być początkiem pracy lub kolejnych kategorii.',
+        tag: 'Kariera',
+        href: driverZoneRoutes.careerGuide.format(),
+    },
+];
+
+const getRecommendedActions = (
+    activeStepId: string,
+): [LearnerJourneyRecommendedAction, ...LearnerJourneyRecommendedAction[]] => {
+    switch (activeStepId) {
+        case 'goal':
+            return getGoalRecommendedActions();
+        case 'formalities':
+            return getFormalitiesRecommendedActions();
+        case 'school':
+            return getSchoolRecommendedActions();
+        case 'theory':
+            return getTheoryRecommendedActions();
+        case 'practice':
+            return getPracticeRecommendedActions();
+        case 'exam':
+            return getExamRecommendedActions();
+        case 'after-passing':
+            return getAfterPassingRecommendedActions();
+        default:
+            return getGoalRecommendedActions();
+    }
+};
+
+export const getLearnerJourneyProfile = (
+    preferences: DriverZoneUserPreferences,
+): LearnerJourneyProfile => {
+    const hasPreferences = hasLearnerJourneyPreferences(preferences);
+    const activeStepId = getLearnerJourneyActiveStepId(preferences);
+    const preferredCategory = getPreferredLicenseCategory(preferences);
+    const city = preferences.city || 'Warszawa i okolice';
+    const courseStageLabel = getCourseStageLabel(preferences.courseStage);
+    const activeStepTitle = getStepTitle(activeStepId);
+
+    return {
+        title: hasPreferences
+            ? `Twoja ścieżka: ${activeStepTitle}`
+            : 'Start ścieżki kursanta',
+        description: hasPreferences
+            ? 'Ten status korzysta z zapisanych preferencji Strefy kierowcy. Zmienisz go przez aktualizację miasta, kategorii i etapu kursu.'
+            : 'Uzupełnij preferencje, żeby Drively mogło dopasować aktywny krok, region, kategorię prawa jazdy i rekomendowane akcje.',
+        sourceBadge: hasPreferences
+            ? 'Na podstawie preferencji'
+            : 'Uzupełnij preferencje',
+        activeStepId,
+        progressPercent: getLearnerJourneyProgressPercent(activeStepId),
+        statusItems: [
+            {
+                label: 'Cel',
+                value: `Prawo jazdy kat. ${preferredCategory}`,
+                description: preferences.licenseCategories.length > 0
+                    ? 'kategoria zapisana w preferencjach'
+                    : 'domyślny scenariusz startowy Drively',
+            },
+            {
+                label: 'Etap',
+                value: courseStageLabel,
+                description: preferences.courseStage
+                    ? 'etap zapisany w preferencjach'
+                    : 'uzupełnij go, żeby lepiej dopasować ścieżkę',
+            },
+            {
+                label: 'PKK',
+                value: getPkkStatusLabel(activeStepId),
+                description: 'status wynikający z aktualnego kroku ścieżki',
+            },
+            {
+                label: 'Region',
+                value: city,
+                description: preferences.city
+                    ? 'miasto zapisane w preferencjach'
+                    : 'pierwszy rynek wdrożenia aplikacji',
+            },
+        ],
+        recommendedActions: getRecommendedActions(activeStepId),
+    };
 };
 
 export const getLearnerJourneyStepStatus = (
