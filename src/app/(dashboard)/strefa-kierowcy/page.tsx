@@ -17,9 +17,14 @@ import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSectio
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
 import { DriverZoneLearnerJourneyPreview } from './components/learner-journey/DriverZoneLearnerJourneyPreview';
+import {
+    getLearnerJourneyChecklist,
+    getLearnerJourneyChecklistSummary,
+    getLearnerJourneyProfile,
+} from './components/learner-journey/learnerJourneyData';
 import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
 import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
-import { getDriverZonePosts } from './lib/api';
+import { getDriverZonePosts, getDriverZoneUserPreferences } from './lib/api';
 import { DRIVER_ZONE_SECTIONS, DRIVER_ZONE_TOPICS } from './lib/utils';
 
 export const metadata: Metadata = {
@@ -29,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DriverZonePage() {
-    const [legalAlerts, featuredPosts] = await Promise.all([
+    const [legalAlerts, featuredPosts, preferences] = await Promise.all([
         getDriverZonePosts({
             kind: 'LEGAL_UPDATE',
             legalAlertOnly: true,
@@ -43,7 +48,17 @@ export default async function DriverZonePage() {
             limit: 3,
             offset: 0,
         }),
+        getDriverZoneUserPreferences(),
     ]);
+
+    const learnerJourneyProfile = getLearnerJourneyProfile(preferences);
+    const learnerJourneyChecklist = getLearnerJourneyChecklist(
+        preferences,
+        learnerJourneyProfile.activeStepId,
+    );
+    const learnerJourneyChecklistSummary = getLearnerJourneyChecklistSummary(
+        learnerJourneyChecklist,
+    );
 
     return (
         <div className="space-y-6">
@@ -84,7 +99,10 @@ export default async function DriverZonePage() {
                 </div>
             </DashboardHeader>
 
-            <DriverZoneLearnerJourneyPreview />
+            <DriverZoneLearnerJourneyPreview
+                profile={learnerJourneyProfile}
+                checklistSummary={learnerJourneyChecklistSummary}
+            />
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
 

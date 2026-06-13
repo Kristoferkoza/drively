@@ -3,19 +3,30 @@ import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
+import type {
+    LearnerJourneyChecklistSummary,
+    LearnerJourneyProfile,
+} from './learnerJourneyData';
 import {
-    learnerJourneyNextStepCards,
     learnerJourneyPlannerIcon,
-    learnerJourneyPrimaryActions,
     learnerJourneySummaryIcon,
 } from './learnerJourneyData';
 
-export const DriverZoneLearnerJourneyPreview = () => {
+interface DriverZoneLearnerJourneyPreviewProps {
+    profile: LearnerJourneyProfile;
+    checklistSummary: LearnerJourneyChecklistSummary;
+}
+
+export const DriverZoneLearnerJourneyPreview = ({
+    profile,
+    checklistSummary,
+}: DriverZoneLearnerJourneyPreviewProps) => {
     const SummaryIcon = learnerJourneySummaryIcon;
     const PlannerIcon = learnerJourneyPlannerIcon;
 
@@ -26,9 +37,17 @@ export const DriverZoneLearnerJourneyPreview = () => {
                     <div className="flex items-start gap-4">
                         <BgIcon icon={SummaryIcon} color="green" size="lg" />
                         <div className="space-y-2">
-                            <p className="text-primary text-sm font-bold">
-                                Nowy punkt startowy
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <p className="text-primary text-sm font-bold">
+                                    Główny punkt startowy
+                                </p>
+                                <Badge variant="primary">
+                                    {profile.sourceBadge}
+                                </Badge>
+                                <Badge variant="default">
+                                    {profile.progressPercent}% ścieżki
+                                </Badge>
+                            </div>
                             <div className="space-y-2">
                                 <h2 className="text-2xl font-bold text-balance">
                                     Droga do prawa jazdy
@@ -37,12 +56,22 @@ export const DriverZoneLearnerJourneyPreview = () => {
                                     Jeden uporządkowany proces od wyboru
                                     kategorii i formalności, przez szkołę oraz
                                     teorię, aż po egzamin i pierwsze jazdy po
-                                    zdaniu. To główny lejek Strefy Kierowcy dla
-                                    osób zaczynających kurs w Warszawie i
-                                    okolicy.
+                                    zdaniu. Hub pokazuje teraz aktualny etap i
+                                    najbliższy krok na podstawie preferencji
+                                    Strefy Kierowcy.
                                 </p>
                             </div>
                         </div>
+                    </div>
+
+                    <div className="rounded-xl border bg-background/70 p-4">
+                        <p className="text-muted-foreground text-xs">
+                            Aktualny etap
+                        </p>
+                        <p className="mt-1 font-bold">{profile.title}</p>
+                        <p className="text-muted-foreground mt-1 text-sm">
+                            {profile.description}
+                        </p>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
@@ -57,7 +86,7 @@ export const DriverZoneLearnerJourneyPreview = () => {
                                 />
                             </Link>
                         </Button>
-                        {learnerJourneyPrimaryActions.slice(0, 2).map(
+                        {profile.recommendedActions.slice(0, 2).map(
                             (action) => (
                                 <Button
                                     key={action.href}
@@ -71,16 +100,30 @@ export const DriverZoneLearnerJourneyPreview = () => {
                     </div>
                 </div>
 
-                <div className="space-y-3 rounded-xl border bg-background/70 p-4">
+                <div className="space-y-4 rounded-xl border bg-background/70 p-4">
                     <div className="flex items-center gap-2">
                         <BgIcon icon={PlannerIcon} color="blue" size="sm" />
-                        <h3 className="font-bold">Najbliższe kroki</h3>
+                        <h3 className="font-bold">Najbliższe działania</h3>
                     </div>
+
+                    <div className="rounded-lg border bg-muted/40 p-3">
+                        <p className="text-muted-foreground text-xs">
+                            Następny punkt checklisty
+                        </p>
+                        <p className="mt-1 text-sm font-bold">
+                            {checklistSummary.activeItemTitle}
+                        </p>
+                        <p className="text-muted-foreground mt-1 text-xs">
+                            {checklistSummary.completedCount}/
+                            {checklistSummary.totalCount} kroków za Tobą
+                        </p>
+                    </div>
+
                     <div className="space-y-3">
-                        {learnerJourneyNextStepCards.map((step) => (
+                        {profile.recommendedActions.map((action) => (
                             <Link
-                                key={step.id}
-                                href={step.primaryAction.href}
+                                key={action.href}
+                                href={action.href}
                                 className="hover:bg-muted/70 flex gap-3 rounded-lg p-2 transition-colors"
                             >
                                 <CheckCircle2
@@ -89,10 +132,10 @@ export const DriverZoneLearnerJourneyPreview = () => {
                                 />
                                 <span className="block space-y-1">
                                     <span className="block text-sm font-bold">
-                                        {step.title}
+                                        {action.label}
                                     </span>
                                     <span className="text-muted-foreground block text-xs">
-                                        {step.primaryAction.label}
+                                        {action.description}
                                     </span>
                                 </span>
                             </Link>
