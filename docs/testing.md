@@ -21,7 +21,6 @@ The temporary `.tmp/` directory is ignored by Git and can be removed safely.
 - discriminated status mappings should handle every union member explicitly, including nullable backend fields,
 - native choice/date/time controls should not be reintroduced in feature code; use shared UI primitives such as `Checkbox`, `Radio`, `DatePicker` and `TimeInput`.
 
-
 ## Manual responsive checks
 
 Run the automated checks first, then manually review visible UI changes on mobile and tablet widths before merging larger refactors. Keep the check focused on the changed domain, but use these baseline areas when a refactor touches shared layout, filters or cards:

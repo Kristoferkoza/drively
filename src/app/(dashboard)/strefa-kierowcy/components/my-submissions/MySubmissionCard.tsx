@@ -5,9 +5,8 @@ import { FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { DriverZoneSubmissionStatusHistory } from '../DriverZoneSubmissionStatusHistory';
-
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
+import { DriverZoneSubmissionStatusHistory } from '../DriverZoneSubmissionStatusHistory';
 import { MySubmissionBadges } from './MySubmissionBadges';
 import { MySubmissionFeedbackNotice } from './MySubmissionFeedbackNotice';
 import { MySubmissionInfoGrid } from './MySubmissionInfoGrid';

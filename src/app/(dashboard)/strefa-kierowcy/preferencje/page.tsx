@@ -72,7 +72,9 @@ const PreferenceCheckboxGrid = ({
                             id={id}
                             name={name}
                             value={option.value}
-                            defaultChecked={selectedValues.includes(option.value)}
+                            defaultChecked={selectedValues.includes(
+                                option.value,
+                            )}
                             className="mt-0.5"
                         />
                         <span>{option.label}</span>
@@ -200,8 +202,9 @@ export default async function DriverZonePreferencesPage() {
                                 className="mt-0.5"
                             />
                             <span>
-                                Chcę otrzymywać powiadomienia, gdy Drively zacznie
-                                generować rekomendacje zgodne z moimi preferencjami.
+                                Chcę otrzymywać powiadomienia, gdy Drively
+                                zacznie generować rekomendacje zgodne z moimi
+                                preferencjami.
                             </span>
                         </Label>
 

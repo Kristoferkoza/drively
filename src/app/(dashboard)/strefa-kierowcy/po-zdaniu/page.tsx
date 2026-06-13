@@ -86,7 +86,10 @@ export default async function DriverZoneAfterPassingPage() {
             >
                 <Button asChild size="sm" variant="outline">
                     <Link href={driverZoneRoutes.driverReminders.format()}>
-                        <AlarmClock className="size-4 shrink-0" aria-hidden="true" />
+                        <AlarmClock
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
                         Przypomnienia
                     </Link>
                 </Button>

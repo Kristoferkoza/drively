@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import type { SearchParams } from 'nuqs/server';
 import Link from 'next/link';
 
 import {
@@ -10,6 +9,7 @@ import {
     HeartPulse,
     type LucideIcon,
 } from 'lucide-react';
+import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Badge } from '@/components/ui/badge';
@@ -227,8 +227,11 @@ const CareerGoalResult = ({ goal }: { goal: DriverZoneCareerGoal }) => (
                     </h2>
                     <ol className="grid gap-3 lg:grid-cols-2">
                         {goal.suggestedSteps.map((step, index) => (
-                            <li key={step} className="rounded-lg border p-4 text-sm">
-                                <span className="text-muted-foreground text-xs font-bold uppercase tracking-wide">
+                            <li
+                                key={step}
+                                className="rounded-lg border p-4 text-sm"
+                            >
+                                <span className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                                     Krok {index + 1}
                                 </span>
                                 <p className="mt-2">{step}</p>
@@ -287,15 +290,19 @@ export default async function DriverZoneCareerRequirementCalculatorPage({
 
             {selectedGoal ? (
                 <>
-                    <CareerGoalPicker goals={goals} selectedGoal={selectedGoal} />
+                    <CareerGoalPicker
+                        goals={goals}
+                        selectedGoal={selectedGoal}
+                    />
                     <CareerGoalResult goal={selectedGoal} />
                 </>
             ) : (
                 <Card>
                     <CardContent className="p-6">
                         <p className="text-muted-foreground text-sm">
-                            Nie ma jeszcze aktywnych celów zawodowych. Dodaj je w
-                            panelu administracyjnym, żeby kalkulator mógł działać.
+                            Nie ma jeszcze aktywnych celów zawodowych. Dodaj je
+                            w panelu administracyjnym, żeby kalkulator mógł
+                            działać.
                         </p>
                     </CardContent>
                 </Card>

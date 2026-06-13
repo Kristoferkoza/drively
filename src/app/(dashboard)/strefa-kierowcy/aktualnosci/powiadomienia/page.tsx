@@ -7,8 +7,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { SingleSelect, type SelectOption } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -66,13 +66,17 @@ const getOptionLabel = (options: SelectOption[], value: string): string => {
 const getSubscriptionCriteria = (
     subscription: DriverZoneLegalUpdateSubscription,
     options: DriverZonePostFilterOptions,
-): string[] => [
-    subscription.city,
-    subscription.licenseCategory,
-    getOptionLabel(options.legalScopes, subscription.legalScope),
-    getOptionLabel(options.legalImpactLevels, subscription.legalImpactLevel),
-    subscription.importantOnly ? 'Tylko ważne alerty' : '',
-].filter(Boolean);
+): string[] =>
+    [
+        subscription.city,
+        subscription.licenseCategory,
+        getOptionLabel(options.legalScopes, subscription.legalScope),
+        getOptionLabel(
+            options.legalImpactLevels,
+            subscription.legalImpactLevel,
+        ),
+        subscription.importantOnly ? 'Tylko ważne alerty' : '',
+    ].filter(Boolean);
 
 const LegalUpdateSubscriptionCard = ({
     subscription,
@@ -106,25 +110,44 @@ const LegalUpdateSubscriptionCard = ({
                             ))}
                         </div>
                     </div>
-                    <Badge variant={subscription.isActive ? 'success' : 'default'}>
+                    <Badge
+                        variant={subscription.isActive ? 'success' : 'default'}
+                    >
                         {subscription.isActive ? 'Aktywne' : 'Wstrzymane'}
                     </Badge>
                 </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                 <form action={toggleAction}>
-                    <Button type="submit" variant="outline" className="w-full sm:w-auto">
+                    <Button
+                        type="submit"
+                        variant="outline"
+                        className="w-full sm:w-auto"
+                    >
                         {subscription.isActive ? (
-                            <PauseCircle className="size-4 shrink-0" aria-hidden="true" />
+                            <PauseCircle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                         ) : (
-                            <PlayCircle className="size-4 shrink-0" aria-hidden="true" />
+                            <PlayCircle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                         )}
                         {subscription.isActive ? 'Wstrzymaj' : 'Wznów'}
                     </Button>
                 </form>
                 <form action={deleteAction}>
-                    <Button type="submit" variant="ghost" className="w-full sm:w-auto">
-                        <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                    <Button
+                        type="submit"
+                        variant="ghost"
+                        className="w-full sm:w-auto"
+                    >
+                        <Trash2
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
                         Usuń
                     </Button>
                 </form>
@@ -158,7 +181,11 @@ const LegalUpdateSubscriptionCreateForm = ({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="city">Miasto</Label>
-                        <Input id="city" name="city" placeholder="np. Warszawa" />
+                        <Input
+                            id="city"
+                            name="city"
+                            placeholder="np. Warszawa"
+                        />
                     </div>
                     <SubscriptionSelect
                         label="Kategoria prawa jazdy"
@@ -177,7 +204,10 @@ const LegalUpdateSubscriptionCreateForm = ({
                     />
                     <div className="flex items-center gap-3 rounded-md border p-4">
                         <Checkbox id="importantOnly" name="importantOnly" />
-                        <Label htmlFor="importantOnly" className="leading-relaxed">
+                        <Label
+                            htmlFor="importantOnly"
+                            className="leading-relaxed"
+                        >
                             Informuj tylko o ważnych alertach prawnych
                         </Label>
                     </div>
@@ -212,7 +242,9 @@ export default async function DriverZoneLegalUpdateSubscriptionsPage() {
             />
 
             <LegalUpdateSubscriptionCreateForm
-                licenseCategoryOptions={getLicenseCategoryShortOptions(categories)}
+                licenseCategoryOptions={getLicenseCategoryShortOptions(
+                    categories,
+                )}
                 options={filterOptions}
             />
 
@@ -220,9 +252,9 @@ export default async function DriverZoneLegalUpdateSubscriptionsPage() {
                 <div className="space-y-1">
                     <h2 className="text-xl font-bold">Moje powiadomienia</h2>
                     <p className="text-muted-foreground text-sm">
-                        Powiadomienia działają na nowych, opublikowanych aktualnościach
-                        prawnych i można je w każdej chwili wstrzymać bez usuwania
-                        kryteriów.
+                        Powiadomienia działają na nowych, opublikowanych
+                        aktualnościach prawnych i można je w każdej chwili
+                        wstrzymać bez usuwania kryteriów.
                     </p>
                 </div>
 

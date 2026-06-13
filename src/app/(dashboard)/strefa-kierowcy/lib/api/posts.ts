@@ -11,10 +11,10 @@ import {
     driverZoneLegalUpdateSubscriptionsResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostKindsResponseSchema,
-    driverZoneRecommendationsResponseSchema,
-    driverZoneRemindersResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
+    driverZoneRecommendationsResponseSchema,
+    driverZoneRemindersResponseSchema,
     driverZoneSubmissionLimitsResponseSchema,
     driverZoneUserPreferencesSchema,
     type DriverZoneCareerGoal,
@@ -26,8 +26,8 @@ import {
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
     type DriverZonePostKindOption,
-    type DriverZoneRecommendationsResponse,
     type DriverZonePostsResponse,
+    type DriverZoneRecommendationsResponse,
     type DriverZoneReminder,
     type DriverZoneSubmissionLimitStatus,
     type DriverZoneUserPreferences,
@@ -129,7 +129,9 @@ export const getDriverZoneLegalUpdateSubscriptions = async (): Promise<
     );
 };
 
-export const getDriverZoneReminders = async (): Promise<DriverZoneReminder[]> => {
+export const getDriverZoneReminders = async (): Promise<
+    DriverZoneReminder[]
+> => {
     return queryRequired(
         driverZoneApiPaths.reminders.format(),
         driverZoneRemindersResponseSchema,
@@ -137,7 +139,9 @@ export const getDriverZoneReminders = async (): Promise<DriverZoneReminder[]> =>
     );
 };
 
-export const getDriverZoneJobAlerts = async (): Promise<DriverZoneJobAlert[]> => {
+export const getDriverZoneJobAlerts = async (): Promise<
+    DriverZoneJobAlert[]
+> => {
     return queryRequired(
         driverZoneApiPaths.jobAlerts.format(),
         driverZoneJobAlertsResponseSchema,
@@ -145,23 +149,21 @@ export const getDriverZoneJobAlerts = async (): Promise<DriverZoneJobAlert[]> =>
     );
 };
 
-export const getDriverZoneRecommendations = async (): Promise<
-    DriverZoneRecommendationsResponse
-> => {
-    return queryRequired(
-        driverZoneApiPaths.recommendations.format(),
-        driverZoneRecommendationsResponseSchema,
-    );
-};
+export const getDriverZoneRecommendations =
+    async (): Promise<DriverZoneRecommendationsResponse> => {
+        return queryRequired(
+            driverZoneApiPaths.recommendations.format(),
+            driverZoneRecommendationsResponseSchema,
+        );
+    };
 
-export const getDriverZoneUserPreferences = async (): Promise<
-    DriverZoneUserPreferences
-> => {
-    return queryRequired(
-        driverZoneApiPaths.preferences.format(),
-        driverZoneUserPreferencesSchema,
-    );
-};
+export const getDriverZoneUserPreferences =
+    async (): Promise<DriverZoneUserPreferences> => {
+        return queryRequired(
+            driverZoneApiPaths.preferences.format(),
+            driverZoneUserPreferencesSchema,
+        );
+    };
 
 export const getDriverZonePostKinds = async (): Promise<
     DriverZonePostKindOption[]

@@ -1,8 +1,6 @@
 import { formatDateTime } from '@/lib/formatters/date';
 
-import type {
-    DriverZoneSubmissionStatusHistory as DriverZoneSubmissionStatusHistoryItem,
-} from '../lib/schemas';
+import type { DriverZoneSubmissionStatusHistory as DriverZoneSubmissionStatusHistoryItem } from '../lib/schemas';
 
 interface DriverZoneSubmissionStatusHistoryProps {
     items: DriverZoneSubmissionStatusHistoryItem[];
@@ -47,7 +45,9 @@ export const DriverZoneSubmissionStatusHistory = ({
                         {(item.actorName || item.rejectionReasonLabel) && (
                             <p className="text-muted-foreground mt-1 text-xs">
                                 {item.actorName && `Osoba: ${item.actorName}`}
-                                {item.actorName && item.rejectionReasonLabel && ' · '}
+                                {item.actorName &&
+                                    item.rejectionReasonLabel &&
+                                    ' · '}
                                 {item.rejectionReasonLabel &&
                                     `Powód: ${item.rejectionReasonLabel}`}
                             </p>

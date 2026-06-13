@@ -40,7 +40,7 @@ export const DriverZonePublicationRules = ({
                     </p>
                 </div>
 
-                <div className="grid gap-3 rounded-lg border bg-background p-4 text-sm md:grid-cols-3">
+                <div className="bg-background grid gap-3 rounded-lg border p-4 text-sm md:grid-cols-3">
                     <div>
                         <p className="text-muted-foreground">Status autora</p>
                         <p className="text-foreground font-bold">
@@ -64,7 +64,7 @@ export const DriverZonePublicationRules = ({
                 </div>
 
                 {submissionLimit.blockingReason && (
-                    <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                    <p className="border-destructive/30 bg-destructive/10 text-destructive rounded-lg border p-3 text-sm">
                         {submissionLimit.blockingReason}
                     </p>
                 )}

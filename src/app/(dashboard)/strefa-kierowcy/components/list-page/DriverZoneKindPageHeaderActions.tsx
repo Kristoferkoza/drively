@@ -1,6 +1,12 @@
 import Link from 'next/link';
 
-import { BellRing, BookmarkCheck, CheckCircle2, ClipboardList, Plus } from 'lucide-react';
+import {
+    BellRing,
+    BookmarkCheck,
+    CheckCircle2,
+    ClipboardList,
+    Plus,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -124,7 +130,9 @@ export const DriverZoneKindPageHeaderActions = ({
                     variant="outline"
                     className="w-full sm:w-auto"
                 >
-                    <Link href={driverZoneRoutes.legalUpdateSubscriptions.format()}>
+                    <Link
+                        href={driverZoneRoutes.legalUpdateSubscriptions.format()}
+                    >
                         <BellRing
                             className="size-4 shrink-0"
                             aria-hidden="true"

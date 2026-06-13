@@ -7,15 +7,15 @@ import {
     contentReportResponseSchema,
     driverZoneJobAlertSchema,
     driverZoneLegalUpdateSubscriptionSchema,
-    driverZoneReminderSchema,
     driverZonePostSchema,
+    driverZoneReminderSchema,
     driverZoneUserPreferencesSchema,
     type ContentReportFormData,
     type ContentReportResponse,
     type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
-    type DriverZoneReminder,
     type DriverZonePost,
+    type DriverZoneReminder,
     type DriverZoneUserPreferences,
     type MaterialRatingFormData,
 } from '../schemas';
@@ -140,7 +140,10 @@ export interface DriverZoneJobAlertInput {
 export const createJobAlertService = async (
     input: DriverZoneJobAlertInput,
 ): Promise<DriverZoneJobAlert> => {
-    const response = await api.post(driverZoneApiPaths.jobAlerts.format(), input);
+    const response = await api.post(
+        driverZoneApiPaths.jobAlerts.format(),
+        input,
+    );
 
     if (!response.ok) throw response;
 
@@ -161,7 +164,9 @@ export const updateJobAlertService = async (
     return driverZoneJobAlertSchema.parse(await response.json());
 };
 
-export const deleteJobAlertService = async (alertUuid: string): Promise<void> => {
+export const deleteJobAlertService = async (
+    alertUuid: string,
+): Promise<void> => {
     const response = await api.del(
         driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
     );
@@ -220,7 +225,6 @@ export const deleteLegalUpdateSubscriptionService = async (
     if (!response.ok) throw response;
 };
 
-
 export interface DriverZoneReminderInput {
     title: string;
     reminderType?: string;
@@ -235,7 +239,10 @@ export interface DriverZoneReminderInput {
 export const createReminderService = async (
     input: DriverZoneReminderInput,
 ): Promise<DriverZoneReminder> => {
-    const response = await api.post(driverZoneApiPaths.reminders.format(), input);
+    const response = await api.post(
+        driverZoneApiPaths.reminders.format(),
+        input,
+    );
 
     if (!response.ok) throw response;
 
@@ -279,7 +286,10 @@ export interface DriverZoneUserPreferencesInput {
 export const updateDriverZoneUserPreferencesService = async (
     input: DriverZoneUserPreferencesInput,
 ): Promise<DriverZoneUserPreferences> => {
-    const response = await api.patch(driverZoneApiPaths.preferences.format(), input);
+    const response = await api.patch(
+        driverZoneApiPaths.preferences.format(),
+        input,
+    );
 
     if (!response.ok) throw response;
 

@@ -13,9 +13,7 @@ import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import type {
-    DriverZoneRecommendationSection as DriverZoneRecommendationSectionData,
-} from '../lib/schemas';
+import type { DriverZoneRecommendationSection as DriverZoneRecommendationSectionData } from '../lib/schemas';
 import { DriverZonePostCard } from './DriverZonePostCard';
 
 interface DriverZoneRecommendationsSectionProps {

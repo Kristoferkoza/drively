@@ -46,9 +46,7 @@ export default async function DriverZoneCareerGuidePage() {
                 <div className="flex flex-wrap gap-2">
                     <Button asChild size="sm" variant="outline">
                         <Link
-                            href={
-                                driverZoneRoutes.careerRequirementCalculator.format()
-                            }
+                            href={driverZoneRoutes.careerRequirementCalculator.format()}
                         >
                             <Calculator
                                 className="size-4 shrink-0"

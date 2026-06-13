@@ -15,9 +15,19 @@ import { getLicenseCategoryShortOptions } from '@/lib/category';
 import { getLicenseCategories } from '@/lib/category/api';
 import { driverZoneRoutes } from '@/lib/routes';
 
-import { createJobAlert, deleteJobAlert, toggleJobAlert } from '../../lib/actions';
-import { getDriverZoneJobAlerts, getDriverZonePostFilterOptions } from '../../lib/api';
-import type { DriverZoneJobAlert, DriverZonePostFilterOptions } from '../../lib/schemas';
+import {
+    createJobAlert,
+    deleteJobAlert,
+    toggleJobAlert,
+} from '../../lib/actions';
+import {
+    getDriverZoneJobAlerts,
+    getDriverZonePostFilterOptions,
+} from '../../lib/api';
+import type {
+    DriverZoneJobAlert,
+    DriverZonePostFilterOptions,
+} from '../../lib/schemas';
 
 export const metadata: Metadata = {
     title: 'Alerty ofert pracy - Strefa kierowcy',
@@ -51,14 +61,15 @@ const getOptionLabel = (options: SelectOption[], value: string): string => {
 const getAlertCriteria = (
     alert: DriverZoneJobAlert,
     options: DriverZonePostFilterOptions,
-): string[] => [
-    alert.city,
-    alert.licenseCategory,
-    getOptionLabel(options.jobOfferTypes, alert.jobOfferType),
-    getOptionLabel(options.jobContractTypes, alert.jobContractType),
-    getOptionLabel(options.jobWorkModes, alert.jobWorkMode),
-    getOptionLabel(options.jobExperienceLevels, alert.jobExperienceLevel),
-].filter(Boolean);
+): string[] =>
+    [
+        alert.city,
+        alert.licenseCategory,
+        getOptionLabel(options.jobOfferTypes, alert.jobOfferType),
+        getOptionLabel(options.jobContractTypes, alert.jobContractType),
+        getOptionLabel(options.jobWorkModes, alert.jobWorkMode),
+        getOptionLabel(options.jobExperienceLevels, alert.jobExperienceLevel),
+    ].filter(Boolean);
 
 const JobAlertCard = ({
     alert,
@@ -92,18 +103,35 @@ const JobAlertCard = ({
             </CardHeader>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                 <form action={toggleAction}>
-                    <Button type="submit" variant="outline" className="w-full sm:w-auto">
+                    <Button
+                        type="submit"
+                        variant="outline"
+                        className="w-full sm:w-auto"
+                    >
                         {alert.isActive ? (
-                            <PauseCircle className="size-4 shrink-0" aria-hidden="true" />
+                            <PauseCircle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                         ) : (
-                            <PlayCircle className="size-4 shrink-0" aria-hidden="true" />
+                            <PlayCircle
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                         )}
                         {alert.isActive ? 'Wstrzymaj' : 'Wznów'}
                     </Button>
                 </form>
                 <form action={deleteAction}>
-                    <Button type="submit" variant="ghost" className="w-full sm:w-auto">
-                        <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                    <Button
+                        type="submit"
+                        variant="ghost"
+                        className="w-full sm:w-auto"
+                    >
+                        <Trash2
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
                         Usuń
                     </Button>
                 </form>
@@ -137,7 +165,11 @@ const JobAlertCreateForm = ({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="city">Miasto</Label>
-                        <Input id="city" name="city" placeholder="np. Warszawa" />
+                        <Input
+                            id="city"
+                            name="city"
+                            placeholder="np. Warszawa"
+                        />
                     </div>
                     <AlertSelect
                         label="Kategoria prawa jazdy"
@@ -195,7 +227,9 @@ export default async function DriverZoneJobAlertsPage() {
             />
 
             <JobAlertCreateForm
-                licenseCategoryOptions={getLicenseCategoryShortOptions(categories)}
+                licenseCategoryOptions={getLicenseCategoryShortOptions(
+                    categories,
+                )}
                 options={filterOptions}
             />
 
@@ -203,8 +237,9 @@ export default async function DriverZoneJobAlertsPage() {
                 <div className="space-y-1">
                     <h2 className="text-xl font-bold">Moje alerty</h2>
                     <p className="text-muted-foreground text-sm">
-                        Alerty działają na nowych, opublikowanych ofertach pracy i można je
-                        w każdej chwili wstrzymać bez usuwania kryteriów.
+                        Alerty działają na nowych, opublikowanych ofertach pracy
+                        i można je w każdej chwili wstrzymać bez usuwania
+                        kryteriów.
                     </p>
                 </div>
 

@@ -8,7 +8,11 @@ export {
     removeSavedMaterial,
     saveMaterial,
 } from './actions/materialInteractions';
-export { createJobAlert, deleteJobAlert, toggleJobAlert } from './actions/jobAlerts';
+export {
+    createJobAlert,
+    deleteJobAlert,
+    toggleJobAlert,
+} from './actions/jobAlerts';
 export {
     completeReminder,
     createReminder,

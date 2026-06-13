@@ -28,7 +28,10 @@ import {
     toggleReminder,
 } from '../../lib/actions';
 import { getDriverZoneReminders } from '../../lib/api';
-import type { DriverZoneReminder, DriverZoneReminderType } from '../../lib/schemas';
+import type {
+    DriverZoneReminder,
+    DriverZoneReminderType,
+} from '../../lib/schemas';
 
 export const metadata: Metadata = {
     title: 'Przypomnienia kierowcy - Strefa kierowcy',
@@ -96,7 +99,12 @@ const ReminderCreateForm = () => (
                     />
                     <div className="space-y-2">
                         <Label htmlFor="dueDate">Termin</Label>
-                        <Input id="dueDate" name="dueDate" type="date" required />
+                        <Input
+                            id="dueDate"
+                            name="dueDate"
+                            type="date"
+                            required
+                        />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="notifyDaysBefore">
@@ -115,7 +123,9 @@ const ReminderCreateForm = () => (
                         id="repeatIntervalMonths"
                         name="repeatIntervalMonths"
                         label="Powtarzanie"
-                        options={REPEAT_INTERVALS.filter((interval) => interval.value)}
+                        options={REPEAT_INTERVALS.filter(
+                            (interval) => interval.value,
+                        )}
                         placeholder="Bez powtarzania"
                         defaultValue=""
                         clearOptionText="Bez powtarzania"
@@ -140,7 +150,11 @@ const ReminderCreateForm = () => (
 
 const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
     const status = getReminderStatus(reminder);
-    const toggleAction = toggleReminder.bind(null, reminder.uuid, !reminder.isActive);
+    const toggleAction = toggleReminder.bind(
+        null,
+        reminder.uuid,
+        !reminder.isActive,
+    );
     const completeAction = completeReminder.bind(null, reminder.uuid);
     const deleteAction = deleteReminder.bind(null, reminder.uuid);
     const repeatLabel = getRepeatLabel(reminder.repeatIntervalMonths);
@@ -173,7 +187,9 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
             </CardHeader>
             <CardContent className="space-y-4">
                 {reminder.note ? (
-                    <p className="text-muted-foreground text-sm">{reminder.note}</p>
+                    <p className="text-muted-foreground text-sm">
+                        {reminder.note}
+                    </p>
                 ) : null}
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     {!reminder.completedAt ? (
@@ -214,8 +230,15 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                         </form>
                     ) : null}
                     <form action={deleteAction}>
-                        <Button type="submit" variant="ghost" className="w-full sm:w-auto">
-                            <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                        <Button
+                            type="submit"
+                            variant="ghost"
+                            className="w-full sm:w-auto"
+                        >
+                            <Trash2
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                             Usuń
                         </Button>
                     </form>
@@ -245,16 +268,19 @@ export default async function DriverZoneRemindersPage() {
                 <div className="space-y-1">
                     <h2 className="text-xl font-bold">Moje przypomnienia</h2>
                     <p className="text-muted-foreground text-sm">
-                        Aktywne przypomnienia są sprawdzane cyklicznie. Gdy termin
-                        zbliży się do wybranego progu, Drively doda wpis w skrzynce
-                        powiadomień.
+                        Aktywne przypomnienia są sprawdzane cyklicznie. Gdy
+                        termin zbliży się do wybranego progu, Drively doda wpis
+                        w skrzynce powiadomień.
                     </p>
                 </div>
 
                 {reminders.length > 0 ? (
                     <div className="grid gap-4 lg:grid-cols-2">
                         {reminders.map((reminder) => (
-                            <ReminderCard key={reminder.uuid} reminder={reminder} />
+                            <ReminderCard
+                                key={reminder.uuid}
+                                reminder={reminder}
+                            />
                         ))}
                     </div>
                 ) : (

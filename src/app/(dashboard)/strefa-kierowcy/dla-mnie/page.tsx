@@ -9,9 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
-import {
-    DriverZoneRecommendationsSection,
-} from '../components/DriverZoneRecommendationsSection';
+import { DriverZoneRecommendationsSection } from '../components/DriverZoneRecommendationsSection';
 import { getDriverZoneRecommendations } from '../lib/api';
 
 export const metadata: Metadata = {
@@ -54,9 +52,10 @@ export default async function DriverZoneForMePage() {
                     <CardContent className="space-y-4">
                         <p className="text-muted-foreground text-sm text-balance">
                             Teraz pokazujemy najważniejsze treści z całej Strefy
-                            kierowcy. Po zapisaniu miasta, kategorii prawa jazdy,
-                            etapu kursu i tematów ta strona zacznie działać jak
-                            osobisty skrót do najtrafniejszych rzeczy.
+                            kierowcy. Po zapisaniu miasta, kategorii prawa
+                            jazdy, etapu kursu i tematów ta strona zacznie
+                            działać jak osobisty skrót do najtrafniejszych
+                            rzeczy.
                         </p>
                         <Button asChild>
                             <Link href={driverZoneRoutes.preferences.format()}>
