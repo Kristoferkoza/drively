@@ -12,8 +12,11 @@ import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { LearnerJourneyMetricGrid } from '../components/learner-journey/LearnerJourneyMetricGrid';
 import { LearnerJourneyStepCard } from '../components/learner-journey/LearnerJourneyStepCard';
+import { LearnerJourneyStatusPanel } from '../components/learner-journey/LearnerJourneyStatusPanel';
 import {
+    getLearnerJourneyStepStatus,
     learnerJourneyMetrics,
+    learnerJourneyProfile,
     learnerJourneyPrimaryActions,
     learnerJourneySteps,
 } from '../components/learner-journey/learnerJourneyData';
@@ -52,6 +55,8 @@ export default function LearnerJourneyPage() {
             <DriverZoneModerationInfo />
 
             <LearnerJourneyMetricGrid metrics={learnerJourneyMetrics} />
+
+            <LearnerJourneyStatusPanel profile={learnerJourneyProfile} />
 
             <Card variant="summary">
                 <CardHeader className="space-y-2">
@@ -103,7 +108,14 @@ export default function LearnerJourneyPage() {
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                     {learnerJourneySteps.map((step) => (
-                        <LearnerJourneyStepCard key={step.id} step={step} />
+                        <LearnerJourneyStepCard
+                            key={step.id}
+                            step={step}
+                            status={getLearnerJourneyStepStatus(
+                                step.id,
+                                learnerJourneyProfile.activeStepId,
+                            )}
+                        />
                     ))}
                 </div>
             </section>

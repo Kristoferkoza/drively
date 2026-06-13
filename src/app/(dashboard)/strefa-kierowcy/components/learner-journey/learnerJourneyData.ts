@@ -33,10 +33,35 @@ export interface LearnerJourneyStep {
     color: BgIconColor;
 }
 
+export type LearnerJourneyStepStatus = 'completed' | 'active' | 'upcoming';
+
 export interface LearnerJourneyMetric {
     label: string;
     value: string;
     description: string;
+}
+
+export interface LearnerJourneyStatusItem {
+    label: string;
+    value: string;
+    description: string;
+}
+
+export interface LearnerJourneyRecommendedAction extends LearnerJourneyAction {
+    description: string;
+    tag: string;
+}
+
+export interface LearnerJourneyProfile {
+    title: string;
+    description: string;
+    activeStepId: string;
+    progressPercent: number;
+    statusItems: LearnerJourneyStatusItem[];
+    recommendedActions: [
+        LearnerJourneyRecommendedAction,
+        ...LearnerJourneyRecommendedAction[],
+    ];
 }
 
 export const learnerJourneyMetrics: LearnerJourneyMetric[] = [
@@ -231,6 +256,85 @@ export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
         href: driverZoneRoutes.exam.format(),
     },
 ];
+
+export const learnerJourneyProfile: LearnerJourneyProfile = {
+    title: 'Kandydat przed wyborem szkoły',
+    description:
+        'Domyślny scenariusz startowy dla osoby z Warszawy i okolic, która chce zdobyć prawo jazdy kat. B i jeszcze porównuje szkoły jazdy.',
+    activeStepId: 'school',
+    progressPercent: 38,
+    statusItems: [
+        {
+            label: 'Cel',
+            value: 'Prawo jazdy kat. B',
+            description: 'najczęstszy scenariusz startowy Drively',
+        },
+        {
+            label: 'Etap',
+            value: 'Wybór szkoły',
+            description: 'po decyzji i podstawowych formalnościach',
+        },
+        {
+            label: 'PKK',
+            value: 'Do przygotowania',
+            description: 'krok formalny przed zapisem na kurs',
+        },
+        {
+            label: 'Region',
+            value: 'Warszawa i okolice',
+            description: 'pierwszy rynek wdrożenia aplikacji',
+        },
+    ],
+    recommendedActions: [
+        {
+            label: 'Porównaj szkoły jazdy',
+            description:
+                'Sprawdź lokalizacje, opinie, ceny i dostępność szkół pasujących do Twojego tygodnia.',
+            tag: 'Najważniejsze teraz',
+            href: searchRoutes.schools.format(),
+        },
+        {
+            label: 'Dokończ formalności PKK',
+            description:
+                'Przejdź przez dokumenty, badanie lekarskie i przygotowanie do profilu kandydata na kierowcę.',
+            tag: 'Formalności',
+            href: driverZoneRoutes.formalities.format(),
+        },
+        {
+            label: 'Policz realny koszt kursu',
+            description:
+                'Uwzględnij kurs, badanie, zdjęcie, egzaminy, dokument i ewentualne jazdy dodatkowe.',
+            tag: 'Budżet',
+            href: driverZoneRoutes.tools.format(),
+        },
+    ],
+};
+
+export const getLearnerJourneyStepStatus = (
+    stepId: string,
+    activeStepId: string,
+): LearnerJourneyStepStatus => {
+    const activeStepIndex = learnerJourneySteps.findIndex(
+        (step) => step.id === activeStepId,
+    );
+    const stepIndex = learnerJourneySteps.findIndex(
+        (step) => step.id === stepId,
+    );
+
+    if (activeStepIndex === -1 || stepIndex === -1) {
+        return 'upcoming';
+    }
+
+    if (stepIndex < activeStepIndex) {
+        return 'completed';
+    }
+
+    if (stepIndex === activeStepIndex) {
+        return 'active';
+    }
+
+    return 'upcoming';
+};
 
 export const learnerJourneyNextStepCards: LearnerJourneyStep[] =
     learnerJourneySteps.slice(0, 3);

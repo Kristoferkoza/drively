@@ -1,25 +1,76 @@
 import Link from 'next/link';
 
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import {
+    ArrowRight,
+    CheckCircle2,
+    CircleDot,
+    Clock3,
+    type LucideIcon,
+} from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import type { LearnerJourneyStep } from './learnerJourneyData';
+import { cn } from '@/lib/cn';
+
+import type {
+    LearnerJourneyStep,
+    LearnerJourneyStepStatus,
+} from './learnerJourneyData';
+
+interface LearnerJourneyStepStatusMeta {
+    badgeVariant: BadgeVariant;
+    icon: LucideIcon;
+    label: string;
+}
+
+const getStepStatusMeta = (
+    status: LearnerJourneyStepStatus,
+): LearnerJourneyStepStatusMeta => {
+    switch (status) {
+        case 'completed':
+            return {
+                badgeVariant: 'success',
+                icon: CheckCircle2,
+                label: 'Zrobione',
+            };
+        case 'active':
+            return {
+                badgeVariant: 'primary',
+                icon: CircleDot,
+                label: 'Teraz',
+            };
+        case 'upcoming':
+            return {
+                badgeVariant: 'default',
+                icon: Clock3,
+                label: 'Następne',
+            };
+    }
+};
 
 interface LearnerJourneyStepCardProps {
     step: LearnerJourneyStep;
+    status: LearnerJourneyStepStatus;
 }
 
 export const LearnerJourneyStepCard = ({
     step,
+    status,
 }: LearnerJourneyStepCardProps) => {
     const Icon = step.icon;
+    const statusMeta = getStepStatusMeta(status);
+    const StatusIcon = statusMeta.icon;
 
     return (
-        <Card className="h-full">
+        <Card
+            className={cn(
+                'h-full',
+                status === 'active' && 'border-primary/60 bg-primary/5',
+            )}
+        >
             <CardHeader className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -31,6 +82,12 @@ export const LearnerJourneyStepCard = ({
                             </p>
                         </div>
                     </div>
+                    <Badge
+                        variant={statusMeta.badgeVariant}
+                        icon={StatusIcon}
+                    >
+                        {statusMeta.label}
+                    </Badge>
                 </div>
 
                 <div className="space-y-2">
