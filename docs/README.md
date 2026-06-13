@@ -31,6 +31,13 @@ This directory describes the current architecture and business rules of Drively.
 - [Theory question import](theory-question-import.md)
 - [Profile preferences](profile-preferences.md)
 
+## Backlog
+
+- [Backend backlog](backlog/README.md)
+- [School operations backlog](backlog/school-operations.md)
+- [Seed and demo data backlog](backlog/seed-and-demo-data.md)
+- [Driver Zone backend backlog](backlog/driver-zone.md)
+
 ## Architecture decisions
 
 - [ADR 0001: Split school modules by domain](decisions/0001-school-modules.md)
@@ -41,3 +48,4 @@ This directory describes the current architecture and business rules of Drively.
 - Update the relevant document in the same commit as a larger feature or refactor.
 - Document decisions and invariants, not only endpoint lists.
 - When behavior changes, update examples and lifecycle notes.
+- Keep planned work and product ideas in `docs/backlog/`; keep implemented behavior in the domain documents outside that folder.
