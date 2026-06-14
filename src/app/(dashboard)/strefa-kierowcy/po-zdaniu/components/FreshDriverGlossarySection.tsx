@@ -2,7 +2,7 @@ import { BookOpenCheck } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type { FreshDriverTerm } from './afterPassingGuideData';
 
@@ -15,13 +15,15 @@ interface FreshDriverGlossarySectionProps {
 }
 
 const FreshDriverTermCard = ({ item }: FreshDriverTermCardProps) => (
-    <Card>
-        <CardHeader className="space-y-2">
+    <Card className="h-full">
+        <CardHeader className="pb-3">
             <IconText icon={BookOpenCheck} iconTone="primary" size="sm">
                 <h3 className="font-bold">{item.term}</h3>
             </IconText>
-            <p className="text-muted-foreground text-sm">{item.description}</p>
         </CardHeader>
+        <CardContent className="pt-0">
+            <p className="text-muted-foreground text-sm">{item.description}</p>
+        </CardContent>
     </Card>
 );
 

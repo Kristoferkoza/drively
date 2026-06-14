@@ -1,28 +1,26 @@
 import {
-    BadgeCheck,
     CarFront,
     ShieldCheck,
     Wrench,
     type LucideIcon,
 } from 'lucide-react';
 
-import type { BgIconColor } from '@/components/BgIcon';
-
 import { appendQueryString, driverZoneRoutes } from '@/lib/routes';
 
-export interface AfterPassingShortcut {
+export interface AfterPassingMaterialFilter {
     title: string;
     description: string;
     href: string;
     icon: LucideIcon;
-    color: BgIconColor;
-    badge: string;
 }
 
 export interface FreshDriverTerm {
     term: string;
     description: string;
 }
+
+const AFTER_PASSING_COURSE_STAGE = 'AFTER_PASSED_EXAM';
+const AFTER_PASSING_TAG = 'po-zdaniu';
 
 const createMaterialHref = (params: Record<string, string>) =>
     appendQueryString(
@@ -40,42 +38,45 @@ export const postExamLegalUpdatesHref = createLegalHref({
     tag: 'po-egzaminie',
 });
 
-export const afterPassingShortcuts: AfterPassingShortcut[] = [
-    {
-        title: 'Odbiór prawa jazdy',
-        description:
-            'Opłata za dokument, status sprawy, odbiór i zasada, żeby nie zaczynać samodzielnej jazdy przed spełnieniem formalności.',
-        href: postExamLegalUpdatesHref,
-        icon: BadgeCheck,
-        color: 'blue',
-        badge: 'Dokument',
-    },
+export const afterPassingMaterialsHref = createMaterialHref({
+    tag: AFTER_PASSING_TAG,
+    etapKursu: AFTER_PASSING_COURSE_STAGE,
+    sortowanie: 'FEATURED',
+});
+
+export const afterPassingMaterialFilters: AfterPassingMaterialFilter[] = [
     {
         title: 'Pierwszy samochód',
-        description:
-            'Jak spokojnie porównać koszty, historię pojazdu, OC, przegląd i realne potrzeby świeżego kierowcy.',
-        href: createMaterialHref({ tag: 'pierwszy-samochod' }),
+        description: 'Zakup auta, OC, historia pojazdu i koszty utrzymania.',
+        href: createMaterialHref({
+            tag: AFTER_PASSING_TAG,
+            etapKursu: AFTER_PASSING_COURSE_STAGE,
+            szukaj: 'pierwszy samochód',
+            sortowanie: 'FEATURED',
+        }),
         icon: CarFront,
-        color: 'green',
-        badge: 'Zakup',
     },
     {
         title: 'Eksploatacja auta',
-        description:
-            'Płyny, opony, światła, kontrolki, akumulator i podstawowe rzeczy, które warto sprawdzać regularnie.',
-        href: createMaterialHref({ tag: 'eksploatacja' }),
+        description: 'Płyny, opony, światła, kontrolki i podstawowe kontrole.',
+        href: createMaterialHref({
+            tag: AFTER_PASSING_TAG,
+            etapKursu: AFTER_PASSING_COURSE_STAGE,
+            szukaj: 'eksploatacja auta',
+            sortowanie: 'FEATURED',
+        }),
         icon: Wrench,
-        color: 'yellow',
-        badge: 'Podstawy',
     },
     {
         title: 'Bezpieczna jazda po kursie',
-        description:
-            'Pierwsze trasy bez instruktora: noc, deszcz, autostrada, pasażerowie i planowanie przerw.',
-        href: createMaterialHref({ tag: 'bezpieczna-jazda' }),
+        description: 'Pierwsze trasy, trudniejsze warunki i dobre nawyki.',
+        href: createMaterialHref({
+            tag: AFTER_PASSING_TAG,
+            etapKursu: AFTER_PASSING_COURSE_STAGE,
+            szukaj: 'bezpieczna jazda po kursie',
+            sortowanie: 'FEATURED',
+        }),
         icon: ShieldCheck,
-        color: 'purple',
-        badge: 'Nawyki',
     },
 ];
 
@@ -109,5 +110,20 @@ export const freshDriverTerms: FreshDriverTerm[] = [
         term: 'Szkoda',
         description:
             'Zdarzenie zgłaszane do ubezpieczyciela, np. kolizja, uszkodzenie pojazdu albo kradzież.',
+    },
+    {
+        term: 'Historia pojazdu',
+        description:
+            'Zestaw danych o aucie, który warto sprawdzić przed zakupem: przebieg, badania, szkody i status rejestracji.',
+    },
+    {
+        term: 'Badanie techniczne',
+        description:
+            'Okresowa kontrola stanu auta. Brak ważnego badania może oznaczać problemy przy kontroli albo po kolizji.',
+    },
+    {
+        term: 'Zniżki OC',
+        description:
+            'Rabat naliczany przez ubezpieczycieli za historię bezszkodowej jazdy właściciela lub współwłaściciela auta.',
     },
 ];

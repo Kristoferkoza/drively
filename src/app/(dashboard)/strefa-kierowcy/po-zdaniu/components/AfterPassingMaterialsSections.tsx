@@ -1,44 +1,103 @@
-import { DriverZoneSection } from '../../components/DriverZoneSection';
-import type { DriverZonePost } from '../../lib/schemas';
-import type { DriverZoneSectionDefinition } from '../../lib/utils';
+import Link from 'next/link';
 
-interface AfterPassingMaterialsSectionsProps {
-    materialSection: DriverZoneSectionDefinition;
-    firstCarMaterials: DriverZonePost[];
-    maintenanceMaterials: DriverZonePost[];
-    safetyMaterials: DriverZonePost[];
-}
+import { ArrowRight, BookOpenCheck } from 'lucide-react';
 
-export const AfterPassingMaterialsSections = ({
-    materialSection,
-    firstCarMaterials,
-    maintenanceMaterials,
-    safetyMaterials,
-}: AfterPassingMaterialsSectionsProps) => (
-    <>
-        <section className="grid gap-6 xl:grid-cols-2">
-            <DriverZoneSection
-                section={materialSection}
-                posts={firstCarMaterials}
-                showHeader={false}
-                emptyTitle="Brak materiałów o pierwszym aucie"
-                emptyDescription="Poradniki o zakupie, kosztach i historii auta pojawią się tutaj po publikacji."
-            />
-            <DriverZoneSection
-                section={materialSection}
-                posts={maintenanceMaterials}
-                showHeader={false}
-                emptyTitle="Brak materiałów o eksploatacji"
-                emptyDescription="Checklisty płynów, opon, świateł i kontrolek pojawią się tutaj po publikacji."
-            />
-        </section>
+import { IconText } from '@/components/IconText';
+import { BgIcon } from '@/components/BgIcon';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-        <DriverZoneSection
-            section={materialSection}
-            posts={safetyMaterials}
-            showHeader={false}
-            emptyTitle="Brak materiałów o bezpiecznej jeździe"
-            emptyDescription="Treści o jeździe nocą, w deszczu i poza miastem pojawią się tutaj po publikacji."
-        />
-    </>
+import {
+    afterPassingMaterialFilters,
+    afterPassingMaterialsHref,
+} from './afterPassingGuideData';
+
+export const AfterPassingMaterialsSections = () => (
+    <section className="space-y-4">
+        <div className="space-y-1">
+            <h2 className="text-xl font-bold">
+                Materiały dla świeżego kierowcy
+            </h2>
+            <p className="text-muted-foreground max-w-3xl text-sm">
+                Zamiast pokazywać kolejne listy na tej stronie, przejdź do
+                wyszukiwarki materiałów z ustawionym filtrem po zdaniu egzaminu.
+            </p>
+        </div>
+
+        <Card className="group hover:border-primary/40 relative overflow-hidden transition-colors">
+            <Link
+                href={afterPassingMaterialsHref}
+                className="focus-visible:ring-ring absolute inset-0 z-10 rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+                <span className="sr-only">
+                    Zobacz materiały dla świeżego kierowcy
+                </span>
+            </Link>
+            <CardHeader className="space-y-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-start gap-4">
+                        <BgIcon icon={BookOpenCheck} color="green" />
+                        <div className="space-y-2">
+                            <h3 className="text-lg font-bold text-balance">
+                                Przejdź do poradników po zdaniu egzaminu
+                            </h3>
+                            <p className="text-muted-foreground max-w-2xl text-sm">
+                                Lista otworzy się z filtrem „Po zdaniu”, więc od
+                                razu zobaczysz materiały o pierwszym aucie,
+                                formalnościach, utrzymaniu samochodu i
+                                bezpiecznych samodzielnych trasach.
+                            </p>
+                        </div>
+                    </div>
+                    <IconText
+                        as="span"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                        iconTone="primary"
+                        size="sm"
+                        iconClassName="transition-transform group-hover:translate-x-1"
+                        className="text-primary pointer-events-none inline-flex font-bold"
+                    >
+                        Otwórz materiały
+                    </IconText>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="grid gap-3 lg:grid-cols-3">
+                    {afterPassingMaterialFilters.map(
+                        ({ title, description, href, icon: Icon }) => (
+                            <Button
+                                key={title}
+                                asChild
+                                variant="outline"
+                                className="relative z-20 h-auto justify-start whitespace-normal p-4 text-left"
+                            >
+                                <Link href={href}>
+                                    <IconText
+                                        icon={Icon}
+                                        iconTone="primary"
+                                        align="start"
+                                        className="items-start"
+                                    >
+                                        <span className="block space-y-1">
+                                            <span className="block font-bold">
+                                                {title}
+                                            </span>
+                                            <span className="text-muted-foreground block text-xs">
+                                                {description}
+                                            </span>
+                                        </span>
+                                    </IconText>
+                                </Link>
+                            </Button>
+                        ),
+                    )}
+                </div>
+                <p className="text-muted-foreground text-xs">
+                    Kliknięcie w kartę otwiera wszystkie materiały z filtrem „Po
+                    zdaniu”. Przyciski zawężają listę do wybranego tematu.
+                </p>
+            </CardContent>
+        </Card>
+    </section>
 );
