@@ -132,7 +132,6 @@ export const IconText = ({
                         getIconSizeClassName(size),
                         'shrink-0',
                         getIconToneClassName(iconTone),
-                        align === 'start' && 'mt-0.5',
                         iconClassName,
                     )}
                     aria-hidden="true"
@@ -143,7 +142,6 @@ export const IconText = ({
                 className={cn(
                     getIconSizeClassName(size),
                     'shrink-0',
-                    align === 'start' && 'mt-0.5',
                     iconClassName,
                 )}
                 aria-hidden="true"

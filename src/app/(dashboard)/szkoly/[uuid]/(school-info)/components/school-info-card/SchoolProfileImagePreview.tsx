@@ -23,7 +23,7 @@ export const SchoolProfileImagePreview = ({
                 <IconText
                     icon={ImageIcon}
                     align="start"
-                    iconClassName="mt-0.5 size-4"
+                    iconClassName="size-4"
                 >
                     <span className="text-muted-foreground text-sm">
                         Brak zdjęcia profilu publicznego. Dodaj je w

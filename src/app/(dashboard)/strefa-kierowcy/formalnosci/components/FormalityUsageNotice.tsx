@@ -9,7 +9,6 @@ export const FormalityUsageNotice = () => (
             align="start"
             iconTone="primary"
             className="gap-3"
-            iconClassName="mt-1"
         >
             <div className="space-y-1">
                 <h2 className="font-bold">Jak korzystać z formalności?</h2>
