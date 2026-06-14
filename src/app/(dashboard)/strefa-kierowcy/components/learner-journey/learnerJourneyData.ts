@@ -294,8 +294,7 @@ const hasLearnerJourneyPreferences = (
             preferences.courseStage ||
             preferences.licenseCategories.length > 0 ||
             preferences.topics.length > 0 ||
-            preferences.learningCategories.length > 0 ||
-            preferences.jobOfferTypes.length > 0,
+            preferences.learningCategories.length > 0,
     );
 };
 

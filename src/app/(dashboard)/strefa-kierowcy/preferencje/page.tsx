@@ -21,6 +21,8 @@ import {
 } from '../lib/api';
 import type { DriverZoneUserPreferences } from '../lib/schemas';
 
+import { JobOfferPreferencesSection } from './JobOfferPreferencesSection';
+
 export const metadata: Metadata = {
     title: 'Preferencje - Strefa kierowcy',
 };
@@ -40,10 +42,45 @@ interface PreferenceCheckboxGridProps {
     description: string;
     name: keyof Pick<
         DriverZoneUserPreferences,
-        'licenseCategories' | 'topics' | 'learningCategories' | 'jobOfferTypes'
+        'licenseCategories' | 'topics' | 'learningCategories'
     >;
     options: SelectOption[];
     selectedValues: string[];
+}
+
+const getPreferencesStatusMessage = (status: string | undefined) => {
+    switch (status) {
+        case 'saved':
+            return {
+                tone: 'success' as const,
+                title: 'Preferencje zapisane',
+                description:
+                    'Twoje ustawienia Strefy kierowcy zostały zapisane.',
+            };
+        case 'job-interest-conflict':
+            return {
+                tone: 'error' as const,
+                title: 'Popraw preferencje ofert pracy',
+                description:
+                    'Nie można jednocześnie wybrać typów ofert pracy i oznaczyć, ' +
+                    'że oferty pracy Cię nie interesują.',
+            };
+        case 'error':
+            return {
+                tone: 'error' as const,
+                title: 'Nie udało się zapisać preferencji',
+                description:
+                    'Sprawdź formularz i spróbuj ponownie. Jeżeli problem wróci, odśwież stronę.',
+            };
+        case undefined:
+            return null;
+        default:
+            return null;
+    }
+};
+
+interface DriverZonePreferencesPageProps {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 const PreferenceCheckboxGrid = ({
@@ -85,14 +122,21 @@ const PreferenceCheckboxGrid = ({
     </section>
 );
 
-export default async function DriverZonePreferencesPage() {
-    const [preferences, categories, materialOptions, jobOptions] =
+export default async function DriverZonePreferencesPage({
+    searchParams,
+}: DriverZonePreferencesPageProps) {
+    const [preferences, categories, materialOptions, jobOptions, params] =
         await Promise.all([
             getDriverZoneUserPreferences(),
             getLicenseCategories(),
             getDriverZonePostFilterOptions('EDUCATIONAL_MATERIAL'),
             getDriverZonePostFilterOptions('JOB_OFFER'),
+            searchParams,
         ]);
+    const preferencesStatus = params.preferencesStatus;
+    const statusMessage = getPreferencesStatusMessage(
+        typeof preferencesStatus === 'string' ? preferencesStatus : undefined,
+    );
 
     return (
         <div className="space-y-6">
@@ -107,6 +151,21 @@ export default async function DriverZonePreferencesPage() {
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             />
+
+            {statusMessage && (
+                <div
+                    className={
+                        statusMessage.tone === 'success'
+                            ? 'border-primary/30 bg-primary/5 rounded-lg border p-4'
+                            : 'border-destructive/30 bg-destructive/5 rounded-lg border p-4'
+                    }
+                >
+                    <p className="text-sm font-bold">{statusMessage.title}</p>
+                    <p className="text-muted-foreground mt-1 text-sm">
+                        {statusMessage.description}
+                    </p>
+                </div>
+            )}
 
             <Card>
                 <CardHeader>
@@ -172,15 +231,12 @@ export default async function DriverZonePreferencesPage() {
                             selectedValues={preferences.learningCategories}
                         />
 
-                        <PreferenceCheckboxGrid
-                            title="Typy ofert pracy"
-                            description={
-                                'Zaznacz role, które mogą być dla Ciebie ciekawe ' +
-                                'po kursie albo w karierze zawodowej.'
-                            }
-                            name="jobOfferTypes"
+                        <JobOfferPreferencesSection
                             options={jobOptions.jobOfferTypes}
                             selectedValues={preferences.jobOfferTypes}
+                            interestedInJobOffers={
+                                preferences.interestedInJobOffers
+                            }
                         />
 
                         <input

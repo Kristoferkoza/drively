@@ -280,6 +280,7 @@ export interface DriverZoneUserPreferencesInput {
     topics?: string[];
     learningCategories?: string[];
     jobOfferTypes?: string[];
+    interestedInJobOffers?: boolean;
     notifyAboutRecommendations?: boolean;
 }
 

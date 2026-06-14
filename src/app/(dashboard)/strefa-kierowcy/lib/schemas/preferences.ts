@@ -15,6 +15,7 @@ export const driverZoneUserPreferencesSchema = z.object({
     topics: z.array(driverZonePreferenceTopicSchema),
     learningCategories: z.array(driverZoneLearningCategorySchema),
     jobOfferTypes: z.array(driverZoneJobOfferTypeSchema),
+    interestedInJobOffers: z.boolean().default(true),
     notifyAboutRecommendations: z.boolean(),
     createdAt: z.string(),
     updatedAt: z.string(),

@@ -16,6 +16,7 @@ export const driverZoneRecommendationPreferenceSummarySchema = z.object({
     topics: z.array(z.string()),
     learningCategories: z.array(z.string()),
     jobOfferTypes: z.array(z.string()),
+    interestedInJobOffers: z.boolean().default(true),
     hasPreferences: z.boolean(),
 });
 
