@@ -1,5 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import { getPaymentRefundStatusLabel } from '@/lib/payments/labels';
@@ -12,8 +14,13 @@ interface PaymentComplaintRefundNoticeProps {
 export const PaymentComplaintRefundNotice = ({
     refund,
 }: PaymentComplaintRefundNoticeProps) => (
-    <div className="flex items-start gap-3 rounded-lg border p-3 text-sm">
-        <RotateCcw className="text-primary mt-0.5 size-4" aria-hidden="true" />
+    <IconText
+        icon={RotateCcw}
+        iconTone="primary"
+        size="sm"
+        align="start"
+        className="rounded-lg border p-3 text-sm"
+    >
         <div>
             <p className="font-bold">
                 Powiązany zwrot:{' '}
@@ -26,5 +33,5 @@ export const PaymentComplaintRefundNotice = ({
                     : 'oczekuje na realizację'}
             </p>
         </div>
-    </div>
+    </IconText>
 );

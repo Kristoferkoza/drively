@@ -1,5 +1,6 @@
 import { CreditCard } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import {
     Card,
     CardContent,
@@ -11,12 +12,10 @@ import {
 export const ProfilePaymentsInfoCard = () => (
     <Card>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-                <CreditCard
-                    className="text-primary size-5 shrink-0"
-                    aria-hidden="true"
-                />
-                Co obejmuje ten widok?
+            <CardTitle>
+                <IconText as="span" icon={CreditCard} iconTone="primary">
+                    Co obejmuje ten widok?
+                </IconText>
             </CardTitle>
             <CardDescription>
                 Podsumowanie płatności, dostępów, kodów promocyjnych i

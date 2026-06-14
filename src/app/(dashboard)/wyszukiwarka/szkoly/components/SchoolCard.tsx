@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 
 import { CheckCircle, ExternalLink, MapPin, Star } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -71,15 +72,15 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                         {school.name}
                     </h3>
 
-                    <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                        <MapPin
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <span className="truncate">
-                            {school.address}, {school.city}
-                        </span>
-                    </div>
+                    <IconText
+                        icon={MapPin}
+                        size="sm"
+                        className="text-muted-foreground"
+                        textClassName="truncate"
+                        childrenAsText
+                    >
+                        {school.address}, {school.city}
+                    </IconText>
 
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                         {hasDistance && (
@@ -127,13 +128,15 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                 </div>
 
                 <div className="border-border flex items-center justify-between border-t pt-3">
-                    <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                        <CheckCircle
-                            className="size-4 text-green-600"
-                            aria-hidden="true"
-                        />
-                        <span>Zdawalność {formatPercent(school.passRate)}</span>
-                    </div>
+                    <IconText
+                        icon={CheckCircle}
+                        size="sm"
+                        iconTone="success"
+                        className="text-muted-foreground"
+                        childrenAsText
+                    >
+                        Zdawalność {formatPercent(school.passRate)}
+                    </IconText>
                     {course && (
                         <div className="text-right">
                             <span className="text-muted-foreground text-xs">

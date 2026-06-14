@@ -1,3 +1,4 @@
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -21,12 +22,10 @@ export const PaymentStatusHero = ({ session }: PaymentStatusHeroProps) => {
         <CardHeader className="gap-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1">
-                    <CardTitle className="flex items-center gap-2">
-                        <Icon
-                            className="text-primary size-5 shrink-0"
-                            aria-hidden="true"
-                        />
-                        {statusContent.title}
+                    <CardTitle>
+                        <IconText as="span" icon={Icon} iconTone="primary">
+                            {statusContent.title}
+                        </IconText>
                     </CardTitle>
                     <CardDescription className="wrap-break-word">
                         {session.productName} ·{' '}

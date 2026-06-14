@@ -1,5 +1,7 @@
 import { Building2, MapPin } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+
 export const SchoolHeader = ({
     name,
     city,
@@ -20,10 +22,15 @@ export const SchoolHeader = ({
                 {name}
             </h3>
 
-            <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
-                <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                <span>{city}</span>
-            </p>
+            <IconText
+                as="span"
+                icon={MapPin}
+                size="xs"
+                className="text-muted-foreground mt-0.5"
+                childrenAsText
+            >
+                {city}
+            </IconText>
         </div>
     </div>
 );

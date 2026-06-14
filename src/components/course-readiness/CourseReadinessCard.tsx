@@ -1,5 +1,6 @@
 import { ClipboardCheck } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -32,13 +33,9 @@ export const CourseReadinessCard = ({
         <CardHeader className="space-y-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                        <ClipboardCheck
-                            className="size-5 shrink-0"
-                            aria-hidden="true"
-                        />
+                    <IconText icon={ClipboardCheck} iconTone="default">
                         <CardTitle>Wymagania formalne</CardTitle>
-                    </div>
+                    </IconText>
                     <p className="text-muted-foreground text-sm">
                         Checklistę można traktować jako praktyczny tracker
                         gotowości kursanta do egzaminów.

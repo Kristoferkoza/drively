@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { MessageSquareText, Save } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import {
     StarRatingFormField,
     TextareaFormField,
@@ -84,10 +85,9 @@ export const CourseReviewCard = ({
 
     return (
         <div className="space-y-3 rounded-xl border p-4">
-            <div className="flex items-center gap-2">
-                <MessageSquareText className="size-4" aria-hidden="true" />
+            <IconText icon={MessageSquareText} size="sm" iconTone="default">
                 <h2 className="text-sm font-bold">Opinia o kursie</h2>
-            </div>
+            </IconText>
 
             {course.review ? (
                 <ReviewPreview review={course.review} />

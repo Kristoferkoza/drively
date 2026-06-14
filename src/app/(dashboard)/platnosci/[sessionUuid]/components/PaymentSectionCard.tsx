@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import {
     Card,
     CardContent,
@@ -31,9 +32,10 @@ export const PaymentSectionCard = ({
 }: PaymentSectionCardProps) => (
     <Card className={cn('bg-muted/30', className)}>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                {title}
+            <CardTitle className="text-base">
+                <IconText as="span" icon={Icon} size="sm" iconTone="default">
+                    {title}
+                </IconText>
             </CardTitle>
             <CardDescription>{description}</CardDescription>
         </CardHeader>

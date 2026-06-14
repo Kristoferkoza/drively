@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarCheck, Save } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { IconText } from '@/components/IconText';
 import {
     DatePickerFormField,
     InputFormField,
@@ -64,10 +65,9 @@ export const CourseExamsCard = ({
 
     return (
         <div className="space-y-3 rounded-xl border p-4">
-            <div className="flex items-center gap-2">
-                <CalendarCheck className="size-4" aria-hidden="true" />
+            <IconText icon={CalendarCheck} size="sm" iconTone="default">
                 <h2 className="text-sm font-bold">Egzaminy</h2>
-            </div>
+            </IconText>
 
             {exams.length > 0 ? (
                 <div className="space-y-2">

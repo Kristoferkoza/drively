@@ -52,7 +52,7 @@ const getGapClassName = (size: IconTextSize) => {
 const getIconSizeClassName = (size: IconTextSize) => {
     switch (size) {
         case 'xs':
-            return 'size-3.5';
+            return 'size-3';
         case 'sm':
             return 'size-4';
         case 'md':
