@@ -40,9 +40,10 @@ src/server/auth/tokens.ts
 
 `src/middleware.ts` refreshes the access token for protected dashboard routes when the access cookie is missing but a refresh cookie is still present. Server API calls use the access token and can also trigger the shared refresh path through the API client.
 
-Dashboard routes covered by middleware include:
+The public root route `/` also uses this refresh path. It renders the landing page for guests, but redirects authenticated users to `/strona-glowna`. Dashboard routes covered by middleware include:
 
 ```text
+/
 /moje-kursy
 /powiadomienia
 /profil
@@ -79,6 +80,8 @@ Successful response handling:
 1. read `access` and `refresh` tokens from the backend response,
 2. store them in HTTP-only cookies,
 3. redirect the user to `/strona-glowna`.
+
+The `/` landing route checks the current user server-side. Authenticated users should not stay on the marketing landing page after opening `/`; they are redirected to `/strona-glowna`, where the dashboard layout continues the usual email-verification guard.
 
 If the backend returns an `email_not_verified` code, the service redirects to:
 

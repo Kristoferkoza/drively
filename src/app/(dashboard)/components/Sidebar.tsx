@@ -19,7 +19,7 @@ export const Sidebar = () => {
     return (
         <aside className="hidden h-screen w-64 flex-col border-r border-gray-200 bg-white md:flex">
             <div className="shrink-0 p-6">
-                <LogoLink />
+                <LogoLink href="/strona-glowna" />
             </div>
 
             <nav className="custom-scrollbar flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-6 pb-6">
