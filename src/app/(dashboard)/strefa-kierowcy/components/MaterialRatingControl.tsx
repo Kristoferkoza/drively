@@ -1,13 +1,12 @@
 'use client';
 
-import { Star, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useFormStatus } from 'react-dom';
 
+import { StarRatingInput } from '@/components/reviews/StarRatingInput';
 import { Button } from '@/components/ui/button';
 
 import { rateMaterial, removeMaterialRating } from '../lib/actions';
-
-const RATING_VALUES = [1, 2, 3, 4, 5] as const;
 
 interface MaterialRatingControlProps {
     postUuid: string;
@@ -22,24 +21,18 @@ const MaterialRatingButtons = ({ myRating }: MaterialRatingButtonsProps) => {
     const { pending } = useFormStatus();
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
-            {RATING_VALUES.map((value) => (
-                <Button
-                    key={value}
-                    type="submit"
-                    name="value"
-                    value={value}
-                    variant={myRating === value ? 'success' : 'outline'}
-                    size="sm"
-                    disabled={pending}
-                    aria-label={`Oceń materiał na ${value} z 5`}
-                    aria-pressed={myRating === value}
-                >
-                    <Star className="size-4 shrink-0" aria-hidden="true" />
-                    {value}
-                </Button>
-            ))}
-        </div>
+        <StarRatingInput
+            name="value"
+            value={myRating}
+            submitOnSelect
+            disabled={pending}
+            aria-label="Oceń materiał"
+            getRatingLabel={(rating, selected) =>
+                selected
+                    ? `Aktualna ocena materiału: ${rating} z 5`
+                    : `Oceń materiał na ${rating} z 5`
+            }
+        />
     );
 };
 
@@ -66,8 +59,8 @@ export const MaterialRatingControl = ({
             <div className="space-y-1">
                 <p className="text-sm font-bold">Twoja ocena materiału</p>
                 <p className="text-muted-foreground text-sm">
-                    Oceń materiał w skali od 1 do 5. Możesz zmienić ocenę w
-                    każdej chwili.
+                    Kliknij gwiazdkę, żeby wybrać ocenę od 1 do 5. Możesz
+                    zmienić ocenę w każdej chwili.
                 </p>
             </div>
 

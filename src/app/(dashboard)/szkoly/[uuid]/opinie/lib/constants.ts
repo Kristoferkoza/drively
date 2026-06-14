@@ -18,11 +18,6 @@ export const reviewStatusOptions = reviewStatusFilters.map(
     }),
 ) satisfies SelectOption[];
 
-export const reviewRatingOptions = [5, 4, 3, 2, 1].map((rating) => ({
-    value: String(rating),
-    label: `${rating} ${rating === 1 ? 'gwiazdka' : 'gwiazdek'}`,
-})) satisfies SelectOption[];
-
 export const reviewSortOptions = [
     { value: 'date-desc', label: 'Najnowsze' },
     { value: 'date-asc', label: 'Najstarsze' },

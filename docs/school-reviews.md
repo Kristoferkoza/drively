@@ -33,7 +33,7 @@ Request body:
 }
 ```
 
-Successful submissions are returned as `PUBLIC` reviews. The page is then revalidated so the form is replaced with a read-only preview containing the rating, comment and visibility status.
+Successful submissions are returned as `PUBLIC` reviews. The page is then revalidated so the form is replaced with a read-only preview containing the rating, comment and visibility status. Rating submission uses the shared `StarRatingFormField`, so the user clicks one of five stars and all stars to the left are filled automatically.
 
 ## School work-panel page
 
@@ -56,7 +56,7 @@ The school dashboard keeps these areas as two separate preview cards:
 
 The staff reviews page shows a rating distribution chart above the filters. The chart uses the stable `summary.ratingCounts` data and includes all school reviews visible to staff, including `PUBLIC`, `PENDING` and `HIDDEN`. The average displayed next to the chart is still calculated from public reviews only. Clicking a chart row sets the `ocena` URL filter and resets pagination.
 
-The staff reviews page also exposes rating filtering in the main view through the shared `RatingStarsFilter`. Selecting a star rating updates the `ocena` URL parameter and resets pagination to the first page. Selecting the active rating again clears the filter. The advanced filters intentionally do not duplicate the rating select.
+The staff reviews page also exposes rating filtering in the main view through the shared `RatingStarsFilter`, which reuses the shared star-rating input behavior. Selecting a star rating updates the `ocena` URL parameter and resets pagination to the first page. Selecting the active rating again clears the filter. The advanced filters intentionally do not duplicate the rating select.
 
 ## Backend contract
 
@@ -108,6 +108,8 @@ src/app/(dashboard)/szkoly/[uuid]/opinie/components/ReviewsSection.tsx
 src/app/(dashboard)/szkoly/[uuid]/opinie/components/ReviewsRatingChart.tsx
 src/components/reviews/ReviewCard.tsx
 src/components/reviews/ReviewStars.tsx
+src/components/reviews/StarRatingInput.tsx
+src/components/form-fields/StarRatingFormField.tsx
 src/components/reviews/RatingDistributionChart.tsx
 ```
 
@@ -115,7 +117,7 @@ src/components/reviews/RatingDistributionChart.tsx
 
 - Keep student submission and administrator-only moderation as separate flows.
 - Keep review filters URL-backed on `/szkoly/[uuid]/opinie` so the staff page can be shared and refreshed without losing state. Do not reuse review filters on `/szkoly/[uuid]/zdawalnosc`.
-- Import the shared `ReviewCard` and `ReviewStars` from `src/components/reviews` directly. Staff-only visibility status should be rendered with `ReviewStatusBadge` from `src/components/status` and passed through `statusSlot`, without creating route-local status maps. Empty review lists should render the shared `EmptyState` instead of local bordered placeholders. Empty comments should not render a placeholder paragraph in either context.
-- Keep public and staff rating charts on the shared `RatingDistributionChart`; route-specific wrappers should only handle URL state and copy.
+- Import the shared `ReviewCard`, `ReviewStars` and star-rating inputs from `src/components/reviews`/`src/components/form-fields` directly. Staff-only visibility status should be rendered with `ReviewStatusBadge` from `src/components/status` and passed through `statusSlot`, without creating route-local status maps. Empty review lists should render the shared `EmptyState` instead of local bordered placeholders. Empty comments should not render a placeholder paragraph in either context.
+- Keep public and staff rating charts on the shared `RatingDistributionChart`; route-specific wrappers should only handle URL state and copy. Interactive rating choices should use `StarRatingInput` or `StarRatingFormField` instead of route-local selects or one-off star buttons. The shared input must stay based on the project `Radio`/`RadioGroup` primitives, expose an accessible group label through `aria-label` or `aria-labelledby`, and accept `ref` as a regular prop for React 19 instead of using `forwardRef`.
 - Keep the school work-panel review page read-only; do not add school-managed publish/hide controls.
 - Add a new backend field, frontend schema field and documentation entry before adding official school replies to reviews.

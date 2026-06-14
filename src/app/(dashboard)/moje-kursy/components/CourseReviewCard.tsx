@@ -2,12 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 
-import { MessageSquareText, Save, Star } from 'lucide-react';
+import { MessageSquareText, Save } from 'lucide-react';
 
 import {
-    SingleSelectFormField,
+    StarRatingFormField,
     TextareaFormField,
 } from '@/components/form-fields';
+import { ReviewStars } from '@/components/reviews/ReviewStars';
 import { ReviewStatusBadge } from '@/components/status';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -23,11 +24,6 @@ import {
     type CourseReview,
     type MyCourse,
 } from '../lib/schemas';
-
-const RATING_OPTIONS = [5, 4, 3, 2, 1].map((rating) => ({
-    value: String(rating),
-    label: `${rating} ${rating === 1 ? 'gwiazdka' : 'gwiazdek'}`,
-}));
 
 interface CourseReviewCardProps {
     course: MyCourse;
@@ -47,10 +43,7 @@ const ReviewPreview = ({ review }: { review: CourseReview }) => {
         <div className="space-y-3 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <Star
-                        className="size-4 shrink-0 fill-yellow-500 text-yellow-500"
-                        aria-hidden="true"
-                    />
+                    <ReviewStars rating={review.rating} />
                     <span className="text-sm font-bold">{review.rating}/5</span>
                     <span className="text-muted-foreground text-xs">
                         {formatDate(review.date, { long: true })}
@@ -112,12 +105,11 @@ export const CourseReviewCard = ({
                             profilu szkoły.
                         </p>
 
-                        <SingleSelectFormField
+                        <StarRatingFormField
                             control={form.control}
                             name="rating"
                             label="Ocena"
-                            options={RATING_OPTIONS}
-                            showClearOption={false}
+                            disabled={pending}
                         />
 
                         <TextareaFormField

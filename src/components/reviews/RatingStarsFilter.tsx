@@ -2,13 +2,14 @@
 
 import { useId } from 'react';
 
-import { Star } from 'lucide-react';
-
 import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
-const RATING_VALUES = [1, 2, 3, 4, 5] as const;
+import {
+    StarRatingInput,
+    type StarRatingValue,
+} from './StarRatingInput';
 
 interface RatingStarsFilterProps {
     value: string;
@@ -24,9 +25,9 @@ export const RatingStarsFilter = ({
     className,
 }: RatingStarsFilterProps) => {
     const labelId = useId();
-    const selectedRating = Number(value) || 0;
+    const selectedRating = Number(value) || null;
 
-    const handleRatingClick = (rating: number) => {
+    const setRating = (rating: StarRatingValue) => {
         onValueChange(value === String(rating) ? null : String(rating));
     };
 
@@ -36,42 +37,18 @@ export const RatingStarsFilter = ({
                 {label}
             </Label>
 
-            <div
-                className="border-input flex w-full items-center rounded-md border bg-white px-4 py-3 shadow-xs"
-                role="radiogroup"
+            <StarRatingInput
+                value={selectedRating}
+                onValueChange={setRating}
+                className="border-input w-full rounded-md border bg-white px-3 py-2 shadow-xs"
                 aria-labelledby={labelId}
-            >
-                {RATING_VALUES.map((rating) => {
-                    const isSelected = selectedRating === rating;
-                    const isFilled = selectedRating >= rating;
-
-                    return (
-                        <button
-                            key={rating}
-                            type="button"
-                            className="focus-visible:ring-ring/30 rounded-sm p-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                            onClick={() => handleRatingClick(rating)}
-                            aria-label={
-                                isSelected
-                                    ? `Wyczyść filtr ocen ${rating}`
-                                    : `Pokaż opinie z oceną ${rating}`
-                            }
-                            aria-checked={isSelected}
-                            role="radio"
-                        >
-                            <Star
-                                className={cn(
-                                    'size-5 transition-colors',
-                                    isFilled
-                                        ? 'fill-yellow-500 text-yellow-500'
-                                        : 'text-gray-200',
-                                )}
-                                aria-hidden="true"
-                            />
-                        </button>
-                    );
-                })}
-            </div>
+                size="sm"
+                getRatingLabel={(rating, selected) =>
+                    selected
+                        ? `Wyczyść filtr ocen ${rating}`
+                        : `Pokaż opinie z oceną ${rating}`
+                }
+            />
         </div>
     );
 };

@@ -136,7 +136,7 @@ src/app/(dashboard)/strefa-kierowcy/
 - `EducationalMaterialSubmissionForm` and `JobOfferSubmissionForm` own the client-side submission shells and compose focused `components/submission-forms/*` sections for description, classification/work conditions, access/contact data and shared submit/cancel actions. The shells still delegate persistence to `lib/actions.ts` and keep reset defaults in the shared submission-form defaults file.
 - `SavedMaterialButton` owns the save/remove form for educational materials and is rendered from material cards and details.
 - `CompletedMaterialButton` owns the completed/remove form for educational materials and is rendered from material cards and details.
-- `MaterialRatingControl` owns the 1-5 rating form for educational-material details.
+- `MaterialRatingControl` owns the 1-5 rating form for educational-material details and uses the shared `StarRatingInput` rather than local numbered buttons.
 - `DriverZoneContentReportDialog` owns the report-content dialog shown on post details and delegates persistence to `reportDriverZoneContent`.
 - `DriverZoneMySubmissions` owns the author's submission-status shell for `/strefa-kierowcy/moje-zgloszenia` and composes smaller `components/my-submissions/*` cards, badges, status notices, feedback notices, the shared status-history timeline and summary helpers.
 - `DriverZoneModerationStats` owns the staff moderation dashboard shell shared by both moderation pages and composes focused `components/moderation-stats/*` cards for primary counters, recent decisions, pending-kind breakdowns, attention signals and rejection reasons.

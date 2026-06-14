@@ -8,3 +8,4 @@ export { SingleSelectFormField } from './SingleSelectFormField';
 export { TextareaFormField } from './TextareaFormField';
 export { TimeRangeFormFields } from './TimeRangeFormFields';
 export { SwitchFormField } from './SwitchFormField';
+export { StarRatingFormField } from './StarRatingFormField';
