@@ -42,17 +42,23 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 12
-    assert active_schools.count() == 11
+    assert seeded_schools().count() == 13
+    assert active_schools.count() == 12
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 11
+        == 12
     )
     assert active_offers.count() >= 50
-    assert active_schools.filter(latitude__isnull=False, longitude__isnull=False).count() == 11
+    assert (
+        active_schools.filter(
+            latitude__isnull=False,
+            longitude__isnull=False,
+        ).count()
+        == 12
+    )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
     assert active_offers.filter(category__code="TRAM").exists()
@@ -234,3 +240,34 @@ def test_seed_school_course_offers_supports_public_search_variants():
 
     assert inactive_response.status_code == 200
     assert inactive_response.data["totalCount"] == 0
+
+
+def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    autowera = DrivingSchool.objects.get(slug="warszawa-autowera")
+
+    assert autowera.name == "AUTOWERA"
+    assert autowera.city == "Warszawa"
+    assert autowera.street == "ul. Przykładowa 1"
+    assert autowera.phone == "+48 500 100 300"
+    assert autowera.email == "kontakt@szkola.example"
+    assert autowera.website == "https://autowera.example/"
+    assert autowera.rating == 0
+    assert autowera.review_count == 0
+    assert autowera.pass_rate == 0
+    assert not autowera.is_registry_verified
+
+    assert set(
+        autowera.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"A1", "A2", "A", "B", "B+E"}
+    assert autowera.course_offers.get(category__code="B").base_price == 4800
+    assert autowera.course_offers.get(category__code="B+E").practice_hours == 15
+    assert SchoolVehicle.objects.filter(school=autowera, brand="Suzuki").count() == 2
+    assert SchoolVehicle.objects.filter(school=autowera, brand="Yamaha").count() == 2
+    assert SchoolReview.objects.filter(school=autowera).count() == 0
+    assert SchoolInstructor.objects.filter(school=autowera).count() == 0
+    assert CourseExam.objects.filter(school=autowera).count() == 0

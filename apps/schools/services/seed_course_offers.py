@@ -174,10 +174,19 @@ def upsert_school_assets(
 
     upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
-    upsert_reviews(school, school_data, categories)
-    upsert_practical_exam_attempts(school, school_data)
-    create_inactive_offer_variant(school, categories)
-    create_inactive_instructor_variant(school)
+    if school_data.get("seed_reviews", True):
+        upsert_reviews(school, school_data, categories)
+    else:
+        delete_generated_school_reviews(school)
+
+    if school_data.get("seed_practical_exam_attempts", True):
+        upsert_practical_exam_attempts(school, school_data)
+    else:
+        delete_generated_practical_exam_attempts(school)
+
+    if school_data.get("seed_inactive_variants", True):
+        create_inactive_offer_variant(school, categories)
+        create_inactive_instructor_variant(school)
     return offers_count
 
 
@@ -254,6 +263,18 @@ def upsert_vehicles(
                 },
             )
             vehicle_number += 1
+
+
+def delete_generated_school_reviews(school: DrivingSchool) -> None:
+    SchoolReview.objects.filter(school=school).delete()
+
+
+def delete_generated_practical_exam_attempts(school: DrivingSchool) -> None:
+    CourseEnrollment.objects.filter(
+        school=school,
+        user__email__startswith=f"seed-{school.slug}-word-",
+        user__email__endswith="@drively.test",
+    ).delete()
 
 
 def upsert_reviews(
