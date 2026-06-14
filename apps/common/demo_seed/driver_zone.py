@@ -239,6 +239,7 @@ def create_demo_driver_zone_preferences(*, users):
                 ],
                 "learning_categories": [DriverZoneLearningCategory.CITY_DRIVING],
                 "job_offer_types": ["DELIVERY_DRIVER", "COURIER"],
+                "interested_in_job_offers": True,
             },
         ),
         (
@@ -254,6 +255,7 @@ def create_demo_driver_zone_preferences(*, users):
                 ],
                 "learning_categories": [],
                 "job_offer_types": ["DRIVER_CATEGORY_C", "DRIVER_CATEGORY_CE"],
+                "interested_in_job_offers": True,
             },
         ),
     )

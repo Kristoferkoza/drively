@@ -100,3 +100,28 @@ def test_driver_zone_recommendations_require_authentication():
     response = client.get("/api/v1/driver-zone/recommendations/")
 
     assert response.status_code == 401
+
+
+def test_recommendations_skip_job_offers_when_user_is_not_interested():
+    user = create_user(email="recommendations-no-jobs@example.com")
+    client = authenticated_client(user)
+    DriverZoneUserPreference.objects.create(
+        user=user,
+        city="Warszawa",
+        license_categories=["B"],
+        interested_in_job_offers=False,
+    )
+
+    response = client.get("/api/v1/driver-zone/recommendations/")
+
+    assert response.status_code == 200
+    summary = response.data["preferenceSummary"]
+    assert summary["interestedInJobOffers"] is False
+
+    job_section = next(
+        section
+        for section in response.data["sections"]
+        if section["id"] == "JOB_OFFERS"
+    )
+    assert job_section["items"] == []
+    assert job_section["totalCount"] == 0

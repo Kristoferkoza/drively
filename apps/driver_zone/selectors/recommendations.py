@@ -23,6 +23,7 @@ class DriverZoneRecommendationPreferenceSummary:
     topics: list[str]
     learning_categories: list[str]
     job_offer_types: list[str]
+    interested_in_job_offers: bool
     has_preferences: bool
 
 
@@ -69,6 +70,7 @@ def _build_preference_summary(
         topics=preferences.topics,
         learning_categories=preferences.learning_categories,
         job_offer_types=preferences.job_offer_types,
+        interested_in_job_offers=preferences.interested_in_job_offers,
         has_preferences=_has_preferences(preferences),
     )
 
@@ -109,10 +111,25 @@ def _build_job_offers_section(
         kind=DriverZonePostKind.JOB_OFFER,
     )
     matching_queryset = _filter_jobs_by_preferences(base_queryset, preferences)
-    items = _recommended_posts_with_fallback(
-        base_queryset=base_queryset,
-        matching_queryset=matching_queryset,
+    if preferences.interested_in_job_offers:
+        items = _recommended_posts_with_fallback(
+            base_queryset=base_queryset,
+            matching_queryset=matching_queryset,
+        )
+    else:
+        items = []
+    empty_title = "Brak pasujących ofert pracy"
+    empty_description = (
+        "Dodaj miasto lub kategorię prawa jazdy w preferencjach, "
+        "aby zawęzić rekomendacje."
     )
+    if not preferences.interested_in_job_offers:
+        empty_title = "Oferty pracy są wyłączone"
+        empty_description = (
+            "W preferencjach oznaczyłeś, że nie interesują Cię rekomendacje "
+            "ofert pracy."
+        )
+
     return DriverZoneRecommendationSection(
         id="JOB_OFFERS",
         title="Oferty pracy blisko Twojego profilu",
@@ -123,11 +140,8 @@ def _build_job_offers_section(
         reason=_build_jobs_reason(preferences),
         items=items,
         total_count=len(items),
-        empty_title="Brak pasujących ofert pracy",
-        empty_description=(
-            "Dodaj miasto lub kategorię prawa jazdy w preferencjach, "
-            "aby zawęzić rekomendacje."
-        ),
+        empty_title=empty_title,
+        empty_description=empty_description,
     )
 
 
@@ -186,6 +200,9 @@ def _filter_jobs_by_preferences(
     queryset: QuerySet[DriverZonePost],
     preferences: DriverZoneUserPreference,
 ) -> QuerySet[DriverZonePost]:
+    if not preferences.interested_in_job_offers:
+        return queryset.none()
+
     query = Q()
     if preferences.city:
         query |= Q(city__iexact=preferences.city)
@@ -256,6 +273,7 @@ def _has_preferences(preferences: DriverZoneUserPreference) -> bool:
             preferences.topics,
             preferences.learning_categories,
             preferences.job_offer_types,
+            not preferences.interested_in_job_offers,
         ),
     )
 
@@ -271,6 +289,8 @@ def _build_materials_reason(preferences: DriverZoneUserPreference) -> str:
 
 
 def _build_jobs_reason(preferences: DriverZoneUserPreference) -> str:
+    if not preferences.interested_in_job_offers:
+        return "Nie pokazujemy ofert pracy, bo wyłączyłeś je w preferencjach."
     if preferences.city and preferences.license_categories:
         return (
             f"Uwzględniamy miasto {preferences.city} "

@@ -311,10 +311,16 @@ class DriverZoneUserPreferenceAdmin(admin.ModelAdmin):
         "user",
         "city",
         "course_stage",
+        "interested_in_job_offers",
         "notify_about_recommendations",
         "updated_at",
     )
-    list_filter = ("course_stage", "notify_about_recommendations", "updated_at")
+    list_filter = (
+        "course_stage",
+        "interested_in_job_offers",
+        "notify_about_recommendations",
+        "updated_at",
+    )
     search_fields = ("user__email", "city")
     readonly_fields = ("uuid", "created_at", "updated_at")
 

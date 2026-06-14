@@ -21,7 +21,9 @@ def _normalize_string_list(
     normalized: list[str] = []
     for item in value:
         if not isinstance(item, str):
-            raise serializers.ValidationError("Lista może zawierać tylko tekstowe wartości.")
+            raise serializers.ValidationError(
+                "Lista może zawierać tylko tekstowe wartości.",
+            )
         item = item.strip()
         if not item or item in normalized:
             continue
@@ -56,6 +58,10 @@ class DriverZoneUserPreferenceSerializer(serializers.ModelSerializer):
         required=False,
         allow_empty=True,
     )
+    interestedInJobOffers = serializers.BooleanField(
+        source="interested_in_job_offers",
+        required=False,
+    )
     notifyAboutRecommendations = serializers.BooleanField(
         source="notify_about_recommendations",
         required=False,
@@ -73,6 +79,7 @@ class DriverZoneUserPreferenceSerializer(serializers.ModelSerializer):
             "topics",
             "learningCategories",
             "jobOfferTypes",
+            "interestedInJobOffers",
             "notifyAboutRecommendations",
             "createdAt",
             "updatedAt",
@@ -102,3 +109,29 @@ class DriverZoneUserPreferenceSerializer(serializers.ModelSerializer):
             value,
             allowed_values=_choice_values(DriverZoneJobOfferType),
         )
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        interested_in_job_offers = attrs.get(
+            "interested_in_job_offers",
+            getattr(self.instance, "interested_in_job_offers", True),
+        )
+        job_offer_types = attrs.get(
+            "job_offer_types",
+            getattr(self.instance, "job_offer_types", []),
+        )
+
+        if not interested_in_job_offers and job_offer_types:
+            raise serializers.ValidationError(
+                {
+                    "jobOfferTypes": (
+                        "Nie można jednocześnie wybrać typów ofert pracy "
+                        "i oznaczyć, że oferty pracy Cię nie interesują."
+                    ),
+                },
+            )
+
+        if not interested_in_job_offers:
+            attrs["job_offer_types"] = []
+
+        return attrs
