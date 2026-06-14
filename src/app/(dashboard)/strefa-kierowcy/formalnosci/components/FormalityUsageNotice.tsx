@@ -1,12 +1,16 @@
 import { ClipboardList } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+
 export const FormalityUsageNotice = () => (
     <section className="rounded-xl border p-4">
-        <div className="flex items-start gap-3">
-            <ClipboardList
-                className="text-primary mt-1 size-5 shrink-0"
-                aria-hidden="true"
-            />
+        <IconText
+            icon={ClipboardList}
+            align="start"
+            iconTone="primary"
+            className="gap-3"
+            iconClassName="mt-1"
+        >
             <div className="space-y-1">
                 <h2 className="font-bold">Jak korzystać z formalności?</h2>
                 <p className="text-muted-foreground text-sm">
@@ -16,6 +20,6 @@ export const FormalityUsageNotice = () => (
                     i odbiór dokumentu.
                 </p>
             </div>
-        </div>
+        </IconText>
     </section>
 );

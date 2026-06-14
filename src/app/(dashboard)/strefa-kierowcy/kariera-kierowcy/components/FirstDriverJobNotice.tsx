@@ -1,12 +1,16 @@
 import { BriefcaseBusiness } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+
 export const FirstDriverJobNotice = () => (
     <section className="rounded-xl border p-4">
-        <div className="flex items-start gap-3">
-            <BriefcaseBusiness
-                className="text-primary mt-1 size-5 shrink-0"
-                aria-hidden="true"
-            />
+        <IconText
+            icon={BriefcaseBusiness}
+            align="start"
+            iconTone="primary"
+            className="gap-3"
+            iconClassName="mt-1"
+        >
             <div className="space-y-1">
                 <h2 className="font-bold">Pierwsza praca jako kierowca</h2>
                 <p className="text-muted-foreground text-sm">
@@ -15,6 +19,6 @@ export const FirstDriverJobNotice = () => (
                     to, czy firma jasno opisuje wdrożenie na stanowisku.
                 </p>
             </div>
-        </div>
+        </IconText>
     </section>
 );

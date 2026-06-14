@@ -1,5 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZonePost } from '../../lib/schemas';
@@ -15,11 +17,12 @@ export const ContentFreshnessNotice = ({
 
     return (
         <div className="bg-muted/40 space-y-2 rounded-lg border p-4 text-sm leading-6">
-            <div className="flex items-start gap-2">
-                <AlertTriangle
-                    className="mt-0.5 size-4 shrink-0"
-                    aria-hidden="true"
-                />
+            <IconText
+                icon={AlertTriangle}
+                align="start"
+                size="sm"
+                iconTone="default"
+            >
                 <div className="space-y-1">
                     <p className="font-bold">
                         {post.contentFreshnessStatusLabel}
@@ -36,7 +39,7 @@ export const ContentFreshnessNotice = ({
                         </p>
                     )}
                 </div>
-            </div>
+            </IconText>
         </div>
     );
 };

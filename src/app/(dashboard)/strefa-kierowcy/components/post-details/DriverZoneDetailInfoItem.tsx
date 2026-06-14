@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
+
 import { cn } from '@/lib/cn';
 
 interface DriverZoneDetailInfoItemProps {
@@ -11,17 +13,17 @@ interface DriverZoneDetailInfoItemProps {
 }
 
 export const DriverZoneDetailInfoItem = ({
-    icon: Icon,
+    icon,
     children,
     className,
 }: DriverZoneDetailInfoItemProps) => (
-    <div
-        className={cn(
-            'flex min-w-0 items-start gap-2 leading-relaxed',
-            className,
-        )}
+    <IconText
+        icon={icon}
+        align="start"
+        size="sm"
+        className={cn('leading-relaxed', className)}
+        childrenAsText
     >
-        <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 wrap-break-word">{children}</span>
-    </div>
+        {children}
+    </IconText>
 );

@@ -8,6 +8,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -97,11 +98,12 @@ export const LearnerJourneyChecklistPanel = ({
                             key={item.id}
                             className="grid gap-3 rounded-xl border bg-background/80 p-4 md:grid-cols-[1fr_auto] md:items-center"
                         >
-                            <div className="flex gap-3">
-                                <StatusIcon
-                                    className="text-primary mt-0.5 size-5 shrink-0"
-                                    aria-hidden="true"
-                                />
+                            <IconText
+                                icon={StatusIcon}
+                                align="start"
+                                iconTone="primary"
+                                className="gap-3"
+                            >
                                 <div className="min-w-0 space-y-2">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <h3 className="font-bold">
@@ -118,7 +120,7 @@ export const LearnerJourneyChecklistPanel = ({
                                         {item.description}
                                     </p>
                                 </div>
-                            </div>
+                            </IconText>
                             <Button asChild size="sm" variant="outline">
                                 <Link href={item.action.href}>
                                     {item.action.label}

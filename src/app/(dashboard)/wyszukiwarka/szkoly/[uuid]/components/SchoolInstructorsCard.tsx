@@ -1,5 +1,6 @@
 import { Star, Users } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -14,9 +15,10 @@ export const SchoolInstructorsCard = ({
 }) => (
     <Card>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-                <Users className="size-4 shrink-0" aria-hidden="true" />
-                Instruktorzy
+            <CardTitle>
+                <IconText as="span" icon={Users} size="sm" iconTone="default">
+                    Instruktorzy
+                </IconText>
             </CardTitle>
         </CardHeader>
 
@@ -38,18 +40,17 @@ export const SchoolInstructorsCard = ({
                                 {instructor.name}
                             </span>
 
-                            <div
-                                className="flex items-center gap-1"
+                            <IconText
+                                as="span"
+                                icon={Star}
+                                size="sm"
+                                iconClassName="fill-yellow-500 text-yellow-500"
+                                textClassName="text-xs font-bold"
                                 aria-label={`Ocena instruktora: ${formatRating(instructor.rating)}`}
+                                childrenAsText
                             >
-                                <Star
-                                    className="size-4 shrink-0 fill-yellow-500 text-yellow-500"
-                                    aria-hidden="true"
-                                />
-                                <span className="text-xs font-bold">
-                                    {formatRating(instructor.rating)}
-                                </span>
-                            </div>
+                                {formatRating(instructor.rating)}
+                            </IconText>
                         </div>
 
                         <p className="text-muted-foreground text-xs">

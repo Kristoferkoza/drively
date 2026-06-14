@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ArrowRight, CircleDot, Target } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -65,13 +66,15 @@ export const LearnerJourneyStatusPanel = ({
 
             <Card>
                 <CardHeader className="space-y-2">
-                    <div className="flex items-center gap-2">
-                        <Target
-                            className="text-primary size-5 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <p className="text-sm font-bold">Najbliższe akcje</p>
-                    </div>
+                    <IconText
+                        icon={Target}
+                        size="sm"
+                        iconTone="primary"
+                        textClassName="font-bold"
+                        childrenAsText
+                    >
+                        Najbliższe akcje
+                    </IconText>
                     <h2 className="text-xl font-bold">Co zrobić teraz?</h2>
                     <p className="text-muted-foreground text-sm">
                         Ten panel korzysta z preferencji Strefy kierowcy i
@@ -86,11 +89,13 @@ export const LearnerJourneyStatusPanel = ({
                             href={action.href}
                             className="hover:border-primary/60 hover:bg-muted/60 block rounded-xl border p-4 transition-colors"
                         >
-                            <span className="flex items-start gap-3">
-                                <CircleDot
-                                    className="text-primary mt-0.5 size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
+                            <IconText
+                                as="span"
+                                icon={CircleDot}
+                                align="start"
+                                size="sm"
+                                iconTone="primary"
+                            >
                                 <span className="min-w-0 flex-1 space-y-2">
                                     <span className="flex flex-wrap items-center gap-2">
                                         <span className="font-bold">
@@ -104,7 +109,7 @@ export const LearnerJourneyStatusPanel = ({
                                         {action.description}
                                     </span>
                                 </span>
-                            </span>
+                            </IconText>
                         </Link>
                     ))}
 

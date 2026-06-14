@@ -1,5 +1,6 @@
 import { Car } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -8,9 +9,10 @@ import type { Vehicle } from '../lib/schemas';
 export const SchoolVehiclesCard = ({ vehicles }: { vehicles: Vehicle[] }) => (
     <Card>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-                <Car className="size-4 shrink-0" aria-hidden="true" />
-                Flota pojazdów
+            <CardTitle>
+                <IconText as="span" icon={Car} size="sm" iconTone="default">
+                    Flota pojazdów
+                </IconText>
             </CardTitle>
         </CardHeader>
 

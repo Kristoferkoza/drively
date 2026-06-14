@@ -2,6 +2,7 @@
 
 import { Check, Lock } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import {
     Tooltip,
@@ -93,15 +94,20 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                         {priceLabel}
                     </p>
 
-                    <span
+                    <IconText
+                        as="span"
+                        icon={Check}
+                        size="sm"
+                        iconTone="primary"
                         className={cn(
-                            'text-primary mt-1 inline-flex items-center justify-end gap-1',
+                            'mt-1 justify-end text-primary',
                             !isSelected && 'sr-only',
                         )}
+                        textClassName="text-xs font-bold"
+                        childrenAsText
                     >
-                        <Check className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="text-xs font-bold">Wybrano</span>
-                    </span>
+                        Wybrano
+                    </IconText>
                 </div>
             </div>
         </button>

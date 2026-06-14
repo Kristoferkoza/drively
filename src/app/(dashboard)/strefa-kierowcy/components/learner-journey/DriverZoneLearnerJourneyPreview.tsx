@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -101,10 +102,14 @@ export const DriverZoneLearnerJourneyPreview = ({
                 </div>
 
                 <div className="space-y-4 rounded-xl border bg-background/70 p-4">
-                    <div className="flex items-center gap-2">
-                        <BgIcon icon={PlannerIcon} color="blue" size="sm" />
+                    <IconText
+                        icon={PlannerIcon}
+                        showBackground
+                        bgColor="blue"
+                        bgSize="sm"
+                    >
                         <h3 className="font-bold">Najbliższe działania</h3>
-                    </div>
+                    </IconText>
 
                     <div className="rounded-lg border bg-muted/40 p-3">
                         <p className="text-muted-foreground text-xs">
@@ -124,20 +129,24 @@ export const DriverZoneLearnerJourneyPreview = ({
                             <Link
                                 key={action.href}
                                 href={action.href}
-                                className="hover:bg-muted/70 flex gap-3 rounded-lg p-2 transition-colors"
+                                className="hover:bg-muted/70 block rounded-lg p-2 transition-colors"
                             >
-                                <CheckCircle2
-                                    className="text-primary mt-0.5 size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                <span className="block space-y-1">
-                                    <span className="block text-sm font-bold">
-                                        {action.label}
+                                <IconText
+                                    as="span"
+                                    icon={CheckCircle2}
+                                    align="start"
+                                    size="sm"
+                                    iconTone="primary"
+                                >
+                                    <span className="block space-y-1">
+                                        <span className="block text-sm font-bold">
+                                            {action.label}
+                                        </span>
+                                        <span className="text-muted-foreground block text-xs">
+                                            {action.description}
+                                        </span>
                                     </span>
-                                    <span className="text-muted-foreground block text-xs">
-                                        {action.description}
-                                    </span>
-                                </span>
+                                </IconText>
                             </Link>
                         ))}
                     </div>
