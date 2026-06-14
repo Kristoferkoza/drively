@@ -192,9 +192,10 @@ export const reportDriverZoneContent = async (
 };
 
 export const updateDriverZoneUserPreferences = async (
+    previousState: FormState,
     formData: FormData,
-): Promise<void> => {
-    await updateDriverZoneUserPreferencesAction(formData);
+): Promise<FormState> => {
+    return await updateDriverZoneUserPreferencesAction(previousState, formData);
 };
 
 export const resolveDriverZoneReports = async (

@@ -1,7 +1,6 @@
-import { redirect } from 'next/navigation';
-
 import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
 import { driverZoneRoutes } from '@/lib/routes';
+import type { FormState } from '@/types/formState';
 
 import {
     updateDriverZoneUserPreferencesService,
@@ -54,21 +53,20 @@ const getPreferencesInput = (
         .includes('true'),
 });
 
-const getPreferencesRedirectUrl = (status: string): string => {
-    const params = new URLSearchParams({ preferencesStatus: status });
-    return `${driverZoneRoutes.preferences.format()}?${params.toString()}`;
-};
-
 export const updateDriverZoneUserPreferences = async (
+    _previousState: FormState,
     formData: FormData,
-): Promise<void> => {
+): Promise<FormState> => {
     const input = getPreferencesInput(formData);
 
     if (!input.interestedInJobOffers && input.jobOfferTypes?.length) {
-        redirect(getPreferencesRedirectUrl('job-interest-conflict'));
+        return {
+            success: false,
+            message: 'Nie udało się zapisać preferencji',
+            description:
+                'Nie można jednocześnie wybrać typów ofert pracy i oznaczyć, że oferty pracy Cię nie interesują.',
+        };
     }
-
-    let redirectStatus = 'saved';
 
     try {
         await updateDriverZoneUserPreferencesService(input);
@@ -78,15 +76,24 @@ export const updateDriverZoneUserPreferences = async (
             driverZoneRoutes.forMe.format(),
             driverZoneRoutes.learnerJourney.format(),
         ]);
-    } catch (error) {
-        redirectStatus = 'error';
 
+        return {
+            success: true,
+            message: 'Preferencje zostały zapisane',
+            description:
+                'Strefa kierowcy będzie teraz korzystać z odświeżonych preferencji.',
+        };
+    } catch (error) {
         const message = await getApiErrorMessage(
             error,
             'Nie udało się zapisać preferencji Strefy kierowcy.',
         );
         console.error('[updateDriverZoneUserPreferences] error:', message);
-    }
 
-    redirect(getPreferencesRedirectUrl(redirectStatus));
+        return {
+            success: false,
+            message: 'Nie udało się zapisać preferencji',
+            description: message,
+        };
+    }
 };

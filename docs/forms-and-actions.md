@@ -90,7 +90,7 @@ Use the hook without options when the form only needs standard success/error toa
 useFormStateToast(state);
 ```
 
-Pass `onSuccess` for local side effects. Dialog forms should usually compose the smaller dialog hooks instead of repeating inline close/reset/refresh effects:
+Pass `onSuccess` for local side effects such as `router.push(...)` after a toastable save. Prefer this over writing success/error status into URL query params only to render one-off alert boxes after a redirect. Dialog forms should usually compose the smaller dialog hooks instead of repeating inline close/reset/refresh effects:
 
 ```ts
 const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
