@@ -19,6 +19,7 @@ import {
     type DriverZoneUserPreferences,
     type MaterialRatingFormData,
 } from '../schemas';
+import { ensureDriverZoneMutationResponse } from './errors';
 
 export const saveMaterialService = async (
     postUuid: string,
@@ -27,7 +28,7 @@ export const saveMaterialService = async (
         driverZoneApiPaths.savedMaterial.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -39,7 +40,7 @@ export const removeSavedMaterialService = async (
         driverZoneApiPaths.savedMaterial.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 };
 
 export const completeMaterialService = async (
@@ -49,7 +50,7 @@ export const completeMaterialService = async (
         driverZoneApiPaths.completedMaterial.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -61,7 +62,7 @@ export const removeCompletedMaterialService = async (
         driverZoneApiPaths.completedMaterial.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 };
 
 export const rateMaterialService = async (
@@ -73,7 +74,7 @@ export const rateMaterialService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -85,7 +86,7 @@ export const removeMaterialRatingService = async (
         driverZoneApiPaths.materialRating.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -97,7 +98,7 @@ export const saveJobOfferService = async (
         driverZoneApiPaths.savedJobOffer.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -109,7 +110,7 @@ export const removeSavedJobOfferService = async (
         driverZoneApiPaths.savedJobOffer.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(response);
 };
 
 export const reportDriverZoneContentService = async (
@@ -121,7 +122,10 @@ export const reportDriverZoneContentService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zgłosić treści.',
+    );
 
     return contentReportResponseSchema.parse(await response.json());
 };
@@ -145,7 +149,10 @@ export const createJobAlertService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać alertu ofert pracy.',
+    );
 
     return driverZoneJobAlertSchema.parse(await response.json());
 };
@@ -159,7 +166,10 @@ export const updateJobAlertService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać alertu ofert pracy.',
+    );
 
     return driverZoneJobAlertSchema.parse(await response.json());
 };
@@ -171,7 +181,10 @@ export const deleteJobAlertService = async (
         driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się usunąć alertu ofert pracy.',
+    );
 };
 
 export interface DriverZoneLegalUpdateSubscriptionInput {
@@ -192,7 +205,10 @@ export const createLegalUpdateSubscriptionService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać subskrypcji aktualizacji prawnych.',
+    );
 
     return driverZoneLegalUpdateSubscriptionSchema.parse(await response.json());
 };
@@ -208,7 +224,10 @@ export const updateLegalUpdateSubscriptionService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać subskrypcji aktualizacji prawnych.',
+    );
 
     return driverZoneLegalUpdateSubscriptionSchema.parse(await response.json());
 };
@@ -222,7 +241,10 @@ export const deleteLegalUpdateSubscriptionService = async (
         }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się usunąć subskrypcji aktualizacji prawnych.',
+    );
 };
 
 export interface DriverZoneReminderInput {
@@ -244,7 +266,10 @@ export const createReminderService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać przypomnienia.',
+    );
 
     return driverZoneReminderSchema.parse(await response.json());
 };
@@ -258,7 +283,10 @@ export const updateReminderService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać przypomnienia.',
+    );
 
     return driverZoneReminderSchema.parse(await response.json());
 };
@@ -270,7 +298,10 @@ export const deleteReminderService = async (
         driverZoneApiPaths.reminderDetail.format({ reminderUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się usunąć przypomnienia.',
+    );
 };
 
 export interface DriverZoneUserPreferencesInput {
@@ -292,7 +323,10 @@ export const updateDriverZoneUserPreferencesService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zapisać preferencji Strefy kierowcy.',
+    );
 
     return driverZoneUserPreferencesSchema.parse(await response.json());
 };

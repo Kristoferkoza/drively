@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    ApiResponseError,
     parseApiErrorMessage,
     parseApiErrorResponse,
+    parseApiErrorMessageFromUnknown,
     parseApiFieldErrors,
     parseApiMutationResponse,
+    throwApiErrorResponse,
 } from './api-errors';
 
 const jsonResponse = (body: unknown, status = 400) =>
@@ -54,6 +57,46 @@ describe('api error helpers', () => {
         );
 
         assert.equal(message, 'Nieznany błąd.');
+    });
+
+    it('wraps failed responses in a typed API error', async () => {
+        await assert.rejects(
+            async () => {
+                await throwApiErrorResponse(
+                    jsonResponse({ detail: 'Brak uprawnień.' }, 403),
+                    'Nie udało się zapisać.',
+                );
+            },
+            (error: unknown) => {
+                assert.ok(error instanceof ApiResponseError);
+                assert.equal(error.status, 403);
+                assert.equal(error.message, 'Brak uprawnień.');
+                return true;
+            },
+        );
+    });
+
+    it('reads messages from typed API errors and raw responses', async () => {
+        const rawResponseMessage = await parseApiErrorMessageFromUnknown(
+            jsonResponse({ detail: 'Nie można usunąć wpisu.' }, 409),
+            'Nie udało się zapisać.',
+        );
+
+        assert.equal(rawResponseMessage, 'Nie można usunąć wpisu.');
+
+        const typedError = new ApiResponseError({
+            status: 400,
+            message: 'Pole jest wymagane.',
+            messages: ['Pole jest wymagane.'],
+            raw: { detail: 'Pole jest wymagane.' },
+        });
+
+        const typedErrorMessage = await parseApiErrorMessageFromUnknown(
+            typedError,
+            'Nie udało się zapisać.',
+        );
+
+        assert.equal(typedErrorMessage, 'Pole jest wymagane.');
     });
 
     it('maps field errors from fields, errors and conflicts containers', () => {

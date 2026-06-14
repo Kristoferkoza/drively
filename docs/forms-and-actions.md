@@ -28,11 +28,15 @@ Shared API error parsing lives in `src/lib/api-errors.ts`.
 Use:
 
 - `parseApiErrorResponse(response, fallback)` when the action needs the parsed message and raw backend payload,
-- `parseApiErrorMessage(response, fallback)` when the action only needs a user-facing message,
+- `parseApiErrorMessage(response, fallback)` when the action only needs a user-facing message from a raw `Response`,
+- `parseApiErrorMessageFromUnknown(error, fallback)` when a catch block should handle both typed API errors and legacy raw `Response` errors,
+- `throwApiErrorResponse(response, fallback)` when a service intentionally throws after a failed backend mutation; do not throw the raw `Response` object,
 - `parseApiFieldErrors(raw, fieldMap)` when backend field names or conflict fields should be mapped to local form fields,
 - `parseApiMutationResponse(response, schemaParser, fallback)` when a service should return a typed `{ success, data, error }` result instead of throwing or returning `null` for expected validation/permission errors.
 
 The parser understands common backend shapes such as `detail`, `message`, `error`, `errors`, `fields`, `nonFieldErrors`, `non_field_errors` and `conflicts`. Route modules should avoid one-off JSON parsing for these shapes unless the endpoint has intentionally unusual semantics.
+
+Services and server actions must not do `throw response` for failed backend calls. Throwing a raw `Response` can surface in Next.js as an opaque runtime error named `Response`, especially for `<form action={...}>` submissions. Use `throwApiErrorResponse` or a feature-level helper such as `ensureDriverZoneMutationResponse`, then map the typed error back to a `FormState`, redirect status or toast message in the action layer.
 
 When a mutation works directly with a `Response`, use:
 

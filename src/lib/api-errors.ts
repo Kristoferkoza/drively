@@ -12,6 +12,22 @@ export interface ApiMutationResult<TData> {
     error?: ParsedApiErrorResponse;
 }
 
+export class ApiResponseError extends Error {
+    readonly status: number;
+    readonly error: ParsedApiErrorResponse;
+
+    constructor(error: ParsedApiErrorResponse) {
+        super(error.message);
+        this.name = 'ApiResponseError';
+        this.status = error.status;
+        this.error = error;
+    }
+}
+
+export const isApiResponseError = (
+    error: unknown,
+): error is ApiResponseError => error instanceof ApiResponseError;
+
 type FieldErrorMap<TField extends string> = Partial<Record<string, TField>>;
 type FieldErrors<TField extends string> = Partial<Record<TField, string>>;
 type FieldMapEntry<TField extends string> = [string, TField];
@@ -74,6 +90,26 @@ export const parseApiErrorMessage = async (
 ): Promise<string> => {
     const error = await parseApiErrorResponse(response, fallback);
     return error.message;
+};
+
+export const throwApiErrorResponse = async (
+    response: Response,
+    fallback: string,
+): Promise<never> => {
+    const error = await parseApiErrorResponse(response, fallback);
+    throw new ApiResponseError(error);
+};
+
+export const parseApiErrorMessageFromUnknown = async (
+    error: unknown,
+    fallback: string,
+): Promise<string> => {
+    if (isApiResponseError(error)) return error.message;
+    if (error instanceof Response) {
+        return await parseApiErrorMessage(error, fallback);
+    }
+
+    return fallback;
 };
 
 const getFieldMapEntries = <TField extends string>(

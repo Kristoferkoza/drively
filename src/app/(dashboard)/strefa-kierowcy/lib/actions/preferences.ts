@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
-import { revalidatePaths } from '@/lib/actions';
+import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import {
@@ -82,18 +81,11 @@ export const updateDriverZoneUserPreferences = async (
     } catch (error) {
         redirectStatus = 'error';
 
-        if (error instanceof Response) {
-            const message = await parseApiErrorMessage(
-                error,
-                'Nie udało się zapisać preferencji Strefy kierowcy.',
-            );
-            console.error(
-                '[updateDriverZoneUserPreferences] API error:',
-                message,
-            );
-        } else {
-            console.error('[updateDriverZoneUserPreferences] error:', error);
-        }
+        const message = await getApiErrorMessage(
+            error,
+            'Nie udało się zapisać preferencji Strefy kierowcy.',
+        );
+        console.error('[updateDriverZoneUserPreferences] error:', message);
     }
 
     redirect(getPreferencesRedirectUrl(redirectStatus));

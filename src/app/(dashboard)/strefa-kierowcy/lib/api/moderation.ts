@@ -19,6 +19,7 @@ import {
     type DriverZoneSubmissionModerationAction,
     type DriverZoneSubmissionModerationResponse,
 } from '../schemas';
+import { ensureDriverZoneMutationResponse } from './errors';
 import {
     buildDriverZonePaginationParams,
     type DriverZonePaginationParams,
@@ -65,7 +66,10 @@ export const resolveDriverZoneSubmissionService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zaktualizować zgłoszenia moderacyjnego.',
+    );
 
     return driverZoneSubmissionModerationResponseSchema.parse(
         await response.json(),
@@ -91,7 +95,10 @@ export const resolveDriverZoneReportsService = async (
         input,
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się zaktualizować zgłoszeń treści.',
+    );
 
     return driverZoneModerationResolveResponseSchema.parse(
         await response.json(),

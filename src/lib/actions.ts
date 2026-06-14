@@ -2,7 +2,7 @@ import 'server-only';
 
 import { revalidatePath } from 'next/cache';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
+import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import type { FormState } from '@/types/formState';
 
 export const INVALID_FORM_DATA_MESSAGE = 'Nieprawidłowe dane formularza.';
@@ -79,7 +79,7 @@ export const revalidatePaths = (paths: string[]) => {
     paths.forEach((path) => revalidatePath(path));
 };
 
-export const getApiErrorMessage = parseApiErrorMessage;
+export const getApiErrorMessage = parseApiErrorMessageFromUnknown;
 
 export const responseSucceeded = (response: Response): boolean => response.ok;
 

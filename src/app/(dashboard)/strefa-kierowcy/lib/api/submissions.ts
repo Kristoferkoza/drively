@@ -9,6 +9,7 @@ import {
     type EducationalMaterialSubmissionFormData,
     type JobOfferSubmissionFormData,
 } from '../schemas';
+import { ensureDriverZoneMutationResponse } from './errors';
 
 const toEducationalMaterialSubmissionPayload = (
     input: EducationalMaterialSubmissionFormData,
@@ -51,7 +52,10 @@ export const submitEducationalMaterialService = async (
         toEducationalMaterialSubmissionPayload(input),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się wysłać zgłoszenia materiału.',
+    );
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -92,7 +96,10 @@ export const submitJobOfferService = async (
         toJobOfferSubmissionPayload(input),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się wysłać zgłoszenia oferty pracy.',
+    );
 
     return driverZonePostSchema.parse(await response.json());
 };
@@ -102,5 +109,8 @@ export const renewJobOfferService = async (postUuid: string): Promise<void> => {
         driverZoneApiPaths.renewJobOffer.format({ postUuid }),
     );
 
-    if (!response.ok) throw response;
+    await ensureDriverZoneMutationResponse(
+        response,
+        'Nie udało się odnowić oferty pracy.',
+    );
 };

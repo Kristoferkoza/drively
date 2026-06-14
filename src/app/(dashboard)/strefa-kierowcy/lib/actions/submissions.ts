@@ -48,17 +48,13 @@ const submitEducationalMaterialMutation = createMutationAction<
             'Po akceptacji przez administrację pojawi się w Strefie kierowcy.',
     }),
     catchError: async ({ error }) => {
-        if (error instanceof Response) {
-            return {
-                success: false,
-                message: await getApiErrorMessage(
-                    error,
-                    UNEXPECTED_MATERIAL_ERROR_MESSAGE,
-                ),
-            };
-        }
-
-        return { success: false, message: UNEXPECTED_MATERIAL_ERROR_MESSAGE };
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                UNEXPECTED_MATERIAL_ERROR_MESSAGE,
+            ),
+        };
     },
     invalidMessage: INVALID_MATERIAL_DATA_MESSAGE,
     errorMessage: UNEXPECTED_MATERIAL_ERROR_MESSAGE,
@@ -83,17 +79,13 @@ const submitJobOfferMutation = createMutationAction<
             'Po akceptacji przez administrację pojawi się w Strefie kierowcy.',
     }),
     catchError: async ({ error }) => {
-        if (error instanceof Response) {
-            return {
-                success: false,
-                message: await getApiErrorMessage(
-                    error,
-                    UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
-                ),
-            };
-        }
-
-        return { success: false, message: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE };
+        return {
+            success: false,
+            message: await getApiErrorMessage(
+                error,
+                UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
+            ),
+        };
     },
     invalidMessage: INVALID_JOB_OFFER_DATA_MESSAGE,
     errorMessage: UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,

@@ -44,19 +44,12 @@ export const reportDriverZoneContent = async (
         };
     } catch (error) {
         console.error('[reportDriverZoneContent] API error:', error);
-        if (error instanceof Response) {
-            return {
-                success: false,
-                message: await getApiErrorMessage(
-                    error,
-                    UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
-                ),
-            };
-        }
-
         return {
             success: false,
-            message: UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
+            message: await getApiErrorMessage(
+                error,
+                UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
+            ),
         };
     }
 };
