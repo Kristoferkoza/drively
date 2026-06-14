@@ -54,6 +54,7 @@ export const createCourseEnrollmentAction = async (
         courseUuid,
         selectedInstructorUuid,
         selectedExtraUuids,
+        selectedVariantUuid,
         acceptedTerms,
         acceptedPolicy,
         paymentScenario,
@@ -66,6 +67,7 @@ export const createCourseEnrollmentAction = async (
             {
                 selectedInstructorUuid,
                 selectedExtraUuids,
+                selectedVariantUuid,
                 acceptedTerms,
                 acceptedPolicy,
                 ...(promotionCode ? { promotionCode } : {}),

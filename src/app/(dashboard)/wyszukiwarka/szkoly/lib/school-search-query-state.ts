@@ -8,6 +8,7 @@ export const DISTANCE_SCHOOL_SEARCH_SORTING = 'distance';
 export const schoolSearchQueryParsers = {
     nazwa: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),
+    trybKursu: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault(DEFAULT_SCHOOL_SEARCH_SORTING),
     miasto: parseAsString.withDefault(''),
     latitude: parseAsString.withDefault(''),
@@ -43,6 +44,7 @@ export const getSchoolSearchFilters = (
 ): SchoolSearchFilters => ({
     nazwa: queryState.nazwa,
     kategoria: queryState.kategoria,
+    trybKursu: queryState.trybKursu,
     sortowanie: queryState.sortowanie,
     miasto: queryState.miasto,
     latitude: queryState.latitude,

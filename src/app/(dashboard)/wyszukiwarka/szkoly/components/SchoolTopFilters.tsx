@@ -4,14 +4,18 @@ import { SearchInput } from '@/components/inputs/SearchInput';
 import { SingleSelect, type SelectOption } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
+import { COURSE_MODE_OPTIONS } from '../lib/filterOptions';
+
 interface SchoolTopFiltersProps {
     advancedFilters: ReactNode;
     categoryOptions: SelectOption[];
     kategoria: string;
+    trybKursu: string;
     nazwa: string;
     sortByOptions: SelectOption[];
     sortowanie: string;
     onCategoryChange: (value: string | null) => void;
+    onCourseModeChange: (value: string | null) => void;
     onNameChange: (value: string | null) => void;
     onSortChange: (value: string | null) => void;
 }
@@ -20,10 +24,12 @@ export const SchoolTopFilters = ({
     advancedFilters,
     categoryOptions,
     kategoria,
+    trybKursu,
     nazwa,
     sortByOptions,
     sortowanie,
     onCategoryChange,
+    onCourseModeChange,
     onNameChange,
     onSortChange,
 }: SchoolTopFiltersProps) => (
@@ -42,7 +48,7 @@ export const SchoolTopFilters = ({
             />
         </div>
 
-        <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto] sm:items-center">
+        <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_8rem_auto] sm:items-center">
             <SingleSelect
                 label="Kategoria"
                 placeholder="Wybierz kategorię"
@@ -52,6 +58,17 @@ export const SchoolTopFilters = ({
                 onValueChange={onCategoryChange}
                 containerClassName="min-w-0"
                 triggerClassName="min-w-0 overflow-hidden"
+            />
+
+            <SingleSelect
+                label="Tryb kursu"
+                placeholder={kategoria ? 'Dowolny tryb' : 'Najpierw kategoria'}
+                showLabel={false}
+                options={COURSE_MODE_OPTIONS}
+                value={trybKursu}
+                onValueChange={onCourseModeChange}
+                disabled={!kategoria}
+                containerClassName="min-w-0"
             />
 
             <SingleSelect

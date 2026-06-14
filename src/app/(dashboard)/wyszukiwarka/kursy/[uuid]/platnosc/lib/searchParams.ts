@@ -4,6 +4,7 @@ export const loadCheckoutParams = createLoader({
     category: parseAsString.withDefault(''),
     instructor: parseAsString.withDefault(''),
     extras: parseAsString.withDefault(''),
+    variant: parseAsString.withDefault(''),
 });
 
 export type CheckoutSearchParamsInput = Record<

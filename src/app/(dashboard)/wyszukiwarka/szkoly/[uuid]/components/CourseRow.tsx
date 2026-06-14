@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/tooltip';
 
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -81,6 +82,28 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                         <span>{course.theoryHours}h teorii</span>
                         <span>{course.practiceHours}h praktyki</span>
                     </div>
+
+                    {course.variants.length > 0 && (
+                        <div className="space-y-1">
+                            {course.variants.slice(0, 4).map((variant) => (
+                                <div
+                                    key={variant.uuid}
+                                    className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+                                >
+                                    <span className="text-foreground font-bold">
+                                        {getCourseVariantTypeLabel(
+                                            variant.variantType,
+                                        )}
+                                    </span>
+                                    <span>{formatMoney(variant.price)}</span>
+                                    <span>
+                                        {variant.theoryHours}h teorii ·{' '}
+                                        {variant.practiceHours}h praktyki
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
                     {unavailableReason && (
                         <p className="text-muted-foreground text-xs">

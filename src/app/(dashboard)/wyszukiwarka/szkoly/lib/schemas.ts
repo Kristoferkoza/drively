@@ -1,7 +1,20 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
 import { createRawSchema } from '@/lib/schemas/transforms';
+
+export const courseVariantSchema = z.object({
+    uuid: z.uuid(),
+    variantType: z.enum(COURSE_VARIANT_TYPES),
+    name: z.string(),
+    description: z.string().optional().default(''),
+    price: z.coerce.number().nonnegative(),
+    theoryHours: z.coerce.number().int().optional(),
+    practiceHours: z.coerce.number().int().optional(),
+    isDefault: z.boolean().optional().default(false),
+    acceptsEnrollments: z.boolean().optional().default(true),
+});
 
 export const courseSchema = z.object({
     uuid: z.uuid(),
@@ -10,6 +23,7 @@ export const courseSchema = z.object({
     theoryHours: z.coerce.number().int().optional(),
     practiceHours: z.coerce.number().int().optional(),
     installmentsAvailable: z.boolean().optional(),
+    variants: z.array(courseVariantSchema).optional().default([]),
 });
 
 export const schoolLocationSchema = z.object({
@@ -40,6 +54,7 @@ export const schoolsSchema = z.object({
 
 export const rawSchoolsSchema = createRawSchema(schoolsSchema);
 
+export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type Course = z.infer<typeof courseSchema>;
 export type SchoolLocation = z.infer<typeof schoolLocationSchema>;
 export type DrivingSchool = z.infer<typeof schoolSchema>;

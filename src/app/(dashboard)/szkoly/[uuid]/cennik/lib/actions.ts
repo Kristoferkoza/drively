@@ -54,6 +54,33 @@ const getFormArrayIndexes = (
     return [...indexes].sort((first, second) => first - second);
 };
 
+
+const getCourseOfferVariantsInput = (
+    formData: FormData,
+): CourseOfferFormInput['variants'] =>
+    getFormArrayIndexes(formData, 'variants').map((index) => ({
+        uuid: getOptionalStringValue(formData, `variants.${index}.uuid`),
+        variantType: getStringValue(formData, `variants.${index}.variantType`),
+        name: getStringValue(formData, `variants.${index}.name`),
+        description: getStringValue(
+            formData,
+            `variants.${index}.description`,
+        ),
+        price: getStringValue(formData, `variants.${index}.price`),
+        theoryHours: getStringValue(formData, `variants.${index}.theoryHours`),
+        practiceHours: getStringValue(
+            formData,
+            `variants.${index}.practiceHours`,
+        ),
+        sortOrder: getStringValue(formData, `variants.${index}.sortOrder`),
+        isDefault: getStringValue(formData, `variants.${index}.isDefault`),
+        isActive: getStringValue(formData, `variants.${index}.isActive`),
+        acceptsEnrollments: getStringValue(
+            formData,
+            `variants.${index}.acceptsEnrollments`,
+        ),
+    }));
+
 const getCourseOfferExtrasInput = (
     formData: FormData,
 ): CourseOfferFormInput['extras'] =>
@@ -82,6 +109,7 @@ const getCourseOfferFormInput = (
         ),
         isActive: getStringValue(formData, 'isActive'),
         acceptsEnrollments: getStringValue(formData, 'acceptsEnrollments'),
+        variants: getCourseOfferVariantsInput(formData),
         extras: getCourseOfferExtrasInput(formData),
     });
 

@@ -14,7 +14,7 @@ export default async function CourseCheckoutPage({
     params: Promise<{ uuid: string }>;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const [{ uuid }, { category, instructor, extras }] = await Promise.all([
+    const [{ uuid }, { category, instructor, extras, variant }] = await Promise.all([
         params,
         searchParams.then(loadCourseCheckoutSearchParams),
     ]);
@@ -25,12 +25,17 @@ export default async function CourseCheckoutPage({
     const resolvedCategory =
         (category as LicenseCategoryCode) || course.category;
 
-    const { selectedExtraUuids, selectedInstructorUuid } =
-        pickAllowedCheckoutSelections({
-            course,
-            extrasCsv: extras,
-            instructorUuid: instructor,
-        });
+    const {
+        selectedExtraUuids,
+        selectedInstructorUuid,
+        selectedVariant,
+        selectedVariantUuid,
+    } = pickAllowedCheckoutSelections({
+        course,
+        extrasCsv: extras,
+        instructorUuid: instructor,
+        variantUuid: variant,
+    });
 
     return (
         <CourseCheckout
@@ -38,6 +43,8 @@ export default async function CourseCheckoutPage({
             category={resolvedCategory}
             selectedExtraUuids={selectedExtraUuids}
             selectedInstructorUuid={selectedInstructorUuid}
+            selectedVariant={selectedVariant}
+            selectedVariantUuid={selectedVariantUuid}
         />
     );
 }

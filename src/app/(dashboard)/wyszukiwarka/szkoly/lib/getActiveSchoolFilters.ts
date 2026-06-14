@@ -1,3 +1,4 @@
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatPercent } from '@/lib/formatters/number';
 
 import { formatPriceFilter } from './filterOptions';
@@ -36,6 +37,14 @@ export const getActiveSchoolFilters = ({
             key: 'kategoria',
             label: `Kategoria: ${selectedCategoryLabel || filters.kategoria}`,
             onRemove: () => actions.setCategoryName(null),
+        });
+    }
+
+    if (filters.trybKursu) {
+        activeFilters.push({
+            key: 'trybKursu',
+            label: `Tryb: ${getCourseVariantTypeLabel(filters.trybKursu)}`,
+            onRemove: () => actions.setCourseMode(null),
         });
     }
 

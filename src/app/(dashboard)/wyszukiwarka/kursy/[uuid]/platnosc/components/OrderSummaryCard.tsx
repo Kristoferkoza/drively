@@ -3,15 +3,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { CourseExtra, SchoolCourse } from '../../lib/schemas';
+import {
+    getCoursePracticeHours,
+    getCoursePrice,
+    getCourseTheoryHours,
+} from '../../lib/course-variant-selection';
+import type { CourseExtra, CourseVariant, SchoolCourse } from '../../lib/schemas';
 
 interface OrderSummaryCardProps {
     course: SchoolCourse;
     category: LicenseCategoryCode;
     selectedExtras: CourseExtra[];
     selectedInstructorName: string | null;
+    selectedVariant: CourseVariant | null;
     totalPrice: number;
 }
 
@@ -20,77 +27,100 @@ export const OrderSummaryCard = ({
     category,
     selectedExtras,
     selectedInstructorName,
+    selectedVariant,
     totalPrice,
-}: OrderSummaryCardProps) => (
-    <Card>
-        <CardHeader>
-            <CardTitle>Szczegóły zapisu</CardTitle>
-        </CardHeader>
+}: OrderSummaryCardProps) => {
+    const coursePrice = getCoursePrice(course, selectedVariant);
+    const theoryHours = getCourseTheoryHours(course, selectedVariant);
+    const practiceHours = getCoursePracticeHours(course, selectedVariant);
 
-        <CardContent className="space-y-4">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <strong>{course.name}</strong>
-                    <p className="text-muted-foreground text-sm">
-                        {course.theoryHours}h teorii + {course.practiceHours}h
-                        praktyki
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Szczegóły zapisu</CardTitle>
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <strong>{course.name}</strong>
+                        <p className="text-muted-foreground text-sm">
+                            {theoryHours}h teorii + {practiceHours}h praktyki
+                        </p>
+                    </div>
+
+                    <Badge variant="secondary" className="shrink-0">
+                        Kat. {category}
+                    </Badge>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-2">
+                    <div className="flex justify-between gap-4 text-sm">
+                        <span className="text-muted-foreground">
+                            Kurs (kat. {category})
+                        </span>
+                        <b className="whitespace-nowrap">
+                            {formatMoney(coursePrice)}
+                        </b>
+                    </div>
+
+                    {selectedVariant && (
+                        <div className="flex justify-between gap-4 text-sm">
+                            <span className="text-muted-foreground">
+                                Wariant: {selectedVariant.name}
+                            </span>
+                            <span className="text-muted-foreground whitespace-nowrap">
+                                {getCourseVariantTypeLabel(
+                                    selectedVariant.variantType,
+                                )}
+                            </span>
+                        </div>
+                    )}
+
+                    {selectedExtras.map((extra) => (
+                        <div
+                            key={extra.uuid}
+                            className="flex justify-between gap-4 text-sm"
+                        >
+                            <span className="text-muted-foreground">
+                                {extra.name}
+                            </span>
+                            <b className="whitespace-nowrap">
+                                +{formatMoney(extra.price)}
+                            </b>
+                        </div>
+                    ))}
+
+                    {selectedInstructorName ? (
+                        <div className="flex justify-between gap-4 text-sm">
+                            <span className="text-muted-foreground">
+                                Instruktor: {selectedInstructorName}
+                            </span>
+                            <span className="text-green-600">Wybrany</span>
+                        </div>
+                    ) : (
+                        <div className="flex justify-between gap-4 text-sm">
+                            <span className="text-muted-foreground">
+                                Instruktor
+                            </span>
+                            <span className="text-muted-foreground">
+                                Przydzieli szkoła
+                            </span>
+                        </div>
+                    )}
+                </div>
+
+                <Separator />
+
+                <div className="flex items-end justify-between gap-4">
+                    <strong>Wartość zapisu</strong>
+                    <p className="text-primary text-2xl font-bold">
+                        {formatMoney(totalPrice)}
                     </p>
                 </div>
-
-                <Badge variant="secondary" className="shrink-0">
-                    Kat. {category}
-                </Badge>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">
-                        Kurs (kat. {category})
-                    </span>
-                    <b>{formatMoney(course.price)}</b>
-                </div>
-
-                {selectedExtras.map((extra) => (
-                    <div
-                        key={extra.uuid}
-                        className="flex justify-between text-sm"
-                    >
-                        <span className="text-muted-foreground">
-                            {extra.name}
-                        </span>
-                        <b>+{formatMoney(extra.price)}</b>
-                    </div>
-                ))}
-
-                {selectedInstructorName ? (
-                    <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">
-                            Instruktor: {selectedInstructorName}
-                        </span>
-                        <span className="text-green-600">Wybrany</span>
-                    </div>
-                ) : (
-                    <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">
-                            Instruktor
-                        </span>
-                        <span className="text-muted-foreground">
-                            Przydzieli szkoła
-                        </span>
-                    </div>
-                )}
-            </div>
-
-            <Separator />
-
-            <div className="flex items-end justify-between gap-4">
-                <strong>Wartość zapisu</strong>
-                <p className="text-primary text-2xl font-bold">
-                    {formatMoney(totalPrice)}
-                </p>
-            </div>
-        </CardContent>
-    </Card>
-);
+            </CardContent>
+        </Card>
+    );
+};

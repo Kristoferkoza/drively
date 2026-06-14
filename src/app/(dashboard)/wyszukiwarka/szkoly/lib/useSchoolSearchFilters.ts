@@ -18,6 +18,7 @@ import {
     createStringFilterSetter,
     getSchoolSearchFilters,
     schoolSearchQueryParsers,
+    updateSchoolSearchFilters,
 } from './school-search-query-state';
 import {
     getAllSchoolFiltersResetPatch,
@@ -91,7 +92,13 @@ export const useSchoolSearchFilters = ({
         clearSheetFilters,
         requestLocation,
         setAvailableNow: createBooleanFilterSetter(setFilters, 'dostepneTeraz'),
-        setCategoryName: createStringFilterSetter(setFilters, 'kategoria'),
+        setCategoryName: (value) => {
+            updateSchoolSearchFilters(setFilters, {
+                kategoria: value || null,
+                trybKursu: value ? filters.trybKursu || null : null,
+            });
+        },
+        setCourseMode: createStringFilterSetter(setFilters, 'trybKursu'),
         setCity: createStringFilterSetter(setFilters, 'miasto'),
         setInstallments: createBooleanFilterSetter(setFilters, 'raty'),
         setMinPassRate: createStringFilterSetter(setFilters, 'minZdawalnosc'),

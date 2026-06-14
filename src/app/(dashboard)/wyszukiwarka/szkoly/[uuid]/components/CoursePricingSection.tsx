@@ -19,12 +19,14 @@ interface CoursePricingSectionProps {
     courses: Course[];
     categories: LicenseCategoryCode[];
     selectedCategory: LicenseCategoryCode | null;
+    selectedCourseMode: string | null;
 }
 
 export const CoursePricingSection = ({
     courses,
     categories,
     selectedCategory: selectedCategoryFromUrl,
+    selectedCourseMode,
 }: CoursePricingSectionProps) => {
     const router = useRouter();
     const categoryGroupId = useId();
@@ -46,8 +48,24 @@ export const CoursePricingSection = ({
     const [selectedCategory, setSelectedCategory] =
         useState<LicenseCategoryCode | null>(resolvedInitialCategory);
 
+    const resolvedInitialCourseUuid = useMemo<string | null>(() => {
+        if (!selectedCourseMode) return null;
+
+        const candidateCourses = resolvedInitialCategory
+            ? courses.filter((course) => course.category === resolvedInitialCategory)
+            : courses;
+
+        return (
+            candidateCourses.find((course) =>
+                course.variants.some(
+                    (variant) => variant.variantType === selectedCourseMode,
+                ),
+            )?.uuid ?? null
+        );
+    }, [courses, resolvedInitialCategory, selectedCourseMode]);
+
     const [selectedCourseUuid, setSelectedCourseUuid] = useState<string | null>(
-        null,
+        resolvedInitialCourseUuid,
     );
 
     const categoryRequirements = useMemo(() => {
@@ -61,8 +79,8 @@ export const CoursePricingSection = ({
 
     useEffect(() => {
         setSelectedCategory(resolvedInitialCategory);
-        setSelectedCourseUuid(null);
-    }, [resolvedInitialCategory]);
+        setSelectedCourseUuid(resolvedInitialCourseUuid);
+    }, [resolvedInitialCategory, resolvedInitialCourseUuid]);
 
     const filteredCourses = useMemo(() => {
         if (!selectedCategory) return courses;

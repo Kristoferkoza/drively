@@ -49,10 +49,12 @@ export const SchoolListFilters = ({
                 }
                 categoryOptions={categoryOptions}
                 kategoria={filters.kategoria}
+                trybKursu={filters.trybKursu}
                 nazwa={filters.nazwa}
                 sortByOptions={sortByOptions}
                 sortowanie={filters.sortowanie}
                 onCategoryChange={actions.setCategoryName}
+                onCourseModeChange={actions.setCourseMode}
                 onNameChange={actions.setNameQuery}
                 onSortChange={actions.setSortBy}
             />

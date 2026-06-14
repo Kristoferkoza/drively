@@ -4,18 +4,22 @@ import { Separator } from '@/components/ui/separator';
 import type { LicenseCategoryCode } from '@/lib/category';
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { CourseExtra } from '../lib/schemas';
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
+
+import type { CourseExtra, CourseVariant } from '../lib/schemas';
 
 export const EnrollmentSummaryCard = ({
     courseName,
     category,
     basePrice,
+    selectedVariant,
     selectedExtras,
     totalPrice,
 }: {
     courseName: string;
     category: LicenseCategoryCode;
     basePrice: number;
+    selectedVariant: CourseVariant | null;
     selectedExtras: CourseExtra[];
     totalPrice: number;
 }) => (
@@ -26,17 +30,32 @@ export const EnrollmentSummaryCard = ({
 
         <CardContent>
             <div className="space-y-2">
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between gap-4 text-sm">
                     <span className="text-muted-foreground">
                         {courseName} (kat. {category})
                     </span>
-                    <span>{formatMoney(basePrice)}</span>
+                    <span className="whitespace-nowrap">
+                        {formatMoney(basePrice)}
+                    </span>
                 </div>
+
+                {selectedVariant && (
+                    <div className="flex justify-between gap-4 text-sm">
+                        <span className="text-muted-foreground">
+                            Wariant: {selectedVariant.name}
+                        </span>
+                        <span className="text-muted-foreground whitespace-nowrap">
+                            {getCourseVariantTypeLabel(
+                                selectedVariant.variantType,
+                            )}
+                        </span>
+                    </div>
+                )}
 
                 {selectedExtras.map((extra) => (
                     <div
                         key={extra.uuid}
-                        className="flex justify-between text-sm"
+                        className="flex justify-between gap-4 text-sm"
                     >
                         <span className="text-muted-foreground">
                             {extra.name}

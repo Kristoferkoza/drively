@@ -1,17 +1,28 @@
 import { useMemo } from 'react';
 
-import type { CourseExtra, SchoolCourse } from '../../../lib/schemas';
+import {
+    getCoursePrice,
+    getCoursePracticeHours,
+    getCourseTheoryHours,
+} from '../../../lib/course-variant-selection';
+import type {
+    CourseExtra,
+    CourseVariant,
+    SchoolCourse,
+} from '../../../lib/schemas';
 
 interface UseCourseCheckoutSelectionParams {
     course: SchoolCourse;
     selectedInstructorUuid: string | null;
     selectedExtraUuids: string[];
+    selectedVariant: CourseVariant | null;
 }
 
 export const useCourseCheckoutSelection = ({
     course,
     selectedInstructorUuid,
     selectedExtraUuids,
+    selectedVariant,
 }: UseCourseCheckoutSelectionParams) => {
     const extrasByUuid = useMemo(() => {
         return new Map(course.courseExtras.map((extra) => [extra.uuid, extra]));
@@ -33,18 +44,25 @@ export const useCourseCheckoutSelection = ({
         );
     }, [course.instructors, selectedInstructorUuid]);
 
+    const coursePrice = getCoursePrice(course, selectedVariant);
+    const theoryHours = getCourseTheoryHours(course, selectedVariant);
+    const practiceHours = getCoursePracticeHours(course, selectedVariant);
+
     const totalPrice = useMemo(() => {
         const extrasTotal = selectedExtras.reduce(
             (sum, extra) => sum + extra.price,
             0,
         );
 
-        return course.price + extrasTotal;
-    }, [course.price, selectedExtras]);
+        return coursePrice + extrasTotal;
+    }, [coursePrice, selectedExtras]);
 
     return {
+        coursePrice,
+        practiceHours,
         selectedExtras,
         selectedInstructorName,
+        theoryHours,
         totalPrice,
     };
 };

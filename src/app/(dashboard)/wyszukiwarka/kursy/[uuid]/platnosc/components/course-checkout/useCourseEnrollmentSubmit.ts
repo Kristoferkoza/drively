@@ -12,6 +12,7 @@ interface UseCourseEnrollmentSubmitParams {
     courseUuid: string;
     selectedInstructorUuid: string | null;
     selectedExtraUuids: string[];
+    selectedVariantUuid: string | null;
 }
 
 const buildCourseCheckoutSuccessUrl = ({
@@ -41,6 +42,7 @@ export const useCourseEnrollmentSubmit = ({
     courseUuid,
     selectedInstructorUuid,
     selectedExtraUuids,
+    selectedVariantUuid,
 }: UseCourseEnrollmentSubmitParams) => {
     const router = useRouter();
     const [isProcessing, setIsProcessing] = useState(false);
@@ -56,6 +58,7 @@ export const useCourseEnrollmentSubmit = ({
                 courseUuid,
                 selectedInstructorUuid,
                 selectedExtraUuids,
+                selectedVariantUuid,
                 ...values,
             });
 

@@ -12,11 +12,13 @@ import { SchoolVehiclesCard } from './SchoolVehiclesCard';
 interface SchoolDetailsProps {
     school: DrivingSchoolDetails;
     selectedCategory: LicenseCategoryCode | null;
+    selectedCourseMode: string | null;
 }
 
 export const SchoolDetails = ({
     school,
     selectedCategory,
+    selectedCourseMode,
 }: SchoolDetailsProps) => (
     <>
         {/* NOTE: "Full-bleed" wrapper — offsets the <main> horizontal padding so the hero image can span edge-to-edge within the content column. */}
@@ -47,6 +49,7 @@ export const SchoolDetails = ({
                 courses={school.courses}
                 categories={school.categories}
                 selectedCategory={selectedCategory}
+                selectedCourseMode={selectedCourseMode}
             />
         </div>
     </>

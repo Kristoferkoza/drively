@@ -20,6 +20,7 @@ const toPayload = (input: CourseOfferFormData) => ({
     installmentsAvailable: input.installmentsAvailable,
     isActive: input.isActive,
     acceptsEnrollments: input.acceptsEnrollments,
+    variants: input.variants,
     extras: input.extras,
 });
 

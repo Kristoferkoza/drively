@@ -20,6 +20,7 @@ export const createEnrollmentInputSchema = courseCheckoutSchema.extend({
     courseUuid: z.uuid(),
     selectedInstructorUuid: z.uuid().nullable(),
     selectedExtraUuids: z.array(z.uuid()),
+    selectedVariantUuid: z.uuid().nullable(),
     paymentScenario: paymentScenarioSchema.optional(),
 });
 

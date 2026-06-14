@@ -28,6 +28,7 @@ import { courseOfferFormSchema, type CourseOffer } from '../lib/schemas';
 import { CourseOfferBaseFields } from './CourseOfferBaseFields';
 import { CourseOfferExtrasFields } from './CourseOfferExtrasFields';
 import { CourseOfferFlagsFields } from './CourseOfferFlagsFields';
+import { CourseOfferVariantsFields } from './CourseOfferVariantsFields';
 import { getCourseOfferDefaultFormValues } from './course-offer-defaults';
 
 interface CourseOfferDialogProps {
@@ -85,7 +86,7 @@ export const CourseOfferDialog = ({
                     </DialogTitle>
                     <DialogDescription>
                         Uzupełnij kategorię, cenę bazową, liczbę godzin oraz
-                        dodatki widoczne w publicznej wyszukiwarce.
+                        warianty i dodatki widoczne w publicznej wyszukiwarce.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -102,6 +103,7 @@ export const CourseOfferDialog = ({
                             isEditing={Boolean(offer)}
                         />
                         <CourseOfferFlagsFields form={form} />
+                        <CourseOfferVariantsFields form={form} />
                         <CourseOfferExtrasFields form={form} />
 
                         <DialogFooter>

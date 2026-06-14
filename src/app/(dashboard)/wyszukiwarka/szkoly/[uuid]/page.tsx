@@ -17,10 +17,11 @@ export default async function SchoolDetailsPage({
     params,
     searchParams,
 }: SchoolDetailsPageProps) {
-    const [{ uuid }, { kategoria: category }] = await Promise.all([
-        params,
-        loadSchoolDetailsSearchParams(searchParams),
-    ]);
+    const [{ uuid }, { kategoria: category, trybKursu: courseMode }] =
+        await Promise.all([
+            params,
+            loadSchoolDetailsSearchParams(searchParams),
+        ]);
 
     const schoolDetails = await getSchoolDetails(uuid);
     if (!schoolDetails)
@@ -35,5 +36,11 @@ export default async function SchoolDetailsPage({
             />
         );
 
-    return <SchoolDetails school={schoolDetails} selectedCategory={category} />;
+    return (
+        <SchoolDetails
+            school={schoolDetails}
+            selectedCategory={category}
+            selectedCourseMode={courseMode}
+        />
+    );
 }

@@ -68,3 +68,7 @@ Public review rows import the shared `ReviewCard` and `ReviewStars` presentation
 The school details course list uses each offer's `requirements.canStartCourse` value from the public school detail API. Categories and course rows that are unavailable for the current student remain visible, but they are disabled and show the same reason text as the category selection step.
 
 The course detail page repeats this guard before checkout by disabling the payment CTA when the course requirements are not met. The backend enrollment endpoint remains the source of truth and returns a user-facing error if an unavailable course is submitted directly.
+
+## Warianty i wymagany wybór kategorii
+
+Lista szkół nie pobiera wyników bez wybranej kategorii kursu. Widok pokazuje wtedy stan pusty zachęcający do wyboru kategorii, a filtr trybu kursu jest nieaktywny. Po wyborze kategorii można zawęzić wyniki parametrem `trybKursu`, a przejście do zapisu na kurs zachowuje wybrany wariant w parametrze `variant`.

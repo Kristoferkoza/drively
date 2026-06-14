@@ -15,6 +15,7 @@ export default async function SchoolsPage({
 }) {
     const {
         kategoria,
+        trybKursu,
         nazwa,
         miasto,
         latitude,
@@ -33,28 +34,29 @@ export default async function SchoolsPage({
         offset,
     } = await loadDrivingSchoolsSearchParams(searchParams);
 
-    const [categories, schools] = await Promise.all([
-        getLicenseCategories(),
-        getDrivingSchools({
-            kategoria,
-            nazwa,
-            miasto,
-            latitude,
-            longitude,
-            radiusKm,
-            cenaOd,
-            cenaDo,
-            raty,
-            minOcena,
-            minZdawalnosc,
-            minGodzinPraktyki,
-            tylkoZweryfikowane,
-            dostepneTeraz,
-            sortowanie,
-            limit,
-            offset,
-        }),
-    ]);
+    const categories = await getLicenseCategories();
+    const schools = kategoria
+        ? await getDrivingSchools({
+              kategoria,
+              trybKursu,
+              nazwa,
+              miasto,
+              latitude,
+              longitude,
+              radiusKm,
+              cenaOd,
+              cenaDo,
+              raty,
+              minOcena,
+              minZdawalnosc,
+              minGodzinPraktyki,
+              tylkoZweryfikowane,
+              dostepneTeraz,
+              sortowanie,
+              limit,
+              offset,
+          })
+        : { items: [], totalCount: 0 };
 
     return (
         <div className="space-y-6">

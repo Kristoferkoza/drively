@@ -51,7 +51,7 @@ export const CourseOffersList = ({
             <CardHeader>
                 <CardTitle>Oferty kursów</CardTitle>
                 <CardDescription>
-                    Zarządzaj cenami, dostępnością zapisów i dodatkami kursów.
+                    Zarządzaj cenami, wariantami, dostępnością zapisów i dodatkami kursów.
                 </CardDescription>
             </CardHeader>
             <CardContent>

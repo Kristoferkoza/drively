@@ -8,32 +8,47 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPercent, formatRating } from '@/lib/formatters/number';
 import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
-import { pickCourse } from '../lib/utils';
+import {
+    getCourseLowestPrice,
+    getDefaultCourseVariant,
+    pickCourse,
+} from '../lib/utils';
 import { SchoolCategories } from './SchoolCategories';
 
 interface SchoolCardProps {
     school: DrivingSchool;
     selectedCategory: LicenseCategoryCode | null;
+    selectedCourseMode: string | null;
 }
 
-export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
+export const SchoolCard = ({
+    school,
+    selectedCategory,
+    selectedCourseMode,
+}: SchoolCardProps) => {
     const router = useRouter();
     const course = pickCourse(school.courses, selectedCategory);
+    const defaultVariant = course ? getDefaultCourseVariant(course) : null;
+    const previewVariants = course?.variants.slice(0, 3) ?? [];
     const hasDistance = school.distanceKm !== null;
 
     const imageSrc =
         school.imageUrl ||
         'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800';
 
+    const hrefParams = new URLSearchParams();
+    if (selectedCategory) hrefParams.set('kategoria', selectedCategory);
+    if (selectedCourseMode) hrefParams.set('trybKursu', selectedCourseMode);
+
+    const hrefQuery = hrefParams.toString();
     const href = `${searchRoutes.school.format({ schoolUuid: school.uuid })}${
-        selectedCategory
-            ? `?${new URLSearchParams({ kategoria: selectedCategory })}`
-            : ''
+        hrefQuery ? `?${hrefQuery}` : ''
     }`;
 
     return (
@@ -119,6 +134,13 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                         {course?.installmentsAvailable && (
                             <Badge showIcon={false}>Raty dostępne</Badge>
                         )}
+                        {defaultVariant && (
+                            <Badge showIcon={false}>
+                                {getCourseVariantTypeLabel(
+                                    defaultVariant.variantType,
+                                )}
+                            </Badge>
+                        )}
                         {typeof course?.practiceHours === 'number' && (
                             <Badge showIcon={false}>
                                 {course.practiceHours} h praktyki
@@ -126,6 +148,21 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                         )}
                     </div>
                 </div>
+
+                {previewVariants.length > 0 && (
+                    <div className="text-muted-foreground flex flex-wrap gap-1 text-xs">
+                        {previewVariants.map((variant) => (
+                            <span
+                                key={variant.uuid}
+                                className="rounded-full border px-2 py-1"
+                            >
+                                {getCourseVariantTypeLabel(variant.variantType)}
+                                {' · '}
+                                {formatMoney(variant.price)}
+                            </span>
+                        ))}
+                    </div>
+                )}
 
                 <div className="border-border flex items-center justify-between border-t pt-3">
                     <IconText
@@ -143,7 +180,7 @@ export const SchoolCard = ({ school, selectedCategory }: SchoolCardProps) => {
                                 od{' '}
                             </span>
                             <span className="text-primary font-bold">
-                                {formatMoney(course.basePrice)}
+                                {formatMoney(getCourseLowestPrice(course))}
                             </span>
                         </div>
                     )}

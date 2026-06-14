@@ -4,6 +4,7 @@ import { createPaginationLoader } from '@/lib/pagination';
 
 export const loadDrivingSchoolsSearchParams = createPaginationLoader({
     kategoria: parseAsString.withDefault(''),
+    trybKursu: parseAsString.withDefault(''),
     nazwa: parseAsString.withDefault(''),
     miasto: parseAsString.withDefault(''),
     latitude: parseAsString.withDefault(''),

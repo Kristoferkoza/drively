@@ -30,7 +30,7 @@ export const CourseOfferExtrasFields = ({
     return (
         <FormSection
             title="Dodatki kursu"
-            description="Dodaj jazdy dodatkowe, materiały lub pakiety rozszerzone."
+            description="Dodaj jazdy dodatkowe, badania, materiały lub inne usługi doliczane do kursu."
             headerAction={
                 <Button
                     type="button"

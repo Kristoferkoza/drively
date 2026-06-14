@@ -1,6 +1,6 @@
 import type { LicenseCategoryCode } from '@/lib/category';
 
-import type { Course } from './schemas';
+import type { Course, CourseVariant } from './schemas';
 
 export const pickCourse = (
     courses: Course[],
@@ -12,8 +12,27 @@ export const pickCourse = (
         return courses.find((c) => c.category === selectedCategory) ?? null;
     }
 
-    return courses.reduce<Course>(
-        (min, c) => (c.basePrice < min.basePrice ? c : min),
-        courses[0],
+    return courses.reduce<Course>((min, c) => {
+        const coursePrice = getCourseLowestPrice(c);
+        const minPrice = getCourseLowestPrice(min);
+
+        return coursePrice < minPrice ? c : min;
+    }, courses[0]);
+};
+
+export const getDefaultCourseVariant = (
+    course: Course,
+): CourseVariant | null => {
+    if (!course.variants.length) return null;
+
+    return (
+        course.variants.find((variant) => variant.isDefault) ??
+        course.variants[0]
     );
+};
+
+export const getCourseLowestPrice = (course: Course) => {
+    const variantPrices = course.variants.map((variant) => variant.price);
+
+    return Math.min(course.basePrice, ...variantPrices);
 };

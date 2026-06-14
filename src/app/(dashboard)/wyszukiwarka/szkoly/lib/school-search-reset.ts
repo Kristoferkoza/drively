@@ -42,6 +42,7 @@ export const getSheetFiltersResetPatch = (
 export const getAllSchoolFiltersResetPatch = (): SchoolSearchQueryPatch => ({
     nazwa: null,
     kategoria: null,
+    trybKursu: null,
     sortowanie: DEFAULT_SCHOOL_SEARCH_SORTING,
     miasto: null,
     latitude: null,

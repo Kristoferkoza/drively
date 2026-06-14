@@ -9,6 +9,7 @@ export interface ActiveFilterChip {
 export interface SchoolSearchFilters {
     nazwa: string;
     kategoria: string;
+    trybKursu: string;
     sortowanie: string;
     miasto: string;
     latitude: string;
@@ -40,6 +41,7 @@ export interface SchoolSearchActions {
     requestLocation: () => void;
     setAvailableNow: (checked: boolean) => void;
     setCategoryName: (value: string | null) => void;
+    setCourseMode: (value: string | null) => void;
     setCity: (value: string | null) => void;
     setInstallments: (checked: boolean) => void;
     setMinPassRate: (value: string | null) => void;

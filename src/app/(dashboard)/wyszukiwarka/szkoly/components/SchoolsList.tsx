@@ -2,12 +2,13 @@
 
 import { useTransition } from 'react';
 
-import { parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 
 import { CATEGORY_VALUES, type LicenseCategory } from '@/lib/category';
+import { searchRoutes } from '@/lib/routes';
 
 import type { DrivingSchool } from '../lib/schemas';
 import { SchoolCard } from './SchoolCard';
@@ -34,6 +35,14 @@ export const SchoolsList = ({
         }),
     );
 
+    const [courseMode] = useQueryState(
+        'trybKursu',
+        parseAsString.withOptions({
+            shallow: false,
+            startTransition,
+        }),
+    );
+
     return (
         <>
             <SchoolListFilters
@@ -41,17 +50,23 @@ export const SchoolsList = ({
                 startTransition={startTransition}
             />
 
-            {schools.length === 0 ? (
+            {!categoryName ? (
+                <EmptyState
+                    title="Wybierz kategorię kursu"
+                    description="Najpierw wskaż kategorię prawa jazdy, żeby porównać właściwe ceny, warianty kursów i wymagania formalne."
+                    action={
+                        <EmptyStateAction href={searchRoutes.categoryPicker.format()}>
+                            Wybierz kategorię
+                        </EmptyStateAction>
+                    }
+                />
+            ) : schools.length === 0 ? (
                 <EmptyState
                     title="Nie znaleźliśmy pasujących szkół"
-                    description={
-                        categoryName
-                            ? `Brak aktywnych, zweryfikowanych ofert dla kategorii ${categoryName}.`
-                            : 'Zmień filtry albo spróbuj wpisać inne miasto.'
-                    }
+                    description={`Brak aktywnych, zweryfikowanych ofert dla kategorii ${categoryName}.`}
                     action={
                         <EmptyStateAction onClick={() => setCategoryName(null)}>
-                            Wyczyść kategorię
+                            Zmień kategorię
                         </EmptyStateAction>
                     }
                 />
@@ -62,16 +77,19 @@ export const SchoolsList = ({
                             key={school.uuid}
                             school={school}
                             selectedCategory={categoryName}
+                            selectedCourseMode={courseMode}
                         />
                     ))}
                 </div>
             )}
 
-            <Pagination
-                totalItems={totalCount}
-                pending={pending}
-                startTransition={startTransition}
-            />
+            {categoryName && (
+                <Pagination
+                    totalItems={totalCount}
+                    pending={pending}
+                    startTransition={startTransition}
+                />
+            )}
         </>
     );
 };

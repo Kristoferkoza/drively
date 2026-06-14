@@ -9,7 +9,7 @@ import { Form } from '@/components/ui/form';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 
-import type { SchoolCourse } from '../../lib/schemas';
+import type { CourseVariant, SchoolCourse } from '../../lib/schemas';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
 import { CoursePromotionCodeCard } from './CoursePromotionCodeCard';
@@ -25,6 +25,8 @@ interface CourseCheckoutProps {
     category: LicenseCategoryCode;
     selectedInstructorUuid: string | null;
     selectedExtraUuids: string[];
+    selectedVariant: CourseVariant | null;
+    selectedVariantUuid: string | null;
 }
 
 export const CourseCheckout = ({
@@ -32,6 +34,8 @@ export const CourseCheckout = ({
     category,
     selectedInstructorUuid,
     selectedExtraUuids,
+    selectedVariant,
+    selectedVariantUuid,
 }: CourseCheckoutProps) => {
     const form = useForm<CourseCheckoutInput>({
         resolver: zodResolver(courseCheckoutSchema),
@@ -52,6 +56,7 @@ export const CourseCheckout = ({
             course,
             selectedInstructorUuid,
             selectedExtraUuids,
+            selectedVariant,
         });
 
     const {
@@ -69,6 +74,7 @@ export const CourseCheckout = ({
         courseUuid: course.uuid,
         selectedInstructorUuid,
         selectedExtraUuids,
+        selectedVariantUuid,
     });
 
     const canProceed = acceptedTerms === true && acceptedPolicy === true;
@@ -95,6 +101,7 @@ export const CourseCheckout = ({
                     category={category}
                     selectedInstructorUuid={selectedInstructorUuid}
                     selectedExtraUuids={selectedExtraUuids}
+                    selectedVariantUuid={selectedVariantUuid}
                 />
 
                 <OrderSummaryCard
@@ -102,6 +109,7 @@ export const CourseCheckout = ({
                     category={category}
                     selectedExtras={selectedExtras}
                     selectedInstructorName={selectedInstructorName}
+                    selectedVariant={selectedVariant}
                     totalPrice={totalPrice}
                 />
 
