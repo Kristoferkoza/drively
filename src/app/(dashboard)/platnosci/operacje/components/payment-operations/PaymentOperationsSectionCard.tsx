@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ExternalLink } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,12 +35,10 @@ export const PaymentOperationsSectionCard = ({
             <CardHeader className="gap-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
-                        <CardTitle className="flex items-center gap-2">
-                            <Icon
-                                className="size-5 shrink-0"
-                                aria-hidden="true"
-                            />
-                            {section.title}
+                        <CardTitle>
+                            <IconText icon={Icon} iconTone="default">
+                                {section.title}
+                            </IconText>
                         </CardTitle>
                         <CardDescription>{section.description}</CardDescription>
                     </div>

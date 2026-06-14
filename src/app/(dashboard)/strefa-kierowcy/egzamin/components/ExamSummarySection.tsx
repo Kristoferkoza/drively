@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { CalendarCheck2 } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -31,13 +32,9 @@ export const ExamSummarySection = ({
         />
         <Card>
             <CardHeader className="space-y-2">
-                <div className="flex items-center gap-2">
-                    <CalendarCheck2
-                        className="text-primary size-5 shrink-0"
-                        aria-hidden="true"
-                    />
+                <IconText icon={CalendarCheck2} iconTone="primary">
                     <h2 className="text-lg font-bold">Ostatni tydzień</h2>
-                </div>
+                </IconText>
             </CardHeader>
             <CardContent className="space-y-3">
                 <p className="text-muted-foreground text-sm">

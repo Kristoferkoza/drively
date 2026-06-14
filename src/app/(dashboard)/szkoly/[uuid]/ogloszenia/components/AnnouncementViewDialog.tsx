@@ -2,6 +2,7 @@
 
 import { Calendar, Pin, User } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import {
     Dialog,
     DialogContent,
@@ -35,29 +36,22 @@ export const AnnouncementViewDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
             <DialogHeader>
-                <div className="flex items-center gap-2">
-                    {item.pinned && (
-                        <Pin
-                            className="text-destructive size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    )}
+                {item.pinned ? (
+                    <IconText icon={Pin} iconTone="danger" size="sm">
+                        <DialogTitle>{item.title}</DialogTitle>
+                    </IconText>
+                ) : (
                     <DialogTitle>{item.title}</DialogTitle>
-                </div>
+                )}
 
                 <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
-                    <span className="inline-flex items-center gap-1">
-                        <Calendar
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
+                    <IconText as="span" icon={Calendar} size="sm">
                         {formatDate(item.date)}
-                    </span>
+                    </IconText>
 
-                    <span className="inline-flex items-center gap-1">
-                        <User className="size-4 shrink-0" aria-hidden="true" />
+                    <IconText as="span" icon={User} size="sm">
                         {item.authorName}
-                    </span>
+                    </IconText>
 
                     {item.editedAt && (
                         <span className="italic">

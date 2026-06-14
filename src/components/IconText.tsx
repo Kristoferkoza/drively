@@ -20,6 +20,7 @@ type IconTextIconTone =
     | 'success'
     | 'warning'
     | 'danger';
+type IconTextIconPosition = 'start' | 'end';
 
 interface IconTextProps extends HTMLAttributes<HTMLElement> {
     as?: IconTextElement;
@@ -29,6 +30,7 @@ interface IconTextProps extends HTMLAttributes<HTMLElement> {
     align?: IconTextAlign;
     size?: IconTextSize;
     iconTone?: IconTextIconTone;
+    iconPosition?: IconTextIconPosition;
     showBackground?: boolean;
     bgColor?: BgIconColor;
     bgSize?: BgIconSize;
@@ -100,6 +102,7 @@ export const IconText = ({
     align = 'center',
     size = 'md',
     iconTone = 'muted',
+    iconPosition = 'start',
     showBackground = false,
     bgColor = 'blue',
     bgSize,
@@ -107,59 +110,65 @@ export const IconText = ({
     children,
     className,
     ...props
-}: IconTextProps) => (
-    <Component
-        className={cn(
-            'flex min-w-0',
-            getGapClassName(size),
-            align === 'center' && 'items-center',
-            align === 'start' && 'items-start',
-            className,
-        )}
-        {...props}
-    >
-        {Icon ? (
-            showBackground ? (
-                <BgIcon
-                    icon={Icon}
-                    color={bgColor}
-                    size={bgSize}
-                    iconClassName={iconClassName}
-                />
-            ) : (
-                <Icon
-                    className={cn(
-                        getIconSizeClassName(size),
-                        'shrink-0',
-                        getIconToneClassName(iconTone),
-                        iconClassName,
-                    )}
-                    aria-hidden="true"
-                />
-            )
+}: IconTextProps) => {
+    const iconElement = Icon ? (
+        showBackground ? (
+            <BgIcon
+                icon={Icon}
+                color={bgColor}
+                size={bgSize}
+                iconClassName={iconClassName}
+            />
         ) : (
-            <span
+            <Icon
                 className={cn(
                     getIconSizeClassName(size),
                     'shrink-0',
+                    getIconToneClassName(iconTone),
                     iconClassName,
                 )}
                 aria-hidden="true"
             />
-        )}
+        )
+    ) : (
+        <span
+            className={cn(
+                getIconSizeClassName(size),
+                'shrink-0',
+                iconClassName,
+            )}
+            aria-hidden="true"
+        />
+    );
 
-        {childrenAsText ? (
-            <span
-                className={cn(
-                    'min-w-0 wrap-break-word',
-                    getTextSizeClassName(size),
-                    textClassName,
-                )}
-            >
-                {children}
-            </span>
-        ) : (
-            children
-        )}
-    </Component>
-);
+    const content = childrenAsText ? (
+        <span
+            className={cn(
+                'min-w-0 wrap-break-word',
+                getTextSizeClassName(size),
+                textClassName,
+            )}
+        >
+            {children}
+        </span>
+    ) : (
+        children
+    );
+
+    return (
+        <Component
+            className={cn(
+                'flex min-w-0',
+                getGapClassName(size),
+                align === 'center' && 'items-center',
+                align === 'start' && 'items-start',
+                className,
+            )}
+            {...props}
+        >
+            {iconPosition === 'start' && iconElement}
+            {content}
+            {iconPosition === 'end' && iconElement}
+        </Component>
+    );
+};

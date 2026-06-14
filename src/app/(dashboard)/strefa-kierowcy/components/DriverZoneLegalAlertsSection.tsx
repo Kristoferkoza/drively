@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AlertTriangle, ArrowRight, CalendarClock } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -66,16 +67,16 @@ export const DriverZoneLegalAlertsSection = ({
                             </div>
 
                             {post.legalAlertExpiresAt && (
-                                <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                                    <CalendarClock
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
+                                <IconText
+                                    icon={CalendarClock}
+                                    size="sm"
+                                    className="text-muted-foreground"
+                                >
                                     <span>
                                         Widoczny do{' '}
                                         {formatDate(post.legalAlertExpiresAt)}
                                     </span>
-                                </div>
+                                </IconText>
                             )}
 
                             <Button asChild size="sm" variant="outline">

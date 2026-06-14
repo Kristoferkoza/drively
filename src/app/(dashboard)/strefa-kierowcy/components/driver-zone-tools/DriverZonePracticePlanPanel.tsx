@@ -1,6 +1,7 @@
 import { HelpCircle, ListChecks, Route } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -105,13 +106,14 @@ const DriverZonePracticePlanPanel = ({
                 <CardContent className="space-y-4">
                     {selectedTopics.map((topic) => (
                         <div key={topic.id} className="rounded-xl border p-4">
-                            <div className="mb-3 flex items-center gap-2">
-                                <ListChecks
-                                    className="text-primary size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
+                            <IconText
+                                icon={ListChecks}
+                                iconTone="primary"
+                                size="sm"
+                                className="mb-3"
+                            >
                                 <h3 className="font-bold">{topic.label}</h3>
-                            </div>
+                            </IconText>
                             <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm">
                                 {topic.questions.map((question) => (
                                     <li key={question}>{question}</li>

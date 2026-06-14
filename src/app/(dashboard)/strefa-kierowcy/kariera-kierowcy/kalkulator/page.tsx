@@ -12,6 +12,7 @@ import {
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -146,13 +147,9 @@ const CareerGoalChecklist = ({
 }) => (
     <Card>
         <CardHeader className="space-y-3">
-            <div className="flex items-center gap-2">
-                <Icon
-                    className="text-primary size-5 shrink-0"
-                    aria-hidden="true"
-                />
+            <IconText icon={Icon} iconTone="primary">
                 <CardTitle className="text-lg">{title}</CardTitle>
-            </div>
+            </IconText>
         </CardHeader>
         <CardContent>
             <ul className="space-y-3 text-sm">

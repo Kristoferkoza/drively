@@ -1,5 +1,6 @@
 import { LockKeyhole } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -35,9 +36,10 @@ export const TheoryCategoriesSection = ({
         {!hasTheoryAccess ? (
             <Card>
                 <CardHeader className="gap-1">
-                    <CardTitle className="flex items-center gap-2">
-                        <LockKeyhole className="text-primary size-5 shrink-0" />
-                        Kategorie są częścią płatnego modułu teorii
+                    <CardTitle>
+                        <IconText icon={LockKeyhole} iconTone="primary">
+                            Kategorie są częścią płatnego modułu teorii
+                        </IconText>
                     </CardTitle>
                     <CardDescription>
                         Darmowy plan zostawia 1 egzamin próbny dziennie. Nauka

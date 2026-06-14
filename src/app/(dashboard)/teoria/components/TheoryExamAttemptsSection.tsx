@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { CalendarClock, ClipboardList, Trophy } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -104,9 +105,10 @@ export const TheoryExamAttemptsSection = ({
             )}
         >
             <CardHeader className="gap-1">
-                <CardTitle className="flex items-center gap-2">
-                    <Trophy className="text-primary size-5 shrink-0" />
-                    Ostatnie podejścia
+                <CardTitle>
+                    <IconText icon={Trophy} iconTone="primary">
+                        Ostatnie podejścia
+                    </IconText>
                 </CardTitle>
                 <CardDescription>{description}</CardDescription>
             </CardHeader>

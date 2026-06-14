@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -24,13 +25,9 @@ export const ModerationAttentionSignalsCard = ({
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
             <div className="space-y-1 rounded-lg border p-3">
-                <div className="flex items-center gap-2">
-                    <AlertTriangle
-                        className="text-muted-foreground size-4"
-                        aria-hidden="true"
-                    />
+                <IconText icon={AlertTriangle} size="sm">
                     <p className="font-bold">Najstarsze oczekujące</p>
-                </div>
+                </IconText>
                 <p className="text-muted-foreground">
                     {getOldestPendingSubmissionLabel(
                         stats.oldestPendingSubmissionCreatedAt,
@@ -55,13 +52,9 @@ export const ModerationAttentionSignalsCard = ({
                 </div>
             ) : (
                 <div className="space-y-1 rounded-lg border p-3">
-                    <div className="flex items-center gap-2">
-                        <CheckCircle2
-                            className="text-muted-foreground size-4"
-                            aria-hidden="true"
-                        />
+                    <IconText icon={CheckCircle2} size="sm">
                         <p className="font-bold">Brak otwartych zgłoszeń</p>
-                    </div>
+                    </IconText>
                     <p className="text-muted-foreground">
                         Aktualnie nie ma treści zgłoszonych przez użytkowników.
                     </p>

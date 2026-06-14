@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 
 interface TheoryProgressCardProps {
@@ -15,17 +16,15 @@ export const TheoryProgressCard = ({
         <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
             <div className="flex items-start justify-between">
                 <div className="flex-1 space-y-2">
-                    <div className="flex items-center gap-2">
-                        <div className="rounded-xl bg-blue-600/10 p-2">
-                            <BookOpen
-                                className="size-5 shrink-0 text-blue-600"
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <span className="text-sm font-bold text-gray-600">
-                            Przygotowanie do egzaminu
-                        </span>
-                    </div>
+                    <IconText
+                        icon={BookOpen}
+                        showBackground
+                        bgColor="blue"
+                        textClassName="font-bold text-gray-600"
+                        childrenAsText
+                    >
+                        Przygotowanie do egzaminu
+                    </IconText>
 
                     <h3 className="text-xl font-bold text-gray-900">Teoria</h3>
 

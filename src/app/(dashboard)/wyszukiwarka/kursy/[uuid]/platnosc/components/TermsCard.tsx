@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { FileText } from 'lucide-react';
 import type { Control } from 'react-hook-form';
 
+import { IconText } from '@/components/IconText';
 import { CheckboxFormField } from '@/components/form-fields';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -15,9 +16,10 @@ interface TermsCardProps {
 export const TermsCard = ({ control }: TermsCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-                <FileText className="size-4 shrink-0" aria-hidden="true" />
-                Warunki zapisu
+            <CardTitle>
+                <IconText icon={FileText} size="sm">
+                    Warunki zapisu
+                </IconText>
             </CardTitle>
         </CardHeader>
 

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ChevronRight, Star } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { IconText } from '@/components/IconText';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,9 +51,10 @@ export const SchoolReviewsCard = ({
         <Card>
             <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2">
-                        <Star className="size-4 shrink-0" aria-hidden="true" />
-                        Opinie kursantów
+                    <CardTitle>
+                        <IconText icon={Star} size="sm">
+                            Opinie kursantów
+                        </IconText>
                     </CardTitle>
                     <span className="text-muted-foreground text-sm">
                         {formatReviewsCount(reviewCount)}

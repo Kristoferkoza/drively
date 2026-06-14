@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 interface DriverZoneMetricCardProps {
@@ -17,15 +18,17 @@ export const DriverZoneMetricCard = ({
 }: DriverZoneMetricCardProps) => (
     <Card>
         <CardHeader className="space-y-1">
-            <div className="flex items-center gap-2">
-                {Icon && (
-                    <Icon
-                        className="text-primary size-5 shrink-0"
-                        aria-hidden="true"
-                    />
-                )}
+            {Icon ? (
+                <IconText
+                    icon={Icon}
+                    iconTone="primary"
+                    className="text-muted-foreground"
+                >
+                    <p className="text-sm">{label}</p>
+                </IconText>
+            ) : (
                 <p className="text-muted-foreground text-sm">{label}</p>
-            </div>
+            )}
             <p className="text-3xl font-bold">{value}</p>
         </CardHeader>
         <CardContent>

@@ -5,6 +5,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { BgIcon, type BgIconColor, type BgIconSize } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import {
     Card,
     CardContent,
@@ -146,15 +147,18 @@ const CardInner = ({
                     {headerRight
                         ? headerRight
                         : clickable && (
-                              <span className="text-muted-foreground group-hover:text-primary inline-flex items-center gap-1 text-sm transition-all duration-200 group-hover:translate-x-1">
+                              <IconText
+                                  as="span"
+                                  icon={ChevronRightIcon}
+                                  iconPosition="end"
+                                  size="sm"
+                                  iconClassName="group-hover:text-primary"
+                                  className="text-muted-foreground group-hover:text-primary inline-flex transition-all duration-200 group-hover:translate-x-1"
+                              >
                                   <span className="hidden md:flex">
                                       {actionLabel ?? 'Szczegóły'}
                                   </span>
-                                  <ChevronRightIcon
-                                      className="size-4 shrink-0"
-                                      aria-hidden="true"
-                                  />
-                              </span>
+                              </IconText>
                           )}
                 </div>
             </div>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -26,13 +27,17 @@ export const DriverZoneHubCard = ({ section }: DriverZoneHubCardProps) => (
             </CardHeader>
 
             <CardContent>
-                <span className="text-primary inline-flex items-center gap-2 text-sm font-bold">
+                <IconText
+                    as="span"
+                    icon={ArrowRight}
+                    iconPosition="end"
+                    iconTone="primary"
+                    size="sm"
+                    iconClassName="transition-transform group-hover:translate-x-1"
+                    className="text-primary inline-flex font-bold"
+                >
                     {section.actionLabel}
-                    <ArrowRight
-                        className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                    />
-                </span>
+                </IconText>
             </CardContent>
         </Card>
     </Link>

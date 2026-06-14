@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { BadgeCheck, ExternalLink } from 'lucide-react';
 
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -19,13 +20,9 @@ const FormalityGlossaryCard = ({ item }: FormalityGlossaryCardProps) => (
     <Card>
         <CardHeader className="space-y-2">
             <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2">
-                    <BadgeCheck
-                        className="text-primary size-4 shrink-0"
-                        aria-hidden="true"
-                    />
+                <IconText icon={BadgeCheck} iconTone="primary" size="sm">
                     <h3 className="font-bold">{item.term}</h3>
-                </div>
+                </IconText>
                 {item.category ? (
                     <Badge variant="secondary" className="shrink-0">
                         {item.category}
