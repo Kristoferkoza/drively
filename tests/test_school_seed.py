@@ -13,6 +13,7 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseExtra,
     SchoolCourseOffer,
+    SchoolCourseVariant,
     SchoolInstructor,
     SchoolReview,
     SchoolVehicle,
@@ -94,6 +95,11 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
         status="PUBLIC",
         comment="",
     ).exists()
+    assert SchoolCourseVariant.objects.filter(
+        course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        is_default=True,
+        is_active=True,
+    ).count() >= active_offers.count()
     assert SchoolCourseExtra.objects.filter(
         course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         is_active=False,
@@ -208,6 +214,10 @@ def test_seed_school_course_offers_supports_public_search_variants():
             "sortowanie": "distance",
         },
     )
+    express_response = client.get(
+        "/api/v1/schools/search/",
+        {"kategoria": "B", "trybKursu": "EXPRESS"},
+    )
     inactive_response = client.get(
         "/api/v1/schools/search/",
         {"nazwa": "Archiwalny"},
@@ -238,6 +248,15 @@ def test_seed_school_course_offers_supports_public_search_variants():
     assert distance_response.data["items"][0]["distanceKm"] == 0
     assert distance_response.data["items"][0]["location"]["googleMapsUrl"]
 
+    assert express_response.status_code == 200
+    assert express_response.data["totalCount"] >= 1
+    assert any(
+        variant["variantType"] == "EXPRESS"
+        for item in express_response.data["items"]
+        for course in item["courses"]
+        for variant in course["variants"]
+    )
+
     assert inactive_response.status_code == 200
     assert inactive_response.data["totalCount"] == 0
 
@@ -264,7 +283,18 @@ def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_
             flat=True,
         )
     ) == {"A1", "A2", "A", "B", "B+E"}
-    assert autowera.course_offers.get(category__code="B").base_price == 4800
+    autowera_b_offer = autowera.course_offers.get(category__code="B")
+    assert autowera_b_offer.base_price == 4800
+    assert autowera_b_offer.variants.filter(variant_type="STANDARD", price=4800).exists()
+    assert autowera_b_offer.variants.filter(variant_type="EXTENDED", price=6200).exists()
+    assert autowera_b_offer.variants.filter(variant_type="EXPRESS", price=5300).exists()
+    assert autowera_b_offer.variants.filter(variant_type="INDIVIDUAL", price=5500).exists()
+    assert autowera_b_offer.variants.filter(variant_type="AUTOMATIC", price=5000).exists()
+    assert autowera_b_offer.variants.filter(
+        variant_type="REFRESHER",
+        price=160,
+        practice_hours=1,
+    ).exists()
     assert autowera.course_offers.get(category__code="B+E").practice_hours == 15
     assert SchoolVehicle.objects.filter(school=autowera, brand="Suzuki").count() == 2
     assert SchoolVehicle.objects.filter(school=autowera, brand="Yamaha").count() == 2

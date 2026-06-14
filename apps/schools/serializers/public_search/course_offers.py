@@ -1,5 +1,11 @@
-from ..common import SchoolCourseExtra, SchoolCourseOffer, SchoolInstructor, serializers
+from ..common import (
+    SchoolCourseExtra,
+    SchoolCourseOffer,
+    SchoolInstructor,
+    serializers,
+)
 from .common import build_public_offer_requirements
+from .list import PublicCourseVariantPreviewSerializer
 
 
 class PublicCourseExtraSerializer(serializers.ModelSerializer):
@@ -32,6 +38,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     price = serializers.IntegerField(source="base_price")
     schoolUuid = serializers.UUIDField(source="school.uuid")
     courseExtras = serializers.SerializerMethodField()
+    variants = serializers.SerializerMethodField()
     instructors = serializers.SerializerMethodField()
     requirements = serializers.SerializerMethodField()
 
@@ -45,6 +52,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "practiceHours",
             "price",
             "schoolUuid",
+            "variants",
             "courseExtras",
             "instructors",
             "requirements",
@@ -53,6 +61,10 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     def get_courseExtras(self, offer):
         extras = offer.extras.filter(is_active=True)
         return PublicCourseExtraSerializer(extras, many=True).data
+
+    def get_variants(self, offer):
+        variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
+        return PublicCourseVariantPreviewSerializer(variants, many=True).data
 
     def get_instructors(self, offer):
         instructors = [

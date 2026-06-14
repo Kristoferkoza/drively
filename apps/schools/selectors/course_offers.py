@@ -11,4 +11,4 @@ def active_course_offers():
         accepts_enrollments=True,
         category__is_active=True,
         school__is_active=True,
-    ).select_related("category", "school")
+    ).select_related("category", "school").prefetch_related("variants")

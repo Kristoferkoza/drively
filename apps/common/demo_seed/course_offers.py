@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from apps.schools.models import CourseOfferVariantType
+
 COMMON_EXTRAS = [
     {
         "name": "Dodatkowa godzina jazdy",
@@ -93,6 +95,33 @@ TRAM_EXTRAS = [
 ]
 
 
+def course_variant(
+    variant_type: CourseOfferVariantType | str,
+    name: str,
+    price: int,
+    *,
+    description: str = "",
+    theory_hours: int | None = None,
+    practice_hours: int | None = None,
+    sort_order: int = 0,
+    is_default: bool = False,
+    is_active: bool = True,
+    accepts_enrollments: bool = True,
+) -> dict[str, Any]:
+    return {
+        "variant_type": variant_type.value if hasattr(variant_type, "value") else str(variant_type),
+        "name": name,
+        "description": description,
+        "price": price,
+        "theory_hours": theory_hours,
+        "practice_hours": practice_hours,
+        "sort_order": sort_order,
+        "is_default": is_default,
+        "is_active": is_active,
+        "accepts_enrollments": accepts_enrollments,
+    }
+
+
 def offer(
     category: str,
     name: str,
@@ -101,6 +130,7 @@ def offer(
     theory_hours: int = 30,
     practice_hours: int = 30,
     installments_available: bool = True,
+    variants: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     return {
         "category": category,
@@ -109,4 +139,5 @@ def offer(
         "theory_hours": theory_hours,
         "practice_hours": practice_hours,
         "installments_available": installments_available,
+        "variants": variants,
     }

@@ -1,10 +1,32 @@
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
-from ..common import DrivingSchool, SchoolCourseOffer, serializers
+from ..common import DrivingSchool, SchoolCourseOffer, SchoolCourseVariant, serializers
 from .common import (
     build_public_offer_requirements,
     build_public_school_distance,
     build_public_school_location,
 )
+
+
+class PublicCourseVariantPreviewSerializer(serializers.ModelSerializer):
+    variantType = serializers.CharField(source="variant_type")
+    theoryHours = serializers.IntegerField(source="theory_hours")
+    practiceHours = serializers.IntegerField(source="practice_hours")
+    isDefault = serializers.BooleanField(source="is_default")
+    acceptsEnrollments = serializers.BooleanField(source="accepts_enrollments")
+
+    class Meta:
+        model = SchoolCourseVariant
+        fields = (
+            "uuid",
+            "variantType",
+            "name",
+            "description",
+            "price",
+            "theoryHours",
+            "practiceHours",
+            "isDefault",
+            "acceptsEnrollments",
+        )
 
 
 class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
@@ -14,6 +36,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     practiceHours = serializers.IntegerField(source="practice_hours")
     installmentsAvailable = serializers.BooleanField(source="installments_available")
     requirements = serializers.SerializerMethodField()
+    variants = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -24,11 +47,16 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "theoryHours",
             "practiceHours",
             "installmentsAvailable",
+            "variants",
             "requirements",
         )
 
     def get_requirements(self, offer):
         return build_public_offer_requirements(self, offer)
+
+    def get_variants(self, offer):
+        variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
+        return PublicCourseVariantPreviewSerializer(variants, many=True).data
 
 
 class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
@@ -100,5 +128,6 @@ class DrivingSchoolSearchResponseSerializer(serializers.Serializer):
 __all__ = [
     "DrivingSchoolSearchResponseSerializer",
     "PublicCourseOfferPreviewSerializer",
+    "PublicCourseVariantPreviewSerializer",
     "PublicDrivingSchoolSearchSerializer",
 ]

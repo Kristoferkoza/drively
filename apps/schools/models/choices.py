@@ -41,6 +41,22 @@ class VehicleTransmission(models.TextChoices):
     AUTOMATIC = "AUTOMATIC", "Automatyczna"
 
 
+class CourseOfferVariantType(models.TextChoices):
+    STANDARD = "STANDARD", "Standardowy"
+    E_LEARNING = "E_LEARNING", "E-learning"
+    WEEKEND = "WEEKEND", "Weekendowy"
+    MORNING = "MORNING", "Poranny"
+    AFTERNOON = "AFTERNOON", "Popołudniowy"
+    EVENING = "EVENING", "Wieczorowy"
+    EXPRESS = "EXPRESS", "Ekspresowy"
+    INDIVIDUAL = "INDIVIDUAL", "Indywidualny"
+    EXTENDED = "EXTENDED", "Rozszerzony"
+    AUTOMATIC = "AUTOMATIC", "Automat"
+    LANGUAGE = "LANGUAGE", "Językowy"
+    PRACTICE_ONLY = "PRACTICE_ONLY", "Tylko praktyka"
+    REFRESHER = "REFRESHER", "Jazdy doszkalające"
+
+
 class CourseDocumentType(models.TextChoices):
     PKK = "PKK", "Profil Kandydata na Kierowcę"
     MEDICAL_CERTIFICATE = "MEDICAL_CERTIFICATE", "Orzeczenie lekarskie"

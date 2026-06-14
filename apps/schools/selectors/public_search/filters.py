@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from ...models import CourseOfferVariantType
+
 PUBLIC_SCHOOL_SORT_VALUES = {"rating", "price", "pass_rate", "distance"}
 
 
@@ -17,6 +19,7 @@ class CourseOfferFilters:
     installments_available: bool
     min_practice_hours: int | None
     available_now: bool
+    variant_type: str | None
 
 
 @dataclass(frozen=True)
@@ -96,6 +99,16 @@ def parse_boolean(value):
     return value == "true"
 
 
+def parse_course_variant_type(value):
+    if not value:
+        return None
+    normalized = str(value).strip().upper().replace("-", "_")
+    valid_values = {choice.value for choice in CourseOfferVariantType}
+    if normalized not in valid_values:
+        return None
+    return normalized
+
+
 def get_location_filter(query_params):
     latitude = parse_coordinate(
         query_params.get("latitude"),
@@ -125,6 +138,9 @@ def get_course_filters(query_params):
         installments_available=parse_boolean(query_params.get("raty")),
         min_practice_hours=parse_positive_int(query_params.get("minGodzinPraktyki")),
         available_now=parse_boolean(query_params.get("dostepneTeraz")),
+        variant_type=parse_course_variant_type(
+            query_params.get("trybKursu") or query_params.get("courseMode")
+        ),
     )
 
 
@@ -171,6 +187,12 @@ def apply_course_offer_filters(offers_queryset, course_filters):
         offers_queryset = offers_queryset.filter(
             practice_hours__gte=course_filters.min_practice_hours
         )
+    if course_filters.variant_type is not None:
+        offers_queryset = offers_queryset.filter(
+            variants__variant_type=course_filters.variant_type,
+            variants__is_active=True,
+            variants__accepts_enrollments=True,
+        ).distinct()
     return offers_queryset
 
 

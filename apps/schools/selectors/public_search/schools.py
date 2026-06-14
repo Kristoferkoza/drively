@@ -115,6 +115,7 @@ def get_public_driving_school_detail_queryset():
         DrivingSchool.objects.filter(is_active=True)
     ).prefetch_related(
         "course_offers__category",
+        "course_offers__variants",
         "instructors",
         "vehicles__license_category",
         "reviews__category",

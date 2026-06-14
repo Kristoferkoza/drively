@@ -20,11 +20,12 @@ Supported query params:
 - `minGodzinPraktyki` - minimum number of practical course hours on a matching offer.
 - `tylkoZweryfikowane=true` - keeps only registry-verified driving schools.
 - `dostepneTeraz=true` - keeps only offers whose license-category requirements allow the authenticated student to start the course today.
+- `trybKursu` / `courseMode` - filters to offers with an active public course variant, for example `STANDARD`, `E_LEARNING`, `WEEKEND`, `EXPRESS`, `INDIVIDUAL`, `EXTENDED`, `AUTOMATIC`, `PRACTICE_ONLY` or `REFRESHER`.
 - `sortowanie` / `sort` - `rating`, `price`, `pass_rate` or `distance`; distance sorting requires valid coordinates and defaults back to rating otherwise.
 - `limit` - number of rows returned for the current page; defaults to `10`.
 - `offset` - zero-based row offset; defaults to `0`.
 
-The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows. Course-level filters narrow the prefetched `courses` array to matching offers, so cards can display the price, installment and practice-hour data that made a school match. When coordinates are provided, schools without saved latitude/longitude are excluded from distance-based results. Each returned school includes `location` with `latitude`, `longitude` and `googleMapsUrl` when precise coordinates are available. `distanceKm` is returned only for location-based searches.
+The response keeps `totalCount` as the number of all matching schools before pagination and returns the current page in `items`. This lets the frontend render stable pagination controls while fetching only the visible rows. Course-level filters narrow the prefetched `courses` array to matching offers, so cards can display the price, installment, practice-hour and course-variant data that made a school match. When coordinates are provided, schools without saved latitude/longitude are excluded from distance-based results. Each returned school includes `location` with `latitude`, `longitude` and `googleMapsUrl` when precise coordinates are available. `distanceKm` is returned only for location-based searches.
 
 Public review lists use `GET /api/v1/schools/public/{school_uuid}/reviews/`. The endpoint returns only `PUBLIC` reviews, supports `rating`/`ocena`, `category`/`kategoria`, `search`/`szukaj`, `sortBy`/`sortowanie`, `limit` and `offset`, and includes rating/category summary counts for public charts.
 
@@ -59,7 +60,7 @@ reusable database writes live in `apps/schools/services/seed_course_offers.py` s
 the seed can grow without turning the command into another data file.
 
 Each active seeded school has a precise latitude/longitude pair for testing Google Maps links and radius filters. It also has multiple instructors, several active course offers
-with extras, a production-like fleet of roughly 10-20 vehicles and a generated
+with variants and extras, a production-like fleet of roughly 10-20 vehicles and a generated
 public review list whose size matches the public `reviewCount` shown on school
 cards. The seed keeps one inactive Warsaw school plus inactive offers, extras
 and instructors so public API filtering can be tested without adding schools

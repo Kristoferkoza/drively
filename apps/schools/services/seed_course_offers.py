@@ -32,6 +32,7 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseExtra,
     SchoolCourseOffer,
+    SchoolCourseVariant,
     SchoolInstructor,
     SchoolReview,
     SchoolReviewStatus,
@@ -170,6 +171,7 @@ def upsert_school_assets(
             },
         )
         offers_count += 1
+        upsert_course_variants(offer_object, offer_data)
         upsert_extras(offer_object, category.code)
 
     upsert_instructors(school, school_data["instructors"])
@@ -188,6 +190,88 @@ def upsert_school_assets(
         create_inactive_offer_variant(school, categories)
         create_inactive_instructor_variant(school)
     return offers_count
+
+
+def build_default_course_variant(offer_object: SchoolCourseOffer) -> dict[str, Any]:
+    return {
+        "variant_type": "STANDARD",
+        "name": "Standard",
+        "description": "Podstawowy wariant kursu dla tej kategorii.",
+        "price": offer_object.base_price,
+        "theory_hours": offer_object.theory_hours,
+        "practice_hours": offer_object.practice_hours,
+        "sort_order": 0,
+        "is_default": True,
+        "is_active": True,
+        "accepts_enrollments": offer_object.accepts_enrollments,
+    }
+
+
+def normalize_course_variant_data(
+    offer_object: SchoolCourseOffer,
+    variant_data: dict[str, Any],
+    *,
+    fallback_sort_order: int,
+) -> dict[str, Any]:
+    return {
+        "variant_type": variant_data.get("variant_type", "STANDARD"),
+        "name": variant_data["name"],
+        "description": variant_data.get("description", ""),
+        "price": variant_data.get("price", offer_object.base_price),
+        "theory_hours": variant_data.get("theory_hours") or offer_object.theory_hours,
+        "practice_hours": variant_data.get("practice_hours") or offer_object.practice_hours,
+        "sort_order": variant_data.get("sort_order", fallback_sort_order),
+        "is_default": variant_data.get("is_default", False),
+        "is_active": variant_data.get("is_active", True),
+        "accepts_enrollments": variant_data.get(
+            "accepts_enrollments",
+            offer_object.accepts_enrollments,
+        ),
+    }
+
+
+def upsert_course_variants(
+    offer_object: SchoolCourseOffer,
+    offer_data: dict[str, Any],
+) -> None:
+    variants_data = offer_data.get("variants")
+    if not variants_data:
+        variants_data = [build_default_course_variant(offer_object)]
+
+    normalized_variants = [
+        normalize_course_variant_data(
+            offer_object,
+            variant_data,
+            fallback_sort_order=index,
+        )
+        for index, variant_data in enumerate(variants_data)
+    ]
+    if not any(variant_data["is_default"] for variant_data in normalized_variants):
+        normalized_variants[0]["is_default"] = True
+
+    if any(variant_data["is_default"] for variant_data in normalized_variants):
+        offer_object.variants.update(is_default=False)
+
+    seen_ids = []
+    for variant_data in normalized_variants:
+        variant_object, _ = SchoolCourseVariant.objects.update_or_create(
+            course_offer=offer_object,
+            name=variant_data["name"],
+            defaults={
+                "variant_type": variant_data["variant_type"],
+                "description": variant_data["description"],
+                "price": variant_data["price"],
+                "theory_hours": variant_data["theory_hours"],
+                "practice_hours": variant_data["practice_hours"],
+                "sort_order": variant_data["sort_order"],
+                "is_default": variant_data["is_default"],
+                "is_active": variant_data["is_active"],
+                "accepts_enrollments": variant_data["accepts_enrollments"],
+            },
+        )
+        seen_ids.append(variant_object.id)
+
+    offer_object.variants.exclude(id__in=seen_ids).delete()
 
 
 def upsert_extras(offer_object: SchoolCourseOffer, category_code: str) -> None:

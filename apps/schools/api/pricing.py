@@ -20,7 +20,7 @@ class SchoolCourseOfferListCreateView(APIView):
         return (
             SchoolCourseOffer.objects.filter(school=school)
             .select_related("category")
-            .prefetch_related("extras")
+            .prefetch_related("variants", "extras")
             .order_by("category__display_order", "category__code", "base_price")
         )
 
@@ -42,7 +42,7 @@ class SchoolCourseOfferListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         offer = serializer.save()
         response_serializer = SchoolCourseOfferManagementSerializer(
-            SchoolCourseOffer.objects.select_related("category").prefetch_related("extras").get(
+            SchoolCourseOffer.objects.select_related("category").prefetch_related("variants", "extras").get(
                 pk=offer.pk
             )
         )
@@ -56,7 +56,7 @@ class SchoolCourseOfferDetailView(APIView):
         return get_object_or_404(
             SchoolCourseOffer.objects.filter(school=school)
             .select_related("category")
-            .prefetch_related("extras"),
+            .prefetch_related("variants", "extras"),
             uuid=offer_uuid,
         )
 
@@ -78,7 +78,7 @@ class SchoolCourseOfferDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         offer = serializer.save()
         response_serializer = SchoolCourseOfferManagementSerializer(
-            SchoolCourseOffer.objects.select_related("category").prefetch_related("extras").get(
+            SchoolCourseOffer.objects.select_related("category").prefetch_related("variants", "extras").get(
                 pk=offer.pk
             )
         )
@@ -111,7 +111,7 @@ class SchoolCourseOfferDeactivateView(APIView):
         offer.accepts_enrollments = False
         offer.save(update_fields=("is_active", "accepts_enrollments", "updated_at"))
         response_serializer = SchoolCourseOfferManagementSerializer(
-            SchoolCourseOffer.objects.select_related("category").prefetch_related("extras").get(
+            SchoolCourseOffer.objects.select_related("category").prefetch_related("variants", "extras").get(
                 pk=offer.pk
             )
         )
