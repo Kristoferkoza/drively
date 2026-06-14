@@ -78,3 +78,9 @@ Demo reviews include enough rows to exercise pagination, filters and rating dist
 ## Practical WORD pass rate
 
 Public school search and detail responses expose only the computed pass-rate percentage. The public API never exposes individual course exam attempts. The percentage is calculated from practical WORD `CourseExam` rows with final `PASSED` / `FAILED` statuses; scheduled and cancelled terms are excluded.
+
+## Wybór wariantu przy zapisie
+
+Zapisy na kurs przyjmują opcjonalne pole `selectedVariantUuid`. Jeżeli wariant jest aktywny, należy do wybranej oferty i przyjmuje zapisy, backend liczy płatność oraz wymagane godziny teorii/praktyki z wariantu. Bez wskazanego wariantu używany jest domyślny aktywny wariant oferty, a w ostateczności cena bazowa oferty.
+
+Dla kategorii B+E aplikacja pozwala rozpocząć szkolenie bez wcześniejszego zapisania posiadanej kat. B w profilu użytkownika. Kat. B pozostaje wymagana przed uzyskaniem uprawnień, ale nie blokuje samego zapisu na kurs w Drively.

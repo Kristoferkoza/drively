@@ -13,6 +13,10 @@ from ..reviews import SchoolReviewSerializer
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
     courseLabel = serializers.CharField(source="course_label", allow_blank=True)
     courseOfferUuid = serializers.UUIDField(source="course_offer.uuid", allow_null=True)
+    courseVariantUuid = serializers.UUIDField(
+        source="course_variant.uuid",
+        allow_null=True,
+    )
     selectedExtraUuids = serializers.JSONField(source="selected_extra_uuids")
     totalPrice = serializers.IntegerField(source="total_price")
     startedAt = serializers.DateField(source="started_at")
@@ -33,6 +37,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "category",
             "courseLabel",
             "courseOfferUuid",
+            "courseVariantUuid",
             "status",
             "school",
             "instructor",

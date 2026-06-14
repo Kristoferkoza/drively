@@ -13,6 +13,13 @@ class ExistingLicenseInfo:
     issued_at: date | None = None
 
 
+COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE = {"B+E"}
+
+
+def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
+    return category.code in COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE
+
+
 def add_years(value: date, years: int) -> date:
     try:
         return value.replace(year=value.year + years)
@@ -135,15 +142,27 @@ def build_eligibility(
 
     required_existing_category = category.requires_existing_license_category
     required_existing_years = category.existing_license_min_years
-    if required_existing_category and not has_existing_license_for_years(
-        existing_license,
-        required_existing_category,
-        required_existing_years,
-        today,
-    ):
-        status = "REQUIRES_EXISTING_LICENSE"
-        can_start_course = False
+    missing_existing_license = (
+        required_existing_category
+        and not has_existing_license_for_years(
+            existing_license,
+            required_existing_category,
+            required_existing_years,
+            today,
+        )
+    )
+    if missing_existing_license:
         can_obtain_license = False
+        if can_start_course_before_existing_license(category):
+            if status == "CAN_OBTAIN_LICENSE":
+                status = "CAN_START_COURSE"
+            legal_notes.append(
+                f"Kat. {required_existing_category} będzie wymagana przed uzyskaniem uprawnień, "
+                "ale nie blokuje rozpoczęcia szkolenia w tej kategorii."
+            )
+        else:
+            status = "REQUIRES_EXISTING_LICENSE"
+            can_start_course = False
 
     return {
         "status": status,

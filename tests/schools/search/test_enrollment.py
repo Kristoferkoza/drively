@@ -10,6 +10,7 @@ from apps.schools.models import (
     CoursePaymentStatus,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolCourseVariant,
     SchoolInstructor,
 )
 
@@ -201,3 +202,96 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
     payment = CoursePayment.objects.get(user=user)
     assert payment.status == CoursePaymentStatus.FAILED
     assert payment.enrollment is None
+
+
+def test_course_offer_enrollment_uses_selected_course_variant(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="wariant@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Wariant",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        name="Kurs B",
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    variant = SchoolCourseVariant.objects.create(
+        course_offer=offer,
+        variant_type="EXPRESS",
+        name="Kurs B ekspresowy",
+        price=5300,
+        theory_hours=30,
+        practice_hours=30,
+        is_default=False,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedVariantUuid": str(variant.uuid),
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    assert enrollment.course_variant == variant
+    assert enrollment.course_label == "Kurs B · Kurs B ekspresowy"
+    assert enrollment.total_price == 5300
+    assert enrollment.theory_required == 30
+    assert enrollment.practice_required == 30
+    assert response.data["totalPrice"] == 5300
+    assert response.data["enrollment"]["courseVariantUuid"] == str(variant.uuid)
+
+
+def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="be@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_be = LicenseCategory.objects.get(code="B+E")
+    school = DrivingSchool.objects.create(
+        name="OSK Przyczepa",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_be,
+        name="Kurs B+E",
+        base_price=2800,
+        theory_hours=0,
+        practice_hours=15,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtraUuids": [],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    assert enrollment.category == "B+E"
+    assert enrollment.total_price == 2800

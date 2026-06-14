@@ -19,7 +19,15 @@ def get_user_course_enrollments(user):
 
     return (
         CourseEnrollment.objects.filter(user=user)
-        .select_related("school", "payment", "course_offer", "course_offer__category", "review", "review__category")
+        .select_related(
+            "school",
+            "payment",
+            "course_offer",
+            "course_offer__category",
+            "course_variant",
+            "review",
+            "review__category",
+        )
         .prefetch_related(
             Prefetch(
                 "driving_lessons",
@@ -43,7 +51,14 @@ def get_user_course_enrollments(user):
 def get_school_student_enrollments(school):
     return (
         CourseEnrollment.objects.filter(school=school)
-        .select_related("user", "school", "payment", "course_offer", "course_offer__category")
+        .select_related(
+            "user",
+            "school",
+            "payment",
+            "course_offer",
+            "course_offer__category",
+            "course_variant",
+        )
         .annotate(
             scheduled_lessons_count=Count(
                 "driving_lessons",

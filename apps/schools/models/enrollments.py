@@ -16,6 +16,13 @@ class CourseEnrollment(models.Model):
         null=True,
         blank=True,
     )
+    course_variant = models.ForeignKey(
+        "schools.SchoolCourseVariant",
+        related_name="course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         related_name="course_enrollments",

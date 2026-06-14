@@ -296,8 +296,18 @@ def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_
         practice_hours=1,
     ).exists()
     assert autowera.course_offers.get(category__code="B+E").practice_hours == 15
-    assert SchoolVehicle.objects.filter(school=autowera, brand="Suzuki").count() == 2
-    assert SchoolVehicle.objects.filter(school=autowera, brand="Yamaha").count() == 2
+    assert set(
+        SchoolVehicle.objects.filter(school=autowera, brand="Suzuki").values_list(
+            "model",
+            flat=True,
+        )
+    ) == {"Swift", "Swift Hybrid CVT", "SFV650 Gladius ABS"}
+    assert set(
+        SchoolVehicle.objects.filter(school=autowera, brand="Yamaha").values_list(
+            "model",
+            flat=True,
+        )
+    ) == {"MT-07A ABS", "RE29 MT125A"}
     assert SchoolReview.objects.filter(school=autowera).count() == 0
     assert SchoolInstructor.objects.filter(school=autowera).count() == 0
     assert CourseExam.objects.filter(school=autowera).count() == 0

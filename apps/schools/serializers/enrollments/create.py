@@ -25,6 +25,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         required=False,
         allow_empty=True,
     )
+    selectedVariantUuid = serializers.UUIDField(required=False, allow_null=True)
     acceptedTerms = serializers.BooleanField(write_only=True)
     acceptedPolicy = serializers.BooleanField(write_only=True)
     paymentScenario = serializers.ChoiceField(
@@ -48,6 +49,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "terms_required": "Zaakceptuj regulamin i politykę zwrotów, aby zapisać się na kurs.",
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
+        "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
         "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
         "payment_failed": "Płatność została odrzucona.",
     }
@@ -67,6 +69,25 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         if not eligibility["canStartCourse"]:
             raise serializers.ValidationError(
                 format_enrollment_eligibility_error(eligibility)
+            )
+
+        selected_variant_uuid = attrs.get("selectedVariantUuid")
+        variant = None
+        if selected_variant_uuid:
+            variant = offer.variants.filter(
+                uuid=selected_variant_uuid,
+                is_active=True,
+                accepts_enrollments=True,
+            ).first()
+            if variant is None:
+                raise serializers.ValidationError(
+                    {"selectedVariantUuid": self.error_messages["invalid_variant"]}
+                )
+        else:
+            variant = (
+                offer.variants.filter(is_active=True, accepts_enrollments=True)
+                .order_by("-is_default", "sort_order", "price", "name")
+                .first()
             )
 
         selected_instructor_uuid = attrs.get("selectedInstructorUuid")
@@ -111,18 +132,21 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 )
 
         attrs["instructor"] = instructor
+        attrs["variant"] = variant
         extras_total = sum(extra.price for extra in extras)
+        base_price = variant.price if variant else offer.base_price
 
         attrs["extras"] = extras
         attrs["extrasTotal"] = extras_total
         attrs["selectedExtraUuids"] = unique_extra_uuids
-        attrs["totalPrice"] = offer.base_price + extras_total
+        attrs["totalPrice"] = base_price + extras_total
         return attrs
 
     def create(self, validated_data):
         request = self.context["request"]
         offer = self.context["offer"]
         instructor = validated_data.get("instructor")
+        variant = validated_data.get("variant")
         payment_scenario = normalize_payment_scenario(
             validated_data.get("paymentScenario"),
         )
@@ -151,19 +175,26 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 {"payment": self.error_messages["payment_failed"]}
             )
 
+        course_label = offer.display_name
+        if variant:
+            course_label = f"{offer.display_name} · {variant.name}"
+
         enrollment = CourseEnrollment.objects.create(
             user=request.user,
             school=offer.school,
             course_offer=offer,
+            course_variant=variant,
             category=offer.category.code,
-            course_label=offer.display_name,
+            course_label=course_label,
             status=CourseEnrollmentStatus.ACTIVE,
             instructor_name=instructor.name if instructor else "",
             selected_extra_uuids=validated_data.get("selectedExtraUuids", []),
             total_price=total_price,
             started_at=timezone.localdate(),
-            theory_required=offer.theory_hours,
-            practice_required=offer.practice_hours,
+            theory_required=variant.theory_hours if variant else offer.theory_hours,
+            practice_required=(
+                variant.practice_hours if variant else offer.practice_hours
+            ),
         )
         payment.enrollment = enrollment
         payment.save(update_fields=["enrollment"])
