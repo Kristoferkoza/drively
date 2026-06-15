@@ -56,6 +56,8 @@ local search results do not keep stale Pruszków/Piaseczno/Marki-style records.
 
 Vistula Driving School is seeded as an English-focused category B school with manual, automatic, express and convenient variants, plus medical exam, exam-car rental and quantity-based refresher lesson extras.
 
+OSK Dobry Bieg is seeded as a category B school with online, stationary, manual, automatic, extended, VIP and night-driving variants, plus the `Powrót za kółko` package approximated as an extra until standalone practical products are supported.
+
 The large static dataset lives in `apps/common/demo_seed/`: school profiles in
 `school_profiles/`, offer and extra templates in `course_offers.py`, instructor
 fixtures in `instructors.py`, fleet helpers in `vehicles.py` and review templates

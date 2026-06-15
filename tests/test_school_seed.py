@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 18
-    assert active_schools.count() == 17
+    assert seeded_schools().count() == 19
+    assert active_schools.count() == 18
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 17
+        == 18
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 17
+        == 18
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -684,6 +684,103 @@ def test_seed_school_course_offers_adds_real_warsaw_driving_school_profile_witho
         ("Toyota", "Yaris Hybrid", "AUTOMATIC"),
         ("Hyundai", "i20 Automatic", "AUTOMATIC"),
     }
+    assert SchoolReview.objects.filter(school=school).count() == 0
+    assert SchoolInstructor.objects.filter(school=school).count() == 0
+    assert CourseExam.objects.filter(school=school).count() == 0
+
+
+
+def test_seed_school_course_offers_adds_real_osk_max_prawko_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    school = DrivingSchool.objects.get(slug="warszawa-osk-max-prawko")
+
+    assert school.name == "OSK Dobry Bieg"
+    assert school.city == "Warszawa"
+    assert school.street == "ul. Przykładowa 1"
+    assert school.postal_code == "01-111"
+    assert school.phone == "+48 500 100 300"
+    assert school.email == "kontakt@szkola.example"
+    assert school.website == "https://szkola.example/"
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
+    assert not school.is_registry_verified
+
+    assert set(
+        school.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"B"}
+
+    b_offer = school.course_offers.get(category__code="B")
+    assert b_offer.base_price == 4690
+    assert b_offer.theory_hours == 30
+    assert b_offer.practice_hours == 30
+    assert b_offer.installments_available
+    assert b_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs B standardowy online manual",
+        price=4690,
+        practice_hours=30,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs B standardowy stacjonarny manual",
+        price=4790,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="EXTENDED",
+        name="Kurs B rozszerzony online",
+        price=6190,
+        practice_hours=40,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="EXTENDED",
+        name="Kurs B rozszerzony stacjonarny",
+        price=6290,
+        practice_hours=40,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="INDIVIDUAL",
+        name="Kurs B VIP online manual",
+        price=5790,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="INDIVIDUAL",
+        name="Kurs B VIP stacjonarny manual",
+        price=5890,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B standardowy online automat",
+        price=4790,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B standardowy stacjonarny automat",
+        price=4890,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B VIP online automat",
+        price=5700,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B VIP stacjonarny automat",
+        price=6000,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="EVENING",
+        name='Kurs B "jazdy nocne"',
+        price=4990,
+    ).exists()
+    assert b_offer.extras.get(name="Powrót za kółko").price == 2190
+
+    assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
     assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
