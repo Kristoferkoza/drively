@@ -85,17 +85,20 @@ NOSK is seeded as a profile-only real school with confirmed mapped Białołęka 
 Auto-Top is seeded with category AM, A, A1, A2, B, B1, B+E and C offers from the provided price list, including automatic B, lower-category transitions, quantity-based refresher lesson extras, exam-car rental extras for B1 and automatic B, theory refresher training and confirmed training vehicles. Public exam fees and the cross-category `A i B` bundle remain in `docs/backlog/real-school-auto-top.md`.
 
 The large static dataset lives in `apps/common/demo_seed/`: real school profiles
-in `school_profiles/real_warsaw.py`, offer and extra templates in
-`course_offers.py` and fleet helpers in `vehicles.py`. The management command is
-now a thin orchestration layer; reusable database writes live in
-`apps/schools/services/seed_course_offers.py` so the seed can grow without
-turning the command into another data file.
+in `school_profiles/real_warsaw.py`, reusable offer and extra helpers in
+`course_offers.py`, fleet helpers in `vehicles.py` and public-search review
+templates in `reviews.py`. The management command is now a thin orchestration
+layer; reusable database writes live in `apps/schools/services/seed_course_offers.py`
+so the seed can grow without turning the command into another data file.
 
-Each active seeded school has a precise latitude/longitude pair for testing
-Google Maps links and radius filters. Real schools do not receive generated
-reviews, synthetic instructors or generated WORD exam attempts. Technical edge
-cases that used to live in fictional public schools should be covered by
-focused tests and factories instead of polluting the real demo dataset.
+Public-search seed data can still include generated review fixtures and practical
+WORD exam attempts derived from aggregate source signals, because the public UI
+needs pagination, rating distribution and pass-rate scenarios. `seed_demo_data`
+no longer creates separate fictional staff schools, synthetic instructors,
+additional school reviews or additional WORD pass-rate history for the managed
+real school. Technical edge cases such as inactive schools, hidden reviews,
+unusual categories or pass-rate sorting should be created in focused tests or
+factories instead of being part of fictional default staff-school data.
 
 Run it locally with:
 

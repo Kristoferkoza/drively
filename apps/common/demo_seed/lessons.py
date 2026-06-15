@@ -6,110 +6,71 @@ from apps.schools.models import (
     DrivingLessonStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
-    VehicleTransmission,
 )
+
+
+def pick_vehicle(*, school, category):
+    return (
+        SchoolVehicle.objects.filter(
+            school=school,
+            license_category=category,
+            status=SchoolVehicleStatus.ACTIVE,
+            is_active=True,
+        )
+        .order_by("brand", "model", "id")
+        .first()
+    )
 
 
 def create_demo_lessons(
     *,
-    student_auto_enrollment,
-    student_vmax_enrollment,
-    fresh_auto_enrollment,
-    perfect_vmax_enrollment,
-    student_auto_membership,
-    student_vmax_membership,
-    manager_vmax_membership,
-    instructor_auto_membership,
+    student_b_enrollment,
+    student_a_enrollment,
+    fresh_b_enrollment,
+    perfect_b_enrollment,
+    student_membership,
+    manager_membership,
+    instructor_membership,
     now,
 ):
     category_b = LicenseCategory.objects.get(code="B")
     category_a = LicenseCategory.objects.get(code="A")
 
-    auto_vehicle, _ = SchoolVehicle.objects.update_or_create(
-        school=student_auto_enrollment.school,
-        registration_number="WA 1001D",
-        defaults={
-            "license_category": category_b,
-            "brand": "Toyota",
-            "model": "Yaris",
-            "year": 2025,
-            "transmission": VehicleTransmission.MANUAL,
-            "status": SchoolVehicleStatus.ACTIVE,
-            "is_active": True,
-        },
-    )
-    auto_backup_vehicle, _ = SchoolVehicle.objects.update_or_create(
-        school=student_auto_enrollment.school,
-        registration_number="WA 1002D",
-        defaults={
-            "license_category": category_b,
-            "brand": "Hyundai",
-            "model": "i20",
-            "year": 2024,
-            "transmission": VehicleTransmission.MANUAL,
-            "status": SchoolVehicleStatus.ACTIVE,
-            "is_active": True,
-        },
-    )
-    vmax_vehicle, _ = SchoolVehicle.objects.update_or_create(
-        school=student_vmax_enrollment.school,
-        registration_number="WV 2001D",
-        defaults={
-            "license_category": category_a,
-            "brand": "Yamaha",
-            "model": "MT-07",
-            "year": 2024,
-            "transmission": VehicleTransmission.MANUAL,
-            "status": SchoolVehicleStatus.ACTIVE,
-            "is_active": True,
-        },
-    )
-    vmax_car, _ = SchoolVehicle.objects.update_or_create(
-        school=perfect_vmax_enrollment.school,
-        registration_number="WV 2201D",
-        defaults={
-            "license_category": category_b,
-            "brand": "Kia",
-            "model": "Ceed",
-            "year": 2025,
-            "transmission": VehicleTransmission.MANUAL,
-            "status": SchoolVehicleStatus.ACTIVE,
-            "is_active": True,
-        },
-    )
+    b_vehicle = pick_vehicle(school=student_b_enrollment.school, category=category_b)
+    a_vehicle = pick_vehicle(school=student_a_enrollment.school, category=category_a)
 
     demo_lessons = [
         {
-            "enrollment": student_auto_enrollment,
-            "instructor": instructor_auto_membership,
-            "vehicle": auto_vehicle,
+            "enrollment": student_b_enrollment,
+            "instructor": instructor_membership,
+            "vehicle": b_vehicle,
             "category": category_b,
             "starts_at": now - timedelta(days=2, hours=3),
             "status": DrivingLessonStatus.COMPLETED,
             "practice_units": 2,
         },
         {
-            "enrollment": student_auto_enrollment,
-            "instructor": instructor_auto_membership,
-            "vehicle": auto_vehicle,
+            "enrollment": student_b_enrollment,
+            "instructor": instructor_membership,
+            "vehicle": b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=3, hours=2),
             "status": DrivingLessonStatus.SCHEDULED,
             "practice_units": 2,
         },
         {
-            "enrollment": fresh_auto_enrollment,
-            "instructor": instructor_auto_membership,
-            "vehicle": auto_backup_vehicle,
+            "enrollment": fresh_b_enrollment,
+            "instructor": instructor_membership,
+            "vehicle": b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=1, hours=4),
             "status": DrivingLessonStatus.SCHEDULED,
             "practice_units": 2,
         },
         {
-            "enrollment": fresh_auto_enrollment,
-            "instructor": student_auto_membership,
-            "vehicle": auto_backup_vehicle,
+            "enrollment": fresh_b_enrollment,
+            "instructor": student_membership,
+            "vehicle": b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=5, hours=1),
             "status": DrivingLessonStatus.CANCELLED,
@@ -117,18 +78,18 @@ def create_demo_lessons(
             "cancellation_reason": "Kursant poprosił o zmianę terminu.",
         },
         {
-            "enrollment": student_vmax_enrollment,
-            "instructor": student_vmax_membership,
-            "vehicle": vmax_vehicle,
+            "enrollment": student_a_enrollment,
+            "instructor": student_membership,
+            "vehicle": a_vehicle,
             "category": category_a,
             "starts_at": now - timedelta(days=70),
             "status": DrivingLessonStatus.COMPLETED,
             "practice_units": 2,
         },
         {
-            "enrollment": student_vmax_enrollment,
-            "instructor": student_vmax_membership,
-            "vehicle": vmax_vehicle,
+            "enrollment": student_a_enrollment,
+            "instructor": student_membership,
+            "vehicle": a_vehicle,
             "category": category_a,
             "starts_at": now - timedelta(days=65),
             "status": DrivingLessonStatus.CANCELLED,
@@ -136,18 +97,18 @@ def create_demo_lessons(
             "cancellation_reason": "Złe warunki pogodowe.",
         },
         {
-            "enrollment": perfect_vmax_enrollment,
-            "instructor": manager_vmax_membership,
-            "vehicle": vmax_car,
+            "enrollment": perfect_b_enrollment,
+            "instructor": manager_membership,
+            "vehicle": b_vehicle,
             "category": category_b,
             "starts_at": now - timedelta(days=1, hours=2),
             "status": DrivingLessonStatus.COMPLETED,
             "practice_units": 2,
         },
         {
-            "enrollment": perfect_vmax_enrollment,
-            "instructor": manager_vmax_membership,
-            "vehicle": vmax_car,
+            "enrollment": perfect_b_enrollment,
+            "instructor": manager_membership,
+            "vehicle": b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=2, hours=5),
             "status": DrivingLessonStatus.SCHEDULED,
@@ -176,10 +137,10 @@ def create_demo_lessons(
         )
 
     for enrollment in [
-        student_auto_enrollment,
-        student_vmax_enrollment,
-        fresh_auto_enrollment,
-        perfect_vmax_enrollment,
+        student_b_enrollment,
+        student_a_enrollment,
+        fresh_b_enrollment,
+        perfect_b_enrollment,
     ]:
         next_lesson = (
             enrollment.driving_lessons.filter(
@@ -196,6 +157,4 @@ def create_demo_lessons(
         )
         enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
         enrollment.last_lesson_at = last_lesson.starts_at if last_lesson else None
-        enrollment.save(
-            update_fields=["next_lesson_at", "last_lesson_at", "updated_at"]
-        )
+        enrollment.save(update_fields=["next_lesson_at", "last_lesson_at", "updated_at"])

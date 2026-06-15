@@ -3,37 +3,27 @@ from datetime import timedelta
 from apps.schools.models import SchoolAnnouncement
 
 
-def create_demo_announcements(*, auto_start, v_max, author, now):
+def create_demo_announcements(*, school, author, now):
     demo_announcements = [
         {
-            "school": auto_start,
+            "school": school,
             "title": "Zmiana godzin pracy biura w tym tygodniu",
             "content": (
-                "Biuro OSK AutoStart Warszawa będzie czynne od 8:00 do 17:00. "
+                f"Biuro {school.name} będzie czynne od 8:00 do 17:00. "
                 "W sprawach pilnych prosimy o kontakt telefoniczny."
             ),
             "pinned": True,
             "published_at": now - timedelta(days=2),
         },
         {
-            "school": auto_start,
+            "school": school,
             "title": "Nowy pojazd szkoleniowy dla kategorii B",
             "content": (
-                "Do floty dołączyła Toyota Yaris. Pojazd jest dostępny "
+                "Do floty dołączył dodatkowy pojazd szkoleniowy. Pojazd jest dostępny "
                 "dla jazd dziennych od przyszłego tygodnia."
             ),
             "pinned": False,
             "published_at": now - timedelta(days=1),
-        },
-        {
-            "school": v_max,
-            "title": "Szkolenie BHP dla instruktorów V-Max",
-            "content": (
-                "Przypominamy o obowiązkowym szkoleniu BHP dla instruktorów. "
-                "Potwierdź obecność u koordynatora do piątku."
-            ),
-            "pinned": True,
-            "published_at": now - timedelta(days=3),
         },
     ]
 

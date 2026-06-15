@@ -2,23 +2,29 @@ from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.utils import timezone
 
 from apps.common.demo_seed.schools import create_demo_school_data
 from apps.schools.models import (
-    CourseExam,
-    CourseExamKind,
-    CourseExamStatus,
-    CourseExamType,
+    CourseEnrollment,
+    CoursePayment,
+    DrivingLesson,
     DrivingSchool,
     InstructorAvailabilitySlot,
-    SchoolCourseOffer,
-    SchoolReview,
-    SchoolReviewStatus,
-    SchoolVehicle,
+    SchoolAnnouncement,
+    SchoolStaffJoinRequest,
+    SchoolStaffMembership,
 )
 
 pytestmark = pytest.mark.django_db
+
+DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
+DEPRECATED_SCHOOL_NAMES = [
+    "OSK AutoStart",
+    "OSK AutoStart Warszawa",
+    "Ośrodek Szkolenia Kierowców V-Max",
+]
 
 
 def create_user(email: str, first_name: str, last_name: str):
@@ -45,6 +51,7 @@ def create_users():
 
 
 def seed_demo_schools(users, now):
+    call_command("seed_school_course_offers", reset=True)
     create_demo_school_data(
         student=users["student"],
         fresh=users["fresh"],
@@ -57,108 +64,101 @@ def seed_demo_schools(users, now):
     )
 
 
-def public_review_count(school):
-    return SchoolReview.objects.filter(
-        school=school,
-        status=SchoolReviewStatus.PUBLIC,
-    ).count()
+def get_managed_school():
+    return DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
 
 
-def practical_word_attempts(school):
-    return CourseExam.objects.filter(
-        school=school,
-        kind=CourseExamKind.STATE,
-        type=CourseExamType.PRACTICAL,
-    )
+def assert_deprecated_schools_are_absent():
+    assert not DrivingSchool.objects.filter(name__in=DEPRECATED_SCHOOL_NAMES).exists()
 
 
-def test_demo_school_data_enriches_student_schools():
+def test_demo_school_data_assigns_student_to_one_real_school():
     users = create_users()
     now = timezone.now()
 
     seed_demo_schools(users, now)
 
-    auto_start = DrivingSchool.objects.get(name="OSK AutoStart Warszawa")
-    v_max = DrivingSchool.objects.get(name="Ośrodek Szkolenia Kierowców V-Max")
+    school = get_managed_school()
+    assert_deprecated_schools_are_absent()
 
-    assert {auto_start.city, v_max.city} == {"Warszawa"}
-    assert auto_start.registry_authority == "Prezydent m.st. Warszawy"
-    assert v_max.registry_authority == "Prezydent m.st. Warszawy"
+    student_memberships = SchoolStaffMembership.objects.filter(
+        user=users["student"],
+        is_active=True,
+    )
+    assert student_memberships.count() == 1
+    student_membership = student_memberships.get()
+    assert student_membership.school == school
+    assert student_membership.position == "Manager szkoły"
+    assert student_membership.permissions["canManageStaff"] is True
+    assert student_membership.permissions["canManageFinances"] is True
 
-    assert SchoolCourseOffer.objects.filter(school=auto_start, is_active=True).count() == 3
-    assert SchoolCourseOffer.objects.filter(school=v_max, is_active=True).count() == 6
-
-    assert SchoolVehicle.objects.filter(school=auto_start).count() == 8
-    assert SchoolVehicle.objects.filter(school=v_max).count() == 9
-    assert not SchoolVehicle.objects.filter(
-        school__in=[auto_start, v_max],
-        registration_number="",
-    ).exists()
+    assert SchoolStaffMembership.objects.filter(school=school, is_active=True).count() == 4
+    assert CourseEnrollment.objects.filter(school=school).count() == 4
+    assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 3
+    assert CoursePayment.objects.filter(enrollment__school=school).count() == 4
+    assert SchoolAnnouncement.objects.filter(school=school).count() == 2
+    assert DrivingLesson.objects.filter(school=school).count() == 8
+    assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
 
     assert InstructorAvailabilitySlot.objects.filter(
-        school=auto_start,
+        school=school,
         instructor__isnull=True,
         weekday__isnull=False,
     ).count() >= 10
     assert InstructorAvailabilitySlot.objects.filter(
-        school=v_max,
-        instructor__isnull=True,
-        weekday__isnull=False,
-    ).count() >= 11
-    assert InstructorAvailabilitySlot.objects.filter(
-        school__in=[auto_start, v_max],
+        school=school,
         instructor__isnull=False,
     ).exists()
 
-    assert public_review_count(auto_start) == auto_start.review_count
-    assert public_review_count(v_max) == v_max.review_count
-    assert auto_start.review_count >= 18
-    assert v_max.review_count >= 20
-    assert SchoolReview.objects.filter(
-        school__in=[auto_start, v_max],
-        status=SchoolReviewStatus.PENDING,
-    ).count() >= 7
-    assert SchoolReview.objects.filter(
-        school__in=[auto_start, v_max],
-        status=SchoolReviewStatus.HIDDEN,
-    ).count() >= 5
-    assert SchoolReview.objects.filter(
-        school__in=[auto_start, v_max],
-        status=SchoolReviewStatus.PUBLIC,
-        comment="",
-    ).exists()
-
-    auto_attempts = practical_word_attempts(auto_start)
-    vmax_attempts = practical_word_attempts(v_max)
-    assert auto_attempts.count() == 31
-    assert vmax_attempts.count() == 42
-    assert auto_attempts.filter(status=CourseExamStatus.PASSED).count() == 19
-    assert auto_attempts.filter(status=CourseExamStatus.FAILED).count() == 7
-    assert vmax_attempts.filter(status=CourseExamStatus.PASSED).count() == 27
-    assert vmax_attempts.filter(status=CourseExamStatus.FAILED).count() == 8
-    assert auto_start.pass_rate == 73
-    assert v_max.pass_rate == 77
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
 
 
-def test_demo_school_data_is_idempotent_for_enriched_records():
+def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     users = create_users()
     now = timezone.now()
 
     seed_demo_schools(users, now)
-    auto_start = DrivingSchool.objects.get(name="OSK AutoStart Warszawa")
-    v_max = DrivingSchool.objects.get(name="Ośrodek Szkolenia Kierowców V-Max")
+    school = get_managed_school()
     first_counts = {
-        "offers": SchoolCourseOffer.objects.filter(school__in=[auto_start, v_max]).count(),
-        "vehicles": SchoolVehicle.objects.filter(school__in=[auto_start, v_max]).count(),
-        "reviews": SchoolReview.objects.filter(school__in=[auto_start, v_max]).count(),
-        "availability": InstructorAvailabilitySlot.objects.filter(school__in=[auto_start, v_max]).count(),
-        "exams": CourseExam.objects.filter(school__in=[auto_start, v_max]).count(),
+        "memberships": SchoolStaffMembership.objects.filter(school=school).count(),
+        "enrollments": CourseEnrollment.objects.filter(school=school).count(),
+        "payments": CoursePayment.objects.filter(enrollment__school=school).count(),
+        "announcements": SchoolAnnouncement.objects.filter(school=school).count(),
+        "availability": InstructorAvailabilitySlot.objects.filter(school=school).count(),
+        "lessons": DrivingLesson.objects.filter(school=school).count(),
+        "join_requests": SchoolStaffJoinRequest.objects.filter(school=school).count(),
     }
 
-    seed_demo_schools(users, now)
+    create_demo_school_data(
+        student=users["student"],
+        fresh=users["fresh"],
+        perfect=users["perfect"],
+        manager=users["manager"],
+        instructor=users["instructor"],
+        support=users["support"],
+        candidate=users["candidate"],
+        now=now,
+    )
 
-    assert SchoolCourseOffer.objects.filter(school__in=[auto_start, v_max]).count() == first_counts["offers"]
-    assert SchoolVehicle.objects.filter(school__in=[auto_start, v_max]).count() == first_counts["vehicles"]
-    assert SchoolReview.objects.filter(school__in=[auto_start, v_max]).count() == first_counts["reviews"]
-    assert InstructorAvailabilitySlot.objects.filter(school__in=[auto_start, v_max]).count() == first_counts["availability"]
-    assert CourseExam.objects.filter(school__in=[auto_start, v_max]).count() == first_counts["exams"]
+    assert (
+        SchoolStaffMembership.objects.filter(school=school).count()
+        == first_counts["memberships"]
+    )
+    assert CourseEnrollment.objects.filter(school=school).count() == first_counts["enrollments"]
+    assert (
+        CoursePayment.objects.filter(enrollment__school=school).count()
+        == first_counts["payments"]
+    )
+    assert SchoolAnnouncement.objects.filter(school=school).count() == first_counts["announcements"]
+    assert (
+        InstructorAvailabilitySlot.objects.filter(school=school).count()
+        == first_counts["availability"]
+    )
+    assert DrivingLesson.objects.filter(school=school).count() == first_counts["lessons"]
+    assert (
+        SchoolStaffJoinRequest.objects.filter(school=school).count()
+        == first_counts["join_requests"]
+    )
+    assert_deprecated_schools_are_absent()

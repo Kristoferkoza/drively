@@ -23,16 +23,16 @@ The endpoint returns one settings payload split into three sections:
 {
   "data": {
     "uuid": "...",
-    "name": "OSK AutoStart Warszawa",
+    "name": "AUTOWERA",
     "description": "...",
     "city": "Warszawa",
-    "street": "ul. Grójecka 12",
-    "postalCode": "02-301",
-    "latitude": 52.2146,
-    "longitude": 20.9797,
-    "phone": "+48 22 345 67 89",
-    "email": "kontakt@example.com",
-    "website": "https://example.com",
+    "street": "ul. Przykładowa 1",
+    "postalCode": "01-211",
+    "latitude": 52.228482,
+    "longitude": 20.970629,
+    "phone": "+48 500 100 300",
+    "email": "kontakt@szkola.example",
+    "website": "https://autowera.example/",
     "imageUrl": "https://example.com/school.jpg",
     "openingHours": "Pon-Pt 8:00-18:00"
   },
@@ -62,7 +62,7 @@ Example:
 ```json
 {
   "data": {
-    "name": "OSK AutoStart Warszawa Plus",
+    "name": "AUTOWERA Plus",
     "city": "Warszawa",
     "latitude": 52.2297,
     "longitude": 21.0132
@@ -116,4 +116,4 @@ When a settings form is saved, the frontend revalidates the school dashboard and
 
 ## Demo data
 
-`seed_demo_data` keeps the two local staff schools connected to `student@drively.local` production-like enough for manual UI checks. `OSK AutoStart Warszawa` has three active course offers, a registered fleet for A1/B/B+E, weekly school and instructor availability, public/pending/hidden reviews and practical WORD attempts. `Ośrodek Szkolenia Kierowców V-Max` has six active offers across motorcycle, car and professional categories, a larger registered fleet and a separate WORD pass-rate history.
+`seed_demo_data` keeps one local staff school connected to `student@drively.local`: `AUTOWERA`. The account receives manager permissions for manual UI checks, while the seed reuses real offers and fleet from the public school seed and adds operational workflow data such as enrollments, payments, documents, announcements, availability and lessons. Deprecated fictional staff schools are removed when the demo seed runs.

@@ -28,16 +28,16 @@ def set_demo_document(enrollment, document_type, accepted, *, verified_by, numbe
 
 def create_demo_readiness(
     *,
-    student_auto_enrollment,
-    student_vmax_enrollment,
-    fresh_auto_enrollment,
-    perfect_vmax_enrollment,
+    student_b_enrollment,
+    student_a_enrollment,
+    fresh_b_enrollment,
+    perfect_b_enrollment,
     manager,
     now,
 ):
     readiness_specs = [
         (
-            student_auto_enrollment,
+            student_b_enrollment,
             {
                 "pkk_number": "PKK-DEMO-001",
                 "pkk_completed": True,
@@ -53,7 +53,7 @@ def create_demo_readiness(
             },
         ),
         (
-            student_vmax_enrollment,
+            student_a_enrollment,
             {
                 "pkk_number": "PKK-DEMO-002",
                 "pkk_completed": True,
@@ -69,7 +69,7 @@ def create_demo_readiness(
             },
         ),
         (
-            fresh_auto_enrollment,
+            fresh_b_enrollment,
             {
                 "pkk_number": "",
                 "pkk_completed": False,
@@ -85,7 +85,7 @@ def create_demo_readiness(
             },
         ),
         (
-            perfect_vmax_enrollment,
+            perfect_b_enrollment,
             {
                 "pkk_number": "PKK-DEMO-003",
                 "pkk_completed": True,

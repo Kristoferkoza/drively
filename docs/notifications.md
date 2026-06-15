@@ -88,7 +88,7 @@ Response shape:
       "status": "info",
       "priority": "medium",
       "read": false,
-      "schoolName": "OSK AutoStart Warszawa",
+      "schoolName": "AUTOWERA",
       "actionUrl": "/moje-kursy/...",
       "actionLabel": "Zobacz kurs",
       "createdAt": "2026-05-26T10:00:00Z",

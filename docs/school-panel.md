@@ -77,4 +77,4 @@ Each section should own its route-local UI and data module, while shared concept
 
 ## Demo school panel data
 
-`seed_demo_data` creates two Warsaw schools attached to `student@drively.local`: `OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`. They are intentionally richer than minimal unit-test fixtures. The seed includes multiple active offers, registered vehicles, school/instructor availability, review status variants and practical WORD attempts so dashboard cards, fleet, pricing, availability, reviews and pass-rate screens can be checked from one local account.
+`seed_demo_data` attaches `student@drively.local` to one real Warsaw school, `AUTOWERA`, with manager permissions. The school panel seed reuses real course offers and fleet, then adds local workflow data for manual checks: course enrollments, payments, documents, announcements, school/instructor availability and driving lessons. Reviews and WORD pass-rate history stay empty for real schools until the application has a real source for them.
