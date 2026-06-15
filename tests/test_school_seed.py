@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 13
-    assert active_schools.count() == 12
+    assert seeded_schools().count() == 14
+    assert active_schools.count() == 13
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 12
+        == 13
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 12
+        == 13
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -313,3 +313,75 @@ def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_
     assert SchoolReview.objects.filter(school=autowera).count() == 0
     assert SchoolInstructor.objects.filter(school=autowera).count() == 0
     assert CourseExam.objects.filter(school=autowera).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_auto_kurs_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    auto_kurs = DrivingSchool.objects.get(slug="warszawa-auto-kurs")
+
+    assert auto_kurs.name == "Auto Kurs"
+    assert auto_kurs.city == "Warszawa"
+    assert auto_kurs.street == "ul. Przykładowa 1"
+    assert auto_kurs.phone == "+48 +48 500 100 300"
+    assert auto_kurs.email == "kontakt@szkola.example"
+    assert auto_kurs.website == "https://szkola.example/"
+    assert auto_kurs.rating == 0
+    assert auto_kurs.review_count == 0
+    assert auto_kurs.pass_rate == 0
+    assert not auto_kurs.is_registry_verified
+
+    assert set(
+        auto_kurs.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"A1", "A2", "A", "B", "B+E", "C", "C+E", "D"}
+
+    b_offer = auto_kurs.course_offers.get(category__code="B")
+    assert b_offer.base_price == 4200
+    assert b_offer.practice_hours == 30
+    assert b_offer.variants.filter(name="Kurs B stacjonarny", price=4200).exists()
+    assert b_offer.variants.filter(variant_type="E_LEARNING", price=4200).exists()
+    assert b_offer.variants.filter(
+        name="Kurs B po B1",
+        price=3300,
+        theory_hours=0,
+        practice_hours=20,
+    ).exists()
+    refresher_extra = b_offer.extras.get(name="Jazda doszkalająca B")
+    assert refresher_extra.price == 150
+    assert refresher_extra.unit_label == "godz."
+    assert refresher_extra.max_quantity == 50
+    assert refresher_extra.discount_rules == [{"minQuantity": 10, "unitPrice": 140}]
+    assert refresher_extra.calculate_total_price(10) == 1400
+
+    c_plus_e_offer = auto_kurs.course_offers.get(category__code="C+E")
+    assert c_plus_e_offer.base_price == 6500
+    assert c_plus_e_offer.variants.filter(name="Kurs E do C", price=6500).exists()
+    assert c_plus_e_offer.variants.filter(
+        name="Kurs zintegrowany C+E do C",
+        price=9500,
+        theory_hours=20,
+        practice_hours=45,
+    ).exists()
+
+    assert set(
+        SchoolVehicle.objects.filter(school=auto_kurs, brand="Suzuki").values_list(
+            "model",
+            flat=True,
+        )
+    ) == {"Swift", "Gladius"}
+    assert SchoolVehicle.objects.filter(
+        school=auto_kurs,
+        brand="Hyundai",
+        model="i20",
+    ).exists()
+    assert SchoolVehicle.objects.filter(
+        school=auto_kurs,
+        brand="Yamaha",
+        model="MT-07",
+    ).exists()
+    assert SchoolReview.objects.filter(school=auto_kurs).count() == 0
+    assert SchoolInstructor.objects.filter(school=auto_kurs).count() == 0
+    assert CourseExam.objects.filter(school=auto_kurs).count() == 0

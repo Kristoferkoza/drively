@@ -222,8 +222,16 @@ def normalize_course_variant_data(
         "name": variant_data["name"],
         "description": variant_data.get("description", ""),
         "price": variant_data.get("price", offer_object.base_price),
-        "theory_hours": variant_data.get("theory_hours") or offer_object.theory_hours,
-        "practice_hours": variant_data.get("practice_hours") or offer_object.practice_hours,
+        "theory_hours": (
+            variant_data["theory_hours"]
+            if variant_data.get("theory_hours") is not None
+            else offer_object.theory_hours
+        ),
+        "practice_hours": (
+            variant_data["practice_hours"]
+            if variant_data.get("practice_hours") is not None
+            else offer_object.practice_hours
+        ),
         "sort_order": variant_data.get("sort_order", fallback_sort_order),
         "is_default": variant_data.get("is_default", False),
         "is_active": variant_data.get("is_active", True),

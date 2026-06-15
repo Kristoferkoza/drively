@@ -46,9 +46,10 @@ Changing filters resets `page` to the first page so the user does not stay on an
 ## Demo search seed
 
 The `seed_school_course_offers` command seeds a Warsaw-only public search
-dataset. The data is intentionally fictional, but all active schools are located
-in Warsaw districts such as Centrum, Mokotów, Białołęka, Ursynów, Ursus,
-Targówek, Bielany, Wawer and Praga. The command also removes deprecated seeded
+dataset. The dataset now mixes researched real schools, such as Autowera and
+Auto Kurs, with fictional demo schools used to exercise edge cases. All active schools
+are located in Warsaw districts such as Centrum, Mokotów, Białołęka, Ursynów,
+Ursus, Targówek, Bielany, Wawer and Praga. The command also removes deprecated seeded
 regional schools from older local datasets when it is run without `--reset`, so
 local search results do not keep stale Pruszków/Piaseczno/Marki-style records.
 
