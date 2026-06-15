@@ -58,6 +58,8 @@ Vistula Driving School is seeded as an English-focused category B school with ma
 
 OSK Dobry Bieg is seeded as a category B school with online, stationary, manual, automatic, extended, VIP and night-driving variants, plus the `Powrót za kółko` package approximated as an extra until standalone practical products are supported.
 
+OSK Topola is seeded as a category B school with manual, automatic, express, individual, extended, practice-only and B1-based variants. Confirmed Hyundai i20 and Toyota AYGO X vehicles are included, while refresher lesson pricing, exam-car rental and medical exam pricing remain in `docs/backlog/real-school-osk-lambo.md` until the public source confirms prices.
+
 The large static dataset lives in `apps/common/demo_seed/`: school profiles in
 `school_profiles/`, offer and extra templates in `course_offers.py`, instructor
 fixtures in `instructors.py`, fleet helpers in `vehicles.py` and review templates
