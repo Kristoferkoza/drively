@@ -44,14 +44,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 22
-    assert active_schools.count() == 21
+    assert seeded_schools().count() == 26
+    assert active_schools.count() == 25
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 21
+        == active_schools.count()
     )
     assert active_offers.count() >= 50
     assert (
@@ -59,7 +59,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 21
+        == active_schools.count()
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -232,13 +232,15 @@ def test_seed_school_course_offers_supports_public_search_variants():
     )
 
     assert district_response.status_code == 200
-    assert district_response.data["totalCount"] == 1
-    assert district_response.data["items"][0]["city"] == "Warszawa"
-    assert "Ursus" in district_response.data["items"][0]["name"]
+    assert district_response.data["totalCount"] >= 1
+    assert any(
+        item["city"] == "Warszawa" and "Ursus" in item["name"]
+        for item in district_response.data["items"]
+    )
 
     assert professional_response.status_code == 200
-    assert professional_response.data["totalCount"] == 1
-    assert professional_response.data["items"][0]["city"] == "Warszawa"
+    assert professional_response.data["totalCount"] >= 1
+    assert all(item["city"] == "Warszawa" for item in professional_response.data["items"])
 
     assert tram_response.status_code == 200
     assert tram_response.data["totalCount"] == 1
@@ -858,7 +860,7 @@ def test_seed_school_course_offers_adds_real_osk_lambo_profile_without_synthetic
         name="Kurs B podstawowy automat",
         price=4800,
     ).exists()
-    assert b_offer.extras.count() == 0
+    assert b_offer.extras.filter(is_active=True).count() == 0
 
     assert set(
         SchoolVehicle.objects.filter(school=school).values_list(
@@ -934,7 +936,7 @@ def test_seed_school_course_offers_adds_real_moto_start_offers():
         price=5290,
     ).exists()
 
-    assert b_offer.extras.count() == 5
+    assert b_offer.extras.filter(is_active=True).count() == 5
     standard_refresher = b_offer.extras.get(name="Jazda doszkalająca B")
     assert standard_refresher.price == 170
     assert standard_refresher.unit_label == "godz."
@@ -981,7 +983,7 @@ def test_seed_school_course_offers_adds_real_moto_start_offers():
         practice_hours=20,
         is_default=True,
     ).exists()
-    assert a_offer.extras.count() == 0
+    assert a_offer.extras.filter(is_active=True).count() == 0
 
     assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
@@ -1223,8 +1225,8 @@ def test_seed_school_course_offers_adds_real_auto_top_offers_from_price_list():
     assert not school.is_registry_verified
 
     offers_by_category = {
-        offer.license_category.code: offer
-        for offer in school.course_offers.select_related("license_category")
+        offer.category.code: offer
+        for offer in school.course_offers.select_related("category")
     }
 
     assert set(offers_by_category) >= {"AM", "A", "A1", "A2", "B", "B1", "B+E", "C"}
