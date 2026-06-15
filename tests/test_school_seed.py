@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 16
-    assert active_schools.count() == 15
+    assert seeded_schools().count() == 17
+    assert active_schools.count() == 16
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 15
+        == 16
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 15
+        == 16
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -506,3 +506,100 @@ def test_seed_school_course_offers_adds_real_osk_test_profile_without_synthetic_
     assert SchoolReview.objects.filter(school=osk_test).count() == 0
     assert SchoolInstructor.objects.filter(school=osk_test).count() == 0
     assert CourseExam.objects.filter(school=osk_test).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_bulwar_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    bulwar = DrivingSchool.objects.get(slug="warszawa-osk-bulwar")
+
+    assert bulwar.name == "OSK Bulwar"
+    assert bulwar.city == "Warszawa"
+    assert bulwar.street == "ul. Przykładowa 1"
+    assert bulwar.postal_code == "03-176"
+    assert bulwar.phone == "+48 500 100 300"
+    assert bulwar.email == "kontakt@szkola.example"
+    assert bulwar.website == "https://oskbulwar.pl/"
+    assert bulwar.rating == 0
+    assert bulwar.review_count == 0
+    assert bulwar.pass_rate == 0
+    assert not bulwar.is_registry_verified
+
+    assert set(
+        bulwar.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"B"}
+
+    b_offer = bulwar.course_offers.get(category__code="B")
+    assert b_offer.base_price == 4500
+    assert b_offer.theory_hours == 30
+    assert b_offer.practice_hours == 30
+    assert b_offer.installments_available
+    assert b_offer.variants.filter(
+        name="Kurs B podstawowy",
+        price=4500,
+        practice_hours=30,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B automat",
+        price=4500,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="EXPRESS",
+        name="Kurs B expressowy",
+        price=5500,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="LANGUAGE",
+        name="Driving course in English kat. B standard",
+        price=4800,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="LANGUAGE",
+        name="Driving course in English kat. B express",
+        price=5800,
+    ).exists()
+
+    assert (
+        b_offer.extras.get(name="Szkolenie teoretyczne stacjonarne").price
+        == 200
+    )
+    assert b_offer.extras.get(name="Badania lekarskie").price == 200
+    assert (
+        b_offer.extras.get(
+            name="Podstawienie auta automatycznego na egzamin",
+        ).price
+        == 300
+    )
+    refresher_extra = b_offer.extras.get(name="Jazda doszkalająca B")
+    assert refresher_extra.price == 160
+    assert refresher_extra.unit_label == "godz."
+    assert refresher_extra.min_quantity == 2
+    assert refresher_extra.max_quantity == 50
+    assert refresher_extra.discount_rules == [{"minQuantity": 10, "unitPrice": 150}]
+    assert refresher_extra.calculate_total_price(10) == 1500
+    english_refresher_extra = b_offer.extras.get(name="Extra lesson B in English")
+    assert english_refresher_extra.price == 170
+    assert english_refresher_extra.discount_rules == [
+        {"minQuantity": 10, "unitPrice": 160},
+    ]
+    assert english_refresher_extra.calculate_total_price(10) == 1600
+
+    assert set(
+        SchoolVehicle.objects.filter(school=bulwar).values_list(
+            "brand",
+            "model",
+            "transmission",
+        )
+    ) == {
+        ("Suzuki", "Swift", "MANUAL"),
+        ("Hyundai", "i20", "MANUAL"),
+        ("Toyota", "Yaris Cross", "AUTOMATIC"),
+    }
+    assert SchoolReview.objects.filter(school=bulwar).count() == 0
+    assert SchoolInstructor.objects.filter(school=bulwar).count() == 0
+    assert CourseExam.objects.filter(school=bulwar).count() == 0

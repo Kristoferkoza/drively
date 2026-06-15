@@ -47,7 +47,7 @@ Changing filters resets `page` to the first page so the user does not stay on an
 
 The `seed_school_course_offers` command seeds a Warsaw-only public search
 dataset. The dataset now mixes researched real schools, such as Autowera, Auto
-Kurs, Zielona Auto Szkoła and OSK ALEJA, with fictional demo schools used to exercise edge
+Kurs and Zielona Auto Szkoła, with fictional demo schools used to exercise edge
 cases. All active schools are located in Warsaw districts such as Centrum,
 Mokotów, Białołęka, Ursynów, Ursus, Targówek, Bielany, Wawer and Praga. The
 command also removes deprecated seeded
