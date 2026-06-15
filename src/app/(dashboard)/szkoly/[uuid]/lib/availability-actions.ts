@@ -1,6 +1,7 @@
 'use server';
 
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import type { FormState } from '@/types/formState';
 
 import { createAvailabilityAction } from './availability-action-factory';
 import {
@@ -8,7 +9,7 @@ import {
     getWeeklyAvailabilityInput,
 } from './availability-payload';
 
-export const updateMyAvailabilityAction = createAvailabilityAction({
+const updateMyAvailabilityMutation = createAvailabilityAction({
     parse: getWeeklyAvailabilityInput,
     getEndpoint: (schoolUuid) =>
         schoolsApiPaths.membershipOwnAvailability.format({ schoolUuid }),
@@ -17,18 +18,17 @@ export const updateMyAvailabilityAction = createAvailabilityAction({
     logLabel: 'updateMyAvailabilityAction',
 });
 
-export const updateMyAvailabilityDateExceptionsAction =
-    createAvailabilityAction({
-        parse: getDateExceptionsAvailabilityInput,
-        getEndpoint: (schoolUuid) =>
-            schoolsApiPaths.membershipOwnAvailability.format({ schoolUuid }),
-        successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
-        fallbackErrorMessage:
-            'Nie udało się zapisać wyjątków dostępności instruktora.',
-        logLabel: 'updateMyAvailabilityDateExceptionsAction',
-    });
+const updateMyAvailabilityDateExceptionsMutation = createAvailabilityAction({
+    parse: getDateExceptionsAvailabilityInput,
+    getEndpoint: (schoolUuid) =>
+        schoolsApiPaths.membershipOwnAvailability.format({ schoolUuid }),
+    successMessage: 'Wyjątki dostępności instruktora zostały zapisane.',
+    fallbackErrorMessage:
+        'Nie udało się zapisać wyjątków dostępności instruktora.',
+    logLabel: 'updateMyAvailabilityDateExceptionsAction',
+});
 
-export const updateSchoolAvailabilityAction = createAvailabilityAction({
+const updateSchoolAvailabilityMutation = createAvailabilityAction({
     parse: getWeeklyAvailabilityInput,
     getEndpoint: (schoolUuid) =>
         schoolsApiPaths.membershipAvailability.format({ schoolUuid }),
@@ -37,7 +37,7 @@ export const updateSchoolAvailabilityAction = createAvailabilityAction({
     logLabel: 'updateSchoolAvailabilityAction',
 });
 
-export const updateSchoolAvailabilityDateExceptionsAction =
+const updateSchoolAvailabilityDateExceptionsMutation =
     createAvailabilityAction({
         parse: getDateExceptionsAvailabilityInput,
         getEndpoint: (schoolUuid) =>
@@ -47,3 +47,25 @@ export const updateSchoolAvailabilityDateExceptionsAction =
             'Nie udało się zapisać wyjątków dostępności szkoły.',
         logLabel: 'updateSchoolAvailabilityDateExceptionsAction',
     });
+
+export const updateMyAvailabilityAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => updateMyAvailabilityMutation(previousState, formData);
+
+export const updateMyAvailabilityDateExceptionsAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    updateMyAvailabilityDateExceptionsMutation(previousState, formData);
+
+export const updateSchoolAvailabilityAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => updateSchoolAvailabilityMutation(previousState, formData);
+
+export const updateSchoolAvailabilityDateExceptionsAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    updateSchoolAvailabilityDateExceptionsMutation(previousState, formData);

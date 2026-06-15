@@ -8,6 +8,7 @@ import {
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import type { FormState } from '@/types/formState';
 
 import { schoolCodeSchema } from './schemas';
 
@@ -35,7 +36,11 @@ const getSchoolJoinCodeInput = (
     return { success: true, data: parsed.data };
 };
 
-export const requestJoinSchoolAction = createMutationAction({
+const requestJoinSchoolMutation = createMutationAction<
+    SchoolJoinCodeInput,
+    Response,
+    FormState
+>({
     parse: getSchoolJoinCodeInput,
     mutate: ({ code }) =>
         api.post(schoolsApiPaths.joinRequests.format(), { code }),
@@ -59,3 +64,8 @@ export const requestJoinSchoolAction = createMutationAction({
     errorMessage: REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
     logLabel: 'requestJoinSchoolAction',
 });
+
+export const requestJoinSchoolAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => requestJoinSchoolMutation(previousState, formData);

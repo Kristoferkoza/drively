@@ -30,7 +30,7 @@ const getLessonPaths = (schoolUuid: string) => [
     schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
 ];
 
-export const createLessonAction = createMutationAction<
+const createLessonMutation = createMutationAction<
     LessonMutationInput,
     Response,
     LessonFormState
@@ -54,7 +54,7 @@ export const createLessonAction = createMutationAction<
     logLabel: 'createLessonAction',
 });
 
-export const rescheduleLessonAction = createMutationAction<
+const rescheduleLessonMutation = createMutationAction<
     LessonRescheduleInput,
     Response,
     LessonFormState
@@ -81,10 +81,7 @@ export const rescheduleLessonAction = createMutationAction<
     logLabel: 'rescheduleLessonAction',
 });
 
-export const cancelLessonAction = createMutationAction<
-    CancelLessonInput,
-    Response
->({
+const cancelLessonMutation = createMutationAction<CancelLessonInput, Response>({
     parse: getCancelLessonInput,
     mutate: ({ schoolUuid, lessonUuid, reason }) =>
         api.post(
@@ -106,6 +103,22 @@ export const cancelLessonAction = createMutationAction<
     errorMessage: 'Nie udało się odwołać lekcji.',
     logLabel: 'cancelLessonAction',
 });
+
+export const createLessonAction = async (
+    previousState: LessonFormState,
+    formData: FormData,
+): Promise<LessonFormState> => createLessonMutation(previousState, formData);
+
+export const rescheduleLessonAction = async (
+    previousState: LessonFormState,
+    formData: FormData,
+): Promise<LessonFormState> =>
+    rescheduleLessonMutation(previousState, formData);
+
+export const cancelLessonAction = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => cancelLessonMutation(previousState, formData);
 
 export const completeLessonAction = async (
     schoolUuid: string,

@@ -20,7 +20,10 @@ import {
     getAnnouncementMutationErrorMessage,
 } from './announcement-actions/results';
 import { getAnnouncementPaths } from './announcement-actions/revalidation';
-import type { AnnouncementActionResult } from './announcement-actions/types';
+import type {
+    AnnouncementActionResult,
+    CreateAnnouncementInput,
+} from './announcement-actions/types';
 import {
     createAnnouncementService,
     deleteAnnouncementService,
@@ -31,7 +34,11 @@ import type { AnnouncementMutationResult } from './types';
 
 export type { AnnouncementActionResult } from './announcement-actions/types';
 
-export const createAnnouncement = createMutationAction({
+const createAnnouncementMutation = createMutationAction<
+    CreateAnnouncementInput,
+    AnnouncementMutationResult,
+    AnnouncementActionResult
+>({
     parse: parseCreateAnnouncementInput,
     mutate: ({ schoolUuid, title, content, pinned, deadline }) =>
         createAnnouncementService(schoolUuid, {
@@ -55,6 +62,12 @@ export const createAnnouncement = createMutationAction({
     errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createAnnouncement',
 });
+
+export const createAnnouncement = async (
+    previousState: AnnouncementActionResult,
+    formData: FormData,
+): Promise<AnnouncementActionResult> =>
+    createAnnouncementMutation(previousState, formData);
 
 export const updateAnnouncement = async (
     schoolUuid: string,

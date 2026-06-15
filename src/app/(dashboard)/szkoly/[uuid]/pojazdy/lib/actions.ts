@@ -74,7 +74,11 @@ const getVehiclePaths = (schoolUuid: string) => [
 const vehicleMutationSucceeded = (result: SchoolVehicleMutationResult) =>
     result.success;
 
-export const createSchoolVehicle = createMutationAction({
+const createSchoolVehicleMutation = createMutationAction<
+    SchoolVehicleFormInput,
+    SchoolVehicleMutationResult,
+    FormState
+>({
     parse: getVehicleFormInput,
     mutate: createSchoolVehicleService,
     isSuccess: vehicleMutationSucceeded,
@@ -85,7 +89,11 @@ export const createSchoolVehicle = createMutationAction({
     logLabel: 'createSchoolVehicle',
 });
 
-export const updateSchoolVehicle = createMutationAction({
+const updateSchoolVehicleMutation = createMutationAction<
+    SchoolVehicleFormInput & { vehicleUuid: string },
+    SchoolVehicleMutationResult,
+    FormState
+>({
     parse: getVehicleUpdateInput,
     mutate: updateSchoolVehicleService,
     isSuccess: vehicleMutationSucceeded,
@@ -98,6 +106,16 @@ export const updateSchoolVehicle = createMutationAction({
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolVehicle',
 });
+
+export const createSchoolVehicle = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => createSchoolVehicleMutation(previousState, formData);
+
+export const updateSchoolVehicle = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => updateSchoolVehicleMutation(previousState, formData);
 
 export const deactivateSchoolVehicle = async (
     schoolUuid: string,

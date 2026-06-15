@@ -54,7 +54,11 @@ When a route needs a stable import surface, keep implementation helpers and muta
 ## Recommended action shape
 
 ```ts
-export const saveEntity = createMutationAction({
+const saveEntityMutation = createMutationAction<
+    EntityFormInput,
+    EntityMutationResult,
+    FormState
+>({
     parse: getEntityInput,
     mutate: saveEntityService,
     isSuccess: (result) => result.success && Boolean(result.data),
@@ -68,7 +72,14 @@ export const saveEntity = createMutationAction({
     errorMessage: 'Nie udało się zapisać zmian.',
     logLabel: 'saveEntity',
 });
+
+export const saveEntity = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => saveEntityMutation(previousState, formData);
 ```
+
+Do not export `createMutationAction(...)` or another factory-created action directly from a `'use server'` file. Keep the factory result in a non-exported `*Mutation` constant and expose an explicit `async` wrapper, otherwise Next.js/Turbopack can reject the module with `Server Actions must be async functions`.
 
 Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow. Keep explicit `try/catch` blocks only when the action must throw a domain-specific error to an imperative client handler or preserve redirect/auth control flow.
 

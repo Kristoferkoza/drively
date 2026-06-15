@@ -4,6 +4,7 @@ import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
 import type { CourseExamWriteInput } from '@/lib/course-exams/schemas';
 import { schoolRoutes } from '@/lib/routes';
+import type { FormState } from '@/types/formState';
 
 import {
     createSchoolCourseExamService,
@@ -94,7 +95,11 @@ const getExamMutationErrorMessage = (result: {
     error?: { message: string };
 }): string => result.error?.message ?? UNEXPECTED_ERROR_MESSAGE;
 
-export const createSchoolCourseExam = createMutationAction({
+const createSchoolCourseExamMutation = createMutationAction<
+    CourseExamWriteInput & { schoolUuid: string },
+    Awaited<ReturnType<typeof createSchoolCourseExamService>>,
+    FormState
+>({
     parse: getExamCreateInput,
     mutate: createSchoolCourseExamService,
     isSuccess: schoolCourseExamSaved,
@@ -110,7 +115,11 @@ export const createSchoolCourseExam = createMutationAction({
     logLabel: 'createSchoolCourseExam',
 });
 
-export const updateSchoolCourseExam = createMutationAction({
+const updateSchoolCourseExamMutation = createMutationAction<
+    CourseExamWriteInput & { schoolUuid: string; examUuid: string },
+    Awaited<ReturnType<typeof updateSchoolCourseExamService>>,
+    FormState
+>({
     parse: getExamUpdateInput,
     mutate: updateSchoolCourseExamService,
     isSuccess: schoolCourseExamSaved,
@@ -128,3 +137,13 @@ export const updateSchoolCourseExam = createMutationAction({
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolCourseExam',
 });
+
+export const createSchoolCourseExam = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => createSchoolCourseExamMutation(previousState, formData);
+
+export const updateSchoolCourseExam = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> => updateSchoolCourseExamMutation(previousState, formData);

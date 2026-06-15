@@ -9,7 +9,10 @@ import {
     updateSchoolCourseDocumentService,
     uploadSchoolCourseDocumentFileService,
 } from './api';
-import { schoolCourseDocumentUpdateSchema } from './schemas';
+import {
+    schoolCourseDocumentUpdateSchema,
+    type SchoolCourseDocumentUpdateInput,
+} from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane dokumentu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
@@ -40,7 +43,11 @@ const getDocumentPaths = (
         : []),
 ];
 
-export const updateSchoolCourseDocument = createMutationAction({
+const updateSchoolCourseDocumentMutation = createMutationAction<
+    SchoolCourseDocumentUpdateInput,
+    Awaited<ReturnType<typeof updateSchoolCourseDocumentService>>,
+    FormState
+>({
     parse: getDocumentUpdateInput,
     mutate: updateSchoolCourseDocumentService,
     isSuccess: (result) => result.success && Boolean(result.data),
@@ -58,6 +65,12 @@ export const updateSchoolCourseDocument = createMutationAction({
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolCourseDocument',
 });
+
+export const updateSchoolCourseDocument = async (
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    updateSchoolCourseDocumentMutation(previousState, formData);
 
 interface DocumentUploadInput {
     documentUuid: string;

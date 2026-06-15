@@ -43,12 +43,14 @@ const updatePendingStaffRequest = async (
     });
 };
 
-export const approvePendingStaffRequestAction = (
+export const approvePendingStaffRequestAction = async (
     schoolUuid: string,
     requestUuid: string,
-) => updatePendingStaffRequest(schoolUuid, requestUuid, 'approve');
+): Promise<FormState> =>
+    updatePendingStaffRequest(schoolUuid, requestUuid, 'approve');
 
-export const rejectPendingStaffRequestAction = (
+export const rejectPendingStaffRequestAction = async (
     schoolUuid: string,
     requestUuid: string,
-) => updatePendingStaffRequest(schoolUuid, requestUuid, 'reject');
+): Promise<FormState> =>
+    updatePendingStaffRequest(schoolUuid, requestUuid, 'reject');
