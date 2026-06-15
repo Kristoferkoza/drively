@@ -21,9 +21,6 @@ const getCourseExtraMinQuantity = (extra: CourseExtra): number =>
 const getCourseExtraMaxQuantity = (extra: CourseExtra): number =>
     Math.max(extra.maxQuantity, getCourseExtraMinQuantity(extra));
 
-export const getCourseExtraQuantityStep = (extra: CourseExtra): number =>
-    Math.max(extra.quantityStep, 1);
-
 export const isCourseExtraQuantitySelectable = (extra: CourseExtra): boolean =>
     getCourseExtraMaxQuantity(extra) > getCourseExtraMinQuantity(extra);
 
@@ -50,19 +47,10 @@ export const normalizeCourseExtraQuantity = (
 ): number => {
     const minQuantity = getCourseExtraMinQuantity(extra);
     const maxQuantity = getCourseExtraMaxQuantity(extra);
-    const quantityStep = getCourseExtraQuantityStep(extra);
     const integerQuantity = Number.isFinite(quantity)
         ? Math.floor(quantity)
         : minQuantity;
-    const clampedQuantity = Math.min(
-        Math.max(integerQuantity, minQuantity),
-        maxQuantity,
-    );
-    const steppedOffset =
-        Math.floor((clampedQuantity - minQuantity) / quantityStep) *
-        quantityStep;
-
-    return minQuantity + steppedOffset;
+    return Math.min(Math.max(integerQuantity, minQuantity), maxQuantity);
 };
 
 export const getSelectedCourseExtraDetails = (
@@ -93,7 +81,6 @@ export const getSelectedCourseExtraDetails = (
             Boolean(selection),
         );
 };
-
 
 export const sanitizeCourseExtraSelection = (
     extras: CourseExtra[],

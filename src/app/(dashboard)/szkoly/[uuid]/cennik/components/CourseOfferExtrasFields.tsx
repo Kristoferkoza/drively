@@ -195,7 +195,7 @@ export const CourseOfferExtrasFields = ({
                                 </Button>
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 <InputFormField
                                     control={form.control}
                                     name={`extras.${index}.unitLabel`}
@@ -215,15 +215,6 @@ export const CourseOfferExtrasFields = ({
                                     control={form.control}
                                     name={`extras.${index}.maxQuantity`}
                                     label="Maksymalna ilość"
-                                    type="number"
-                                    min={1}
-                                    max={100}
-                                    step={1}
-                                />
-                                <InputFormField
-                                    control={form.control}
-                                    name={`extras.${index}.quantityStep`}
-                                    label="Krok ilości"
                                     type="number"
                                     min={1}
                                     max={100}

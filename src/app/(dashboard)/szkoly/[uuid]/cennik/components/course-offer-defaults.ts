@@ -31,7 +31,6 @@ export const toCourseOfferFormExtra = (
     unitLabel: extra?.unitLabel ?? 'szt.',
     minQuantity: extra?.minQuantity ?? 1,
     maxQuantity: extra?.maxQuantity ?? 1,
-    quantityStep: extra?.quantityStep ?? 1,
     discountRules: extra?.discountRules ?? [],
     isActive: extra?.isActive ?? true,
 });

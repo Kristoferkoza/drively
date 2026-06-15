@@ -32,7 +32,6 @@ const courseExtraSchema = z.object({
     unitLabel: z.string().default('szt.'),
     minQuantity: z.int().positive().default(1),
     maxQuantity: z.int().positive().default(1),
-    quantityStep: z.int().positive().default(1),
     discountRules: z.array(courseExtraDiscountRuleSchema).default([]),
 });
 

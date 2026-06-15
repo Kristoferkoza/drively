@@ -43,7 +43,6 @@ export const courseOfferExtraSchema = z.object({
     unitLabel: z.string().default('szt.'),
     minQuantity: z.number().int().positive().default(1),
     maxQuantity: z.number().int().positive().default(1),
-    quantityStep: z.number().int().positive().default(1),
     discountRules: z.array(discountRuleSchema).default([]),
     isActive: z.boolean(),
 });
@@ -90,7 +89,6 @@ export const courseOfferFormExtraSchema = z
         unitLabel: z.string().trim().min(1).max(32).default('szt.'),
         minQuantity: quantityFormValueSchema.default(1),
         maxQuantity: quantityFormValueSchema.default(1),
-        quantityStep: quantityFormValueSchema.default(1),
         discountRules: z.array(discountRuleFormSchema).default([]),
         isActive: booleanFormValueSchema.default(true),
     })
@@ -100,14 +98,6 @@ export const courseOfferFormExtraSchema = z
                 code: 'custom',
                 path: ['maxQuantity'],
                 message: 'Maksymalna ilość nie może być mniejsza od minimalnej.',
-            });
-        }
-
-        if ((extra.maxQuantity - extra.minQuantity) % extra.quantityStep !== 0) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ['quantityStep'],
-                message: 'Krok ilości musi pasować do zakresu ilości.',
             });
         }
 

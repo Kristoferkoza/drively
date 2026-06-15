@@ -108,7 +108,6 @@ const getCourseOfferExtrasInput = (
         unitLabel: getStringValue(formData, `extras.${index}.unitLabel`),
         minQuantity: getStringValue(formData, `extras.${index}.minQuantity`),
         maxQuantity: getStringValue(formData, `extras.${index}.maxQuantity`),
-        quantityStep: getStringValue(formData, `extras.${index}.quantityStep`),
         discountRules: getCourseOfferExtraDiscountRulesInput(formData, index),
         isActive: getStringValue(formData, `extras.${index}.isActive`),
     }));
