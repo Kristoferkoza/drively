@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 17
-    assert active_schools.count() == 16
+    assert seeded_schools().count() == 18
+    assert active_schools.count() == 17
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 16
+        == 17
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 16
+        == 17
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -603,3 +603,87 @@ def test_seed_school_course_offers_adds_real_bulwar_profile_without_synthetic_me
     assert SchoolReview.objects.filter(school=bulwar).count() == 0
     assert SchoolInstructor.objects.filter(school=bulwar).count() == 0
     assert CourseExam.objects.filter(school=bulwar).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_warsaw_driving_school_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    school = DrivingSchool.objects.get(slug="warszawa-warsaw-driving-school")
+
+    assert school.name == "Vistula Driving School"
+    assert school.city == "Warszawa"
+    assert school.street == "ul. Przykładowa 1"
+    assert school.postal_code == "02-972"
+    assert school.phone == "+48 500 100 300"
+    assert school.email == "kontakt@szkola.example"
+    assert school.website == "https://szkola.example/"
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
+    assert not school.is_registry_verified
+
+    assert set(
+        school.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"B"}
+
+    b_offer = school.course_offers.get(category__code="B")
+    assert b_offer.base_price == 5500
+    assert b_offer.theory_hours == 30
+    assert b_offer.practice_hours == 30
+    assert b_offer.installments_available
+    assert b_offer.variants.filter(
+        variant_type="LANGUAGE",
+        name="Driving course in English kat. B manual",
+        price=5500,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Driving course in English kat. B automatic",
+        price=5500,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="EXPRESS",
+        name="Driving course in English kat. B manual express",
+        price=6300,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="INDIVIDUAL",
+        name="Convenient Driving Course kat. B",
+        price=7600,
+    ).exists()
+
+    assert b_offer.extras.get(name="Badania lekarskie").price == 250
+    assert (
+        b_offer.extras.get(name="Gwarancja jazd po 17:00 i w weekendy").price
+        == 500
+    )
+    assert (
+        b_offer.extras.get(name="Podstawienie auta automatycznego na egzamin").price
+        == 350
+    )
+    refresher_extra = b_offer.extras.get(name="Jazda doszkalająca B")
+    assert refresher_extra.price == 190
+    assert refresher_extra.unit_label == "godz."
+    assert refresher_extra.max_quantity == 50
+    assert refresher_extra.discount_rules == [{"minQuantity": 10, "unitPrice": 180}]
+    assert refresher_extra.calculate_total_price(10) == 1800
+
+    assert set(
+        SchoolVehicle.objects.filter(school=school).values_list(
+            "brand",
+            "model",
+            "transmission",
+        )
+    ) == {
+        ("Suzuki", "Swift", "MANUAL"),
+        ("Hyundai", "i20", "MANUAL"),
+        ("Toyota", "Yaris Hybrid", "AUTOMATIC"),
+        ("Hyundai", "i20 Automatic", "AUTOMATIC"),
+    }
+    assert SchoolReview.objects.filter(school=school).count() == 0
+    assert SchoolInstructor.objects.filter(school=school).count() == 0
+    assert CourseExam.objects.filter(school=school).count() == 0

@@ -54,6 +54,8 @@ command also removes deprecated seeded
 regional schools from older local datasets when it is run without `--reset`, so
 local search results do not keep stale Pruszków/Piaseczno/Marki-style records.
 
+Vistula Driving School is seeded as an English-focused category B school with manual, automatic, express and convenient variants, plus medical exam, exam-car rental and quantity-based refresher lesson extras.
+
 The large static dataset lives in `apps/common/demo_seed/`: school profiles in
 `school_profiles/`, offer and extra templates in `course_offers.py`, instructor
 fixtures in `instructors.py`, fleet helpers in `vehicles.py` and review templates
