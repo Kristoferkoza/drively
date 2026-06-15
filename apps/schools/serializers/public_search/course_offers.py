@@ -9,9 +9,25 @@ from .list import PublicCourseVariantPreviewSerializer
 
 
 class PublicCourseExtraSerializer(serializers.ModelSerializer):
+    unitLabel = serializers.CharField(source="unit_label")
+    minQuantity = serializers.IntegerField(source="min_quantity")
+    maxQuantity = serializers.IntegerField(source="max_quantity")
+    quantityStep = serializers.IntegerField(source="quantity_step")
+    discountRules = serializers.JSONField(source="discount_rules")
+
     class Meta:
         model = SchoolCourseExtra
-        fields = ("uuid", "name", "description", "price")
+        fields = (
+            "uuid",
+            "name",
+            "description",
+            "price",
+            "unitLabel",
+            "minQuantity",
+            "maxQuantity",
+            "quantityStep",
+            "discountRules",
+        )
 
 
 class PublicCourseInstructorSerializer(serializers.ModelSerializer):

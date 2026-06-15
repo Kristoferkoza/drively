@@ -142,6 +142,11 @@ def create_demo_course_offers(*, auto_start, v_max):
                 defaults={
                     "description": description,
                     "price": price,
+                    "unit_label": "szt.",
+                    "min_quantity": 1,
+                    "max_quantity": 1,
+                    "quantity_step": 1,
+                    "discount_rules": [],
                     "is_active": is_active,
                 },
             )
@@ -151,6 +156,11 @@ def create_demo_course_offers(*, auto_start, v_max):
             defaults={
                 "description": "Archiwalny dodatek do testowania filtrowania.",
                 "price": 1,
+                "unit_label": "szt.",
+                "min_quantity": 1,
+                "max_quantity": 1,
+                "quantity_step": 1,
+                "discount_rules": [],
                 "is_active": False,
             },
         )
@@ -158,8 +168,15 @@ def create_demo_course_offers(*, auto_start, v_max):
     return offers
 
 
-def get_active_extra_uuids(offer, *, limit: int) -> list[str]:
+def get_active_extra_selections(offer, *, limit: int) -> list[dict[str, int | str]]:
     return [
-        str(extra.uuid)
+        {
+            "uuid": str(extra.uuid),
+            "name": extra.name,
+            "quantity": extra.min_quantity,
+            "unitLabel": extra.unit_label,
+            "unitPrice": extra.get_unit_price_for_quantity(extra.min_quantity),
+            "totalPrice": extra.calculate_total_price(extra.min_quantity),
+        }
         for extra in offer.extras.filter(is_active=True).order_by("name")[:limit]
     ]

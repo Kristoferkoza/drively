@@ -28,6 +28,14 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
         theory_hours=30,
         practice_hours=30,
     )
+    extra = offer.extras.create(
+        name="Dodatkowa jazda",
+        description="Jedna godzina praktyki",
+        price=180,
+        unit_label="godz.",
+        max_quantity=10,
+        discount_rules=[{"minQuantity": 5, "unitPrice": 170}],
+    )
     SchoolInstructor.objects.create(
         school=school,
         name="Anna Instruktor",
@@ -49,3 +57,16 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     assert response.data["requirements"]["minAgeYears"] == 17
     assert response.data["requirements"]["requiresMedicalCertificate"] is True
     assert response.data["instructors"][0]["name"] == "Anna Instruktor"
+    assert response.data["courseExtras"] == [
+        {
+            "uuid": str(extra.uuid),
+            "name": "Dodatkowa jazda",
+            "description": "Jedna godzina praktyki",
+            "price": 180,
+            "unitLabel": "godz.",
+            "minQuantity": 1,
+            "maxQuantity": 10,
+            "quantityStep": 1,
+            "discountRules": [{"minQuantity": 5, "unitPrice": 170}],
+        }
+    ]

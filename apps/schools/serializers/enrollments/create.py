@@ -18,10 +18,15 @@ from .common import format_enrollment_eligibility_error
 from .read import CourseEnrollmentSerializer
 
 
+class CourseEnrollmentSelectedExtraSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    quantity = serializers.IntegerField(min_value=1, max_value=100)
+
+
 class CourseEnrollmentCreateSerializer(serializers.Serializer):
     selectedInstructorUuid = serializers.UUIDField(required=False, allow_null=True)
-    selectedExtraUuids = serializers.ListField(
-        child=serializers.UUIDField(),
+    selectedExtras = CourseEnrollmentSelectedExtraSerializer(
+        many=True,
         required=False,
         allow_empty=True,
     )
@@ -51,6 +56,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
         "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
+        "invalid_extra_quantity": "Wybrana ilość dodatku nie mieści się w dozwolonym zakresie.",
         "payment_failed": "Płatność została odrzucona.",
     }
 
@@ -108,39 +114,67 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     }
                 )
 
-        selected_extra_uuids = attrs.get("selectedExtraUuids") or []
-        unique_extra_uuids = []
-        seen_extra_uuids = set()
-        for extra_uuid in selected_extra_uuids:
-            extra_uuid_text = str(extra_uuid)
-            if extra_uuid_text in seen_extra_uuids:
-                continue
-            seen_extra_uuids.add(extra_uuid_text)
-            unique_extra_uuids.append(extra_uuid_text)
-
-        extras = []
-        if unique_extra_uuids:
-            active_extras = offer.extras.filter(
-                is_active=True,
-                uuid__in=unique_extra_uuids,
-            )
-            extras_by_uuid = {str(extra.uuid): extra for extra in active_extras}
-            extras = [extras_by_uuid.get(uuid_text) for uuid_text in unique_extra_uuids]
-            if any(extra is None for extra in extras):
-                raise serializers.ValidationError(
-                    {"selectedExtraUuids": self.error_messages["invalid_extras"]}
-                )
+        selected_extras = self._build_selected_extras(
+            offer,
+            attrs.get("selectedExtras") or [],
+        )
+        extras_total = sum(extra["totalPrice"] for extra in selected_extras)
+        base_price = variant.price if variant else offer.base_price
 
         attrs["instructor"] = instructor
         attrs["variant"] = variant
-        extras_total = sum(extra.price for extra in extras)
-        base_price = variant.price if variant else offer.base_price
-
-        attrs["extras"] = extras
+        attrs["selectedExtras"] = selected_extras
         attrs["extrasTotal"] = extras_total
-        attrs["selectedExtraUuids"] = unique_extra_uuids
         attrs["totalPrice"] = base_price + extras_total
         return attrs
+
+    def _build_selected_extras(self, offer, selected_extras_data):
+        if not selected_extras_data:
+            return []
+
+        selected_extra_ids = [str(item["uuid"]) for item in selected_extras_data]
+        if len(selected_extra_ids) != len(set(selected_extra_ids)):
+            raise serializers.ValidationError(
+                {"selectedExtras": self.error_messages["invalid_extras"]}
+            )
+
+        active_extras = offer.extras.filter(
+            is_active=True,
+            uuid__in=selected_extra_ids,
+        )
+        extras_by_uuid = {str(extra.uuid): extra for extra in active_extras}
+        if set(extras_by_uuid) != set(selected_extra_ids):
+            raise serializers.ValidationError(
+                {"selectedExtras": self.error_messages["invalid_extras"]}
+            )
+
+        selected_extras = []
+        for item in selected_extras_data:
+            uuid_text = str(item["uuid"])
+            quantity = item["quantity"]
+            extra = extras_by_uuid[uuid_text]
+            if not self._is_valid_quantity(extra, quantity):
+                raise serializers.ValidationError(
+                    {"selectedExtras": self.error_messages["invalid_extra_quantity"]}
+                )
+            unit_price = extra.get_unit_price_for_quantity(quantity)
+            selected_extras.append(
+                {
+                    "uuid": uuid_text,
+                    "name": extra.name,
+                    "quantity": quantity,
+                    "unitLabel": extra.unit_label,
+                    "unitPrice": unit_price,
+                    "totalPrice": unit_price * quantity,
+                }
+            )
+        return selected_extras
+
+    @staticmethod
+    def _is_valid_quantity(extra, quantity: int) -> bool:
+        if quantity < extra.min_quantity or quantity > extra.max_quantity:
+            return False
+        return (quantity - extra.min_quantity) % extra.quantity_step == 0
 
     def create(self, validated_data):
         request = self.context["request"]
@@ -188,7 +222,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             course_label=course_label,
             status=CourseEnrollmentStatus.ACTIVE,
             instructor_name=instructor.name if instructor else "",
-            selected_extra_uuids=validated_data.get("selectedExtraUuids", []),
+            selected_extras=validated_data.get("selectedExtras", []),
             total_price=total_price,
             started_at=timezone.localdate(),
             theory_required=variant.theory_hours if variant else offer.theory_hours,
@@ -214,4 +248,4 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         }
 
 
-__all__ = ["CourseEnrollmentCreateSerializer"]
+__all__ = ["CourseEnrollmentCreateSerializer", "CourseEnrollmentSelectedExtraSerializer"]

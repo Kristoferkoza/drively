@@ -1,5 +1,6 @@
 import uuid
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
@@ -118,6 +119,20 @@ class SchoolCourseExtra(models.Model):
     name = models.CharField(max_length=120)
     description = models.CharField(max_length=255, blank=True)
     price = models.PositiveIntegerField(default=0)
+    unit_label = models.CharField(max_length=32, default="szt.")
+    min_quantity = models.PositiveSmallIntegerField(
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    max_quantity = models.PositiveSmallIntegerField(
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    quantity_step = models.PositiveSmallIntegerField(
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    discount_rules = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -125,3 +140,17 @@ class SchoolCourseExtra(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.course_offer})"
+
+    def get_unit_price_for_quantity(self, quantity: int) -> int:
+        unit_price = self.price
+        for rule in sorted(
+            self.discount_rules or [],
+            key=lambda item: int(item.get("minQuantity", 0)),
+        ):
+            min_quantity = int(rule.get("minQuantity", 0))
+            if quantity >= min_quantity:
+                unit_price = int(rule["unitPrice"])
+        return unit_price
+
+    def calculate_total_price(self, quantity: int) -> int:
+        return self.get_unit_price_for_quantity(quantity) * quantity

@@ -172,7 +172,11 @@ def upsert_school_assets(
         )
         offers_count += 1
         upsert_course_variants(offer_object, offer_data)
-        upsert_extras(offer_object, category.code)
+        upsert_extras(
+            offer_object,
+            category.code,
+            extras_data=offer_data.get("extras"),
+        )
 
     upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
@@ -274,26 +278,49 @@ def upsert_course_variants(
     offer_object.variants.exclude(id__in=seen_ids).delete()
 
 
-def upsert_extras(offer_object: SchoolCourseOffer, category_code: str) -> None:
-    for extra_data in extras_for_category(category_code):
-        SchoolCourseExtra.objects.update_or_create(
+def upsert_extras(
+    offer_object: SchoolCourseOffer,
+    category_code: str,
+    *,
+    extras_data: list[dict[str, Any]] | None = None,
+) -> None:
+    extras = extras_data if extras_data is not None else extras_for_category(category_code)
+    seen_ids = []
+    for extra_data in extras:
+        extra_object, _ = SchoolCourseExtra.objects.update_or_create(
             course_offer=offer_object,
             name=extra_data["name"],
             defaults={
                 "description": extra_data["description"],
                 "price": extra_data["price"],
+                "unit_label": extra_data.get("unit_label", "szt."),
+                "min_quantity": extra_data.get("min_quantity", 1),
+                "max_quantity": extra_data.get("max_quantity", 1),
+                "quantity_step": extra_data.get("quantity_step", 1),
+                "discount_rules": extra_data.get("discount_rules", []),
                 "is_active": True,
             },
         )
-    SchoolCourseExtra.objects.update_or_create(
+        seen_ids.append(extra_object.id)
+
+    inactive_extra, _ = SchoolCourseExtra.objects.update_or_create(
         course_offer=offer_object,
         name="Archiwalny dodatek testowy",
         defaults={
             "description": "Nieaktywny dodatek do sprawdzenia filtrowania w API.",
             "price": 1,
+            "unit_label": "szt.",
+            "min_quantity": 1,
+            "max_quantity": 1,
+            "quantity_step": 1,
+            "discount_rules": [],
             "is_active": False,
         },
     )
+    seen_ids.append(inactive_extra.id)
+
+    if extras_data is not None:
+        offer_object.extras.exclude(id__in=seen_ids).delete()
 
 
 def extras_for_category(category_code: str) -> list[dict[str, Any]]:
@@ -516,7 +543,7 @@ def upsert_practical_exam_attempts(
                 ),
                 "instructor_name": "Instruktor Drively",
                 "instructor_phone": school.phone,
-                "selected_extra_uuids": [],
+                "selected_extras": [],
                 "total_price": offer.base_price,
                 "started_at": date(2025, 1, 1) + timedelta(days=index % 180),
                 "last_lesson_at": timezone.make_aware(
@@ -645,6 +672,11 @@ def create_inactive_offer_variant(
         defaults={
             "description": "Oferta nie powinna być widoczna w publicznej wyszukiwarce.",
             "price": 1,
+            "unit_label": "szt.",
+            "min_quantity": 1,
+            "max_quantity": 1,
+            "quantity_step": 1,
+            "discount_rules": [],
             "is_active": False,
         },
     )

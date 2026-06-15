@@ -279,7 +279,7 @@ Obecny `CoursePayment` powinien zostać zastąpiony albo spięty z centralnym `P
 Zapis na kurs tworzy już centralne zamówienie z pierwszą pozycją odpowiadającą opłacie za kurs. Docelowo zamówienie powinno obsłużyć więcej pozycji:
 
 - cena bazowa kursu,
-- wybrane dodatki,
+- wybrane dodatki wraz z ilością i snapshotem ceny jednostkowej,
 - ewentualny rabat albo bonus promocyjny,
 - prowizja platformy jako rozliczenie wewnętrzne, nie pozycja płacona przez użytkownika.
 

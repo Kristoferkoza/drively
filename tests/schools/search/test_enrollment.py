@@ -44,6 +44,10 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         name="Dodatkowa jazda",
         description="Jedna godzina praktyki",
         price=180,
+        unit_label="godz.",
+        min_quantity=1,
+        max_quantity=10,
+        discount_rules=[{"minQuantity": 3, "unitPrice": 160}],
     )
     instructor = SchoolInstructor.objects.create(
         school=school,
@@ -58,7 +62,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
             "selectedInstructorUuid": str(instructor.uuid),
-            "selectedExtraUuids": [str(extra.uuid), str(extra.uuid)],
+            "selectedExtras": [{"uuid": str(extra.uuid), "quantity": 3}],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -71,18 +75,28 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert enrollment.school == school
     assert enrollment.category == "B"
     assert enrollment.instructor_name == "Anna Instruktor"
-    assert enrollment.selected_extra_uuids == [str(extra.uuid)]
-    assert enrollment.total_price == 4080
+    assert enrollment.selected_extras == [
+        {
+            "uuid": str(extra.uuid),
+            "name": "Dodatkowa jazda",
+            "quantity": 3,
+            "unitLabel": "godz.",
+            "unitPrice": 160,
+            "totalPrice": 480,
+        }
+    ]
+    assert enrollment.total_price == 4380
 
     payment = CoursePayment.objects.get(enrollment=enrollment)
-    assert payment.amount == 4080
+    assert payment.amount == 4380
     assert payment.status == CoursePaymentStatus.SUCCEEDED
     assert payment.provider == CoursePaymentProvider.DEMO
     assert payment.provider_reference.startswith("DEMO-")
 
-    assert response.data["totalPrice"] == 4080
+    assert response.data["totalPrice"] == 4380
     assert response.data["payment"]["status"] == CoursePaymentStatus.SUCCEEDED
     assert response.data["enrollment"]["courseOfferUuid"] == str(offer.uuid)
+    assert response.data["enrollment"]["selectedExtras"][0]["quantity"] == 3
 
 
 def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):
@@ -121,7 +135,7 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
     response = client.post(
         f"/api/v1/schools/course-offers/{new_offer.uuid}/enroll/",
         {
-            "selectedExtraUuids": [],
+            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -155,7 +169,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtraUuids": [],
+            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -189,7 +203,7 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtraUuids": [],
+            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
             "paymentScenario": "failure",
@@ -239,7 +253,7 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
             "selectedVariantUuid": str(variant.uuid),
-            "selectedExtraUuids": [],
+            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -284,7 +298,7 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtraUuids": [],
+            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },

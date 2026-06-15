@@ -42,6 +42,8 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
     assert response.data[0]["category"] == "B"
     assert response.data[0]["basePrice"] == 3200
     assert response.data[0]["extras"][0]["name"] == "Jazda dodatkowa"
+    assert response.data[0]["extras"][0]["minQuantity"] == 1
+    assert response.data[0]["extras"][0]["maxQuantity"] == 1
 
 def test_school_course_offer_crud_requires_management_permission():
     manager = create_user("pricing-manager@example.com")
@@ -89,6 +91,11 @@ def test_school_course_offer_crud_requires_management_permission():
                     "name": "Jazda dodatkowa",
                     "description": "60 minut z instruktorem",
                     "price": 180,
+                    "unitLabel": "godz.",
+                    "minQuantity": 1,
+                    "maxQuantity": 10,
+                    "quantityStep": 1,
+                    "discountRules": [{"minQuantity": 5, "unitPrice": 170}],
                     "isActive": True,
                 }
             ],
@@ -109,6 +116,11 @@ def test_school_course_offer_crud_requires_management_permission():
                     "name": "Jazda dodatkowa premium",
                     "description": "90 minut z instruktorem",
                     "price": 250,
+                    "unitLabel": "godz.",
+                    "minQuantity": 1,
+                    "maxQuantity": 12,
+                    "quantityStep": 1,
+                    "discountRules": [{"minQuantity": 6, "unitPrice": 220}],
                     "isActive": True,
                 }
             ],
@@ -118,6 +130,11 @@ def test_school_course_offer_crud_requires_management_permission():
     assert update_response.status_code == 200
     assert update_response.data["basePrice"] == 3500
     assert update_response.data["extras"][0]["name"] == "Jazda dodatkowa premium"
+    assert update_response.data["extras"][0]["unitLabel"] == "godz."
+    assert update_response.data["extras"][0]["maxQuantity"] == 12
+    assert update_response.data["extras"][0]["discountRules"] == [
+        {"minQuantity": 6, "unitPrice": 220}
+    ]
 
     deactivate_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/course-offers/{offer_uuid}/deactivate/"

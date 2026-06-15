@@ -10,16 +10,90 @@ from .common import (
 
 class SchoolCourseExtraManagementSerializer(serializers.ModelSerializer):
     uuid = serializers.UUIDField(required=False)
+    unitLabel = serializers.CharField(source="unit_label", default="szt.")
+    minQuantity = serializers.IntegerField(
+        source="min_quantity",
+        min_value=1,
+        max_value=100,
+        default=1,
+    )
+    maxQuantity = serializers.IntegerField(
+        source="max_quantity",
+        min_value=1,
+        max_value=100,
+        default=1,
+    )
+    quantityStep = serializers.IntegerField(
+        source="quantity_step",
+        min_value=1,
+        max_value=100,
+        default=1,
+    )
+    discountRules = serializers.JSONField(source="discount_rules", default=list)
     isActive = serializers.BooleanField(source="is_active", default=True)
 
     class Meta:
         model = SchoolCourseExtra
-        fields = ("uuid", "name", "description", "price", "isActive")
+        fields = (
+            "uuid",
+            "name",
+            "description",
+            "price",
+            "unitLabel",
+            "minQuantity",
+            "maxQuantity",
+            "quantityStep",
+            "discountRules",
+            "isActive",
+        )
         extra_kwargs = {
             "name": {"required": True, "allow_blank": False},
             "description": {"required": False, "allow_blank": True},
             "price": {"min_value": 0},
         }
+
+    def validate(self, attrs):
+        min_quantity = attrs.get("min_quantity", 1)
+        max_quantity = attrs.get("max_quantity", 1)
+        quantity_step = attrs.get("quantity_step", 1)
+        if max_quantity < min_quantity:
+            raise serializers.ValidationError(
+                {"maxQuantity": "Maksymalna ilość nie może być mniejsza od minimalnej."}
+            )
+        if (max_quantity - min_quantity) % quantity_step != 0:
+            raise serializers.ValidationError(
+                {"quantityStep": "Krok ilości musi pasować do zakresu ilości."}
+            )
+        self._validate_discount_rules(attrs.get("discount_rules", []), max_quantity)
+        return attrs
+
+    @staticmethod
+    def _validate_discount_rules(discount_rules, max_quantity):
+        if not isinstance(discount_rules, list):
+            raise serializers.ValidationError(
+                {"discountRules": "Reguły rabatowe muszą być listą."}
+            )
+
+        for rule in discount_rules:
+            if not isinstance(rule, dict):
+                raise serializers.ValidationError(
+                    {"discountRules": "Każda reguła rabatowa musi być obiektem."}
+                )
+
+            min_quantity = rule.get("minQuantity")
+            unit_price = rule.get("unitPrice")
+            if not isinstance(min_quantity, int) or min_quantity < 1:
+                raise serializers.ValidationError(
+                    {"discountRules": "Reguła musi zawierać dodatnie minQuantity."}
+                )
+            if min_quantity > max_quantity:
+                raise serializers.ValidationError(
+                    {"discountRules": "minQuantity nie może przekraczać maxQuantity."}
+                )
+            if not isinstance(unit_price, int) or unit_price < 0:
+                raise serializers.ValidationError(
+                    {"discountRules": "Reguła musi zawierać nieujemne unitPrice."}
+                )
 
 
 class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):

@@ -4,94 +4,121 @@ from typing import Any
 
 from apps.schools.models import CourseOfferVariantType
 
+
+def course_extra(
+    name: str,
+    description: str,
+    price: int,
+    *,
+    unit_label: str = "szt.",
+    min_quantity: int = 1,
+    max_quantity: int = 1,
+    quantity_step: int = 1,
+    discount_rules: list[dict[str, int]] | None = None,
+) -> dict[str, Any]:
+    return {
+        "name": name,
+        "description": description,
+        "price": price,
+        "unit_label": unit_label,
+        "min_quantity": min_quantity,
+        "max_quantity": max_quantity,
+        "quantity_step": quantity_step,
+        "discount_rules": discount_rules or [],
+    }
+
+
 COMMON_EXTRAS = [
-    {
-        "name": "Dodatkowa godzina jazdy",
-        "description": "Jedna dodatkowa godzina praktyki z instruktorem.",
-        "price": 190,
-    },
-    {
-        "name": "Pakiet egzaminacyjny",
-        "description": "Powtórka manewrów i przejazd po trasach WORD.",
-        "price": 450,
-    },
-    {
-        "name": "Materiały online premium",
-        "description": "Dostęp do testów, fiszek i nagrań z wykładów przez 90 dni.",
-        "price": 129,
-    },
-    {
-        "name": "Konsultacja instruktorska",
-        "description": "Indywidualne omówienie planu kursu i najczęstszych błędów.",
-        "price": 160,
-    },
+    course_extra(
+        "Dodatkowa godzina jazdy",
+        "Jedna dodatkowa godzina praktyki z instruktorem.",
+        190,
+        unit_label="godz.",
+        max_quantity=20,
+        discount_rules=[{"minQuantity": 5, "unitPrice": 180}],
+    ),
+    course_extra(
+        "Pakiet egzaminacyjny",
+        "Powtórka manewrów i przejazd po trasach WORD.",
+        450,
+    ),
+    course_extra(
+        "Materiały online premium",
+        "Dostęp do testów, fiszek i nagrań z wykładów przez 90 dni.",
+        129,
+    ),
+    course_extra(
+        "Konsultacja instruktorska",
+        "Indywidualne omówienie planu kursu i najczęstszych błędów.",
+        160,
+    ),
 ]
 
 CAR_EXTRAS = [
-    {
-        "name": "Jazdy po zmroku",
-        "description": "Pakiet trzech jazd wieczornych w ruchu miejskim.",
-        "price": 520,
-    },
-    {
-        "name": "Jazdy po trasach ekspresowych",
-        "description": "Dodatkowa jazda poza miastem i na trasach szybkiego ruchu.",
-        "price": 360,
-    },
-    {
-        "name": "Automat zamiast manuala",
-        "description": "Realizacja części jazd pojazdem z automatyczną skrzynią biegów.",
-        "price": 300,
-    },
+    course_extra(
+        "Jazdy po zmroku",
+        "Pakiet trzech jazd wieczornych w ruchu miejskim.",
+        520,
+    ),
+    course_extra(
+        "Jazdy po trasach ekspresowych",
+        "Dodatkowa jazda poza miastem i na trasach szybkiego ruchu.",
+        360,
+    ),
+    course_extra(
+        "Automat zamiast manuala",
+        "Realizacja części jazd pojazdem z automatyczną skrzynią biegów.",
+        300,
+    ),
 ]
 
 MOTORCYCLE_EXTRAS = [
-    {
-        "name": "Plac manewrowy premium",
-        "description": "Dodatkowa sesja manewrów z instruktorem motocyklowym.",
-        "price": 280,
-    },
-    {
-        "name": "Kask i interkom na kurs",
-        "description": "Wypożyczenie kasku z interkomem na cały kurs.",
-        "price": 180,
-    },
-    {
-        "name": "Jazda defensywna motocyklem",
-        "description": "Ćwiczenia hamowania awaryjnego i obserwacji ruchu.",
-        "price": 420,
-    },
+    course_extra(
+        "Plac manewrowy premium",
+        "Dodatkowa sesja manewrów z instruktorem motocyklowym.",
+        280,
+    ),
+    course_extra(
+        "Kask i interkom na kurs",
+        "Wypożyczenie kasku z interkomem na cały kurs.",
+        180,
+    ),
+    course_extra(
+        "Jazda defensywna motocyklem",
+        "Ćwiczenia hamowania awaryjnego i obserwacji ruchu.",
+        420,
+    ),
 ]
 
 PROFESSIONAL_EXTRAS = [
-    {
-        "name": "Jazda z ładunkiem",
-        "description": "Dodatkowe ćwiczenia z masą i gabarytami pojazdu.",
-        "price": 720,
-    },
-    {
-        "name": "Przygotowanie do kwalifikacji",
-        "description": "Konsultacja organizacyjna przed kwalifikacją zawodową.",
-        "price": 390,
-    },
-    {
-        "name": "Manewry na placu zawodowym",
-        "description": "Dodatkowy blok placu dla pojazdów ciężkich lub autobusów.",
-        "price": 640,
-    },
+    course_extra(
+        "Jazda z ładunkiem",
+        "Dodatkowe ćwiczenia z masą i gabarytami pojazdu.",
+        720,
+    ),
+    course_extra(
+        "Przygotowanie do kwalifikacji",
+        "Konsultacja organizacyjna przed kwalifikacją zawodową.",
+        390,
+    ),
+    course_extra(
+        "Manewry na placu zawodowym",
+        "Dodatkowy blok placu dla pojazdów ciężkich lub autobusów.",
+        640,
+    ),
 ]
 
 TRAM_EXTRAS = [
-    {
-        "name": "Symulator tramwaju",
-        "description": "Dodatkowa sesja na symulatorze sytuacji awaryjnych.",
-        "price": 540,
-    },
-    {
-        "name": "Praktyka na pętli",
-        "description": "Dodatkowy blok manewrów i procedur na pętli tramwajowej.",
-        "price": 620,
-    },
+    course_extra(
+        "Symulator tramwaju",
+        "Dodatkowa sesja na symulatorze sytuacji awaryjnych.",
+        540,
+    ),
+    course_extra(
+        "Praktyka na pętli",
+        "Dodatkowy blok manewrów i procedur na pętli tramwajowej.",
+        620,
+    ),
 ]
 
 
@@ -131,6 +158,7 @@ def offer(
     practice_hours: int = 30,
     installments_available: bool = True,
     variants: list[dict[str, Any]] | None = None,
+    extras: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     return {
         "category": category,
@@ -140,4 +168,5 @@ def offer(
         "practice_hours": practice_hours,
         "installments_available": installments_available,
         "variants": variants,
+        "extras": extras,
     }

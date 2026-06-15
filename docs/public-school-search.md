@@ -20,7 +20,7 @@ Supported query params:
 - `minGodzinPraktyki` - minimum number of practical course hours on a matching offer.
 - `tylkoZweryfikowane=true` - keeps only registry-verified driving schools.
 - `dostepneTeraz=true` - keeps only offers whose license-category requirements allow the authenticated student to start the course today.
-- `trybKursu` / `courseMode` - filters to offers with an active public course variant, for example `STANDARD`, `E_LEARNING`, `WEEKEND`, `EXPRESS`, `INDIVIDUAL`, `EXTENDED`, `AUTOMATIC`, `PRACTICE_ONLY` or `REFRESHER`.
+- `trybKursu` / `courseMode` - filters to offers with an active public course variant, for example `STANDARD`, `E_LEARNING`, `WEEKEND`, `EXPRESS`, `INDIVIDUAL`, `EXTENDED`, `AUTOMATIC` or `PRACTICE_ONLY`. Jazdy doszkalające są dodatkami ilościowymi, nie trybem kursu.
 - `sortowanie` / `sort` - `rating`, `price`, `pass_rate` or `distance`; distance sorting requires valid coordinates and defaults back to rating otherwise.
 - `limit` - number of rows returned for the current page; defaults to `10`.
 - `offset` - zero-based row offset; defaults to `0`.
@@ -31,7 +31,7 @@ Public review lists use `GET /api/v1/schools/public/{school_uuid}/reviews/`. The
 
 Public school detail responses use `GET /api/v1/schools/public/{school_uuid}/`. Each active course offer includes a `requirements` object calculated for the authenticated user when the request contains a valid session. The frontend uses that object to keep unavailable offers visible while disabling category switches and checkout entry points for categories the student cannot start yet.
 
-`POST /api/v1/schools/course-offers/{course_uuid}/enroll/` repeats the same eligibility validation on the backend. If the student bypasses the UI and tries to enroll into an unavailable category, the endpoint returns `400` with a user-facing reason such as the earliest allowed course start date, missing birth date, or required existing license category.
+`POST /api/v1/schools/course-offers/{course_uuid}/enroll/` repeats the same eligibility validation on the backend. If the student bypasses the UI and tries to enroll into an unavailable category, the endpoint returns `400` with a user-facing reason such as the earliest allowed course start date, missing birth date, or required existing license category. Course extras are selected with `selectedExtras`, where each item contains an extra `uuid` and `quantity`; the backend validates allowed quantity ranges, applies quantity discount rules and stores a price snapshot on the enrollment.
 
 ## Backend organization
 
