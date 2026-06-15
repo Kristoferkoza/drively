@@ -46,14 +46,25 @@ Changing filters resets `page` to the first page so the user does not stay on an
 ## Demo search seed
 
 The `seed_school_course_offers` command seeds a Warsaw-only public search
-dataset. The dataset now mixes researched real schools, such as Autowera, Auto
-Kurs, Zielona Auto Szkoła, OSK ALEJA, OSK Bulwar, Vistula Driving School,
-OSK Dobry Bieg, OSK Topola, Moto Start Warszawa, Szkoła Jazdy Model, Szkoła Nauki Jazdy SKILL, Nauka Jazdy KLON and NOSK, with fictional demo schools
-used to exercise edge cases. All active schools are located in Warsaw districts such as Centrum,
-Mokotów, Białołęka, Ursynów, Ursus, Targówek, Bielany, Wawer and Praga. The
-command also removes deprecated seeded
-regional schools from older local datasets when it is run without `--reset`, so
-local search results do not keep stale Pruszków/Piaseczno/Marki-style records.
+dataset based on researched real schools only. Fictional Warsaw schools were
+removed from the default seed, so local demo data no longer mixes real offers
+with `.test` schools created only for edge cases. The current real-school set
+includes Autowera, Auto Kurs, Zielona Auto Szkoła, OSK ALEJA, OSK Bulwar,
+Vistula Driving School, OSK Dobry Bieg, OSK Topola, Moto Start Warszawa,
+Szkoła Jazdy Model, Szkoła Nauki Jazdy SKILL, Nauka Jazdy KLON, NOSK and
+Auto-Top. The command also removes deprecated seeded regional schools and old
+fictional Warsaw schools when it is run without `--reset`, so local search
+results do not keep stale Pruszków/Piaseczno/Marki-style records or archived
+fictional demo profiles.
+
+Real schools can be seeded in two data-completeness levels:
+
+- full/partial offer profile - the school has at least one confirmed public
+  course offer and can appear in `/api/v1/schools/search/`, because that endpoint
+  returns only active schools with active offers accepting enrollments;
+- profile-only - the school has confirmed profile data, but no confirmed price
+  list yet, so it is present in the seed for future enrichment while remaining
+  absent from public search results.
 
 Vistula Driving School is seeded as an English-focused category B school with manual, automatic, express and convenient variants, plus medical exam, exam-car rental and quantity-based refresher lesson extras.
 
@@ -73,28 +84,24 @@ NOSK is seeded as a profile-only real school with confirmed mapped Białołęka 
 
 Auto-Top is seeded with category AM, A, A1, A2, B, B1, B+E and C offers from the provided price list, including automatic B, lower-category transitions, quantity-based refresher lesson extras, exam-car rental extras for B1 and automatic B, theory refresher training and confirmed training vehicles. Public exam fees and the cross-category `A i B` bundle remain in `docs/backlog/real-school-auto-top.md`.
 
-The large static dataset lives in `apps/common/demo_seed/`: school profiles in
-`school_profiles/`, offer and extra templates in `course_offers.py`, instructor
-fixtures in `instructors.py`, fleet helpers in `vehicles.py` and review templates
-in `reviews.py`. The management command is now a thin orchestration layer;
-reusable database writes live in `apps/schools/services/seed_course_offers.py` so
-the seed can grow without turning the command into another data file.
+The large static dataset lives in `apps/common/demo_seed/`: real school profiles
+in `school_profiles/real_warsaw.py`, offer and extra templates in
+`course_offers.py` and fleet helpers in `vehicles.py`. The management command is
+now a thin orchestration layer; reusable database writes live in
+`apps/schools/services/seed_course_offers.py` so the seed can grow without
+turning the command into another data file.
 
-Each active seeded school has a precise latitude/longitude pair for testing Google Maps links and radius filters. It also has multiple instructors, several active course offers
-with variants and extras, a production-like fleet of roughly 10-20 vehicles and a generated
-public review list whose size matches the public `reviewCount` shown on school
-cards. The seed keeps one inactive Warsaw school plus inactive offers, extras
-and instructors so public API filtering can be tested without adding schools
-outside Warsaw.
+Each active seeded school has a precise latitude/longitude pair for testing
+Google Maps links and radius filters. Real schools do not receive generated
+reviews, synthetic instructors or generated WORD exam attempts. Technical edge
+cases that used to live in fictional public schools should be covered by
+focused tests and factories instead of polluting the real demo dataset.
 
 Run it locally with:
 
 ```powershell
 podman compose exec backend python manage.py seed_school_course_offers --reset
 ```
-
-Demo reviews include enough rows to exercise pagination, filters and rating distribution charts. The generated dataset intentionally contains positive, neutral and negative ratings plus star-only reviews with blank comments, so public review UIs must not assume every opinion has text.
-
 
 ## Practical WORD pass rate
 
