@@ -1152,3 +1152,27 @@ def test_seed_school_course_offers_adds_real_skill_profile_only():
     assert SchoolReview.objects.filter(school=school).count() == 0
     assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_mdk_profile_only():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    school = DrivingSchool.objects.get(slug="warszawa-nauka-jazdy-mdk")
+
+    assert school.name == "Nauka Jazdy KLON"
+    assert school.city == "Warszawa"
+    assert school.street == "ul. Przykładowa 1"
+    assert school.postal_code == "01-905"
+    assert school.phone == "+48 500 100 300"
+    assert school.email == ""
+    assert school.website == ""
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
+    assert not school.is_registry_verified
+
+    assert school.course_offers.count() == 0
+    assert SchoolVehicle.objects.filter(school=school).count() == 0
+    assert SchoolReview.objects.filter(school=school).count() == 0
+    assert SchoolInstructor.objects.filter(school=school).count() == 0
+    assert CourseExam.objects.filter(school=school).count() == 0
