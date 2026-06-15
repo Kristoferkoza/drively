@@ -41,7 +41,7 @@ export default async function CourseCheckoutPage({
         <CourseCheckout
             course={course}
             category={resolvedCategory}
-            selectedExtraUuids={selectedExtraUuids}
+            initialSelectedExtraUuids={selectedExtraUuids}
             selectedInstructorUuid={selectedInstructorUuid}
             selectedVariant={selectedVariant}
             selectedVariantUuid={selectedVariantUuid}

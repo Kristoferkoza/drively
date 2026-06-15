@@ -11,7 +11,6 @@ interface CheckoutHeaderProps {
     courseUuid: string;
     category: LicenseCategoryCode;
     selectedInstructorUuid: string | null;
-    selectedExtraUuids: string[];
     selectedVariantUuid: string | null;
 }
 
@@ -19,7 +18,6 @@ const buildBackHref = ({
     courseUuid,
     category,
     selectedInstructorUuid,
-    selectedExtraUuids,
     selectedVariantUuid,
 }: CheckoutHeaderProps) => {
     const params = new URLSearchParams();
@@ -28,10 +26,6 @@ const buildBackHref = ({
 
     if (selectedInstructorUuid) {
         params.set('instructor', selectedInstructorUuid);
-    }
-
-    if (selectedExtraUuids.length) {
-        params.set('extras', selectedExtraUuids.join(','));
     }
 
     if (selectedVariantUuid) {

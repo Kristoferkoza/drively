@@ -1,61 +1,140 @@
-import { Check, Plus } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 
+import {
+    getCourseExtraUnitPrice,
+    normalizeCourseExtraQuantity,
+} from '../lib/course-extra-selection';
 import type { CourseExtra } from '../lib/schemas';
 
 interface CourseExtraCardProps {
     extra: CourseExtra;
-    isSelected: boolean;
-    onToggle: () => void;
+    quantity: number;
+    onChangeQuantity: (quantity: number) => void;
 }
 
 export const CourseExtraCard = ({
     extra,
-    isSelected,
-    onToggle,
-}: CourseExtraCardProps) => (
-    <button
-        type="button"
-        onClick={onToggle}
-        aria-pressed={isSelected}
-        className={cn(
-            'focus-ring w-full rounded-2xl border p-4 text-left transition',
-            isSelected
-                ? 'border-primary bg-primary/5'
-                : 'border-border hover:border-primary/50 hover:bg-muted/30',
-        )}
-    >
-        <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1">
-                <strong>{extra.name}</strong>
-                <p className="text-muted-foreground text-sm">
-                    {extra.description}
-                </p>
-            </div>
+    quantity,
+    onChangeQuantity,
+}: CourseExtraCardProps) => {
+    const isSelected = quantity > 0;
+    const selectedQuantity = isSelected
+        ? normalizeCourseExtraQuantity(extra, quantity)
+        : extra.minQuantity;
+    const unitPrice = getCourseExtraUnitPrice(extra, selectedQuantity);
+    const totalPrice = unitPrice * selectedQuantity;
+    const canDecrease = isSelected && selectedQuantity > extra.minQuantity;
+    const canIncrease =
+        extra.isQuantitySelectable && selectedQuantity < extra.maxQuantity;
 
-            <div className="flex shrink-0 items-center gap-2">
-                <span className="text-primary font-bold whitespace-nowrap">
-                    +{formatMoney(extra.price)}
-                </span>
+    const select = () => {
+        onChangeQuantity(isSelected ? 0 : extra.minQuantity);
+    };
 
-                <div
-                    className={cn(
-                        'flex size-6 items-center justify-center rounded-full transition-colors',
-                        isSelected
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-muted text-muted-foreground',
-                    )}
-                    aria-hidden="true"
-                >
-                    {isSelected ? (
-                        <Check className="size-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                        <Plus className="size-4 shrink-0" aria-hidden="true" />
-                    )}
+    const decrease = () => {
+        if (!canDecrease) {
+            onChangeQuantity(0);
+            return;
+        }
+
+        onChangeQuantity(selectedQuantity - 1);
+    };
+
+    const increase = () => {
+        if (!isSelected) {
+            onChangeQuantity(extra.minQuantity);
+            return;
+        }
+
+        if (canIncrease) {
+            onChangeQuantity(selectedQuantity + 1);
+        }
+    };
+
+    return (
+        <div
+            className={cn(
+                'rounded-2xl p-4 transition',
+                isSelected ? 'bg-primary/5 ring-1 ring-primary/30' : 'bg-muted/30',
+            )}
+        >
+            <button
+                type="button"
+                onClick={select}
+                aria-pressed={isSelected}
+                className="focus-ring w-full rounded-xl text-left"
+            >
+                <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                        <strong>{extra.name}</strong>
+                        <p className="text-muted-foreground text-sm">
+                            {extra.description}
+                        </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                        <span className="text-primary font-bold whitespace-nowrap">
+                            +{formatMoney(isSelected ? totalPrice : extra.price)}
+                        </span>
+
+                        <div
+                            className={cn(
+                                'flex size-6 items-center justify-center rounded-full transition-colors',
+                                isSelected
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-background text-muted-foreground',
+                            )}
+                            aria-hidden="true"
+                        >
+                            {isSelected ? (
+                                <Check className="size-4 shrink-0" aria-hidden="true" />
+                            ) : (
+                                <Plus className="size-4 shrink-0" aria-hidden="true" />
+                            )}
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </button>
+
+            {extra.isQuantitySelectable && isSelected ? (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="text-muted-foreground text-sm">
+                        {formatMoney(unitPrice)} / {extra.unitLabel || 'szt.'}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="circle"
+                            onClick={decrease}
+                            aria-label="Zmniejsz liczbę dodatków"
+                        >
+                            <Minus className="size-4" aria-hidden="true" />
+                        </Button>
+
+                        <span className="min-w-10 text-center font-bold">
+                            {selectedQuantity}
+                        </span>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="circle"
+                            onClick={increase}
+                            disabled={!canIncrease}
+                            aria-label="Zwiększ liczbę dodatków"
+                        >
+                            <Plus className="size-4" aria-hidden="true" />
+                        </Button>
+                    </div>
+                </div>
+            ) : null}
         </div>
-    </button>
-);
+    );
+};

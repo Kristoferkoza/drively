@@ -1,20 +1,26 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { parseAsString, useQueryStates } from 'nuqs';
 
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { appendQueryString, searchRoutes } from '@/lib/routes';
-import { parseCsvUnique } from '@/utils/csv';
 
+import {
+    getSelectedCourseExtraDetails,
+    normalizeCourseExtraQuantity,
+    readCourseExtraSelection,
+    saveCourseExtraSelection,
+    type SelectedCourseExtra,
+} from '../lib/course-extra-selection';
 import {
     getCoursePracticeHours,
     getCoursePrice,
     getCourseTheoryHours,
     getSelectedCourseVariant,
 } from '../lib/course-variant-selection';
-import type { CourseExtra, Instructor, SchoolCourse } from '../lib/schemas';
+import type { Instructor, SchoolCourse } from '../lib/schemas';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
 import { CourseExtrasSection } from './CourseExtrasSection';
 import { CourseRequirementsCard } from './CourseRequirementsCard';
@@ -28,19 +34,16 @@ const buildCheckoutHref = ({
     courseUuid,
     category,
     instructor,
-    extras,
     variant,
 }: {
     courseUuid: string;
     category: string;
     instructor: string;
-    extras: string;
     variant: string;
 }) => {
     const params = new URLSearchParams();
     params.set('category', category);
     if (instructor) params.set('instructor', instructor);
-    if (extras) params.set('extras', extras);
     if (variant) params.set('variant', variant);
 
     const qs = params.toString();
@@ -51,10 +54,9 @@ const buildCheckoutHref = ({
 };
 
 export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
-    const [{ instructor, extras, variant }, setQuery] = useQueryStates(
+    const [{ instructor, variant }, setQuery] = useQueryStates(
         {
             instructor: parseAsString.withDefault(''),
-            extras: parseAsString.withDefault(''),
             variant: parseAsString.withDefault(''),
         },
         {
@@ -63,9 +65,22 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
         },
     );
 
-    const selectedInstructorUuid = instructor || null;
+    const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>([]);
+    const [areExtrasHydrated, setAreExtrasHydrated] = useState(false);
 
-    const selectedExtraUuids = useMemo(() => parseCsvUnique(extras), [extras]);
+    useEffect(() => {
+        const storedSelection = readCourseExtraSelection(course.uuid);
+        setSelectedExtras(storedSelection);
+        setAreExtrasHydrated(true);
+    }, [course.uuid]);
+
+    useEffect(() => {
+        if (!areExtrasHydrated) return;
+
+        saveCourseExtraSelection(course.uuid, selectedExtras);
+    }, [areExtrasHydrated, course.uuid, selectedExtras]);
+
+    const selectedInstructorUuid = instructor || null;
 
     const selectedVariant = useMemo(
         () => getSelectedCourseVariant(course, variant),
@@ -77,15 +92,10 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const selectedTheoryHours = getCourseTheoryHours(course, selectedVariant);
     const selectedPracticeHours = getCoursePracticeHours(course, selectedVariant);
 
-    const extrasByUuid = useMemo(() => {
-        return new Map(course.courseExtras.map((e) => [e.uuid, e]));
-    }, [course.courseExtras]);
-
-    const selectedExtras = useMemo(() => {
-        return selectedExtraUuids
-            .map((uuid) => extrasByUuid.get(uuid))
-            .filter((e): e is CourseExtra => Boolean(e));
-    }, [selectedExtraUuids, extrasByUuid]);
+    const selectedExtraDetails = useMemo(
+        () => getSelectedCourseExtraDetails(course.courseExtras, selectedExtras),
+        [course.courseExtras, selectedExtras],
+    );
 
     const availableInstructors = useMemo(() => {
         return course.instructors.filter((i) =>
@@ -94,17 +104,31 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     }, [course.instructors, course.category]);
 
     const totalPrice = useMemo(() => {
-        const extrasTotal = selectedExtras.reduce((sum, e) => sum + e.price, 0);
+        const extrasTotal = selectedExtraDetails.reduce(
+            (sum, selectedExtra) => sum + selectedExtra.totalPrice,
+            0,
+        );
         return selectedBasePrice + extrasTotal;
-    }, [selectedBasePrice, selectedExtras]);
+    }, [selectedBasePrice, selectedExtraDetails]);
 
-    const toggleExtra = (extraUuid: string) => {
-        const next = selectedExtraUuids.includes(extraUuid)
-            ? selectedExtraUuids.filter((x) => x !== extraUuid)
-            : [...selectedExtraUuids, extraUuid];
+    const changeExtraQuantity = (extraUuid: string, quantity: number) => {
+        const extra = course.courseExtras.find((item) => item.uuid === extraUuid);
+        if (!extra) return;
 
-        void setQuery({
-            extras: next.length ? next.join(',') : null,
+        const normalizedQuantity =
+            quantity > 0 ? normalizeCourseExtraQuantity(extra, quantity) : 0;
+
+        setSelectedExtras((current) => {
+            const withoutCurrent = current.filter((item) => item.uuid !== extraUuid);
+            if (normalizedQuantity === 0) return withoutCurrent;
+
+            return [
+                ...withoutCurrent,
+                {
+                    uuid: extraUuid,
+                    quantity: normalizedQuantity,
+                },
+            ];
         });
     };
 
@@ -125,10 +149,9 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
             courseUuid: course.uuid,
             category: String(course.category),
             instructor,
-            extras,
             variant: selectedVariantUuid ?? '',
         });
-    }, [course.uuid, course.category, instructor, extras, selectedVariantUuid]);
+    }, [course.uuid, course.category, instructor, selectedVariantUuid]);
 
     const unavailableReason = course.requirements.canStartCourse
         ? null
@@ -160,8 +183,8 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 
             <CourseExtrasSection
                 extras={course.courseExtras}
-                selectedExtraUuids={selectedExtraUuids}
-                onToggleExtra={toggleExtra}
+                selectedExtras={selectedExtras}
+                onChangeExtraQuantity={changeExtraQuantity}
             />
 
             <InstructorSection
@@ -176,7 +199,7 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 category={course.category}
                 basePrice={selectedBasePrice}
                 selectedVariant={selectedVariant}
-                selectedExtras={selectedExtras}
+                selectedExtras={selectedExtraDetails}
                 totalPrice={totalPrice}
             />
 

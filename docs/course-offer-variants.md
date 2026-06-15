@@ -14,10 +14,10 @@ Sekcja cennika w szczegółach szkoły pokazuje warianty w obrębie kursu, razem
 
 W panelu szkoły warianty są zarządzane w formularzu oferty kursu. Każdy wariant ma nazwę, typ, cenę, liczbę godzin teorii i praktyki, kolejność, status aktywności, informację czy przyjmuje zapisy oraz flagę wariantu domyślnego. Dodatki kursu pozostają osobną sekcją i służą do usług doliczanych do kursu, a nie do pełnych trybów kursu.
 
-## Wybór wariantu przy zapisie
+## Dodatki kursu i wybór ilościowy
 
-Strona zapisu na kurs (`/wyszukiwarka/kursy/[uuid]`) ma osobną sekcję wyboru wariantu. Karty wariantów są klikalne i ustawiają parametr `variant` w adresie. Wybrany wariant zmienia cenę bazową, liczbę godzin oraz podsumowanie przed przejściem do płatności.
+Jazdy doszkalające nie są wariantem kursu. Wariant opisuje sposób realizacji kursu bazowego (np. ekspresowy, indywidualny, automat), a jazdy doszkalające są dodatkiem ilościowym do wybranego kursu.
 
-Checkout przenosi `variant` dalej jako `selectedVariantUuid`, dzięki czemu backend może utworzyć zapis i płatność na podstawie wybranego wariantu zamiast zawsze używać ceny głównej oferty.
+Frontend przechowuje wybór dodatków w `sessionStorage`, pod kluczem zależnym od `courseUuid`. Dzięki temu adres checkoutu nie jest zanieczyszczany listą dodatków i ich ilościami, a użytkownik może wrócić z checkoutu do wyboru kursu w tej samej karcie przeglądarki bez utraty wyboru. Query params pozostają tylko dla stanu, który warto udostępnić linkiem: kategorii, instruktora i wariantu kursu.
 
-Wyszukiwarka szkół wymaga wyboru kategorii przed pobraniem wyników. Dzięki temu filtr trybu kursu działa w kontekście konkretnej kategorii i nie pokazuje mylących wyników, gdy szkoła ma wiele wariantów w różnych kategoriach.
+Dodatki ilościowe obsługują progi cenowe, np. 10 godzin jazd doszkalających po niższej cenie jednostkowej.

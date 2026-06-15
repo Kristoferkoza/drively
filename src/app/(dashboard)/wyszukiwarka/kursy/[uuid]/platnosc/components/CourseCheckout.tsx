@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
@@ -9,6 +9,11 @@ import { Form } from '@/components/ui/form';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 
+import {
+    readCourseExtraSelection,
+    saveCourseExtraSelection,
+    type SelectedCourseExtra,
+} from '../../lib/course-extra-selection';
 import type { CourseVariant, SchoolCourse } from '../../lib/schemas';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
@@ -24,7 +29,7 @@ interface CourseCheckoutProps {
     course: SchoolCourse;
     category: LicenseCategoryCode;
     selectedInstructorUuid: string | null;
-    selectedExtraUuids: string[];
+    initialSelectedExtraUuids: string[];
     selectedVariant: CourseVariant | null;
     selectedVariantUuid: string | null;
 }
@@ -33,10 +38,29 @@ export const CourseCheckout = ({
     course,
     category,
     selectedInstructorUuid,
-    selectedExtraUuids,
+    initialSelectedExtraUuids,
     selectedVariant,
     selectedVariantUuid,
 }: CourseCheckoutProps) => {
+    const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>([]);
+    const [areExtrasHydrated, setAreExtrasHydrated] = useState(false);
+
+    useEffect(() => {
+        const storedSelection = readCourseExtraSelection(course.uuid);
+        setSelectedExtras(
+            storedSelection.length
+                ? storedSelection
+                : initialSelectedExtraUuids.map((uuid) => ({ uuid, quantity: 1 })),
+        );
+        setAreExtrasHydrated(true);
+    }, [course.uuid, initialSelectedExtraUuids]);
+
+    useEffect(() => {
+        if (!areExtrasHydrated) return;
+
+        saveCourseExtraSelection(course.uuid, selectedExtras);
+    }, [areExtrasHydrated, course.uuid, selectedExtras]);
+
     const form = useForm<CourseCheckoutInput>({
         resolver: zodResolver(courseCheckoutSchema),
         defaultValues: {
@@ -51,13 +75,16 @@ export const CourseCheckout = ({
         name: ['acceptedTerms', 'acceptedPolicy', 'promotionCode'],
     });
 
-    const { selectedExtras, selectedInstructorName, totalPrice } =
-        useCourseCheckoutSelection({
-            course,
-            selectedInstructorUuid,
-            selectedExtraUuids,
-            selectedVariant,
-        });
+    const {
+        selectedExtras: selectedExtraDetails,
+        selectedInstructorName,
+        totalPrice,
+    } = useCourseCheckoutSelection({
+        course,
+        selectedInstructorUuid,
+        selectedExtras,
+        selectedVariant,
+    });
 
     const {
         promotionPreview,
@@ -73,7 +100,7 @@ export const CourseCheckout = ({
     const { isProcessing, handleEnrollment } = useCourseEnrollmentSubmit({
         courseUuid: course.uuid,
         selectedInstructorUuid,
-        selectedExtraUuids,
+        selectedExtras,
         selectedVariantUuid,
     });
 
@@ -100,14 +127,13 @@ export const CourseCheckout = ({
                     courseUuid={course.uuid}
                     category={category}
                     selectedInstructorUuid={selectedInstructorUuid}
-                    selectedExtraUuids={selectedExtraUuids}
                     selectedVariantUuid={selectedVariantUuid}
                 />
 
                 <OrderSummaryCard
                     course={course}
                     category={category}
-                    selectedExtras={selectedExtras}
+                    selectedExtras={selectedExtraDetails}
                     selectedInstructorName={selectedInstructorName}
                     selectedVariant={selectedVariant}
                     totalPrice={totalPrice}

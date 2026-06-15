@@ -11,12 +11,13 @@ import {
     getCoursePrice,
     getCourseTheoryHours,
 } from '../../lib/course-variant-selection';
-import type { CourseExtra, CourseVariant, SchoolCourse } from '../../lib/schemas';
+import type { SelectedCourseExtraDetails } from '../../lib/course-extra-selection';
+import type { CourseVariant, SchoolCourse } from '../../lib/schemas';
 
 interface OrderSummaryCardProps {
     course: SchoolCourse;
     category: LicenseCategoryCode;
-    selectedExtras: CourseExtra[];
+    selectedExtras: SelectedCourseExtraDetails[];
     selectedInstructorName: string | null;
     selectedVariant: CourseVariant | null;
     totalPrice: number;
@@ -79,16 +80,17 @@ export const OrderSummaryCard = ({
                         </div>
                     )}
 
-                    {selectedExtras.map((extra) => (
+                    {selectedExtras.map(({ extra, quantity, totalPrice }) => (
                         <div
                             key={extra.uuid}
                             className="flex justify-between gap-4 text-sm"
                         >
                             <span className="text-muted-foreground">
                                 {extra.name}
+                                {quantity > 1 ? ` x ${quantity}` : ''}
                             </span>
                             <b className="whitespace-nowrap">
-                                +{formatMoney(extra.price)}
+                                +{formatMoney(totalPrice)}
                             </b>
                         </div>
                     ))}

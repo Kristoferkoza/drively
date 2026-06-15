@@ -13,7 +13,6 @@ export const COURSE_VARIANT_TYPES = [
     'AUTOMATIC',
     'LANGUAGE',
     'PRACTICE_ONLY',
-    'REFRESHER',
 ] as const;
 
 export type CourseVariantType = (typeof COURSE_VARIANT_TYPES)[number];
@@ -44,8 +43,6 @@ export const getCourseVariantTypeLabel = (type: string): string => {
             return 'Językowy';
         case 'PRACTICE_ONLY':
             return 'Tylko praktyka';
-        case 'REFRESHER':
-            return 'Doszkalający';
         default:
             return type;
     }

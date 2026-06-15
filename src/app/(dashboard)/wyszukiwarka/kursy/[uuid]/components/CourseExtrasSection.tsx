@@ -1,18 +1,26 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import type { SelectedCourseExtra } from '../lib/course-extra-selection';
 import type { CourseExtra } from '../lib/schemas';
 import { CourseExtraCard } from './CourseExtraCard';
 
 export const CourseExtrasSection = ({
     extras,
-    selectedExtraUuids,
-    onToggleExtra,
+    selectedExtras,
+    onChangeExtraQuantity,
 }: {
     extras: CourseExtra[];
-    selectedExtraUuids: string[];
-    onToggleExtra: (uuid: string) => void;
+    selectedExtras: SelectedCourseExtra[];
+    onChangeExtraQuantity: (uuid: string, quantity: number) => void;
 }) => {
     if (extras.length === 0) return null;
+
+    const selectedQuantities = new Map(
+        selectedExtras.map((selectedExtra) => [
+            selectedExtra.uuid,
+            selectedExtra.quantity,
+        ]),
+    );
 
     return (
         <Card>
@@ -25,8 +33,10 @@ export const CourseExtrasSection = ({
                     <CourseExtraCard
                         key={extra.uuid}
                         extra={extra}
-                        isSelected={selectedExtraUuids.includes(extra.uuid)}
-                        onToggle={() => onToggleExtra(extra.uuid)}
+                        quantity={selectedQuantities.get(extra.uuid) ?? 0}
+                        onChangeQuantity={(quantity) =>
+                            onChangeExtraQuantity(extra.uuid, quantity)
+                        }
                     />
                 ))}
             </CardContent>

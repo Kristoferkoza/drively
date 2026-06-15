@@ -6,7 +6,8 @@ import { formatMoney } from '@/lib/formatters/money';
 
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 
-import type { CourseExtra, CourseVariant } from '../lib/schemas';
+import type { SelectedCourseExtraDetails } from '../lib/course-extra-selection';
+import type { CourseVariant } from '../lib/schemas';
 
 export const EnrollmentSummaryCard = ({
     courseName,
@@ -20,7 +21,7 @@ export const EnrollmentSummaryCard = ({
     category: LicenseCategoryCode;
     basePrice: number;
     selectedVariant: CourseVariant | null;
-    selectedExtras: CourseExtra[];
+    selectedExtras: SelectedCourseExtraDetails[];
     totalPrice: number;
 }) => (
     <Card className="border-primary/40">
@@ -52,16 +53,17 @@ export const EnrollmentSummaryCard = ({
                     </div>
                 )}
 
-                {selectedExtras.map((extra) => (
+                {selectedExtras.map(({ extra, quantity, totalPrice }) => (
                     <div
                         key={extra.uuid}
                         className="flex justify-between gap-4 text-sm"
                     >
                         <span className="text-muted-foreground">
                             {extra.name}
+                            {quantity > 1 ? ` x ${quantity}` : ''}
                         </span>
                         <span className="whitespace-nowrap">
-                            +{formatMoney(extra.price)}
+                            +{formatMoney(totalPrice)}
                         </span>
                     </div>
                 ))}

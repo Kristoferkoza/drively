@@ -5,13 +5,14 @@ import { toast } from 'sonner';
 
 import { appendQueryString, searchRoutes } from '@/lib/routes';
 
+import type { SelectedCourseExtra } from '../../../lib/course-extra-selection';
 import { createCourseEnrollmentAction } from '../../lib/actions';
 import type { CourseCheckoutInput } from '../../lib/schemas';
 
 interface UseCourseEnrollmentSubmitParams {
     courseUuid: string;
     selectedInstructorUuid: string | null;
-    selectedExtraUuids: string[];
+    selectedExtras: SelectedCourseExtra[];
     selectedVariantUuid: string | null;
 }
 
@@ -41,7 +42,7 @@ const buildCourseCheckoutSuccessUrl = ({
 export const useCourseEnrollmentSubmit = ({
     courseUuid,
     selectedInstructorUuid,
-    selectedExtraUuids,
+    selectedExtras,
     selectedVariantUuid,
 }: UseCourseEnrollmentSubmitParams) => {
     const router = useRouter();
@@ -57,7 +58,7 @@ export const useCourseEnrollmentSubmit = ({
             const result = await createCourseEnrollmentAction({
                 courseUuid,
                 selectedInstructorUuid,
-                selectedExtraUuids,
+                selectedExtras,
                 selectedVariantUuid,
                 ...values,
             });

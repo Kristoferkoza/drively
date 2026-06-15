@@ -1,38 +1,32 @@
 import { useMemo } from 'react';
 
 import {
+    getSelectedCourseExtraDetails,
+    type SelectedCourseExtra,
+} from '../../../lib/course-extra-selection';
+import {
     getCoursePrice,
     getCoursePracticeHours,
     getCourseTheoryHours,
 } from '../../../lib/course-variant-selection';
-import type {
-    CourseExtra,
-    CourseVariant,
-    SchoolCourse,
-} from '../../../lib/schemas';
+import type { CourseVariant, SchoolCourse } from '../../../lib/schemas';
 
 interface UseCourseCheckoutSelectionParams {
     course: SchoolCourse;
     selectedInstructorUuid: string | null;
-    selectedExtraUuids: string[];
+    selectedExtras: SelectedCourseExtra[];
     selectedVariant: CourseVariant | null;
 }
 
 export const useCourseCheckoutSelection = ({
     course,
     selectedInstructorUuid,
-    selectedExtraUuids,
+    selectedExtras,
     selectedVariant,
 }: UseCourseCheckoutSelectionParams) => {
-    const extrasByUuid = useMemo(() => {
-        return new Map(course.courseExtras.map((extra) => [extra.uuid, extra]));
-    }, [course.courseExtras]);
-
-    const selectedExtras = useMemo(() => {
-        return selectedExtraUuids
-            .map((uuid) => extrasByUuid.get(uuid))
-            .filter((extra): extra is CourseExtra => Boolean(extra));
-    }, [selectedExtraUuids, extrasByUuid]);
+    const selectedExtraDetails = useMemo(() => {
+        return getSelectedCourseExtraDetails(course.courseExtras, selectedExtras);
+    }, [course.courseExtras, selectedExtras]);
 
     const selectedInstructorName = useMemo(() => {
         if (!selectedInstructorUuid) return null;
@@ -49,18 +43,18 @@ export const useCourseCheckoutSelection = ({
     const practiceHours = getCoursePracticeHours(course, selectedVariant);
 
     const totalPrice = useMemo(() => {
-        const extrasTotal = selectedExtras.reduce(
-            (sum, extra) => sum + extra.price,
+        const extrasTotal = selectedExtraDetails.reduce(
+            (sum, selectedExtra) => sum + selectedExtra.totalPrice,
             0,
         );
 
         return coursePrice + extrasTotal;
-    }, [coursePrice, selectedExtras]);
+    }, [coursePrice, selectedExtraDetails]);
 
     return {
         coursePrice,
         practiceHours,
-        selectedExtras,
+        selectedExtras: selectedExtraDetails,
         selectedInstructorName,
         theoryHours,
         totalPrice,
