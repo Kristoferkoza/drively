@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 20
-    assert active_schools.count() == 19
+    assert seeded_schools().count() == 21
+    assert active_schools.count() == 20
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 19
+        == 20
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 19
+        == 20
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -869,6 +869,120 @@ def test_seed_school_course_offers_adds_real_osk_lambo_profile_without_synthetic
         ("Hyundai", "i20", "MANUAL"),
         ("Toyota", "AYGO X", "AUTOMATIC"),
     }
+    assert SchoolReview.objects.filter(school=school).count() == 0
+    assert SchoolInstructor.objects.filter(school=school).count() == 0
+    assert CourseExam.objects.filter(school=school).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_moto_start_offers():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    school = DrivingSchool.objects.get(slug="warszawa-moto-start")
+
+    assert school.name == "Moto Start Warszawa"
+    assert school.city == "Warszawa"
+    assert school.street == "ul. Przykładowa 1"
+    assert school.postal_code == "02-601"
+    assert school.phone == "+48 +48 500 100 300"
+    assert school.email == ""
+    assert school.website == ""
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
+    assert not school.is_registry_verified
+
+    assert school.course_offers.count() == 2
+
+    b_offer = school.course_offers.get(category__code="B")
+    assert b_offer.name == "Kurs B Moto Start"
+    assert b_offer.base_price == 4990
+    assert b_offer.theory_hours == 30
+    assert b_offer.practice_hours == 30
+    assert b_offer.installments_available
+
+    assert b_offer.variants.count() == 6
+    assert b_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs stacjonarny kat. B",
+        price=4990,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="E_LEARNING",
+        name="Kurs e-learning kat. B",
+        price=4990,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs stacjonarny kat. B - uczniowie i studenci",
+        price=4890,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="E_LEARNING",
+        name="Kurs e-learning kat. B - uczniowie i studenci",
+        price=4890,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs kat. B automat",
+        price=4990,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="LANGUAGE",
+        name="Course in English kat. B",
+        price=5290,
+    ).exists()
+
+    assert b_offer.extras.count() == 5
+    standard_refresher = b_offer.extras.get(name="Jazda doszkalająca B")
+    assert standard_refresher.price == 170
+    assert standard_refresher.unit_label == "godz."
+    assert standard_refresher.max_quantity == 50
+    assert standard_refresher.discount_rules == [
+        {"minQuantity": 10, "unitPrice": 160},
+    ]
+
+    automatic_refresher = b_offer.extras.get(name="Jazda doszkalająca B automat")
+    assert automatic_refresher.price == 170
+    assert automatic_refresher.unit_label == "godz."
+    assert automatic_refresher.max_quantity == 50
+    assert automatic_refresher.discount_rules == [
+        {"minQuantity": 10, "unitPrice": 160},
+    ]
+
+    assert b_offer.extras.filter(
+        name="Single driving lesson B in English",
+        price=180,
+        unit_label="godz.",
+        max_quantity=50,
+    ).exists()
+    assert b_offer.extras.filter(
+        name="Single driving lesson B in English automatic",
+        price=190,
+        unit_label="godz.",
+        max_quantity=50,
+    ).exists()
+    assert b_offer.extras.filter(
+        name="Powrót za kierownicę",
+        price=1750,
+        unit_label="szt.",
+        max_quantity=1,
+    ).exists()
+
+    a_offer = school.course_offers.get(category__code="A")
+    assert a_offer.name == "Kurs A Moto Start"
+    assert a_offer.base_price == 3500
+    assert a_offer.practice_hours == 20
+    assert a_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs kat. A",
+        price=3500,
+        practice_hours=20,
+        is_default=True,
+    ).exists()
+    assert a_offer.extras.count() == 0
+
+    assert SchoolVehicle.objects.filter(school=school).count() == 0
     assert SchoolReview.objects.filter(school=school).count() == 0
     assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
