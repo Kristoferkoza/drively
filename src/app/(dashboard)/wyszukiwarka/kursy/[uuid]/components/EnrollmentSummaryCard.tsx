@@ -2,9 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { formatMoney } from '@/lib/formatters/money';
-
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { SelectedCourseExtraDetails } from '../lib/course-extra-selection';
 import type { CourseVariant } from '../lib/schemas';
@@ -41,16 +40,10 @@ export const EnrollmentSummaryCard = ({
                 </div>
 
                 {selectedVariant && (
-                    <div className="flex justify-between gap-4 text-sm">
-                        <span className="text-muted-foreground">
-                            Wariant: {selectedVariant.name}
-                        </span>
-                        <span className="text-muted-foreground whitespace-nowrap">
-                            {getCourseVariantTypeLabel(
-                                selectedVariant.variantType,
-                            )}
-                        </span>
-                    </div>
+                    <p className="text-muted-foreground text-sm">
+                        Wariant:{' '}
+                        {getCourseVariantTypeLabel(selectedVariant.variantType)}
+                    </p>
                 )}
 
                 {selectedExtras.map(({ extra, quantity, totalPrice }) => (
@@ -60,7 +53,9 @@ export const EnrollmentSummaryCard = ({
                     >
                         <span className="text-muted-foreground">
                             {extra.name}
-                            {quantity > 1 ? ` x ${quantity} ${extra.unitLabel}` : ''}
+                            {quantity > 1
+                                ? ` x ${quantity} ${extra.unitLabel}`
+                                : ''}
                         </span>
                         <span className="whitespace-nowrap">
                             +{formatMoney(totalPrice)}

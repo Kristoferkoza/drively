@@ -68,16 +68,12 @@ export const OrderSummaryCard = ({
                     </div>
 
                     {selectedVariant && (
-                        <div className="flex justify-between gap-4 text-sm">
-                            <span className="text-muted-foreground">
-                                Wariant: {selectedVariant.name}
-                            </span>
-                            <span className="text-muted-foreground whitespace-nowrap">
-                                {getCourseVariantTypeLabel(
-                                    selectedVariant.variantType,
-                                )}
-                            </span>
-                        </div>
+                        <p className="text-muted-foreground text-sm">
+                            Wariant:{' '}
+                            {getCourseVariantTypeLabel(
+                                selectedVariant.variantType,
+                            )}
+                        </p>
                     )}
 
                     {selectedExtras.map(({ extra, quantity, totalPrice }) => (

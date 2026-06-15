@@ -21,3 +21,5 @@ Jazdy doszkalające nie są wariantem kursu. Wariant opisuje sposób realizacji 
 Frontend przechowuje wybór dodatków w `sessionStorage`, pod kluczem zależnym od `courseUuid`. Dzięki temu adres checkoutu nie jest zanieczyszczany listą dodatków i ich ilościami, a użytkownik może wrócić z checkoutu do wyboru kursu w tej samej karcie przeglądarki bez utraty wyboru. Query params pozostają tylko dla stanu, który warto udostępnić linkiem: kategorii, instruktora i wariantu kursu.
 
 Dodatki ilościowe używają backendowych pól `minQuantity`, `maxQuantity` i `discountRules`. Publiczny wybór dodatku pozwala zwiększać, zmniejszać albo ręcznie wpisać ilość w zakresie ustawionym przez szkołę oraz liczy cenę z najlepszego pasującego progu, np. 10 godzin jazd doszkalających po niższej cenie jednostkowej.
+
+W podsumowaniu wyboru kursu i na checkoutcie wariant jest prezentowany wyłącznie jako typ wariantu, np. `Wariant: Automat`, bez powtarzania nazwy wariantu i bez dodatkowej wartości po prawej stronie.
