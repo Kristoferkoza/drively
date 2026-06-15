@@ -34,7 +34,7 @@ COMMON_EXTRAS = [
         "Jedna dodatkowa godzina praktyki z instruktorem.",
         190,
         unit_label="godz.",
-        max_quantity=20,
+        max_quantity=50,
         discount_rules=[{"minQuantity": 5, "unitPrice": 180}],
     ),
     course_extra(

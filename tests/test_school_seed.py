@@ -294,7 +294,7 @@ def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_
     refresher_extra = autowera_b_offer.extras.get(name="Jazda doszkalająca B")
     assert refresher_extra.price == 160
     assert refresher_extra.unit_label == "godz."
-    assert refresher_extra.max_quantity == 30
+    assert refresher_extra.max_quantity == 50
     assert refresher_extra.discount_rules == [{"minQuantity": 10, "unitPrice": 150}]
     assert refresher_extra.calculate_total_price(10) == 1500
     assert autowera.course_offers.get(category__code="B+E").practice_hours == 15
