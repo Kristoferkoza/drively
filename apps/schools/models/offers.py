@@ -128,10 +128,6 @@ class SchoolCourseExtra(models.Model):
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(100)],
     )
-    quantity_step = models.PositiveSmallIntegerField(
-        default=1,
-        validators=[MinValueValidator(1), MaxValueValidator(100)],
-    )
     discount_rules = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
 

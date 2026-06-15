@@ -94,7 +94,6 @@ def test_school_course_offer_crud_requires_management_permission():
                     "unitLabel": "godz.",
                     "minQuantity": 1,
                     "maxQuantity": 10,
-                    "quantityStep": 1,
                     "discountRules": [{"minQuantity": 5, "unitPrice": 170}],
                     "isActive": True,
                 }
@@ -119,7 +118,6 @@ def test_school_course_offer_crud_requires_management_permission():
                     "unitLabel": "godz.",
                     "minQuantity": 1,
                     "maxQuantity": 12,
-                    "quantityStep": 1,
                     "discountRules": [{"minQuantity": 6, "unitPrice": 220}],
                     "isActive": True,
                 }

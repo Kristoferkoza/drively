@@ -31,7 +31,7 @@ Public review lists use `GET /api/v1/schools/public/{school_uuid}/reviews/`. The
 
 Public school detail responses use `GET /api/v1/schools/public/{school_uuid}/`. Each active course offer includes a `requirements` object calculated for the authenticated user when the request contains a valid session. The frontend uses that object to keep unavailable offers visible while disabling category switches and checkout entry points for categories the student cannot start yet.
 
-`POST /api/v1/schools/course-offers/{course_uuid}/enroll/` repeats the same eligibility validation on the backend. If the student bypasses the UI and tries to enroll into an unavailable category, the endpoint returns `400` with a user-facing reason such as the earliest allowed course start date, missing birth date, or required existing license category. Course extras are selected with `selectedExtras`, where each item contains an extra `uuid` and `quantity`; the backend validates allowed quantity ranges, applies quantity discount rules and stores a price snapshot on the enrollment.
+`POST /api/v1/schools/course-offers/{course_uuid}/enroll/` repeats the same eligibility validation on the backend. If the student bypasses the UI and tries to enroll into an unavailable category, the endpoint returns `400` with a user-facing reason such as the earliest allowed course start date, missing birth date, or required existing license category. Course extras are selected with `selectedExtras`, where each item contains an extra `uuid` and integer `quantity`; the backend validates allowed minimum and maximum quantity ranges, applies quantity discount rules and stores a price snapshot on the enrollment.
 
 ## Backend organization
 

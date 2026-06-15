@@ -23,12 +23,6 @@ class SchoolCourseExtraManagementSerializer(serializers.ModelSerializer):
         max_value=100,
         default=1,
     )
-    quantityStep = serializers.IntegerField(
-        source="quantity_step",
-        min_value=1,
-        max_value=100,
-        default=1,
-    )
     discountRules = serializers.JSONField(source="discount_rules", default=list)
     isActive = serializers.BooleanField(source="is_active", default=True)
 
@@ -42,7 +36,6 @@ class SchoolCourseExtraManagementSerializer(serializers.ModelSerializer):
             "unitLabel",
             "minQuantity",
             "maxQuantity",
-            "quantityStep",
             "discountRules",
             "isActive",
         )
@@ -55,14 +48,9 @@ class SchoolCourseExtraManagementSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         min_quantity = attrs.get("min_quantity", 1)
         max_quantity = attrs.get("max_quantity", 1)
-        quantity_step = attrs.get("quantity_step", 1)
         if max_quantity < min_quantity:
             raise serializers.ValidationError(
                 {"maxQuantity": "Maksymalna ilość nie może być mniejsza od minimalnej."}
-            )
-        if (max_quantity - min_quantity) % quantity_step != 0:
-            raise serializers.ValidationError(
-                {"quantityStep": "Krok ilości musi pasować do zakresu ilości."}
             )
         self._validate_discount_rules(attrs.get("discount_rules", []), max_quantity)
         return attrs

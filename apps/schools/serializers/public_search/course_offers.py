@@ -12,7 +12,6 @@ class PublicCourseExtraSerializer(serializers.ModelSerializer):
     unitLabel = serializers.CharField(source="unit_label")
     minQuantity = serializers.IntegerField(source="min_quantity")
     maxQuantity = serializers.IntegerField(source="max_quantity")
-    quantityStep = serializers.IntegerField(source="quantity_step")
     discountRules = serializers.JSONField(source="discount_rules")
 
     class Meta:
@@ -25,7 +24,6 @@ class PublicCourseExtraSerializer(serializers.ModelSerializer):
             "unitLabel",
             "minQuantity",
             "maxQuantity",
-            "quantityStep",
             "discountRules",
         )
 

@@ -172,9 +172,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
     @staticmethod
     def _is_valid_quantity(extra, quantity: int) -> bool:
-        if quantity < extra.min_quantity or quantity > extra.max_quantity:
-            return False
-        return (quantity - extra.min_quantity) % extra.quantity_step == 0
+        return extra.min_quantity <= quantity <= extra.max_quantity
 
     def create(self, validated_data):
         request = self.context["request"]

@@ -66,7 +66,6 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
             "unitLabel": "godz.",
             "minQuantity": 1,
             "maxQuantity": 10,
-            "quantityStep": 1,
             "discountRules": [{"minQuantity": 5, "unitPrice": 170}],
         }
     ]

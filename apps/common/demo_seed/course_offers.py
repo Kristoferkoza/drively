@@ -13,7 +13,6 @@ def course_extra(
     unit_label: str = "szt.",
     min_quantity: int = 1,
     max_quantity: int = 1,
-    quantity_step: int = 1,
     discount_rules: list[dict[str, int]] | None = None,
 ) -> dict[str, Any]:
     return {
@@ -23,7 +22,6 @@ def course_extra(
         "unit_label": unit_label,
         "min_quantity": min_quantity,
         "max_quantity": max_quantity,
-        "quantity_step": quantity_step,
         "discount_rules": discount_rules or [],
     }
 
