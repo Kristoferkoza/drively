@@ -48,7 +48,7 @@ Changing filters resets `page` to the first page so the user does not stay on an
 The `seed_school_course_offers` command seeds a Warsaw-only public search
 dataset. The dataset now mixes researched real schools, such as Autowera, Auto
 Kurs, Zielona Auto Szkoła, OSK ALEJA, OSK Bulwar, Vistula Driving School,
-OSK Dobry Bieg, OSK Topola, Moto Start Warszawa, Szkoła Jazdy Model, Szkoła Nauki Jazdy SKILL and Nauka Jazdy KLON, with fictional demo schools
+OSK Dobry Bieg, OSK Topola, Moto Start Warszawa, Szkoła Jazdy Model, Szkoła Nauki Jazdy SKILL, Nauka Jazdy KLON and NOSK, with fictional demo schools
 used to exercise edge cases. All active schools are located in Warsaw districts such as Centrum,
 Mokotów, Białołęka, Ursynów, Ursus, Targówek, Bielany, Wawer and Praga. The
 command also removes deprecated seeded
@@ -68,6 +68,8 @@ Szkoła Jazdy Model is seeded with category B, A and A2 offers from the provided
 Szkoła Nauki Jazdy SKILL is seeded as a profile-only real school with confirmed mapped address, phone number and opening hours. Offers, extras and fleet remain in `docs/backlog/real-school-skill.md` until an official price list and vehicle data are confirmed.
 
 Nauka Jazdy KLON is seeded as a profile-only real school with confirmed mapped Fortowa location, phone number and public-profile category signals for A, B, B+E and refresher training. Offers, extras, fleet, email and website remain in `docs/backlog/real-school-mdk.md` until an official price list and source data are confirmed.
+
+NOSK is seeded as a profile-only real school with confirmed mapped Białołęka address, phone number, opening hours and public-profile category signals for A and B. Offers, extras, fleet, email and website remain in `docs/backlog/real-school-bosk.md` until an official price list and source data are confirmed.
 
 The large static dataset lives in `apps/common/demo_seed/`: school profiles in
 `school_profiles/`, offer and extra templates in `course_offers.py`, instructor
