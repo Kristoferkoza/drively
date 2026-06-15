@@ -75,8 +75,8 @@ def get_demo_course_offers(*, school: DrivingSchool) -> dict[str, SchoolCourseOf
 def create_demo_school_data(
     *,
     student,
-    fresh,
-    perfect,
+    enrolled,
+    passed,
     manager,
     instructor,
     support,
@@ -90,16 +90,16 @@ def create_demo_school_data(
 
     enrollments = create_demo_enrollments(
         student=student,
-        fresh=fresh,
-        perfect=perfect,
+        enrolled=enrolled,
+        passed=passed,
         school=school,
         offers=offers,
         now=now,
     )
     student_b_enrollment = enrollments["student_b"]
     student_a_enrollment = enrollments["student_a"]
-    fresh_b_enrollment = enrollments["fresh_b"]
-    perfect_b_enrollment = enrollments["perfect_b"]
+    enrolled_b_enrollment = enrollments["enrolled_b"]
+    passed_b_enrollment = enrollments["passed_b"]
 
     memberships = create_demo_staff_memberships(
         student=student,
@@ -117,23 +117,23 @@ def create_demo_school_data(
     )
     create_demo_join_requests(
         candidate=candidate,
-        perfect=perfect,
+        passed=passed,
         school=school,
     )
     create_demo_payments(
         enrollments=[
             student_b_enrollment,
             student_a_enrollment,
-            fresh_b_enrollment,
-            perfect_b_enrollment,
+            enrolled_b_enrollment,
+            passed_b_enrollment,
         ],
         now=now,
     )
     create_demo_readiness(
         student_b_enrollment=student_b_enrollment,
         student_a_enrollment=student_a_enrollment,
-        fresh_b_enrollment=fresh_b_enrollment,
-        perfect_b_enrollment=perfect_b_enrollment,
+        enrolled_b_enrollment=enrolled_b_enrollment,
+        passed_b_enrollment=passed_b_enrollment,
         manager=manager,
         now=now,
     )
@@ -146,8 +146,8 @@ def create_demo_school_data(
     create_demo_lessons(
         student_b_enrollment=student_b_enrollment,
         student_a_enrollment=student_a_enrollment,
-        fresh_b_enrollment=fresh_b_enrollment,
-        perfect_b_enrollment=perfect_b_enrollment,
+        enrolled_b_enrollment=enrolled_b_enrollment,
+        passed_b_enrollment=passed_b_enrollment,
         student_membership=memberships["student"],
         manager_membership=memberships["manager"],
         instructor_membership=memberships["instructor"],
@@ -155,8 +155,8 @@ def create_demo_school_data(
     )
     create_demo_notifications(
         student=student,
-        fresh=fresh,
-        perfect=perfect,
+        enrolled=enrolled,
+        passed=passed,
         manager=manager,
         instructor=instructor,
         support=support,
@@ -228,8 +228,8 @@ def create_demo_staff_memberships(*, student, manager, instructor, support, scho
     return memberships
 
 
-def create_demo_join_requests(*, candidate, perfect, school):
-    for user in (candidate, perfect):
+def create_demo_join_requests(*, candidate, passed, school):
+    for user in (candidate, passed):
         SchoolStaffJoinRequest.objects.update_or_create(
             user=user,
             school=school,

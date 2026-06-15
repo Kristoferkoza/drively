@@ -7,18 +7,153 @@ from .constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
     DEMO_EMAILS,
+    DEPRECATED_DEMO_EMAILS,
     DEMO_PASSWORD,
     DEMO_USER_EMAIL,
-    FRESH_USER_EMAIL,
+    ENROLLED_USER_EMAIL,
+    EXAM_READY_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
+    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
     MANAGER_USER_EMAIL,
-    PERFECT_USER_EMAIL,
+    NEW_USER_EMAIL,
+    OWNER_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
+    PASSED_USER_EMAIL,
+    PAYMENTS_STAFF_USER_EMAIL,
     SUPPORT_USER_EMAIL,
+    THEORY_HEAVY_USER_EMAIL,
+)
+
+DEMO_USER_SPECS = (
+    {
+        "key": "new",
+        "email": NEW_USER_EMAIL,
+        "first_name": "Natalia",
+        "last_name": "Nowa",
+        "birth_date": date(2004, 4, 17),
+        "phone": "+48 500 010 020",
+    },
+    {
+        "key": "student",
+        "email": DEMO_USER_EMAIL,
+        "first_name": "Jan",
+        "last_name": "Testowy",
+        "birth_date": date(1997, 5, 12),
+        "phone": "+48 500 100 200",
+    },
+    {
+        "key": "theory_heavy",
+        "email": THEORY_HEAVY_USER_EMAIL,
+        "first_name": "Tomasz",
+        "last_name": "Teoretyczny",
+        "birth_date": date(1999, 10, 3),
+        "phone": "+48 500 210 220",
+    },
+    {
+        "key": "enrolled",
+        "email": ENROLLED_USER_EMAIL,
+        "first_name": "Anna",
+        "last_name": "Zapisana",
+        "birth_date": date(2001, 9, 21),
+        "phone": "+48 500 300 400",
+    },
+    {
+        "key": "paperwork",
+        "email": PAPERWORK_USER_EMAIL,
+        "first_name": "Karolina",
+        "last_name": "Dokumenty",
+        "birth_date": date(2002, 1, 19),
+        "phone": "+48 500 310 320",
+    },
+    {
+        "key": "exam_ready",
+        "email": EXAM_READY_USER_EMAIL,
+        "first_name": "Michał",
+        "last_name": "Gotowy",
+        "birth_date": date(1998, 12, 5),
+        "phone": "+48 500 410 420",
+    },
+    {
+        "key": "failed_exam",
+        "email": FAILED_EXAM_USER_EMAIL,
+        "first_name": "Ewa",
+        "last_name": "Poprawka",
+        "birth_date": date(1995, 6, 24),
+        "phone": "+48 500 430 440",
+    },
+    {
+        "key": "passed",
+        "email": PASSED_USER_EMAIL,
+        "first_name": "Piotr",
+        "last_name": "Zdany",
+        "birth_date": date(1994, 2, 8),
+        "phone": "+48 500 500 600",
+    },
+    {
+        "key": "owner",
+        "email": OWNER_USER_EMAIL,
+        "first_name": "Marta",
+        "last_name": "Właścicielka",
+        "birth_date": date(1986, 8, 13),
+        "phone": "+48 501 010 020",
+    },
+    {
+        "key": "manager",
+        "email": MANAGER_USER_EMAIL,
+        "first_name": "Marta",
+        "last_name": "Manager",
+        "birth_date": date(1988, 3, 14),
+        "phone": "+48 501 100 200",
+    },
+    {
+        "key": "instructor",
+        "email": INSTRUCTOR_USER_EMAIL,
+        "first_name": "Adam",
+        "last_name": "Instruktor",
+        "birth_date": date(1985, 7, 9),
+        "phone": "+48 501 300 400",
+    },
+    {
+        "key": "instructor_two_schools",
+        "email": INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
+        "first_name": "Łukasz",
+        "last_name": "Mobilny",
+        "birth_date": date(1983, 4, 11),
+        "phone": "+48 501 330 340",
+    },
+    {
+        "key": "support",
+        "email": SUPPORT_USER_EMAIL,
+        "first_name": "Olga",
+        "last_name": "Biuro",
+        "birth_date": date(1992, 11, 2),
+        "phone": "+48 501 500 600",
+    },
+    {
+        "key": "payments_staff",
+        "email": PAYMENTS_STAFF_USER_EMAIL,
+        "first_name": "Paweł",
+        "last_name": "Płatności",
+        "birth_date": date(1990, 5, 28),
+        "phone": "+48 501 550 560",
+        "is_staff": True,
+    },
+    {
+        "key": "candidate",
+        "email": CANDIDATE_USER_EMAIL,
+        "first_name": "Kamil",
+        "last_name": "Kandydat",
+        "birth_date": date(1996, 8, 18),
+        "phone": "+48 501 700 800",
+    },
 )
 
 
 def reset_demo_users():
-    get_user_model().objects.filter(email__in=DEMO_EMAILS).delete()
+    get_user_model().objects.filter(
+        email__in=(*DEMO_EMAILS, *DEPRECATED_DEMO_EMAILS),
+    ).delete()
 
 
 def create_demo_user(
@@ -28,6 +163,7 @@ def create_demo_user(
     last_name: str,
     birth_date: date,
     phone: str,
+    is_staff: bool = False,
 ):
     now = timezone.now()
     return get_user_model().objects.create_user(
@@ -41,60 +177,21 @@ def create_demo_user(
         terms_accepted_at=now,
         privacy_accepted_at=now,
         email_verified_at=now,
+        is_staff=is_staff,
     )
 
 
 def create_demo_users():
     return {
-        "student": create_demo_user(
-            email=DEMO_USER_EMAIL,
-            first_name="Jan",
-            last_name="Testowy",
-            birth_date=date(1997, 5, 12),
-            phone="+48 500 100 200",
-        ),
-        "fresh": create_demo_user(
-            email=FRESH_USER_EMAIL,
-            first_name="Anna",
-            last_name="Nowa",
-            birth_date=date(2001, 9, 21),
-            phone="+48 500 300 400",
-        ),
-        "perfect": create_demo_user(
-            email=PERFECT_USER_EMAIL,
-            first_name="Piotr",
-            last_name="Bezbladny",
-            birth_date=date(1994, 2, 8),
-            phone="+48 500 500 600",
-        ),
-        "manager": create_demo_user(
-            email=MANAGER_USER_EMAIL,
-            first_name="Marta",
-            last_name="Manager",
-            birth_date=date(1988, 3, 14),
-            phone="+48 501 100 200",
-        ),
-        "instructor": create_demo_user(
-            email=INSTRUCTOR_USER_EMAIL,
-            first_name="Adam",
-            last_name="Instruktor",
-            birth_date=date(1985, 7, 9),
-            phone="+48 501 300 400",
-        ),
-        "support": create_demo_user(
-            email=SUPPORT_USER_EMAIL,
-            first_name="Olga",
-            last_name="Biuro",
-            birth_date=date(1992, 11, 2),
-            phone="+48 501 500 600",
-        ),
-        "candidate": create_demo_user(
-            email=CANDIDATE_USER_EMAIL,
-            first_name="Kamil",
-            last_name="Kandydat",
-            birth_date=date(1996, 8, 18),
-            phone="+48 501 700 800",
-        ),
+        spec["key"]: create_demo_user(
+            email=spec["email"],
+            first_name=spec["first_name"],
+            last_name=spec["last_name"],
+            birth_date=spec["birth_date"],
+            phone=spec["phone"],
+            is_staff=spec.get("is_staff", False),
+        )
+        for spec in DEMO_USER_SPECS
     }
 
 

@@ -99,10 +99,10 @@ def get_or_create_demo_complaint(
 
 
 def create_demo_payment_complaints(*, users, now, premium_session, refund_session, failed_session):
-    support = users["support"]
+    support = users["payments_staff"]
 
     invoice_complaint = get_or_create_demo_complaint(
-        user=users["perfect"],
+        user=users["passed"],
         checkout_session=premium_session,
         complaint_type=PaymentComplaintType.INVOICE_REQUEST,
         subject="Prośba o korektę danych do płatności",
@@ -141,7 +141,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         )
 
     rejected_complaint = get_or_create_demo_complaint(
-        user=users["fresh"],
+        user=users["enrolled"],
         checkout_session=failed_session,
         complaint_type=PaymentComplaintType.ACCESS_PROBLEM,
         subject="Nie widzę dostępu po odrzuconej płatności",
@@ -162,7 +162,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         )
 
     cancelled_complaint = get_or_create_demo_complaint(
-        user=users["perfect"],
+        user=users["passed"],
         checkout_session=premium_session,
         complaint_type=PaymentComplaintType.OTHER,
         subject="Demo anulowanego zgłoszenia użytkownika",
@@ -172,7 +172,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         update_payment_complaint_status(
             complaint=cancelled_complaint,
             status=PaymentComplaintStatus.CANCELLED,
-            actor=users["perfect"],
+            actor=users["passed"],
             resolution_note="Demo: zgłoszenie anulowane przez użytkownika.",
         )
 
@@ -198,7 +198,7 @@ def create_demo_subscription_states(*, users, now):
         )
 
     past_due_result = create_demo_price_checkout(
-        user=users["fresh"],
+        user=users["enrolled"],
         price_code="premium-monthly",
         scenario=PaymentScenario.SUCCESS,
         label="Demo Premium wymagające płatności",
@@ -217,7 +217,7 @@ def create_demo_subscription_states(*, users, now):
     )
 
     expired_result = create_demo_price_checkout(
-        user=users["fresh"],
+        user=users["enrolled"],
         price_code="theory-14-days",
         scenario=PaymentScenario.SUCCESS,
         label="Wygasły plan teorii demo",
@@ -285,7 +285,7 @@ def create_demo_refund_states(*, users):
 def create_demo_checkout_statuses(*, users):
     scenarios = {
         "checkout-failed": (
-            users["fresh"],
+            users["enrolled"],
             "theory-monthly",
             PaymentScenario.FAILURE,
             "Demo odrzuconego checkoutu teorii",
@@ -331,7 +331,7 @@ def create_demo_billing_document_states(*, premium_session):
     invoice = issue_demo_billing_document_for_session(
         session=premium_session,
         document_type=PaymentBillingDocumentType.INVOICE,
-        buyer_name="Piotr Bezbladny",
+        buyer_name="Piotr Zdany",
         buyer_tax_id="5220000000",
         buyer_email=premium_session.user.email,
         metadata={"demoSeed": True, "scenario": "invoice-document"},
@@ -407,7 +407,7 @@ def create_demo_operational_payouts(*, now):
 
 def create_demo_payment_showcase(*, users, now):
     premium_result = create_demo_price_checkout(
-        user=users["perfect"],
+        user=users["passed"],
         price_code="premium-yearly",
         scenario=PaymentScenario.SUCCESS,
         label="Demo Premium",
@@ -440,7 +440,7 @@ def create_demo_payment_showcase(*, users, now):
         label="Promocyjny dostęp do teorii",
         starts_at=now,
         expires_at=now + timedelta(days=7),
-        granted_by=users["support"],
+        granted_by=users["payments_staff"],
         reason="Demo grant do prezentacji ręcznie nadanego dostępu.",
         reference="DEMO-MANUAL-THEORY-7D",
         metadata={"demoSeed": True, "campaign": "manual-access-demo"},

@@ -1,20 +1,49 @@
 DEMO_PASSWORD = "StrongPass123!"
-DEMO_USER_EMAIL = "student@drively.local"
-FRESH_USER_EMAIL = "fresh@drively.local"
-PERFECT_USER_EMAIL = "perfect@drively.local"
-MANAGER_USER_EMAIL = "manager@drively.local"
-INSTRUCTOR_USER_EMAIL = "instructor@drively.local"
-SUPPORT_USER_EMAIL = "office@drively.local"
-CANDIDATE_USER_EMAIL = "candidate@drively.local"
-ADMIN_USER_EMAIL = "admin@drively.local"
+DEMO_DOMAIN = "drively.com"
+
+NEW_USER_EMAIL = f"new@{DEMO_DOMAIN}"
+DEMO_USER_EMAIL = f"student@{DEMO_DOMAIN}"
+THEORY_HEAVY_USER_EMAIL = f"theory-heavy@{DEMO_DOMAIN}"
+ENROLLED_USER_EMAIL = f"enrolled@{DEMO_DOMAIN}"
+PAPERWORK_USER_EMAIL = f"paperwork@{DEMO_DOMAIN}"
+EXAM_READY_USER_EMAIL = f"exam-ready@{DEMO_DOMAIN}"
+FAILED_EXAM_USER_EMAIL = f"failed-exam@{DEMO_DOMAIN}"
+PASSED_USER_EMAIL = f"passed@{DEMO_DOMAIN}"
+OWNER_USER_EMAIL = f"owner@{DEMO_DOMAIN}"
+MANAGER_USER_EMAIL = f"manager@{DEMO_DOMAIN}"
+INSTRUCTOR_USER_EMAIL = f"instructor@{DEMO_DOMAIN}"
+INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL = f"instructor-two-schools@{DEMO_DOMAIN}"
+SUPPORT_USER_EMAIL = f"school-office@{DEMO_DOMAIN}"
+PAYMENTS_STAFF_USER_EMAIL = f"payments-staff@{DEMO_DOMAIN}"
+CANDIDATE_USER_EMAIL = f"candidate@{DEMO_DOMAIN}"
+ADMIN_USER_EMAIL = f"admin@{DEMO_DOMAIN}"
+
+DEPRECATED_DEMO_EMAILS = (
+    "student@drively.local",
+    "fresh@drively.local",
+    "perfect@drively.local",
+    "manager@drively.local",
+    "instructor@drively.local",
+    "office@drively.local",
+    "candidate@drively.local",
+    "admin@drively.local",
+)
 
 DEMO_EMAILS = (
+    NEW_USER_EMAIL,
     DEMO_USER_EMAIL,
-    FRESH_USER_EMAIL,
-    PERFECT_USER_EMAIL,
+    THEORY_HEAVY_USER_EMAIL,
+    ENROLLED_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
+    EXAM_READY_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
+    PASSED_USER_EMAIL,
+    OWNER_USER_EMAIL,
     MANAGER_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
+    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     SUPPORT_USER_EMAIL,
+    PAYMENTS_STAFF_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
     ADMIN_USER_EMAIL,
 )

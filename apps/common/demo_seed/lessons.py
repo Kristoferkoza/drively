@@ -26,8 +26,8 @@ def create_demo_lessons(
     *,
     student_b_enrollment,
     student_a_enrollment,
-    fresh_b_enrollment,
-    perfect_b_enrollment,
+    enrolled_b_enrollment,
+    passed_b_enrollment,
     student_membership,
     manager_membership,
     instructor_membership,
@@ -59,7 +59,7 @@ def create_demo_lessons(
             "practice_units": 2,
         },
         {
-            "enrollment": fresh_b_enrollment,
+            "enrollment": enrolled_b_enrollment,
             "instructor": instructor_membership,
             "vehicle": b_vehicle,
             "category": category_b,
@@ -68,7 +68,7 @@ def create_demo_lessons(
             "practice_units": 2,
         },
         {
-            "enrollment": fresh_b_enrollment,
+            "enrollment": enrolled_b_enrollment,
             "instructor": student_membership,
             "vehicle": b_vehicle,
             "category": category_b,
@@ -97,7 +97,7 @@ def create_demo_lessons(
             "cancellation_reason": "Złe warunki pogodowe.",
         },
         {
-            "enrollment": perfect_b_enrollment,
+            "enrollment": passed_b_enrollment,
             "instructor": manager_membership,
             "vehicle": b_vehicle,
             "category": category_b,
@@ -106,7 +106,7 @@ def create_demo_lessons(
             "practice_units": 2,
         },
         {
-            "enrollment": perfect_b_enrollment,
+            "enrollment": passed_b_enrollment,
             "instructor": manager_membership,
             "vehicle": b_vehicle,
             "category": category_b,
@@ -139,8 +139,8 @@ def create_demo_lessons(
     for enrollment in [
         student_b_enrollment,
         student_a_enrollment,
-        fresh_b_enrollment,
-        perfect_b_enrollment,
+        enrolled_b_enrollment,
+        passed_b_enrollment,
     ]:
         next_lesson = (
             enrollment.driving_lessons.filter(

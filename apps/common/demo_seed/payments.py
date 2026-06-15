@@ -25,7 +25,7 @@ from apps.payments.orders import ensure_order_for_session
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 
-from .constants import FRESH_USER_EMAIL
+from .constants import ENROLLED_USER_EMAIL
 
 
 def get_course_enrollment_product():
@@ -195,7 +195,7 @@ def create_demo_payments(*, enrollments, now):
         amount = enrollment.total_price or 0
         status = CoursePaymentStatus.SUCCEEDED
         paid_at = now - timedelta(days=index)
-        if enrollment.user.email == FRESH_USER_EMAIL:
+        if enrollment.user.email == ENROLLED_USER_EMAIL:
             status = CoursePaymentStatus.FAILED
             paid_at = None
 

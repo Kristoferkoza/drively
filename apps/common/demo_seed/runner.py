@@ -45,8 +45,8 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
 
     create_demo_school_data(
         student=users["student"],
-        fresh=users["fresh"],
-        perfect=users["perfect"],
+        enrolled=users["enrolled"],
+        passed=users["passed"],
         manager=users["manager"],
         instructor=users["instructor"],
         support=users["support"],
@@ -62,8 +62,9 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         job_author=users["manager"],
         user_state_users=(
             users["student"],
-            users["fresh"],
-            users["perfect"],
+            users["theory_heavy"],
+            users["enrolled"],
+            users["passed"],
             users["candidate"],
         ),
         now=now,
@@ -96,7 +97,7 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     )
 
     create_finished_attempt(
-        user=users["perfect"],
+        user=users["passed"],
         questions=questions,
         started_at=now - timedelta(days=2, minutes=22),
         wrong_orders=set(),

@@ -9,11 +9,11 @@ def get_selected_extras_total(selected_extras: list[dict[str, int | str]]) -> in
     return sum(int(extra["totalPrice"]) for extra in selected_extras)
 
 
-def create_demo_enrollments(*, student, fresh, perfect, school, offers, now):
+def create_demo_enrollments(*, student, enrolled, passed, school, offers, now):
     b_offer = offers["b"]
     a_offer = offers["a"]
     student_b_extras = get_active_extra_selections(b_offer, limit=1)
-    perfect_b_extras = get_active_extra_selections(b_offer, limit=2)
+    passed_b_extras = get_active_extra_selections(b_offer, limit=2)
 
     student_b_enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=student,
@@ -61,8 +61,8 @@ def create_demo_enrollments(*, student, fresh, perfect, school, offers, now):
             "practice_required": a_offer.practice_hours or 20,
         },
     )
-    fresh_b_enrollment, _ = CourseEnrollment.objects.update_or_create(
-        user=fresh,
+    enrolled_b_enrollment, _ = CourseEnrollment.objects.update_or_create(
+        user=enrolled,
         school=school,
         category="B",
         defaults={
@@ -84,8 +84,8 @@ def create_demo_enrollments(*, student, fresh, perfect, school, offers, now):
             "practice_required": b_offer.practice_hours or 30,
         },
     )
-    perfect_b_enrollment, _ = CourseEnrollment.objects.update_or_create(
-        user=perfect,
+    passed_b_enrollment, _ = CourseEnrollment.objects.update_or_create(
+        user=passed,
         school=school,
         category="B",
         defaults={
@@ -94,8 +94,8 @@ def create_demo_enrollments(*, student, fresh, perfect, school, offers, now):
             "status": "ACTIVE",
             "instructor_name": "Marta Manager",
             "instructor_phone": "+48 501 100 200",
-            "selected_extras": perfect_b_extras,
-            "total_price": b_offer.base_price + get_selected_extras_total(perfect_b_extras),
+            "selected_extras": passed_b_extras,
+            "total_price": b_offer.base_price + get_selected_extras_total(passed_b_extras),
             "started_at": date.today() - timedelta(days=21),
             "last_lesson_at": now - timedelta(days=1, hours=2),
             "next_lesson_at": now + timedelta(days=2, hours=5),
@@ -110,6 +110,6 @@ def create_demo_enrollments(*, student, fresh, perfect, school, offers, now):
     return {
         "student_b": student_b_enrollment,
         "student_a": student_a_enrollment,
-        "fresh_b": fresh_b_enrollment,
-        "perfect_b": perfect_b_enrollment,
+        "enrolled_b": enrolled_b_enrollment,
+        "passed_b": passed_b_enrollment,
     }

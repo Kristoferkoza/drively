@@ -5,7 +5,24 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.utils import timezone
 
+from apps.common.demo_seed.constants import (
+    ADMIN_USER_EMAIL,
+    CANDIDATE_USER_EMAIL,
+    DEMO_EMAILS,
+    DEPRECATED_DEMO_EMAILS,
+    DEMO_PASSWORD,
+    DEMO_USER_EMAIL,
+    ENROLLED_USER_EMAIL,
+    INSTRUCTOR_USER_EMAIL,
+    MANAGER_USER_EMAIL,
+    NEW_USER_EMAIL,
+    PASSED_USER_EMAIL,
+    PAYMENTS_STAFF_USER_EMAIL,
+    SUPPORT_USER_EMAIL,
+    THEORY_HEAVY_USER_EMAIL,
+)
 from apps.common.demo_seed.schools import create_demo_school_data
+from apps.common.demo_seed.users import create_demo_users, reset_demo_users
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -40,13 +57,13 @@ def create_user(email: str, first_name: str, last_name: str):
 
 def create_users():
     return {
-        "student": create_user("student@drively.local", "Jan", "Testowy"),
-        "fresh": create_user("fresh@drively.local", "Anna", "Nowa"),
-        "perfect": create_user("perfect@drively.local", "Piotr", "Bezbladny"),
-        "manager": create_user("manager@drively.local", "Marta", "Manager"),
-        "instructor": create_user("instructor@drively.local", "Adam", "Instruktor"),
-        "support": create_user("office@drively.local", "Olga", "Biuro"),
-        "candidate": create_user("candidate@drively.local", "Kamil", "Kandydat"),
+        "student": create_user(DEMO_USER_EMAIL, "Jan", "Testowy"),
+        "enrolled": create_user(ENROLLED_USER_EMAIL, "Anna", "Zapisana"),
+        "passed": create_user(PASSED_USER_EMAIL, "Piotr", "Zdany"),
+        "manager": create_user(MANAGER_USER_EMAIL, "Marta", "Manager"),
+        "instructor": create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor"),
+        "support": create_user(SUPPORT_USER_EMAIL, "Olga", "Biuro"),
+        "candidate": create_user(CANDIDATE_USER_EMAIL, "Kamil", "Kandydat"),
     }
 
 
@@ -54,8 +71,8 @@ def seed_demo_schools(users, now):
     call_command("seed_school_course_offers", reset=True)
     create_demo_school_data(
         student=users["student"],
-        fresh=users["fresh"],
-        perfect=users["perfect"],
+        enrolled=users["enrolled"],
+        passed=users["passed"],
         manager=users["manager"],
         instructor=users["instructor"],
         support=users["support"],
@@ -70,6 +87,52 @@ def get_managed_school():
 
 def assert_deprecated_schools_are_absent():
     assert not DrivingSchool.objects.filter(name__in=DEPRECATED_SCHOOL_NAMES).exists()
+
+
+def test_create_demo_users_builds_named_personas_on_drively_domain():
+    legacy_user = create_user("student@drively.local", "Legacy", "Demo")
+    users = create_demo_users()
+
+    assert set(users) == {
+        "new",
+        "student",
+        "theory_heavy",
+        "enrolled",
+        "paperwork",
+        "exam_ready",
+        "failed_exam",
+        "passed",
+        "owner",
+        "manager",
+        "instructor",
+        "instructor_two_schools",
+        "support",
+        "payments_staff",
+        "candidate",
+    }
+    demo_user_emails = set(DEMO_EMAILS) - {ADMIN_USER_EMAIL}
+
+    assert get_user_model().objects.filter(email__in=demo_user_emails).count() == len(
+        demo_user_emails
+    )
+    assert users["new"].email == NEW_USER_EMAIL
+    assert users["new"].has_usable_password()
+    assert users["new"].check_password(DEMO_PASSWORD)
+    assert users["student"].email == DEMO_USER_EMAIL
+    assert users["theory_heavy"].email == THEORY_HEAVY_USER_EMAIL
+    assert users["payments_staff"].email == PAYMENTS_STAFF_USER_EMAIL
+    assert users["payments_staff"].is_staff is True
+    assert users["support"].is_staff is False
+    assert all(user.email.endswith("@drively.com") for user in users.values())
+
+    assert get_user_model().objects.filter(pk=legacy_user.pk).exists()
+
+    reset_demo_users()
+
+    assert not get_user_model().objects.filter(email__in=DEMO_EMAILS).exists()
+    assert not get_user_model().objects.filter(
+        email__in=DEPRECATED_DEMO_EMAILS,
+    ).exists()
 
 
 def test_demo_school_data_assigns_student_to_one_real_school():
@@ -133,8 +196,8 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
 
     create_demo_school_data(
         student=users["student"],
-        fresh=users["fresh"],
-        perfect=users["perfect"],
+        enrolled=users["enrolled"],
+        passed=users["passed"],
         manager=users["manager"],
         instructor=users["instructor"],
         support=users["support"],

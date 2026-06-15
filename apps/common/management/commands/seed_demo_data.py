@@ -15,7 +15,7 @@ class Command(BaseCommand):
             action="store_true",
             help=(
                 "Create a local demo admin user: "
-                "admin@drively.local / StrongPass123!."
+                "admin@drively.com / StrongPass123!."
             ),
         )
         parser.add_argument(

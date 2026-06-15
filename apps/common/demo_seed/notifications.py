@@ -14,8 +14,8 @@ from apps.users.models import (
 def create_demo_notifications(
     *,
     student,
-    fresh,
-    perfect,
+    enrolled,
+    passed,
     manager,
     instructor,
     support,
@@ -51,7 +51,7 @@ def create_demo_notifications(
             "read_at": now - timedelta(hours=12),
         },
         {
-            "user": fresh,
+            "user": enrolled,
             "type": UserNotificationType.PAYMENT_DUE,
             "title": "Płatność wymaga uwagi",
             "message": f"Nie udało się zaksięgować płatności za kurs B w {school.name}.",
@@ -119,7 +119,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": fresh,
+            "user": enrolled,
             "type": UserNotificationType.DRIVER_ZONE_JOB_ALERT,
             "title": "Nowe oferty pracy w Strefie kierowcy",
             "message": (
@@ -135,7 +135,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": perfect,
+            "user": passed,
             "type": UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
             "title": "Ważna zmiana prawna w Strefie kierowcy",
             "message": (
@@ -167,7 +167,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": fresh,
+            "user": enrolled,
             "type": UserNotificationType.DEADLINE_REMINDER,
             "title": "Przypomnienie: OC samochodu",
             "message": "Termin „OC samochodu” wypada za 10 dni.",

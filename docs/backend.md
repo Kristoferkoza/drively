@@ -208,7 +208,7 @@ The `seed_demo_data` command is owned by `apps.common` and implemented with doma
 
 The public search seed command `seed_school_course_offers` also reuses `apps/common/demo_seed/` for static school data. The default school dataset is real-only and lives in `school_profiles/real_warsaw.py`; reusable database writes for the command live in `apps/schools/services/seed_course_offers.py`, while the management command should stay focused on argument handling and orchestration.
 
-`seed_demo_data` now attaches `student@drively.local` to one real Warsaw school, `AUTOWERA`, as a manager. It reuses real course offers and fleet from `seed_school_course_offers`, adds local workflow data such as enrollments, payments, documents, announcements, availability and lessons, and removes deprecated fictional schools (`OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`) when the demo seed runs. Synthetic reviews and WORD pass-rate history are not generated for real schools.
+`seed_demo_data` now attaches `student@drively.com` to one real Warsaw school, `AUTOWERA`, as a manager. It reuses real course offers and fleet from `seed_school_course_offers`, adds local workflow data such as enrollments, payments, documents, announcements, availability and lessons, and removes deprecated fictional schools (`OSK AutoStart Warszawa` and `Ośrodek Szkolenia Kierowców V-Max`) when the demo seed runs. Demo accounts use the `drively.com` domain and include named personas for a new user, an enrolled learner, a theory-heavy learner, paperwork and exam states, school roles and payment staff. Synthetic reviews and WORD pass-rate history are not generated for real schools.
 
 ## Theory question import
 

@@ -30,8 +30,8 @@ def create_demo_readiness(
     *,
     student_b_enrollment,
     student_a_enrollment,
-    fresh_b_enrollment,
-    perfect_b_enrollment,
+    enrolled_b_enrollment,
+    passed_b_enrollment,
     manager,
     now,
 ):
@@ -69,7 +69,7 @@ def create_demo_readiness(
             },
         ),
         (
-            fresh_b_enrollment,
+            enrolled_b_enrollment,
             {
                 "pkk_number": "",
                 "pkk_completed": False,
@@ -85,7 +85,7 @@ def create_demo_readiness(
             },
         ),
         (
-            perfect_b_enrollment,
+            passed_b_enrollment,
             {
                 "pkk_number": "PKK-DEMO-003",
                 "pkk_completed": True,
