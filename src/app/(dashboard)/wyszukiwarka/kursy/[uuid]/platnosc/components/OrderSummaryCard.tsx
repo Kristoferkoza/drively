@@ -87,7 +87,7 @@ export const OrderSummaryCard = ({
                         >
                             <span className="text-muted-foreground">
                                 {extra.name}
-                                {quantity > 1 ? ` x ${quantity}` : ''}
+                                {quantity > 1 ? ` x ${quantity} ${extra.unitLabel}` : ''}
                             </span>
                             <b className="whitespace-nowrap">
                                 +{formatMoney(totalPrice)}

@@ -54,7 +54,6 @@ const getFormArrayIndexes = (
     return [...indexes].sort((first, second) => first - second);
 };
 
-
 const getCourseOfferVariantsInput = (
     formData: FormData,
 ): CourseOfferFormInput['variants'] =>
@@ -81,6 +80,23 @@ const getCourseOfferVariantsInput = (
         ),
     }));
 
+const getCourseOfferExtraDiscountRulesInput = (
+    formData: FormData,
+    extraIndex: number,
+): NonNullable<CourseOfferFormInput['extras']>[number]['discountRules'] =>
+    getFormArrayIndexes(formData, `extras.${extraIndex}.discountRules`).map(
+        (ruleIndex) => ({
+            minQuantity: getStringValue(
+                formData,
+                `extras.${extraIndex}.discountRules.${ruleIndex}.minQuantity`,
+            ),
+            unitPrice: getStringValue(
+                formData,
+                `extras.${extraIndex}.discountRules.${ruleIndex}.unitPrice`,
+            ),
+        }),
+    );
+
 const getCourseOfferExtrasInput = (
     formData: FormData,
 ): CourseOfferFormInput['extras'] =>
@@ -89,6 +105,11 @@ const getCourseOfferExtrasInput = (
         name: getStringValue(formData, `extras.${index}.name`),
         description: getStringValue(formData, `extras.${index}.description`),
         price: getStringValue(formData, `extras.${index}.price`),
+        unitLabel: getStringValue(formData, `extras.${index}.unitLabel`),
+        minQuantity: getStringValue(formData, `extras.${index}.minQuantity`),
+        maxQuantity: getStringValue(formData, `extras.${index}.maxQuantity`),
+        quantityStep: getStringValue(formData, `extras.${index}.quantityStep`),
+        discountRules: getCourseOfferExtraDiscountRulesInput(formData, index),
         isActive: getStringValue(formData, `extras.${index}.isActive`),
     }));
 

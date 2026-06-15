@@ -11,6 +11,7 @@ import {
     getSelectedCourseExtraDetails,
     normalizeCourseExtraQuantity,
     readCourseExtraSelection,
+    sanitizeCourseExtraSelection,
     saveCourseExtraSelection,
     type SelectedCourseExtra,
 } from '../lib/course-extra-selection';
@@ -70,9 +71,11 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
 
     useEffect(() => {
         const storedSelection = readCourseExtraSelection(course.uuid);
-        setSelectedExtras(storedSelection);
+        setSelectedExtras(
+            sanitizeCourseExtraSelection(course.courseExtras, storedSelection),
+        );
         setAreExtrasHydrated(true);
-    }, [course.uuid]);
+    }, [course.courseExtras, course.uuid]);
 
     useEffect(() => {
         if (!areExtrasHydrated) return;

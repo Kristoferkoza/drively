@@ -11,6 +11,7 @@ import type { LicenseCategoryCode } from '@/lib/category';
 
 import {
     readCourseExtraSelection,
+    sanitizeCourseExtraSelection,
     saveCourseExtraSelection,
     type SelectedCourseExtra,
 } from '../../lib/course-extra-selection';
@@ -29,7 +30,6 @@ interface CourseCheckoutProps {
     course: SchoolCourse;
     category: LicenseCategoryCode;
     selectedInstructorUuid: string | null;
-    initialSelectedExtraUuids: string[];
     selectedVariant: CourseVariant | null;
     selectedVariantUuid: string | null;
 }
@@ -38,7 +38,6 @@ export const CourseCheckout = ({
     course,
     category,
     selectedInstructorUuid,
-    initialSelectedExtraUuids,
     selectedVariant,
     selectedVariantUuid,
 }: CourseCheckoutProps) => {
@@ -48,12 +47,10 @@ export const CourseCheckout = ({
     useEffect(() => {
         const storedSelection = readCourseExtraSelection(course.uuid);
         setSelectedExtras(
-            storedSelection.length
-                ? storedSelection
-                : initialSelectedExtraUuids.map((uuid) => ({ uuid, quantity: 1 })),
+            sanitizeCourseExtraSelection(course.courseExtras, storedSelection),
         );
         setAreExtrasHydrated(true);
-    }, [course.uuid, initialSelectedExtraUuids]);
+    }, [course.courseExtras, course.uuid]);
 
     useEffect(() => {
         if (!areExtrasHydrated) return;
@@ -97,10 +94,19 @@ export const CourseCheckout = ({
         totalPrice,
     });
 
+    const enrollmentSelectedExtras = useMemo(
+        () =>
+            selectedExtraDetails.map(({ extra, quantity }) => ({
+                uuid: extra.uuid,
+                quantity,
+            })),
+        [selectedExtraDetails],
+    );
+
     const { isProcessing, handleEnrollment } = useCourseEnrollmentSubmit({
         courseUuid: course.uuid,
         selectedInstructorUuid,
-        selectedExtras,
+        selectedExtras: enrollmentSelectedExtras,
         selectedVariantUuid,
     });
 

@@ -15,16 +15,28 @@ export interface SelectedCourseExtraDetails {
 const getStorageKey = (courseUuid: string) =>
     `drively.courseEnrollment.${courseUuid}.extras`;
 
+const getCourseExtraMinQuantity = (extra: CourseExtra): number =>
+    Math.max(extra.minQuantity, 1);
+
+const getCourseExtraMaxQuantity = (extra: CourseExtra): number =>
+    Math.max(extra.maxQuantity, getCourseExtraMinQuantity(extra));
+
+export const getCourseExtraQuantityStep = (extra: CourseExtra): number =>
+    Math.max(extra.quantityStep, 1);
+
+export const isCourseExtraQuantitySelectable = (extra: CourseExtra): boolean =>
+    getCourseExtraMaxQuantity(extra) > getCourseExtraMinQuantity(extra);
+
 export const getCourseExtraUnitPrice = (
     extra: CourseExtra,
     quantity: number,
 ): number => {
-    const matchingTier = extra.priceTiers
-        .filter((tier) => tier.minQuantity <= quantity)
+    const matchingRule = extra.discountRules
+        .filter((rule) => rule.minQuantity <= quantity)
         .sort((a, b) => b.minQuantity - a.minQuantity)
         .at(0);
 
-    return matchingTier?.unitPrice ?? extra.price;
+    return matchingRule?.unitPrice ?? extra.price;
 };
 
 export const getCourseExtraTotalPrice = (
@@ -36,12 +48,21 @@ export const normalizeCourseExtraQuantity = (
     extra: CourseExtra,
     quantity: number,
 ): number => {
-    if (!extra.isQuantitySelectable) return 1;
+    const minQuantity = getCourseExtraMinQuantity(extra);
+    const maxQuantity = getCourseExtraMaxQuantity(extra);
+    const quantityStep = getCourseExtraQuantityStep(extra);
+    const integerQuantity = Number.isFinite(quantity)
+        ? Math.floor(quantity)
+        : minQuantity;
+    const clampedQuantity = Math.min(
+        Math.max(integerQuantity, minQuantity),
+        maxQuantity,
+    );
+    const steppedOffset =
+        Math.floor((clampedQuantity - minQuantity) / quantityStep) *
+        quantityStep;
 
-    const minQuantity = Math.max(extra.minQuantity, 1);
-    const maxQuantity = Math.max(extra.maxQuantity, minQuantity);
-
-    return Math.min(Math.max(quantity, minQuantity), maxQuantity);
+    return minQuantity + steppedOffset;
 };
 
 export const getSelectedCourseExtraDetails = (
@@ -73,6 +94,18 @@ export const getSelectedCourseExtraDetails = (
         );
 };
 
+
+export const sanitizeCourseExtraSelection = (
+    extras: CourseExtra[],
+    selectedExtras: SelectedCourseExtra[],
+): SelectedCourseExtra[] =>
+    getSelectedCourseExtraDetails(extras, selectedExtras).map(
+        ({ extra, quantity }) => ({
+            uuid: extra.uuid,
+            quantity,
+        }),
+    );
+
 export const parseStoredCourseExtraSelection = (
     value: string | null,
 ): SelectedCourseExtra[] => {
@@ -87,21 +120,22 @@ export const parseStoredCourseExtraSelection = (
                 if (
                     typeof item !== 'object' ||
                     item === null ||
-                    !('uuid' in item)
+                    !('uuid' in item) ||
+                    !('quantity' in item)
                 ) {
                     return null;
                 }
 
                 const uuid = item.uuid;
-                const quantity = 'quantity' in item ? item.quantity : 1;
+                const quantity = item.quantity;
                 if (typeof uuid !== 'string') return null;
+                if (typeof quantity !== 'number' || !Number.isFinite(quantity)) {
+                    return null;
+                }
 
                 return {
                     uuid,
-                    quantity:
-                        typeof quantity === 'number' && Number.isFinite(quantity)
-                            ? Math.max(Math.floor(quantity), 1)
-                            : 1,
+                    quantity: Math.max(Math.floor(quantity), 1),
                 };
             })
             .filter((item): item is SelectedCourseExtra => Boolean(item));

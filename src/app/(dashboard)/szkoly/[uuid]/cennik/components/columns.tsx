@@ -90,7 +90,8 @@ export const getCourseOfferColumns = ({
                         <div key={extra.uuid} className="text-sm">
                             {extra.name}{' '}
                             <span className="text-muted-foreground">
-                                ({formatMoney(extra.price)})
+                                ({formatMoney(extra.price)} / {extra.unitLabel},{' '}
+                                max {extra.maxQuantity})
                             </span>
                         </div>
                     ))}

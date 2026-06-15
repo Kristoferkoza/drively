@@ -6,7 +6,9 @@ import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 
 import {
+    getCourseExtraQuantityStep,
     getCourseExtraUnitPrice,
+    isCourseExtraQuantitySelectable,
     normalizeCourseExtraQuantity,
 } from '../lib/course-extra-selection';
 import type { CourseExtra } from '../lib/schemas';
@@ -28,21 +30,23 @@ export const CourseExtraCard = ({
         : extra.minQuantity;
     const unitPrice = getCourseExtraUnitPrice(extra, selectedQuantity);
     const totalPrice = unitPrice * selectedQuantity;
-    const canDecrease = isSelected && selectedQuantity > extra.minQuantity;
+    const quantityStep = getCourseExtraQuantityStep(extra);
+    const unitLabel = extra.unitLabel || 'szt.';
+    const isQuantitySelectable = isCourseExtraQuantitySelectable(extra);
     const canIncrease =
-        extra.isQuantitySelectable && selectedQuantity < extra.maxQuantity;
+        isQuantitySelectable && selectedQuantity + quantityStep <= extra.maxQuantity;
 
     const select = () => {
         onChangeQuantity(isSelected ? 0 : extra.minQuantity);
     };
 
     const decrease = () => {
-        if (!canDecrease) {
+        if (selectedQuantity <= extra.minQuantity) {
             onChangeQuantity(0);
             return;
         }
 
-        onChangeQuantity(selectedQuantity - 1);
+        onChangeQuantity(selectedQuantity - quantityStep);
     };
 
     const increase = () => {
@@ -52,7 +56,7 @@ export const CourseExtraCard = ({
         }
 
         if (canIncrease) {
-            onChangeQuantity(selectedQuantity + 1);
+            onChangeQuantity(selectedQuantity + quantityStep);
         }
     };
 
@@ -75,6 +79,12 @@ export const CourseExtraCard = ({
                         <p className="text-muted-foreground text-sm">
                             {extra.description}
                         </p>
+                        {isQuantitySelectable ? (
+                            <p className="text-muted-foreground text-xs">
+                                Od {extra.minQuantity} do {extra.maxQuantity}{' '}
+                                {unitLabel}
+                            </p>
+                        ) : null}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
@@ -101,10 +111,10 @@ export const CourseExtraCard = ({
                 </div>
             </button>
 
-            {extra.isQuantitySelectable && isSelected ? (
+            {isQuantitySelectable && isSelected ? (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="text-muted-foreground text-sm">
-                        {formatMoney(unitPrice)} / {extra.unitLabel || 'szt.'}
+                        {formatMoney(unitPrice)} / {unitLabel}
                     </div>
 
                     <div className="flex items-center gap-2">

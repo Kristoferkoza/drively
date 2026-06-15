@@ -19,7 +19,7 @@ const courseVariantSchema = z.object({
     acceptsEnrollments: z.boolean().optional().default(true),
 });
 
-const courseExtraPriceTierSchema = z.object({
+const courseExtraDiscountRuleSchema = z.object({
     minQuantity: z.int().positive(),
     unitPrice: z.int().nonnegative(),
 });
@@ -28,12 +28,12 @@ const courseExtraSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     description: z.string(),
-    price: z.int(),
-    unitLabel: z.string().optional().default(''),
-    isQuantitySelectable: z.boolean().optional().default(false),
-    minQuantity: z.int().positive().optional().default(1),
-    maxQuantity: z.int().positive().optional().default(1),
-    priceTiers: z.array(courseExtraPriceTierSchema).optional().default([]),
+    price: z.int().nonnegative(),
+    unitLabel: z.string().default('szt.'),
+    minQuantity: z.int().positive().default(1),
+    maxQuantity: z.int().positive().default(1),
+    quantityStep: z.int().positive().default(1),
+    discountRules: z.array(courseExtraDiscountRuleSchema).default([]),
 });
 
 export const instructorSchema = z.object({

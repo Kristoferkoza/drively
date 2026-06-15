@@ -28,6 +28,11 @@ export const toCourseOfferFormExtra = (
     name: extra?.name ?? '',
     description: extra?.description ?? '',
     price: extra?.price ?? 0,
+    unitLabel: extra?.unitLabel ?? 'szt.',
+    minQuantity: extra?.minQuantity ?? 1,
+    maxQuantity: extra?.maxQuantity ?? 1,
+    quantityStep: extra?.quantityStep ?? 1,
+    discountRules: extra?.discountRules ?? [],
     isActive: extra?.isActive ?? true,
 });
 

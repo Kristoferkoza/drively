@@ -18,6 +18,16 @@ export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export const coursePaymentStatusSchema = z.enum(['SUCCEEDED', 'FAILED']);
 export const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
+
+const selectedCourseExtraSchema = z.object({
+    uuid: z.string().min(1),
+    name: z.string().min(1),
+    quantity: z.number().int().positive(),
+    unitLabel: z.string().default('szt.'),
+    unitPrice: z.number().int().nonnegative(),
+    totalPrice: z.number().int().nonnegative(),
+});
+
 export const courseReviewSchema = z.object({
     uuid: z.uuid(),
     authorName: z.string(),
@@ -91,7 +101,7 @@ export const myCourseSchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
     nextLesson: drivingLessonSchema.nullable(),
 
-    selectedExtraUuids: z.array(z.string()).default([]),
+    selectedExtras: z.array(selectedCourseExtraSchema).default([]),
     totalPrice: z.number(),
 
     progress: z.object({
