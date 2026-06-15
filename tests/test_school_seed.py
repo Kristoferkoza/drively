@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 21
-    assert active_schools.count() == 20
+    assert seeded_schools().count() == 22
+    assert active_schools.count() == 21
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 20
+        == 21
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 20
+        == 21
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -983,6 +983,148 @@ def test_seed_school_course_offers_adds_real_moto_start_offers():
     assert a_offer.extras.count() == 0
 
     assert SchoolVehicle.objects.filter(school=school).count() == 0
+    assert SchoolReview.objects.filter(school=school).count() == 0
+    assert SchoolInstructor.objects.filter(school=school).count() == 0
+    assert CourseExam.objects.filter(school=school).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_szkola_jazdy_model_offers():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    school = DrivingSchool.objects.get(slug="warszawa-szkola-jazdy-model")
+
+    assert school.name == "Szkoła Jazdy Model"
+    assert school.city == "Warszawa"
+    assert school.street == "ul. Przykładowa 1"
+    assert school.postal_code == "01-908"
+    assert school.phone == "+48 500 100 300"
+    assert school.email == ""
+    assert school.website == ""
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
+    assert not school.is_registry_verified
+
+    assert school.course_offers.count() == 3
+
+    b_offer = school.course_offers.get(category__code="B")
+    assert b_offer.name == "Kurs B Szkoła Jazdy Model"
+    assert b_offer.base_price == 4900
+    assert b_offer.theory_hours == 30
+    assert b_offer.practice_hours == 30
+    assert b_offer.installments_available
+    assert b_offer.variants.count() == 5
+    assert b_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs B z teorią stacjonarną",
+        price=4900,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs B z teorią online",
+        price=4800,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="E_LEARNING",
+        name="Kurs B z teorią e-learning",
+        price=4700,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B automat",
+        price=4900,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="PRACTICE_ONLY",
+        name="Przejście z B1 na B",
+        price=2900,
+        theory_hours=0,
+        practice_hours=20,
+    ).exists()
+    assert b_offer.extras.filter(
+        name="Dopłata do jazd ekspresowych B",
+        price=1000,
+    ).exists()
+    b_refresher = b_offer.extras.get(name="Jazda doszkalająca B")
+    assert b_refresher.price == 170
+    assert b_refresher.unit_label == "godz."
+    assert b_refresher.max_quantity == 50
+    assert b_refresher.discount_rules == [
+        {"minQuantity": 10, "unitPrice": 160},
+    ]
+
+    a_offer = school.course_offers.get(category__code="A")
+    assert a_offer.name == "Kurs A Szkoła Jazdy Model"
+    assert a_offer.base_price == 3700
+    assert a_offer.practice_hours == 20
+    assert a_offer.variants.count() == 5
+    assert a_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs A z teorią stacjonarną",
+        price=3700,
+        is_default=True,
+    ).exists()
+    assert a_offer.variants.filter(
+        variant_type="PRACTICE_ONLY",
+        name="Przejście z A2 na A",
+        price=1900,
+        theory_hours=0,
+        practice_hours=10,
+    ).exists()
+    assert a_offer.variants.filter(
+        variant_type="PRACTICE_ONLY",
+        name="Przejście z A1 na A",
+        price=3700,
+        theory_hours=0,
+        practice_hours=20,
+    ).exists()
+    assert a_offer.extras.filter(
+        name="Dopłata do jazd ekspresowych A",
+        price=1000,
+    ).exists()
+    assert a_offer.extras.filter(
+        name="Jazda doszkalająca A",
+        price=200,
+        unit_label="godz.",
+        max_quantity=50,
+    ).exists()
+
+    a2_offer = school.course_offers.get(category__code="A2")
+    assert a2_offer.name == "Kurs A2 Szkoła Jazdy Model"
+    assert a2_offer.base_price == 3700
+    assert a2_offer.practice_hours == 20
+    assert a2_offer.variants.count() == 4
+    assert a2_offer.variants.filter(
+        variant_type="STANDARD",
+        name="Kurs A2 z teorią stacjonarną",
+        price=3700,
+        is_default=True,
+    ).exists()
+    assert a2_offer.variants.filter(
+        variant_type="PRACTICE_ONLY",
+        name="Przejście z A1 na A2",
+        price=1900,
+        theory_hours=0,
+        practice_hours=10,
+    ).exists()
+    assert a2_offer.extras.filter(
+        name="Dopłata do jazd ekspresowych A2",
+        price=1000,
+    ).exists()
+
+    assert set(
+        SchoolVehicle.objects.filter(school=school).values_list(
+            "brand",
+            "model",
+            "transmission",
+        )
+    ) == {
+        ("Suzuki", "Swift", "MANUAL"),
+        ("Toyota", "Yaris", "AUTOMATIC"),
+        ("Opel", "Mokka", "AUTOMATIC"),
+        ("Yamaha", "MT-07", "MANUAL"),
+    }
     assert SchoolReview.objects.filter(school=school).count() == 0
     assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0

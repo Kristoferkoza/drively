@@ -48,7 +48,7 @@ Changing filters resets `page` to the first page so the user does not stay on an
 The `seed_school_course_offers` command seeds a Warsaw-only public search
 dataset. The dataset now mixes researched real schools, such as Autowera, Auto
 Kurs, Zielona Auto Szkoła, OSK ALEJA, OSK Bulwar, Vistula Driving School,
-OSK Dobry Bieg, OSK Topola and Moto Start Warszawa, with fictional demo schools
+OSK Dobry Bieg, OSK Topola, Moto Start Warszawa and Szkoła Jazdy Model, with fictional demo schools
 used to exercise edge cases. All active schools are located in Warsaw districts such as Centrum,
 Mokotów, Białołęka, Ursynów, Ursus, Targówek, Bielany, Wawer and Praga. The
 command also removes deprecated seeded
@@ -62,6 +62,8 @@ OSK Dobry Bieg is seeded as a category B school with online, stationary, manual,
 OSK Topola is seeded as a category B school with manual, automatic, express, individual, extended, practice-only and B1-based variants. Confirmed Hyundai i20 and Toyota AYGO X vehicles are included, while refresher lesson pricing, exam-car rental and medical exam pricing remain in `docs/backlog/real-school-osk-lambo.md` until the public source confirms prices.
 
 Moto Start Warszawa is seeded with category B and A offers from the provided price list, including student, e-learning, automatic and English-language B variants plus quantity-based refresher lesson extras. Fleet data remains in `docs/backlog/real-school-moto-start.md` until official vehicle models are confirmed.
+
+Szkoła Jazdy Model is seeded with category B, A and A2 offers from the provided Śródmieście price list, including stationary, online and e-learning theory variants, automatic B, lower-category transition variants, express-driving surcharges, refresher lessons and confirmed Suzuki Swift, Toyota Yaris, Opel Mokka and Yamaha MT-07 vehicles. Payment schedules, 0% installments and conditional discounts remain in `docs/backlog/real-school-model.md`.
 
 The large static dataset lives in `apps/common/demo_seed/`: school profiles in
 `school_profiles/`, offer and extra templates in `course_offers.py`, instructor
