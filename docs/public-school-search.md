@@ -71,6 +71,8 @@ Nauka Jazdy KLON is seeded as a profile-only real school with confirmed mapped F
 
 NOSK is seeded as a profile-only real school with confirmed mapped Białołęka address, phone number, opening hours and public-profile category signals for A and B. Offers, extras, fleet, email and website remain in `docs/backlog/real-school-bosk.md` until an official price list and source data are confirmed.
 
+Auto-Top is seeded with category AM, A, A1, A2, B, B1, B+E and C offers from the provided price list, including automatic B, lower-category transitions, quantity-based refresher lesson extras, exam-car rental extras for B1 and automatic B, theory refresher training and confirmed training vehicles. Public exam fees and the cross-category `A i B` bundle remain in `docs/backlog/real-school-auto-top.md`.
+
 The large static dataset lives in `apps/common/demo_seed/`: school profiles in
 `school_profiles/`, offer and extra templates in `course_offers.py`, instructor
 fixtures in `instructors.py`, fleet helpers in `vehicles.py` and review templates

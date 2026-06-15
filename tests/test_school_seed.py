@@ -17,6 +17,7 @@ from apps.schools.models import (
     SchoolInstructor,
     SchoolReview,
     SchoolVehicle,
+    VehicleTransmission,
 )
 
 pytestmark = pytest.mark.django_db
@@ -1199,6 +1200,94 @@ def test_seed_school_course_offers_adds_real_bosk_profile_only():
 
     assert school.course_offers.count() == 0
     assert SchoolVehicle.objects.filter(school=school).count() == 0
+    assert SchoolReview.objects.filter(school=school).count() == 0
+    assert SchoolInstructor.objects.filter(school=school).count() == 0
+    assert CourseExam.objects.filter(school=school).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_auto_top_offers_from_price_list():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    school = DrivingSchool.objects.get(slug="warszawa-auto-top")
+
+    assert school.name == "Auto-Top"
+    assert school.city == "Warszawa"
+    assert school.street == "ul. Przykładowa 1"
+    assert school.postal_code == "03-231"
+    assert school.phone == "+48 +48 500 100 300"
+    assert school.email == ""
+    assert school.website == ""
+    assert school.rating == 0
+    assert school.review_count == 0
+    assert school.pass_rate == 0
+    assert not school.is_registry_verified
+
+    offers_by_category = {
+        offer.license_category.code: offer
+        for offer in school.course_offers.select_related("license_category")
+    }
+
+    assert set(offers_by_category) >= {"AM", "A", "A1", "A2", "B", "B1", "B+E", "C"}
+    assert offers_by_category["AM"].base_price == 1500
+    assert offers_by_category["A"].base_price == 3600
+    assert offers_by_category["B"].base_price == 4800
+    assert offers_by_category["B1"].base_price == 4000
+    assert offers_by_category["B+E"].base_price == 3000
+    assert offers_by_category["C"].base_price == 4880
+
+    b_variants = {
+        variant.name: variant
+        for variant in offers_by_category["B"].variants.all()
+    }
+    assert b_variants["Kurs B manual"].price == 4800
+    assert b_variants["Kurs B automat"].price == 4800
+
+    b_extras = {
+        extra.name: extra
+        for extra in offers_by_category["B"].extras.all()
+    }
+    assert b_extras["Jazda doszkalająca B manual"].price == 180
+    assert b_extras["Jazda doszkalająca B manual"].max_quantity == 50
+    assert b_extras["Jazda doszkalająca B automat"].price == 200
+    assert b_extras["Wypożyczenie auta automatycznego na egzamin B"].price == 400
+    assert b_extras["Teoria - kurs doszkalający"].price == 500
+
+    a2_variants = {
+        variant.name: variant
+        for variant in offers_by_category["A2"].variants.all()
+    }
+    assert a2_variants["Przejście z A1 na A2"].price == 2200
+    assert a2_variants["Przejście z A1 na A2"].theory_hours == 0
+    assert a2_variants["Przejście z A1 na A2"].practice_hours == 10
+
+    a_variants = {
+        variant.name: variant
+        for variant in offers_by_category["A"].variants.all()
+    }
+    assert a_variants["Przejście z A2 na A"].price == 2200
+    assert a_variants["Przejście z A2 na A"].theory_hours == 0
+    assert a_variants["Przejście z A2 na A"].practice_hours == 10
+
+    b1_extras = {
+        extra.name: extra
+        for extra in offers_by_category["B1"].extras.all()
+    }
+    assert b1_extras["Jazda doszkalająca B1"].price == 140
+    assert b1_extras["Wypożyczenie auta na egzamin B1"].price == 300
+
+    assert SchoolVehicle.objects.filter(school=school).count() == 9
+    assert SchoolVehicle.objects.filter(
+        school=school,
+        license_category__code="B",
+        brand="Toyota",
+        model="Yaris",
+        transmission=VehicleTransmission.AUTOMATIC,
+    ).exists()
+    assert SchoolVehicle.objects.filter(
+        school=school,
+        license_category__code="C",
+        brand="DAF",
+    ).exists()
     assert SchoolReview.objects.filter(school=school).count() == 0
     assert SchoolInstructor.objects.filter(school=school).count() == 0
     assert CourseExam.objects.filter(school=school).count() == 0
