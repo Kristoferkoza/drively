@@ -43,14 +43,14 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 14
-    assert active_schools.count() == 13
+    assert seeded_schools().count() == 15
+    assert active_schools.count() == 14
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
             registry_authority="Prezydent m.st. Warszawy",
         ).count()
-        == 13
+        == 14
     )
     assert active_offers.count() >= 50
     assert (
@@ -58,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
             latitude__isnull=False,
             longitude__isnull=False,
         ).count()
-        == 13
+        == 14
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
@@ -385,3 +385,58 @@ def test_seed_school_course_offers_adds_real_auto_kurs_profile_without_synthetic
     assert SchoolReview.objects.filter(school=auto_kurs).count() == 0
     assert SchoolInstructor.objects.filter(school=auto_kurs).count() == 0
     assert CourseExam.objects.filter(school=auto_kurs).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_dobra_auto_szkola_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    dobra = DrivingSchool.objects.get(slug="warszawa-dobra-auto-szkola")
+
+    assert dobra.name == "Zielona Auto Szkoła"
+    assert dobra.city == "Warszawa"
+    assert dobra.street == "ul. Przykładowa 1"
+    assert dobra.phone == "+48 500 100 300"
+    assert dobra.email == "kontakt@szkola.example"
+    assert dobra.website == "https://szkola.example/"
+    assert dobra.rating == 0
+    assert dobra.review_count == 0
+    assert dobra.pass_rate == 0
+    assert not dobra.is_registry_verified
+
+    assert set(
+        dobra.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"B"}
+
+    b_offer = dobra.course_offers.get(category__code="B")
+    assert b_offer.base_price == 3500
+    assert b_offer.practice_hours == 30
+    assert b_offer.variants.filter(
+        name="Kurs B standardowy",
+        price=3500,
+        practice_hours=30,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B automat",
+        price=4000,
+    ).exists()
+    assert b_offer.variants.filter(
+        name="Kurs B Suzuki Swift 1.2",
+        price=3800,
+    ).exists()
+    assert b_offer.extras.get(name="Badania lekarskie").price == 240
+    assert b_offer.extras.get(name="E-learning").price == 50
+
+    assert set(
+        SchoolVehicle.objects.filter(school=dobra).values_list(
+            "brand",
+            "model",
+        )
+    ) == {("Hyundai", "i20"), ("Suzuki", "Swift 1.2")}
+    assert SchoolReview.objects.filter(school=dobra).count() == 0
+    assert SchoolInstructor.objects.filter(school=dobra).count() == 0
+    assert CourseExam.objects.filter(school=dobra).count() == 0
