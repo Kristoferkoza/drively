@@ -22,6 +22,12 @@ from apps.common.demo_seed.constants import (
     THEORY_HEAVY_USER_EMAIL,
 )
 from apps.common.demo_seed.schools import create_demo_school_data
+from apps.common.demo_seed.theory import (
+    THEORY_HEAVY_CORRECT_ANSWERS,
+    THEORY_HEAVY_WRONG_ANSWERS,
+    create_demo_theory_progress,
+    pick_demo_questions,
+)
 from apps.common.demo_seed.users import create_demo_users, reset_demo_users
 from apps.schools.models import (
     CourseEnrollment,
@@ -33,6 +39,9 @@ from apps.schools.models import (
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
 )
+from apps.theory.constants import MAX_SCORE, PASS_SCORE
+from apps.theory.models import ExamSession, TheoryPracticeAnswer
+from apps.theory.services import get_theory_summary
 
 pytestmark = pytest.mark.django_db
 
@@ -225,3 +234,46 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         == first_counts["join_requests"]
     )
     assert_deprecated_schools_are_absent()
+
+
+def test_demo_theory_progress_builds_realistic_learning_personas(seeded_questions):
+    users = create_demo_users()
+    now = timezone.now()
+    questions = pick_demo_questions()
+
+    create_demo_theory_progress(users=users, questions=questions, now=now)
+
+    assert not TheoryPracticeAnswer.objects.filter(user=users["new"]).exists()
+    assert not ExamSession.objects.filter(user=users["new"]).exists()
+
+    theory_heavy_answers = TheoryPracticeAnswer.objects.filter(
+        user=users["theory_heavy"],
+    )
+    assert theory_heavy_answers.filter(is_correct=True).count() == (
+        THEORY_HEAVY_CORRECT_ANSWERS
+    )
+    assert theory_heavy_answers.filter(is_correct=False).count() == (
+        THEORY_HEAVY_WRONG_ANSWERS
+    )
+    theory_heavy_summary = get_theory_summary(users["theory_heavy"])
+    assert theory_heavy_summary["accuracy"] == 97
+    assert theory_heavy_summary["mistakesCount"] > 0
+
+    enrolled_summary = get_theory_summary(users["enrolled"])
+    assert enrolled_summary["answeredQuestions"] > 0
+    assert enrolled_summary["mistakesCount"] > 0
+
+    exam_ready_summary = get_theory_summary(users["exam_ready"])
+    assert exam_ready_summary["examAttemptsCount"] == 2
+    assert exam_ready_summary["bestExamScore"] >= PASS_SCORE
+
+    failed_exam_summary = get_theory_summary(users["failed_exam"])
+    assert failed_exam_summary["examAttemptsCount"] == 2
+    assert failed_exam_summary["bestExamScore"] < PASS_SCORE
+    assert failed_exam_summary["mistakesCount"] > 0
+
+    passed_summary = get_theory_summary(users["passed"])
+    assert passed_summary["examAttemptsCount"] == 3
+    assert passed_summary["bestExamScore"] == MAX_SCORE
+    assert passed_summary["lastExamScore"] == MAX_SCORE
+    assert passed_summary["mistakesCount"] == 0

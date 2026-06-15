@@ -25,6 +25,9 @@ from apps.theory.services import (
     get_question_timing,
 )
 
+THEORY_HEAVY_CORRECT_ANSWERS = 1400
+THEORY_HEAVY_WRONG_ANSWERS = 50
+
 
 def pick_demo_questions() -> list[Question]:
     selected: list[Question] = []
@@ -47,6 +50,24 @@ def pick_demo_questions() -> list[Question]:
             )
         selected.extend(questions)
     return selected
+
+
+def pick_demo_practice_questions() -> list[Question]:
+    questions = list(
+        Question.objects.filter(
+            is_active=True,
+            license_categories__code=DEFAULT_LICENSE_CATEGORY_CODE,
+        )
+        .distinct()
+        .prefetch_related("options")
+        .order_by("category", "scope", "-points", "external_id")
+    )
+    if not questions:
+        raise CommandError(
+            "Not enough active theory questions for demo practice history. "
+            "Import the official theory question catalog before running seed_demo_data."
+        )
+    return questions
 
 
 def create_finished_attempt(
@@ -107,6 +128,38 @@ def create_finished_attempt(
     return session
 
 
+def create_practice_history(
+    *,
+    user,
+    questions: list[Question],
+    started_at,
+    correct_answers: int,
+    wrong_answers: int,
+    seconds_between_answers: int = 45,
+):
+    answers = []
+    total_answers = correct_answers + wrong_answers
+    question_count = len(questions)
+
+    for index in range(total_answers):
+        question = questions[index % question_count]
+        is_correct = index < correct_answers
+        answers.append(
+            TheoryPracticeAnswer(
+                user=user,
+                question=question,
+                selected_answer=(
+                    question.correct_answer if is_correct else get_wrong_answer(question)
+                ),
+                is_correct=is_correct,
+                answered_at=started_at
+                + timedelta(seconds=seconds_between_answers * index),
+            )
+        )
+
+    TheoryPracticeAnswer.objects.bulk_create(answers, batch_size=500)
+
+
 def create_resolved_mistake_answer(*, user, question: Question, answered_at):
     TheoryPracticeAnswer.objects.create(
         user=user,
@@ -114,6 +167,133 @@ def create_resolved_mistake_answer(*, user, question: Question, answered_at):
         selected_answer=question.correct_answer,
         is_correct=True,
         answered_at=answered_at,
+    )
+
+
+def create_demo_theory_progress(*, users: dict, questions: list[Question], now):
+    practice_questions = pick_demo_practice_questions()
+
+    create_student_theory_progress(user=users["student"], questions=questions, now=now)
+    create_enrolled_theory_progress(
+        user=users["enrolled"],
+        questions=practice_questions,
+        now=now,
+    )
+    create_theory_heavy_progress(
+        user=users["theory_heavy"],
+        questions=practice_questions,
+        now=now,
+    )
+    create_exam_ready_theory_progress(
+        user=users["exam_ready"],
+        questions=questions,
+        now=now,
+    )
+    create_failed_exam_theory_progress(
+        user=users["failed_exam"],
+        questions=questions,
+        now=now,
+    )
+    create_passed_theory_progress(user=users["passed"], questions=questions, now=now)
+
+
+def create_student_theory_progress(*, user, questions: list[Question], now):
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=14, minutes=35),
+        wrong_orders=set(range(0, TOTAL_QUESTIONS, 2)),
+    )
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=7, minutes=24),
+        wrong_orders=set(range(1, TOTAL_QUESTIONS, 4)),
+    )
+    latest_mistake_orders = {16, 17, 18, 19, 30, 31}
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=1, minutes=18),
+        wrong_orders=latest_mistake_orders,
+    )
+    create_resolved_mistake_answer(
+        user=user,
+        question=questions[16],
+        answered_at=now - timedelta(hours=2),
+    )
+
+
+def create_enrolled_theory_progress(*, user, questions: list[Question], now):
+    create_practice_history(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=9),
+        correct_answers=80,
+        wrong_answers=12,
+        seconds_between_answers=120,
+    )
+
+
+def create_theory_heavy_progress(*, user, questions: list[Question], now):
+    create_practice_history(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=21),
+        correct_answers=THEORY_HEAVY_CORRECT_ANSWERS,
+        wrong_answers=THEORY_HEAVY_WRONG_ANSWERS,
+        seconds_between_answers=60,
+    )
+
+
+def create_exam_ready_theory_progress(*, user, questions: list[Question], now):
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=10, minutes=20),
+        wrong_orders={0, 4, 8, 12},
+    )
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=3, minutes=12),
+        wrong_orders={3},
+    )
+
+
+def create_failed_exam_theory_progress(*, user, questions: list[Question], now):
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=12, minutes=30),
+        wrong_orders=set(range(0, 16)),
+    )
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=2, minutes=45),
+        wrong_orders={0, 1, 2, 3, 4, 5, 6, 16, 17, 18, 28, 29, 30, 31},
+    )
+
+
+def create_passed_theory_progress(*, user, questions: list[Question], now):
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=18, minutes=22),
+        wrong_orders={0, 3, 6, 9, 12, 15, 18, 21},
+    )
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=8, minutes=26),
+        wrong_orders={1, 5},
+    )
+    create_finished_attempt(
+        user=user,
+        questions=questions,
+        started_at=now - timedelta(days=2, minutes=22),
+        wrong_orders=set(),
     )
 
 
