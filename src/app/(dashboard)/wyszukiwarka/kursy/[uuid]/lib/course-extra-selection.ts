@@ -12,8 +12,6 @@ export interface SelectedCourseExtraDetails {
     totalPrice: number;
 }
 
-const getStorageKey = (courseUuid: string) =>
-    `drively.courseEnrollment.${courseUuid}.extras`;
 
 const getCourseExtraMinQuantity = (extra: CourseExtra): number =>
     Math.max(extra.minQuantity, 1);
@@ -129,31 +127,4 @@ export const parseStoredCourseExtraSelection = (
     } catch {
         return [];
     }
-};
-
-export const readCourseExtraSelection = (
-    courseUuid: string,
-): SelectedCourseExtra[] => {
-    if (typeof window === 'undefined') return [];
-
-    return parseStoredCourseExtraSelection(
-        window.sessionStorage.getItem(getStorageKey(courseUuid)),
-    );
-};
-
-export const saveCourseExtraSelection = (
-    courseUuid: string,
-    selectedExtras: SelectedCourseExtra[],
-) => {
-    if (typeof window === 'undefined') return;
-
-    if (selectedExtras.length === 0) {
-        window.sessionStorage.removeItem(getStorageKey(courseUuid));
-        return;
-    }
-
-    window.sessionStorage.setItem(
-        getStorageKey(courseUuid),
-        JSON.stringify(selectedExtras),
-    );
 };

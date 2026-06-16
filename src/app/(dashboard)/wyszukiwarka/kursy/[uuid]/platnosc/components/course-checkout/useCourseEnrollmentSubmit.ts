@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { appendQueryString, searchRoutes } from '@/lib/routes';
 
+import { clearCourseCheckoutDraft } from '../../../lib/course-checkout-draft';
 import type { SelectedCourseExtra } from '../../../lib/course-extra-selection';
 import type { SelectedCourseServiceAddon } from '../../../lib/course-service-addon-selection';
 import { createCourseEnrollmentAction } from '../../lib/actions';
@@ -76,6 +77,8 @@ export const useCourseEnrollmentSubmit = ({
                 });
                 return;
             }
+
+            clearCourseCheckoutDraft(courseUuid);
 
             router.push(
                 buildCourseCheckoutSuccessUrl({

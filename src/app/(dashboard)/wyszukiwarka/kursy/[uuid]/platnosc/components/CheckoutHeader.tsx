@@ -4,40 +4,14 @@ import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-import type { LicenseCategoryCode } from '@/lib/category';
-import { appendQueryString, searchRoutes } from '@/lib/routes';
+import { searchRoutes } from '@/lib/routes';
 
 interface CheckoutHeaderProps {
     courseUuid: string;
-    category: LicenseCategoryCode;
-    selectedInstructorUuid: string | null;
-    selectedVariantUuid: string | null;
 }
 
-const buildBackHref = ({
-    courseUuid,
-    category,
-    selectedInstructorUuid,
-    selectedVariantUuid,
-}: CheckoutHeaderProps) => {
-    const params = new URLSearchParams();
-
-    params.set('category', String(category));
-
-    if (selectedInstructorUuid) {
-        params.set('instructor', selectedInstructorUuid);
-    }
-
-    if (selectedVariantUuid) {
-        params.set('variant', selectedVariantUuid);
-    }
-
-    const qs = params.toString();
-    return appendQueryString(searchRoutes.course.format({ courseUuid }), qs);
-};
-
-export const CheckoutHeader = (props: CheckoutHeaderProps) => {
-    const href = buildBackHref(props);
+export const CheckoutHeader = ({ courseUuid }: CheckoutHeaderProps) => {
+    const href = searchRoutes.course.format({ courseUuid });
 
     return (
         <div className="flex items-start gap-3">

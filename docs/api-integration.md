@@ -138,7 +138,7 @@ School reviews use `schoolsApiPaths.membershipReviews` and validate responses wi
 
 ## Payments
 
-Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow. Catalog add-ons selected on the course page are sent as `selectedServiceAddons`, while legacy course-offer extras still use `selectedExtras`.
+Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. Course selection state that must survive moving from the course page to `/platnosc` is stored in `sessionStorage` by `course-checkout-draft.ts`; do not add instructor, variant or addon selections to checkout query params. Catalog add-ons selected on the course page are sent as `selectedServiceAddons`, while legacy course-offer extras still use `selectedExtras`. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
 
 ## Notifications
 

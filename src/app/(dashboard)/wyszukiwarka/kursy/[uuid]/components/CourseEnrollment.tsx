@@ -2,25 +2,23 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { parseAsString, useQueryStates } from 'nuqs';
-
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
-import { appendQueryString, searchRoutes } from '@/lib/routes';
+import { searchRoutes } from '@/lib/routes';
 
+import {
+    readCourseCheckoutDraft,
+    saveCourseCheckoutDraft,
+} from '../lib/course-checkout-draft';
 import {
     getSelectedCourseExtraDetails,
     normalizeCourseExtraQuantity,
-    readCourseExtraSelection,
     sanitizeCourseExtraSelection,
-    saveCourseExtraSelection,
     type SelectedCourseExtra,
 } from '../lib/course-extra-selection';
 import {
     getSelectedCourseServiceAddonDetails,
     normalizeCourseServiceAddonQuantity,
-    readCourseServiceAddonSelection,
     sanitizeCourseServiceAddonSelection,
-    saveCourseServiceAddonSelection,
     type SelectedCourseServiceAddon,
 } from '../lib/course-service-addon-selection';
 import {
@@ -40,85 +38,78 @@ import { EnrollmentSummaryCard } from './EnrollmentSummaryCard';
 import { InstructorSection } from './InstructorSection';
 import { SelectedCourseCard } from './SelectedCourseCard';
 
-const buildCheckoutHref = ({
-    courseUuid,
-    category,
-    instructor,
-    variant,
-}: {
-    courseUuid: string;
-    category: string;
-    instructor: string;
-    variant: string;
-}) => {
-    const params = new URLSearchParams();
-    params.set('category', category);
-    if (instructor) params.set('instructor', instructor);
-    if (variant) params.set('variant', variant);
-
-    const qs = params.toString();
-    return appendQueryString(
-        searchRoutes.courseCheckout.format({ courseUuid }),
-        qs,
-    );
-};
-
 export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
-    const [{ instructor, variant }, setQuery] = useQueryStates(
-        {
-            instructor: parseAsString.withDefault(''),
-            variant: parseAsString.withDefault(''),
-        },
-        {
-            history: 'replace',
-            scroll: false,
-        },
-    );
-
+    const [selectedInstructorUuid, setSelectedInstructorUuid] = useState<
+        string | null
+    >(null);
+    const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState<
+        string | null
+    >(null);
     const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>(
         [],
     );
     const [selectedServiceAddons, setSelectedServiceAddons] = useState<
         SelectedCourseServiceAddon[]
     >([]);
-    const [areExtrasHydrated, setAreExtrasHydrated] = useState(false);
+    const [isDraftHydrated, setIsDraftHydrated] = useState(false);
+
+    const selectedVariant = useMemo(
+        () => getSelectedCourseVariant(course, storedSelectedVariantUuid ?? ''),
+        [course, storedSelectedVariantUuid],
+    );
+
+    const selectedVariantUuid = selectedVariant?.uuid ?? null;
 
     useEffect(() => {
-        const storedExtrasSelection = readCourseExtraSelection(course.uuid);
-        const storedServiceAddonSelection = readCourseServiceAddonSelection(
-            course.uuid,
+        const draft = readCourseCheckoutDraft(course.uuid);
+        const allowedInstructors = new Set(
+            course.instructors.map((item) => item.uuid),
+        );
+        const selectedDraftVariant = getSelectedCourseVariant(
+            course,
+            draft.selectedVariantUuid ?? '',
         );
 
+        setSelectedInstructorUuid(
+            draft.selectedInstructorUuid &&
+                allowedInstructors.has(draft.selectedInstructorUuid)
+                ? draft.selectedInstructorUuid
+                : null,
+        );
+        setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
         setSelectedExtras(
             sanitizeCourseExtraSelection(
                 course.courseExtras,
-                storedExtrasSelection,
+                draft.selectedExtras,
             ),
         );
         setSelectedServiceAddons(
             sanitizeCourseServiceAddonSelection(
                 course.serviceAddons,
-                storedServiceAddonSelection,
+                draft.selectedServiceAddons,
             ),
         );
-        setAreExtrasHydrated(true);
-    }, [course.courseExtras, course.serviceAddons, course.uuid]);
+        setIsDraftHydrated(true);
+    }, [course]);
 
     useEffect(() => {
-        if (!areExtrasHydrated) return;
+        if (!isDraftHydrated) return;
 
-        saveCourseExtraSelection(course.uuid, selectedExtras);
-        saveCourseServiceAddonSelection(course.uuid, selectedServiceAddons);
-    }, [areExtrasHydrated, course.uuid, selectedExtras, selectedServiceAddons]);
+        saveCourseCheckoutDraft(course.uuid, {
+            selectedInstructorUuid,
+            selectedVariantUuid,
+            selectedExtras,
+            selectedServiceAddons,
+        });
+    }, [
+        course.uuid,
+        isDraftHydrated,
+        selectedExtras,
+        selectedInstructorUuid,
+        selectedServiceAddons,
+        selectedVariantUuid,
+    ]);
 
-    const selectedInstructorUuid = instructor || null;
-
-    const selectedVariant = useMemo(
-        () => getSelectedCourseVariant(course, variant),
-        [course, variant],
-    );
-
-    const selectedVariantUuid = selectedVariant?.uuid ?? null;
     const selectedBasePrice = getCoursePrice(course, selectedVariant);
     const selectedTheoryHours = getCourseTheoryHours(course, selectedVariant);
     const selectedPracticeHours = getCoursePracticeHours(
@@ -216,25 +207,16 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     };
 
     const selectInstructor = (uuid: string | null) => {
-        void setQuery({
-            instructor: uuid ?? null,
-        });
+        setSelectedInstructorUuid(uuid);
     };
 
     const selectVariant = (uuid: string) => {
-        void setQuery({
-            variant: uuid,
-        });
+        setStoredSelectedVariantUuid(uuid);
     };
 
-    const checkoutHref = useMemo(() => {
-        return buildCheckoutHref({
-            courseUuid: course.uuid,
-            category: String(course.category),
-            instructor,
-            variant: selectedVariantUuid ?? '',
-        });
-    }, [course.uuid, course.category, instructor, selectedVariantUuid]);
+    const checkoutHref = searchRoutes.courseCheckout.format({
+        courseUuid: course.uuid,
+    });
 
     const unavailableReason = course.requirements.canStartCourse
         ? null

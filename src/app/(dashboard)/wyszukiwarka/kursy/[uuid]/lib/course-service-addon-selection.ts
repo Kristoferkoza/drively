@@ -14,8 +14,6 @@ export interface SelectedCourseServiceAddonDetails {
     totalPrice: number;
 }
 
-const getStorageKey = (courseUuid: string) =>
-    `drively.courseEnrollment.${courseUuid}.serviceAddons`;
 
 const getCourseServiceAddonMinQuantity = (addon: CourseServiceAddon): number =>
     Math.max(addon.minQuantity, 1);
@@ -133,31 +131,4 @@ export const parseStoredCourseServiceAddonSelection = (
     } catch {
         return [];
     }
-};
-
-export const readCourseServiceAddonSelection = (
-    courseUuid: string,
-): SelectedCourseServiceAddon[] => {
-    if (typeof window === 'undefined') return [];
-
-    return parseStoredCourseServiceAddonSelection(
-        window.sessionStorage.getItem(getStorageKey(courseUuid)),
-    );
-};
-
-export const saveCourseServiceAddonSelection = (
-    courseUuid: string,
-    selectedAddons: SelectedCourseServiceAddon[],
-) => {
-    if (typeof window === 'undefined') return;
-
-    if (selectedAddons.length === 0) {
-        window.sessionStorage.removeItem(getStorageKey(courseUuid));
-        return;
-    }
-
-    window.sessionStorage.setItem(
-        getStorageKey(courseUuid),
-        JSON.stringify(selectedAddons),
-    );
 };
