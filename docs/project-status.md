@@ -37,16 +37,17 @@ Future product ideas, known backlog bugs and open planning notes now live only u
 
 ## Known placeholders
 
-There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. `Strefa kierowcy` has a backend-backed hub, preference-driven learner journey, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings, saved job offers, reminders, notification subscriptions, user submission history and staff moderation queues. Use `docs/driver-zone-manual-testing.md` for the full manual QA pass; further Driver Zone work should focus on deeper course/school/theory/exam integrations rather than replacing placeholders.
+There are currently no dashboard routes intentionally left as `WorkInProgress` placeholders. The `/strona-glowna` progress cards still use static values from `src/app/(dashboard)/strona-glowna/lib/constants.ts`; use `docs/demo-scenarios.md` and the source-of-truth pages for seeded theory, course, school and payment checks until the home dashboard is wired to backend summaries. `Strefa kierowcy` has a backend-backed hub, preference-driven learner journey, category subpages, an educational-material submission flow, a structured job-offer submission flow, core job-offer filters, saved educational materials, completed educational materials, educational-material ratings, saved job offers, reminders, notification subscriptions, user submission history and staff moderation queues. Use `docs/driver-zone-manual-testing.md` for the full manual QA pass; further Driver Zone work should focus on deeper course/school/theory/exam integrations rather than replacing placeholders.
 
 ## User-flow documentation
 
-The main backend-backed user flows are now documented in dedicated domain files:
+The main backend-backed user flows are now documented in dedicated domain files. Local presentation and regression accounts are documented in `docs/demo-scenarios.md`:
 
 - authentication, registration, email verification, logout and password reset in `docs/auth-flows.md`,
 - profile personal data, account metadata, connections, security, preferences and account actions in `docs/profile.md`,
 - school staff lists, staff details and pending join-request review in `docs/school-staff.md`,
-- school student lists, student course details and readiness checklist updates in `docs/school-students.md`.
+- school student lists, student course details and readiness checklist updates in `docs/school-students.md`,
+- stable local demo accounts, seeded course lifecycle states, school operations and payment scenarios in `docs/demo-scenarios.md`.
 
 ## Cleanup notes
 

@@ -32,6 +32,12 @@ Run the automated checks first, then manually review visible UI changes on mobil
 
 When a change introduces or materially changes user-visible states that are hard to verify manually, expand backend seed/demo data in the same patch so local testing and project demos stay representative.
 
+## Demo seed manual checks
+
+Use [Demo scenarios](demo-scenarios.md) after backend seed changes and before public demos. The guide lists stable `@drively.com` accounts, the shared demo password, expected frontend routes and the known home-dashboard caveat.
+
+When a frontend change depends on seeded backend data, update the relevant scenario in `docs/demo-scenarios.md` in the same patch. Do not add one-off account descriptions to PR notes only; they should remain discoverable for the next manual regression pass.
+
 ## Current test scope
 
 The first test batch covers code that is deterministic and independent from React rendering:
