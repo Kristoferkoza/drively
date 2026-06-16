@@ -46,7 +46,7 @@ Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycl
 - `apps/payments/events.py` - wspólne budowanie identyfikatorów i idempotentne zapisywanie zdarzeń operatora,
 - `apps/payments/fees.py` - wybór polityk prowizji i opłat operatora oraz obliczanie snapshotów finansowych checkoutu,
 - `apps/payments/consents.py` - definicje, walidację i audyt zgód wymaganych przy checkoutcie,
-- `apps/payments/orders.py` - mapowanie statusów checkoutu na zamówienia oraz utrzymywanie głównej pozycji zamówienia,
+- `apps/payments/orders.py` - mapowanie statusów checkoutu na zamówienia oraz utrzymywanie pozycji zamówienia, w tym osobnych linii dla dodatków katalogowych kupowanych razem z kursem,
 - `apps/payments/refunds.py` - tworzenie demo-zwrotów, aktualizację statusu zamówienia po zwrocie i cofanie dostępu po pełnym zwrocie,
 - `apps/payments/complaints.py` - workflow zgłoszeń płatniczych, reklamacji, decyzji supportu i opcjonalnych zwrotów reklamacyjnych,
 - `apps/payments/settlements.py` - podsumowania rozliczeń sprzedawców, payoutów i transakcji używane w panelu szkoły,
@@ -460,4 +460,6 @@ Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc n
 
 Jeżeli użytkownik ma aktywny albo zakończony kurs w tej szkole, checkout używa ceny i progów z kontekstu kursanta (`course_addon_price` oraz `course_addon_discount_rules`). Pozostałe osoby dostają cenę publiczną (`standalone_price` oraz `standalone_discount_rules`).
 
-Po udanym checkoutcie powstaje standardowe `PaymentOrder`, główna linia zamówienia pokazuje faktyczną ilość i cenę jednostkową usługi, a użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`. Równolegle backend tworzy domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`, które może zostać użyte do zaplanowania jazdy bez pełnego kursu. Stary `SchoolCourseExtra` nadal obsługuje obecny checkout kursu i nie powinien być rozszerzany o zakupy poza kursem.
+Po udanym checkoutcie standalone powstaje standardowe `PaymentOrder`, główna linia zamówienia pokazuje faktyczną ilość i cenę jednostkową usługi, a użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`. Równolegle backend tworzy domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`, które może zostać użyte do zaplanowania jazdy bez pełnego kursu.
+
+Checkout kursu obsługuje katalogowe dodatki przez `selectedServiceAddons`. Kwota kursu jest sumą ceny wariantu albo oferty, historycznych `selectedExtras` oraz katalogowych usług z `course_addon_price` i `course_addon_discount_rules`. Snapshot checkoutu zapisuje `courseBaseAmount`, `legacyCourseExtras`, `serviceAddons` i `serviceAddonsAmount`, a `PaymentOrder` ma osobne linie dla kursu oraz każdego dodatku. Linie katalogowych dodatków mają `source_type=school_service` i `purchaseContext=COURSE_ADDON`. Zakup dodatku razem z kursem nie tworzy jeszcze `SchoolServiceOrder` ani `DrivingHourBalance`; te obiekty pozostają domeną checkoutu standalone.

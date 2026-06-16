@@ -108,7 +108,41 @@ def create_course_enrollment_checkout(
     scenario=PaymentScenario.SUCCESS,
     idempotency_key: str = "",
     promotion_code: str = "",
+    source_label: str = "",
+    course_variant=None,
+    course_base_amount: int | None = None,
+    legacy_course_extras=None,
+    service_addons=None,
 ) -> CheckoutResult:
+    legacy_course_extras = list(legacy_course_extras or [])
+    service_addons = list(service_addons or [])
+    course_base_amount = int(
+        amount if course_base_amount is None else course_base_amount,
+    )
+    metadata = {
+        "schoolUuid": str(course_offer.school.uuid),
+        "courseOfferUuid": str(course_offer.uuid),
+        "courseCategory": course_offer.category.code,
+        "courseBaseAmount": course_base_amount,
+        "legacyCourseExtras": legacy_course_extras,
+        "legacyCourseExtrasAmount": sum(
+            int(extra["totalPrice"]) for extra in legacy_course_extras
+        ),
+        "serviceAddons": service_addons,
+        "serviceAddonsAmount": sum(
+            int(addon["totalPrice"]) for addon in service_addons
+        ),
+        "courseEnrollmentAmount": int(amount),
+        "commissionPolicyHint": "course-enrollment-default",
+    }
+    if course_variant is not None:
+        metadata.update(
+            {
+                "courseVariantUuid": str(course_variant.uuid),
+                "courseVariantName": course_variant.name,
+            }
+        )
+
     return create_dynamic_checkout_session(
         user=user,
         product_code=COURSE_ENROLLMENT_PRODUCT_CODE,
@@ -117,13 +151,9 @@ def create_course_enrollment_checkout(
         scenario=scenario,
         source_type="course_enrollment",
         source_id=str(course_offer.uuid),
-        source_label=course_offer.display_name,
+        source_label=source_label or course_offer.display_name,
         seller_account=ensure_school_seller_account(course_offer.school),
-        metadata={
-            "schoolUuid": str(course_offer.school.uuid),
-            "courseOfferUuid": str(course_offer.uuid),
-            "commissionPolicyHint": "course-enrollment-default",
-        },
+        metadata=metadata,
         idempotency_key=idempotency_key,
         promotion_code=promotion_code,
     )

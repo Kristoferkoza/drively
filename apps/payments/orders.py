@@ -1,8 +1,9 @@
 from django.utils import timezone
 
 from .choices import CheckoutSessionStatus, PaymentOrderStatus, PaymentProviderEventType
+from .constants import SCHOOL_SERVICE_PRODUCT_CODE
 from .events import build_provider_event_id, record_provider_event
-from .models import PaymentCheckoutSession, PaymentOrder, PaymentOrderLine
+from .models import PaymentCheckoutSession, PaymentOrder, PaymentOrderLine, PaymentProduct
 
 
 def get_order_status_for_checkout_status(status: str) -> str:
@@ -64,7 +65,7 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
             },
         },
     )
-    ensure_primary_order_line_for_session(order=order, session=session)
+    ensure_order_lines_for_session(order=order, session=session)
 
     if created:
         record_provider_event(
@@ -83,6 +84,33 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
         )
 
     return order
+
+
+def ensure_order_lines_for_session(
+    *,
+    order: PaymentOrder,
+    session: PaymentCheckoutSession,
+) -> None:
+    if session.source_type == "course_enrollment" and _has_course_checkout_line_items(
+        session,
+    ):
+        ensure_course_enrollment_order_lines(order=order, session=session)
+        return
+
+    ensure_primary_order_line_for_session(order=order, session=session)
+    order.lines.exclude(line_key="primary").delete()
+
+
+def _has_course_checkout_line_items(session: PaymentCheckoutSession) -> bool:
+    metadata = session.metadata or {}
+    return any(
+        key in metadata
+        for key in (
+            "courseBaseAmount",
+            "legacyCourseExtras",
+            "serviceAddons",
+        )
+    )
 
 
 def ensure_primary_order_line_for_session(
@@ -122,3 +150,138 @@ def ensure_primary_order_line_for_session(
         },
     )
     return line
+
+
+def ensure_course_enrollment_order_lines(
+    *,
+    order: PaymentOrder,
+    session: PaymentCheckoutSession,
+) -> None:
+    metadata = session.metadata or {}
+    service_product = get_school_service_product() or session.product
+    course_base_amount = int(metadata.get("courseBaseAmount", session.amount))
+    gross_items = [
+        {
+            "line_key": "primary",
+            "product": session.product,
+            "price": session.price,
+            "label": session.source_label or session.product.name,
+            "quantity": 1,
+            "unit_amount": course_base_amount,
+            "gross_amount": course_base_amount,
+            "source_type": session.source_type,
+            "source_id": session.source_id,
+            "metadata": {
+                "priceCode": session.price.code if session.price_id else "",
+                "productCode": session.product.code,
+                "sourceLabel": session.source_label,
+                "lineType": "course_enrollment",
+                "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
+                "courseVariantUuid": metadata.get("courseVariantUuid", ""),
+                "courseBaseAmount": course_base_amount,
+            },
+        }
+    ]
+
+    for extra in metadata.get("legacyCourseExtras") or []:
+        gross_items.append(
+            {
+                "line_key": f"course-extra:{extra['uuid']}",
+                "product": session.product,
+                "price": session.price,
+                "label": extra["name"][:180],
+                "quantity": int(extra["quantity"]),
+                "unit_amount": int(extra["unitPrice"]),
+                "gross_amount": int(extra["totalPrice"]),
+                "source_type": "course_extra",
+                "source_id": str(extra["uuid"]),
+                "metadata": {
+                    "lineType": "course_extra",
+                    "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
+                    "quantity": int(extra["quantity"]),
+                    "unitLabel": extra.get("unitLabel", "szt."),
+                    "unitAmount": int(extra["unitPrice"]),
+                    "grossAmount": int(extra["totalPrice"]),
+                },
+            }
+        )
+
+    for addon in metadata.get("serviceAddons") or []:
+        gross_items.append(
+            {
+                "line_key": f"school-service:{addon['uuid']}",
+                "product": service_product,
+                "price": None,
+                "label": addon["name"][:180],
+                "quantity": int(addon["quantity"]),
+                "unit_amount": int(addon["unitPrice"]),
+                "gross_amount": int(addon["totalPrice"]),
+                "source_type": "school_service",
+                "source_id": str(addon["uuid"]),
+                "metadata": {
+                    "lineType": "school_service_addon",
+                    "purchaseContext": "COURSE_ADDON",
+                    "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
+                    "serviceUuid": str(addon["uuid"]),
+                    "serviceType": addon.get("serviceType", ""),
+                    "fulfillmentType": addon.get("fulfillmentType", ""),
+                    "quantity": int(addon["quantity"]),
+                    "unitLabel": addon.get("unitLabel", "szt."),
+                    "unitAmount": int(addon["unitPrice"]),
+                    "grossAmount": int(addon["totalPrice"]),
+                },
+            }
+        )
+
+    discounted_totals = allocate_discounted_line_totals(
+        session_amount=session.amount,
+        gross_amounts=[item["gross_amount"] for item in gross_items],
+    )
+    active_line_keys = set()
+    for item, total_amount in zip(gross_items, discounted_totals, strict=True):
+        active_line_keys.add(item["line_key"])
+        PaymentOrderLine.objects.update_or_create(
+            order=order,
+            line_key=item["line_key"],
+            defaults={
+                "product": item["product"],
+                "price": item["price"],
+                "label": item["label"],
+                "quantity": item["quantity"],
+                "unit_amount": item["unit_amount"],
+                "total_amount": total_amount,
+                "currency": session.currency,
+                "source_type": item["source_type"],
+                "source_id": item["source_id"],
+                "metadata": item["metadata"],
+            },
+        )
+
+    order.lines.exclude(line_key__in=active_line_keys).delete()
+
+
+def allocate_discounted_line_totals(
+    *,
+    session_amount: int,
+    gross_amounts: list[int],
+) -> list[int]:
+    gross_total = sum(gross_amounts)
+    if not gross_amounts:
+        return []
+    if gross_total <= 0:
+        return [session_amount, *([0] * (len(gross_amounts) - 1))]
+    if session_amount == gross_total:
+        return gross_amounts
+
+    allocated = []
+    running_total = 0
+    for gross_amount in gross_amounts[:-1]:
+        total_amount = max((session_amount * gross_amount) // gross_total, 0)
+        allocated.append(total_amount)
+        running_total += total_amount
+    allocated.append(max(session_amount - running_total, 0))
+    return allocated
+
+
+def get_school_service_product():
+    return PaymentProduct.objects.filter(code=SCHOOL_SERVICE_PRODUCT_CODE).first()

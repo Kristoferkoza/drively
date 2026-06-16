@@ -10,6 +10,8 @@ from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CoursePaymentStatus,
+    SchoolService,
+    SchoolServicePurchaseContext,
     build_eligibility,
     serializers,
     timezone,
@@ -23,9 +25,19 @@ class CourseEnrollmentSelectedExtraSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=100)
 
 
+class CourseEnrollmentSelectedServiceAddonSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    quantity = serializers.IntegerField(min_value=1, max_value=100)
+
+
 class CourseEnrollmentCreateSerializer(serializers.Serializer):
     selectedInstructorUuid = serializers.UUIDField(required=False, allow_null=True)
     selectedExtras = CourseEnrollmentSelectedExtraSerializer(
+        many=True,
+        required=False,
+        allow_empty=True,
+    )
+    selectedServiceAddons = CourseEnrollmentSelectedServiceAddonSerializer(
         many=True,
         required=False,
         allow_empty=True,
@@ -57,6 +69,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
         "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
         "invalid_extra_quantity": "Wybrana ilość dodatku nie mieści się w dozwolonym zakresie.",
+        "invalid_service_addons": "Wybrane usługi dodatkowe nie są dostępne dla tego kursu.",
+        "invalid_service_addon_quantity": "Wybrana ilość usługi dodatkowej nie mieści się w dozwolonym zakresie.",
         "payment_failed": "Płatność została odrzucona.",
     }
 
@@ -118,14 +132,24 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             offer,
             attrs.get("selectedExtras") or [],
         )
+        selected_service_addons = self._build_selected_service_addons(
+            offer,
+            attrs.get("selectedServiceAddons") or [],
+        )
         extras_total = sum(extra["totalPrice"] for extra in selected_extras)
+        service_addons_total = sum(
+            addon["totalPrice"] for addon in selected_service_addons
+        )
         base_price = variant.price if variant else offer.base_price
 
         attrs["instructor"] = instructor
         attrs["variant"] = variant
+        attrs["courseBasePrice"] = base_price
         attrs["selectedExtras"] = selected_extras
+        attrs["selectedServiceAddons"] = selected_service_addons
         attrs["extrasTotal"] = extras_total
-        attrs["totalPrice"] = base_price + extras_total
+        attrs["serviceAddonsTotal"] = service_addons_total
+        attrs["totalPrice"] = base_price + extras_total + service_addons_total
         return attrs
 
     def _build_selected_extras(self, offer, selected_extras_data):
@@ -174,6 +198,78 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     def _is_valid_quantity(extra, quantity: int) -> bool:
         return extra.min_quantity <= quantity <= extra.max_quantity
 
+    def _build_selected_service_addons(self, offer, selected_addons_data):
+        if not selected_addons_data:
+            return []
+
+        selected_addon_ids = [str(item["uuid"]) for item in selected_addons_data]
+        if len(selected_addon_ids) != len(set(selected_addon_ids)):
+            raise serializers.ValidationError(
+                {"selectedServiceAddons": self.error_messages["invalid_service_addons"]}
+            )
+
+        active_services = (
+            SchoolService.objects.filter(
+                school=offer.school,
+                is_active=True,
+                available_as_course_addon=True,
+                uuid__in=selected_addon_ids,
+            )
+            .prefetch_related("categories")
+            .order_by("sort_order", "name")
+        )
+        services_by_uuid = {str(service.uuid): service for service in active_services}
+        if set(services_by_uuid) != set(selected_addon_ids):
+            raise serializers.ValidationError(
+                {"selectedServiceAddons": self.error_messages["invalid_service_addons"]}
+            )
+
+        selected_addons = []
+        for item in selected_addons_data:
+            uuid_text = str(item["uuid"])
+            quantity = item["quantity"]
+            service = services_by_uuid[uuid_text]
+            if not self._service_matches_offer_category(service, offer):
+                raise serializers.ValidationError(
+                    {
+                        "selectedServiceAddons": self.error_messages[
+                            "invalid_service_addons"
+                        ]
+                    }
+                )
+            if not self._is_valid_quantity(service, quantity):
+                raise serializers.ValidationError(
+                    {
+                        "selectedServiceAddons": self.error_messages[
+                            "invalid_service_addon_quantity"
+                        ]
+                    }
+                )
+            unit_price = service.get_unit_price_for_quantity(
+                quantity,
+                purchase_context=SchoolServicePurchaseContext.COURSE_ADDON,
+            )
+            selected_addons.append(
+                {
+                    "uuid": uuid_text,
+                    "sourceType": "school_service",
+                    "name": service.name,
+                    "serviceType": service.service_type,
+                    "fulfillmentType": service.fulfillment_type,
+                    "quantity": quantity,
+                    "unitLabel": service.unit_label,
+                    "unitPrice": unit_price,
+                    "totalPrice": unit_price * quantity,
+                    "purchaseContext": SchoolServicePurchaseContext.COURSE_ADDON,
+                }
+            )
+        return selected_addons
+
+    @staticmethod
+    def _service_matches_offer_category(service, offer) -> bool:
+        category_codes = {category.code for category in service.categories.all()}
+        return not category_codes or offer.category.code in category_codes
+
     def create(self, validated_data):
         request = self.context["request"]
         offer = self.context["offer"]
@@ -184,12 +280,21 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         )
         total_price = validated_data["totalPrice"]
 
+        course_label = offer.display_name
+        if variant:
+            course_label = f"{offer.display_name} · {variant.name}"
+
         checkout = create_course_enrollment_checkout(
             user=request.user,
             course_offer=offer,
             amount=total_price,
             scenario=payment_scenario,
             promotion_code=validated_data.get("promotionCode", ""),
+            source_label=course_label,
+            course_variant=variant,
+            course_base_amount=validated_data.get("courseBasePrice", total_price),
+            legacy_course_extras=validated_data.get("selectedExtras", []),
+            service_addons=validated_data.get("selectedServiceAddons", []),
         ).session
         payment = CoursePayment.objects.create(
             user=request.user,
@@ -207,10 +312,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 {"payment": self.error_messages["payment_failed"]}
             )
 
-        course_label = offer.display_name
-        if variant:
-            course_label = f"{offer.display_name} · {variant.name}"
-
         enrollment = CourseEnrollment.objects.create(
             user=request.user,
             school=offer.school,
@@ -220,7 +321,10 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             course_label=course_label,
             status=CourseEnrollmentStatus.ACTIVE,
             instructor_name=instructor.name if instructor else "",
-            selected_extras=validated_data.get("selectedExtras", []),
+            selected_extras=[
+                *validated_data.get("selectedExtras", []),
+                *validated_data.get("selectedServiceAddons", []),
+            ],
             total_price=total_price,
             started_at=timezone.localdate(),
             theory_required=variant.theory_hours if variant else offer.theory_hours,
@@ -246,4 +350,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         }
 
 
-__all__ = ["CourseEnrollmentCreateSerializer", "CourseEnrollmentSelectedExtraSerializer"]
+__all__ = [
+    "CourseEnrollmentCreateSerializer",
+    "CourseEnrollmentSelectedExtraSerializer",
+    "CourseEnrollmentSelectedServiceAddonSerializer",
+]

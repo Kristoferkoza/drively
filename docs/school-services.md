@@ -11,7 +11,7 @@ Dotychczasowy `SchoolCourseExtra` jest dodatkiem do konkretnej oferty kursu. To 
 - dostępna w obu miejscach z inną ceną,
 - usługą organizacyjną, która nie tworzy kursu ani godzin praktyki.
 
-`SchoolService` opisuje taki produkt niezależnie od kursu. Publiczny profil szkoły i publiczne szczegóły oferty kursu korzystają już z tego katalogu do prezentowania usług. Checkout kursu nadal używa historycznego `SchoolCourseExtra`, dopóki nie zostanie przeniesiony na nowy katalog w osobnym patchu.
+`SchoolService` opisuje taki produkt niezależnie od kursu. Publiczny profil szkoły i publiczne szczegóły oferty kursu korzystają z tego katalogu do prezentowania usług, a checkout kursu przyjmuje już katalogowe dodatki przez `selectedServiceAddons`. Historyczne `SchoolCourseExtra` nadal jest obsługiwane przez `selectedExtras`, ale nie powinno być dalej rozbudowywane.
 
 ## Widoczność i ceny
 
@@ -93,13 +93,36 @@ Publiczne szczegóły oferty kursu zwracają aktywne usługi katalogowe dostępn
 GET /api/v1/schools/course-offers/<course_uuid>/
 ```
 
-Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, ceną `course_addon_price` i regułami `course_addon_discount_rules`. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` nadal jest zwracane osobno i pozostaje źródłem danych dla obecnego checkoutu kursu.
+Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, ceną `course_addon_price` i regułami `course_addon_discount_rules`. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` nadal jest zwracane osobno dla kompatybilności bieżącego UI, ale nowe dodatki powinny korzystać z `serviceAddons`.
 
 Publiczny serializer usług zwraca:
 
 ```text
 uuid, name, description, serviceType, fulfillmentType, categories, price, unitLabel, minQuantity, maxQuantity, discountRules, availableAsCourseAddon, availableStandalone
 ```
+
+## Dodatki katalogowe w checkoutcie kursu
+
+Zapis na kurs obsługuje dwa typy dodatków:
+
+- `selectedExtras` - historyczne dodatki `SchoolCourseExtra` przypisane bezpośrednio do oferty kursu,
+- `selectedServiceAddons` - nowe katalogowe usługi `SchoolService` dostępne jako dodatek do kursu.
+
+Payload zapisu na kurs może zawierać:
+
+```json
+{
+  "selectedServiceAddons": [
+    {"uuid": "...", "quantity": 10}
+  ],
+  "acceptedTerms": true,
+  "acceptedPolicy": true
+}
+```
+
+Backend przyjmuje tylko aktywne usługi z `available_as_course_addon=true`, należące do tej samej szkoły i pasujące do kategorii oferty kursu. Ilość musi mieścić się między `min_quantity` i `max_quantity`. Cena jednostkowa jest liczona z `course_addon_price` oraz `course_addon_discount_rules`, więc pakiety typu 5 lub 10 godzin mogą mieć cenę promocyjną.
+
+Checkout kursu zapisuje snapshot dodatków w metadanych `PaymentCheckoutSession` jako `serviceAddons`, `serviceAddonsAmount`, `legacyCourseExtras` i `courseBaseAmount`. `PaymentOrder` dostaje osobne linie zamówienia dla kursu, historycznych dodatków i katalogowych usług. Linie usług mają `source_type=school_service`, `source_id=<service_uuid>` i `purchaseContext=COURSE_ADDON`. Sam zakup z kursem nie tworzy jeszcze osobnego `SchoolServiceOrder` ani `DrivingHourBalance`; te rekordy pozostają zarezerwowane dla checkoutu standalone.
 
 ## Checkout standalone
 

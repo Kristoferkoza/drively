@@ -3,6 +3,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
+from apps.payments.models import PaymentCheckoutSession, PaymentOrder
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -12,6 +13,9 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolCourseVariant,
     SchoolInstructor,
+    SchoolService,
+    SchoolServiceFulfillmentType,
+    SchoolServiceType,
 )
 
 pytestmark = pytest.mark.django_db
@@ -309,3 +313,140 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
     enrollment = CourseEnrollment.objects.get(user=user)
     assert enrollment.category == "B+E"
     assert enrollment.total_price == 2800
+
+
+def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="service-addon@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Dodatki Katalogowe",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    service = SchoolService.objects.create(
+        school=school,
+        name="Pakiet jazd doszkalających",
+        service_type=SchoolServiceType.DRIVING_HOURS,
+        fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+        course_addon_price=170,
+        standalone_price=200,
+        unit_label="godz.",
+        min_quantity=1,
+        max_quantity=20,
+        course_addon_discount_rules=[{"minQuantity": 10, "unitPrice": 160}],
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    service.categories.add(category_b)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtras": [],
+            "selectedServiceAddons": [
+                {"uuid": str(service.uuid), "quantity": 10},
+            ],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    assert enrollment.total_price == 5500
+    assert enrollment.selected_extras == [
+        {
+            "uuid": str(service.uuid),
+            "sourceType": "school_service",
+            "name": "Pakiet jazd doszkalających",
+            "serviceType": SchoolServiceType.DRIVING_HOURS,
+            "fulfillmentType": SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+            "quantity": 10,
+            "unitLabel": "godz.",
+            "unitPrice": 160,
+            "totalPrice": 1600,
+            "purchaseContext": "COURSE_ADDON",
+        }
+    ]
+
+    payment = CoursePayment.objects.get(enrollment=enrollment)
+    checkout = PaymentCheckoutSession.objects.get(
+        provider_reference=payment.provider_reference,
+    )
+    assert checkout.amount == 5500
+    assert checkout.metadata["courseBaseAmount"] == 3900
+    assert checkout.metadata["serviceAddonsAmount"] == 1600
+    assert checkout.metadata["serviceAddons"][0]["uuid"] == str(service.uuid)
+
+    order = PaymentOrder.objects.get(checkout_session=checkout)
+    lines = {line.line_key: line for line in order.lines.order_by("line_key")}
+    assert set(lines) == {"primary", f"school-service:{service.uuid}"}
+    assert lines["primary"].total_amount == 3900
+    assert lines[f"school-service:{service.uuid}"].quantity == 10
+    assert lines[f"school-service:{service.uuid}"].unit_amount == 160
+    assert lines[f"school-service:{service.uuid}"].total_amount == 1600
+    assert lines[f"school-service:{service.uuid}"].source_type == "school_service"
+
+
+def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="invalid-service-addon@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    category_a = LicenseCategory.objects.get(code="A")
+    school = DrivingSchool.objects.create(
+        name="OSK Kategorie Dodatkow",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+    service = SchoolService.objects.create(
+        school=school,
+        name="Wypożyczenie motocykla",
+        service_type=SchoolServiceType.VEHICLE_RENTAL,
+        fulfillment_type=SchoolServiceFulfillmentType.RENTAL_RESERVATION,
+        course_addon_price=300,
+        standalone_price=400,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    service.categories.add(category_a)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtras": [],
+            "selectedServiceAddons": [
+                {"uuid": str(service.uuid), "quantity": 1},
+            ],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 0
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
