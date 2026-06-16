@@ -27,6 +27,7 @@ Run the automated checks first, then manually review visible UI changes on mobil
 
 - Driver Zone hub, list pages, post cards, post details, comparison table and submission forms.
 - Payment status page, profile payment tab, course checkout and promotion-code flows.
+- Home dashboard summary for fresh accounts, active-course accounts and heavy theory-progress accounts.
 - School-panel tables and dense cards, especially finances, exams, students, staff and vehicles.
 - Theory practice and trial-exam flows, including long question text and answer explanations.
 

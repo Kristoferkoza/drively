@@ -17,6 +17,7 @@ The following areas have current backend integrations and should be treated as s
 
 - authentication, current user loading and refresh-token-backed session continuation for dashboard routes,
 - dashboard navigation state,
+- home dashboard summary at `/strona-glowna`, based on current user, theory summary and student course data,
 - public school search and public school details,
 - public course offer details, provider-neutral checkout and enrollment,
 - student course list, course details, readiness, course document uploads, exams, course review submission and upcoming lessons,
@@ -88,6 +89,7 @@ The main backend-backed user flows are now documented in dedicated domain files.
 - Theory dashboard and practice modes no longer keep local module/progress mocks. Category cards, counts and progress are loaded from the backend for the selected driving license category.
 - Legacy trial-exam browser route aliases under `/api/theory/mock-exam/session` were removed. Client code should use the canonical `/api/theory/exam-session` route handlers only.
 - Theory practice modes now share answer label formatting, answer-card presentation, empty states, summary cards, flow state and the `TheoryPracticeSessionView` question layout between quick review, mistakes and category practice. Keep future answer UI, practice-card, empty-state and result-summary changes in the shared theory components instead of duplicating route-specific styles.
+- The home dashboard no longer renders static learning progress, legal alerts, streaks, milestones or recent-topic mocks. It reads theory and course summaries from existing backend-backed helpers and keeps CTAs limited to real application routes.
 
 ## Theory learning category scope
 

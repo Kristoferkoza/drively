@@ -1,46 +1,29 @@
-import { Building2, Calendar, ChevronRight, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
+
+import { ChevronRight } from 'lucide-react';
 
 import { SectionHeader } from '@/components/SectionHeader';
 
 import { cn } from '@/lib/cn';
 
-interface QuickAction {
-    icon: React.ElementType;
-    label: string;
-    description: string;
-    href: string;
+import type { HomeQuickAction } from '../lib/dashboard';
+
+interface QuickActionsProps {
+    actions: HomeQuickAction[];
 }
 
-const actions: QuickAction[] = [
-    {
-        icon: TrendingUp,
-        label: 'Zobacz postępy',
-        description: 'Szczegółowe statystyki',
-        href: '/progress',
-    },
-    {
-        icon: Building2,
-        label: 'Szkoła jazdy',
-        description: 'Informacje o szkole',
-        href: '/school',
-    },
-    {
-        icon: Calendar,
-        label: 'Moje jazdy',
-        description: 'Historia i harmonogram',
-        href: '/drives',
-    },
-];
+export const QuickActions = ({ actions }: QuickActionsProps) => {
+    if (actions.length === 0) return null;
 
-export const QuickActions = () => {
     return (
         <div className="space-y-3">
             <SectionHeader label="Szybkie akcje" />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {actions.map(({ icon: Icon, label, description }) => (
-                    <button
+                {actions.map(({ icon: Icon, label, description, href }) => (
+                    <Link
                         key={label}
+                        href={href}
                         className={cn(
                             'group w-full text-left',
                             'flex items-center gap-3 rounded-xl bg-white p-4',
@@ -66,7 +49,7 @@ export const QuickActions = () => {
                             className="size-4 shrink-0 text-gray-600 transition-all group-hover:translate-x-0.5 group-hover:text-blue-600"
                             aria-hidden="true"
                         />
-                    </button>
+                    </Link>
                 ))}
             </div>
         </div>

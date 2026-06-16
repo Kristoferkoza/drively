@@ -1,13 +1,16 @@
 import { getCurrentUser } from '@/server';
 
-import { DriverZoneLegalAlertsSection } from '../strefa-kierowcy/components/DriverZoneLegalAlertsSection';
-import { getDriverZonePosts } from '../strefa-kierowcy/lib/api';
+import { getMyCourses } from '../moje-kursy/lib/api';
+import {
+    getTheoryLicenseCategories,
+    resolveTheoryLicenseCategoryCodeFromSearchParams,
+} from '../teoria/lib/license-categories';
+import { getTheorySummary } from '../teoria/lib/theory-summary';
 import { DrivingProgressCard } from './components/DrivingProgressCard';
-import { MotivationBanner } from './components/MotivationBanner';
 import { QuickActions } from './components/QuickActions';
 import { TheoryProgressCard } from './components/TheoryProgressCard';
 import { WelcomeHeader } from './components/WelcomeHeader';
-import { getUserData } from './lib/constants';
+import { buildHomeDashboardData } from './lib/dashboard';
 
 const getWelcomeName = (
     user: Awaited<ReturnType<typeof getCurrentUser>>,
@@ -21,46 +24,31 @@ const getWelcomeName = (
 };
 
 export default async function DashboardPage() {
-    const [currentUser, legalAlerts] = await Promise.all([
+    const [currentUser, courses, licenseCategories] = await Promise.all([
         getCurrentUser(),
-        getDriverZonePosts({
-            kind: 'LEGAL_UPDATE',
-            legalAlertOnly: true,
-            sort: 'NEWEST',
-            limit: 2,
-            offset: 0,
-        }),
+        getMyCourses(),
+        getTheoryLicenseCategories(),
     ]);
-    const userData = getUserData({ name: getWelcomeName(currentUser) });
+    const licenseCategoryCode = resolveTheoryLicenseCategoryCodeFromSearchParams(
+        {},
+        licenseCategories,
+    );
+    const theorySummary = await getTheorySummary(licenseCategoryCode);
+    const dashboard = buildHomeDashboardData({ courses, theorySummary });
 
     return (
         <div className="space-y-6">
             <WelcomeHeader
-                userName={userData.name}
-                progressSummary="Jesteś w połowie drogi do prawa jazdy!"
+                userName={getWelcomeName(currentUser)}
+                progressSummary={dashboard.progressSummary}
             />
-
-            <MotivationBanner
-                streak={userData.streak}
-                nextMilestone={userData.nextMilestone}
-            />
-
-            <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
 
             <div className="space-y-4">
-                <TheoryProgressCard
-                    questionsCompleted={userData.questionsCompleted}
-                    totalQuestions={userData.totalQuestions}
-                />
-
-                <DrivingProgressCard
-                    hoursCompleted={userData.hoursCompleted}
-                    totalHours={userData.totalHours}
-                    nextTopics={userData.recentTopics}
-                />
+                <TheoryProgressCard {...dashboard.theory} />
+                <DrivingProgressCard {...dashboard.driving} />
             </div>
 
-            <QuickActions />
+            <QuickActions actions={dashboard.quickActions} />
         </div>
     );
 }

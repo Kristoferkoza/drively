@@ -101,13 +101,18 @@ After `seed_school_course_offers --reset`, public discovery should be rich enoug
 3. Open `/platnosci/reklamacje` and verify complaint statuses and staff actions.
 4. Sign in as a student account with course payments, for example `enrolled@drively.com`, and compare the user-facing payment history with the staff-facing view.
 
-## Known frontend caveat
+## Home dashboard checks
 
-`/strona-glowna` still uses static progress-card values from `src/app/(dashboard)/strona-glowna/lib/constants.ts` and only personalizes the welcome name from the current user. Do not use that page to validate seeded theory counts, practical-hour counts or course readiness until the home dashboard is wired to backend summaries.
+`/strona-glowna` now reads the same backend-backed data that powers the source-of-truth learning pages:
 
-Use the source-of-truth pages instead:
+- current user name from the authenticated session,
+- theory progress from the theory summary endpoint,
+- active/completed courses and next lesson data from `/moje-kursy`,
+- real CTA links to theory, course details, exam history or course discovery.
 
-- `/teoria` for theory progress,
+The home dashboard intentionally does not show legal-alert, streak, milestone or recent-topic sections until dedicated backend data exists for those cards. Validate detailed flows on the source pages when more context is needed:
+
+- `/teoria` for theory categories, attempts and mistakes,
 - `/moje-kursy` and `/moje-kursy/[uuid]` for student courses,
 - `/szkoly/[uuid]/*` for school operations,
 - `/platnosci`, `/platnosci/operacje` and `/platnosci/reklamacje` for payment states.
