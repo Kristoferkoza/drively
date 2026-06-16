@@ -40,19 +40,19 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     )
     stdout.write(
         f"- {PAPERWORK_USER_EMAIL} / {DEMO_PASSWORD} - kurs B automat "
-        "wstrzymany na brakach formalnych"
+        "z dokumentami do poprawy i anulowanym terminem wewnętrznym"
     )
     stdout.write(
         f"- {EXAM_READY_USER_EMAIL} / {DEMO_PASSWORD} - kursant po pełnym "
-        "programie jazd, gotowy do egzaminu WORD"
+        "programie jazd, z zaliczoną teorią WORD i zaplanowaną praktyką"
     )
     stdout.write(
         f"- {FAILED_EXAM_USER_EMAIL} / {DEMO_PASSWORD} - kursant po nieudanym "
-        "etapie egzaminacyjnym i z pakietem jazd doszkalających"
+        "egzaminie praktycznym WORD i z pakietem jazd doszkalających"
     )
     stdout.write(
-        f"- {PASSED_USER_EMAIL} / {DEMO_PASSWORD} - zakończony kurs kat. B "
-        "i zdane egzaminy próbne bez aktywnych błędów"
+        f"- {PASSED_USER_EMAIL} / {DEMO_PASSWORD} - zakończony kurs kat. B, "
+        "zdane egzaminy WORD i zdane egzaminy próbne bez aktywnych błędów"
     )
     stdout.write(
         f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właściciel szkoły do "

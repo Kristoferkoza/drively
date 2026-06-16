@@ -83,3 +83,12 @@ Podgląd dokumentów wymaga jednego z uprawnień:
 Upload i edycja dokumentów przez szkołę wymagają `canManageDocuments` albo
 `canManageStudents`. Kursant może przesyłać wyłącznie dokumenty należące do jego własnego
 zapisu na kurs.
+
+## Pokrycie w seedzie demo
+
+`seed_demo_data` tworzy scenariusze dokumentów AUTOWERA dla lokalnych person `drively.com`.
+Rekordy demo pokrywają wszystkie statusy dokumentów: brak dokumentu przy nowym kursie,
+otrzymane PKK czekające na weryfikację, dodatkowy dokument weryfikowany przez biuro,
+PKK wymagające poprawy, odrzucone orzeczenie lekarskie oraz zaakceptowane dokumenty
+dla kursantów gotowych do egzaminu i po zakończonym kursie. Są to lokalne dane workflow
+do testowania panelu, nie publiczne dokumenty realnej szkoły.

@@ -19,6 +19,7 @@ from .announcements import create_demo_announcements
 from .availability import create_demo_availability
 from .documents import create_demo_readiness
 from .enrollments import create_demo_enrollments
+from .exams import create_demo_course_exams
 from .lessons import create_demo_lessons
 from .notifications import create_demo_notifications
 from .payments import create_demo_payments
@@ -127,6 +128,11 @@ def create_demo_school_data(
         now=now,
     )
     create_demo_readiness(
+        enrollments=enrollments,
+        manager=manager,
+        now=now,
+    )
+    create_demo_course_exams(
         enrollments=enrollments,
         manager=manager,
         now=now,

@@ -104,4 +104,4 @@ The readiness package is split by responsibility:
 - `failed-exam@drively.com` has an active extended kat. B course with a 10-hour refresher package,
 - `passed@drively.com` has a completed inactive kat. B course.
 
-Full document-status coverage and concrete internal/WORD exam rows are intentionally left to the next seed patch so each course-lifecycle layer remains easy to review and revert.
+The same demo seed now creates document rows across all document statuses and concrete internal/WORD exam rows for demo enrollments. These rows drive readiness states for the demo students only and do not update the public `pass_rate` of the real AUTOWERA profile.

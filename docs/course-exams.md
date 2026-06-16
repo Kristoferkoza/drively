@@ -32,3 +32,13 @@ The flags are calculated from all exams for the enrollment, so a later failed or
 ## Notifications
 
 When a date or result is added/changed, the student receives an in-app notification with a link to the course details page. This is not a scheduled reminder engine yet; future work can add background reminders before the exam date.
+
+## Demo seed coverage
+
+`seed_demo_data` creates course exams for AUTOWERA demo enrollments: scheduled, passed,
+failed and cancelled internal/WORD rows across theory and practical exam types.
+`exam-ready@drively.com` has passed internal exams and WORD theory with a scheduled
+practical WORD date, `failed-exam@drively.com` has a failed practical WORD attempt plus
+a retry date, and `passed@drively.com` has completed internal and WORD exams. These
+operational rows are separate from public seed pass-rate attempts and do not change the
+real school's public rating or pass-rate fields.

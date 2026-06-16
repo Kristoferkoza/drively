@@ -33,7 +33,13 @@ from apps.common.demo_seed.theory import (
 )
 from apps.common.demo_seed.users import create_demo_users, reset_demo_users
 from apps.schools.models import (
+    CourseDocument,
+    CourseDocumentStatus,
     CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
     CoursePayment,
     CourseRequirementStatus,
     DrivingLesson,
@@ -178,7 +184,26 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert CourseEnrollment.objects.filter(school=school).count() == 7
     assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 5
     assert CourseEnrollment.objects.filter(school=school, status="INACTIVE").count() == 2
+    demo_enrollment_filter = {
+        "enrollment__user__email__in": [
+            DEMO_USER_EMAIL,
+            ENROLLED_USER_EMAIL,
+            PAPERWORK_USER_EMAIL,
+            EXAM_READY_USER_EMAIL,
+            FAILED_EXAM_USER_EMAIL,
+            PASSED_USER_EMAIL,
+        ],
+    }
+
     assert CoursePayment.objects.filter(enrollment__school=school).count() == 7
+    assert CourseDocument.objects.filter(
+        enrollment__school=school,
+        **demo_enrollment_filter,
+    ).count() == 21
+    assert CourseExam.objects.filter(
+        enrollment__school=school,
+        **demo_enrollment_filter,
+    ).count() == 19
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert DrivingLesson.objects.filter(school=school).count() == 14
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
@@ -250,6 +275,92 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() == 7
 
 
+def test_demo_school_data_seeds_document_and_exam_readiness_states():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    enrollments_by_email = {
+        enrollment.user.email: enrollment
+        for enrollment in CourseEnrollment.objects.select_related("user").filter(
+            school=school,
+            user__email__in=(
+                DEMO_USER_EMAIL,
+                ENROLLED_USER_EMAIL,
+                PAPERWORK_USER_EMAIL,
+                EXAM_READY_USER_EMAIL,
+                FAILED_EXAM_USER_EMAIL,
+                PASSED_USER_EMAIL,
+            ),
+        )
+    }
+
+    documents = CourseDocument.objects.filter(enrollment__in=enrollments_by_email.values())
+    assert set(documents.values_list("status", flat=True)) == {
+        CourseDocumentStatus.ACCEPTED,
+        CourseDocumentStatus.MISSING,
+        CourseDocumentStatus.RECEIVED,
+        CourseDocumentStatus.NEEDS_CORRECTION,
+        CourseDocumentStatus.PENDING,
+        CourseDocumentStatus.REJECTED,
+    }
+
+    enrolled_pkk = documents.get(
+        enrollment=enrollments_by_email[ENROLLED_USER_EMAIL],
+        type="PKK",
+    )
+    assert enrolled_pkk.status == CourseDocumentStatus.RECEIVED
+    assert enrolled_pkk.verified_by is None
+
+    paperwork_documents = {
+        document.type: document
+        for document in documents.filter(enrollment=enrollments_by_email[PAPERWORK_USER_EMAIL])
+    }
+    assert paperwork_documents["PKK"].status == CourseDocumentStatus.NEEDS_CORRECTION
+    assert (
+        paperwork_documents["MEDICAL_CERTIFICATE"].status
+        == CourseDocumentStatus.REJECTED
+    )
+    assert paperwork_documents["OTHER"].status == CourseDocumentStatus.PENDING
+
+    exam_ready = enrollments_by_email[EXAM_READY_USER_EMAIL]
+    assert exam_ready.requirement_status.theory_passed_in_word is True
+    assert exam_ready.requirement_status.internal_theory_exam_passed is True
+    assert exam_ready.requirement_status.internal_practical_exam_passed is True
+    assert CourseExam.objects.filter(
+        enrollment=exam_ready,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+    ).exists()
+
+    failed_exam = enrollments_by_email[FAILED_EXAM_USER_EMAIL]
+    assert CourseExam.objects.filter(
+        enrollment=failed_exam,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.FAILED,
+        practice_passed=False,
+    ).exists()
+    assert CourseExam.objects.filter(
+        enrollment=failed_exam,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+    ).exists()
+
+    passed = enrollments_by_email[PASSED_USER_EMAIL]
+    assert CourseExam.objects.filter(
+        enrollment=passed,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.PASSED,
+        practice_passed=True,
+    ).exists()
+
+
 def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     users = create_users()
     now = timezone.now()
@@ -264,6 +375,14 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         "availability": InstructorAvailabilitySlot.objects.filter(school=school).count(),
         "lessons": DrivingLesson.objects.filter(school=school).count(),
         "join_requests": SchoolStaffJoinRequest.objects.filter(school=school).count(),
+        "documents": CourseDocument.objects.filter(
+            enrollment__school=school,
+            enrollment__user__email__in=DEMO_EMAILS,
+        ).count(),
+        "exams": CourseExam.objects.filter(
+            enrollment__school=school,
+            enrollment__user__email__in=DEMO_EMAILS,
+        ).count(),
     }
 
     create_demo_school_data(
@@ -298,6 +417,20 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     assert (
         SchoolStaffJoinRequest.objects.filter(school=school).count()
         == first_counts["join_requests"]
+    )
+    assert (
+        CourseDocument.objects.filter(
+            enrollment__school=school,
+            enrollment__user__email__in=DEMO_EMAILS,
+        ).count()
+        == first_counts["documents"]
+    )
+    assert (
+        CourseExam.objects.filter(
+            enrollment__school=school,
+            enrollment__user__email__in=DEMO_EMAILS,
+        ).count()
+        == first_counts["exams"]
     )
     assert_deprecated_schools_are_absent()
 
