@@ -2,7 +2,7 @@ import { Sparkles } from 'lucide-react';
 
 import type { PaymentPrice } from '@/lib/payments/schemas';
 
-import { TheoryPlanCard } from './TheoryPlanCard';
+import { PlanCheckoutSelector } from './PlanCheckoutSelector';
 
 interface PremiumPlanSectionProps {
     prices: PaymentPrice[];
@@ -29,17 +29,11 @@ export const PremiumPlanSection = ({ prices }: PremiumPlanSectionProps) => {
                 </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-                {prices.map((price) => (
-                    <TheoryPlanCard
-                        key={price.code}
-                        price={price}
-                        buttonLabel="Wybierz Premium"
-                        showDescription={false}
-                        variant="outline"
-                    />
-                ))}
-            </div>
+            <PlanCheckoutSelector
+                prices={prices}
+                buttonLabel="Wybierz Premium"
+                emptyMessage="Nie udało się pobrać planów Premium. Spróbuj ponownie później."
+            />
         </div>
     );
 };

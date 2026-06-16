@@ -22,10 +22,10 @@ Wdrożony frontend obejmuje:
 12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat i transakcjami rozliczeniowymi,
 13. osobną stronę `/teoria/plany` z porównaniem darmowego limitu, subskrypcji teorii i Premium,
 14. osobną stronę `/premium` opisującą Drively Premium i materiały dostępne w pakiecie,
-15. wspólny komponent `PaymentCheckoutButton` używany przez plany i płatne materiały,
-16. checkbox zgód checkoutu dla subskrypcji i materiałów cyfrowych,
+15. wspólny komponent `PaymentCheckoutButton` używany przez pojedyncze płatne materiały oraz wspólne helpery checkoutu używane przez selektor planów teorii/Premium,
+16. pojedynczy checkbox zgód checkoutu dla zaznaczonego planu subskrypcji albo materiału cyfrowego,
 17. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
-18. opcjonalne kody promocyjne w `PaymentCheckoutButton` i checkoutcie kursu z podglądem rabatu przed utworzeniem checkoutu,
+18. opcjonalne kody promocyjne w `PaymentCheckoutButton`, selektorze planów i checkoutcie kursu z podglądem rabatu przed utworzeniem checkoutu,
 19. samodzielne kody bonusowe w profilu płatności, np. krótki dostęp Premium bez checkoutu,
 20. prezentację użytkowego podsumowania kwoty, rabatu, zwrotu, statusu płatności i dostępu na stronie statusu płatności,
 21. prezentację statusu zamówienia i pozycji `PaymentOrderLine` na stronie statusu płatności oraz w historii profilu,
@@ -39,13 +39,13 @@ Wdrożony frontend obejmuje:
 29. obsługę płatniczych typów powiadomień `payment_status`, `payment_refund`, `payment_subscription` i `payment_complaint` w skrzynce `/powiadomienia`, dzięki czemu użytkownik i staff dostają linki do płatności, profilu płatności albo kolejki reklamacji,
 30. stronę staffową `/platnosci/operacje` z agregatem monitoringu checkoutów, zdarzeń płatności, otwartych reklamacji, zwrotów wymagających uwagi i subskrypcji `PAST_DUE`,
 31. podział strony statusu płatności i zakładki profilu płatności na mniejsze komponenty oraz wspólne słowniki etykiet statusów w `src/lib/payments/labels.ts`,
-32. wspólną prezentację podglądu kodu promocyjnego w `PaymentPromotionCodePreviewCard`, używaną przez checkout planów, materiałów i kursów,
+32. wspólną prezentację podglądu kodu promocyjnego w `PaymentPromotionCodePreviewCard`, używaną przez selektor planów, checkout materiałów i checkout kursów,
 33. podział płatniczych schematów Zod na mniejsze moduły w `src/lib/payments/schemas/*` z jawnymi eksportami przez `src/lib/payments/schemas.ts`,
 34. podział płatniczych etykiet statusów na mniejsze moduły w `src/lib/payments/labels/*` z jawnymi eksportami przez `src/lib/payments/labels.ts`,
 35. podział staffowego widoku `/platnosci/operacje` na metryki, kartę progów i karty sekcji w `src/app/(dashboard)/platnosci/operacje/components/payment-operations/*`,
 36. biznesowe etykiety rozliczeń szkoły współdzielone przez panel finansów i stronę rozliczeń w `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts`.
 
-Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Wybór planów teorii i Premium na `/teoria` nie renderuje już osobnej zgody przy każdej cenie: użytkownik zaznacza kartę planu, a dopiero pod listą akceptuje zgody, wpisuje kod i przechodzi do płatności dla wybranej ceny. Siatka planów dopasowuje szerokość do liczby cen, więc 2 plany Premium nie rozciągają się sztucznie do układu czterokolumnowego używanego przez pełny zestaw planów teorii. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Schematy płatności
 

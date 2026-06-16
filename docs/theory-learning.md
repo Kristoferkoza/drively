@@ -133,4 +133,4 @@ Videos are rendered through the native `<video>` element, so they do not need `n
 
 ## Plany i Premium
 
-Strona `/teoria/plany` pokazuje pełniejsze porównanie planu darmowego, subskrypcji teorii i Drively Premium. Dashboard `/teoria` nadal pokazuje skróconą kartę dostępu, ale prowadzi użytkownika do pełnego porównania planów oraz strony `/premium`. Decyzja o dostępie nadal pochodzi z backendowego podsumowania płatności, nie z samego UI.
+Strona `/teoria` pokazuje backendowe podsumowanie dostępu oraz wybór planu subskrypcji z zaznaczaną kartą. Użytkownik wybiera plan kliknięciem w kartę, a zgodę checkoutu i kod promocyjny obsługuje raz w dolnym panelu wybranego produktu, zamiast powtarzać te same pola przy każdej cenie. Selektor planów nie zakłada stałych 4 kolumn: dla dwóch planów Premium centruje dwukolumnowy układ i wspólny panel checkoutu, a pełną czterokolumnową siatkę zostawia dla teorii. Decyzja o dostępie nadal pochodzi z backendowego podsumowania płatności, nie z samego UI. Osobne, pełniejsze porównanie planu darmowego, subskrypcji teorii i Drively Premium pozostaje docelowym kierunkiem dla osobnej strony `/teoria/plany`.

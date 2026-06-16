@@ -1,15 +1,15 @@
 import type { PaymentPrice } from '@/lib/payments/schemas';
 
-import { TheoryPlanCard } from './TheoryPlanCard';
+import { PlanCheckoutSelector } from './PlanCheckoutSelector';
 
 interface TheoryPlanGridProps {
     prices: PaymentPrice[];
 }
 
 export const TheoryPlanGrid = ({ prices }: TheoryPlanGridProps) => (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        {prices.map((price) => (
-            <TheoryPlanCard key={price.code} price={price} />
-        ))}
-    </div>
+    <PlanCheckoutSelector
+        prices={prices}
+        buttonLabel="Przejdź do płatności"
+        emptyMessage="Nie udało się pobrać planów teorii. Spróbuj ponownie później."
+    />
 );
