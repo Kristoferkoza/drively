@@ -81,6 +81,8 @@ export const saveEntity = async (
 
 Do not export `createMutationAction(...)` or another factory-created action directly from a `'use server'` file. Keep the factory result in a non-exported `*Mutation` constant and expose an explicit `async` wrapper, otherwise Next.js/Turbopack can reject the module with `Server Actions must be async functions`. Prefer `export async function actionName(...) { ... }` for route-level server actions, especially in files imported by client components; it keeps Next.js/Turbopack analysis explicit and avoids brittle multiline `export const action = async (...) => ...` forms.
 
+Route helpers that build anchor links or select route variants should avoid dynamic object indexing such as `routeMap[key]` when the key comes from a parameter. Prefer explicit `if` / `switch` branches for small unions so ESLint's `security/detect-object-injection` rule stays clean without disabling security checks.
+
 Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow. Keep explicit `try/catch` blocks only when the action must throw a domain-specific error to an imperative client handler or preserve redirect/auth control flow.
 
 Large route-level action files should be split by responsibility instead of growing inline helpers. Keep the server-action entrypoint focused on composition, move `FormData` parsing and backend payload mapping to `*-payload.ts`, move field-error mapping to `*-errors.ts`, and move repeated route invalidation to `*-revalidation.ts` or a small action factory when several actions share the same API/revalidation flow.

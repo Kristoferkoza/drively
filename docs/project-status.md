@@ -69,6 +69,7 @@ The main backend-backed user flows are now documented in dedicated domain files.
 - Availability editors now support date exceptions for instructor leave, school closures and additional one-off availability.
 - Notifications no longer use a local mock file. The page reads platform inbox data from `/api/v1/auth/notifications/`, while the backend contract already exposes delivery-channel metadata for future e-mail, SMS and push support.
 - Checkout no longer depends on mock payment terminology. Demo/test payment behavior is represented as optional `paymentScenario`, while normal UI submissions rely on the backend provider abstraction.
+- Theory paywall checkout moved from `/teoria` to the dedicated `/platnosci/cennik` page. The pricing page exposes `#teoria` and `#premium` anchors so feature paywalls can deep-link to the right section while theory remains focused on learning content.
 - `LogoLink` now reuses the generated favicon asset instead of rendering a separate temporary lucide icon.
 - Lesson lists in the school panel are paginated through the shared `{ items, totalCount }` response shape and no longer fetch a fixed batch of 100 rows for the current tab.
 - School-panel list filters now share URL setter helpers that reset pagination in one place. Students, staff, documents, exams, lessons and review filters no longer repeat local `{ page: 0 }` patches.

@@ -4,7 +4,7 @@ import { BookOpen } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { getPaymentAccessSummary, getPaymentProducts } from '@/lib/payments';
+import { getPaymentAccessSummary } from '@/lib/payments';
 
 import { ProgressCard } from './components/ProgressCard';
 import { TheoryCategoriesSection } from './components/TheoryCategoriesSection';
@@ -38,13 +38,12 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
             licenseCategories,
         );
 
-    const [summary, examAttempts, categories, paymentAccess, paymentProducts] =
+    const [summary, examAttempts, categories, paymentAccess] =
         await Promise.all([
             getTheorySummary(selectedLicenseCategoryCode),
             getExamAttempts(selectedLicenseCategoryCode),
             getTheoryCategories(selectedLicenseCategoryCode),
             getPaymentAccessSummary(),
-            getPaymentProducts(),
         ]);
 
     return (
@@ -66,10 +65,7 @@ export default async function TheoryPage({ searchParams }: TheoryPageProps) {
                 accuracy={summary.accuracy}
             />
 
-            <TheoryAccessCard
-                access={paymentAccess.theory}
-                products={paymentProducts}
-            />
+            <TheoryAccessCard access={paymentAccess.theory} />
 
             <TheoryQuickModesSection
                 mistakesCount={summary.mistakesCount}

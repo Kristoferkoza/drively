@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { driverZoneRoutes } from './driver-zone';
 import { myCourseRoutes } from './my-courses';
 import { appendQueryString, routePath } from './path';
-import { paymentRoutes } from './payments';
+import { getPaymentPricingPath, paymentRoutes } from './payments';
 import { schoolRoutes } from './schools';
 import { searchRoutes } from './search';
 import { getTheoryDashboardPath, theoryRoutes } from './theory';
@@ -108,6 +108,15 @@ describe('application route builders', () => {
             '/platnosci/session%20uuid',
         );
         assert.equal(paymentRoutes.account.format(), '/profil/platnosci');
+        assert.equal(paymentRoutes.pricing.format(), '/platnosci/cennik');
+        assert.equal(
+            getPaymentPricingPath('theory'),
+            '/platnosci/cennik#teoria',
+        );
+        assert.equal(
+            getPaymentPricingPath('premium'),
+            '/platnosci/cennik#premium',
+        );
         assert.equal(
             paymentRoutes.complaintAdmin.format(),
             '/platnosci/reklamacje',
@@ -116,7 +125,6 @@ describe('application route builders', () => {
             paymentRoutes.operationsAdmin.format(),
             '/platnosci/operacje',
         );
-        assert.equal(paymentRoutes.premium.format(), '/premium');
     });
 
     it('formats theory routes with license category query', () => {
@@ -124,7 +132,6 @@ describe('application route builders', () => {
             theoryRoutes.category.format({ categoryId: 'basic' }),
             '/teoria/kategorie/basic',
         );
-        assert.equal(theoryRoutes.plans.format(), '/teoria/plany');
         assert.equal(getTheoryDashboardPath('B'), '/teoria?licenseCategory=B');
     });
 

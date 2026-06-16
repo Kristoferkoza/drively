@@ -23,7 +23,7 @@ export const TheoryAccessHeader = ({ isUnlocked }: TheoryAccessHeaderProps) => {
                     <CardDescription>
                         Darmowo możesz wykonać 1 egzamin próbny dziennie.
                         Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy
-                        odblokowuje subskrypcja.
+                        odblokujesz na dedykowanej stronie cennika.
                     </CardDescription>
                 </div>
 

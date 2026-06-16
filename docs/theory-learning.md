@@ -2,7 +2,7 @@
 
 The theory module lives under `src/app/(dashboard)/teoria/` and covers four user-facing flows:
 
-Payment-related theory access is implemented through central payment helpers. The dashboard reads `getPaymentAccessSummary()` and `getPaymentProducts()`: free users keep one trial-exam attempt per day, while category practice, quick review, mistake review and additional exam attempts require `theory.full_access` or `premium.full_access` returned by the backend.
+Payment-related theory access is implemented through central payment helpers. The dashboard reads `getPaymentAccessSummary()`: free users keep one trial-exam attempt per day, while category practice, quick review, mistake review and additional exam attempts require `theory.full_access` or `premium.full_access` returned by the backend. Product catalog data is fetched on the dedicated `/platnosci/cennik` page instead of inside `/teoria`.
 
 - `/teoria` dashboard with progress, quick modes, categories and exam attempt history,
 - `/teoria/egzamin-probny` timed trial exam,
@@ -12,7 +12,7 @@ Payment-related theory access is implemented through central payment helpers. Th
 
 ## Payment access UI
 
-`TheoryAccessCard` renders the current access state, remaining daily free exam attempt and available theory/premium plans. The card shell stays thin: access header, free limit, theory plans, premium plans and comparison links live in `components/payments/theory-access-card/*`. Browser checkout calls go through `POST /api/payments/checkout-sessions`; the component only uses backend product data and the returned `checkoutUrl`.
+`TheoryAccessCard` renders the current access state, remaining daily free exam attempt and paywall CTA links. The theory dashboard stays focused on learning; plan selection and checkout live on `/platnosci/cennik` in the shared payment components under `src/components/payments/subscription-plans/`.
 
 `TheoryQuickModesSection` receives the backend access summary and disables paid modes when the user has no active entitlement. `TheoryCategoriesSection` renders a paywall card instead of category links for free users, because the backend also blocks those endpoints.
 
@@ -133,4 +133,4 @@ Videos are rendered through the native `<video>` element, so they do not need `n
 
 ## Plany i Premium
 
-Strona `/teoria` pokazuje backendowe podsumowanie dostępu oraz wybór planu subskrypcji z zaznaczaną kartą. Użytkownik wybiera plan kliknięciem w kartę, a zgodę checkoutu i kod promocyjny obsługuje raz w dolnym panelu wybranego produktu, zamiast powtarzać te same pola przy każdej cenie. Selektor planów nie zakłada stałych 4 kolumn: dla dwóch planów Premium centruje dwukolumnowy układ i wspólny panel checkoutu, a pełną czterokolumnową siatkę zostawia dla teorii. Decyzja o dostępie nadal pochodzi z backendowego podsumowania płatności, nie z samego UI. Osobne, pełniejsze porównanie planu darmowego, subskrypcji teorii i Drively Premium pozostaje docelowym kierunkiem dla osobnej strony `/teoria/plany`.
+Strona `/teoria` pokazuje backendowe podsumowanie dostępu, darmowy limit egzaminu próbnego i CTA do cennika, ale nie renderuje już pełnego checkoutu. Subskrypcja teorii jest dostępna w sekcji `/platnosci/cennik#teoria`, a Drively Premium w `/platnosci/cennik#premium`. Selektor planów pozostaje wspólny dla produktów płatniczych, ma jeden checkbox zgód i jedno pole kodu promocyjnego dla zaznaczonej ceny oraz dopasowuje siatkę do liczby planów.

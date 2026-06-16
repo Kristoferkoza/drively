@@ -25,7 +25,7 @@ The current demo accounts use the `drively.com` domain. Old `@drively.local` acc
 
 | Account | Main scenario | First routes to check |
 | --- | --- | --- |
-| `new@drively.com` | Fresh account without course, theory progress or payments. | `/strona-glowna`, `/wyszukiwarka/wybierz-kategorie`, `/wyszukiwarka/szkoly`, `/teoria` |
+| `new@drively.com` | Fresh account without course, theory progress or payments. | `/strona-glowna`, `/wyszukiwarka/wybierz-kategorie`, `/wyszukiwarka/szkoly`, `/teoria`, `/platnosci/cennik#teoria` |
 | `enrolled@drively.com` | First active category B course, first lesson scheduled, failed first payment and retry checkout pending. | `/moje-kursy`, `/moje-kursy/[uuid]`, `/platnosci`, `/powiadomienia` |
 | `student@drively.com` | Active category B course, historical category A course and broad demo access to AUTOWERA panel. | `/moje-kursy`, `/teoria`, `/szkoly`, `/szkoly/[uuid]` |
 | `paperwork@drively.com` | Category B automatic course blocked by document problems. | `/moje-kursy/[uuid]`, `/szkoly/[uuid]/dokumenty`, `/powiadomienia` |
@@ -113,6 +113,7 @@ After `seed_school_course_offers --reset`, public discovery should be rich enoug
 The home dashboard intentionally does not show legal-alert, streak, milestone or recent-topic sections until dedicated backend data exists for those cards. Validate detailed flows on the source pages when more context is needed:
 
 - `/teoria` for theory categories, attempts and mistakes,
+- `/platnosci/cennik#teoria` and `/platnosci/cennik#premium` for subscription checkout sections,
 - `/moje-kursy` and `/moje-kursy/[uuid]` for student courses,
 - `/szkoly/[uuid]/*` for school operations,
 - `/platnosci`, `/platnosci/operacje` and `/platnosci/reklamacje` for payment states.

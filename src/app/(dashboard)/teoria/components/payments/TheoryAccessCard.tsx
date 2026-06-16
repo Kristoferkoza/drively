@@ -1,31 +1,21 @@
+import Link from 'next/link';
+
+import { ArrowRight } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
-import type {
-    PaymentAccessSummary,
-    PaymentProduct,
-} from '@/lib/payments/schemas';
+import type { PaymentAccessSummary } from '@/lib/payments/schemas';
+import { getPaymentPricingPath } from '@/lib/routes';
 
-import { PremiumPlanSection } from './theory-access-card/PremiumPlanSection';
-import { TheoryAccessActions } from './theory-access-card/TheoryAccessActions';
 import { TheoryAccessHeader } from './theory-access-card/TheoryAccessHeader';
 import { TheoryFreeLimitCard } from './theory-access-card/TheoryFreeLimitCard';
-import { TheoryPlanGrid } from './theory-access-card/TheoryPlanGrid';
-import {
-    getPremiumPrices,
-    getTheoryPrices,
-} from './theory-access-card/planHelpers';
 
 interface TheoryAccessCardProps {
     access: PaymentAccessSummary['theory'];
-    products: PaymentProduct[];
 }
 
-export const TheoryAccessCard = ({
-    access,
-    products,
-}: TheoryAccessCardProps) => {
-    const theoryPrices = getTheoryPrices(products);
-    const premiumPrices = getPremiumPrices(products);
+export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
     const isUnlocked = access.hasTheoryAccess;
 
     return (
@@ -36,10 +26,45 @@ export const TheoryAccessCard = ({
                 <TheoryFreeLimitCard access={access} />
 
                 {!isUnlocked && (
-                    <div className="space-y-4">
-                        <TheoryPlanGrid prices={theoryPrices} />
-                        <PremiumPlanSection prices={premiumPrices} />
-                        <TheoryAccessActions />
+                    <div className="rounded-lg border border-dashed p-4">
+                        <div className="max-w-3xl space-y-3">
+                            <div className="space-y-1">
+                                <p className="font-bold">
+                                    Pełny dostęp do teorii jest zablokowany
+                                </p>
+                                <p className="text-muted-foreground text-sm">
+                                    W module teorii zostawiamy naukę, postępy i
+                                    darmowy limit egzaminu próbnego. Wybór planu
+                                    oraz płatność przenieśliśmy do dedykowanego
+                                    cennika Drively.
+                                </p>
+                            </div>
+
+                            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                                <Button asChild className="w-full sm:w-auto">
+                                    <Link
+                                        href={getPaymentPricingPath('theory')}
+                                    >
+                                        Odblokuj teorię
+                                        <ArrowRight
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                    </Link>
+                                </Button>
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                >
+                                    <Link
+                                        href={getPaymentPricingPath('premium')}
+                                    >
+                                        Zobacz Drively Premium
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
                     </div>
                 )}
             </CardContent>
