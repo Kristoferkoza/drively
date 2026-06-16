@@ -8,7 +8,12 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import SchoolCourseOffer
 
-from ..constants import COURSE_ENROLLMENT_PRODUCT_CODE, DRIVER_ZONE_MATERIAL_PRODUCT_CODE
+from ..checkouts import resolve_school_service_checkout_details
+from ..constants import (
+    COURSE_ENROLLMENT_PRODUCT_CODE,
+    DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
+    SCHOOL_SERVICE_PRODUCT_CODE,
+)
 from ..exceptions import PaymentCheckoutError
 from ..promotions import (
     preview_promotion_code_for_dynamic_checkout,
@@ -75,6 +80,7 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
         "invalid_source_type": "Nieobsługiwany typ źródła płatności.",
         "invalid_material": "Materiał edukacyjny nie jest dostępny do zakupu przez Drively.",
         "invalid_course": "Kurs nie jest dostępny do zakupu przez Drively.",
+        "invalid_school_service": "Usługa szkoły nie jest dostępna do zakupu przez Drively.",
         "missing_amount": "Podaj kwotę kursu do sprawdzenia kodu promocyjnego.",
     }
 
@@ -83,6 +89,12 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
     sourceType = serializers.CharField(required=False, allow_blank=True)
     sourceUuid = serializers.UUIDField(required=False)
     amount = serializers.IntegerField(required=False, min_value=0)
+    quantity = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        max_value=100,
+        default=1,
+    )
 
     def save(self, **kwargs):
         request = self.context["request"]
@@ -124,6 +136,27 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                         source_type="course_enrollment",
                         source_id=str(course_offer.uuid),
                         source_label=course_offer.display_name,
+                    ).payload
+
+                if source_type == "school_service":
+                    if source_uuid is None:
+                        raise serializers.ValidationError(
+                            {"sourceUuid": [self.error_messages["missing_source"]]}
+                        )
+                    details = resolve_school_service_checkout_details(
+                        user=request.user,
+                        service_uuid=source_uuid,
+                        quantity=self.validated_data.get("quantity", 1),
+                    )
+                    return preview_promotion_code_for_dynamic_checkout(
+                        user=request.user,
+                        raw_code=raw_code,
+                        product_code=SCHOOL_SERVICE_PRODUCT_CODE,
+                        amount=details.total_amount,
+                        currency="PLN",
+                        source_type="school_service",
+                        source_id=str(details.service.uuid),
+                        source_label=details.source_label,
                     ).payload
 
                 if source_type != "driver_zone_material":

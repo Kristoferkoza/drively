@@ -3,6 +3,7 @@ from django.db import models
 
 class PaymentProductType(models.TextChoices):
     COURSE_ENROLLMENT = "COURSE_ENROLLMENT", "Zapis na kurs"
+    SCHOOL_SERVICE = "SCHOOL_SERVICE", "Usługa szkoły"
     THEORY_ACCESS = "THEORY_ACCESS", "Dostęp do teorii"
     PREMIUM_ACCESS = "PREMIUM_ACCESS", "Premium Drively"
     DRIVER_ZONE_MATERIAL = "DRIVER_ZONE_MATERIAL", "Materiał w Strefie kierowcy"

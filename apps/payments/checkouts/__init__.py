@@ -7,6 +7,8 @@ from .references import build_provider_reference
 from .specialized import (
     create_course_enrollment_checkout,
     create_driver_zone_material_checkout,
+    create_school_service_checkout,
+    resolve_school_service_checkout_details,
 )
 from .types import CheckoutResult
 from .validation import (
@@ -23,6 +25,8 @@ __all__ = [
     "create_course_enrollment_checkout",
     "create_driver_zone_material_checkout",
     "create_dynamic_checkout_session",
+    "create_school_service_checkout",
+    "resolve_school_service_checkout_details",
     "ensure_idempotent_checkout_matches_request",
     "normalize_idempotency_key",
     "normalize_payment_scenario",

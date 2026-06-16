@@ -10,6 +10,7 @@ from apps.driver_zone.models import DriverZonePost
 from ..checkouts import (
     create_checkout_session_for_price,
     create_driver_zone_material_checkout,
+    create_school_service_checkout,
 )
 from ..choices import PaymentCheckoutConsentType, PaymentScenario
 from ..exceptions import PaymentCheckoutError
@@ -200,11 +201,19 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         choices=(
             ("", "Brak"),
             ("driver_zone_material", "Materiał w Strefie kierowcy"),
+            ("school_service", "Usługa szkoły"),
         ),
         default="",
         required=False,
     )
     sourceUuid = serializers.UUIDField(required=False, allow_null=True)
+    quantity = serializers.IntegerField(
+        min_value=1,
+        max_value=100,
+        default=1,
+        required=False,
+        write_only=True,
+    )
     idempotencyKey = serializers.CharField(
         max_length=120,
         required=False,
@@ -233,8 +242,8 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     )
 
     default_error_messages = {
-        "missing_product": "Wybierz plan albo płatny materiał.",
-        "missing_source": "Wybierz materiał do zakupu.",
+        "missing_product": "Wybierz plan, płatny materiał albo usługę szkoły.",
+        "missing_source": "Wybierz źródło zakupu.",
         "invalid_material": "Materiał nie jest dostępny do zakupu przez Drively.",
     }
 
@@ -257,7 +266,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         if price_code:
             return attrs
 
-        if source_type == "driver_zone_material" and source_uuid:
+        if source_type in {"driver_zone_material", "school_service"} and source_uuid:
             return attrs
 
         raise serializers.ValidationError(self.error_messages["missing_product"])
@@ -284,6 +293,17 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     require_consents=True,
                 ).session
 
+            if validated_data.get("sourceType") == "school_service":
+                return self.create_school_service_checkout(
+                    user=request.user,
+                    source_uuid=validated_data.get("sourceUuid"),
+                    quantity=validated_data.get("quantity", 1),
+                    scenario=scenario,
+                    idempotency_key=idempotency_key,
+                    promotion_code=promotion_code,
+                    accepted_consents=accepted_consents,
+                )
+
             return self.create_material_checkout(
                 user=request.user,
                 source_uuid=validated_data.get("sourceUuid"),
@@ -294,6 +314,35 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             )
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+
+    def create_school_service_checkout(
+        self,
+        *,
+        user,
+        source_uuid,
+        quantity,
+        scenario,
+        idempotency_key,
+        accepted_consents,
+        promotion_code="",
+    ):
+        if not source_uuid:
+            raise serializers.ValidationError(
+                {"sourceUuid": [self.error_messages["missing_source"]]}
+            )
+
+        return create_school_service_checkout(
+            user=user,
+            service_uuid=source_uuid,
+            quantity=quantity,
+            scenario=scenario,
+            idempotency_key=idempotency_key,
+            promotion_code=promotion_code,
+            accepted_consents=accepted_consents,
+            consent_ip_address=self.get_client_ip_address(),
+            consent_user_agent=self.get_user_agent(),
+            require_consents=True,
+        ).session
 
     def create_material_checkout(
         self,

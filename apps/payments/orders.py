@@ -93,6 +93,12 @@ def ensure_primary_order_line_for_session(
     line_label = session.source_label or (
         session.price.label if session.price_id else session.product.name
     )
+    line_quantity = 1
+    unit_amount = session.amount
+    if session.source_type == "school_service":
+        line_quantity = int((session.metadata or {}).get("quantity", 1))
+        unit_amount = int((session.metadata or {}).get("unitPrice", session.amount))
+
     line, _created = PaymentOrderLine.objects.update_or_create(
         order=order,
         line_key="primary",
@@ -100,8 +106,8 @@ def ensure_primary_order_line_for_session(
             "product": session.product,
             "price": session.price,
             "label": line_label,
-            "quantity": 1,
-            "unit_amount": session.amount,
+            "quantity": line_quantity,
+            "unit_amount": unit_amount,
             "total_amount": session.amount,
             "currency": session.currency,
             "source_type": session.source_type,
@@ -110,6 +116,8 @@ def ensure_primary_order_line_for_session(
                 "priceCode": session.price.code if session.price_id else "",
                 "productCode": session.product.code,
                 "sourceLabel": session.source_label,
+                "quantity": line_quantity,
+                "unitAmount": unit_amount,
             },
         },
     )

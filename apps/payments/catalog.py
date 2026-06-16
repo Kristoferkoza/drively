@@ -4,6 +4,7 @@ from .constants import (
     DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
     PLATFORM_COMMISSION_RATE,
     PROVIDER_FEE_RATE,
+    SCHOOL_SERVICE_COMMISSION_RATE,
 )
 
 DEFAULT_COMMISSION_POLICIES = [
@@ -15,6 +16,16 @@ DEFAULT_COMMISSION_POLICIES = [
         "priority": 100,
         "metadata": {
             "description": "Standardowa prowizja 1,5% od zapisów na kursy.",
+        },
+    },
+    {
+        "code": "school-service-default",
+        "name": "Domyślna prowizja Drively od usługi szkoły",
+        "product_type": PaymentProductType.SCHOOL_SERVICE,
+        "rate": SCHOOL_SERVICE_COMMISSION_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": "Standardowa prowizja 1,5% od usług dodatkowych szkoły.",
         },
     },
     {
@@ -144,6 +155,14 @@ DEFAULT_PAYMENT_CATALOG = [
         "name": "Zapis na kurs prawa jazdy",
         "description": "Jednorazowa płatność za zapis na kurs w szkole jazdy.",
         "product_type": PaymentProductType.COURSE_ENROLLMENT,
+        "access_mode": PaymentAccessMode.ONE_TIME,
+        "prices": [],
+    },
+    {
+        "code": "school-service",
+        "name": "Usługa dodatkowa szkoły",
+        "description": "Jednorazowa płatność za usługę dodatkową oferowaną przez szkołę jazdy.",
+        "product_type": PaymentProductType.SCHOOL_SERVICE,
         "access_mode": PaymentAccessMode.ONE_TIME,
         "prices": [],
     },

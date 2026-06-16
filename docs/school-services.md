@@ -68,7 +68,7 @@ Techniczny enum `SchoolServiceType` obejmuje więcej przypadków niż obecny UI,
 
 ## Realizacja usługi
 
-`fulfillment_type` opisuje, co powinno stać się po zakupie. W pierwszym patchu jest to tylko informacja katalogowa, ale kolejne patche będą wykorzystywać te wartości przy checkoutach i harmonogramie:
+`fulfillment_type` opisuje, co powinno stać się po zakupie. Checkout standalone zapisuje tę wartość w metadanych sesji płatności, ale realizacja operacyjna nadal jest rozdzielona na kolejne etapy:
 
 - `DRIVING_HOUR_BALANCE` - zakup tworzy saldo godzin jazdy,
 - `SCHEDULED_APPOINTMENT` - szkoła umawia konkretny termin,
@@ -101,6 +101,40 @@ Publiczny serializer usług zwraca:
 uuid, name, description, serviceType, fulfillmentType, categories, price, unitLabel, minQuantity, maxQuantity, discountRules, availableAsCourseAddon, availableStandalone
 ```
 
+## Checkout standalone
+
+Osobny zakup usługi szkoły używa centralnego endpointu płatności:
+
+```text
+POST /api/v1/payments/checkout-sessions/
+```
+
+Minimalny payload:
+
+```json
+{
+  "sourceType": "school_service",
+  "sourceUuid": "...",
+  "quantity": 10,
+  "acceptedConsents": ["TERMS_AND_CONDITIONS", "REFUND_POLICY"]
+}
+```
+
+Backend przyjmuje tylko aktywne usługi dostępne jako `available_standalone=true`, sprawdza zakres ilości i liczy kwotę na podstawie `standalone_price` / `standalone_discount_rules`. Jeżeli kupujący ma aktywny albo zakończony kurs w tej szkole, używana jest cena kursanta z `course_addon_price` / `course_addon_discount_rules`.
+
+Checkout zapisuje `source_type=school_service`, `source_id=<service_uuid>`, konto sprzedawcy szkoły i metadane usługi: szkołę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową i informację, czy klient jest kursantem szkoły. Zamówienie ma jedną linię, ale z faktyczną ilością usługi, dzięki czemu pakiet 10 godzin nie wygląda jak jedna sztuka. Po statusie `SUCCEEDED` użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`.
+
+Podgląd kodu promocyjnego obsługuje ten sam typ źródła:
+
+```json
+{
+  "code": "JAZDY10",
+  "sourceType": "school_service",
+  "sourceUuid": "...",
+  "quantity": 10
+}
+```
+
 ## API panelu szkoły
 
 Katalog usług korzysta z uprawnień cennika szkoły.
@@ -131,4 +165,4 @@ Odczyt wymaga `canViewPricing`, a zapis `canManagePricing`. Usunięcie i dezakty
 - zimowanie motocykla,
 - nieaktywną usługę testową.
 
-Katalog jest już podłączony do publicznego profilu szkoły i szczegółów oferty kursu. W kolejnych patchach zostaną dodane frontendowe widoki zarządzania usługami, checkout standalone oraz saldo godzin jazdy.
+Katalog jest podłączony do publicznego profilu szkoły, szczegółów oferty kursu, panelu zarządzania szkoły oraz backendowego checkoutu standalone. Osobny zakup usługi korzysta z `POST /api/v1/payments/checkout-sessions/` z `sourceType=school_service`, `sourceUuid` i `quantity`. Po udanym checkoutcie powstaje `PaymentOrder`, a użytkownik dostaje techniczne uprawnienie `school.service.<service_uuid>`. W kolejnych patchach zostaną dodane frontendowy koszyk/checkout usług, saldo godzin jazdy i realizacja usług według `fulfillment_type`.

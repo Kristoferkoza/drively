@@ -1,6 +1,6 @@
 # Payments
 
-Drively ma teraz centralny moduł płatności w `apps/payments`. Pierwsza implementacja jest nadal mockiem developerskim, ale kontrakt jest wspólny dla zapisu na kurs, subskrypcji teorii, Drively Premium i płatnych materiałów w Strefie kierowcy.
+Drively ma teraz centralny moduł płatności w `apps/payments`. Pierwsza implementacja jest nadal mockiem developerskim, ale kontrakt jest wspólny dla zapisu na kurs, usług dodatkowych szkoły, subskrypcji teorii, Drively Premium i płatnych materiałów w Strefie kierowcy.
 
 Szerszy plan dalszego rozwoju jest w `docs/payments-backlog.md`.
 
@@ -27,7 +27,7 @@ Centralny system obejmuje:
 17. mockowe subskrypcje (`PaymentSubscription`) z anulowaniem odnowienia bez automatycznego zwrotu oraz cyklicznym wygaszaniem po końcu okresu,
 18. mock provider z kontrolowanymi scenariuszami sukcesu, odrzucenia, oczekiwania, dodatkowego potwierdzenia, anulowania i wygaśnięcia,
 19. API produktów, checkoutów, podglądu, samodzielnej realizacji i historii użycia kodów promocyjnych, demo-webhooków, uprawnień, subskrypcji i podsumowania dostępu,
-20. integrację z zapisem na kurs, modułem teorii i płatnymi materiałami Strefy kierowcy,
+20. integrację z zapisem na kurs, usługami dodatkowymi szkoły, modułem teorii i płatnymi materiałami Strefy kierowcy,
 21. prezentację prowizji i kwot netto w panelu finansów szkoły oraz eksporcie CSV,
 22. konta sprzedających (`PaymentSellerAccount`) powiązane z kontem operatora płatności,
 23. providerowe rozliczenia (`PaymentPayout`) widoczne w panelu szkoły.
@@ -39,7 +39,7 @@ Docelowy model dla kursów i materiałów marketplace zakłada split payment u o
 Moduł płatności nie ma już monolitycznego `services.py`. Checkouty, lifecycle sesji, demo-provider i pozostałe obszary domenowe są wydzielone do osobnych modułów, a API, komendy, seed i testy importują je bezpośrednio z tych modułów. Aktualny podział workflow obejmuje:
 
 - `apps/payments/catalog_sync.py` - synchronizację katalogu produktów, cen oraz polityk prowizji i opłat operatora,
-- `apps/payments/checkouts/` - pakiet tworzenia checkoutów dla cen katalogowych, dynamicznych zakupów, kursów i materiałów Strefy kierowcy; podzielony na typy wyniku, referencje operatora, walidację idempotencji, tworzenie sesji i specjalizowane checkouty,
+- `apps/payments/checkouts/` - pakiet tworzenia checkoutów dla cen katalogowych, dynamicznych zakupów, kursów, usług szkoły i materiałów Strefy kierowcy; podzielony na typy wyniku, referencje operatora, walidację idempotencji, tworzenie sesji i specjalizowane checkouty,
 - `apps/payments/checkout_lifecycle/` - pakiet lifecycle checkoutów; osobno obsługuje wygasanie sesji, demo-webhooki, ręczne rozstrzygnięcia administracyjne i aktualizację transakcji manualnych,
 - `apps/payments/demo_provider.py` - statusy scenariuszy demo, podpis demo-webhooka i transakcje operatora,
 - `apps/payments/statuses.py` - małe predykaty statusów checkoutu współdzielone między workflow,
@@ -210,7 +210,7 @@ Podgląd kodu promocyjnego przed utworzeniem checkoutu:
 }
 ```
 
-Endpoint `POST /api/v1/payments/promotion-codes/preview/` zwraca kwotę przed rabatem, wyliczony rabat, kwotę końcową, dane produktu oraz ewentualny bonusowy dostęp. Nie tworzy `PaymentCheckoutSession` ani `PaymentPromotionRedemption`, więc sprawdzanie kodu nie rezerwuje jego użycia. Ten sam endpoint obsługuje też podgląd kodu dla materiału (`sourceType=driver_zone_material`) oraz kursu (`sourceType=course_enrollment`, `sourceUuid`, `amount`).
+Endpoint `POST /api/v1/payments/promotion-codes/preview/` zwraca kwotę przed rabatem, wyliczony rabat, kwotę końcową, dane produktu oraz ewentualny bonusowy dostęp. Nie tworzy `PaymentCheckoutSession` ani `PaymentPromotionRedemption`, więc sprawdzanie kodu nie rezerwuje jego użycia. Ten sam endpoint obsługuje też podgląd kodu dla materiału (`sourceType=driver_zone_material`), kursu (`sourceType=course_enrollment`, `sourceUuid`, `amount`) oraz usługi szkoły (`sourceType=school_service`, `sourceUuid`, `quantity`).
 
 Checkout płatnego materiału w Strefie kierowcy:
 
@@ -223,6 +223,21 @@ Checkout płatnego materiału w Strefie kierowcy:
     "TERMS_AND_CONDITIONS",
     "REFUND_POLICY",
     "DIGITAL_CONTENT_ACCESS"
+  ]
+}
+```
+
+Checkout usługi dodatkowej szkoły:
+
+```json
+{
+  "sourceType": "school_service",
+  "sourceUuid": "...",
+  "quantity": 10,
+  "idempotencyKey": "checkout-unique-click-id",
+  "acceptedConsents": [
+    "TERMS_AND_CONDITIONS",
+    "REFUND_POLICY"
   ]
 }
 ```
@@ -412,6 +427,7 @@ Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/
 Domyślne polityki seedowane w migracji i seedzie demo:
 
 - zapisy na kurs: `1,5%`,
+- usługi dodatkowe szkoły: `1,5%`,
 - materiały Strefy kierowcy: `10%`,
 - subskrypcje teorii i premium: `0%`, bo są produktami platformy.
 
@@ -429,4 +445,19 @@ Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc n
 
 ## Katalog usług szkoły a płatności
 
-Backend ma już model `SchoolService`, który opisuje usługi możliwe do kupienia jako dodatki do kursu albo poza kursem. Ten patch nie tworzy jeszcze checkoutu standalone ani salda godzin jazdy. Kolejne kroki powinny podłączyć `SchoolService` do koszyka, zamówień i `PaymentCheckoutSession`, zamiast rozszerzać stary `SchoolCourseExtra` o zakupy poza kursem.
+`SchoolService` jest podłączony do centralnego checkoutu jako produkt `school-service` i `sourceType=school_service`. Checkout jest dostępny tylko dla aktywnych usług z `available_standalone=true`, sprawdza `min_quantity` / `max_quantity`, przelicza cenę jednostkową z rabatami ilościowymi i zapisuje w metadanych snapshot:
+
+- `schoolUuid`,
+- `serviceUuid`,
+- `serviceType`,
+- `fulfillmentType`,
+- `purchaseContext=STANDALONE`,
+- `quantity`,
+- `unitLabel`,
+- `unitPrice`,
+- `serviceAmount`,
+- `hasSchoolCourse`.
+
+Jeżeli użytkownik ma aktywny albo zakończony kurs w tej szkole, checkout używa ceny i progów z kontekstu kursanta (`course_addon_price` oraz `course_addon_discount_rules`). Pozostałe osoby dostają cenę publiczną (`standalone_price` oraz `standalone_discount_rules`).
+
+Po udanym checkoutcie powstaje standardowe `PaymentOrder`, główna linia zamówienia pokazuje faktyczną ilość i cenę jednostkową usługi, a użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`. To jeszcze nie tworzy salda godzin jazdy ani rezerwacji terminu; realizacja według `fulfillment_type` zostaje do kolejnego patcha. Stary `SchoolCourseExtra` nadal obsługuje obecny checkout kursu i nie powinien być rozszerzany o zakupy poza kursem.

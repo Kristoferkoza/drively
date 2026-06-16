@@ -37,3 +37,18 @@ def material_checkout_payload(source_uuid, **overrides):
         "acceptedConsents": MATERIAL_CHECKOUT_CONSENTS,
         **overrides,
     }
+
+
+SCHOOL_SERVICE_CHECKOUT_CONSENTS = [
+    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+    PaymentCheckoutConsentType.REFUND_POLICY,
+]
+
+
+def school_service_checkout_payload(source_uuid, **overrides):
+    return {
+        "sourceType": "school_service",
+        "sourceUuid": str(source_uuid),
+        "acceptedConsents": SCHOOL_SERVICE_CHECKOUT_CONSENTS,
+        **overrides,
+    }

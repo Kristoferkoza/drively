@@ -75,6 +75,15 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 expires_at=None,
             )
         )
+    elif product.product_type == PaymentProductType.SCHOOL_SERVICE and session.source_id:
+        entitlements.append(
+            create_entitlement(
+                session=session,
+                code=f"school.service.{session.source_id}",
+                label=session.source_label or "Usługa dodatkowa szkoły",
+                expires_at=None,
+            )
+        )
 
     if entitlements:
         session.access_granted = True
