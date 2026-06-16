@@ -1,6 +1,13 @@
 'use client';
 
-import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
+import {
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    useTransition,
+    type ReactNode,
+} from 'react';
 
 import { CreditCard } from 'lucide-react';
 
@@ -23,6 +30,7 @@ interface PaymentCheckoutButtonProps {
     priceCode?: string;
     sourceType?: PaymentCheckoutSourceType;
     sourceUuid?: string;
+    quantity?: number;
     className?: string;
     size?: 'default' | 'sm' | 'xs';
     variant?: 'default' | 'outline' | 'secondary';
@@ -36,6 +44,7 @@ export const PaymentCheckoutButton = ({
     priceCode,
     sourceType,
     sourceUuid,
+    quantity,
     className,
     size = 'default',
     variant = 'default',
@@ -61,6 +70,12 @@ export const PaymentCheckoutButton = ({
     const consentDescription = getConsentDescription(sourceType);
     const promotionInputId = `${consentId}-promotion`;
 
+    useEffect(() => {
+        setPromotionPreview(null);
+        setError('');
+        idempotencyKeyRef.current = null;
+    }, [priceCode, sourceType, sourceUuid, quantity]);
+
     const startCheckout = () => {
         if (requiresConsents && !hasAcceptedConsents) {
             setError(
@@ -79,6 +94,7 @@ export const PaymentCheckoutButton = ({
                 priceCode,
                 sourceType,
                 sourceUuid,
+                quantity,
             });
             const response = await fetch('/api/payments/checkout-sessions', {
                 method: 'POST',
@@ -115,6 +131,7 @@ export const PaymentCheckoutButton = ({
                 priceCode,
                 sourceType,
                 sourceUuid,
+                quantity,
             });
             const response = await fetch(
                 '/api/payments/promotion-codes/preview',

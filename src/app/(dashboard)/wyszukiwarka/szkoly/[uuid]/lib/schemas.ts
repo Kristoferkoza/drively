@@ -6,6 +6,11 @@ import {
 } from '@/lib/category';
 import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
 import {
+    schoolServiceDiscountRuleSchema,
+    schoolServiceFulfillmentTypeSchema,
+    schoolServiceTypeSchema,
+} from '@/lib/school-services';
+import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
@@ -32,6 +37,22 @@ export const courseSchema = z.object({
     installmentsAvailable: z.boolean(),
     requirements: licenseEligibilitySchema,
     variants: z.array(courseVariantSchema).optional().default([]),
+});
+
+export const publicSchoolServiceSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string(),
+    description: z.string().optional().default(''),
+    serviceType: schoolServiceTypeSchema,
+    fulfillmentType: schoolServiceFulfillmentTypeSchema,
+    categories: z.array(licenseCategoryCodeSchema).default([]),
+    price: z.number().int().nonnegative(),
+    unitLabel: z.string().default('szt.'),
+    minQuantity: z.number().int().positive().default(1),
+    maxQuantity: z.number().int().positive().default(1),
+    discountRules: z.array(schoolServiceDiscountRuleSchema).default([]),
+    availableAsCourseAddon: z.boolean().optional().default(false),
+    availableStandalone: z.boolean().optional().default(true),
 });
 
 export const instructorSchema = z.object({
@@ -112,6 +133,10 @@ export const drivingSchoolDetailsSchema = z.object({
     vehicles: z.array(vehicleSchema),
     reviews: z.array(reviewSchema),
     courses: z.array(courseSchema),
+    standaloneServices: z
+        .array(publicSchoolServiceSchema)
+        .optional()
+        .default([]),
     registryNumber: z.string().optional().default(''),
     registryAuthority: z.string().optional().default(''),
     registryVerifiedAt: dateTimeSchema.nullable().optional(),
@@ -126,6 +151,7 @@ export type DrivingSchoolDetails = z.infer<typeof drivingSchoolDetailsSchema>;
 export type SchoolLocation = z.infer<typeof schoolLocationSchema>;
 export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type Course = z.infer<typeof courseSchema>;
+export type PublicSchoolService = z.infer<typeof publicSchoolServiceSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type Review = z.infer<typeof reviewSchema>;
 export type PublicReviewsSummary = z.infer<typeof publicReviewsSummarySchema>;

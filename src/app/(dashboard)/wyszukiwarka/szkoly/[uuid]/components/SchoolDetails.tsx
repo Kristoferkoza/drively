@@ -7,6 +7,7 @@ import { SchoolHeaderCard } from './SchoolHeaderCard';
 import { SchoolImage } from './SchoolImage';
 import { SchoolInstructorsCard } from './SchoolInstructorsCard';
 import { SchoolReviewsCard } from './SchoolReviewsCard';
+import { SchoolStandaloneServicesCard } from './SchoolStandaloneServicesCard';
 import { SchoolVehiclesCard } from './SchoolVehiclesCard';
 
 interface SchoolDetailsProps {
@@ -50,6 +51,10 @@ export const SchoolDetails = ({
                 categories={school.categories}
                 selectedCategory={selectedCategory}
                 selectedCourseMode={selectedCourseMode}
+            />
+
+            <SchoolStandaloneServicesCard
+                services={school.standaloneServices}
             />
         </div>
     </>

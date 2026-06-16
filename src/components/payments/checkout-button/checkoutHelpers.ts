@@ -13,28 +13,38 @@ const MATERIAL_CHECKOUT_CONSENTS = [
     'DIGITAL_CONTENT_ACCESS',
 ] as const;
 
+const SCHOOL_SERVICE_CHECKOUT_CONSENTS = [
+    'TERMS_AND_CONDITIONS',
+    'REFUND_POLICY',
+] as const;
+
 interface CheckoutPayloadInput {
     priceCode?: string;
     sourceType?: PaymentCheckoutSourceType;
     sourceUuid?: string;
+    quantity?: number;
 }
 
 export const getCheckoutPayload = ({
     priceCode,
     sourceType,
     sourceUuid,
+    quantity,
 }: CheckoutPayloadInput) => {
     if (priceCode) return { priceCode };
 
     return {
         sourceType,
         sourceUuid,
+        ...(quantity ? { quantity } : {}),
     };
 };
 
 export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
     if (sourceType === 'driver_zone_material')
         return MATERIAL_CHECKOUT_CONSENTS;
+
+    if (sourceType === 'school_service') return SCHOOL_SERVICE_CHECKOUT_CONSENTS;
 
     return SUBSCRIPTION_CHECKOUT_CONSENTS;
 };
@@ -47,6 +57,14 @@ export const getConsentDescription = (
             'Akceptuję regulamin, zasady płatności i rozpoczęcie',
             'świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu',
             'dostępu do materiału zwrot nie jest standardowym procesem.',
+        ].join(' ');
+    }
+
+    if (sourceType === 'school_service') {
+        return [
+            'Akceptuję regulamin, zasady płatności i warunki realizacji',
+            'usługi przez szkołę jazdy. Wiem, że szczegóły terminu lub',
+            'realizacji mogą wymagać kontaktu ze szkołą po zakupie.',
         ].join(' ');
     }
 

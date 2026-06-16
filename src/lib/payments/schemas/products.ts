@@ -35,6 +35,7 @@ export const paymentProductSchema = z.object({
         'THEORY_ACCESS',
         'PREMIUM_ACCESS',
         'DRIVER_ZONE_MATERIAL',
+        'SCHOOL_SERVICE',
     ]),
     accessMode: z.enum(['ONE_TIME', 'LIFETIME', 'SUBSCRIPTION']),
     requiredConsents: z.array(paymentCheckoutConsentSchema),

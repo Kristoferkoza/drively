@@ -1,30 +1,11 @@
 import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-
-export const SCHOOL_SERVICE_TYPES = [
-    'DRIVING_HOURS',
-    'EXAM_CAR_RENTAL',
-    'MEDICAL_EXAM',
-    'PSYCHOLOGICAL_EXAM',
-    'FIRST_AID',
-    'E_LEARNING',
-    'MATERIALS',
-    'VEHICLE_RENTAL',
-    'GEAR_RENTAL',
-    'STORAGE',
-    'ADMIN_FEE',
-    'OTHER',
-] as const;
-
-export const SCHOOL_SERVICE_FULFILLMENT_TYPES = [
-    'MANUAL_FULFILLMENT',
-    'DRIVING_HOUR_BALANCE',
-    'SCHEDULED_APPOINTMENT',
-    'RENTAL_RESERVATION',
-    'DOCUMENT_SERVICE',
-    'NONE',
-] as const;
+import {
+    schoolServiceDiscountRuleSchema,
+    schoolServiceFulfillmentTypeSchema,
+    schoolServiceTypeSchema,
+} from '@/lib/school-services';
 
 const booleanFormValueSchema = z.preprocess(
     (value) => value === true || value === 'true' || value === 'on',
@@ -33,16 +14,6 @@ const booleanFormValueSchema = z.preprocess(
 
 const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
 const quantityFormValueSchema = z.coerce.number().int().min(1).max(100);
-
-export const schoolServiceTypeSchema = z.enum(SCHOOL_SERVICE_TYPES);
-export const schoolServiceFulfillmentTypeSchema = z.enum(
-    SCHOOL_SERVICE_FULFILLMENT_TYPES,
-);
-
-const discountRuleSchema = z.object({
-    minQuantity: z.number().int().positive(),
-    unitPrice: z.number().int().nonnegative(),
-});
 
 const discountRuleFormSchema = z.object({
     minQuantity: quantityFormValueSchema,
@@ -63,8 +34,12 @@ export const schoolServiceSchema = z.object({
     unitLabel: z.string().default('szt.'),
     minQuantity: z.number().int().positive().default(1),
     maxQuantity: z.number().int().positive().default(1),
-    courseAddonDiscountRules: z.array(discountRuleSchema).default([]),
-    standaloneDiscountRules: z.array(discountRuleSchema).default([]),
+    courseAddonDiscountRules: z
+        .array(schoolServiceDiscountRuleSchema)
+        .default([]),
+    standaloneDiscountRules: z
+        .array(schoolServiceDiscountRuleSchema)
+        .default([]),
     availableAsCourseAddon: z.boolean(),
     availableStandalone: z.boolean(),
     isActive: z.boolean(),
@@ -157,10 +132,6 @@ export const schoolServiceFormSchema = z
     });
 
 export type SchoolService = z.infer<typeof schoolServiceSchema>;
-export type SchoolServiceType = z.infer<typeof schoolServiceTypeSchema>;
-export type SchoolServiceFulfillmentType = z.infer<
-    typeof schoolServiceFulfillmentTypeSchema
->;
 export type SchoolServiceFormInput = z.input<typeof schoolServiceFormSchema>;
 export type SchoolServiceFormData = z.output<typeof schoolServiceFormSchema>;
 export type SchoolServiceFormDiscountRule = DiscountRuleFormData;

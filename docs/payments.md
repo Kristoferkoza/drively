@@ -6,6 +6,8 @@ Szerszy frontendowy backlog jest w `docs/backlog/payments.md`.
 
 ## Aktualny zakres
 
+Checkout samodzielnych usług szkoły używa `sourceType=school_service`, `sourceUuid` i `quantity`. Frontendowy route handler przepuszcza ilość do backendu zarówno przy tworzeniu checkoutu, jak i przy podglądzie kodu promocyjnego, żeby rabaty ilościowe i promocje były liczone od tej samej kwoty.
+
 Wdrożony frontend obejmuje:
 
 1. route builder `paymentRoutes.checkoutResult`,
@@ -21,8 +23,8 @@ Wdrożony frontend obejmuje:
 11. panel finansów szkoły z agregatem konta rozliczeniowego szkoły: kwota oczekująca, zaplanowane wypłaty, ostatnia wypłata, prowizja Drively i koszt obsługi płatności,
 12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat i transakcjami rozliczeniowymi,
 13. dedykowaną stronę `/platnosci/cennik` z przyjaznym cennikiem dla planów teorii i Drively Premium,
-14. wspólny komponent `PaymentCheckoutButton` używany przez pojedyncze płatne materiały oraz wspólne helpery checkoutu używane przez selektor planów teorii/Premium,
-15. pojedynczy checkbox zgód checkoutu dla zaznaczonego planu subskrypcji albo materiału cyfrowego,
+14. wspólny komponent `PaymentCheckoutButton` używany przez pojedyncze płatne materiały, samodzielne usługi szkoły oraz wspólne helpery checkoutu używane przez selektor planów teorii/Premium,
+15. pojedynczy checkbox zgód checkoutu dla zaznaczonego planu subskrypcji, materiału cyfrowego albo usługi szkoły,
 16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
 17. opcjonalne kody promocyjne w `PaymentCheckoutButton`, selektorze planów i checkoutcie kursu z podglądem rabatu przed utworzeniem checkoutu,
 18. samodzielne kody bonusowe w profilu płatności, np. krótki dostęp Premium bez checkoutu,

@@ -63,6 +63,12 @@ The response includes a stable `summary.ratingCounts` array for the 5-1 star cha
 
 Public review rows import the shared `ReviewCard` and `ReviewStars` presentation from `src/components/reviews` directly. Empty public review lists render the shared `EmptyState`, while star-only reviews with blank comments do not render a comment paragraph, so the card shows only the author, rating, date and category metadata.
 
+## Publiczne usługi szkoły
+
+Profil szkoły renderuje `standaloneServices` zwrócone przez publiczny endpoint szczegółów szkoły. Są to wyłącznie aktywne usługi dostępne do samodzielnego zakupu, niezależnie od zapisu na kurs. Karta usługi pokazuje typ, sposób realizacji, kategorie prawa jazdy, ilość, progi ilościowe i końcową kwotę.
+
+Zakup usługi korzysta ze wspólnego `PaymentCheckoutButton` z `sourceType=school_service`, `sourceUuid` usługi i wybraną `quantity`. Aktualny etap nie rezerwuje jeszcze terminu ani nie pokazuje salda godzin po zakupie; po płatności szkoła potwierdza realizację poza terminarzem, a pełne saldo godzin będzie osobnym krokiem.
+
 ## School detail offer eligibility
 
 The school details course list uses each offer's `requirements.canStartCourse` value from the public school detail API. Categories and course rows that are unavailable for the current student remain visible, but they are disabled and show the same reason text as the category selection step.
