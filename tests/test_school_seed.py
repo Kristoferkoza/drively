@@ -43,8 +43,8 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     active_schools = seeded_schools().filter(is_active=True)
     active_offers = active_seed_offers()
 
-    assert seeded_schools().count() == 14
-    assert active_schools.count() == 14
+    assert seeded_schools().count() == 15
+    assert active_schools.count() == 15
     assert set(active_schools.values_list("city", flat=True)) == {"Warszawa"}
     assert (
         active_schools.filter(
@@ -52,7 +52,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
         ).count()
         == active_schools.count()
     )
-    assert active_offers.count() == 32
+    assert active_offers.count() == 37
     assert (
         active_schools.filter(
             latitude__isnull=False,
@@ -280,6 +280,111 @@ def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_
     assert SchoolReview.objects.filter(school=autowera).count() == 0
     assert SchoolInstructor.objects.filter(school=autowera).count() == 0
     assert CourseExam.objects.filter(school=autowera).count() == 0
+
+
+def test_seed_school_course_offers_adds_real_tarvo_profile_without_synthetic_metrics():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    tarvo = DrivingSchool.objects.get(slug="warszawa-tarvo")
+
+    assert tarvo.name == "TARVO"
+    assert tarvo.city == "Warszawa"
+    assert tarvo.street == "ul. Przykładowa 1"
+    assert tarvo.postal_code == "01-466"
+    assert tarvo.phone == "+48 500 100 300"
+    assert tarvo.email == "kontakt@szkola.example"
+    assert tarvo.website == "https://www.tarvo.pl/"
+    assert tarvo.rating == 0
+    assert tarvo.review_count == 0
+    assert tarvo.pass_rate == 0
+    assert not tarvo.is_registry_verified
+
+    assert set(
+        tarvo.course_offers.filter(is_active=True).values_list(
+            "category__code",
+            flat=True,
+        )
+    ) == {"AM", "A1", "A2", "A", "B"}
+
+    b_offer = tarvo.course_offers.get(category__code="B")
+    assert b_offer.base_price == 5200
+    assert b_offer.theory_hours == 30
+    assert b_offer.practice_hours == 30
+    assert b_offer.installments_available
+    assert b_offer.variants.filter(
+        name="Kurs B manual",
+        price=5200,
+        practice_hours=31,
+        is_default=True,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="AUTOMATIC",
+        name="Kurs B automat",
+        price=5200,
+    ).exists()
+    assert b_offer.variants.filter(
+        variant_type="E_LEARNING",
+        name="Kurs B z wykładami LIVE",
+        price=5200,
+    ).exists()
+    refresher_extra = b_offer.extras.get(name="Jazda doszkalająca B")
+    assert refresher_extra.price == 180
+    assert refresher_extra.unit_label == "godz."
+    assert refresher_extra.max_quantity == 50
+    assert refresher_extra.discount_rules == [{"minQuantity": 10, "unitPrice": 170}]
+    assert refresher_extra.calculate_total_price(10) == 1700
+    assert b_offer.extras.get(name="Pakiet Wróć do jazdy").price == 1800
+    assert b_offer.extras.get(name="Podstawienie auta na egzamin B automat").price == 300
+
+    a_offer = tarvo.course_offers.get(category__code="A")
+    assert a_offer.base_price == 4200
+    assert a_offer.variants.filter(name="Kurs A Yamaha MT-07", price=4200).exists()
+    assert a_offer.variants.filter(
+        variant_type="PRACTICE_ONLY",
+        name="Kurs A po A2",
+        price=2100,
+        practice_hours=11,
+    ).exists()
+
+    a2_offer = tarvo.course_offers.get(category__code="A2")
+    assert a2_offer.base_price == 4200
+    assert a2_offer.variants.filter(name="Kurs A2 Yamaha MT-07", price=4200).exists()
+    assert a2_offer.variants.filter(
+        variant_type="PRACTICE_ONLY",
+        name="Kurs A2 po A1",
+        price=2100,
+        practice_hours=11,
+    ).exists()
+
+    assert tarvo.course_offers.get(category__code="A1").base_price == 4000
+    assert tarvo.course_offers.get(category__code="AM").base_price == 2100
+    assert set(
+        SchoolVehicle.objects.filter(school=tarvo, brand="Toyota").values_list(
+            "model",
+            "transmission",
+        )
+    ) == {("Aygo X", VehicleTransmission.AUTOMATIC)}
+    assert SchoolVehicle.objects.filter(
+        school=tarvo,
+        brand="Suzuki",
+        model="Swift",
+    ).exists()
+    assert SchoolVehicle.objects.filter(
+        school=tarvo,
+        brand="Hyundai",
+        model="i20",
+    ).exists()
+    assert set(
+        SchoolVehicle.objects.filter(school=tarvo, brand="Yamaha").values_list(
+            "model",
+            flat=True,
+        )
+    ) == {"MT-07 ABS"}
+    assert SchoolVehicle.objects.filter(school=tarvo, brand="Romet").exists()
+    assert SchoolVehicle.objects.filter(school=tarvo, brand="Kymco").exists()
+    assert SchoolReview.objects.filter(school=tarvo).count() == 0
+    assert SchoolInstructor.objects.filter(school=tarvo).count() == 0
+    assert CourseExam.objects.filter(school=tarvo).count() == 0
 
 
 def test_seed_school_course_offers_adds_real_auto_kurs_profile_without_synthetic_metrics():

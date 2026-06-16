@@ -49,10 +49,10 @@ The `seed_school_course_offers` command seeds a Warsaw-only public search
 dataset based on researched real schools only. Fictional Warsaw schools were
 removed from the default seed, so local demo data no longer mixes real offers
 with `.test` schools created only for edge cases. The current real-school set
-includes Autowera, Auto Kurs, Zielona Auto Szkoła, OSK ALEJA, OSK Bulwar,
-Vistula Driving School, OSK Dobry Bieg, OSK Topola, Moto Start Warszawa,
-Szkoła Jazdy Model, Szkoła Nauki Jazdy SKILL, Nauka Jazdy KLON, NOSK and
-Auto-Top. The command also removes deprecated seeded regional schools and old
+includes Autowera, TARVO, Auto Kurs, Zielona Auto Szkoła, OSK ALEJA,
+OSK Bulwar, Vistula Driving School, OSK Dobry Bieg, OSK Topola,
+Moto Start Warszawa, Szkoła Jazdy Model, Szkoła Nauki Jazdy SKILL,
+Nauka Jazdy KLON, NOSK and Auto-Top. The command also removes deprecated seeded regional schools and old
 fictional Warsaw schools when it is run without `--reset`, so local search
 results do not keep stale Pruszków/Piaseczno/Marki-style records or archived
 fictional demo profiles.
@@ -65,6 +65,8 @@ Real schools can be seeded in two data-completeness levels:
 - profile-only - the school has confirmed profile data, but no confirmed price
   list yet, so it is present in the seed for future enrichment while remaining
   absent from public search results.
+
+TARVO is seeded with category B, A, A2, A1 and AM offers from its official pages, including manual and automatic category B variants, LIVE/e-learning theory variants, refresher lesson extras, the `Wróć do jazdy` package, automatic exam-car rental and confirmed Suzuki Swift, Hyundai i20, Toyota Aygo X, Skoda Fabia, Yamaha MT-07 ABS, Honda/KTM 125 and scooter/moped fleet entries. Multi-location support and non-course products such as motorcycle rental remain in `docs/backlog/real-school-tarvo.md`.
 
 Vistula Driving School is seeded as an English-focused category B school with manual, automatic, express and convenient variants, plus medical exam, exam-car rental and quantity-based refresher lesson extras.
 
