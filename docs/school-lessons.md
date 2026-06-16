@@ -42,7 +42,10 @@ Response shape:
       "category": "B",
       "schoolUuid": "...",
       "schoolName": "OSK Lekcje",
+      "sourceType": "course_enrollment",
       "courseEnrollmentUuid": "...",
+      "drivingHourBalanceUuid": null,
+      "serviceName": "",
       "instructorUuid": "...",
       "vehicleUuid": "...",
       "practiceUnits": 2,
@@ -64,18 +67,20 @@ Response shape:
 GET /api/v1/schools/memberships/{school_uuid}/lessons/options/
 ```
 
-The options endpoint returns active course enrollments, instructors with lesson teaching permission, and active vehicles. It accepts an optional `category` / `kategoria` query param. When a category is provided, the response is narrowed to enrollments, instructors and vehicles that can be used for that license category.
+The options endpoint returns active course enrollments, active driving-hour balances, instructors with lesson teaching permission, and active vehicles. It accepts an optional `category` / `kategoria` query param. When a category is provided, the response is narrowed to enrollments, balances, instructors and vehicles that can be used for that license category.
 
-Frontend scheduling dialogs should still filter options client-side after a student is selected, because one unfiltered options payload is enough for switching between students without an extra request. The backend filter is available for category-specific screens and future autocomplete flows.
+Frontend scheduling dialogs should still filter options client-side after a student or balance is selected, because one unfiltered options payload is enough for switching between rows without an extra request. The backend filter is available for category-specific screens and future autocomplete flows.
+
+Balances are returned in `drivingHourBalances` and include `availableUnits`, `scheduledUnits`, `usedUnits`, `unitLabel`, student details and service name. Only balances with at least one bookable unit are returned. A bookable unit is a purchased unit that is not already used and not already reserved by a scheduled lesson.
 
 ## Mutations
 
-- `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson.
+- `POST /api/v1/schools/memberships/{school_uuid}/lessons/` - schedules a lesson from either `enrollmentUuid` or `drivingHourBalanceUuid`.
 - `PATCH /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/` - reschedules a scheduled lesson by cancelling the original and creating a replacement.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/cancel/` - cancels a scheduled lesson.
 - `POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/complete/` - completes a scheduled lesson.
 
-Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts and student conflicts. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
+Lesson mutations run scheduling validation for instructor availability, school availability, instructor conflicts, vehicle conflicts, student conflicts and driving-hour balance capacity. Conflict responses use a stable field-level shape so the frontend can highlight the relevant control:
 
 ```json
 {
@@ -92,8 +97,34 @@ Lesson mutations run scheduling validation for instructor availability, school a
 }
 ```
 
-Supported conflict fields currently include `enrollmentUuid`, `instructorUuid` and `vehicleUuid`.
+Supported conflict fields currently include `enrollmentUuid`, `drivingHourBalanceUuid`, `instructorUuid` and `vehicleUuid`.
 
+
+## Lessons without a course
+
+Standalone refresher lessons should not create fake `CourseEnrollment` records. If a user buys a service with `fulfillment_type=DRIVING_HOUR_BALANCE`, the successful checkout creates `DrivingHourBalance`. A school can then schedule a lesson with:
+
+```json
+{
+  "drivingHourBalanceUuid": "...",
+  "instructorUuid": "...",
+  "vehicleUuid": "...",
+  "category": "B",
+  "startsAt": "2026-06-20T10:00:00+02:00",
+  "endsAt": "2026-06-20T11:30:00+02:00",
+  "practiceUnits": 2
+}
+```
+
+The balance is not consumed at scheduling time. Scheduled lessons reserve units so the school cannot overbook a package. Units are consumed only when the lesson is completed. Cancelling or rescheduling a scheduled balance lesson releases the reservation because the original lesson is marked `CANCELLED`.
+
+Students can list their balances with:
+
+```text
+GET /api/v1/schools/my-driving-hour-balances/
+```
+
+`GET /api/v1/schools/my-lessons/upcoming/` includes both course lessons and standalone balance lessons.
 
 ## Demo data
 

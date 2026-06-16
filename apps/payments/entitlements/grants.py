@@ -16,10 +16,22 @@ from apps.payments.subscriptions import create_subscription_for_session
 from .codes import get_driver_zone_material_entitlement_code
 
 
+def ensure_related_school_service_order(session: PaymentCheckoutSession) -> None:
+    if session.product.product_type != PaymentProductType.SCHOOL_SERVICE:
+        return
+
+    from apps.schools.services.service_orders import (
+        ensure_school_service_order_for_session,
+    )
+
+    ensure_school_service_order_for_session(session)
+
+
 def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
     from apps.payments.promotions import redeem_promotions_for_session
 
     if session.access_granted:
+        ensure_related_school_service_order(session)
         return [
             *list(session.entitlements.all()),
             *redeem_promotions_for_session(session),
@@ -84,6 +96,8 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 expires_at=None,
             )
         )
+
+    ensure_related_school_service_order(session)
 
     if entitlements:
         session.access_granted = True

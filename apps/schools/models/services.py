@@ -1,11 +1,14 @@
 import uuid
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from .choices import (
+    DrivingHourBalanceStatus,
     SchoolServiceFulfillmentType,
+    SchoolServiceOrderStatus,
     SchoolServicePurchaseContext,
     SchoolServiceType,
 )
@@ -165,3 +168,168 @@ class SchoolService(models.Model):
             )
             * quantity
         )
+
+
+class SchoolServiceOrder(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="school_service_orders",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="service_orders",
+        on_delete=models.CASCADE,
+    )
+    service = models.ForeignKey(
+        "schools.SchoolService",
+        related_name="orders",
+        on_delete=models.PROTECT,
+    )
+    checkout_session = models.OneToOneField(
+        "payments.PaymentCheckoutSession",
+        related_name="school_service_order",
+        on_delete=models.PROTECT,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=SchoolServiceOrderStatus.choices,
+        default=SchoolServiceOrderStatus.PAID,
+    )
+    service_type = models.CharField(max_length=40, choices=SchoolServiceType.choices)
+    fulfillment_type = models.CharField(
+        max_length=40,
+        choices=SchoolServiceFulfillmentType.choices,
+    )
+    quantity = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    unit_label = models.CharField(max_length=32, default="szt.")
+    unit_price = models.PositiveIntegerField(default=0)
+    total_amount = models.PositiveIntegerField(default=0)
+    source_label = models.CharField(max_length=180, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-paid_at", "-created_at")
+        indexes = [
+            models.Index(
+                fields=("user", "status", "created_at"),
+                name="service_order_user_status_idx",
+            ),
+            models.Index(
+                fields=("school", "status", "created_at"),
+                name="service_order_school_idx",
+            ),
+            models.Index(
+                fields=("service", "status"),
+                name="service_order_service_idx",
+            ),
+            models.Index(
+                fields=("fulfillment_type", "status"),
+                name="service_order_fulfill_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.source_label or self.service.name} - {self.status}"
+
+
+class DrivingHourBalance(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="driving_hour_balances",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="driving_hour_balances",
+        on_delete=models.CASCADE,
+    )
+    service = models.ForeignKey(
+        "schools.SchoolService",
+        related_name="driving_hour_balances",
+        on_delete=models.PROTECT,
+    )
+    service_order = models.OneToOneField(
+        "schools.SchoolServiceOrder",
+        related_name="driving_hour_balance",
+        on_delete=models.CASCADE,
+    )
+    category = models.ForeignKey(
+        "licensing.LicenseCategory",
+        related_name="driving_hour_balances",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=DrivingHourBalanceStatus.choices,
+        default=DrivingHourBalanceStatus.ACTIVE,
+    )
+    purchased_units = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    used_units = models.PositiveSmallIntegerField(default=0)
+    unit_label = models.CharField(max_length=32, default="godz.")
+    expires_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("school__name", "user__email", "-created_at")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(used_units__lte=models.F("purchased_units")),
+                name="driving_balance_used_lte_purchased",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=("user", "status"),
+                name="driving_balance_user_status_idx",
+            ),
+            models.Index(
+                fields=("school", "status"),
+                name="driving_balance_school_idx",
+            ),
+            models.Index(
+                fields=("service", "status"),
+                name="driving_balance_service_idx",
+            ),
+            models.Index(
+                fields=("category", "status"),
+                name="driving_balance_category_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"{self.service.name} - {self.user} "
+            f"({self.available_units}/{self.purchased_units})"
+        )
+
+    @property
+    def available_units(self) -> int:
+        return max(self.purchased_units - self.used_units, 0)
+
+    def consume_units(self, units: int) -> None:
+        if units < 1:
+            raise ValidationError("Liczba wykorzystywanych godzin musi być dodatnia.")
+        if self.status != DrivingHourBalanceStatus.ACTIVE:
+            raise ValidationError("Saldo godzin jazdy nie jest aktywne.")
+        if units > self.available_units:
+            raise ValidationError(
+                "Saldo godzin jazdy nie wystarcza na zakończenie lekcji."
+            )
+
+        self.used_units += units
+        if self.used_units >= self.purchased_units:
+            self.status = DrivingHourBalanceStatus.USED_UP
+        self.save(update_fields=("used_units", "status", "updated_at"))

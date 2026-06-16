@@ -17,10 +17,12 @@ from .choices import (
     CourseOfferVariantType,
     CoursePaymentProvider,
     CoursePaymentStatus,
+    DrivingHourBalanceStatus,
     DrivingLessonStatus,
     SchoolAnnouncementVisibility,
     SchoolReviewStatus,
     SchoolServiceFulfillmentType,
+    SchoolServiceOrderStatus,
     SchoolServicePurchaseContext,
     SchoolServiceType,
     SchoolStaffJoinRequestStatus,
@@ -35,7 +37,7 @@ from .offers import SchoolCourseExtra, SchoolCourseOffer, SchoolCourseVariant
 from .payments import CoursePayment
 from .reviews import SchoolReview
 from .schools import DrivingSchool
-from .services import SchoolService
+from .services import DrivingHourBalance, SchoolService, SchoolServiceOrder
 from .staff import (
     SchoolInstructor,
     SchoolStaffJoinRequest,
@@ -65,6 +67,8 @@ __all__ = [
     "CoursePaymentProvider",
     "CoursePaymentStatus",
     "CourseRequirementStatus",
+    "DrivingHourBalance",
+    "DrivingHourBalanceStatus",
     "DrivingLesson",
     "DrivingLessonStatus",
     "DrivingSchool",
@@ -80,6 +84,8 @@ __all__ = [
     "SchoolReviewStatus",
     "SchoolService",
     "SchoolServiceFulfillmentType",
+    "SchoolServiceOrder",
+    "SchoolServiceOrderStatus",
     "SchoolServicePurchaseContext",
     "SchoolServiceType",
     "SchoolStaffJoinRequest",

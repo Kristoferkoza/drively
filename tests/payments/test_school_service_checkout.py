@@ -13,9 +13,11 @@ from apps.payments.models import (
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    DrivingHourBalance,
     SchoolCourseOffer,
     SchoolService,
     SchoolServiceFulfillmentType,
+    SchoolServiceOrder,
     SchoolServiceType,
 )
 from tests.helpers.schools import create_school, get_category
@@ -80,6 +82,21 @@ def test_school_service_checkout_uses_standalone_quantity_discount(user):
     assert line.quantity == 10
     assert line.unit_amount == 190
     assert line.total_amount == 1900
+
+    service_order = SchoolServiceOrder.objects.get(checkout_session=session)
+    assert service_order.service == service
+    assert service_order.quantity == 10
+    assert service_order.unit_price == 190
+    assert service_order.total_amount == 1900
+    balance = DrivingHourBalance.objects.get(service_order=service_order)
+    assert balance.user == user
+    assert balance.school == school
+    assert balance.service == service
+    assert balance.category.code == "B"
+    assert balance.purchased_units == 10
+    assert balance.used_units == 0
+    assert balance.available_units == 10
+
     assert PaymentEntitlement.objects.filter(
         user=user,
         code=f"school.service.{service.uuid}",

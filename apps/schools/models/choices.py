@@ -86,6 +86,18 @@ class SchoolServicePurchaseContext(models.TextChoices):
     STANDALONE = "STANDALONE", "Osobny zakup"
 
 
+class SchoolServiceOrderStatus(models.TextChoices):
+    PAID = "PAID", "Opłacone"
+    CANCELLED = "CANCELLED", "Anulowane"
+    REFUNDED = "REFUNDED", "Zwrócone"
+
+
+class DrivingHourBalanceStatus(models.TextChoices):
+    ACTIVE = "ACTIVE", "Aktywne"
+    USED_UP = "USED_UP", "Wykorzystane"
+    CANCELLED = "CANCELLED", "Anulowane"
+
+
 class CourseDocumentType(models.TextChoices):
     PKK = "PKK", "Profil Kandydata na Kierowcę"
     MEDICAL_CERTIFICATE = "MEDICAL_CERTIFICATE", "Orzeczenie lekarskie"

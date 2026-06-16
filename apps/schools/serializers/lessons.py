@@ -12,13 +12,16 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     startTime = serializers.SerializerMethodField()
     endTime = serializers.SerializerMethodField()
     studentName = serializers.SerializerMethodField()
-    studentEmail = serializers.EmailField(source="enrollment.user.email")
+    studentEmail = serializers.SerializerMethodField()
     instructorName = serializers.SerializerMethodField()
     vehicleName = serializers.SerializerMethodField()
     category = serializers.CharField(source="category.code")
     schoolUuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
-    courseEnrollmentUuid = serializers.UUIDField(source="enrollment.uuid")
+    sourceType = serializers.SerializerMethodField()
+    courseEnrollmentUuid = serializers.SerializerMethodField()
+    drivingHourBalanceUuid = serializers.SerializerMethodField()
+    serviceName = serializers.SerializerMethodField()
     instructorUuid = serializers.UUIDField(source="instructor.user.uuid", allow_null=True)
     vehicleUuid = serializers.UUIDField(source="vehicle.uuid", allow_null=True)
     practiceUnits = serializers.IntegerField(source="practice_units")
@@ -42,7 +45,10 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "category",
             "schoolUuid",
             "schoolName",
+            "sourceType",
             "courseEnrollmentUuid",
+            "drivingHourBalanceUuid",
+            "serviceName",
             "instructorUuid",
             "vehicleUuid",
             "practiceUnits",
@@ -71,17 +77,44 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
         return self._local_end(lesson).strftime("%H:%M:%S")
 
     def get_studentName(self, lesson):
-        return get_user_display_name(lesson.enrollment.user)
+        student = lesson.get_student()
+        if student is None:
+            return "Kursant nieprzypisany"
+        return get_user_display_name(student)
+
+    def get_studentEmail(self, lesson):
+        student = lesson.get_student()
+        return student.email if student is not None else ""
 
     def get_instructorName(self, lesson):
         if lesson.instructor_id:
             return get_user_display_name(lesson.instructor.user)
-        return lesson.enrollment.instructor_name or "Instruktor nieprzypisany"
+        if lesson.enrollment_id:
+            return lesson.enrollment.instructor_name or "Instruktor nieprzypisany"
+        return "Instruktor nieprzypisany"
 
     def get_vehicleName(self, lesson):
         if lesson.vehicle_id:
             return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
         return "Pojazd nieprzypisany"
+
+    def get_sourceType(self, lesson):
+        return lesson.source_type
+
+    def get_courseEnrollmentUuid(self, lesson):
+        if not lesson.enrollment_id:
+            return None
+        return str(lesson.enrollment.uuid)
+
+    def get_drivingHourBalanceUuid(self, lesson):
+        if not lesson.driving_hour_balance_id:
+            return None
+        return str(lesson.driving_hour_balance.uuid)
+
+    def get_serviceName(self, lesson):
+        if not lesson.driving_hour_balance_id:
+            return ""
+        return lesson.driving_hour_balance.service.name
 
     def get_canComplete(self, lesson):
         can_complete = self.context.get("can_complete_lesson")
@@ -105,6 +138,7 @@ class SchoolDrivingLessonListResponseSerializer(serializers.Serializer):
 
 class DrivingLessonWriteSerializer(serializers.Serializer):
     enrollmentUuid = serializers.UUIDField(required=False)
+    drivingHourBalanceUuid = serializers.UUIDField(required=False)
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
     vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
     category = serializers.CharField(required=False, max_length=16)
@@ -118,6 +152,15 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
         if starts_at and ends_at and ends_at <= starts_at:
             raise serializers.ValidationError(
                 {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
+            )
+        if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
+            raise serializers.ValidationError(
+                {
+                    "fields": (
+                        "Lekcja może korzystać z kursu albo salda godzin, "
+                        "ale nie z obu źródeł jednocześnie."
+                    )
+                }
             )
         return attrs
 

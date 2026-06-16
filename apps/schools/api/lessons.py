@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -13,6 +15,8 @@ from apps.users.models import UserNotificationType
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    DrivingHourBalance,
+    DrivingHourBalanceStatus,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffMembership,
@@ -33,6 +37,7 @@ from ..services.lessons import (
     build_lesson_time_label,
     can_complete_driving_lesson,
     create_lesson_notification,
+    get_bookable_driving_hour_units,
     resolve_scheduled_lesson_payload,
     update_enrollment_next_lesson,
 )
@@ -51,7 +56,8 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
         return (
             get_driving_lesson_queryset()
             .filter(
-                enrollment__user=self.request.user,
+                Q(enrollment__user=self.request.user)
+                | Q(driving_hour_balance__user=self.request.user),
                 status=DrivingLessonStatus.SCHEDULED,
                 ends_at__gte=timezone.now(),
             )
@@ -105,6 +111,22 @@ class SchoolDrivingLessonOptionsView(APIView):
         if category:
             vehicles = vehicles.filter(license_category__code=category)
 
+        balances = (
+            DrivingHourBalance.objects.filter(
+                school=membership.school,
+                status=DrivingHourBalanceStatus.ACTIVE,
+            )
+            .select_related("user", "service", "category")
+            .prefetch_related("service__categories")
+            .order_by("user__last_name", "user__first_name", "user__email")
+        )
+        if category:
+            balances = balances.filter(
+                Q(category__code=category)
+                | Q(category__isnull=True, service__categories__code=category)
+                | Q(category__isnull=True, service__categories__isnull=True)
+            ).distinct()
+
         return Response(
             {
                 "students": [
@@ -124,6 +146,23 @@ class SchoolDrivingLessonOptionsView(APIView):
                         "categories": instructor.categories,
                     }
                     for instructor in instructor_options
+                ],
+                "drivingHourBalances": [
+                    {
+                        "uuid": str(balance.uuid),
+                        "studentName": get_user_display_name(balance.user),
+                        "studentEmail": balance.user.email,
+                        "serviceName": balance.service.name,
+                        "category": balance.category.code if balance.category_id else None,
+                        "purchasedUnits": balance.purchased_units,
+                        "usedUnits": balance.used_units,
+                        "scheduledUnits": balance.available_units
+                        - get_bookable_driving_hour_units(balance),
+                        "availableUnits": get_bookable_driving_hour_units(balance),
+                        "unitLabel": balance.unit_label,
+                    }
+                    for balance in balances
+                    if get_bookable_driving_hour_units(balance) > 0
                 ],
                 "vehicles": [
                     {
@@ -178,7 +217,10 @@ class SchoolDrivingLessonListView(APIView):
             lesson,
             UserNotificationType.LESSON_CONFIRMED,
             "Zaplanowano jazdę",
-            f"Twoja jazda w {lesson.school.name} została zaplanowana na {build_lesson_time_label(lesson)}.",
+            (
+                f"Twoja jazda w {lesson.school.name} została zaplanowana "
+                f"na {build_lesson_time_label(lesson)}."
+            ),
         )
         response_serializer = DrivingLessonSerializer(
             lesson,
@@ -194,7 +236,7 @@ class SchoolDrivingLessonDetailView(APIView):
     def patch(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
         lesson = get_object_or_404(
-            DrivingLesson.objects.select_for_update().select_related(
+            DrivingLesson.objects.select_for_update(of=("self",)).select_related(
                 "category",
                 "enrollment",
                 "enrollment__user",
@@ -234,13 +276,19 @@ class SchoolDrivingLessonDetailView(APIView):
             rescheduled_from=lesson,
         )
         update_enrollment_next_lesson(old_enrollment)
-        if new_lesson.enrollment_id != old_enrollment.id:
+        if (
+            new_lesson.enrollment_id
+            and (old_enrollment is None or new_lesson.enrollment_id != old_enrollment.id)
+        ):
             update_enrollment_next_lesson(new_lesson.enrollment)
         create_lesson_notification(
             new_lesson,
             UserNotificationType.LESSON_RESCHEDULED,
             "Zmieniono termin jazdy",
-            f"Twoja jazda w {new_lesson.school.name} została przełożona na {build_lesson_time_label(new_lesson)}.",
+            (
+                f"Twoja jazda w {new_lesson.school.name} została przełożona "
+                f"na {build_lesson_time_label(new_lesson)}."
+            ),
         )
 
         response_serializer = DrivingLessonSerializer(
@@ -257,7 +305,7 @@ class SchoolDrivingLessonCancelView(APIView):
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
         lesson = get_object_or_404(
-            DrivingLesson.objects.select_for_update().select_related(
+            DrivingLesson.objects.select_for_update(of=("self",)).select_related(
                 "category",
                 "enrollment",
                 "enrollment__user",
@@ -289,7 +337,11 @@ class SchoolDrivingLessonCancelView(APIView):
             lesson,
             UserNotificationType.LESSON_CANCELLED,
             "Odwołano jazdę",
-            f"Twoja jazda w {lesson.school.name} zaplanowana na {build_lesson_time_label(lesson)} została odwołana. Powód: {lesson.cancellation_reason}",
+            (
+                f"Twoja jazda w {lesson.school.name} zaplanowana "
+                f"na {build_lesson_time_label(lesson)} została odwołana. "
+                f"Powód: {lesson.cancellation_reason}"
+            ),
         )
 
         response_serializer = DrivingLessonSerializer(
@@ -306,7 +358,7 @@ class SchoolDrivingLessonCompleteView(APIView):
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)
         lesson = get_object_or_404(
-            DrivingLesson.objects.select_for_update().select_related(
+            DrivingLesson.objects.select_for_update(of=("self",)).select_related(
                 "category",
                 "enrollment",
                 "enrollment__user",
@@ -324,7 +376,11 @@ class SchoolDrivingLessonCompleteView(APIView):
         if lesson.status == DrivingLessonStatus.CANCELLED:
             raise ValidationError("Odwołanej lekcji nie można oznaczyć jako zakończonej.")
 
-        lesson.complete()
+        try:
+            lesson.complete()
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages) from exc
+
         serializer = DrivingLessonSerializer(
             lesson,
             context=build_lesson_serializer_context(membership),

@@ -1,3 +1,4 @@
+from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -12,6 +13,8 @@ from apps.users.services.notifications import create_user_notification
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    DrivingHourBalance,
+    DrivingHourBalanceStatus,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffMembership,
@@ -37,6 +40,8 @@ def can_manage_driving_lesson(membership, lesson):
 
 
 def update_enrollment_next_lesson(enrollment):
+    if enrollment is None:
+        return
     next_lesson = (
         enrollment.driving_lessons.filter(
             status=DrivingLessonStatus.SCHEDULED,
@@ -49,17 +54,45 @@ def update_enrollment_next_lesson(enrollment):
     enrollment.save(update_fields=["next_lesson_at", "updated_at"])
 
 
+def get_scheduled_driving_hour_units(balance, *, excluded_lesson=None):
+    queryset = balance.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+    if excluded_lesson is not None and excluded_lesson.pk:
+        queryset = queryset.exclude(pk=excluded_lesson.pk)
+    return queryset.aggregate(total=Sum("practice_units"))["total"] or 0
+
+
+def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
+    return max(
+        balance.available_units
+        - get_scheduled_driving_hour_units(
+            balance,
+            excluded_lesson=excluded_lesson,
+        ),
+        0,
+    )
+
+
 def create_lesson_notification(lesson, notification_type, title, message):
+    student = lesson.get_student()
+    if student is None:
+        return
+
+    action_url = "/profil/platnosci"
+    action_label = "Zobacz usługę"
+    if lesson.enrollment_id:
+        action_url = f"/moje-kursy/{lesson.enrollment.uuid}"
+        action_label = "Zobacz kurs"
+
     create_user_notification(
-        user=lesson.enrollment.user,
+        user=student,
         notification_type=notification_type,
         title=title,
         message=message,
         status=UserNotificationStatus.INFO,
         priority=UserNotificationPriority.MEDIUM,
         school_name=lesson.school.name,
-        action_url=f"/moje-kursy/{lesson.enrollment.uuid}",
-        action_label="Zobacz kurs",
+        action_url=action_url,
+        action_label=action_label,
     )
 
 
@@ -82,6 +115,8 @@ def get_lesson_conflict_errors(
     starts_at,
     ends_at,
     enrollment,
+    driving_hour_balance,
+    student_user,
     instructor,
     vehicle,
     excluded_lesson=None,
@@ -96,10 +131,12 @@ def get_lesson_conflict_errors(
         queryset = queryset.exclude(pk=excluded_lesson.pk)
 
     errors = []
-    if queryset.filter(enrollment=enrollment).exists():
+    if student_user and queryset.filter(
+        Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user)
+    ).exists():
         errors.append(
             build_lesson_conflict(
-                "enrollmentUuid",
+                "drivingHourBalanceUuid" if driving_hour_balance else "enrollmentUuid",
                 "Kursant ma już zaplanowaną lekcję w tym terminie.",
             )
         )
@@ -128,13 +165,91 @@ def get_schedule_payload_value(data, field_name, lesson, fallback):
     return None
 
 
+def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_uuid):
+    school = membership.school
+    if bool(enrollment_uuid) == bool(driving_hour_balance_uuid):
+        raise ValidationError(
+            {"fields": "Wybierz dokładnie jeden typ źródła lekcji: kurs albo saldo godzin."}
+        )
+
+    if enrollment_uuid:
+        enrollment = get_object_or_404(
+            CourseEnrollment.objects.select_related("user", "school"),
+            school=school,
+            uuid=enrollment_uuid,
+            status=CourseEnrollmentStatus.ACTIVE,
+        )
+        return enrollment, None, enrollment.user
+
+    balance = get_object_or_404(
+        DrivingHourBalance.objects.select_for_update(of=("self",))
+        .select_related("user", "school", "service")
+        .prefetch_related("service__categories"),
+        school=school,
+        uuid=driving_hour_balance_uuid,
+        status=DrivingHourBalanceStatus.ACTIVE,
+    )
+    if balance.available_units <= 0:
+        raise ValidationError("Saldo godzin jazdy zostało już wykorzystane.")
+    return None, balance, balance.user
+
+
+def validate_lesson_category(*, category, enrollment, driving_hour_balance):
+    if enrollment is not None and enrollment.category != category.code:
+        raise ValidationError("Kategoria lekcji musi być zgodna z kategorią kursu.")
+
+    if driving_hour_balance is None:
+        return
+
+    if driving_hour_balance.category_id and driving_hour_balance.category_id != category.id:
+        raise ValidationError("Kategoria lekcji musi być zgodna z saldem godzin.")
+
+    service_category_codes = set(
+        driving_hour_balance.service.categories.values_list("code", flat=True)
+    )
+    if service_category_codes and category.code not in service_category_codes:
+        raise ValidationError("Usługa nie obejmuje wybranej kategorii prawa jazdy.")
+
+
+def validate_driving_hour_balance_capacity(
+    *,
+    balance,
+    practice_units,
+    excluded_lesson=None,
+):
+    if balance is None:
+        return
+
+    bookable_units = get_bookable_driving_hour_units(
+        balance,
+        excluded_lesson=excluded_lesson,
+    )
+    if practice_units > bookable_units:
+        raise ValidationError(
+            {
+                "practiceUnits": (
+                    "Saldo godzin jazdy nie wystarcza na zaplanowanie lekcji. "
+                    f"Dostępne do zaplanowania: {bookable_units}."
+                )
+            }
+        )
+
+
 def resolve_scheduled_lesson_payload(membership, data, lesson=None):
     school = membership.school
     enrollment_uuid = get_schedule_payload_value(
         data,
         "enrollmentUuid",
         lesson,
-        lambda item: item.enrollment.uuid,
+        lambda item: item.enrollment.uuid if item.enrollment_id else None,
+    )
+    driving_hour_balance_uuid = get_schedule_payload_value(
+        data,
+        "drivingHourBalanceUuid",
+        lesson,
+        lambda item: item.driving_hour_balance.uuid
+        if item.driving_hour_balance_id
+        else None,
     )
     instructor_uuid = get_schedule_payload_value(
         data,
@@ -176,7 +291,6 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
     missing_fields = [
         label
         for label, value in (
-            ("enrollmentUuid", enrollment_uuid),
             ("instructorUuid", instructor_uuid),
             ("vehicleUuid", vehicle_uuid),
             ("category", category_code),
@@ -193,15 +307,17 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
     if starts_at <= timezone.now():
         raise ValidationError("Lekcję można zaplanować wyłącznie w przyszłości.")
 
-    enrollment = get_object_or_404(
-        CourseEnrollment.objects.select_related("user", "school"),
-        school=school,
-        uuid=enrollment_uuid,
-        status=CourseEnrollmentStatus.ACTIVE,
+    enrollment, driving_hour_balance, student_user = resolve_lesson_source(
+        membership=membership,
+        enrollment_uuid=enrollment_uuid,
+        driving_hour_balance_uuid=driving_hour_balance_uuid,
     )
     category = get_object_or_404(LicenseCategory, code=category_code, is_active=True)
-    if enrollment.category != category.code:
-        raise ValidationError("Kategoria lekcji musi być zgodna z kategorią kursu.")
+    validate_lesson_category(
+        category=category,
+        enrollment=enrollment,
+        driving_hour_balance=driving_hour_balance,
+    )
 
     instructor = get_object_or_404(
         SchoolStaffMembership.objects.select_related("user"),
@@ -242,6 +358,13 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
             }
         )
 
+    practice_units = practice_units or 1
+    validate_driving_hour_balance_capacity(
+        balance=driving_hour_balance,
+        practice_units=practice_units,
+        excluded_lesson=lesson,
+    )
+
     if not is_lesson_within_availability(school, None, starts_at, ends_at):
         raise ValidationError("Termin lekcji jest poza dostępnością szkoły.")
     if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
@@ -252,6 +375,8 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         starts_at=starts_at,
         ends_at=ends_at,
         enrollment=enrollment,
+        driving_hour_balance=driving_hour_balance,
+        student_user=student_user,
         instructor=instructor,
         vehicle=vehicle,
         excluded_lesson=lesson,
@@ -261,13 +386,14 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
 
     return {
         "enrollment": enrollment,
+        "driving_hour_balance": driving_hour_balance,
         "school": school,
         "instructor": instructor,
         "vehicle": vehicle,
         "category": category,
         "starts_at": starts_at,
         "ends_at": ends_at,
-        "practice_units": practice_units or 1,
+        "practice_units": practice_units,
     }
 
 

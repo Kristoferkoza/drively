@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -14,6 +15,15 @@ class DrivingLesson(models.Model):
         "schools.CourseEnrollment",
         related_name="driving_lessons",
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    driving_hour_balance = models.ForeignKey(
+        "schools.DrivingHourBalance",
+        related_name="driving_lessons",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
     )
     school = models.ForeignKey(
         "schools.DrivingSchool",
@@ -78,9 +88,20 @@ class DrivingLesson(models.Model):
                 condition=models.Q(ends_at__gt=models.F("starts_at")),
                 name="driving_lesson_end_after_start",
             ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(enrollment__isnull=False, driving_hour_balance__isnull=True)
+                    | models.Q(enrollment__isnull=True, driving_hour_balance__isnull=False)
+                ),
+                name="driving_lesson_single_source",
+            ),
         ]
         indexes = [
             models.Index(fields=("enrollment", "status")),
+            models.Index(
+                fields=("driving_hour_balance", "status"),
+                name="driving_lesson_balance_idx",
+            ),
             models.Index(fields=("school", "status", "starts_at")),
             models.Index(fields=("instructor", "status", "starts_at")),
             models.Index(fields=("vehicle", "starts_at")),
@@ -89,15 +110,46 @@ class DrivingLesson(models.Model):
     def __str__(self) -> str:
         return f"{self.school} - {self.starts_at:%Y-%m-%d %H:%M} ({self.status})"
 
+    @property
+    def source_type(self) -> str:
+        if self.driving_hour_balance_id:
+            return "driving_hour_balance"
+        return "course_enrollment"
+
+    def get_student(self):
+        if self.enrollment_id:
+            return self.enrollment.user
+        if self.driving_hour_balance_id:
+            return self.driving_hour_balance.user
+        return None
+
     def complete(self) -> bool:
         if self.status != DrivingLessonStatus.SCHEDULED:
             return False
 
         now = timezone.now()
+        if self.driving_hour_balance_id:
+            balance = (
+                self.driving_hour_balance.__class__.objects.select_for_update().get(
+                    pk=self.driving_hour_balance_id,
+                )
+            )
+            if balance.available_units < self.practice_units:
+                raise ValidationError(
+                    "Saldo godzin jazdy nie wystarcza na zakończenie lekcji."
+                )
+            balance.consume_units(self.practice_units)
+            self.driving_hour_balance = balance
+
         self.status = DrivingLessonStatus.COMPLETED
         self.completed_at = now
         self.save(update_fields=["status", "completed_at", "updated_at"])
 
+        if self.enrollment_id:
+            self.update_enrollment_progress(now)
+        return True
+
+    def update_enrollment_progress(self, now):
         enrollment = self.enrollment
         enrollment.practice_done = min(
             enrollment.practice_required,
@@ -121,4 +173,3 @@ class DrivingLesson(models.Model):
                 "updated_at",
             ]
         )
-        return True

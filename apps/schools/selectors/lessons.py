@@ -12,6 +12,9 @@ def get_driving_lesson_queryset():
         "category",
         "enrollment",
         "enrollment__user",
+        "driving_hour_balance",
+        "driving_hour_balance__user",
+        "driving_hour_balance__service",
         "instructor",
         "instructor__user",
         "school",
@@ -54,6 +57,9 @@ def apply_school_lesson_filters(queryset, request):
             Q(enrollment__user__first_name__icontains=search)
             | Q(enrollment__user__last_name__icontains=search)
             | Q(enrollment__user__email__icontains=search)
+            | Q(driving_hour_balance__user__first_name__icontains=search)
+            | Q(driving_hour_balance__user__last_name__icontains=search)
+            | Q(driving_hour_balance__user__email__icontains=search)
         )
 
     category = request.query_params.get("category") or request.query_params.get(
