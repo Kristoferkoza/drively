@@ -2,6 +2,7 @@ import { path } from '@/server/path';
 
 export const myCoursesApiPaths = {
     list: path('/api/v1/schools/my-courses/'),
+    drivingHourBalances: path('/api/v1/schools/my-driving-hour-balances/'),
     detail: path('/api/v1/schools/my-courses/{courseUuid}/'),
     readiness: path('/api/v1/schools/my-courses/{courseUuid}/readiness/'),
     exams: path('/api/v1/schools/my-courses/{courseUuid}/exams/'),

@@ -161,3 +161,9 @@ Standalone service checkout goes through the shared frontend payment route handl
 School service management uses the authenticated school membership endpoints under `schoolsApiPaths.membershipServices`, `membershipService` and `membershipServiceDeactivate`. The route-local module `src/app/(dashboard)/szkoly/[uuid]/uslugi/lib/` validates the list and mutation responses with Zod and keeps the server actions responsible for revalidating the dashboard, cennik, services page and public search.
 
 The service catalog is intentionally modeled separately from course-offer extras. Course-offer extras remain in `/cennik` for the current checkout flow, while `/uslugi` manages the broader school-service catalog that can later be rendered as public standalone services or course add-ons.
+
+## Driving hour balances
+
+Learner balances are fetched through `myCoursesApiPaths.drivingHourBalances`, which maps to `/api/v1/schools/my-driving-hour-balances/`. The shared `DrivingHourBalance` schema lives in `src/lib/school-services/driving-hour-balances.ts` and is exported explicitly from `src/lib/school-services/index.ts`.
+
+School lesson scheduling options include `drivingHourBalances` for staff-side planning. The frontend form uses a single source selector and converts the selected source to either `enrollmentUuid` or `drivingHourBalanceUuid` in `lesson-action-payload.ts`.

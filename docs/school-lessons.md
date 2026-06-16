@@ -63,3 +63,16 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/lesson-schedule-options.ts` - option filtering and select-label mapping.
 
 The list renderer receives `totalCount` separately from grouped page items so pagination remains correct even when the current page is grouped by date.
+
+## Course lessons and standalone hour balances
+
+The scheduling dialog now treats the lesson source as a single UI choice named `lessonSourceKey`. The value is mapped in the server action to exactly one backend field:
+
+- `enrollmentUuid` for lessons booked from an active course enrollment,
+- `drivingHourBalanceUuid` for lessons booked from a standalone driving-hour balance.
+
+The backend still receives explicit source fields, but the UI avoids rendering two competing student selectors. Field errors for `enrollmentUuid` and `drivingHourBalanceUuid` are both displayed under the source selector.
+
+`LessonSchedulingOptions` includes `drivingHourBalances` next to `students`, `instructors` and `vehicles`. The source selector merges active course enrollments and bookable balances. When editing an existing lesson, the current source is preserved as an option even if the balance has no extra units available beyond the already scheduled lesson.
+
+Lessons returned by the API expose `sourceType`, optional `courseEnrollmentUuid`, optional `drivingHourBalanceUuid` and optional `serviceName`. Upcoming lesson rows show a `Saldo godzin` badge for standalone balance lessons, while course lessons keep the existing visual treatment.

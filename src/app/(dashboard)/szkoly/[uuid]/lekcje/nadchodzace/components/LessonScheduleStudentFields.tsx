@@ -11,7 +11,7 @@ import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
-import { getLessonStudentSelectOptions } from './lesson-schedule-options';
+import { getLessonSourceSelectOptions } from './lesson-schedule-options';
 
 type LessonScheduleForm = UseFormReturn<
     LessonScheduleFormInput,
@@ -37,10 +37,11 @@ export const LessonScheduleStudentFields = ({
 
         <SingleSelectFormField
             control={form.control}
-            name="enrollmentUuid"
-            label="Kursant"
+            name="lessonSourceKey"
+            label="Kursant lub saldo godzin"
+            description="Wybierz aktywny kurs albo kupione saldo jazd doszkalających."
             className="sm:col-span-2"
-            options={getLessonStudentSelectOptions(options)}
+            options={getLessonSourceSelectOptions(options, lesson)}
             showClearOption={false}
         />
     </>

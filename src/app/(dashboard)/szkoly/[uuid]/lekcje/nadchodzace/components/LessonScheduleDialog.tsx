@@ -62,7 +62,8 @@ export const LessonScheduleDialog = ({
 
     useEffect(() => {
         applyFieldErrors(form, state.fieldErrors, {
-            enrollmentUuid: 'enrollmentUuid',
+            enrollmentUuid: 'lessonSourceKey',
+            drivingHourBalanceUuid: 'lessonSourceKey',
             instructorUuid: 'instructorUuid',
             vehicleUuid: 'vehicleUuid',
             startsAt: 'lessonDate',

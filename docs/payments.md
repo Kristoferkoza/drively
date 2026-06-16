@@ -274,3 +274,13 @@ Panel `/szkoly/[uuid]/finanse` pokazuje teraz dane rozliczeniowe wynikające z c
 Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowizję i koszt obsługi płatności `0`, a kwota należna szkole jest równa kwocie płatności. Widoki finansów i rozliczeń używają języka biznesowego szkoły: „wypłaty”, „koszt obsługi płatności”, „konto rozliczeniowe” i „środki szkoły”. Drively nie przyjmuje wniosków o wypłatę i nie przechowuje środków szkoły na własnym rachunku.
 
 Backendowa komenda `expire_payment_checkouts` wygasza przeterminowane checkouty oczekujące. Frontend nie wylicza tego samodzielnie, tylko pokazuje `expiresAt` i odświeża status z backendu.
+
+## Standalone driving-hour balances
+
+After a successful checkout for a school service fulfilled as `DRIVING_HOUR_BALANCE`, the frontend can read the resulting balances from:
+
+```text
+GET /api/v1/schools/my-driving-hour-balances/
+```
+
+The learner-facing page `/moje-kursy/jazdy-doszkalajace` shows purchased, scheduled, used and currently available units. Scheduling and completing lessons from a balance refresh this page together with the school lesson lists and the main learner course list.

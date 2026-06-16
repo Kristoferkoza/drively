@@ -5,6 +5,12 @@ import type {
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 
+import {
+    buildCourseEnrollmentLessonSourceKey,
+    buildDrivingHourBalanceLessonSourceKey,
+    getLessonSourceKey,
+    parseLessonSourceKey,
+} from '../../lib/lesson-source';
 import type { LessonScheduleFormInput } from '../../lib/schemas';
 
 const DEFAULT_LESSON_CATEGORY: LicenseCategoryCode = 'B';
@@ -14,14 +20,25 @@ const DEFAULT_LESSON_PRACTICE_UNITS = 1;
 
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
 
-export const getLessonStudentCategory = (
+export const getLessonSourceCategory = (
     options: LessonSchedulingOptions,
-    enrollmentUuid: string,
+    lessonSourceKey: string,
     fallback: LicenseCategoryCode = DEFAULT_LESSON_CATEGORY,
 ): LicenseCategoryCode => {
+    const source = parseLessonSourceKey(lessonSourceKey);
+    if (!source) return fallback;
+
+    if (source.type === 'course') {
+        return (
+            options.students.find((student) => student.uuid === source.uuid)
+                ?.category ?? fallback
+        );
+    }
+
     return (
-        options.students.find((student) => student.uuid === enrollmentUuid)
-            ?.category ?? fallback
+        options.drivingHourBalances.find(
+            (balance) => balance.uuid === source.uuid,
+        )?.category ?? fallback
     );
 };
 
@@ -70,18 +87,25 @@ export const getDefaultLessonScheduleValues = (
     options: LessonSchedulingOptions,
     lesson?: DrivingLesson,
 ): LessonScheduleFormInput => {
-    const enrollmentUuid =
-        lesson?.courseEnrollmentUuid ?? options.students[0]?.uuid ?? '';
-    const category = getLessonStudentCategory(
+    const lessonSourceKey =
+        getLessonSourceKey(lesson) ||
+        (options.students[0]?.uuid
+            ? buildCourseEnrollmentLessonSourceKey(options.students[0].uuid)
+            : options.drivingHourBalances[0]?.uuid
+              ? buildDrivingHourBalanceLessonSourceKey(
+                    options.drivingHourBalances[0].uuid,
+                )
+              : '');
+    const category = getLessonSourceCategory(
         options,
-        enrollmentUuid,
+        lessonSourceKey,
         lesson?.category ?? DEFAULT_LESSON_CATEGORY,
     );
 
     return {
         schoolUuid,
         ...(lesson ? { lessonUuid: lesson.uuid } : {}),
-        enrollmentUuid,
+        lessonSourceKey,
         instructorUuid: getInstructorUuid(
             options,
             category,

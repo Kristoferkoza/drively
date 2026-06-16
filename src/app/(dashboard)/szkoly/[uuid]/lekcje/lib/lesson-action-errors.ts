@@ -3,6 +3,7 @@ import type { FormState } from '@/types/formState';
 
 export interface LessonFieldErrors {
     enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
     instructorUuid?: string;
     vehicleUuid?: string;
     startsAt?: string;
@@ -19,6 +20,9 @@ type LessonFieldName = keyof LessonFieldErrors;
 const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
     enrollmentUuid: 'enrollmentUuid',
     enrollment: 'enrollmentUuid',
+    drivingHourBalanceUuid: 'drivingHourBalanceUuid',
+    driving_hour_balance: 'drivingHourBalanceUuid',
+    driving_hour_balance_uuid: 'drivingHourBalanceUuid',
     instructorUuid: 'instructorUuid',
     instructor: 'instructorUuid',
     vehicleUuid: 'vehicleUuid',

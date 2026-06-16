@@ -1,4 +1,11 @@
 export {
+    drivingHourBalanceSchema,
+    drivingHourBalancesSchema,
+    rawDrivingHourBalancesSchema,
+    type DrivingHourBalance,
+    type DrivingHourBalanceStatus,
+} from './driving-hour-balances';
+export {
     getSchoolServiceFulfillmentLabel,
     getSchoolServiceTypeLabel,
     SCHOOL_SERVICE_FULFILLMENT_OPTIONS,

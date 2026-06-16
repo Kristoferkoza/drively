@@ -77,7 +77,10 @@ export const lessonScheduleSchema = z
     .object({
         schoolUuid: z.uuid(),
         lessonUuid: z.uuid().optional(),
-        enrollmentUuid: z.uuid({ error: 'Wybierz kursanta.' }),
+        lessonSourceKey: z
+            .string()
+            .trim()
+            .min(1, { error: 'Wybierz kursanta albo saldo godzin.' }),
         instructorUuid: z.uuid({ error: 'Wybierz instruktora.' }),
         vehicleUuid: z.uuid({ error: 'Wybierz pojazd.' }),
         category: licenseCategoryCodeSchema,

@@ -17,7 +17,7 @@ import type {
 } from '../../lib/schemas';
 import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
 import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';
-import { getLessonStudentCategory } from './lesson-schedule-defaults';
+import { getLessonSourceCategory } from './lesson-schedule-defaults';
 import {
     getMatchingLessonInstructors,
     getMatchingLessonVehicles,
@@ -46,15 +46,15 @@ export const LessonScheduleFields = ({
     lesson,
     children,
 }: LessonScheduleFieldsProps) => {
-    const selectedEnrollmentUuid =
+    const selectedLessonSourceKey =
         useWatch({
             control: form.control,
-            name: 'enrollmentUuid',
+            name: 'lessonSourceKey',
         }) ?? '';
 
-    const selectedCategory = getLessonStudentCategory(
+    const selectedCategory = getLessonSourceCategory(
         options,
-        selectedEnrollmentUuid,
+        selectedLessonSourceKey,
         lesson?.category ?? 'B',
     );
 
@@ -66,7 +66,10 @@ export const LessonScheduleFields = ({
         () => getMatchingLessonVehicles(options, selectedCategory),
         [options, selectedCategory],
     );
-    const canSubmit = instructorOptions.length > 0 && vehicleOptions.length > 0;
+    const canSubmit =
+        Boolean(selectedLessonSourceKey) &&
+        instructorOptions.length > 0 &&
+        vehicleOptions.length > 0;
 
     useEffect(() => {
         form.setValue('category', selectedCategory);

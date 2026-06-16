@@ -63,7 +63,7 @@ const navItems: NavItem[] = [
         icon: ClipboardList,
         label: 'Moje kursy',
         href: myCourseRoutes.list.format(),
-        show: (nav) => nav.hasEnrollments && !nav.hideLearningSection,
+        show: (nav) => !nav.hideLearningSection,
         mobile: 'tab',
         tabPriority: 15,
     },

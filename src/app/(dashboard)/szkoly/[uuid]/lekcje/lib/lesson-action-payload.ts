@@ -7,9 +7,11 @@ import {
     type CancelLessonInput,
     type LessonScheduleFormData,
 } from './schemas';
+import { parseLessonSourceKey } from './lesson-source';
 
 interface LessonPayload {
-    enrollmentUuid: string;
+    enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
     instructorUuid: string;
     vehicleUuid: string;
     category: string;
@@ -38,7 +40,7 @@ const getLessonScheduleFormInput = (formData: FormData) => {
     return {
         schoolUuid: getStringValue(formData, 'schoolUuid'),
         ...(lessonUuid ? { lessonUuid } : {}),
-        enrollmentUuid: getStringValue(formData, 'enrollmentUuid'),
+        lessonSourceKey: getStringValue(formData, 'lessonSourceKey'),
         instructorUuid: getStringValue(formData, 'instructorUuid'),
         vehicleUuid: getStringValue(formData, 'vehicleUuid'),
         category: getStringValue(formData, 'category'),
@@ -55,8 +57,13 @@ const buildLessonPayload = (
     const dateTimes = buildLessonDateTimeRange(input);
     if (!dateTimes) return null;
 
+    const source = parseLessonSourceKey(input.lessonSourceKey);
+    if (!source) return null;
+
     return {
-        enrollmentUuid: input.enrollmentUuid,
+        ...(source.type === 'course'
+            ? { enrollmentUuid: source.uuid }
+            : { drivingHourBalanceUuid: source.uuid }),
         instructorUuid: input.instructorUuid,
         vehicleUuid: input.vehicleUuid,
         category: input.category,

@@ -1,11 +1,21 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { drivingHourBalanceSchema } from '@/lib/school-services';
 import {
     createRawSchema,
     dateSchema,
     timeSchema,
 } from '@/lib/schemas/transforms';
+
+export const drivingLessonSourceTypeSchema = z.enum([
+    'course_enrollment',
+    'driving_hour_balance',
+]);
+
+export type DrivingLessonSourceType = z.infer<
+    typeof drivingLessonSourceTypeSchema
+>;
 
 export const workLessonStatusSchema = z.preprocess(
     (value: unknown) =>
@@ -31,7 +41,10 @@ export const drivingLessonSchema = z.object({
     category: licenseCategoryCodeSchema,
     schoolUuid: z.uuid(),
     schoolName: z.string().min(1),
-    courseEnrollmentUuid: z.uuid(),
+    sourceType: drivingLessonSourceTypeSchema.default('course_enrollment'),
+    courseEnrollmentUuid: z.uuid().nullable().optional(),
+    drivingHourBalanceUuid: z.uuid().nullable().optional(),
+    serviceName: z.string().default(''),
     instructorUuid: z.uuid().nullable().optional(),
     vehicleUuid: z.uuid().nullable().optional(),
     practiceUnits: z.number().int().min(1).default(1),
@@ -73,8 +86,27 @@ const lessonSchedulingVehicleOptionSchema = z.object({
     category: licenseCategoryCodeSchema,
 });
 
+const lessonSchedulingDrivingHourBalanceOptionSchema = drivingHourBalanceSchema
+    .pick({
+        uuid: true,
+        serviceName: true,
+        category: true,
+        purchasedUnits: true,
+        usedUnits: true,
+        scheduledUnits: true,
+        availableUnits: true,
+        unitLabel: true,
+    })
+    .extend({
+        studentName: z.string().min(1),
+        studentEmail: z.email(),
+    });
+
 export const lessonSchedulingOptionsSchema = z.object({
     students: z.array(lessonSchedulingStudentOptionSchema),
+    drivingHourBalances: z
+        .array(lessonSchedulingDrivingHourBalanceOptionSchema)
+        .default([]),
     instructors: z.array(lessonSchedulingInstructorOptionSchema),
     vehicles: z.array(lessonSchedulingVehicleOptionSchema),
 });

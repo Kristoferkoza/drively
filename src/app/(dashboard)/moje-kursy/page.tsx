@@ -1,8 +1,10 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 
 import { ClipboardList } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { myCourseRoutes } from '@/lib/routes';
@@ -28,7 +30,13 @@ export default async function MyCoursesPage() {
                 icon={ClipboardList}
                 title="Moje kursy"
                 description="Zarządzaj swoimi jazdami i śledź postępy"
-            />
+            >
+                <Button variant="outline" asChild>
+                    <Link href={myCourseRoutes.drivingHourBalances.format()}>
+                        Jazdy doszkalające
+                    </Link>
+                </Button>
+            </DashboardHeader>
 
             {nextLesson ? (
                 <NextLessonBanner

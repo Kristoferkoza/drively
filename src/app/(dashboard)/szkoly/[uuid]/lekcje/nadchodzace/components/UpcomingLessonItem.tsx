@@ -1,4 +1,4 @@
-import { Car, User } from 'lucide-react';
+import { Car, PackageCheck, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
@@ -54,11 +54,23 @@ export const UpcomingLessonItem = ({
                     >
                         {lesson.instructorName}
                     </IconText>
+                    {lesson.sourceType === 'driving_hour_balance' && (
+                        <IconText
+                            icon={PackageCheck}
+                            iconClassName="size-3"
+                            className="truncate text-xs"
+                        >
+                            {lesson.serviceName || 'Jazdy doszkalające'}
+                        </IconText>
+                    )}
                 </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
                 <LessonStatusBadge status={lesson.status} />
+                {lesson.sourceType === 'driving_hour_balance' && (
+                    <Badge variant="secondary">Saldo godzin</Badge>
+                )}
                 <Badge variant="primary">Kat. {lesson.category}</Badge>
                 {lesson.status === 'scheduled' &&
                     lesson.canReschedule &&

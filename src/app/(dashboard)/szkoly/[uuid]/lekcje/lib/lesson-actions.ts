@@ -28,6 +28,7 @@ const getLessonPaths = (schoolUuid: string) => [
     schoolRoutes.dashboard.format({ schoolUuid }),
     schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
     schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
+    myCourseRoutes.drivingHourBalances.format(),
 ];
 
 const createLessonMutation = createMutationAction<

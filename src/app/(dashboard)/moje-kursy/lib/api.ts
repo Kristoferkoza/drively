@@ -12,6 +12,10 @@ import {
     type CourseDocument,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
+import {
+    rawDrivingHourBalancesSchema,
+    type DrivingHourBalance,
+} from '@/lib/school-services';
 import { api, query } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
@@ -22,6 +26,19 @@ import {
     type CourseReview,
     type MyCourse,
 } from './schemas';
+
+export const getMyDrivingHourBalances = async (): Promise<
+    DrivingHourBalance[]
+> => {
+    return query(
+        myCoursesApiPaths.drivingHourBalances.format(),
+        rawDrivingHourBalancesSchema,
+        {
+            fallback: [],
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
 
 export const getMyCourses = async (): Promise<MyCourse[]> => {
     return query(myCoursesApiPaths.list.format(), rawMyCoursesSchema, {

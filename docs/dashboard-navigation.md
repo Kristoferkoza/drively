@@ -23,3 +23,9 @@ The dashboard navigation includes one user-facing entry named `Strefa kierowcy` 
 ## School pricing subpages
 
 The main school cennik page remains `/szkoly/[uuid]/cennik` and manages course offers used by the current course checkout. The broader service catalog is available at `/szkoly/[uuid]/uslugi` and is linked from the cennik header instead of adding another top-level sidebar entry. Both pages use the pricing permission groups.
+
+## Learner course area and standalone hours
+
+The `Moje kursy` navigation item is visible whenever the learning section is enabled, not only when the user already has an enrollment. This keeps the learner area reachable for users who bought standalone driving-hour packages without enrolling in a full course.
+
+Standalone driving-hour balances live under `/moje-kursy/jazdy-doszkalajace`. The main `/moje-kursy` header links to that page, while the existing course detail routes remain under `/moje-kursy/[uuid]`.
