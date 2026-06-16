@@ -107,6 +107,7 @@ Main areas:
 - `reviews/` - school reviews, filters and pagination.
 - `announcements/` - school announcements.
 - `course-offers/` - course offer management.
+- `services/` - school service catalog management.
 - `students/` - student and readiness management.
 - `lessons/` - paginated lesson planning, cancellation and completion.
 - `finances/` and `finances/export/` - paginated payment overview and CSV export.
@@ -117,7 +118,7 @@ Main areas:
 
 Permission checks should use helpers from `apps/schools/permissions.py`, not direct ad hoc reads of membership permission dictionaries.
 
-See [School settings](school-settings.md) for the settings payload and permission rules. See [School reviews](reviews.md) for student review creation, review list filters and visibility rules. See [School lessons](school-lessons.md) for the paginated lesson list response and scheduling mutations.
+See [School settings](school-settings.md) for the settings payload and permission rules. See [School services](school-services.md) for the service catalog. See [School reviews](reviews.md) for student review creation, review list filters and visibility rules. See [School lessons](school-lessons.md) for the paginated lesson list response and scheduling mutations.
 
 ## Strefa kierowcy
 

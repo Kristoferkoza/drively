@@ -11,5 +11,6 @@ for module_name in (
     "staff",
     "vehicles",
     "reviews",
+    "services",
 ):
     import_module(f"{__name__}.{module_name}")

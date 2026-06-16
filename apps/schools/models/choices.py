@@ -57,6 +57,35 @@ class CourseOfferVariantType(models.TextChoices):
     REFRESHER = "REFRESHER", "Jazdy doszkalające"
 
 
+class SchoolServiceType(models.TextChoices):
+    DRIVING_HOURS = "DRIVING_HOURS", "Jazdy"
+    EXAM_CAR_RENTAL = "EXAM_CAR_RENTAL", "Pojazd na egzamin"
+    MEDICAL_EXAM = "MEDICAL_EXAM", "Badania lekarskie"
+    PSYCHOLOGICAL_EXAM = "PSYCHOLOGICAL_EXAM", "Badania psychologiczne"
+    FIRST_AID = "FIRST_AID", "Pierwsza pomoc"
+    E_LEARNING = "E_LEARNING", "E-learning"
+    MATERIALS = "MATERIALS", "Materiały"
+    VEHICLE_RENTAL = "VEHICLE_RENTAL", "Wypożyczenie pojazdu"
+    GEAR_RENTAL = "GEAR_RENTAL", "Wypożyczenie wyposażenia"
+    STORAGE = "STORAGE", "Przechowywanie"
+    ADMIN_FEE = "ADMIN_FEE", "Opłata organizacyjna"
+    OTHER = "OTHER", "Inna usługa"
+
+
+class SchoolServiceFulfillmentType(models.TextChoices):
+    MANUAL_FULFILLMENT = "MANUAL_FULFILLMENT", "Ręczna realizacja"
+    DRIVING_HOUR_BALANCE = "DRIVING_HOUR_BALANCE", "Saldo godzin jazdy"
+    SCHEDULED_APPOINTMENT = "SCHEDULED_APPOINTMENT", "Umówiony termin"
+    RENTAL_RESERVATION = "RENTAL_RESERVATION", "Rezerwacja wypożyczenia"
+    DOCUMENT_SERVICE = "DOCUMENT_SERVICE", "Obsługa dokumentu"
+    NONE = "NONE", "Bez realizacji"
+
+
+class SchoolServicePurchaseContext(models.TextChoices):
+    COURSE_ADDON = "COURSE_ADDON", "Dodatek do kursu"
+    STANDALONE = "STANDALONE", "Osobny zakup"
+
+
 class CourseDocumentType(models.TextChoices):
     PKK = "PKK", "Profil Kandydata na Kierowcę"
     MEDICAL_CERTIFICATE = "MEDICAL_CERTIFICATE", "Orzeczenie lekarskie"

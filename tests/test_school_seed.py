@@ -15,6 +15,9 @@ from apps.schools.models import (
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolReview,
+    SchoolService,
+    SchoolServicePurchaseContext,
+    SchoolServiceType,
     SchoolVehicle,
     VehicleTransmission,
 )
@@ -53,6 +56,9 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
         == active_schools.count()
     )
     assert active_offers.count() == 37
+    assert SchoolService.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+    ).count() >= 18
     assert (
         active_schools.filter(
             latitude__isnull=False,
@@ -111,6 +117,9 @@ def test_seed_school_course_offers_is_idempotent():
     first_vehicle_count = SchoolVehicle.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
     ).count()
+    first_service_count = SchoolService.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+    ).count()
     first_review_count = SchoolReview.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         status="PUBLIC",
@@ -135,6 +144,12 @@ def test_seed_school_course_offers_is_idempotent():
             school__registry_number__startswith=SEED_REGISTRY_PREFIX,
         ).count()
         == first_vehicle_count
+    )
+    assert (
+        SchoolService.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        ).count()
+        == first_service_count
     )
     assert (
         SchoolReview.objects.filter(
@@ -264,6 +279,21 @@ def test_seed_school_course_offers_adds_real_autowera_profile_without_synthetic_
     assert refresher_extra.max_quantity == 50
     assert refresher_extra.discount_rules == [{"minQuantity": 10, "unitPrice": 150}]
     assert refresher_extra.calculate_total_price(10) == 1500
+    refresher_service = autowera.services.get(name="Jazda doszkalająca B")
+    assert refresher_service.service_type == SchoolServiceType.DRIVING_HOURS
+    assert refresher_service.course_addon_price == 160
+    assert refresher_service.standalone_price == 190
+    assert refresher_service.available_as_course_addon
+    assert refresher_service.available_standalone
+    assert refresher_service.calculate_total_price(
+        10,
+        purchase_context=SchoolServicePurchaseContext.COURSE_ADDON,
+    ) == 1500
+    assert refresher_service.calculate_total_price(
+        10,
+        purchase_context=SchoolServicePurchaseContext.STANDALONE,
+    ) == 1800
+    assert autowera.services.get(name="Badania lekarskie u partnera").standalone_price == 250
     assert autowera.course_offers.get(category__code="B+E").practice_hours == 15
     assert set(
         SchoolVehicle.objects.filter(school=autowera, brand="Suzuki").values_list(
@@ -335,6 +365,23 @@ def test_seed_school_course_offers_adds_real_tarvo_profile_without_synthetic_met
     assert refresher_extra.calculate_total_price(10) == 1700
     assert b_offer.extras.get(name="Pakiet Wróć do jazdy").price == 1800
     assert b_offer.extras.get(name="Podstawienie auta na egzamin B automat").price == 300
+    tarvo_b_refresher = tarvo.services.get(name="Jazda doszkalająca B")
+    assert tarvo_b_refresher.course_addon_price == 180
+    assert tarvo_b_refresher.standalone_price == 180
+    assert tarvo_b_refresher.calculate_total_price(
+        10,
+        purchase_context=SchoolServicePurchaseContext.STANDALONE,
+    ) == 1700
+    tarvo_a_refresher = tarvo.services.get(name="Jazda doszkalająca A")
+    assert tarvo_a_refresher.course_addon_price == 180
+    assert tarvo_a_refresher.standalone_price == 200
+    assert tarvo_a_refresher.get_unit_price_for_quantity(
+        1,
+        purchase_context=SchoolServicePurchaseContext.STANDALONE,
+        has_school_course=True,
+    ) == 180
+    assert tarvo.services.get(name="Pakiet Wróć do jazdy").available_standalone
+    assert tarvo.services.get(name="Badania lekarskie TARVO").standalone_price == 0
 
     a_offer = tarvo.course_offers.get(category__code="A")
     assert a_offer.base_price == 4200

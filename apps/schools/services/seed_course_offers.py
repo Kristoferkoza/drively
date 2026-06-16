@@ -34,6 +34,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolCourseVariant,
     SchoolInstructor,
+    SchoolService,
     SchoolReview,
     SchoolReviewStatus,
     SchoolVehicle,
@@ -111,6 +112,17 @@ def load_categories() -> dict[str, LicenseCategory]:
             }
         )
     )
+    missing_codes.extend(
+        sorted(
+            {
+                category_code
+                for school_data in SCHOOLS
+                for service_data in school_data.get("services", [])
+                for category_code in service_data.get("categories", [])
+                if category_code not in categories
+            }
+        )
+    )
     if missing_codes:
         raise CommandError(
             "Missing license categories: "
@@ -178,6 +190,7 @@ def upsert_school_assets(
             extras_data=offer_data.get("extras"),
         )
 
+    upsert_school_services(school, school_data.get("services", []), categories)
     upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
     if school_data.get("seed_reviews", True):
@@ -337,6 +350,55 @@ def extras_for_category(category_code: str) -> list[dict[str, Any]]:
     if category_code == "TRAM":
         return [*COMMON_EXTRAS, *TRAM_EXTRAS]
     return [*COMMON_EXTRAS, *CAR_EXTRAS]
+
+
+def upsert_school_services(
+    school: DrivingSchool,
+    services_data: list[dict[str, Any]],
+    categories: dict[str, LicenseCategory],
+) -> None:
+    seen_ids = []
+    for service_data in services_data:
+        service_object, _ = SchoolService.objects.update_or_create(
+            school=school,
+            name=service_data["name"],
+            defaults={
+                "description": service_data.get("description", ""),
+                "service_type": service_data.get("service_type", "OTHER"),
+                "fulfillment_type": service_data.get(
+                    "fulfillment_type",
+                    "MANUAL_FULFILLMENT",
+                ),
+                "course_addon_price": service_data.get("course_addon_price", 0),
+                "standalone_price": service_data.get("standalone_price", 0),
+                "unit_label": service_data.get("unit_label", "szt."),
+                "min_quantity": service_data.get("min_quantity", 1),
+                "max_quantity": service_data.get("max_quantity", 1),
+                "course_addon_discount_rules": service_data.get(
+                    "course_addon_discount_rules",
+                    [],
+                ),
+                "standalone_discount_rules": service_data.get(
+                    "standalone_discount_rules",
+                    [],
+                ),
+                "available_as_course_addon": service_data.get(
+                    "available_as_course_addon",
+                    False,
+                ),
+                "available_standalone": service_data.get("available_standalone", True),
+                "is_active": service_data.get("is_active", True),
+                "sort_order": service_data.get("sort_order", 0),
+            },
+        )
+        service_object.categories.set(
+            categories[category_code] for category_code in service_data.get("categories", [])
+        )
+        seen_ids.append(service_object.id)
+
+    if services_data:
+        school.services.exclude(id__in=seen_ids).delete()
+
 
 
 def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]]) -> None:

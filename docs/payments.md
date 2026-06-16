@@ -426,3 +426,7 @@ Domyślne polityki seedowane w migracji i seedzie demo:
 Domyślna polityka demo ma kod `demo-provider-fee-default` i stawkę `1,2%`. Opłata operatora nie jest prowizją Drively i nie zwiększa kwoty brutto płaconej przez użytkownika. `seller_amount` nadal oznacza część należną sprzedawcy po prowizji Drively, a `providerNetAmount` w widokach rozliczeń pokazuje kwotę po dodatkowym koszcie operatora. Dzięki temu możemy osobno raportować przychód Drively, część sprzedawcy i techniczny koszt PSP.
 
 Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc nie tworzy dodatkowego podziału przychodu z zewnętrznymi autorami. Aktualny panel finansów szkoły pokazuje snapshot prowizji, opłatę operatora, kwotę należną sprzedawcy i providerowy agregat konta sprzedającego. Zwroty odejmują korekty od agregatu sprzedawcy, a zaakceptowana reklamacja zwrotowa może utworzyć taki demo-zwrot i wysłać powiadomienie platformowe do użytkownika. Do kolejnych etapów zostają panel autora, powiadomienia o innych zdarzeniach płatniczych i pełna synchronizacja settlementów operatora.
+
+## Katalog usług szkoły a płatności
+
+Backend ma już model `SchoolService`, który opisuje usługi możliwe do kupienia jako dodatki do kursu albo poza kursem. Ten patch nie tworzy jeszcze checkoutu standalone ani salda godzin jazdy. Kolejne kroki powinny podłączyć `SchoolService` do koszyka, zamówień i `PaymentCheckoutSession`, zamiast rozszerzać stary `SchoolCourseExtra` o zakupy poza kursem.

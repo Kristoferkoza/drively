@@ -22,6 +22,7 @@ School domain models live in `apps/schools/models/` and are grouped by domain:
 
 - `schools.py` keeps the root driving school model and join-code generation,
 - `offers.py`, `enrollments.py`, `lessons.py`, `documents.py`, `exams.py`, and `payments.py` keep course lifecycle models,
+- `services.py` keeps standalone and course-add-on school services such as refresher driving hours, medical exams, exam vehicle rental and equipment rental,
 - `staff.py`, `availability.py`, and `vehicles.py` keep operational panel resources,
 - `reviews.py` and `announcements.py` keep public/community-facing records; reviews can be tied to student course enrollments and use `PUBLIC`, `PENDING` and `HIDDEN` statuses, with school APIs kept read-only for visibility,
 - `choices.py` and `utils.py` keep shared enums and migration-safe helper callables.
@@ -34,6 +35,7 @@ School admin registrations are split by domain under `apps/schools/admin/`:
 
 - `schools.py` keeps driving school and announcement admin configuration,
 - `courses.py` keeps course offers, enrollments, readiness status and payments,
+- `services.py` keeps the school service catalog admin,
 - `lessons.py` keeps driving lessons and instructor availability slots,
 - `documents.py`, `exams.py`, `staff.py`, `vehicles.py` and `reviews.py` keep their matching operational resources.
 
@@ -49,6 +51,7 @@ Examples:
 - `api/vehicles.py`
 - `api/availability.py`
 - `api/finances.py`
+- `api/services.py`
 - `api/documents.py`
 - `api/exams.py`
 
@@ -246,3 +249,7 @@ Import service functions from `apps.theory.services` in views, tests and demo se
 ## Strefa kierowcy
 
 The `apps.driver_zone` app owns the moderated driver-zone content model and API. Keep read models in selectors, HTTP orchestration in views and submission/rate-limit checks in services. Keep demo seed orchestration in `apps/common/demo_seed/driver_zone.py`, static post fixtures in `apps/common/demo_seed/driver_zone_post_data/` and tag labels in `apps/common/demo_seed/driver_zone_tags.py`. Job-offer-specific fields stay on `DriverZonePost` as optional structured columns because the module still exposes one shared post model across content kinds. User-specific state belongs in dedicated models such as `DriverZoneSavedEducationalMaterial`, `DriverZoneCompletedEducationalMaterial`, `DriverZoneEducationalMaterialRating` and `DriverZoneSavedJobOffer` instead of adding per-user state to `DriverZonePost`. Keep rating aggregates on `DriverZonePost` only as denormalized read fields updated by the rating service.
+
+### School service catalog
+
+School services are documented in [School services](school-services.md). Keep service catalog models in `apps/schools/models/services.py`, API orchestration in `apps/schools/api/services.py` and request/response DTOs in `apps/schools/serializers/services.py`. Do not grow course-offer serializers with standalone purchase fields; the old `SchoolCourseExtra` remains scoped to the current course checkout until it is migrated to the service catalog in a later patch.
