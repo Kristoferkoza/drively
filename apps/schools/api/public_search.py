@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -6,7 +7,7 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import DrivingSchool
+from ..models import DrivingSchool, SchoolService
 from ..selectors.course_offers import active_course_offers
 from ..selectors.public_search import (
     get_public_driving_school_detail_queryset,
@@ -85,6 +86,16 @@ class PublicCourseOfferDetailView(generics.RetrieveAPIView):
         return active_course_offers().prefetch_related(
             "extras",
             "school__instructors",
+            Prefetch(
+                "school__services",
+                queryset=SchoolService.objects.filter(
+                    is_active=True,
+                    available_as_course_addon=True,
+                )
+                .prefetch_related("categories")
+                .order_by("sort_order", "name"),
+                to_attr="prefetched_public_course_addon_services",
+            ),
         )
 
     def get_serializer_context(self):

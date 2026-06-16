@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from apps.licensing.services import build_eligibility
 
-from ...models import DrivingSchool
+from ...models import DrivingSchool, SchoolService
 from ..course_offers import active_course_offers
 from ..pass_rate import (
     annotate_practical_exam_pass_rate,
@@ -114,6 +114,16 @@ def get_public_driving_school_detail_queryset():
     return annotate_practical_exam_pass_rate(
         DrivingSchool.objects.filter(is_active=True)
     ).prefetch_related(
+        Prefetch(
+            "services",
+            queryset=SchoolService.objects.filter(
+                is_active=True,
+                available_standalone=True,
+            )
+            .prefetch_related("categories")
+            .order_by("sort_order", "name"),
+            to_attr="prefetched_public_standalone_services",
+        ),
         "course_offers__category",
         "course_offers__variants",
         "instructors",

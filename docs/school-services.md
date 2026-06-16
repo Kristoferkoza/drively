@@ -11,7 +11,7 @@ Dotychczasowy `SchoolCourseExtra` jest dodatkiem do konkretnej oferty kursu. To 
 - dostępna w obu miejscach z inną ceną,
 - usługą organizacyjną, która nie tworzy kursu ani godzin praktyki.
 
-`SchoolService` opisuje taki produkt niezależnie od kursu. W kolejnych patchach checkout kursu i publiczny profil szkoły będą mogły korzystać z tego katalogu.
+`SchoolService` opisuje taki produkt niezależnie od kursu. Publiczny profil szkoły i publiczne szczegóły oferty kursu korzystają już z tego katalogu do prezentowania usług. Checkout kursu nadal używa historycznego `SchoolCourseExtra`, dopóki nie zostanie przeniesiony na nowy katalog w osobnym patchu.
 
 ## Widoczność i ceny
 
@@ -77,6 +77,30 @@ Techniczny enum `SchoolServiceType` obejmuje więcej przypadków niż obecny UI,
 - `MANUAL_FULFILLMENT` - szkoła realizuje usługę ręcznie,
 - `NONE` - pozycja informacyjna lub archiwalna.
 
+## API publiczne
+
+Publiczny profil szkoły zwraca aktywne usługi dostępne jako osobny zakup:
+
+```text
+GET /api/v1/schools/public/<school_uuid>/
+```
+
+Pole `standaloneServices` zawiera usługi z `available_standalone=true`, ceną `standalone_price` i regułami `standalone_discount_rules`. Usługi nieaktywne oraz dostępne wyłącznie jako dodatek do kursu nie są zwracane w tej liście.
+
+Publiczne szczegóły oferty kursu zwracają aktywne usługi katalogowe dostępne jako dodatki do tej konkretnej kategorii prawa jazdy:
+
+```text
+GET /api/v1/schools/course-offers/<course_uuid>/
+```
+
+Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, ceną `course_addon_price` i regułami `course_addon_discount_rules`. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` nadal jest zwracane osobno i pozostaje źródłem danych dla obecnego checkoutu kursu.
+
+Publiczny serializer usług zwraca:
+
+```text
+uuid, name, description, serviceType, fulfillmentType, categories, price, unitLabel, minQuantity, maxQuantity, discountRules, availableAsCourseAddon, availableStandalone
+```
+
 ## API panelu szkoły
 
 Katalog usług korzysta z uprawnień cennika szkoły.
@@ -107,4 +131,4 @@ Odczyt wymaga `canViewPricing`, a zapis `canManagePricing`. Usunięcie i dezakty
 - zimowanie motocykla,
 - nieaktywną usługę testową.
 
-W kolejnych patchach katalog zostanie podłączony do publicznego profilu szkoły, checkoutu standalone i salda godzin jazdy.
+Katalog jest już podłączony do publicznego profilu szkoły i szczegółów oferty kursu. W kolejnych patchach zostaną dodane frontendowe widoki zarządzania usługami, checkout standalone oraz saldo godzin jazdy.

@@ -6,6 +6,9 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
     SchoolInstructor,
+    SchoolService,
+    SchoolServiceFulfillmentType,
+    SchoolServiceType,
     SchoolVehicle,
 )
 
@@ -42,6 +45,33 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
         categories=["B"],
         rating=4.9,
     )
+    service_addon = SchoolService.objects.create(
+        school=school,
+        name="Jazda doszkalająca z katalogu",
+        description="Usługa z nowego katalogu usług szkoły.",
+        service_type=SchoolServiceType.DRIVING_HOURS,
+        fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+        course_addon_price=170,
+        standalone_price=200,
+        unit_label="godz.",
+        max_quantity=20,
+        course_addon_discount_rules=[{"minQuantity": 10, "unitPrice": 160}],
+        standalone_discount_rules=[{"minQuantity": 10, "unitPrice": 190}],
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    service_addon.categories.add(category_b)
+    standalone_only_service = SchoolService.objects.create(
+        school=school,
+        name="Badania lekarskie",
+        description="Osobna usługa niewidoczna jako dodatek do kursu.",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        standalone_price=250,
+        available_as_course_addon=False,
+        available_standalone=True,
+    )
+    standalone_only_service.categories.add(category_b)
     SchoolVehicle.objects.create(
         school=school,
         brand="Toyota",
@@ -57,6 +87,23 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     assert response.data["requirements"]["minAgeYears"] == 17
     assert response.data["requirements"]["requiresMedicalCertificate"] is True
     assert response.data["instructors"][0]["name"] == "Anna Instruktor"
+    assert response.data["serviceAddons"] == [
+        {
+            "uuid": str(service_addon.uuid),
+            "name": "Jazda doszkalająca z katalogu",
+            "description": "Usługa z nowego katalogu usług szkoły.",
+            "serviceType": SchoolServiceType.DRIVING_HOURS,
+            "fulfillmentType": SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+            "categories": ["B"],
+            "price": 170,
+            "unitLabel": "godz.",
+            "minQuantity": 1,
+            "maxQuantity": 20,
+            "discountRules": [{"minQuantity": 10, "unitPrice": 160}],
+            "availableAsCourseAddon": True,
+            "availableStandalone": True,
+        }
+    ]
     assert response.data["courseExtras"] == [
         {
             "uuid": str(extra.uuid),

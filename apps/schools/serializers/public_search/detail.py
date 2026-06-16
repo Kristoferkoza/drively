@@ -10,6 +10,7 @@ from ..common import (
 from .common import build_public_school_location
 from .list import PublicCourseOfferPreviewSerializer
 from .reviews import PublicReviewSerializer
+from .services import PublicSchoolServiceSerializer
 
 
 class PublicInstructorSerializer(serializers.ModelSerializer):
@@ -51,6 +52,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     vehicles = serializers.SerializerMethodField()
     reviews = serializers.SerializerMethodField()
     courses = serializers.SerializerMethodField()
+    standaloneServices = serializers.SerializerMethodField()
     registryNumber = serializers.CharField(source="registry_number", allow_blank=True)
     registryAuthority = serializers.CharField(
         source="registry_authority", allow_blank=True
@@ -82,6 +84,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "vehicles",
             "reviews",
             "courses",
+            "standaloneServices",
             "registryNumber",
             "registryAuthority",
             "registryVerifiedAt",
@@ -134,9 +137,23 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             context=self.context,
         ).data
 
+    def get_standaloneServices(self, school):
+        services = getattr(school, "prefetched_public_standalone_services", None)
+        if services is None:
+            services = school.services.filter(
+                is_active=True,
+                available_standalone=True,
+            ).prefetch_related("categories").order_by("sort_order", "name")
+        return PublicSchoolServiceSerializer(
+            services,
+            many=True,
+            context=self.context,
+        ).data
+
 
 __all__ = [
     "PublicDrivingSchoolDetailSerializer",
     "PublicInstructorSerializer",
+    "PublicSchoolServiceSerializer",
     "PublicVehicleSerializer",
 ]
