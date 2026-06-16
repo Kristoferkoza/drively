@@ -89,4 +89,9 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "\nStrefa kierowcy receives demo legal updates, educational materials "
         "and job offers."
     )
+    stdout.write(
+        "\nAUTOWERA receives central course payment scenarios: successful "
+        "payments, failed payment, pending retry, 3-D Secure action, refunds, "
+        "complaints and provider-managed payouts."
+    )
     stdout.write("\nRun again any time to reset demo users and their progress.")

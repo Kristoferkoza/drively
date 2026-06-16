@@ -371,6 +371,8 @@ Domyślna prowizja platformy od zapisu na kurs wynosi `1,5%`, a domyślna opłat
 
 Dzięki temu późniejsza zmiana polityki prowizji albo opłaty operatora nie zmieni historycznych rozliczeń. Panel finansów szkoły czyta powiązaną sesję checkoutu po `provider_reference` i pokazuje osobno kwotę brutto, prowizję Drively, opłatę operatora oraz kwotę należną sprzedawcy. Dla starszych płatności bez centralnej sesji checkoutu kwota należna szkole jest równa kwocie płatności, a prowizja i opłata operatora wynoszą `0`.
 
+`seed_demo_data` tworzy dla AUTOWERA pełniejszy przekrój płatności kursowych: udane checkouty dla opłaconych kursów, odrzuconą płatność pierwszego kursu, oczekujące ponowienie, dopłatę wymagającą działania 3-D Secure, częściowy zwrot za niewykorzystane jazdy doszkalające, oczekujący zwrot do ręcznej weryfikacji oraz reklamacje typu `REFUND_REQUEST` i `INVOICE_REQUEST`. `CoursePayment` nadal pozostaje prostą projekcją ze statusami `SUCCEEDED` / `FAILED`; oczekiwanie, ponowienia i korekty mieszkają w centralnym module płatności.
+
 Każdy nowy checkout zapisu na kurs jest przypisany do konta sprzedającego szkoły (`PaymentSellerAccount` z `source_type = school`). Konto przechowuje demo identyfikator konta operatora, status onboardingu i model `PROVIDER_SPLIT`, żeby od początku komunikować, że środki szkoły rozdziela operator płatności, a nie Drively. Panel finansów pokazuje sprzedaż brutto, prowizję Drively, opłatę operatora, kwotę należną szkole i providerowe statusy rozliczeń bez wniosku o wypłatę z Drively.
 
 ## Strefa kierowcy
@@ -393,7 +395,7 @@ Serializer postów zwraca pola:
 
 Konto sprzedawcy przechowuje też `provider`, `provider_account_id`, `onboarding_status`, `settlement_model` i flagę `payouts_managed_by_provider`. Dla szkół i autorów ustawiamy model `PROVIDER_SPLIT`: operator płatności rozdziela środki między sprzedawcę i Drively, więc Drively nie przyjmuje pieniędzy sprzedawcy na własny rachunek.
 
-`PaymentPayout` zapisuje providerowe rozliczenie za okres: kwotę brutto, prowizję platformy, opłatę operatora, kwotę należną sprzedawcy i kwotę rozliczoną przez operatora. Rekord jest lokalną kopią/statusowym snapshotem z operatora, a nie wnioskiem szkoły o wypłatę z Drively.
+`PaymentPayout` zapisuje providerowe rozliczenie za okres: kwotę brutto, prowizję platformy, opłatę operatora, kwotę należną sprzedawcy i kwotę rozliczoną przez operatora. Rekord jest lokalną kopią/statusowym snapshotem z operatora, a nie wnioskiem szkoły o wypłatę z Drively. Demo seed AUTOWERA tworzy jedną zamkniętą paczkę `PAID` oraz jedną nadchodzącą paczkę `PENDING`, żeby panel finansów miał zarówno rozliczoną historię, jak i kwoty oczekujące po stronie operatora.
 
 Panel szkoły ma osobny widok rozliczeń korzystający z endpointu `GET /api/v1/schools/memberships/<school_uuid>/finances/settlement/`. Widok pokazuje providerowe rozliczenia, transakcje składające się na saldo, status onboardingu konta operatora i rozbicie: rozliczone przez operatora, zaplanowane przez operatora oraz oczekujące po stronie operatora po odjęciu opłaty operatora. Nie ma endpointu wniosku o wypłatę z Drively.
 

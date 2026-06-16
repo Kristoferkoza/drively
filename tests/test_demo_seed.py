@@ -34,6 +34,22 @@ from apps.common.demo_seed.theory import (
     pick_demo_questions,
 )
 from apps.common.demo_seed.users import create_demo_users, reset_demo_users
+from apps.payments.choices import (
+    CheckoutSessionStatus,
+    PaymentComplaintStatus,
+    PaymentOrderStatus,
+    PaymentPayoutStatus,
+    PaymentRefundStatus,
+    PaymentTransactionStatus,
+)
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentComplaint,
+    PaymentOrder,
+    PaymentPayout,
+    PaymentRefund,
+    PaymentTransaction,
+)
 from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
@@ -305,6 +321,112 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() == 7
 
 
+def test_demo_school_data_seeds_course_payment_scenarios():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    enrollment_uuids = set(
+        CourseEnrollment.objects.filter(school=school).values_list("uuid", flat=True)
+    )
+    course_offer_uuids = set(
+        CourseEnrollment.objects.filter(school=school).values_list(
+            "course_offer__uuid",
+            flat=True,
+        )
+    )
+    sessions = PaymentCheckoutSession.objects.filter(
+        metadata__coursePaymentSeed=True,
+    )
+
+    assert sessions.count() == 9
+    assert sessions.filter(status=CheckoutSessionStatus.SUCCEEDED).count() == 6
+    assert sessions.filter(status=CheckoutSessionStatus.FAILED).count() == 1
+    assert sessions.filter(status=CheckoutSessionStatus.PENDING).count() == 1
+    assert sessions.filter(status=CheckoutSessionStatus.REQUIRES_ACTION).count() == 1
+    assert PaymentOrder.objects.filter(
+        checkout_session__metadata__coursePaymentSeed=True,
+    ).count() == 9
+    assert PaymentTransaction.objects.filter(
+        checkout_session__metadata__coursePaymentSeed=True,
+        status=PaymentTransactionStatus.SUCCEEDED,
+    ).count() == 6
+    assert PaymentTransaction.objects.filter(
+        checkout_session__metadata__coursePaymentSeed=True,
+        status=PaymentTransactionStatus.FAILED,
+    ).count() == 1
+
+    enrolled_checkout = sessions.get(
+        user__email=ENROLLED_USER_EMAIL,
+        source_type="course_enrollment",
+    )
+    assert enrolled_checkout.status == CheckoutSessionStatus.FAILED
+    assert enrolled_checkout.order.status == PaymentOrderStatus.FAILED
+    assert enrolled_checkout.failure_reason
+    assert sessions.filter(
+        user__email=ENROLLED_USER_EMAIL,
+        source_type="course_enrollment_retry",
+        status=CheckoutSessionStatus.PENDING,
+    ).exists()
+
+    paperwork_adjustment = sessions.get(
+        user__email=PAPERWORK_USER_EMAIL,
+        source_type="course_enrollment_adjustment",
+    )
+    assert paperwork_adjustment.status == CheckoutSessionStatus.REQUIRES_ACTION
+    assert paperwork_adjustment.amount == 500
+    assert paperwork_adjustment.source_id in {str(uuid) for uuid in enrollment_uuids}
+
+    primary_source_ids = set(
+        sessions.filter(source_type="course_enrollment").values_list(
+            "source_id",
+            flat=True,
+        )
+    )
+    assert primary_source_ids == {str(uuid) for uuid in course_offer_uuids}
+
+    partial_refund = PaymentRefund.objects.get(
+        provider_reference__endswith="REFUND-PARTIAL",
+    )
+    assert partial_refund.status == PaymentRefundStatus.SUCCEEDED
+    assert partial_refund.checkout_session.user.email == FAILED_EXAM_USER_EMAIL
+    assert partial_refund.checkout_session.order.status == (
+        PaymentOrderStatus.PARTIALLY_REFUNDED
+    )
+
+    pending_refund = PaymentRefund.objects.get(
+        provider_reference__endswith="REFUND-PENDING",
+    )
+    assert pending_refund.status == PaymentRefundStatus.PENDING
+    assert pending_refund.checkout_session.user.email == EXAM_READY_USER_EMAIL
+
+    assert PaymentComplaint.objects.filter(
+        metadata__coursePaymentSeed=True,
+        status=PaymentComplaintStatus.RESOLVED,
+    ).count() == 1
+    assert PaymentComplaint.objects.filter(
+        metadata__coursePaymentSeed=True,
+        status=PaymentComplaintStatus.IN_REVIEW,
+    ).count() == 1
+    assert PaymentComplaint.objects.filter(
+        metadata__coursePaymentSeed=True,
+        status=PaymentComplaintStatus.NEW,
+    ).count() == 1
+
+    assert PaymentPayout.objects.filter(
+        seller_account__source_id=str(school.uuid),
+        metadata__coursePaymentSeed=True,
+        status=PaymentPayoutStatus.PAID,
+    ).count() == 1
+    assert PaymentPayout.objects.filter(
+        seller_account__source_id=str(school.uuid),
+        metadata__coursePaymentSeed=True,
+        status=PaymentPayoutStatus.PENDING,
+    ).count() == 1
+
+
 def test_demo_school_data_seeds_document_and_exam_readiness_states():
     users = create_users()
     now = timezone.now()
@@ -413,6 +535,24 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
             enrollment__school=school,
             enrollment__user__email__in=DEMO_EMAILS,
         ).count(),
+        "course_payment_checkouts": PaymentCheckoutSession.objects.filter(
+            metadata__coursePaymentSeed=True,
+        ).count(),
+        "course_payment_orders": PaymentOrder.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+        ).count(),
+        "course_payment_transactions": PaymentTransaction.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+        ).count(),
+        "course_payment_refunds": PaymentRefund.objects.filter(
+            metadata__coursePaymentSeed=True,
+        ).count(),
+        "course_payment_complaints": PaymentComplaint.objects.filter(
+            metadata__coursePaymentSeed=True,
+        ).count(),
+        "course_payment_payouts": PaymentPayout.objects.filter(
+            metadata__coursePaymentSeed=True,
+        ).count(),
     }
 
     create_demo_school_data(
@@ -466,6 +606,34 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
             enrollment__user__email__in=DEMO_EMAILS,
         ).count()
         == first_counts["exams"]
+    )
+    assert (
+        PaymentCheckoutSession.objects.filter(metadata__coursePaymentSeed=True).count()
+        == first_counts["course_payment_checkouts"]
+    )
+    assert (
+        PaymentOrder.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+        ).count()
+        == first_counts["course_payment_orders"]
+    )
+    assert (
+        PaymentTransaction.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+        ).count()
+        == first_counts["course_payment_transactions"]
+    )
+    assert (
+        PaymentRefund.objects.filter(metadata__coursePaymentSeed=True).count()
+        == first_counts["course_payment_refunds"]
+    )
+    assert (
+        PaymentComplaint.objects.filter(metadata__coursePaymentSeed=True).count()
+        == first_counts["course_payment_complaints"]
+    )
+    assert (
+        PaymentPayout.objects.filter(metadata__coursePaymentSeed=True).count()
+        == first_counts["course_payment_payouts"]
     )
     assert_deprecated_schools_are_absent()
 
