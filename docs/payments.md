@@ -20,7 +20,7 @@ Wdrożony frontend obejmuje:
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu i prezentację subskrypcji wygasłych po końcu opłaconego okresu,
 11. panel finansów szkoły z agregatem konta rozliczeniowego szkoły: kwota oczekująca, zaplanowane wypłaty, ostatnia wypłata, prowizja Drively i koszt obsługi płatności,
 12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat i transakcjami rozliczeniowymi,
-13. dedykowaną stronę `/platnosci/cennik` z sekcjami `#teoria` i `#premium`, która agreguje subskrypcję teorii, Drively Premium i przyszłe płatne moduły,
+13. dedykowaną stronę `/platnosci/cennik` z przyjaznym cennikiem dla planów teorii i Drively Premium,
 14. wspólny komponent `PaymentCheckoutButton` używany przez pojedyncze płatne materiały oraz wspólne helpery checkoutu używane przez selektor planów teorii/Premium,
 15. pojedynczy checkbox zgód checkoutu dla zaznaczonego planu subskrypcji albo materiału cyfrowego,
 16. klucze idempotencji generowane po stronie przycisku checkoutu i przekazywane przez route handler do backendu,
@@ -44,7 +44,7 @@ Wdrożony frontend obejmuje:
 34. podział staffowego widoku `/platnosci/operacje` na metryki, kartę progów i karty sekcji w `src/app/(dashboard)/platnosci/operacje/components/payment-operations/*`,
 35. biznesowe etykiety rozliczeń szkoły współdzielone przez panel finansów i stronę rozliczeń w `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts`.
 
-Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Wybór planów teorii i Premium jest dostępny na dedykowanej stronie `/platnosci/cennik`. Sekcje `#teoria` i `#premium` mają własne identyfikatory, więc paywalle mogą prowadzić użytkownika bezpośrednio do odpowiedniego produktu. Strona `/teoria` pokazuje już tylko stan dostępu, darmowy limit i CTA do cennika, a nie pełny checkout. Selektor planów nadal używa jednej zgody checkoutu i jednego pola kodu promocyjnego dla aktualnie zaznaczonej ceny. Siatka planów dopasowuje szerokość do liczby cen, więc 2 plany Premium nie rozciągają się sztucznie do układu czterokolumnowego używanego przez pełny zestaw planów teorii. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
+Realny operator, realne PDF-y faktur, powiadomienia zależne od realnych odnowień i settlementów, panel autora, automatyczne alerty monitoringu i synchronizacja realnych settlementów operatora pozostają do wdrożenia. Obecne odświeżanie statusu korzysta z ponownego pobrania sesji z backendu, dzięki czemu może pokazać wynik demo-webhooka albo backendowe wygaśnięcie checkoutu bez ręcznego reloadu. Backend potrafi też wygasić subskrypcję po końcu opłaconego okresu, a profil pokazuje taki okres jako zakończony zamiast sugerować automatyczny zwrot. Profil rozróżnia również dostępy kupione od ręcznych grantów, promocji i grantów obsługi klienta zwróconych przez API. Wybór planów teorii i Premium jest dostępny na dedykowanej stronie `/platnosci/cennik`. Sekcje `#teoria` i `#premium` mają własne identyfikatory, więc przyciski z blokad dostępu mogą od razu przewinąć użytkownika do właściwej oferty. Strona `/teoria` pokazuje już tylko stan dostępu, darmowy limit i CTA do cennika, a nie pełny checkout. Cennik nie pokazuje dodatkowej karty nawigacyjnej nad planami - użytkownik od razu widzi dostępne oferty i wybiera kartę planu. Selektor planów nadal używa jednej zgody checkoutu i jednego pola kodu promocyjnego dla aktualnie zaznaczonej ceny. Siatka planów dopasowuje szerokość do liczby cen, więc 2 plany Premium nie rozciągają się sztucznie do układu czterokolumnowego używanego przez pełny zestaw planów teorii. Użytkownik może też wpisać samodzielny kod bonusowy w profilu płatności, gdy kampania nie wymaga tworzenia checkoutu.
 
 ## Schematy płatności
 
@@ -141,26 +141,25 @@ Przykładowe kody seeda backendowego do prezentacji:
 
 Dashboard `/teoria` pobiera tylko podsumowanie dostępu z centralnego API płatności. Karta `TheoryAccessCard` pokazuje stan subskrypcji, darmowy limit i CTA prowadzące do odpowiedniej sekcji `/platnosci/cennik`.
 
-Strona `/platnosci/cennik#teoria` pokazuje:
+Sekcja teorii na `/platnosci/cennik#teoria` pokazuje:
 
-- status aktywnego dostępu do teorii,
+- informację, jeśli użytkownik ma już aktywny dostęp do teorii,
 - plany teorii: 2 tygodnie za 10 PLN, miesiąc za 15 PLN, 3 miesiące za 30 PLN i rok za 75 PLN,
 - wybór planu kliknięciem w kartę,
-- wspólny panel zgód, kodu promocyjnego i checkoutu dla zaznaczonego planu.
+- jeden prosty panel zgód, kodu promocyjnego i płatności dla zaznaczonego planu.
 
 `TheoryQuickModesSection` korzysta z backendowego `access` i blokuje szybkie tryby, gdy użytkownik nie ma subskrypcji. Egzamin próbny zostaje dostępny tylko wtedy, gdy backend zwróci `canCreateExamSession=true`. `TheoryCategoriesSection` pokazuje paywall zamiast linków do kategorii, gdy użytkownik nie ma dostępu do teorii.
 
 ## Drively Premium
 
-Sekcja `/platnosci/cennik#premium` korzysta z tego samego katalogu produktów i pokazuje:
+Sekcja Premium na `/platnosci/cennik#premium` pokazuje:
 
-- status aktywnego Premium,
-- plany premium miesięczny i roczny,
-- status aktywnego Premium,
+- informację, jeśli użytkownik ma już aktywny dostęp Premium,
+- plan miesięczny i roczny,
 - wybór planu kliknięciem w kartę,
-- wspólny panel zgód, kodu promocyjnego i checkoutu dla zaznaczonego planu.
+- jeden prosty panel zgód, kodu promocyjnego i płatności dla zaznaczonego planu.
 
-Premium technicznie pozostaje uprawnieniem backendowym. Frontend nie zakłada dostępu samodzielnie, tylko prezentuje dane zwrócone z centralnego API płatności. Pakiet premium obejmuje wyłącznie materiały i pakiety należące do Drively, więc UI nie pokazuje dodatkowego revenue share dla zewnętrznych autorów.
+Pakiet Premium obejmuje teorię oraz materiały edukacyjne należące do Drively. Frontend prezentuje dostęp zwrócony przez API płatności i nie pokazuje użytkownikowi szczegółów rozliczeniowych przeznaczonych dla widoków staffowych.
 
 ## Strefa kierowcy
 

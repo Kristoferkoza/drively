@@ -186,12 +186,12 @@ export const PlanCheckoutSelector = ({
 
     const startCheckout = () => {
         if (!selectedPrice) {
-            setError('Wybierz plan przed przejściem do płatności.');
+            setError('Wybierz plan, który chcesz kupić.');
             return;
         }
         if (!hasAcceptedConsents) {
             setError(
-                'Zaakceptuj wymagane zgody przed przejściem do płatności.',
+                'Zaakceptuj regulamin i zasady płatności, aby kontynuować.',
             );
             return;
         }
@@ -219,7 +219,10 @@ export const PlanCheckoutSelector = ({
             const data = await response.json().catch(() => null);
             if (!response.ok || !data?.checkoutUrl) {
                 idempotencyKeyRef.current = null;
-                setError(data?.message || 'Nie udało się utworzyć płatności.');
+                setError(
+                    data?.message ||
+                        'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.',
+                );
                 return;
             }
 
@@ -341,13 +344,14 @@ export const PlanCheckoutSelector = ({
                                 })}
                             </p>
                             <p className="text-muted-foreground text-sm">
-                                Zgodę akceptujesz raz, a kod promocyjny jest
-                                sprawdzany dla aktualnie zaznaczonego planu.
+                                W następnym kroku bezpiecznie przejdziesz do
+                                płatności. Kod promocyjny możesz sprawdzić
+                                przed zakupem.
                             </p>
                         </div>
                     ) : (
                         <p className="text-muted-foreground text-sm">
-                            Wybierz plan powyżej, aby przejść do płatności.
+                            Zaznacz plan powyżej, aby kontynuować.
                         </p>
                     )}
                 </div>
@@ -386,7 +390,7 @@ export const PlanCheckoutSelector = ({
                         onClick={startCheckout}
                     >
                         {isCheckoutPending
-                            ? 'Przekierowuję...'
+                            ? 'Otwieram płatność...'
                             : buttonLabel}
                         <CreditCard
                             className="size-4 shrink-0"

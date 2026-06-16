@@ -44,7 +44,7 @@ export const PricingSection = ({
 
                     {isActive && (
                         <Badge variant="success" className="self-start">
-                            Aktywny dostęp
+                            Masz już dostęp
                         </Badge>
                     )}
                 </div>

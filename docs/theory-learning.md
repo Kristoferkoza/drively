@@ -133,4 +133,4 @@ Videos are rendered through the native `<video>` element, so they do not need `n
 
 ## Plany i Premium
 
-Strona `/teoria` pokazuje backendowe podsumowanie dostępu, darmowy limit egzaminu próbnego i CTA do cennika, ale nie renderuje już pełnego checkoutu. Subskrypcja teorii jest dostępna w sekcji `/platnosci/cennik#teoria`, a Drively Premium w `/platnosci/cennik#premium`. Selektor planów pozostaje wspólny dla produktów płatniczych, ma jeden checkbox zgód i jedno pole kodu promocyjnego dla zaznaczonej ceny oraz dopasowuje siatkę do liczby planów.
+Strona `/teoria` pokazuje podsumowanie dostępu, darmowy limit egzaminu próbnego i przyciski prowadzące do cennika, ale nie renderuje już pełnego checkoutu. Subskrypcja teorii jest dostępna w sekcji `/platnosci/cennik#teoria`, a Drively Premium w `/platnosci/cennik#premium`. Cennik od razu pokazuje oferty, bez dodatkowej karty wyboru zakresu, a selektor planów ma jeden checkbox zgód i jedno pole kodu promocyjnego dla zaznaczonej ceny.
