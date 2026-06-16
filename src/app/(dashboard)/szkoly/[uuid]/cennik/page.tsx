@@ -1,6 +1,9 @@
-import { BookOpen } from 'lucide-react';
+import Link from 'next/link';
+
+import { BookOpen, PackagePlus } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { schoolRoutes } from '@/lib/routes';
@@ -32,13 +35,28 @@ export default async function PricingPage({
                 })}
                 backLinkText="Wróć do strony głównej"
             >
-                {canManagePricing && (
-                    <CourseOfferDialog
-                        schoolUuid={uuid}
-                        triggerLabel="Nowa oferta"
-                        categories={categories}
-                    />
-                )}
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                        <Link
+                            href={schoolRoutes.services.format({
+                                schoolUuid: uuid,
+                            })}
+                        >
+                            <PackagePlus
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Usługi dodatkowe
+                        </Link>
+                    </Button>
+                    {canManagePricing && (
+                        <CourseOfferDialog
+                            schoolUuid={uuid}
+                            triggerLabel="Nowa oferta"
+                            categories={categories}
+                        />
+                    )}
+                </div>
             </DashboardHeader>
 
             <CourseOffersList

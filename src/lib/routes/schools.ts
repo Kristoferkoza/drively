@@ -20,6 +20,7 @@ export const schoolRoutes = {
         '/szkoly/{schoolUuid}/ustawienia/preferencje',
     ),
     pricing: routePath('/szkoly/{schoolUuid}/cennik'),
+    services: routePath('/szkoly/{schoolUuid}/uslugi'),
     students: routePath('/szkoly/{schoolUuid}/kursanci'),
     student: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}'),
     staff: routePath('/szkoly/{schoolUuid}/pracownicy'),

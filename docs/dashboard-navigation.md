@@ -19,3 +19,7 @@ For the profile-side implementation details, see [Profile preferences](profile-p
 ## Strefa kierowcy
 
 The dashboard navigation includes one user-facing entry named `Strefa kierowcy` that points to `/strefa-kierowcy`. Keep it as one sidebar item while the module groups educational materials, legal updates and job offers under a single hub. The hub should show cards that link to `/strefa-kierowcy/materialy`, `/strefa-kierowcy/aktualnosci` and `/strefa-kierowcy/praca`. Do not split those areas into separate sidebar items until one of them becomes a standalone product surface.
+
+## School pricing subpages
+
+The main school cennik page remains `/szkoly/[uuid]/cennik` and manages course offers used by the current course checkout. The broader service catalog is available at `/szkoly/[uuid]/uslugi` and is linked from the cennik header instead of adding another top-level sidebar entry. Both pages use the pricing permission groups.

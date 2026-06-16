@@ -28,3 +28,14 @@ Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` 
 ## Finance and settlement copy
 
 Finance and settlement views should use business-facing labels for schools. Prefer `wypłaty`, `koszt obsługi płatności`, `konto rozliczeniowe` and `środki szkoły` over implementation-oriented wording such as provider payouts or operator internals. Shared settlement status labels live in `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts` and are reused by both the finance overview and `/szkoly/[uuid]/rozliczenia`.
+
+## School services catalog
+
+The school services catalog lives at `/szkoly/[uuid]/uslugi` and uses the same pricing permission groups as the course-offer cennik. `pricingView` allows reading services, while `pricingManage` allows creating, editing and deactivating them.
+
+Services are separate from legacy `CourseOfferExtra` rows. A service can be visible as a course add-on, standalone purchase, or both. The frontend keeps both price contexts in the form:
+
+- `courseAddonPrice` and `courseAddonDiscountRules` for services selected during course checkout,
+- `standalonePrice` and `standaloneDiscountRules` for services bought outside a course.
+
+Do not add course-checkout logic to the service management page. The catalog page should only manage the offer data; later checkout and fulfillment patches should consume this API through dedicated purchase flows.

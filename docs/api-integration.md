@@ -151,3 +151,9 @@ School lesson lists use `schoolsApiPaths.membershipLessons` and validate the sha
 ## Multipart uploads
 
 Course document upload uses `api.postForm()` so the browser/Node runtime can set the multipart boundary automatically. Do not send a manual `Content-Type` header for `FormData` requests.
+
+## School services
+
+School service management uses the authenticated school membership endpoints under `schoolsApiPaths.membershipServices`, `membershipService` and `membershipServiceDeactivate`. The route-local module `src/app/(dashboard)/szkoly/[uuid]/uslugi/lib/` validates the list and mutation responses with Zod and keeps the server actions responsible for revalidating the dashboard, cennik, services page and public search.
+
+The service catalog is intentionally modeled separately from course-offer extras. Course-offer extras remain in `/cennik` for the current checkout flow, while `/uslugi` manages the broader school-service catalog that can later be rendered as public standalone services or course add-ons.
