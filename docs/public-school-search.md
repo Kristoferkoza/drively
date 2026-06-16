@@ -73,7 +73,7 @@ Zakup usługi korzysta ze wspólnego `PaymentCheckoutButton` z `sourceType=schoo
 
 The school details course list uses each offer's `requirements.canStartCourse` value from the public school detail API. Categories and course rows that are unavailable for the current student remain visible, but they are disabled and show the same reason text as the category selection step.
 
-The course detail page repeats this guard before checkout by disabling the payment CTA when the course requirements are not met. The backend enrollment endpoint remains the source of truth and returns a user-facing error if an unavailable course is submitted directly.
+The course detail page repeats this guard before checkout by disabling the payment CTA when the course requirements are not met. The page also renders `serviceAddons` from the public course-offer response as optional services bought together with the course. The selection supports quantities and quantity discount rules, stores the draft in `sessionStorage`, and the checkout submit sends the result as `selectedServiceAddons`. The backend enrollment endpoint remains the source of truth and returns a user-facing error if an unavailable course or add-on selection is submitted directly.
 
 ## Warianty i wymagany wybór kategorii
 

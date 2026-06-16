@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+    getSelectedCourseServiceAddonDetails,
+    normalizeCourseServiceAddonQuantity,
+    parseStoredCourseServiceAddonSelection,
+} from './course-service-addon-selection';
+import type { CourseServiceAddon } from './schemas';
+
+const addon: CourseServiceAddon = {
+    uuid: '11111111-1111-1111-1111-111111111111',
+    name: 'Jazda doszkalająca',
+    description: '',
+    serviceType: 'DRIVING_HOURS',
+    fulfillmentType: 'DRIVING_HOUR_BALANCE',
+    categories: ['B'],
+    price: 18_000,
+    unitLabel: 'godz.',
+    minQuantity: 1,
+    maxQuantity: 20,
+    discountRules: [{ minQuantity: 10, unitPrice: 17_000 }],
+    availableAsCourseAddon: true,
+    availableStandalone: true,
+};
+
+describe('course service addon selection', () => {
+    it('normalizes quantities to the service range', () => {
+        assert.equal(normalizeCourseServiceAddonQuantity(addon, 0), 1);
+        assert.equal(normalizeCourseServiceAddonQuantity(addon, 99), 20);
+        assert.equal(normalizeCourseServiceAddonQuantity(addon, 5.8), 5);
+    });
+
+    it('calculates selected service addon details with quantity discounts', () => {
+        assert.deepEqual(
+            getSelectedCourseServiceAddonDetails(
+                [addon],
+                [{ uuid: addon.uuid, quantity: 10 }],
+            ),
+            [
+                {
+                    addon,
+                    quantity: 10,
+                    unitPrice: 17_000,
+                    totalPrice: 170_000,
+                },
+            ],
+        );
+    });
+
+    it('ignores invalid stored selections', () => {
+        assert.deepEqual(
+            parseStoredCourseServiceAddonSelection(
+                JSON.stringify([
+                    { uuid: addon.uuid, quantity: 3 },
+                    { uuid: 123, quantity: 1 },
+                    { uuid: addon.uuid, quantity: 'wrong' },
+                ]),
+            ),
+            [{ uuid: addon.uuid, quantity: 3 }],
+        );
+    });
+});

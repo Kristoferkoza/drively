@@ -15,6 +15,12 @@ import {
     saveCourseExtraSelection,
     type SelectedCourseExtra,
 } from '../../lib/course-extra-selection';
+import {
+    readCourseServiceAddonSelection,
+    sanitizeCourseServiceAddonSelection,
+    saveCourseServiceAddonSelection,
+    type SelectedCourseServiceAddon,
+} from '../../lib/course-service-addon-selection';
 import type { CourseVariant, SchoolCourse } from '../../lib/schemas';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
@@ -41,22 +47,41 @@ export const CourseCheckout = ({
     selectedVariant,
     selectedVariantUuid,
 }: CourseCheckoutProps) => {
-    const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>([]);
+    const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>(
+        [],
+    );
+    const [selectedServiceAddons, setSelectedServiceAddons] = useState<
+        SelectedCourseServiceAddon[]
+    >([]);
     const [areExtrasHydrated, setAreExtrasHydrated] = useState(false);
 
     useEffect(() => {
-        const storedSelection = readCourseExtraSelection(course.uuid);
+        const storedExtrasSelection = readCourseExtraSelection(course.uuid);
+        const storedServiceAddonSelection = readCourseServiceAddonSelection(
+            course.uuid,
+        );
+
         setSelectedExtras(
-            sanitizeCourseExtraSelection(course.courseExtras, storedSelection),
+            sanitizeCourseExtraSelection(
+                course.courseExtras,
+                storedExtrasSelection,
+            ),
+        );
+        setSelectedServiceAddons(
+            sanitizeCourseServiceAddonSelection(
+                course.serviceAddons,
+                storedServiceAddonSelection,
+            ),
         );
         setAreExtrasHydrated(true);
-    }, [course.courseExtras, course.uuid]);
+    }, [course.courseExtras, course.serviceAddons, course.uuid]);
 
     useEffect(() => {
         if (!areExtrasHydrated) return;
 
         saveCourseExtraSelection(course.uuid, selectedExtras);
-    }, [areExtrasHydrated, course.uuid, selectedExtras]);
+        saveCourseServiceAddonSelection(course.uuid, selectedServiceAddons);
+    }, [areExtrasHydrated, course.uuid, selectedExtras, selectedServiceAddons]);
 
     const form = useForm<CourseCheckoutInput>({
         resolver: zodResolver(courseCheckoutSchema),
@@ -74,12 +99,14 @@ export const CourseCheckout = ({
 
     const {
         selectedExtras: selectedExtraDetails,
+        selectedServiceAddons: selectedServiceAddonDetails,
         selectedInstructorName,
         totalPrice,
     } = useCourseCheckoutSelection({
         course,
         selectedInstructorUuid,
         selectedExtras,
+        selectedServiceAddons,
         selectedVariant,
     });
 
@@ -103,10 +130,20 @@ export const CourseCheckout = ({
         [selectedExtraDetails],
     );
 
+    const enrollmentSelectedServiceAddons = useMemo(
+        () =>
+            selectedServiceAddonDetails.map(({ addon, quantity }) => ({
+                uuid: addon.uuid,
+                quantity,
+            })),
+        [selectedServiceAddonDetails],
+    );
+
     const { isProcessing, handleEnrollment } = useCourseEnrollmentSubmit({
         courseUuid: course.uuid,
         selectedInstructorUuid,
         selectedExtras: enrollmentSelectedExtras,
+        selectedServiceAddons: enrollmentSelectedServiceAddons,
         selectedVariantUuid,
     });
 
@@ -140,6 +177,7 @@ export const CourseCheckout = ({
                     course={course}
                     category={category}
                     selectedExtras={selectedExtraDetails}
+                    selectedServiceAddons={selectedServiceAddonDetails}
                     selectedInstructorName={selectedInstructorName}
                     selectedVariant={selectedVariant}
                     totalPrice={totalPrice}

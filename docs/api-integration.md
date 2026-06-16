@@ -138,7 +138,7 @@ School reviews use `schoolsApiPaths.membershipReviews` and validate responses wi
 
 ## Payments
 
-Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
+Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow. Catalog add-ons selected on the course page are sent as `selectedServiceAddons`, while legacy course-offer extras still use `selectedExtras`.
 
 ## Notifications
 
@@ -154,13 +154,13 @@ Course document upload uses `api.postForm()` so the browser/Node runtime can set
 
 ## School services
 
-Public school details expose standalone services in `standaloneServices`. Public service cards should use the public payload fields `price` and `discountRules`; the authenticated panel keeps context-specific `courseAddonPrice`, `standalonePrice`, `courseAddonDiscountRules` and `standaloneDiscountRules`.
+Public school details expose standalone services in `standaloneServices`, and public course-offer details expose course add-ons in `serviceAddons`. Public service cards should use the public payload fields `price` and `discountRules`; the authenticated panel keeps context-specific `courseAddonPrice`, `standalonePrice`, `courseAddonDiscountRules` and `standaloneDiscountRules`.
 
 Standalone service checkout goes through the shared frontend payment route handlers with `sourceType=school_service`, `sourceUuid` and `quantity`. Keep this flow in `PaymentCheckoutButton` instead of creating a service-specific browser request directly to the backend.
 
 School service management uses the authenticated school membership endpoints under `schoolsApiPaths.membershipServices`, `membershipService` and `membershipServiceDeactivate`. The route-local module `src/app/(dashboard)/szkoly/[uuid]/uslugi/lib/` validates the list and mutation responses with Zod and keeps the server actions responsible for revalidating the dashboard, cennik, services page and public search.
 
-The service catalog is intentionally modeled separately from course-offer extras. Course-offer extras remain in `/cennik` for the current checkout flow, while `/uslugi` manages the broader school-service catalog that can later be rendered as public standalone services or course add-ons.
+The service catalog is intentionally modeled separately from course-offer extras. Course-offer extras remain supported as the legacy `selectedExtras` contract, while new course add-ons use the broader `/uslugi` catalog and `selectedServiceAddons`.
 
 ## Driving hour balances
 

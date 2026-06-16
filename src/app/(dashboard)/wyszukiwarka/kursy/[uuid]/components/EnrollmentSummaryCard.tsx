@@ -6,6 +6,7 @@ import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { SelectedCourseExtraDetails } from '../lib/course-extra-selection';
+import type { SelectedCourseServiceAddonDetails } from '../lib/course-service-addon-selection';
 import type { CourseVariant } from '../lib/schemas';
 
 export const EnrollmentSummaryCard = ({
@@ -14,6 +15,7 @@ export const EnrollmentSummaryCard = ({
     basePrice,
     selectedVariant,
     selectedExtras,
+    selectedServiceAddons,
     totalPrice,
 }: {
     courseName: string;
@@ -21,6 +23,7 @@ export const EnrollmentSummaryCard = ({
     basePrice: number;
     selectedVariant: CourseVariant | null;
     selectedExtras: SelectedCourseExtraDetails[];
+    selectedServiceAddons: SelectedCourseServiceAddonDetails[];
     totalPrice: number;
 }) => (
     <Card className="border-primary/40">
@@ -62,6 +65,25 @@ export const EnrollmentSummaryCard = ({
                         </span>
                     </div>
                 ))}
+
+                {selectedServiceAddons.map(
+                    ({ addon, quantity, totalPrice }) => (
+                        <div
+                            key={addon.uuid}
+                            className="flex justify-between gap-4 text-sm"
+                        >
+                            <span className="text-muted-foreground">
+                                {addon.name}
+                                {quantity > 1
+                                    ? ` x ${quantity} ${addon.unitLabel}`
+                                    : ''}
+                            </span>
+                            <span className="whitespace-nowrap">
+                                +{formatMoney(totalPrice)}
+                            </span>
+                        </div>
+                    ),
+                )}
             </div>
 
             <Separator className="my-3" />
