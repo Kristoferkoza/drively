@@ -31,8 +31,8 @@ export const DrivingProgressCard = ({
 
     return (
         <div className="shadow-card hover:shadow-card-hover rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300">
-            <div className="flex items-start justify-between">
-                <div className="flex-1 space-y-3">
+            <div className="min-w-0">
+                <div className="min-w-0 space-y-3">
                     <IconText showBackground={true} icon={Car} bgColor="purple">
                         <span className="text-sm font-bold text-gray-950">
                             Praktyka
@@ -41,7 +41,7 @@ export const DrivingProgressCard = ({
 
                     <div className="space-y-1">
                         <h3 className="text-xl font-bold">Jazdy praktyczne</h3>
-                        <p className="text-sm text-gray-600">
+                        <p className="wrap-break-word text-sm text-gray-600">
                             {hasCourse
                                 ? courseTitle
                                 : 'Nie masz jeszcze aktywnego kursu.'}
@@ -51,7 +51,11 @@ export const DrivingProgressCard = ({
                     {hasCourse ? (
                         <div className="space-y-2">
                             {schoolName && (
-                                <IconText icon={Building2}>
+                                <IconText
+                                    icon={Building2}
+                                    textClassName="wrap-break-word"
+                                    childrenAsText
+                                >
                                     {schoolName}
                                 </IconText>
                             )}
@@ -63,7 +67,11 @@ export const DrivingProgressCard = ({
                             </IconText>
 
                             {nextLessonLabel ? (
-                                <Badge variant="pending" showIcon={false}>
+                                <Badge
+                                    variant="pending"
+                                    showIcon={false}
+                                    className="max-w-full whitespace-normal text-left leading-snug"
+                                >
                                     <CalendarClock
                                         className="size-3 shrink-0"
                                         aria-hidden="true"

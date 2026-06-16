@@ -16,8 +16,9 @@ class PreferencesUpdateError extends Error {
     }
 }
 
-export const getNotificationPreferencesAction =
-    async (): Promise<NotificationPreferences | null> => {
+export async function getNotificationPreferencesAction(): Promise<
+    NotificationPreferences | null
+> {
         try {
             const response = await api.get(authApiPaths.preferences.format());
             if (!response.ok) return null;
@@ -31,11 +32,11 @@ export const getNotificationPreferencesAction =
             );
             return null;
         }
-    };
+}
 
-export const updateNotificationPreferencesAction = async (
+export async function updateNotificationPreferencesAction(
     preferences: NotificationPreferences,
-): Promise<NotificationPreferences> => {
+): Promise<NotificationPreferences> {
     const parsed = notificationPreferencesSchema.parse(preferences);
 
     const response = await api.patch(authApiPaths.preferences.format(), parsed);
@@ -46,4 +47,4 @@ export const updateNotificationPreferencesAction = async (
 
     const raw = await response.json();
     return notificationPreferencesSchema.parse(raw);
-};
+}

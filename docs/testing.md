@@ -27,8 +27,8 @@ Run the automated checks first, then manually review visible UI changes on mobil
 
 - Driver Zone hub, list pages, post cards, post details, comparison table and submission forms.
 - Payment status page, profile payment tab, course checkout and promotion-code flows.
-- Home dashboard summary for fresh accounts, active-course accounts and heavy theory-progress accounts.
-- School-panel tables and dense cards, especially finances, exams, students, staff and vehicles.
+- Home dashboard summary for fresh accounts, active-course accounts and heavy theory-progress accounts, including long progress labels, upcoming lesson badges and quick-action cards around the `sm`/`md` breakpoints.
+- School-panel tables, dense cards and dialog forms, especially lesson scheduling, announcements, finances, exams, students, staff and vehicles.
 - Theory practice and trial-exam flows, including long question text and answer explanations.
 
 When a change introduces or materially changes user-visible states that are hard to verify manually, expand backend seed/demo data in the same patch so local testing and project demos stay representative.

@@ -14,9 +14,9 @@ export interface NotificationActionState extends FormState {
     unreadCount?: number;
 }
 
-export const markNotificationAsReadAction = async (
+export async function markNotificationAsReadAction(
     notificationUuid: string,
-): Promise<NotificationActionState> => {
+): Promise<NotificationActionState> {
     if (!notificationUuid) {
         return {
             success: false,
@@ -35,10 +35,9 @@ export const markNotificationAsReadAction = async (
             'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
         logLabel: 'markNotificationAsReadAction',
     });
-};
+}
 
-export const markAllNotificationsAsReadAction =
-    async (): Promise<NotificationActionState> => {
+export async function markAllNotificationsAsReadAction(): Promise<NotificationActionState> {
         return runMutationAction({
             mutate: markAllNotificationsAsReadService,
             revalidate: () => NOTIFICATION_PATHS,
@@ -52,4 +51,4 @@ export const markAllNotificationsAsReadAction =
                 'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
             logLabel: 'markAllNotificationsAsReadAction',
         });
-    };
+}

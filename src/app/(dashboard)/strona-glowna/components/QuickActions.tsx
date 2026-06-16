@@ -19,7 +19,7 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
         <div className="space-y-3">
             <SectionHeader label="Szybkie akcje" />
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {actions.map(({ icon: Icon, label, description, href }) => (
                     <Link
                         key={label}
@@ -40,7 +40,7 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
 
                         <div className="min-w-0 flex-1 text-xs">
                             <b>{label}</b>
-                            <p className="truncate text-gray-600">
+                            <p className="wrap-break-word text-gray-600">
                                 {description}
                             </p>
                         </div>

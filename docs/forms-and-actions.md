@@ -79,7 +79,7 @@ export const saveEntity = async (
 ): Promise<FormState> => saveEntityMutation(previousState, formData);
 ```
 
-Do not export `createMutationAction(...)` or another factory-created action directly from a `'use server'` file. Keep the factory result in a non-exported `*Mutation` constant and expose an explicit `async` wrapper, otherwise Next.js/Turbopack can reject the module with `Server Actions must be async functions`.
+Do not export `createMutationAction(...)` or another factory-created action directly from a `'use server'` file. Keep the factory result in a non-exported `*Mutation` constant and expose an explicit `async` wrapper, otherwise Next.js/Turbopack can reject the module with `Server Actions must be async functions`. Prefer `export async function actionName(...) { ... }` for route-level server actions, especially in files imported by client components; it keeps Next.js/Turbopack analysis explicit and avoids brittle multiline `export const action = async (...) => ...` forms.
 
 Avoid repeating the same `try/catch -> if (!response.ok) -> revalidatePath -> return FormState` structure directly in route modules unless the action has intentionally unusual control flow. Keep explicit `try/catch` blocks only when the action must throw a domain-specific error to an imperative client handler or preserve redirect/auth control flow.
 
@@ -101,7 +101,7 @@ Use the hook without options when the form only needs standard success/error toa
 useFormStateToast(state);
 ```
 
-Pass `onSuccess` for local side effects such as `router.push(...)` after a toastable save. Prefer this over writing success/error status into URL query params only to render one-off alert boxes after a redirect. Dialog forms should usually compose the smaller dialog hooks instead of repeating inline close/reset/refresh effects:
+Pass `onSuccess` for local side effects such as `router.push(...)` after a toastable save. Prefer this over writing success/error status into URL query params only to render one-off alert boxes after a redirect. Dialog forms should usually compose the smaller dialog hooks instead of repeating inline close/reset/refresh effects. Dense dialog forms should also cap the content height with `max-h-[90vh] overflow-y-auto` so mobile screens and short laptop viewports can still reach the footer actions:
 
 ```ts
 const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });

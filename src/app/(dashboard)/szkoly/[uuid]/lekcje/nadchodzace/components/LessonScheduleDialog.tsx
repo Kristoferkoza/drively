@@ -88,7 +88,7 @@ export const LessonScheduleDialog = ({
                     {lesson ? 'Zmień termin' : 'Zaplanuj jazdę'}
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>
                         {lesson ? 'Zmień termin jazdy' : 'Zaplanuj jazdę'}
