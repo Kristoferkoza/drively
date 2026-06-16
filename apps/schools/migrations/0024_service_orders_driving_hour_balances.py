@@ -256,7 +256,7 @@ class Migration(migrations.Migration):
             model_name="drivinghourbalance",
             constraint=models.CheckConstraint(
                 condition=models.Q(("used_units__lte", models.F("purchased_units"))),
-                name="driving_balance_used_lte_purchased",
+                name="dh_balance_units_lte_paid",
             ),
         ),
         migrations.AddConstraint(
@@ -307,28 +307,28 @@ class Migration(migrations.Migration):
             model_name="drivinghourbalance",
             index=models.Index(
                 fields=["user", "status"],
-                name="driving_balance_user_status_idx",
+                name="dh_balance_user_status_idx",
             ),
         ),
         migrations.AddIndex(
             model_name="drivinghourbalance",
             index=models.Index(
                 fields=["school", "status"],
-                name="driving_balance_school_idx",
+                name="dh_balance_school_status_idx",
             ),
         ),
         migrations.AddIndex(
             model_name="drivinghourbalance",
             index=models.Index(
                 fields=["service", "status"],
-                name="driving_balance_service_idx",
+                name="dh_balance_service_status_idx",
             ),
         ),
         migrations.AddIndex(
             model_name="drivinghourbalance",
             index=models.Index(
                 fields=["category", "status"],
-                name="driving_balance_category_idx",
+                name="dh_balance_category_status_idx",
             ),
         ),
         migrations.AddIndex(
