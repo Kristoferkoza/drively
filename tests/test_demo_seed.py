@@ -13,9 +13,12 @@ from apps.common.demo_seed.constants import (
     DEMO_PASSWORD,
     DEMO_USER_EMAIL,
     ENROLLED_USER_EMAIL,
+    EXAM_READY_USER_EMAIL,
+    FAILED_EXAM_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
     MANAGER_USER_EMAIL,
     NEW_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
     SUPPORT_USER_EMAIL,
@@ -32,6 +35,7 @@ from apps.common.demo_seed.users import create_demo_users, reset_demo_users
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
+    CourseRequirementStatus,
     DrivingLesson,
     DrivingSchool,
     InstructorAvailabilitySlot,
@@ -68,6 +72,9 @@ def create_users():
     return {
         "student": create_user(DEMO_USER_EMAIL, "Jan", "Testowy"),
         "enrolled": create_user(ENROLLED_USER_EMAIL, "Anna", "Zapisana"),
+        "paperwork": create_user(PAPERWORK_USER_EMAIL, "Karolina", "Dokumenty"),
+        "exam_ready": create_user(EXAM_READY_USER_EMAIL, "Michał", "Gotowy"),
+        "failed_exam": create_user(FAILED_EXAM_USER_EMAIL, "Ewa", "Poprawka"),
         "passed": create_user(PASSED_USER_EMAIL, "Piotr", "Zdany"),
         "manager": create_user(MANAGER_USER_EMAIL, "Marta", "Manager"),
         "instructor": create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor"),
@@ -81,6 +88,9 @@ def seed_demo_schools(users, now):
     create_demo_school_data(
         student=users["student"],
         enrolled=users["enrolled"],
+        paperwork=users["paperwork"],
+        exam_ready=users["exam_ready"],
+        failed_exam=users["failed_exam"],
         passed=users["passed"],
         manager=users["manager"],
         instructor=users["instructor"],
@@ -165,11 +175,12 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert student_membership.permissions["canManageFinances"] is True
 
     assert SchoolStaffMembership.objects.filter(school=school, is_active=True).count() == 4
-    assert CourseEnrollment.objects.filter(school=school).count() == 4
-    assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 3
-    assert CoursePayment.objects.filter(enrollment__school=school).count() == 4
+    assert CourseEnrollment.objects.filter(school=school).count() == 7
+    assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 5
+    assert CourseEnrollment.objects.filter(school=school, status="INACTIVE").count() == 2
+    assert CoursePayment.objects.filter(enrollment__school=school).count() == 7
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
-    assert DrivingLesson.objects.filter(school=school).count() == 8
+    assert DrivingLesson.objects.filter(school=school).count() == 14
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
 
     assert InstructorAvailabilitySlot.objects.filter(
@@ -185,6 +196,58 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert school.rating == 0
     assert school.review_count == 0
     assert school.pass_rate == 0
+
+
+def test_demo_school_data_covers_course_lifecycle_personas():
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+
+    school = get_managed_school()
+    enrollments_by_email = {
+        enrollment.user.email: enrollment
+        for enrollment in CourseEnrollment.objects.select_related(
+            "user",
+            "course_variant",
+        ).filter(school=school)
+    }
+
+    assert ENROLLED_USER_EMAIL in enrollments_by_email
+    assert PAPERWORK_USER_EMAIL in enrollments_by_email
+    assert EXAM_READY_USER_EMAIL in enrollments_by_email
+    assert FAILED_EXAM_USER_EMAIL in enrollments_by_email
+    assert PASSED_USER_EMAIL in enrollments_by_email
+
+    enrolled = enrollments_by_email[ENROLLED_USER_EMAIL]
+    assert enrolled.practice_done == 0
+    assert enrolled.next_lesson_at is not None
+    assert enrolled.payment.status == "FAILED"
+
+    paperwork = enrollments_by_email[PAPERWORK_USER_EMAIL]
+    assert paperwork.course_variant.name == "Kurs B automat"
+    assert paperwork.requirement_status.pkk_completed is False
+    assert paperwork.requirement_status.medical_certificate_completed is False
+    assert paperwork.next_lesson_at is None
+
+    exam_ready = enrollments_by_email[EXAM_READY_USER_EMAIL]
+    assert exam_ready.theory_done == exam_ready.theory_required
+    assert exam_ready.practice_done == exam_ready.practice_required
+    assert exam_ready.requirement_status.internal_practical_exam_passed is True
+    assert exam_ready.next_lesson_at is not None
+
+    failed_exam = enrollments_by_email[FAILED_EXAM_USER_EMAIL]
+    assert failed_exam.status == "ACTIVE"
+    assert failed_exam.practice_done < failed_exam.practice_required
+    assert failed_exam.selected_extras[0]["quantity"] == 10
+    assert failed_exam.requirement_status.theory_passed_in_word is True
+
+    passed = enrollments_by_email[PASSED_USER_EMAIL]
+    assert passed.status == "INACTIVE"
+    assert passed.next_lesson_at is None
+    assert passed.requirement_status.theory_passed_in_word is True
+
+    assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() == 7
 
 
 def test_demo_school_data_is_idempotent_for_real_managed_school_records():
@@ -206,6 +269,9 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     create_demo_school_data(
         student=users["student"],
         enrolled=users["enrolled"],
+        paperwork=users["paperwork"],
+        exam_ready=users["exam_ready"],
+        failed_exam=users["failed_exam"],
         passed=users["passed"],
         manager=users["manager"],
         instructor=users["instructor"],

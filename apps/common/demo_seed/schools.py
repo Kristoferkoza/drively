@@ -76,6 +76,9 @@ def create_demo_school_data(
     *,
     student,
     enrolled,
+    paperwork,
+    exam_ready,
+    failed_exam,
     passed,
     manager,
     instructor,
@@ -91,15 +94,14 @@ def create_demo_school_data(
     enrollments = create_demo_enrollments(
         student=student,
         enrolled=enrolled,
+        paperwork=paperwork,
+        exam_ready=exam_ready,
+        failed_exam=failed_exam,
         passed=passed,
         school=school,
         offers=offers,
         now=now,
     )
-    student_b_enrollment = enrollments["student_b"]
-    student_a_enrollment = enrollments["student_a"]
-    enrolled_b_enrollment = enrollments["enrolled_b"]
-    passed_b_enrollment = enrollments["passed_b"]
 
     memberships = create_demo_staff_memberships(
         student=student,
@@ -121,19 +123,11 @@ def create_demo_school_data(
         school=school,
     )
     create_demo_payments(
-        enrollments=[
-            student_b_enrollment,
-            student_a_enrollment,
-            enrolled_b_enrollment,
-            passed_b_enrollment,
-        ],
+        enrollments=list(enrollments.values()),
         now=now,
     )
     create_demo_readiness(
-        student_b_enrollment=student_b_enrollment,
-        student_a_enrollment=student_a_enrollment,
-        enrolled_b_enrollment=enrolled_b_enrollment,
-        passed_b_enrollment=passed_b_enrollment,
+        enrollments=enrollments,
         manager=manager,
         now=now,
     )
@@ -144,10 +138,7 @@ def create_demo_school_data(
     )
 
     create_demo_lessons(
-        student_b_enrollment=student_b_enrollment,
-        student_a_enrollment=student_a_enrollment,
-        enrolled_b_enrollment=enrolled_b_enrollment,
-        passed_b_enrollment=passed_b_enrollment,
+        enrollments=enrollments,
         student_membership=memberships["student"],
         manager_membership=memberships["manager"],
         instructor_membership=memberships["instructor"],

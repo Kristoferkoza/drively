@@ -35,24 +35,24 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "i 50 błędnych odpowiedzi w historii teorii"
     )
     stdout.write(
-        f"- {ENROLLED_USER_EMAIL} / {DEMO_PASSWORD} - kursant zapisany na "
-        "pierwszy kurs kat. B z rozpoczętą teorią"
+        f"- {ENROLLED_USER_EMAIL} / {DEMO_PASSWORD} - pierwszy kurs kat. B, "
+        "pierwsza lekcja zaplanowana i płatność do ponowienia"
     )
     stdout.write(
-        f"- {PAPERWORK_USER_EMAIL} / {DEMO_PASSWORD} - kursant przygotowany "
-        "pod braki i poprawki dokumentów"
+        f"- {PAPERWORK_USER_EMAIL} / {DEMO_PASSWORD} - kurs B automat "
+        "wstrzymany na brakach formalnych"
     )
     stdout.write(
-        f"- {EXAM_READY_USER_EMAIL} / {DEMO_PASSWORD} - kursant z wysokimi "
-        "wynikami egzaminów próbnych"
+        f"- {EXAM_READY_USER_EMAIL} / {DEMO_PASSWORD} - kursant po pełnym "
+        "programie jazd, gotowy do egzaminu WORD"
     )
     stdout.write(
-        f"- {FAILED_EXAM_USER_EMAIL} / {DEMO_PASSWORD} - kursant po niezdanych "
-        "egzaminach próbnych i z aktywnymi błędami"
+        f"- {FAILED_EXAM_USER_EMAIL} / {DEMO_PASSWORD} - kursant po nieudanym "
+        "etapie egzaminacyjnym i z pakietem jazd doszkalających"
     )
     stdout.write(
-        f"- {PASSED_USER_EMAIL} / {DEMO_PASSWORD} - zdane egzaminy próbne "
-        "bez aktywnych błędów"
+        f"- {PASSED_USER_EMAIL} / {DEMO_PASSWORD} - zakończony kurs kat. B "
+        "i zdane egzaminy próbne bez aktywnych błędów"
     )
     stdout.write(
         f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właściciel szkoły do "

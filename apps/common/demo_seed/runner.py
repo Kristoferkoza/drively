@@ -40,6 +40,9 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
     create_demo_school_data(
         student=users["student"],
         enrolled=users["enrolled"],
+        paperwork=users["paperwork"],
+        exam_ready=users["exam_ready"],
+        failed_exam=users["failed_exam"],
         passed=users["passed"],
         manager=users["manager"],
         instructor=users["instructor"],

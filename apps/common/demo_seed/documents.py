@@ -8,6 +8,101 @@ from apps.schools.models import (
 )
 
 
+READINESS_BY_ENROLLMENT = {
+    "student_b": {
+        "pkk_number": "PKK-DEMO-001",
+        "pkk_completed": True,
+        "medical_certificate_completed": True,
+        "guardian_consent_completed": False,
+        "theory_completed": False,
+        "theory_passed_in_word": False,
+        "first_aid_completed": True,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": False,
+        "internal_practical_exam_passed": False,
+        "notes": "Kursant ma komplet dokumentów, ale musi dokończyć teorię i jazdy.",
+    },
+    "student_a": {
+        "pkk_number": "PKK-DEMO-002",
+        "pkk_completed": True,
+        "medical_certificate_completed": True,
+        "guardian_consent_completed": False,
+        "theory_completed": True,
+        "theory_passed_in_word": False,
+        "first_aid_completed": True,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": True,
+        "internal_practical_exam_passed": True,
+        "notes": "Historyczny kurs ukończony i gotowy do archiwizacji.",
+    },
+    "enrolled_b": {
+        "pkk_number": "",
+        "pkk_completed": False,
+        "medical_certificate_completed": False,
+        "guardian_consent_completed": False,
+        "theory_completed": False,
+        "theory_passed_in_word": False,
+        "first_aid_completed": False,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": False,
+        "internal_practical_exam_passed": False,
+        "notes": "Nowy kursant przed pierwszym spotkaniem organizacyjnym.",
+    },
+    "paperwork_b": {
+        "pkk_number": "",
+        "pkk_completed": False,
+        "medical_certificate_completed": False,
+        "guardian_consent_completed": False,
+        "theory_completed": False,
+        "theory_passed_in_word": False,
+        "first_aid_completed": False,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": False,
+        "internal_practical_exam_passed": False,
+        "notes": "Kursant zatrzymany na formalnościach: brakuje PKK i orzeczenia lekarskiego.",
+    },
+    "exam_ready_b": {
+        "pkk_number": "PKK-DEMO-004",
+        "pkk_completed": True,
+        "medical_certificate_completed": True,
+        "guardian_consent_completed": False,
+        "theory_completed": True,
+        "theory_passed_in_word": True,
+        "first_aid_completed": True,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": True,
+        "internal_practical_exam_passed": True,
+        "notes": "Kursant gotowy do zapisania na egzamin państwowy.",
+    },
+    "failed_exam_b": {
+        "pkk_number": "PKK-DEMO-005",
+        "pkk_completed": True,
+        "medical_certificate_completed": True,
+        "guardian_consent_completed": False,
+        "theory_completed": True,
+        "theory_passed_in_word": True,
+        "first_aid_completed": True,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": True,
+        "internal_practical_exam_passed": True,
+        "notes": "Po niezdanym egzaminie praktycznym WORD, zaplanowano pakiet jazd doszkalających.",
+    },
+    "passed_b": {
+        "pkk_number": "PKK-DEMO-006",
+        "pkk_completed": True,
+        "medical_certificate_completed": True,
+        "guardian_consent_completed": False,
+        "theory_completed": True,
+        "theory_passed_in_word": True,
+        "first_aid_completed": True,
+        "internal_exam_required": True,
+        "internal_theory_exam_passed": True,
+        "internal_practical_exam_passed": True,
+        "notes": "Kurs zakończony po zdanym egzaminie praktycznym.",
+    },
+}
+
+
 def set_demo_document(enrollment, document_type, accepted, *, verified_by, number=""):
     document, _ = CourseDocument.objects.update_or_create(
         enrollment=enrollment,
@@ -26,83 +121,9 @@ def set_demo_document(enrollment, document_type, accepted, *, verified_by, numbe
     return document
 
 
-def create_demo_readiness(
-    *,
-    student_b_enrollment,
-    student_a_enrollment,
-    enrolled_b_enrollment,
-    passed_b_enrollment,
-    manager,
-    now,
-):
-    readiness_specs = [
-        (
-            student_b_enrollment,
-            {
-                "pkk_number": "PKK-DEMO-001",
-                "pkk_completed": True,
-                "medical_certificate_completed": True,
-                "guardian_consent_completed": False,
-                "theory_completed": False,
-                "theory_passed_in_word": False,
-                "first_aid_completed": True,
-                "internal_exam_required": True,
-                "internal_theory_exam_passed": False,
-                "internal_practical_exam_passed": False,
-                "notes": "Kursant ma komplet dokumentów, ale musi dokończyć teorię i jazdy.",
-            },
-        ),
-        (
-            student_a_enrollment,
-            {
-                "pkk_number": "PKK-DEMO-002",
-                "pkk_completed": True,
-                "medical_certificate_completed": True,
-                "guardian_consent_completed": False,
-                "theory_completed": True,
-                "theory_passed_in_word": False,
-                "first_aid_completed": True,
-                "internal_exam_required": True,
-                "internal_theory_exam_passed": True,
-                "internal_practical_exam_passed": True,
-                "notes": "Historyczny kurs ukończony i gotowy do archiwizacji.",
-            },
-        ),
-        (
-            enrolled_b_enrollment,
-            {
-                "pkk_number": "",
-                "pkk_completed": False,
-                "medical_certificate_completed": False,
-                "guardian_consent_completed": False,
-                "theory_completed": False,
-                "theory_passed_in_word": False,
-                "first_aid_completed": False,
-                "internal_exam_required": True,
-                "internal_theory_exam_passed": False,
-                "internal_practical_exam_passed": False,
-                "notes": "Nowy kursant do przetestowania brakujących dokumentów.",
-            },
-        ),
-        (
-            passed_b_enrollment,
-            {
-                "pkk_number": "PKK-DEMO-003",
-                "pkk_completed": True,
-                "medical_certificate_completed": True,
-                "guardian_consent_completed": False,
-                "theory_completed": True,
-                "theory_passed_in_word": False,
-                "first_aid_completed": True,
-                "internal_exam_required": True,
-                "internal_theory_exam_passed": True,
-                "internal_practical_exam_passed": False,
-                "notes": "Brakuje jeszcze egzaminu wewnętrznego praktycznego i części jazd.",
-            },
-        ),
-    ]
-
-    for enrollment, defaults in readiness_specs:
+def create_demo_readiness(*, enrollments, manager, now):
+    for enrollment_key, defaults in READINESS_BY_ENROLLMENT.items():
+        enrollment = enrollments[enrollment_key]
         CourseRequirementStatus.objects.update_or_create(
             enrollment=enrollment,
             defaults={**defaults, "updated_by": manager},

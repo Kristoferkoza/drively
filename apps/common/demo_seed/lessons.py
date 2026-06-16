@@ -6,28 +6,36 @@ from apps.schools.models import (
     DrivingLessonStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
+    VehicleTransmission,
 )
 
 
-def pick_vehicle(*, school, category):
-    return (
-        SchoolVehicle.objects.filter(
-            school=school,
-            license_category=category,
-            status=SchoolVehicleStatus.ACTIVE,
-            is_active=True,
-        )
-        .order_by("brand", "model", "id")
-        .first()
+LESSON_ENROLLMENT_KEYS = (
+    "student_b",
+    "student_a",
+    "enrolled_b",
+    "paperwork_b",
+    "exam_ready_b",
+    "failed_exam_b",
+    "passed_b",
+)
+
+
+def pick_vehicle(*, school, category, transmission=None):
+    queryset = SchoolVehicle.objects.filter(
+        school=school,
+        license_category=category,
+        status=SchoolVehicleStatus.ACTIVE,
+        is_active=True,
     )
+    if transmission is not None:
+        queryset = queryset.filter(transmission=transmission)
+    return queryset.order_by("brand", "model", "id").first()
 
 
 def create_demo_lessons(
     *,
-    student_b_enrollment,
-    student_a_enrollment,
-    enrolled_b_enrollment,
-    passed_b_enrollment,
+    enrollments,
     student_membership,
     manager_membership,
     instructor_membership,
@@ -36,41 +44,51 @@ def create_demo_lessons(
     category_b = LicenseCategory.objects.get(code="B")
     category_a = LicenseCategory.objects.get(code="A")
 
-    b_vehicle = pick_vehicle(school=student_b_enrollment.school, category=category_b)
-    a_vehicle = pick_vehicle(school=student_a_enrollment.school, category=category_a)
+    school = enrollments["student_b"].school
+    manual_b_vehicle = pick_vehicle(
+        school=school,
+        category=category_b,
+        transmission=VehicleTransmission.MANUAL,
+    ) or pick_vehicle(school=school, category=category_b)
+    automatic_b_vehicle = pick_vehicle(
+        school=school,
+        category=category_b,
+        transmission=VehicleTransmission.AUTOMATIC,
+    ) or manual_b_vehicle
+    a_vehicle = pick_vehicle(school=school, category=category_a)
 
     demo_lessons = [
         {
-            "enrollment": student_b_enrollment,
+            "enrollment": enrollments["student_b"],
             "instructor": instructor_membership,
-            "vehicle": b_vehicle,
+            "vehicle": manual_b_vehicle,
             "category": category_b,
             "starts_at": now - timedelta(days=2, hours=3),
             "status": DrivingLessonStatus.COMPLETED,
             "practice_units": 2,
         },
         {
-            "enrollment": student_b_enrollment,
+            "enrollment": enrollments["student_b"],
             "instructor": instructor_membership,
-            "vehicle": b_vehicle,
+            "vehicle": manual_b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=3, hours=2),
             "status": DrivingLessonStatus.SCHEDULED,
             "practice_units": 2,
         },
         {
-            "enrollment": enrolled_b_enrollment,
+            "enrollment": enrollments["enrolled_b"],
             "instructor": instructor_membership,
-            "vehicle": b_vehicle,
+            "vehicle": manual_b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=1, hours=4),
             "status": DrivingLessonStatus.SCHEDULED,
             "practice_units": 2,
         },
         {
-            "enrollment": enrolled_b_enrollment,
+            "enrollment": enrollments["enrolled_b"],
             "instructor": student_membership,
-            "vehicle": b_vehicle,
+            "vehicle": manual_b_vehicle,
             "category": category_b,
             "starts_at": now + timedelta(days=5, hours=1),
             "status": DrivingLessonStatus.CANCELLED,
@@ -78,7 +96,62 @@ def create_demo_lessons(
             "cancellation_reason": "Kursant poprosił o zmianę terminu.",
         },
         {
-            "enrollment": student_a_enrollment,
+            "enrollment": enrollments["paperwork_b"],
+            "instructor": instructor_membership,
+            "vehicle": automatic_b_vehicle,
+            "category": category_b,
+            "starts_at": now + timedelta(days=2, hours=1),
+            "status": DrivingLessonStatus.CANCELLED,
+            "practice_units": 2,
+            "cancellation_reason": "Lekcja anulowana do czasu dostarczenia PKK.",
+        },
+        {
+            "enrollment": enrollments["exam_ready_b"],
+            "instructor": manager_membership,
+            "vehicle": manual_b_vehicle,
+            "category": category_b,
+            "starts_at": now - timedelta(days=8, hours=1),
+            "status": DrivingLessonStatus.COMPLETED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": enrollments["exam_ready_b"],
+            "instructor": manager_membership,
+            "vehicle": manual_b_vehicle,
+            "category": category_b,
+            "starts_at": now - timedelta(days=3, hours=1),
+            "status": DrivingLessonStatus.COMPLETED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": enrollments["exam_ready_b"],
+            "instructor": manager_membership,
+            "vehicle": manual_b_vehicle,
+            "category": category_b,
+            "starts_at": now + timedelta(days=4, hours=3),
+            "status": DrivingLessonStatus.SCHEDULED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": enrollments["failed_exam_b"],
+            "instructor": instructor_membership,
+            "vehicle": manual_b_vehicle,
+            "category": category_b,
+            "starts_at": now - timedelta(days=5, hours=2),
+            "status": DrivingLessonStatus.COMPLETED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": enrollments["failed_exam_b"],
+            "instructor": instructor_membership,
+            "vehicle": manual_b_vehicle,
+            "category": category_b,
+            "starts_at": now + timedelta(days=1, hours=6),
+            "status": DrivingLessonStatus.SCHEDULED,
+            "practice_units": 2,
+        },
+        {
+            "enrollment": enrollments["student_a"],
             "instructor": student_membership,
             "vehicle": a_vehicle,
             "category": category_a,
@@ -87,7 +160,7 @@ def create_demo_lessons(
             "practice_units": 2,
         },
         {
-            "enrollment": student_a_enrollment,
+            "enrollment": enrollments["student_a"],
             "instructor": student_membership,
             "vehicle": a_vehicle,
             "category": category_a,
@@ -97,21 +170,21 @@ def create_demo_lessons(
             "cancellation_reason": "Złe warunki pogodowe.",
         },
         {
-            "enrollment": passed_b_enrollment,
+            "enrollment": enrollments["passed_b"],
             "instructor": manager_membership,
-            "vehicle": b_vehicle,
+            "vehicle": manual_b_vehicle,
             "category": category_b,
-            "starts_at": now - timedelta(days=1, hours=2),
+            "starts_at": now - timedelta(days=36),
             "status": DrivingLessonStatus.COMPLETED,
             "practice_units": 2,
         },
         {
-            "enrollment": passed_b_enrollment,
+            "enrollment": enrollments["passed_b"],
             "instructor": manager_membership,
-            "vehicle": b_vehicle,
+            "vehicle": manual_b_vehicle,
             "category": category_b,
-            "starts_at": now + timedelta(days=2, hours=5),
-            "status": DrivingLessonStatus.SCHEDULED,
+            "starts_at": now - timedelta(days=28),
+            "status": DrivingLessonStatus.COMPLETED,
             "practice_units": 2,
         },
     ]
@@ -136,12 +209,8 @@ def create_demo_lessons(
             },
         )
 
-    for enrollment in [
-        student_b_enrollment,
-        student_a_enrollment,
-        enrolled_b_enrollment,
-        passed_b_enrollment,
-    ]:
+    for enrollment_key in LESSON_ENROLLMENT_KEYS:
+        enrollment = enrollments[enrollment_key]
         next_lesson = (
             enrollment.driving_lessons.filter(
                 status=DrivingLessonStatus.SCHEDULED,
