@@ -23,8 +23,10 @@ from .exams import create_demo_course_exams
 from .lessons import create_demo_lessons
 from .notifications import create_demo_notifications
 from .payments import create_demo_payments
+from .vehicles import create_demo_vehicle_operations
 
 DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
+DEMO_SECONDARY_SCHOOL_NAME = "OSK Bulwar"
 DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
     {"name": "OSK AutoStart", "city": "Kraków"},
     {"name": "OSK AutoStart Warszawa", "city": "Warszawa"},
@@ -35,6 +37,20 @@ DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
 def delete_deprecated_demo_schools() -> None:
     for lookup in DEPRECATED_DEMO_SCHOOL_LOOKUPS:
         DrivingSchool.objects.filter(**lookup).delete()
+
+
+def get_demo_secondary_school() -> DrivingSchool:
+    try:
+        return DrivingSchool.objects.get(
+            name=DEMO_SECONDARY_SCHOOL_NAME,
+            city="Warszawa",
+        )
+    except DrivingSchool.DoesNotExist as exc:
+        raise CommandError(
+            f"Demo multi-school instructor workflow requires {DEMO_SECONDARY_SCHOOL_NAME} "
+            "from the real Warsaw seed. Run seed_school_course_offers before "
+            "seed_demo_data or omit --skip-offers."
+        ) from exc
 
 
 def get_demo_managed_school() -> DrivingSchool:
@@ -81,8 +97,10 @@ def create_demo_school_data(
     exam_ready,
     failed_exam,
     passed,
+    owner,
     manager,
     instructor,
+    instructor_two_schools,
     support,
     candidate,
     now,
@@ -90,7 +108,9 @@ def create_demo_school_data(
     delete_deprecated_demo_schools()
 
     school = get_demo_managed_school()
+    secondary_school = get_demo_secondary_school()
     offers = get_demo_course_offers(school=school)
+    create_demo_vehicle_operations(school=school, now=now)
 
     enrollments = create_demo_enrollments(
         student=student,
@@ -106,10 +126,13 @@ def create_demo_school_data(
 
     memberships = create_demo_staff_memberships(
         student=student,
+        owner=owner,
         manager=manager,
         instructor=instructor,
+        instructor_two_schools=instructor_two_schools,
         support=support,
         school=school,
+        secondary_school=secondary_school,
         now=now,
     )
 
@@ -146,8 +169,10 @@ def create_demo_school_data(
     create_demo_lessons(
         enrollments=enrollments,
         student_membership=memberships["student"],
+        owner_membership=memberships["owner"],
         manager_membership=memberships["manager"],
         instructor_membership=memberships["instructor"],
+        instructor_two_schools_membership=memberships["instructor_two_schools"],
         now=now,
     )
     create_demo_notifications(
@@ -163,13 +188,28 @@ def create_demo_school_data(
     )
 
 
-def create_demo_staff_memberships(*, student, manager, instructor, support, school, now):
+def create_demo_staff_memberships(
+    *,
+    student,
+    owner,
+    manager,
+    instructor,
+    instructor_two_schools,
+    support,
+    school,
+    secondary_school,
+    now,
+):
     office_permissions = {
         **EMPTY_WORK_PERMISSIONS,
         "canViewLessons": True,
         "canViewStudents": True,
+        "canViewExams": True,
+        "canViewDocuments": True,
+        "canManageDocuments": True,
         "canViewStaff": True,
         "canViewPricing": True,
+        "canViewVehicles": True,
         "canViewSchoolSettings": True,
     }
 
@@ -183,6 +223,18 @@ def create_demo_staff_memberships(*, student, manager, instructor, support, scho
             "permissions": MANAGER_WORK_PERMISSIONS,
             "active_students_count": 37,
             "next_lesson_at": now + timedelta(hours=6),
+            "is_active": True,
+        },
+    )
+    memberships["owner"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=owner,
+        school=school,
+        defaults={
+            "position": "Właścicielka szkoły",
+            "categories": ["A", "B", "B+E"],
+            "permissions": MANAGER_WORK_PERMISSIONS,
+            "active_students_count": 54,
+            "next_lesson_at": now + timedelta(days=1, hours=2),
             "is_active": True,
         },
     )
@@ -209,6 +261,34 @@ def create_demo_staff_memberships(*, student, manager, instructor, support, scho
             "next_lesson_at": now + timedelta(days=1, hours=4),
             "is_active": True,
         },
+    )
+    memberships["instructor_two_schools"], _ = (
+        SchoolStaffMembership.objects.update_or_create(
+            user=instructor_two_schools,
+            school=school,
+            defaults={
+                "position": "Instruktor kat. B i jazdy doszkalające",
+                "categories": ["B"],
+                "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+                "active_students_count": 21,
+                "next_lesson_at": now + timedelta(days=1, hours=6),
+                "is_active": True,
+            },
+        )
+    )
+    memberships["instructor_two_schools_bulwar"], _ = (
+        SchoolStaffMembership.objects.update_or_create(
+            user=instructor_two_schools,
+            school=secondary_school,
+            defaults={
+                "position": "Instruktor współpracujący",
+                "categories": ["B"],
+                "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+                "active_students_count": 7,
+                "next_lesson_at": now + timedelta(days=3, hours=4),
+                "is_active": True,
+            },
+        )
     )
     memberships["support"], _ = SchoolStaffMembership.objects.update_or_create(
         user=support,

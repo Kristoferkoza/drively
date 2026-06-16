@@ -17,6 +17,11 @@ INSTRUCTOR_WEEKLY_SLOTS = {
         2: [("08:00", "12:00"), ("16:00", "20:00")],
         4: [("08:00", "14:00")],
     },
+    "owner": {
+        0: [("09:00", "13:00")],
+        1: [("12:00", "17:00")],
+        4: [("09:00", "15:00")],
+    },
     "manager": {
         1: [("07:00", "11:00"), ("13:00", "17:00")],
         3: [("07:00", "11:00"), ("13:00", "17:00")],
@@ -26,6 +31,19 @@ INSTRUCTOR_WEEKLY_SLOTS = {
         1: [("08:00", "12:00"), ("13:00", "17:00")],
         3: [("10:00", "14:00"), ("15:00", "19:00")],
         5: [("09:00", "13:00")],
+    },
+    "instructor_two_schools": {
+        0: [("13:00", "19:00")],
+        2: [("09:00", "13:00")],
+        4: [("14:00", "20:00")],
+    },
+}
+
+SECONDARY_SCHOOL_WEEKLY_SLOTS = {
+    "instructor_two_schools_bulwar": {
+        1: [("17:00", "21:00")],
+        3: [("17:00", "21:00")],
+        6: [("09:00", "14:00")],
     },
 }
 
@@ -48,7 +66,15 @@ def create_weekly_slots(*, school, instructor, weekly_slots, note: str = ""):
             )
 
 
-def create_date_exception(*, school, instructor, value: date, starts_at: str, ends_at: str, note: str):
+def create_date_exception(
+    *,
+    school,
+    instructor,
+    value: date,
+    starts_at: str,
+    ends_at: str,
+    note: str,
+):
     InstructorAvailabilitySlot.objects.create(
         school=school,
         instructor=instructor,
@@ -62,6 +88,10 @@ def create_date_exception(*, school, instructor, value: date, starts_at: str, en
 
 def create_demo_availability(*, school, memberships, now):
     InstructorAvailabilitySlot.objects.filter(school=school).delete()
+    InstructorAvailabilitySlot.objects.filter(
+        school=memberships["instructor_two_schools_bulwar"].school,
+        instructor=memberships["instructor_two_schools_bulwar"],
+    ).delete()
 
     create_weekly_slots(
         school=school,
@@ -87,3 +117,29 @@ def create_demo_availability(*, school, memberships, now):
             weekly_slots=weekly_slots,
             note="Stała dostępność instruktora w seedzie demo.",
         )
+
+    for membership_key, weekly_slots in SECONDARY_SCHOOL_WEEKLY_SLOTS.items():
+        membership = memberships[membership_key]
+        create_weekly_slots(
+            school=membership.school,
+            instructor=membership,
+            weekly_slots=weekly_slots,
+            note="Dyżur instruktora współpracującego w drugiej szkole.",
+        )
+
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor"],
+        value=(now + timedelta(days=6)).date(),
+        starts_at="09:00",
+        ends_at="13:00",
+        note="Urlop instruktora - termin niedostępny do zapisów.",
+    )
+    create_date_exception(
+        school=school,
+        instructor=memberships["instructor_two_schools"],
+        value=(now + timedelta(days=3)).date(),
+        starts_at="17:00",
+        ends_at="20:00",
+        note="Dyżur przeniesiony do OSK Bulwar.",
+    )

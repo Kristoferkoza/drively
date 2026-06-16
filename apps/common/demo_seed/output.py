@@ -55,8 +55,8 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "zdane egzaminy WORD i zdane egzaminy próbne bez aktywnych błędów"
     )
     stdout.write(
-        f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właściciel szkoły do "
-        "scenariuszy operacyjnych"
+        f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właścicielka AUTOWERA "
+        "z pełnym dostępem, jazdami i podglądem operacji"
     )
     stdout.write(
         f"- {MANAGER_USER_EMAIL} / {DEMO_PASSWORD} - manager szkoły z pełnym "
@@ -67,7 +67,7 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     )
     stdout.write(
         f"- {INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL} / {DEMO_PASSWORD} - instruktor "
-        "przygotowany pod pracę w dwóch szkołach"
+        "aktywny w AUTOWERA i OSK Bulwar"
     )
     stdout.write(
         f"- {SUPPORT_USER_EMAIL} / {DEMO_PASSWORD} - pracownik biura z "

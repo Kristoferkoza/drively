@@ -15,9 +15,11 @@ from apps.common.demo_seed.constants import (
     ENROLLED_USER_EMAIL,
     EXAM_READY_USER_EMAIL,
     FAILED_EXAM_USER_EMAIL,
+    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
     MANAGER_USER_EMAIL,
     NEW_USER_EMAIL,
+    OWNER_USER_EMAIL,
     PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
@@ -48,6 +50,8 @@ from apps.schools.models import (
     SchoolAnnouncement,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
+    SchoolVehicle,
+    SchoolVehicleStatus,
 )
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
@@ -82,8 +86,14 @@ def create_users():
         "exam_ready": create_user(EXAM_READY_USER_EMAIL, "Michał", "Gotowy"),
         "failed_exam": create_user(FAILED_EXAM_USER_EMAIL, "Ewa", "Poprawka"),
         "passed": create_user(PASSED_USER_EMAIL, "Piotr", "Zdany"),
+        "owner": create_user(OWNER_USER_EMAIL, "Marta", "Właścicielka"),
         "manager": create_user(MANAGER_USER_EMAIL, "Marta", "Manager"),
         "instructor": create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor"),
+        "instructor_two_schools": create_user(
+            INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
+            "Łukasz",
+            "Mobilny",
+        ),
         "support": create_user(SUPPORT_USER_EMAIL, "Olga", "Biuro"),
         "candidate": create_user(CANDIDATE_USER_EMAIL, "Kamil", "Kandydat"),
     }
@@ -98,8 +108,10 @@ def seed_demo_schools(users, now):
         exam_ready=users["exam_ready"],
         failed_exam=users["failed_exam"],
         passed=users["passed"],
+        owner=users["owner"],
         manager=users["manager"],
         instructor=users["instructor"],
+        instructor_two_schools=users["instructor_two_schools"],
         support=users["support"],
         candidate=users["candidate"],
         now=now,
@@ -180,7 +192,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert student_membership.permissions["canManageStaff"] is True
     assert student_membership.permissions["canManageFinances"] is True
 
-    assert SchoolStaffMembership.objects.filter(school=school, is_active=True).count() == 4
+    assert SchoolStaffMembership.objects.filter(school=school, is_active=True).count() == 6
     assert CourseEnrollment.objects.filter(school=school).count() == 7
     assert CourseEnrollment.objects.filter(school=school, status="ACTIVE").count() == 5
     assert CourseEnrollment.objects.filter(school=school, status="INACTIVE").count() == 2
@@ -205,8 +217,26 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         **demo_enrollment_filter,
     ).count() == 19
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
-    assert DrivingLesson.objects.filter(school=school).count() == 14
+    assert DrivingLesson.objects.filter(school=school).count() == 24
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
+    assert SchoolVehicle.objects.filter(
+        school=school,
+        status=SchoolVehicleStatus.SERVICE,
+    ).count() == 1
+    assert SchoolVehicle.objects.filter(
+        school=school,
+        status=SchoolVehicleStatus.RETIRED,
+    ).count() == 1
+
+    two_school_memberships = SchoolStaffMembership.objects.filter(
+        user=users["instructor_two_schools"],
+        is_active=True,
+    )
+    assert two_school_memberships.count() == 2
+    assert set(two_school_memberships.values_list("school__name", flat=True)) == {
+        "AUTOWERA",
+        "OSK Bulwar",
+    }
 
     assert InstructorAvailabilitySlot.objects.filter(
         school=school,
@@ -392,8 +422,10 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         exam_ready=users["exam_ready"],
         failed_exam=users["failed_exam"],
         passed=users["passed"],
+        owner=users["owner"],
         manager=users["manager"],
         instructor=users["instructor"],
+        instructor_two_schools=users["instructor_two_schools"],
         support=users["support"],
         candidate=users["candidate"],
         now=now,
@@ -408,7 +440,10 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         CoursePayment.objects.filter(enrollment__school=school).count()
         == first_counts["payments"]
     )
-    assert SchoolAnnouncement.objects.filter(school=school).count() == first_counts["announcements"]
+    assert (
+        SchoolAnnouncement.objects.filter(school=school).count()
+        == first_counts["announcements"]
+    )
     assert (
         InstructorAvailabilitySlot.objects.filter(school=school).count()
         == first_counts["availability"]

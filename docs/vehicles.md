@@ -41,3 +41,8 @@ A `DrivingLesson` can reference a vehicle. Planning should prevent vehicle confl
 
 - `canViewVehicles` — view fleet data.
 - `canManageVehicles` — create, edit, or deactivate vehicles.
+
+
+## Demo data
+
+`seed_demo_data` keeps AUTOWERA's real seeded fleet but adjusts local operational states for manual testing. The main category B manual car and the automatic car remain `ACTIVE`, the B+E set is marked `SERVICE`, and one motorcycle is marked `RETIRED`. Active vehicles remain available for lesson planning, while service and retired vehicles are present for filters, badges and unavailable-vehicle states. These local operational states do not change public school ratings, reviews or WORD pass-rate data.
