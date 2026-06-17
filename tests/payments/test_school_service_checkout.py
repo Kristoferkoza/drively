@@ -21,7 +21,11 @@ from apps.schools.models import (
     SchoolServiceType,
 )
 from tests.helpers.schools import create_school, get_category
-from tests.payments.helpers import authenticated_client, school_service_checkout_payload
+from tests.payments.helpers import (
+    authenticated_client,
+    school_service_bundle_checkout_payload,
+    school_service_checkout_payload,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -102,6 +106,86 @@ def test_school_service_checkout_uses_standalone_quantity_discount(user):
         code=f"school.service.{service.uuid}",
         expires_at__isnull=True,
     ).exists()
+
+
+def test_school_service_bundle_checkout_creates_single_payment_for_multiple_services(user):
+    school = create_school("OSK Koszyk Uslug")
+    driving_service = create_standalone_driving_service(school)
+    exam_car_service = SchoolService.objects.create(
+        school=school,
+        name="Podstawienie auta na egzamin",
+        service_type=SchoolServiceType.EXAM_CAR_RENTAL,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        standalone_price=300,
+        unit_label="szt.",
+        min_quantity=1,
+        max_quantity=1,
+        available_standalone=True,
+    )
+    exam_car_service.categories.add(get_category("B"))
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_bundle_checkout_payload(
+            [
+                {"service_uuid": driving_service.uuid, "quantity": 2},
+                {"service_uuid": exam_car_service.uuid, "quantity": 1},
+            ]
+        ),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["status"] == "SUCCEEDED"
+    assert response.data["sourceType"] == "school_service"
+    assert response.data["sourceId"] == str(school.uuid)
+    assert response.data["amount"] == 700
+    assert response.data["sourceLabel"].startswith("Usługi dodatkowe OSK Koszyk Uslug")
+    assert len(response.data["orderLines"]) == 2
+    assert response.data["acceptedConsents"]
+
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    assert session.metadata["serviceItemsAmount"] == 700
+    assert [item["quantity"] for item in session.metadata["serviceItems"]] == [2, 1]
+    assert PaymentOrder.objects.get(checkout_session=session).lines.count() == 2
+
+    service_orders = SchoolServiceOrder.objects.filter(checkout_session=session)
+    assert service_orders.count() == 2
+    assert service_orders.get(service=driving_service).quantity == 2
+    assert service_orders.get(service=exam_car_service).total_amount == 300
+    assert DrivingHourBalance.objects.get(
+        service_order__checkout_session=session,
+        service=driving_service,
+    ).purchased_units == 2
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        checkout_session=session,
+        code=f"school.service.{driving_service.uuid}",
+    ).exists()
+    assert PaymentEntitlement.objects.filter(
+        user=user,
+        checkout_session=session,
+        code=f"school.service.{exam_car_service.uuid}",
+    ).exists()
+
+
+def test_school_service_bundle_checkout_rejects_mixed_school_services(user):
+    first_service = create_standalone_driving_service(create_school("OSK Pierwszy Koszyk"))
+    second_service = create_standalone_driving_service(create_school("OSK Drugi Koszyk"))
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_bundle_checkout_payload(
+            [
+                {"service_uuid": first_service.uuid, "quantity": 1},
+                {"service_uuid": second_service.uuid, "quantity": 1},
+            ]
+        ),
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
 
 
 def test_school_service_checkout_uses_course_price_for_existing_school_student(user):

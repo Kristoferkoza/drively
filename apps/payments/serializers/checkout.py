@@ -195,6 +195,12 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     def get_checkoutUrl(self, session):
         return f"/platnosci/{session.uuid}"
 
+
+class PaymentCheckoutSchoolServiceItemSerializer(serializers.Serializer):
+    serviceUuid = serializers.UUIDField()
+    quantity = serializers.IntegerField(min_value=1, max_value=100, default=1)
+
+
 class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     priceCode = serializers.SlugField(max_length=120, required=False, allow_blank=True)
     sourceType = serializers.ChoiceField(
@@ -211,6 +217,11 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         min_value=1,
         max_value=100,
         default=1,
+        required=False,
+        write_only=True,
+    )
+    schoolServiceItems = PaymentCheckoutSchoolServiceItemSerializer(
+        many=True,
         required=False,
         write_only=True,
     )
@@ -262,11 +273,15 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         price_code = attrs.get("priceCode", "")
         source_type = attrs.get("sourceType", "")
         source_uuid = attrs.get("sourceUuid")
+        school_service_items = attrs.get("schoolServiceItems") or []
 
         if price_code:
             return attrs
 
-        if source_type in {"driver_zone_material", "school_service"} and source_uuid:
+        if source_type == "school_service" and (source_uuid or school_service_items):
+            return attrs
+
+        if source_type == "driver_zone_material" and source_uuid:
             return attrs
 
         raise serializers.ValidationError(self.error_messages["missing_product"])
@@ -298,6 +313,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     user=request.user,
                     source_uuid=validated_data.get("sourceUuid"),
                     quantity=validated_data.get("quantity", 1),
+                    service_items=validated_data.get("schoolServiceItems") or [],
                     scenario=scenario,
                     idempotency_key=idempotency_key,
                     promotion_code=promotion_code,
@@ -321,12 +337,13 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
         user,
         source_uuid,
         quantity,
+        service_items,
         scenario,
         idempotency_key,
         accepted_consents,
         promotion_code="",
     ):
-        if not source_uuid:
+        if not source_uuid and not service_items:
             raise serializers.ValidationError(
                 {"sourceUuid": [self.error_messages["missing_source"]]}
             )
@@ -335,6 +352,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             user=user,
             service_uuid=source_uuid,
             quantity=quantity,
+            service_items=service_items,
             scenario=scenario,
             idempotency_key=idempotency_key,
             promotion_code=promotion_code,

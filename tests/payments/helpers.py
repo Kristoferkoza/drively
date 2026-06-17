@@ -52,3 +52,18 @@ def school_service_checkout_payload(source_uuid, **overrides):
         "acceptedConsents": SCHOOL_SERVICE_CHECKOUT_CONSENTS,
         **overrides,
     }
+
+
+def school_service_bundle_checkout_payload(items, **overrides):
+    return {
+        "sourceType": "school_service",
+        "schoolServiceItems": [
+            {
+                "serviceUuid": str(item["service_uuid"]),
+                "quantity": item.get("quantity", 1),
+            }
+            for item in items
+        ],
+        "acceptedConsents": SCHOOL_SERVICE_CHECKOUT_CONSENTS,
+        **overrides,
+    }

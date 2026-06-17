@@ -8,7 +8,10 @@ from apps.driver_zone.choices import (
 from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import SchoolCourseOffer
 
-from ..checkouts import resolve_school_service_checkout_details
+from ..checkouts import (
+    resolve_school_service_checkout_bundle_details,
+    resolve_school_service_checkout_details,
+)
 from ..constants import (
     COURSE_ENROLLMENT_PRODUCT_CODE,
     DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
@@ -35,6 +38,7 @@ class PaymentPromotionCodeRedeemSerializer(serializers.Serializer):
             )
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+
 
 class PaymentPromotionCodeRestrictionsSerializer(serializers.Serializer):
     minimumAmount = serializers.IntegerField()
@@ -74,6 +78,12 @@ class PaymentPromotionCodePreviewResponseSerializer(serializers.Serializer):
     sourceLabel = serializers.CharField(allow_blank=True)
     restrictions = PaymentPromotionCodeRestrictionsSerializer()
 
+
+class PaymentPromotionCodeSchoolServiceItemSerializer(serializers.Serializer):
+    serviceUuid = serializers.UUIDField()
+    quantity = serializers.IntegerField(min_value=1, max_value=100, default=1)
+
+
 class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
     default_error_messages = {
         "missing_source": "Podaj produkt, materiał albo samodzielny kod do sprawdzenia.",
@@ -94,6 +104,10 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
         min_value=1,
         max_value=100,
         default=1,
+    )
+    schoolServiceItems = PaymentPromotionCodeSchoolServiceItemSerializer(
+        many=True,
+        required=False,
     )
 
     def save(self, **kwargs):
@@ -139,15 +153,28 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                     ).payload
 
                 if source_type == "school_service":
-                    if source_uuid is None:
+                    service_items = self.validated_data.get("schoolServiceItems") or []
+                    if source_uuid is None and not service_items:
                         raise serializers.ValidationError(
                             {"sourceUuid": [self.error_messages["missing_source"]]}
                         )
-                    details = resolve_school_service_checkout_details(
-                        user=request.user,
-                        service_uuid=source_uuid,
-                        quantity=self.validated_data.get("quantity", 1),
-                    )
+                    if service_items:
+                        details = resolve_school_service_checkout_bundle_details(
+                            user=request.user,
+                            service_items=service_items,
+                        )
+                        source_id = (
+                            str(details.items[0].service.uuid)
+                            if len(details.items) == 1
+                            else str(details.school.uuid)
+                        )
+                    else:
+                        details = resolve_school_service_checkout_details(
+                            user=request.user,
+                            service_uuid=source_uuid,
+                            quantity=self.validated_data.get("quantity", 1),
+                        )
+                        source_id = str(details.service.uuid)
                     return preview_promotion_code_for_dynamic_checkout(
                         user=request.user,
                         raw_code=raw_code,
@@ -155,7 +182,7 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                         amount=details.total_amount,
                         currency="PLN",
                         source_type="school_service",
-                        source_id=str(details.service.uuid),
+                        source_id=source_id,
                         source_label=details.source_label,
                     ).payload
 

@@ -157,14 +157,20 @@ def ensure_service_order(
 
 @transaction.atomic
 def ensure_school_service_order_for_session(session):
-    if session.source_type != "school_service" or not session.source_id:
+    if session.source_type != "school_service":
+        return None
+
+    metadata = session.metadata or {}
+    if metadata.get("serviceItems"):
+        return ensure_standalone_service_orders_for_session(session)
+
+    if not session.source_id:
         return None
 
     service = get_object_or_404(
         SchoolService.objects.select_related("school").prefetch_related("categories"),
         uuid=session.source_id,
     )
-    metadata = session.metadata or {}
     quantity = int(metadata.get("quantity") or 1)
     unit_price = int(metadata.get("unitPrice") or session.amount)
     order_metadata = {
@@ -186,6 +192,58 @@ def ensure_school_service_order_for_session(session):
         source_label=session.source_label,
         metadata=order_metadata,
     )
+
+
+@transaction.atomic
+def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceOrder]:
+    if session.source_type != "school_service":
+        return []
+
+    metadata = session.metadata or {}
+    service_items = metadata.get("serviceItems") or []
+    if not service_items:
+        return []
+
+    services_by_uuid = {
+        str(service.uuid): service
+        for service in SchoolService.objects.select_related("school")
+        .prefetch_related("categories")
+        .filter(uuid__in=[item.get("uuid") for item in service_items])
+    }
+    orders = []
+    for item in service_items:
+        service_uuid = str(item.get("uuid") or "")
+        service = services_by_uuid.get(service_uuid)
+        if service is None:
+            continue
+
+        quantity = int(item.get("quantity") or 1)
+        unit_price = int(item.get("unitPrice") or 0)
+        total_amount = int(item.get("totalPrice") or unit_price * quantity)
+        order_metadata = {
+            "checkoutSessionUuid": str(session.uuid),
+            "providerReference": session.provider_reference,
+            "schoolUuid": str(service.school.uuid),
+            "serviceUuid": service_uuid,
+            "purchaseContext": item.get("purchaseContext") or "STANDALONE",
+            "hasSchoolCourse": bool(item.get("hasSchoolCourse")),
+            "serviceType": item.get("serviceType") or service.service_type,
+            "fulfillmentType": item.get("fulfillmentType") or service.fulfillment_type,
+            "unitLabel": item.get("unitLabel") or service.unit_label,
+        }
+        orders.append(
+            ensure_service_order(
+                session=session,
+                service=service,
+                quantity=quantity,
+                unit_price=unit_price,
+                total_amount=total_amount,
+                source_label=item.get("name") or service.name,
+                metadata=order_metadata,
+            )
+        )
+
+    return orders
 
 
 @transaction.atomic

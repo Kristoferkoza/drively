@@ -131,7 +131,7 @@ Osobny zakup usługi szkoły używa centralnego endpointu płatności:
 POST /api/v1/payments/checkout-sessions/
 ```
 
-Minimalny payload:
+Minimalny payload dla jednej usługi:
 
 ```json
 {
@@ -142,24 +142,39 @@ Minimalny payload:
 }
 ```
 
+Payload koszyka usług tej samej szkoły:
+
+```json
+{
+  "sourceType": "school_service",
+  "schoolServiceItems": [
+    {"serviceUuid": "...", "quantity": 2},
+    {"serviceUuid": "...", "quantity": 1}
+  ],
+  "acceptedConsents": ["TERMS_AND_CONDITIONS", "REFUND_POLICY"]
+}
+```
+
 Backend przyjmuje tylko aktywne usługi dostępne jako `available_standalone=true` z dodatnią ceną standalone, sprawdza zakres ilości i liczy kwotę na podstawie `standalone_price` / `standalone_discount_rules`. Jeżeli kupujący ma aktywny albo zakończony kurs w tej szkole i usługa ma dodatnią cenę dodatku kursowego, używana jest preferencyjna cena kursanta z `course_addon_price` / `course_addon_discount_rules`. Jeżeli dodatek kursowy jest darmowy (`course_addon_price=0`), zakup standalone pozostaje płatny według `standalone_price`, żeby np. badania lekarskie w cenie kursu nie tworzyły zerowej płatności standalone.
 
-Checkout zapisuje `source_type=school_service`, `source_id=<service_uuid>`, konto sprzedawcy szkoły i metadane usługi: szkołę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową i informację, czy klient jest kursantem szkoły. Zamówienie ma jedną linię, ale z faktyczną ilością usługi, dzięki czemu pakiet 10 godzin nie wygląda jak jedna sztuka. Po statusie `SUCCEEDED` użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`, powstaje domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`.
+Koszyk może zawierać wiele różnych usług, ale wszystkie muszą należeć do jednej szkoły, ponieważ checkout ma jedno konto sprzedawcy. Checkout zapisuje `source_type=school_service`, konto sprzedawcy szkoły i metadane `serviceItems` ze snapshotem każdej pozycji: szkołę, usługę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową i informację, czy klient jest kursantem szkoły. Dla pojedynczej usługi backend zachowuje także pola legacy snapshotu (`serviceUuid`, `quantity`, `unitPrice`, `serviceAmount`) używane przez istniejące widoki i testy. Po statusie `SUCCEEDED` użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>` dla każdej pozycji, powstają osobne `PaymentOrderLine` i `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`.
 
-Podgląd kodu promocyjnego obsługuje ten sam typ źródła:
+Podgląd kodu promocyjnego obsługuje ten sam typ źródła i może działać dla jednej pozycji albo całego koszyka:
 
 ```json
 {
   "code": "JAZDY10",
   "sourceType": "school_service",
-  "sourceUuid": "...",
-  "quantity": 10
+  "schoolServiceItems": [
+    {"serviceUuid": "...", "quantity": 10},
+    {"serviceUuid": "...", "quantity": 1}
+  ]
 }
 ```
 
 ## Zamówienia usług i saldo godzin
 
-Udany checkout standalone tworzy domenowe zamówienie usługi w modelu `SchoolServiceOrder`. Rekord przechowuje snapshot usługi z checkoutu: użytkownika, szkołę, usługę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową, kwotę i referencję do `PaymentCheckoutSession`. Jest idempotentny, więc ponowne przetworzenie tego samego webhooka nie dubluje zamówienia.
+Udany checkout standalone tworzy domenowe zamówienie usługi w modelu `SchoolServiceOrder`. Koszyk wielopozycyjny tworzy osobny rekord dla każdej kupionej usługi, ale wszystkie rekordy wskazują tę samą `PaymentCheckoutSession`. Rekord przechowuje snapshot usługi z checkoutu: użytkownika, szkołę, usługę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową, kwotę i referencję do sesji płatności. Jest idempotentny, więc ponowne przetworzenie tego samego webhooka nie dubluje zamówień.
 
 Jeżeli usługa ma `fulfillment_type=DRIVING_HOUR_BALANCE`, backend tworzy `DrivingHourBalance`. Saldo ma liczbę kupionych jednostek, liczbę wykorzystanych jednostek, opcjonalną kategorię prawa jazdy oraz status `ACTIVE`, `USED_UP` albo `CANCELLED`. Dla usługi z dokładnie jedną kategorią saldo jest od razu przypięte do tej kategorii. Dla usług wielokategoryjnych kategoria pozostaje pusta i jest walidowana względem kategorii usługi podczas planowania lekcji.
 
@@ -214,4 +229,4 @@ Odczyt wymaga `canViewPricing`, a zapis `canManagePricing`. Usunięcie i dezakty
 - zimowanie motocykla,
 - nieaktywną usługę testową.
 
-Katalog jest podłączony do publicznego profilu szkoły, szczegółów oferty kursu, panelu zarządzania szkoły, backendowego checkoutu standalone, domenowych zamówień usług oraz salda godzin jazdy. Osobny zakup usługi korzysta z `POST /api/v1/payments/checkout-sessions/` z `sourceType=school_service`, `sourceUuid` i `quantity`. Po udanym checkoutcie powstaje `PaymentOrder`, `SchoolServiceOrder`, techniczne uprawnienie `school.service.<service_uuid>`, a dla jazd doszkalających także `DrivingHourBalance`.
+Katalog jest podłączony do publicznego profilu szkoły, szczegółów oferty kursu, panelu zarządzania szkoły, backendowego checkoutu standalone, domenowych zamówień usług oraz salda godzin jazdy. Osobny zakup usługi korzysta z `POST /api/v1/payments/checkout-sessions/` z `sourceType=school_service`; może wysłać pojedyncze `sourceUuid`/`quantity` albo koszyk `schoolServiceItems`. Po udanym checkoutcie powstaje `PaymentOrder`, linie zamówienia dla każdej pozycji, `SchoolServiceOrder`, techniczne uprawnienie `school.service.<service_uuid>`, a dla jazd doszkalających także `DrivingHourBalance`.

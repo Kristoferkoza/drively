@@ -97,6 +97,12 @@ def ensure_order_lines_for_session(
         ensure_course_enrollment_order_lines(order=order, session=session)
         return
 
+    if session.source_type == "school_service" and _has_school_service_checkout_line_items(
+        session,
+    ):
+        ensure_school_service_order_lines(order=order, session=session)
+        return
+
     ensure_primary_order_line_for_session(order=order, session=session)
     order.lines.exclude(line_key="primary").delete()
 
@@ -110,6 +116,11 @@ def _has_course_checkout_line_items(session: PaymentCheckoutSession) -> bool:
             "serviceAddons",
         )
     )
+
+
+def _has_school_service_checkout_line_items(session: PaymentCheckoutSession) -> bool:
+    metadata = session.metadata or {}
+    return bool(metadata.get("serviceItems"))
 
 
 def ensure_primary_order_line_for_session(
@@ -149,6 +160,74 @@ def ensure_primary_order_line_for_session(
         },
     )
     return line
+
+
+def ensure_school_service_order_lines(
+    *,
+    order: PaymentOrder,
+    session: PaymentCheckoutSession,
+) -> None:
+    metadata = session.metadata or {}
+    service_items = metadata.get("serviceItems") or []
+    service_product = get_school_service_product() or session.product
+    gross_items = []
+    for item in service_items:
+        quantity = int(item.get("quantity") or 1)
+        unit_amount = int(item.get("unitPrice") or 0)
+        gross_amount = int(item.get("totalPrice") or unit_amount * quantity)
+        service_uuid = str(item.get("uuid") or "")
+        gross_items.append(
+            {
+                "line_key": f"school-service:{service_uuid}",
+                "product": service_product,
+                "price": None,
+                "label": str(item.get("name") or session.source_label)[:180],
+                "quantity": quantity,
+                "unit_amount": unit_amount,
+                "gross_amount": gross_amount,
+                "source_type": "school_service",
+                "source_id": service_uuid,
+                "metadata": {
+                    "lineType": "school_service_standalone",
+                    "purchaseContext": "STANDALONE",
+                    "schoolUuid": metadata.get("schoolUuid", ""),
+                    "serviceUuid": service_uuid,
+                    "serviceType": item.get("serviceType", ""),
+                    "fulfillmentType": item.get("fulfillmentType", ""),
+                    "quantity": quantity,
+                    "unitLabel": item.get("unitLabel", "szt."),
+                    "unitAmount": unit_amount,
+                    "grossAmount": gross_amount,
+                    "hasSchoolCourse": bool(item.get("hasSchoolCourse")),
+                },
+            }
+        )
+
+    discounted_totals = allocate_discounted_line_totals(
+        session_amount=session.amount,
+        gross_amounts=[item["gross_amount"] for item in gross_items],
+    )
+    active_line_keys = set()
+    for item, total_amount in zip(gross_items, discounted_totals, strict=True):
+        active_line_keys.add(item["line_key"])
+        PaymentOrderLine.objects.update_or_create(
+            order=order,
+            line_key=item["line_key"],
+            defaults={
+                "product": item["product"],
+                "price": item["price"],
+                "label": item["label"],
+                "quantity": item["quantity"],
+                "unit_amount": item["unit_amount"],
+                "total_amount": total_amount,
+                "currency": session.currency,
+                "source_type": item["source_type"],
+                "source_id": item["source_id"],
+                "metadata": item["metadata"],
+            },
+        )
+
+    order.lines.exclude(line_key__in=active_line_keys).delete()
 
 
 def ensure_course_enrollment_order_lines(

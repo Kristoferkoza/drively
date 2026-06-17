@@ -94,15 +94,29 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 expires_at=None,
             )
         )
-    elif product.product_type == PaymentProductType.SCHOOL_SERVICE and session.source_id:
-        entitlements.append(
-            create_entitlement(
-                session=session,
-                code=f"school.service.{session.source_id}",
-                label=session.source_label or "Usługa dodatkowa szkoły",
-                expires_at=None,
+    elif product.product_type == PaymentProductType.SCHOOL_SERVICE:
+        service_items = (session.metadata or {}).get("serviceItems") or []
+        for item in service_items:
+            service_uuid = str(item.get("uuid") or "")
+            if not service_uuid:
+                continue
+            entitlements.append(
+                create_entitlement(
+                    session=session,
+                    code=f"school.service.{service_uuid}",
+                    label=item.get("name") or "Usługa dodatkowa szkoły",
+                    expires_at=None,
+                )
             )
-        )
+        if not entitlements and session.source_id:
+            entitlements.append(
+                create_entitlement(
+                    session=session,
+                    code=f"school.service.{session.source_id}",
+                    label=session.source_label or "Usługa dodatkowa szkoły",
+                    expires_at=None,
+                )
+            )
 
     ensure_related_school_service_orders(session)
 
