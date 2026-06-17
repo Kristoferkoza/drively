@@ -84,7 +84,6 @@ class PublicCourseOfferDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return active_course_offers().prefetch_related(
-            "extras",
             "school__instructors",
             Prefetch(
                 "school__services",

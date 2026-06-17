@@ -42,7 +42,7 @@ class CourseEnrollment(models.Model):
     )
     instructor_name = models.CharField(max_length=255, blank=True)
     instructor_phone = models.CharField(max_length=32, blank=True)
-    selected_extras = models.JSONField(default=list, blank=True)
+    selected_service_addons = models.JSONField(default=list, blank=True)
     total_price = models.PositiveIntegerField(default=0)
     started_at = models.DateField()
     last_lesson_at = models.DateTimeField(null=True, blank=True)

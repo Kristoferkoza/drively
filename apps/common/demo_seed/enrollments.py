@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from apps.schools.models import CourseEnrollment, CourseOfferVariantType
 
-from .offers import get_active_extra_selections
+from .offers import get_active_service_addon_selections
 
 
 DEMO_COURSE_SCENARIOS = (
@@ -14,10 +14,6 @@ DEMO_COURSE_SCENARIOS = (
     "failed_exam_b",
     "passed_b",
 )
-
-
-def get_selected_extras_total(selected_extras: list[dict[str, int | str]]) -> int:
-    return sum(int(extra["totalPrice"]) for extra in selected_extras)
 
 
 def get_default_variant(offer):
@@ -40,38 +36,9 @@ def get_variant_by_type(offer, variant_type: CourseOfferVariantType):
     )
 
 
-def get_extra_selection(
-    offer,
-    *,
-    name: str,
-    quantity: int,
-) -> dict[str, int | str] | None:
-    extra = offer.extras.filter(name=name, is_active=True).first()
-    if extra is None:
-        return None
-
-    return {
-        "uuid": str(extra.uuid),
-        "name": extra.name,
-        "quantity": quantity,
-        "unitLabel": extra.unit_label,
-        "unitPrice": extra.get_unit_price_for_quantity(quantity),
-        "totalPrice": extra.calculate_total_price(quantity),
-    }
-
-
-def get_refresher_extras(offer, *, quantity: int) -> list[dict[str, int | str]]:
-    selection = get_extra_selection(
-        offer,
-        name="Jazda doszkalająca B",
-        quantity=quantity,
-    )
-    return [selection] if selection is not None else []
-
-
-def build_total_price(offer, variant, selected_extras: list[dict[str, int | str]]) -> int:
+def build_total_price(offer, variant, selected_service_addons: list[dict[str, int | str]]) -> int:
     base_price = variant.price if variant is not None else offer.base_price
-    return base_price + get_selected_extras_total(selected_extras)
+    return base_price + sum(int(addon["totalPrice"]) for addon in selected_service_addons)
 
 
 def create_enrollment(
@@ -81,7 +48,7 @@ def create_enrollment(
     offer,
     variant,
     category,
-    selected_extras,
+    selected_service_addons,
     now,
     **defaults,
 ):
@@ -91,7 +58,7 @@ def create_enrollment(
 
     total_price = defaults.pop("total_price", None)
     if total_price is None:
-        total_price = build_total_price(offer, variant, selected_extras)
+        total_price = build_total_price(offer, variant, selected_service_addons)
 
     enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=user,
@@ -101,7 +68,7 @@ def create_enrollment(
             "course_offer": offer,
             "course_variant": variant,
             "course_label": course_label,
-            "selected_extras": selected_extras,
+            "selected_service_addons": selected_service_addons,
             "total_price": total_price,
             "theory_required": variant.theory_hours
             if variant is not None and variant.theory_hours is not None
@@ -135,9 +102,9 @@ def create_demo_enrollments(
     extended_b_variant = get_variant_by_type(b_offer, CourseOfferVariantType.EXTENDED)
     standard_a_variant = get_default_variant(a_offer)
 
-    student_b_extras = get_active_extra_selections(b_offer, limit=1)
-    failed_b_extras = get_refresher_extras(b_offer, quantity=10)
-    exam_ready_b_extras = get_refresher_extras(b_offer, quantity=5)
+    student_b_service_addons = get_active_service_addon_selections(b_offer, limit=1)
+    failed_b_service_addons = []
+    exam_ready_b_service_addons = []
 
     student_b_enrollment = create_enrollment(
         user=student,
@@ -145,7 +112,7 @@ def create_demo_enrollments(
         offer=b_offer,
         variant=standard_b_variant,
         category="B",
-        selected_extras=student_b_extras,
+        selected_service_addons=student_b_service_addons,
         now=now,
         status="ACTIVE",
         instructor_name="Adam Instruktor",
@@ -164,7 +131,7 @@ def create_demo_enrollments(
         offer=a_offer,
         variant=standard_a_variant,
         category="A",
-        selected_extras=[],
+        selected_service_addons=[],
         now=now,
         status="INACTIVE",
         instructor_name="Marta Manager",
@@ -191,7 +158,7 @@ def create_demo_enrollments(
         offer=b_offer,
         variant=standard_b_variant,
         category="B",
-        selected_extras=[],
+        selected_service_addons=[],
         now=now,
         status="ACTIVE",
         instructor_name="Adam Instruktor",
@@ -210,7 +177,7 @@ def create_demo_enrollments(
         offer=b_offer,
         variant=automatic_b_variant or standard_b_variant,
         category="B",
-        selected_extras=[],
+        selected_service_addons=[],
         now=now,
         status="ACTIVE",
         instructor_name="Instruktor nieprzypisany",
@@ -229,7 +196,7 @@ def create_demo_enrollments(
         offer=b_offer,
         variant=express_b_variant or standard_b_variant,
         category="B",
-        selected_extras=exam_ready_b_extras,
+        selected_service_addons=exam_ready_b_service_addons,
         now=now,
         status="ACTIVE",
         instructor_name="Marta Manager",
@@ -248,7 +215,7 @@ def create_demo_enrollments(
         offer=b_offer,
         variant=extended_b_variant or standard_b_variant,
         category="B",
-        selected_extras=failed_b_extras,
+        selected_service_addons=failed_b_service_addons,
         now=now,
         status="ACTIVE",
         instructor_name="Adam Instruktor",
@@ -267,7 +234,7 @@ def create_demo_enrollments(
         offer=b_offer,
         variant=standard_b_variant,
         category="B",
-        selected_extras=[],
+        selected_service_addons=[],
         now=now,
         status="INACTIVE",
         instructor_name="Marta Manager",

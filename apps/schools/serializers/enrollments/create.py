@@ -20,11 +20,6 @@ from .common import format_enrollment_eligibility_error
 from .read import CourseEnrollmentSerializer
 
 
-class CourseEnrollmentSelectedExtraSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    quantity = serializers.IntegerField(min_value=1, max_value=100)
-
-
 class CourseEnrollmentSelectedServiceAddonSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     quantity = serializers.IntegerField(min_value=1, max_value=100)
@@ -32,11 +27,6 @@ class CourseEnrollmentSelectedServiceAddonSerializer(serializers.Serializer):
 
 class CourseEnrollmentCreateSerializer(serializers.Serializer):
     selectedInstructorUuid = serializers.UUIDField(required=False, allow_null=True)
-    selectedExtras = CourseEnrollmentSelectedExtraSerializer(
-        many=True,
-        required=False,
-        allow_empty=True,
-    )
     selectedServiceAddons = CourseEnrollmentSelectedServiceAddonSerializer(
         many=True,
         required=False,
@@ -67,8 +57,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
-        "invalid_extras": "Wybrane dodatki nie są dostępne dla tego kursu.",
-        "invalid_extra_quantity": "Wybrana ilość dodatku nie mieści się w dozwolonym zakresie.",
         "invalid_service_addons": "Wybrane usługi dodatkowe nie są dostępne dla tego kursu.",
         "invalid_service_addon_quantity": "Wybrana ilość usługi dodatkowej nie mieści się w dozwolonym zakresie.",
         "payment_failed": "Płatność została odrzucona.",
@@ -128,15 +116,10 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     }
                 )
 
-        selected_extras = self._build_selected_extras(
-            offer,
-            attrs.get("selectedExtras") or [],
-        )
         selected_service_addons = self._build_selected_service_addons(
             offer,
             attrs.get("selectedServiceAddons") or [],
         )
-        extras_total = sum(extra["totalPrice"] for extra in selected_extras)
         service_addons_total = sum(
             addon["totalPrice"] for addon in selected_service_addons
         )
@@ -145,54 +128,10 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         attrs["instructor"] = instructor
         attrs["variant"] = variant
         attrs["courseBasePrice"] = base_price
-        attrs["selectedExtras"] = selected_extras
         attrs["selectedServiceAddons"] = selected_service_addons
-        attrs["extrasTotal"] = extras_total
         attrs["serviceAddonsTotal"] = service_addons_total
-        attrs["totalPrice"] = base_price + extras_total + service_addons_total
+        attrs["totalPrice"] = base_price + service_addons_total
         return attrs
-
-    def _build_selected_extras(self, offer, selected_extras_data):
-        if not selected_extras_data:
-            return []
-
-        selected_extra_ids = [str(item["uuid"]) for item in selected_extras_data]
-        if len(selected_extra_ids) != len(set(selected_extra_ids)):
-            raise serializers.ValidationError(
-                {"selectedExtras": self.error_messages["invalid_extras"]}
-            )
-
-        active_extras = offer.extras.filter(
-            is_active=True,
-            uuid__in=selected_extra_ids,
-        )
-        extras_by_uuid = {str(extra.uuid): extra for extra in active_extras}
-        if set(extras_by_uuid) != set(selected_extra_ids):
-            raise serializers.ValidationError(
-                {"selectedExtras": self.error_messages["invalid_extras"]}
-            )
-
-        selected_extras = []
-        for item in selected_extras_data:
-            uuid_text = str(item["uuid"])
-            quantity = item["quantity"]
-            extra = extras_by_uuid[uuid_text]
-            if not self._is_valid_quantity(extra, quantity):
-                raise serializers.ValidationError(
-                    {"selectedExtras": self.error_messages["invalid_extra_quantity"]}
-                )
-            unit_price = extra.get_unit_price_for_quantity(quantity)
-            selected_extras.append(
-                {
-                    "uuid": uuid_text,
-                    "name": extra.name,
-                    "quantity": quantity,
-                    "unitLabel": extra.unit_label,
-                    "unitPrice": unit_price,
-                    "totalPrice": unit_price * quantity,
-                }
-            )
-        return selected_extras
 
     @staticmethod
     def _is_valid_quantity(extra, quantity: int) -> bool:
@@ -293,7 +232,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             source_label=course_label,
             course_variant=variant,
             course_base_amount=validated_data.get("courseBasePrice", total_price),
-            legacy_course_extras=validated_data.get("selectedExtras", []),
             service_addons=validated_data.get("selectedServiceAddons", []),
         ).session
         payment = CoursePayment.objects.create(
@@ -321,10 +259,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             course_label=course_label,
             status=CourseEnrollmentStatus.ACTIVE,
             instructor_name=instructor.name if instructor else "",
-            selected_extras=[
-                *validated_data.get("selectedExtras", []),
-                *validated_data.get("selectedServiceAddons", []),
-            ],
+            selected_service_addons=validated_data.get("selectedServiceAddons", []),
             total_price=total_price,
             started_at=timezone.localdate(),
             theory_required=variant.theory_hours if variant else offer.theory_hours,
@@ -352,6 +287,5 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
 __all__ = [
     "CourseEnrollmentCreateSerializer",
-    "CourseEnrollmentSelectedExtraSerializer",
     "CourseEnrollmentSelectedServiceAddonSerializer",
 ]

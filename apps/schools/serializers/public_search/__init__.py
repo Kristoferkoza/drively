@@ -1,6 +1,5 @@
 from .common import build_public_school_distance, build_public_school_location
 from .course_offers import (
-    PublicCourseExtraSerializer,
     PublicCourseInstructorSerializer,
     PublicCourseOfferDetailSerializer,
 )
@@ -24,7 +23,6 @@ from .reviews import (
 
 __all__ = [
     "DrivingSchoolSearchResponseSerializer",
-    "PublicCourseExtraSerializer",
     "PublicCourseInstructorSerializer",
     "PublicCourseOfferDetailSerializer",
     "PublicCourseOfferPreviewSerializer",

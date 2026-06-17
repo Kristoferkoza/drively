@@ -111,10 +111,8 @@ def create_course_enrollment_checkout(
     source_label: str = "",
     course_variant=None,
     course_base_amount: int | None = None,
-    legacy_course_extras=None,
     service_addons=None,
 ) -> CheckoutResult:
-    legacy_course_extras = list(legacy_course_extras or [])
     service_addons = list(service_addons or [])
     course_base_amount = int(
         amount if course_base_amount is None else course_base_amount,
@@ -124,10 +122,6 @@ def create_course_enrollment_checkout(
         "courseOfferUuid": str(course_offer.uuid),
         "courseCategory": course_offer.category.code,
         "courseBaseAmount": course_base_amount,
-        "legacyCourseExtras": legacy_course_extras,
-        "legacyCourseExtrasAmount": sum(
-            int(extra["totalPrice"]) for extra in legacy_course_extras
-        ),
         "serviceAddons": service_addons,
         "serviceAddonsAmount": sum(
             int(addon["totalPrice"]) for addon in service_addons

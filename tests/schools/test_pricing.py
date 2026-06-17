@@ -25,11 +25,7 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
         theory_hours=30,
         practice_hours=30,
     )
-    offer.extras.create(
-        name="Jazda dodatkowa",
-        description="60 minut z instruktorem",
-        price=180,
-    )
+
 
     client = APIClient()
     client.force_authenticate(user=user)
@@ -41,9 +37,6 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
     assert response.data[0]["uuid"] == str(offer.uuid)
     assert response.data[0]["category"] == "B"
     assert response.data[0]["basePrice"] == 3200
-    assert response.data[0]["extras"][0]["name"] == "Jazda dodatkowa"
-    assert response.data[0]["extras"][0]["minQuantity"] == 1
-    assert response.data[0]["extras"][0]["maxQuantity"] == 1
 
 def test_school_course_offer_crud_requires_management_permission():
     manager = create_user("pricing-manager@example.com")
@@ -86,53 +79,21 @@ def test_school_course_offer_crud_requires_management_permission():
             "practiceHours": 30,
             "installmentsAvailable": True,
             "acceptsEnrollments": True,
-            "extras": [
-                {
-                    "name": "Jazda dodatkowa",
-                    "description": "60 minut z instruktorem",
-                    "price": 180,
-                    "unitLabel": "godz.",
-                    "minQuantity": 1,
-                    "maxQuantity": 10,
-                    "discountRules": [{"minQuantity": 5, "unitPrice": 170}],
-                    "isActive": True,
-                }
-            ],
         },
         format="json",
     )
     assert create_response.status_code == 201
     offer_uuid = create_response.data["uuid"]
-    extra_uuid = create_response.data["extras"][0]["uuid"]
 
     update_response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/course-offers/{offer_uuid}/",
         {
             "basePrice": 3500,
-            "extras": [
-                {
-                    "uuid": extra_uuid,
-                    "name": "Jazda dodatkowa premium",
-                    "description": "90 minut z instruktorem",
-                    "price": 250,
-                    "unitLabel": "godz.",
-                    "minQuantity": 1,
-                    "maxQuantity": 12,
-                    "discountRules": [{"minQuantity": 6, "unitPrice": 220}],
-                    "isActive": True,
-                }
-            ],
         },
         format="json",
     )
     assert update_response.status_code == 200
     assert update_response.data["basePrice"] == 3500
-    assert update_response.data["extras"][0]["name"] == "Jazda dodatkowa premium"
-    assert update_response.data["extras"][0]["unitLabel"] == "godz."
-    assert update_response.data["extras"][0]["maxQuantity"] == 12
-    assert update_response.data["extras"][0]["discountRules"] == [
-        {"minQuantity": 6, "unitPrice": 220}
-    ]
 
     deactivate_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/course-offers/{offer_uuid}/deactivate/"

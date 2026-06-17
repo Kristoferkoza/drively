@@ -34,7 +34,7 @@ from .documents import CourseDocument, CourseDocumentAttachment
 from .enrollments import CourseEnrollment, CourseRequirementStatus
 from .exams import CourseExam
 from .lessons import DrivingLesson
-from .offers import SchoolCourseExtra, SchoolCourseOffer, SchoolCourseVariant
+from .offers import SchoolCourseOffer, SchoolCourseVariant
 from .payments import CoursePayment
 from .reviews import SchoolReview
 from .schools import DrivingSchool
@@ -77,7 +77,6 @@ __all__ = [
     "SCHOOL_JOIN_CODE_LENGTH",
     "SchoolAnnouncement",
     "SchoolAnnouncementVisibility",
-    "SchoolCourseExtra",
     "SchoolCourseOffer",
     "SchoolCourseVariant",
     "SchoolInstructor",

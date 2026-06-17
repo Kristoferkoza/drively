@@ -7,13 +7,6 @@ from typing import Any
 from django.core.management.base import CommandError
 from django.utils import timezone
 
-from apps.common.demo_seed.course_offers import (
-    CAR_EXTRAS,
-    COMMON_EXTRAS,
-    MOTORCYCLE_EXTRAS,
-    PROFESSIONAL_EXTRAS,
-    TRAM_EXTRAS,
-)
 from apps.common.demo_seed.reviews import (
     NEGATIVE_REVIEW_COMMENTS,
     NEUTRAL_REVIEW_COMMENTS,
@@ -30,7 +23,6 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
     DrivingSchool,
-    SchoolCourseExtra,
     SchoolCourseOffer,
     SchoolCourseVariant,
     SchoolInstructor,
@@ -184,12 +176,6 @@ def upsert_school_assets(
         )
         offers_count += 1
         upsert_course_variants(offer_object, offer_data)
-        upsert_extras(
-            offer_object,
-            category.code,
-            extras_data=offer_data.get("extras"),
-        )
-
     upsert_school_services(school, school_data.get("services", []), categories)
     upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
@@ -297,59 +283,6 @@ def upsert_course_variants(
         seen_ids.append(variant_object.id)
 
     offer_object.variants.exclude(id__in=seen_ids).delete()
-
-
-def upsert_extras(
-    offer_object: SchoolCourseOffer,
-    category_code: str,
-    *,
-    extras_data: list[dict[str, Any]] | None = None,
-) -> None:
-    extras = extras_data if extras_data is not None else extras_for_category(category_code)
-    seen_ids = []
-    for extra_data in extras:
-        extra_object, _ = SchoolCourseExtra.objects.update_or_create(
-            course_offer=offer_object,
-            name=extra_data["name"],
-            defaults={
-                "description": extra_data["description"],
-                "price": extra_data["price"],
-                "unit_label": extra_data.get("unit_label", "szt."),
-                "min_quantity": extra_data.get("min_quantity", 1),
-                "max_quantity": extra_data.get("max_quantity", 1),
-                "discount_rules": extra_data.get("discount_rules", []),
-                "is_active": True,
-            },
-        )
-        seen_ids.append(extra_object.id)
-
-    inactive_extra, _ = SchoolCourseExtra.objects.update_or_create(
-        course_offer=offer_object,
-        name="Archiwalny dodatek testowy",
-        defaults={
-            "description": "Nieaktywny dodatek do sprawdzenia filtrowania w API.",
-            "price": 1,
-            "unit_label": "szt.",
-            "min_quantity": 1,
-            "max_quantity": 1,
-            "discount_rules": [],
-            "is_active": False,
-        },
-    )
-    seen_ids.append(inactive_extra.id)
-
-    if extras_data is not None:
-        offer_object.extras.exclude(id__in=seen_ids).delete()
-
-
-def extras_for_category(category_code: str) -> list[dict[str, Any]]:
-    if category_code in {"AM", "A1", "A2", "A"}:
-        return [*COMMON_EXTRAS, *MOTORCYCLE_EXTRAS]
-    if category_code in {"C1", "C1+E", "C", "C+E", "D1", "D1+E", "D", "D+E"}:
-        return [*COMMON_EXTRAS, *PROFESSIONAL_EXTRAS]
-    if category_code == "TRAM":
-        return [*COMMON_EXTRAS, *TRAM_EXTRAS]
-    return [*COMMON_EXTRAS, *CAR_EXTRAS]
 
 
 def upsert_school_services(
@@ -611,7 +544,7 @@ def upsert_practical_exam_attempts(
                 ),
                 "instructor_name": "Instruktor Drively",
                 "instructor_phone": school.phone,
-                "selected_extras": [],
+                "selected_service_addons": [],
                 "total_price": offer.base_price,
                 "started_at": date(2025, 1, 1) + timedelta(days=index % 180),
                 "last_lesson_at": timezone.make_aware(
@@ -721,7 +654,7 @@ def create_inactive_offer_variant(
         if inactive_category is None:
             return
 
-    inactive_offer, _ = SchoolCourseOffer.objects.update_or_create(
+    SchoolCourseOffer.objects.update_or_create(
         school=school,
         category=inactive_category,
         defaults={
@@ -734,19 +667,7 @@ def create_inactive_offer_variant(
             "accepts_enrollments": False,
         },
     )
-    SchoolCourseExtra.objects.update_or_create(
-        course_offer=inactive_offer,
-        name="Nieaktywny pakiet testowy",
-        defaults={
-            "description": "Oferta nie powinna być widoczna w publicznej wyszukiwarce.",
-            "price": 1,
-            "unit_label": "szt.",
-            "min_quantity": 1,
-            "max_quantity": 1,
-            "discount_rules": [],
-            "is_active": False,
-        },
-    )
+
 
 
 def create_inactive_instructor_variant(school: DrivingSchool) -> None:

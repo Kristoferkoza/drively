@@ -1,87 +1,10 @@
 from .common import (
     CourseOfferVariantType,
     LicenseCategory,
-    SchoolCourseExtra,
     SchoolCourseOffer,
     SchoolCourseVariant,
     serializers,
 )
-
-
-class SchoolCourseExtraManagementSerializer(serializers.ModelSerializer):
-    uuid = serializers.UUIDField(required=False)
-    unitLabel = serializers.CharField(source="unit_label", default="szt.")
-    minQuantity = serializers.IntegerField(
-        source="min_quantity",
-        min_value=1,
-        max_value=100,
-        default=1,
-    )
-    maxQuantity = serializers.IntegerField(
-        source="max_quantity",
-        min_value=1,
-        max_value=100,
-        default=1,
-    )
-    discountRules = serializers.JSONField(source="discount_rules", default=list)
-    isActive = serializers.BooleanField(source="is_active", default=True)
-
-    class Meta:
-        model = SchoolCourseExtra
-        fields = (
-            "uuid",
-            "name",
-            "description",
-            "price",
-            "unitLabel",
-            "minQuantity",
-            "maxQuantity",
-            "discountRules",
-            "isActive",
-        )
-        extra_kwargs = {
-            "name": {"required": True, "allow_blank": False},
-            "description": {"required": False, "allow_blank": True},
-            "price": {"min_value": 0},
-        }
-
-    def validate(self, attrs):
-        min_quantity = attrs.get("min_quantity", 1)
-        max_quantity = attrs.get("max_quantity", 1)
-        if max_quantity < min_quantity:
-            raise serializers.ValidationError(
-                {"maxQuantity": "Maksymalna ilość nie może być mniejsza od minimalnej."}
-            )
-        self._validate_discount_rules(attrs.get("discount_rules", []), max_quantity)
-        return attrs
-
-    @staticmethod
-    def _validate_discount_rules(discount_rules, max_quantity):
-        if not isinstance(discount_rules, list):
-            raise serializers.ValidationError(
-                {"discountRules": "Reguły rabatowe muszą być listą."}
-            )
-
-        for rule in discount_rules:
-            if not isinstance(rule, dict):
-                raise serializers.ValidationError(
-                    {"discountRules": "Każda reguła rabatowa musi być obiektem."}
-                )
-
-            min_quantity = rule.get("minQuantity")
-            unit_price = rule.get("unitPrice")
-            if not isinstance(min_quantity, int) or min_quantity < 1:
-                raise serializers.ValidationError(
-                    {"discountRules": "Reguła musi zawierać dodatnie minQuantity."}
-                )
-            if min_quantity > max_quantity:
-                raise serializers.ValidationError(
-                    {"discountRules": "minQuantity nie może przekraczać maxQuantity."}
-                )
-            if not isinstance(unit_price, int) or unit_price < 0:
-                raise serializers.ValidationError(
-                    {"discountRules": "Reguła musi zawierać nieujemne unitPrice."}
-                )
 
 
 class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
@@ -144,7 +67,6 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     acceptsEnrollments = serializers.BooleanField(source="accepts_enrollments")
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
-    extras = SchoolCourseExtraManagementSerializer(many=True)
     variants = SchoolCourseVariantManagementSerializer(many=True)
 
     class Meta:
@@ -161,7 +83,6 @@ class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
             "isActive",
             "acceptsEnrollments",
             "variants",
-            "extras",
             "createdAt",
             "updatedAt",
         )
@@ -187,7 +108,6 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
     isActive = serializers.BooleanField(required=False, default=True)
     acceptsEnrollments = serializers.BooleanField(required=False, default=True)
     variants = SchoolCourseVariantManagementSerializer(many=True, required=False)
-    extras = SchoolCourseExtraManagementSerializer(many=True, required=False)
 
     def validate_category(self, value):
         category_code = value.strip().upper()
@@ -221,32 +141,6 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         return attrs
 
     @staticmethod
-    def _sync_extras(offer, extras_data):
-        if extras_data is None:
-            return
-
-        seen_ids = []
-        for extra_data in extras_data:
-            extra_uuid = extra_data.pop("uuid", None)
-            if extra_uuid:
-                extra = offer.extras.filter(uuid=extra_uuid).first()
-                if extra is None:
-                    raise serializers.ValidationError(
-                        {"extras": "Nie znaleziono dodatku kursu do edycji."}
-                    )
-                for field, value in extra_data.items():
-                    setattr(extra, field, value)
-                extra.save()
-            else:
-                extra = SchoolCourseExtra.objects.create(
-                    course_offer=offer,
-                    **extra_data,
-                )
-            seen_ids.append(extra.uuid)
-
-        offer.extras.exclude(uuid__in=seen_ids).delete()
-
-    @staticmethod
     def _sync_variants(offer, variants_data):
         if variants_data is None:
             return
@@ -276,7 +170,6 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         offer.variants.exclude(uuid__in=seen_ids).delete()
 
     def create(self, validated_data):
-        extras_data = validated_data.pop("extras", None)
         variants_data = validated_data.pop("variants", None)
         school = self.context["school"]
         offer = SchoolCourseOffer.objects.create(
@@ -291,11 +184,9 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
             accepts_enrollments=validated_data.get("acceptsEnrollments", True),
         )
         self._sync_variants(offer, variants_data)
-        self._sync_extras(offer, extras_data)
         return offer
 
     def update(self, instance, validated_data):
-        extras_data = validated_data.pop("extras", None)
         variants_data = validated_data.pop("variants", None)
         category = validated_data.pop("category", None)
         if category is not None:
@@ -316,5 +207,4 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
 
         instance.save()
         self._sync_variants(instance, variants_data)
-        self._sync_extras(instance, extras_data)
         return instance

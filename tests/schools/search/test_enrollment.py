@@ -46,15 +46,6 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         theory_hours=30,
         practice_hours=30,
     )
-    extra = offer.extras.create(
-        name="Dodatkowa jazda",
-        description="Jedna godzina praktyki",
-        price=180,
-        unit_label="godz.",
-        min_quantity=1,
-        max_quantity=10,
-        discount_rules=[{"minQuantity": 3, "unitPrice": 160}],
-    )
     instructor = SchoolInstructor.objects.create(
         school=school,
         name="Anna Instruktor",
@@ -68,7 +59,6 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
             "selectedInstructorUuid": str(instructor.uuid),
-            "selectedExtras": [{"uuid": str(extra.uuid), "quantity": 3}],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -81,28 +71,19 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert enrollment.school == school
     assert enrollment.category == "B"
     assert enrollment.instructor_name == "Anna Instruktor"
-    assert enrollment.selected_extras == [
-        {
-            "uuid": str(extra.uuid),
-            "name": "Dodatkowa jazda",
-            "quantity": 3,
-            "unitLabel": "godz.",
-            "unitPrice": 160,
-            "totalPrice": 480,
-        }
-    ]
-    assert enrollment.total_price == 4380
+    assert enrollment.selected_service_addons == []
+    assert enrollment.total_price == 3900
 
     payment = CoursePayment.objects.get(enrollment=enrollment)
-    assert payment.amount == 4380
+    assert payment.amount == 3900
     assert payment.status == CoursePaymentStatus.SUCCEEDED
     assert payment.provider == CoursePaymentProvider.DEMO
     assert payment.provider_reference.startswith("DEMO-")
 
-    assert response.data["totalPrice"] == 4380
+    assert response.data["totalPrice"] == 3900
     assert response.data["payment"]["status"] == CoursePaymentStatus.SUCCEEDED
     assert response.data["enrollment"]["courseOfferUuid"] == str(offer.uuid)
-    assert response.data["enrollment"]["selectedExtras"][0]["quantity"] == 3
+    assert response.data["enrollment"]["selectedServiceAddons"] == []
 
 
 def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):
@@ -141,7 +122,6 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
     response = client.post(
         f"/api/v1/schools/course-offers/{new_offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -175,7 +155,6 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -209,7 +188,6 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
             "paymentScenario": "failure",
@@ -259,7 +237,6 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
             "selectedVariantUuid": str(variant.uuid),
-            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -304,7 +281,6 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },
@@ -356,7 +332,6 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "selectedServiceAddons": [
                 {"uuid": str(service.uuid), "quantity": 10},
             ],
@@ -369,7 +344,7 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
     assert response.status_code == 201
     enrollment = CourseEnrollment.objects.get(user=user)
     assert enrollment.total_price == 5500
-    assert enrollment.selected_extras == [
+    assert enrollment.selected_service_addons == [
         {
             "uuid": str(service.uuid),
             "sourceType": "school_service",
@@ -471,7 +446,6 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "selectedServiceAddons": [
                 {"uuid": str(driving_service.uuid), "quantity": 2},
                 {"uuid": str(medical_service.uuid), "quantity": 1},
@@ -535,7 +509,6 @@ def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "selectedServiceAddons": [
                 {"uuid": str(service.uuid), "quantity": 1},
             ],

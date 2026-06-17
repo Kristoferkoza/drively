@@ -231,7 +231,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert CourseExam.objects.filter(
         enrollment__school=school,
         **demo_enrollment_filter,
-    ).count() == 19
+    ).count() == 20
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert DrivingLesson.objects.filter(school=school).count() == 24
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
@@ -310,7 +310,7 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     failed_exam = enrollments_by_email[FAILED_EXAM_USER_EMAIL]
     assert failed_exam.status == "ACTIVE"
     assert failed_exam.practice_done < failed_exam.practice_required
-    assert failed_exam.selected_extras[0]["quantity"] == 10
+    assert failed_exam.selected_service_addons == []
     assert failed_exam.requirement_status.theory_passed_in_word is True
 
     passed = enrollments_by_email[PASSED_USER_EMAIL]

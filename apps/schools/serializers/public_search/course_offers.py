@@ -1,5 +1,4 @@
 from ..common import (
-    SchoolCourseExtra,
     SchoolCourseOffer,
     SchoolInstructor,
     SchoolServicePurchaseContext,
@@ -8,26 +7,6 @@ from ..common import (
 from .common import build_public_offer_requirements
 from .list import PublicCourseVariantPreviewSerializer
 from .services import PublicSchoolServiceSerializer, public_service_matches_category
-
-
-class PublicCourseExtraSerializer(serializers.ModelSerializer):
-    unitLabel = serializers.CharField(source="unit_label")
-    minQuantity = serializers.IntegerField(source="min_quantity")
-    maxQuantity = serializers.IntegerField(source="max_quantity")
-    discountRules = serializers.JSONField(source="discount_rules")
-
-    class Meta:
-        model = SchoolCourseExtra
-        fields = (
-            "uuid",
-            "name",
-            "description",
-            "price",
-            "unitLabel",
-            "minQuantity",
-            "maxQuantity",
-            "discountRules",
-        )
 
 
 class PublicCourseInstructorSerializer(serializers.ModelSerializer):
@@ -53,7 +32,6 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     practiceHours = serializers.IntegerField(source="practice_hours")
     price = serializers.IntegerField(source="base_price")
     schoolUuid = serializers.UUIDField(source="school.uuid")
-    courseExtras = serializers.SerializerMethodField()
     serviceAddons = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     instructors = serializers.SerializerMethodField()
@@ -70,15 +48,10 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "price",
             "schoolUuid",
             "variants",
-            "courseExtras",
             "serviceAddons",
             "instructors",
             "requirements",
         )
-
-    def get_courseExtras(self, offer):
-        extras = offer.extras.filter(is_active=True)
-        return PublicCourseExtraSerializer(extras, many=True).data
 
     def get_serviceAddons(self, offer):
         services = getattr(
@@ -123,7 +96,6 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
 
 
 __all__ = [
-    "PublicCourseExtraSerializer",
     "PublicCourseInstructorSerializer",
     "PublicSchoolServiceSerializer",
     "PublicCourseOfferDetailSerializer",

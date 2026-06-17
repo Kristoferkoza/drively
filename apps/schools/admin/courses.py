@@ -4,14 +4,8 @@ from ..models import (
     CourseEnrollment,
     CoursePayment,
     CourseRequirementStatus,
-    SchoolCourseExtra,
     SchoolCourseOffer,
 )
-
-
-class SchoolCourseExtraInline(admin.TabularInline):
-    model = SchoolCourseExtra
-    extra = 0
 
 
 @admin.register(SchoolCourseOffer)
@@ -21,7 +15,6 @@ class SchoolCourseOfferAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "accepts_enrollments", "category")
     readonly_fields = ("uuid", "created_at", "updated_at")
     autocomplete_fields = ("school", "category")
-    inlines = (SchoolCourseExtraInline,)
 
 
 @admin.register(CourseEnrollment)

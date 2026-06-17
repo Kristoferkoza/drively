@@ -107,7 +107,6 @@ def _has_course_checkout_line_items(session: PaymentCheckoutSession) -> bool:
         key in metadata
         for key in (
             "courseBaseAmount",
-            "legacyCourseExtras",
             "serviceAddons",
         )
     )
@@ -182,29 +181,6 @@ def ensure_course_enrollment_order_lines(
             },
         }
     ]
-
-    for extra in metadata.get("legacyCourseExtras") or []:
-        gross_items.append(
-            {
-                "line_key": f"course-extra:{extra['uuid']}",
-                "product": session.product,
-                "price": session.price,
-                "label": extra["name"][:180],
-                "quantity": int(extra["quantity"]),
-                "unit_amount": int(extra["unitPrice"]),
-                "gross_amount": int(extra["totalPrice"]),
-                "source_type": "course_extra",
-                "source_id": str(extra["uuid"]),
-                "metadata": {
-                    "lineType": "course_extra",
-                    "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
-                    "quantity": int(extra["quantity"]),
-                    "unitLabel": extra.get("unitLabel", "szt."),
-                    "unitAmount": int(extra["unitPrice"]),
-                    "grossAmount": int(extra["totalPrice"]),
-                },
-            }
-        )
 
     for addon in metadata.get("serviceAddons") or []:
         gross_items.append(

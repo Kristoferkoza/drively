@@ -153,7 +153,6 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
     response = authenticated_client(user).post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
-            "selectedExtras": [],
             "acceptedTerms": True,
             "acceptedPolicy": True,
         },

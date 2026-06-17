@@ -17,7 +17,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         source="course_variant.uuid",
         allow_null=True,
     )
-    selectedExtras = serializers.JSONField(source="selected_extras")
+    selectedServiceAddons = serializers.JSONField(source="selected_service_addons")
     totalPrice = serializers.IntegerField(source="total_price")
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
@@ -45,7 +45,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "lastLessonAt",
             "nextLessonAt",
             "nextLesson",
-            "selectedExtras",
+            "selectedServiceAddons",
             "totalPrice",
             "progress",
             "payment",
