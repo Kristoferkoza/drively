@@ -245,6 +245,27 @@ def test_demo_standalone_school_service_purchase_creates_cart_without_course():
     assert balance.available_units == 10
 
 
+def test_seed_school_course_offers_reset_removes_demo_service_purchase_dependencies():
+    users = create_demo_users()
+    call_command("seed_school_course_offers", reset=True)
+    sync_payment_catalog()
+    now = timezone.now()
+
+    session = create_demo_standalone_school_service_purchase(
+        user=users["new"],
+        now=now,
+    )
+
+    assert SchoolServiceOrder.objects.filter(checkout_session=session).count() == 2
+    assert DrivingHourBalance.objects.filter(user=users["new"]).count() == 1
+
+    call_command("seed_school_course_offers", reset=True)
+
+    assert DrivingSchool.objects.filter(name=DEMO_MANAGED_SCHOOL_NAME).exists()
+    assert not SchoolServiceOrder.objects.filter(checkout_session=session).exists()
+    assert not DrivingHourBalance.objects.filter(user=users["new"]).exists()
+
+
 def test_demo_school_data_assigns_student_to_one_real_school():
     users = create_users()
     now = timezone.now()

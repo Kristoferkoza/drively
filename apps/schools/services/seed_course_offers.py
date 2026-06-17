@@ -24,12 +24,15 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    DrivingHourBalance,
+    DrivingLesson,
     DrivingSchool,
     SchoolCourseOffer,
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolService,
+    SchoolServiceOrder,
     SchoolReview,
     SchoolReviewStatus,
     SchoolVehicle,
@@ -48,13 +51,38 @@ def get_current_seed_registry_numbers() -> set[str]:
     return {get_seed_registry_number(school_data["key"]) for school_data in SCHOOLS}
 
 
-def delete_deprecated_seed_schools() -> int:
-    deleted, _ = (
-        DrivingSchool.objects.filter(registry_number__startswith=SEED_REGISTRY_PREFIX)
-        .exclude(registry_number__in=get_current_seed_registry_numbers())
-        .delete()
+def seed_schools_queryset():
+    return DrivingSchool.objects.filter(
+        registry_number__startswith=SEED_REGISTRY_PREFIX,
     )
-    return deleted
+
+
+def deprecated_seed_schools_queryset():
+    return seed_schools_queryset().exclude(
+        registry_number__in=get_current_seed_registry_numbers(),
+    )
+
+
+def delete_seed_school_operational_data(seed_schools) -> int:
+    deleted_count = 0
+
+    deleted, _ = DrivingLesson.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = DrivingHourBalance.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    deleted, _ = SchoolServiceOrder.objects.filter(school__in=seed_schools).delete()
+    deleted_count += deleted
+
+    return deleted_count
+
+
+def delete_deprecated_seed_schools() -> int:
+    seed_schools = deprecated_seed_schools_queryset()
+    deleted_count = delete_seed_school_operational_data(seed_schools)
+    deleted, _ = seed_schools.delete()
+    return deleted_count + deleted
 
 
 @dataclass(frozen=True)
@@ -70,10 +98,10 @@ class CourseVariantSeedResult:
 
 
 def delete_seed_schools() -> int:
-    deleted, _ = DrivingSchool.objects.filter(
-        registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).delete()
-    return deleted
+    seed_schools = seed_schools_queryset()
+    deleted_count = delete_seed_school_operational_data(seed_schools)
+    deleted, _ = seed_schools.delete()
+    return deleted_count + deleted
 
 
 def seed_school_course_offer_dataset() -> SchoolCourseOfferSeedResult:

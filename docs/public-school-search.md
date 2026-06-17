@@ -118,6 +118,8 @@ Run it locally with:
 podman compose exec backend python manage.py seed_school_course_offers --reset
 ```
 
+The reset path also removes operational records tied to seeded school services, including demo `SchoolServiceOrder`, `DrivingHourBalance` and generated lessons, before deleting seeded schools. This keeps repeated local seed refreshes safe after testing standalone service purchases.
+
 ## Practical WORD pass rate
 
 Public school search and detail responses expose only the computed pass-rate percentage. The public API never exposes individual course exam attempts. The percentage is calculated from practical WORD `CourseExam` rows with final `PASSED` / `FAILED` statuses; scheduled and cancelled terms are excluded.
