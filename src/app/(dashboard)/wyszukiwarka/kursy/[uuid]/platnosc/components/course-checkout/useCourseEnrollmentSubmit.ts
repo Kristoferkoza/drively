@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
+import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { appendQueryString, searchRoutes } from '@/lib/routes';
 
 import { clearCourseCheckoutDraft } from '../../../lib/course-checkout-draft';
@@ -15,6 +16,7 @@ interface UseCourseEnrollmentSubmitParams {
     selectedInstructorUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedVariantUuid: string | null;
+    selectedTheoryMode: CourseTheoryMode | null;
 }
 
 const buildCourseCheckoutSuccessUrl = ({
@@ -45,6 +47,7 @@ export const useCourseEnrollmentSubmit = ({
     selectedInstructorUuid,
     selectedServiceAddons,
     selectedVariantUuid,
+    selectedTheoryMode,
 }: UseCourseEnrollmentSubmitParams) => {
     const router = useRouter();
     const [isProcessing, setIsProcessing] = useState(false);
@@ -61,6 +64,7 @@ export const useCourseEnrollmentSubmit = ({
                 selectedInstructorUuid,
                 selectedServiceAddons,
                 selectedVariantUuid,
+                selectedTheoryMode,
                 ...values,
             });
 

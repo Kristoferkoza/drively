@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 
+import type { CourseTheoryMode } from '@/lib/course-theory-options';
+
 import {
     getSelectedCourseServiceAddonDetails,
     type SelectedCourseServiceAddon,
 } from '../../../lib/course-service-addon-selection';
+import { getSelectedCourseTheoryOption } from '../../../lib/course-theory-selection';
 import {
     getCoursePrice,
     getCoursePracticeHours,
@@ -16,6 +19,7 @@ interface UseCourseCheckoutSelectionParams {
     selectedInstructorUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedVariant: CourseVariant | null;
+    selectedTheoryMode: CourseTheoryMode | null;
 }
 
 export const useCourseCheckoutSelection = ({
@@ -23,6 +27,7 @@ export const useCourseCheckoutSelection = ({
     selectedInstructorUuid,
     selectedServiceAddons,
     selectedVariant,
+    selectedTheoryMode,
 }: UseCourseCheckoutSelectionParams) => {
     const selectedServiceAddonDetails = useMemo(() => {
         return getSelectedCourseServiceAddonDetails(
@@ -45,20 +50,31 @@ export const useCourseCheckoutSelection = ({
     const theoryHours = getCourseTheoryHours(course, selectedVariant);
     const practiceHours = getCoursePracticeHours(course, selectedVariant);
 
+    const selectedTheoryOption = getSelectedCourseTheoryOption(
+        course.theoryOptions,
+        theoryHours,
+        selectedTheoryMode,
+    );
+
     const totalPrice = useMemo(() => {
         const serviceAddonsTotal = selectedServiceAddonDetails.reduce(
             (sum, selectedAddon) => sum + selectedAddon.totalPrice,
             0,
         );
 
-        return coursePrice + serviceAddonsTotal;
-    }, [coursePrice, selectedServiceAddonDetails]);
+        return (
+            coursePrice +
+            selectedTheoryOption.priceDelta +
+            serviceAddonsTotal
+        );
+    }, [coursePrice, selectedServiceAddonDetails, selectedTheoryOption]);
 
     return {
         coursePrice,
         practiceHours,
         selectedServiceAddons: selectedServiceAddonDetails,
         selectedInstructorName,
+        selectedTheoryOption,
         theoryHours,
         totalPrice,
     };

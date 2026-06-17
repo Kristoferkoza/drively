@@ -8,6 +8,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import type { CourseTheoryMode } from '@/lib/course-theory-options';
 
 import {
     hasCourseCheckoutDraft,
@@ -19,7 +20,11 @@ import {
     sanitizeCourseServiceAddonSelection,
     type SelectedCourseServiceAddon,
 } from '../../lib/course-service-addon-selection';
-import { getSelectedCourseVariant } from '../../lib/course-variant-selection';
+import { sanitizeCourseTheoryMode } from '../../lib/course-theory-selection';
+import {
+    getCourseTheoryHours,
+    getSelectedCourseVariant,
+} from '../../lib/course-variant-selection';
 import type { SchoolCourse } from '../../lib/schemas';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
@@ -46,6 +51,8 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const [selectedServiceAddons, setSelectedServiceAddons] = useState<
         SelectedCourseServiceAddon[]
     >([]);
+    const [selectedTheoryMode, setSelectedTheoryMode] =
+        useState<CourseTheoryMode | null>(null);
     const [isDraftHydrated, setIsDraftHydrated] = useState(false);
 
     const selectedVariant = useMemo(
@@ -72,6 +79,11 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
                 : null,
         );
         setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
+        const selectedTheoryHours = getCourseTheoryHours(
+            course,
+            selectedDraftVariant,
+        );
+
         setSelectedServiceAddons(
             hasStoredDraft
                 ? sanitizeCourseServiceAddonSelection(
@@ -79,6 +91,13 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
                       draft.selectedServiceAddons,
                   )
                 : getDefaultCourseServiceAddonSelection(course.serviceAddons),
+        );
+        setSelectedTheoryMode(
+            sanitizeCourseTheoryMode(
+                course.theoryOptions,
+                selectedTheoryHours,
+                draft.selectedTheoryMode,
+            ),
         );
         setIsDraftHydrated(true);
     }, [course]);
@@ -90,12 +109,14 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
             selectedInstructorUuid,
             selectedVariantUuid,
             selectedServiceAddons,
+            selectedTheoryMode,
         });
     }, [
         course.uuid,
         isDraftHydrated,
         selectedInstructorUuid,
         selectedServiceAddons,
+        selectedTheoryMode,
         selectedVariantUuid,
     ]);
 
@@ -116,12 +137,14 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const {
         selectedServiceAddons: selectedServiceAddonDetails,
         selectedInstructorName,
+        selectedTheoryOption,
         totalPrice,
     } = useCourseCheckoutSelection({
         course,
         selectedInstructorUuid,
         selectedServiceAddons,
         selectedVariant,
+        selectedTheoryMode,
     });
 
     const {
@@ -149,6 +172,7 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
         selectedInstructorUuid,
         selectedServiceAddons: enrollmentSelectedServiceAddons,
         selectedVariantUuid,
+        selectedTheoryMode,
     });
 
     const canProceed = acceptedTerms === true && acceptedPolicy === true;
@@ -178,6 +202,7 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
                     selectedServiceAddons={selectedServiceAddonDetails}
                     selectedInstructorName={selectedInstructorName}
                     selectedVariant={selectedVariant}
+                    selectedTheoryOption={selectedTheoryOption}
                     totalPrice={totalPrice}
                 />
 

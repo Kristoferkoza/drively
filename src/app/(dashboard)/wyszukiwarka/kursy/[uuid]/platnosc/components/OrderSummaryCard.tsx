@@ -6,13 +6,18 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
+import { formatCourseTheoryPriceDelta } from '../../lib/course-theory-selection';
 import {
     getCoursePracticeHours,
     getCoursePrice,
     getCourseTheoryHours,
 } from '../../lib/course-variant-selection';
 import type { SelectedCourseServiceAddonDetails } from '../../lib/course-service-addon-selection';
-import type { CourseVariant, SchoolCourse } from '../../lib/schemas';
+import type {
+    CourseTheoryOption,
+    CourseVariant,
+    SchoolCourse,
+} from '../../lib/schemas';
 
 interface OrderSummaryCardProps {
     course: SchoolCourse;
@@ -20,6 +25,7 @@ interface OrderSummaryCardProps {
     selectedServiceAddons: SelectedCourseServiceAddonDetails[];
     selectedInstructorName: string | null;
     selectedVariant: CourseVariant | null;
+    selectedTheoryOption: CourseTheoryOption;
     totalPrice: number;
 }
 
@@ -29,6 +35,7 @@ export const OrderSummaryCard = ({
     selectedServiceAddons,
     selectedInstructorName,
     selectedVariant,
+    selectedTheoryOption,
     totalPrice,
 }: OrderSummaryCardProps) => {
     const coursePrice = getCoursePrice(course, selectedVariant);
@@ -75,6 +82,24 @@ export const OrderSummaryCard = ({
                             )}
                         </p>
                     )}
+
+
+                    <div className="flex justify-between gap-4 text-sm">
+                        <span className="text-muted-foreground">
+                            {selectedTheoryOption.name}
+                        </span>
+                        <b
+                            className={
+                                selectedTheoryOption.priceDelta === 0
+                                    ? 'text-green-600 whitespace-nowrap'
+                                    : 'whitespace-nowrap'
+                            }
+                        >
+                            {formatCourseTheoryPriceDelta(
+                                selectedTheoryOption.priceDelta,
+                            )}
+                        </b>
+                    </div>
 
                     {selectedServiceAddons.map(
                         ({ addon, quantity, totalPrice }) => (

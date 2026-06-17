@@ -5,8 +5,9 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
+import { formatCourseTheoryPriceDelta } from '../lib/course-theory-selection';
 import type { SelectedCourseServiceAddonDetails } from '../lib/course-service-addon-selection';
-import type { CourseVariant } from '../lib/schemas';
+import type { CourseTheoryOption, CourseVariant } from '../lib/schemas';
 
 export const EnrollmentSummaryCard = ({
     courseName,
@@ -14,6 +15,7 @@ export const EnrollmentSummaryCard = ({
     basePrice,
     selectedVariant,
     selectedServiceAddons,
+    selectedTheoryOption,
     totalPrice,
 }: {
     courseName: string;
@@ -21,6 +23,7 @@ export const EnrollmentSummaryCard = ({
     basePrice: number;
     selectedVariant: CourseVariant | null;
     selectedServiceAddons: SelectedCourseServiceAddonDetails[];
+    selectedTheoryOption: CourseTheoryOption;
     totalPrice: number;
 }) => (
     <Card className="border-primary/40">
@@ -45,6 +48,23 @@ export const EnrollmentSummaryCard = ({
                         {getCourseVariantTypeLabel(selectedVariant.variantType)}
                     </p>
                 )}
+
+                <div className="flex justify-between gap-4 text-sm">
+                    <span className="text-muted-foreground">
+                        {selectedTheoryOption.name}
+                    </span>
+                    <span
+                        className={
+                            selectedTheoryOption.priceDelta === 0
+                                ? 'text-green-600 whitespace-nowrap'
+                                : 'whitespace-nowrap'
+                        }
+                    >
+                        {formatCourseTheoryPriceDelta(
+                            selectedTheoryOption.priceDelta,
+                        )}
+                    </span>
+                </div>
 
                 {selectedServiceAddons.map(
                     ({ addon, quantity, totalPrice }) => (

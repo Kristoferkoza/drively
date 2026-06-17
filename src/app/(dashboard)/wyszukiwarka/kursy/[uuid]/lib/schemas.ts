@@ -4,6 +4,7 @@ import {
     licenseCategoryCodeSchema,
     licenseEligibilitySchema,
 } from '@/lib/category';
+import { COURSE_THEORY_MODES } from '@/lib/course-theory-options';
 import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
 import {
     schoolServiceDiscountRuleSchema,
@@ -11,6 +12,16 @@ import {
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
 import { createRawSchema } from '@/lib/schemas/transforms';
+
+
+const courseTheoryOptionSchema = z.object({
+    uuid: z.uuid().optional().nullable(),
+    mode: z.enum(COURSE_THEORY_MODES),
+    name: z.string(),
+    description: z.string().optional().default(''),
+    priceDelta: z.int().default(0),
+    isDefault: z.boolean().optional().default(false),
+});
 
 const courseVariantSchema = z.object({
     uuid: z.uuid(),
@@ -70,6 +81,7 @@ const schoolCourseSchema = z.object({
     price: z.int(),
     schoolUuid: z.uuid(),
     variants: z.array(courseVariantSchema).optional().default([]),
+    theoryOptions: z.array(courseTheoryOptionSchema).optional().default([]),
     serviceAddons: z.array(courseServiceAddonSchema),
     instructors: z.array(instructorSchema),
     requirements: licenseEligibilitySchema,
@@ -77,6 +89,7 @@ const schoolCourseSchema = z.object({
 
 export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema);
 
+export type CourseTheoryOption = z.infer<typeof courseTheoryOptionSchema>;
 export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type SchoolCourse = z.infer<typeof schoolCourseSchema>;
 export type Instructor = z.infer<typeof instructorSchema>;

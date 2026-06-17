@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { COURSE_THEORY_MODES } from '@/lib/course-theory-options';
+
 const acceptedTermsSchema = z.boolean().refine((value) => value, {
     message: 'Zaakceptuj regulamin, aby kontynuować.',
 });
@@ -26,6 +28,7 @@ export const createEnrollmentInputSchema = courseCheckoutSchema.extend({
     selectedInstructorUuid: z.uuid().nullable(),
     selectedServiceAddons: z.array(selectedServiceAddonSchema),
     selectedVariantUuid: z.uuid().nullable(),
+    selectedTheoryMode: z.enum(COURSE_THEORY_MODES).nullable(),
     paymentScenario: paymentScenarioSchema.optional(),
 });
 

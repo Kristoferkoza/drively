@@ -21,6 +21,9 @@ const addon: CourseServiceAddon = {
     minQuantity: 1,
     maxQuantity: 20,
     discountRules: [{ minQuantity: 10, unitPrice: 17_000 }],
+    studentPrice: null,
+    studentDiscountRules: [],
+    usesStudentPricing: false,
     availableAsCourseAddon: true,
     availableStandalone: true,
 };

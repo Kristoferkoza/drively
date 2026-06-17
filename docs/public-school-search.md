@@ -77,4 +77,4 @@ The course detail page repeats this guard before checkout by disabling the payme
 
 ## Warianty i wymagany wybór kategorii
 
-Lista szkół nie pobiera wyników bez wybranej kategorii kursu. Widok pokazuje wtedy stan pusty zachęcający do wyboru kategorii, a filtr trybu kursu jest nieaktywny. Po wyborze kategorii można zawęzić wyniki parametrem `trybKursu`. Szczegóły kursu zapisują wybór instruktora, wariantu i dodatków w `sessionStorage`, więc przejście do płatności nie dopisuje tych roboczych wyborów do URL-a.
+Lista szkół nie pobiera wyników bez wybranej kategorii kursu. Widok pokazuje wtedy stan pusty zachęcający do wyboru kategorii, a filtr trybu kursu jest nieaktywny. Po wyborze kategorii można zawęzić wyniki parametrem `trybKursu`. Szczegóły kursu zapisują wybór instruktora, wariantu, sposobu realizacji teorii i dodatków w `sessionStorage`, więc przejście do płatności nie dopisuje tych roboczych wyborów do URL-a.

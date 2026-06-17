@@ -1,15 +1,19 @@
+import type { CourseTheoryMode } from '@/lib/course-theory-options';
+
 import type { SelectedCourseServiceAddon } from './course-service-addon-selection';
 
 export interface CourseCheckoutDraft {
     selectedInstructorUuid: string | null;
     selectedVariantUuid: string | null;
     selectedServiceAddons: SelectedCourseServiceAddon[];
+    selectedTheoryMode: CourseTheoryMode | null;
 }
 
 export const emptyCourseCheckoutDraft: CourseCheckoutDraft = {
     selectedInstructorUuid: null,
     selectedVariantUuid: null,
     selectedServiceAddons: [],
+    selectedTheoryMode: null,
 };
 
 const getStorageKey = (courseUuid: string) =>
@@ -17,6 +21,15 @@ const getStorageKey = (courseUuid: string) =>
 
 const parseOptionalUuid = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value : null;
+
+
+const parseOptionalTheoryMode = (value: unknown): CourseTheoryMode | null => {
+    if (value === 'ONLINE' || value === 'ON_SITE' || value === 'NONE') {
+        return value;
+    }
+
+    return null;
+};
 
 const parseSelection = <T extends { uuid: string; quantity: number }>(
     value: unknown,
@@ -69,6 +82,9 @@ export const parseCourseCheckoutDraft = (
             selectedVariantUuid: parseOptionalUuid(rawDraft.selectedVariantUuid),
             selectedServiceAddons: parseSelection<SelectedCourseServiceAddon>(
                 rawDraft.selectedServiceAddons,
+            ),
+            selectedTheoryMode: parseOptionalTheoryMode(
+                rawDraft.selectedTheoryMode,
             ),
         };
     } catch {

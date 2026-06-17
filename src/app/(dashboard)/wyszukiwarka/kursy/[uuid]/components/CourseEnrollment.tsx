@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
+import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { searchRoutes } from '@/lib/routes';
 
 import {
@@ -18,6 +19,11 @@ import {
     type SelectedCourseServiceAddon,
 } from '../lib/course-service-addon-selection';
 import {
+    getAvailableCourseTheoryOptions,
+    getSelectedCourseTheoryOption,
+    sanitizeCourseTheoryMode,
+} from '../lib/course-theory-selection';
+import {
     getCoursePracticeHours,
     getCoursePrice,
     getCourseTheoryHours,
@@ -27,6 +33,7 @@ import type { Instructor, SchoolCourse } from '../lib/schemas';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
 import { CourseRequirementsCard } from './CourseRequirementsCard';
 import { CourseServiceAddonsSection } from './CourseServiceAddonsSection';
+import { CourseTheoryOptionsSection } from './CourseTheoryOptionsSection';
 import { CourseVariantsSection } from './CourseVariantsSection';
 import { EnrollmentCTA } from './EnrollmentCTA';
 import { EnrollmentSummaryCard } from './EnrollmentSummaryCard';
@@ -43,6 +50,8 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const [selectedServiceAddons, setSelectedServiceAddons] = useState<
         SelectedCourseServiceAddon[]
     >([]);
+    const [selectedTheoryMode, setSelectedTheoryMode] =
+        useState<CourseTheoryMode | null>(null);
     const [isDraftHydrated, setIsDraftHydrated] = useState(false);
 
     const selectedVariant = useMemo(
@@ -70,6 +79,11 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 : null,
         );
         setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
+        const selectedTheoryHours = getCourseTheoryHours(
+            course,
+            selectedDraftVariant,
+        );
+
         setSelectedServiceAddons(
             hasStoredDraft
                 ? sanitizeCourseServiceAddonSelection(
@@ -77,6 +91,13 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                       draft.selectedServiceAddons,
                   )
                 : getDefaultCourseServiceAddonSelection(course.serviceAddons),
+        );
+        setSelectedTheoryMode(
+            sanitizeCourseTheoryMode(
+                course.theoryOptions,
+                selectedTheoryHours,
+                draft.selectedTheoryMode,
+            ),
         );
         setIsDraftHydrated(true);
     }, [course]);
@@ -88,12 +109,14 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
             selectedInstructorUuid,
             selectedVariantUuid,
             selectedServiceAddons,
+            selectedTheoryMode,
         });
     }, [
         course.uuid,
         isDraftHydrated,
         selectedInstructorUuid,
         selectedServiceAddons,
+        selectedTheoryMode,
         selectedVariantUuid,
     ]);
 
@@ -102,6 +125,25 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const selectedPracticeHours = getCoursePracticeHours(
         course,
         selectedVariant,
+    );
+
+    const availableTheoryOptions = useMemo(
+        () =>
+            getAvailableCourseTheoryOptions(
+                course.theoryOptions,
+                selectedTheoryHours,
+            ),
+        [course.theoryOptions, selectedTheoryHours],
+    );
+
+    const selectedTheoryOption = useMemo(
+        () =>
+            getSelectedCourseTheoryOption(
+                course.theoryOptions,
+                selectedTheoryHours,
+                selectedTheoryMode,
+            ),
+        [course.theoryOptions, selectedTheoryHours, selectedTheoryMode],
     );
 
     const selectedServiceAddonDetails = useMemo(
@@ -125,8 +167,12 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
             0,
         );
 
-        return selectedBasePrice + serviceAddonsTotal;
-    }, [selectedBasePrice, selectedServiceAddonDetails]);
+        return (
+            selectedBasePrice +
+            selectedTheoryOption.priceDelta +
+            serviceAddonsTotal
+        );
+    }, [selectedBasePrice, selectedServiceAddonDetails, selectedTheoryOption]);
 
     const changeServiceAddonQuantity = (
         addonUuid: string,
@@ -163,7 +209,27 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     };
 
     const selectVariant = (uuid: string) => {
+        const nextVariant = getSelectedCourseVariant(course, uuid);
+        const nextTheoryHours = getCourseTheoryHours(course, nextVariant);
+
         setStoredSelectedVariantUuid(uuid);
+        setSelectedTheoryMode(
+            sanitizeCourseTheoryMode(
+                course.theoryOptions,
+                nextTheoryHours,
+                selectedTheoryMode,
+            ),
+        );
+    };
+
+    const selectTheoryMode = (mode: CourseTheoryMode) => {
+        setSelectedTheoryMode(
+            sanitizeCourseTheoryMode(
+                course.theoryOptions,
+                selectedTheoryHours,
+                mode,
+            ),
+        );
     };
 
     const checkoutHref = searchRoutes.courseCheckout.format({
@@ -198,6 +264,13 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 onSelectVariant={selectVariant}
             />
 
+            <CourseTheoryOptionsSection
+                options={availableTheoryOptions}
+                selectedMode={selectedTheoryOption.mode}
+                theoryHours={selectedTheoryHours}
+                onSelectMode={selectTheoryMode}
+            />
+
             <CourseServiceAddonsSection
                 addons={course.serviceAddons}
                 selectedAddons={selectedServiceAddons}
@@ -217,6 +290,7 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 basePrice={selectedBasePrice}
                 selectedVariant={selectedVariant}
                 selectedServiceAddons={selectedServiceAddonDetails}
+                selectedTheoryOption={selectedTheoryOption}
                 totalPrice={totalPrice}
             />
 
