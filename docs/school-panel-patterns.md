@@ -39,3 +39,7 @@ Services are separate from legacy `CourseOfferExtra` rows. A service can be visi
 - `standalonePrice` and `standaloneDiscountRules` for services bought outside a course.
 
 Do not add course-checkout logic to the service management page. The catalog page should only manage the offer data; later checkout and fulfillment patches should consume this API through dedicated purchase flows.
+
+## School service orders
+
+Standalone service purchases are operationally handled in `/szkoly/[uuid]/zamowienia-uslug`. Keep this page separate from the service catalog: `/uslugi` defines what the school sells, while `/zamowienia-uslug` tracks who bought a service and whether it has been fulfilled. Filters should stay URL-based for list state, but fulfillment edits should go through server actions and revalidate the order page.

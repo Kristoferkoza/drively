@@ -284,3 +284,7 @@ GET /api/v1/schools/my-driving-hour-balances/
 ```
 
 The learner-facing page `/moje-kursy/jazdy-doszkalajace` shows purchased, scheduled, used and currently available units. Scheduling and completing lessons from a balance refresh this page together with the school lesson lists and the main learner course list.
+
+## Panel zamówień usług szkoły
+
+Panel `/szkoly/[uuid]/zamowienia-uslug` pokazuje zamówienia usług powstałe po checkoutcie standalone. Status płatności (`PAID`, `CANCELLED`, `REFUNDED`) jest tylko informacją finansową, a szkoła zarządza osobnym statusem realizacji (`PENDING`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`). Frontend nie tworzy ani nie modyfikuje zamówień usług bezpośrednio; może tylko aktualizować realizację przez membership API finansów szkoły.

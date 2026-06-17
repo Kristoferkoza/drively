@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Download, Wallet } from 'lucide-react';
+import { ClipboardList, Download, Wallet } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -92,6 +92,19 @@ export default async function FinancePage({
                 })}
                 backLinkText="Wróć do strony głównej"
             >
+                <Button asChild variant="outline" size="sm">
+                    <Link
+                        href={schoolRoutes.serviceOrders.format({
+                            schoolUuid: uuid,
+                        })}
+                    >
+                        <ClipboardList
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        Zamówienia usług
+                    </Link>
+                </Button>
                 <Button asChild variant="outline" size="sm">
                     <Link href={buildExportHref(uuid, parsedSearchParams)}>
                         <Download

@@ -167,3 +167,5 @@ The service catalog is intentionally modeled separately from course-offer extras
 Learner balances are fetched through `myCoursesApiPaths.drivingHourBalances`, which maps to `/api/v1/schools/my-driving-hour-balances/`. The shared `DrivingHourBalance` schema lives in `src/lib/school-services/driving-hour-balances.ts` and is exported explicitly from `src/lib/school-services/index.ts`.
 
 School lesson scheduling options include `drivingHourBalances` for staff-side planning. The frontend form uses a single source selector and converts the selected source to either `enrollmentUuid` or `drivingHourBalanceUuid` in `lesson-action-payload.ts`.
+
+School service order management uses `schoolsApiPaths.membershipServiceOrders` and `membershipServiceOrder`. The panel page `/szkoly/[uuid]/zamowienia-uslug` reads paid standalone `SchoolServiceOrder` records, keeps payment `status` separate from operational `fulfillmentStatus`, and updates only fulfillment fields through the PATCH endpoint.

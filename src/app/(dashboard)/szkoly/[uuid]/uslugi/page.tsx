@@ -1,6 +1,9 @@
-import { PackagePlus } from 'lucide-react';
+import Link from 'next/link';
+
+import { ClipboardList, PackagePlus } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { schoolRoutes } from '@/lib/routes';
@@ -34,6 +37,21 @@ export default async function ServicesPage({
                 })}
                 backLinkText="Wróć do strony głównej"
             >
+                {access.canViewFinances && (
+                    <Button asChild variant="outline" size="sm">
+                        <Link
+                            href={schoolRoutes.serviceOrders.format({
+                                schoolUuid: uuid,
+                            })}
+                        >
+                            <ClipboardList
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            Zamówienia
+                        </Link>
+                    </Button>
+                )}
                 {access.canManagePricing && (
                     <ServiceDialog schoolUuid={uuid} categories={categories} />
                 )}

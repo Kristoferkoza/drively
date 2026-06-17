@@ -45,6 +45,12 @@ export const schoolsApiPaths = {
     membershipServiceDeactivate: path(
         '/api/v1/schools/memberships/{schoolUuid}/services/{serviceUuid}/deactivate/',
     ),
+    membershipServiceOrders: path(
+        '/api/v1/schools/memberships/{schoolUuid}/service-orders/',
+    ),
+    membershipServiceOrder: path(
+        '/api/v1/schools/memberships/{schoolUuid}/service-orders/{orderUuid}/',
+    ),
     membershipDocuments: path(
         '/api/v1/schools/memberships/{schoolUuid}/documents/',
     ),

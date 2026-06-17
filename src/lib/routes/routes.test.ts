@@ -30,6 +30,10 @@ describe('application route builders', () => {
             schoolRoutes.services.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/uslugi',
         );
+        assert.equal(
+            schoolRoutes.serviceOrders.format({ schoolUuid: 'school-uuid' }),
+            '/szkoly/school-uuid/zamowienia-uslug',
+        );
     });
 
     it('formats driver zone routes', () => {
