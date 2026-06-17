@@ -106,6 +106,13 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                     code=f"school.service.{service_uuid}",
                     label=item.get("name") or "Usługa dodatkowa szkoły",
                     expires_at=None,
+                    metadata={
+                        "sourceType": session.source_type,
+                        "sourceId": service_uuid,
+                        "checkoutSourceId": session.source_id,
+                        "purchaseContext": item.get("purchaseContext") or "STANDALONE",
+                        "quantity": int(item.get("quantity") or 1),
+                    },
                 )
             )
         if not entitlements and session.source_id:
@@ -136,7 +143,15 @@ def create_entitlement(
     code: str,
     label: str,
     expires_at,
+    metadata: dict | None = None,
 ) -> PaymentEntitlement:
+    entitlement_metadata = {
+        "sourceType": session.source_type,
+        "sourceId": session.source_id,
+    }
+    if metadata:
+        entitlement_metadata.update(metadata)
+
     entitlement, created = PaymentEntitlement.objects.update_or_create(
         user=session.user,
         code=code,
@@ -151,7 +166,7 @@ def create_entitlement(
             "granted_by": None,
             "grant_reason": "",
             "grant_reference": session.provider_reference,
-            "metadata": {"sourceType": session.source_type, "sourceId": session.source_id},
+            "metadata": entitlement_metadata,
         },
     )
     if created:

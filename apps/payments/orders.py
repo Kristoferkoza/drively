@@ -223,7 +223,14 @@ def ensure_school_service_order_lines(
                 "currency": session.currency,
                 "source_type": item["source_type"],
                 "source_id": item["source_id"],
-                "metadata": item["metadata"],
+                "metadata": {
+                    **item["metadata"],
+                    "paidAmount": total_amount,
+                    "promotionDiscountAmount": max(
+                        item["gross_amount"] - total_amount,
+                        0,
+                    ),
+                },
             },
         )
 
@@ -308,7 +315,14 @@ def ensure_course_enrollment_order_lines(
                 "currency": session.currency,
                 "source_type": item["source_type"],
                 "source_id": item["source_id"],
-                "metadata": item["metadata"],
+                "metadata": {
+                    **item["metadata"],
+                    "paidAmount": total_amount,
+                    "promotionDiscountAmount": max(
+                        item["gross_amount"] - total_amount,
+                        0,
+                    ),
+                },
             },
         )
 

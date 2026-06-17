@@ -1,3 +1,4 @@
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -45,6 +46,23 @@ def get_initial_fulfilled_at(service, completed_at):
     ):
         return completed_at or timezone.now()
     return None
+
+
+def get_paid_total_amount_for_service(
+    *,
+    session,
+    service_uuid: str,
+    fallback_total_amount: int,
+) -> int:
+    try:
+        order = session.order
+    except ObjectDoesNotExist:
+        return fallback_total_amount
+
+    line = order.lines.filter(line_key=f"school-service:{service_uuid}").first()
+    if line is None:
+        return fallback_total_amount
+    return int(line.total_amount)
 
 
 def build_service_order_defaults(
@@ -219,7 +237,12 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
 
         quantity = int(item.get("quantity") or 1)
         unit_price = int(item.get("unitPrice") or 0)
-        total_amount = int(item.get("totalPrice") or unit_price * quantity)
+        gross_total_amount = int(item.get("totalPrice") or unit_price * quantity)
+        paid_total_amount = get_paid_total_amount_for_service(
+            session=session,
+            service_uuid=service_uuid,
+            fallback_total_amount=gross_total_amount,
+        )
         order_metadata = {
             "checkoutSessionUuid": str(session.uuid),
             "providerReference": session.provider_reference,
@@ -230,6 +253,9 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
             "serviceType": item.get("serviceType") or service.service_type,
             "fulfillmentType": item.get("fulfillmentType") or service.fulfillment_type,
             "unitLabel": item.get("unitLabel") or service.unit_label,
+            "grossTotalAmount": gross_total_amount,
+            "paidTotalAmount": paid_total_amount,
+            "promotionDiscountAmount": max(gross_total_amount - paid_total_amount, 0),
         }
         orders.append(
             ensure_service_order(
@@ -237,7 +263,7 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
                 service=service,
                 quantity=quantity,
                 unit_price=unit_price,
-                total_amount=total_amount,
+                total_amount=paid_total_amount,
                 source_label=item.get("name") or service.name,
                 metadata=order_metadata,
             )
@@ -272,7 +298,12 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
 
         quantity = int(addon.get("quantity") or 1)
         unit_price = int(addon.get("unitPrice") or 0)
-        total_amount = int(addon.get("totalPrice") or unit_price * quantity)
+        gross_total_amount = int(addon.get("totalPrice") or unit_price * quantity)
+        paid_total_amount = get_paid_total_amount_for_service(
+            session=session,
+            service_uuid=service_uuid,
+            fallback_total_amount=gross_total_amount,
+        )
         order_metadata = {
             "checkoutSessionUuid": str(session.uuid),
             "providerReference": session.provider_reference,
@@ -285,6 +316,9 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
             "serviceType": addon.get("serviceType") or service.service_type,
             "fulfillmentType": addon.get("fulfillmentType") or service.fulfillment_type,
             "unitLabel": addon.get("unitLabel") or service.unit_label,
+            "grossTotalAmount": gross_total_amount,
+            "paidTotalAmount": paid_total_amount,
+            "promotionDiscountAmount": max(gross_total_amount - paid_total_amount, 0),
         }
         orders.append(
             ensure_service_order(
@@ -292,7 +326,7 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
                 service=service,
                 quantity=quantity,
                 unit_price=unit_price,
-                total_amount=total_amount,
+                total_amount=paid_total_amount,
                 source_label=addon.get("name") or service.name,
                 metadata=order_metadata,
                 category_code=category_code,

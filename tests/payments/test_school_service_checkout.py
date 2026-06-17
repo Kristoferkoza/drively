@@ -162,11 +162,100 @@ def test_school_service_bundle_checkout_creates_single_payment_for_multiple_serv
         checkout_session=session,
         code=f"school.service.{driving_service.uuid}",
     ).exists()
-    assert PaymentEntitlement.objects.filter(
+    exam_car_entitlement = PaymentEntitlement.objects.get(
         user=user,
         checkout_session=session,
         code=f"school.service.{exam_car_service.uuid}",
-    ).exists()
+    )
+    assert exam_car_entitlement.metadata["sourceId"] == str(exam_car_service.uuid)
+    assert exam_car_entitlement.metadata["checkoutSourceId"] == str(school.uuid)
+
+
+def test_school_service_bundle_promotion_preview_and_checkout_allocates_discount(user):
+    school = create_school("OSK Koszyk Promocja")
+    driving_service = create_standalone_driving_service(school)
+    exam_car_service = SchoolService.objects.create(
+        school=school,
+        name="Podstawienie auta na egzamin",
+        service_type=SchoolServiceType.EXAM_CAR_RENTAL,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        standalone_price=300,
+        unit_label="szt.",
+        min_quantity=1,
+        max_quantity=1,
+        available_standalone=True,
+    )
+    exam_car_service.categories.add(get_category("B"))
+    product = PaymentProduct.objects.get(code="school-service")
+    PaymentPromotionCode.objects.create(
+        code="KOSZYK10",
+        name="10% na koszyk usług",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="10.00",
+        applies_to_product=product,
+    )
+    payload_items = [
+        {"service_uuid": driving_service.uuid, "quantity": 2},
+        {"service_uuid": exam_car_service.uuid, "quantity": 1},
+    ]
+    client = authenticated_client(user)
+
+    preview_response = client.post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {
+            "code": "koszyk10",
+            "sourceType": "school_service",
+            "schoolServiceItems": [
+                {"serviceUuid": str(item["service_uuid"]), "quantity": item["quantity"]}
+                for item in payload_items
+            ],
+        },
+        format="json",
+    )
+    checkout_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_bundle_checkout_payload(
+            payload_items,
+            promotionCode="KOSZYK10",
+        ),
+        format="json",
+    )
+
+    assert preview_response.status_code == 200
+    assert preview_response.data["originalAmount"] == 700
+    assert preview_response.data["discountAmount"] == 70
+    assert preview_response.data["finalAmount"] == 630
+    assert checkout_response.status_code == 201
+    assert checkout_response.data["amount"] == 630
+    assert checkout_response.data["promotionDiscountAmount"] == 70
+
+    session = PaymentCheckoutSession.objects.get(uuid=checkout_response.data["uuid"])
+    order = PaymentOrder.objects.get(checkout_session=session)
+    driving_line = order.lines.get(source_id=str(driving_service.uuid))
+    exam_car_line = order.lines.get(source_id=str(exam_car_service.uuid))
+    assert driving_line.total_amount == 360
+    assert driving_line.metadata["grossAmount"] == 400
+    assert driving_line.metadata["promotionDiscountAmount"] == 40
+    assert exam_car_line.total_amount == 270
+    assert exam_car_line.metadata["grossAmount"] == 300
+    assert exam_car_line.metadata["promotionDiscountAmount"] == 30
+
+    driving_order = SchoolServiceOrder.objects.get(
+        checkout_session=session,
+        service=driving_service,
+    )
+    exam_car_order = SchoolServiceOrder.objects.get(
+        checkout_session=session,
+        service=exam_car_service,
+    )
+    assert driving_order.unit_price == 200
+    assert driving_order.total_amount == 360
+    assert driving_order.metadata["grossTotalAmount"] == 400
+    assert driving_order.metadata["paidTotalAmount"] == 360
+    assert driving_order.metadata["promotionDiscountAmount"] == 40
+    assert exam_car_order.total_amount == 270
+    assert exam_car_order.metadata["grossTotalAmount"] == 300
+    assert exam_car_order.metadata["paidTotalAmount"] == 270
 
 
 def test_school_service_bundle_checkout_rejects_mixed_school_services(user):
