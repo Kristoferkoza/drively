@@ -4,17 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { Check, Minus, Plus } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
-import {
-    getSchoolServiceFulfillmentLabel,
-    getSchoolServiceTypeLabel,
-} from '@/lib/school-services';
-
 import {
     getCourseServiceAddonUnitPrice,
     isCourseServiceAddonQuantitySelectable,
@@ -124,21 +118,6 @@ export const CourseServiceAddonCard = ({
                             )}
                         </div>
 
-                        <div className="flex flex-wrap gap-1.5">
-                            <Badge showIcon={false}>
-                                {getSchoolServiceTypeLabel(addon.serviceType)}
-                            </Badge>
-                            <Badge variant="pending">
-                                {getSchoolServiceFulfillmentLabel(
-                                    addon.fulfillmentType,
-                                )}
-                            </Badge>
-                            {addon.categories.map((category) => (
-                                <Badge key={category} showIcon={false}>
-                                    Kat. {category}
-                                </Badge>
-                            ))}
-                        </div>
 
                         {isQuantitySelectable && (
                             <p className="text-muted-foreground text-xs">

@@ -1,7 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-
 import { cn } from '@/lib/cn';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
@@ -32,12 +30,7 @@ export const CourseVariantCard = ({
     >
         <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                    <strong>{variant.name}</strong>
-                    {variant.isDefault && (
-                        <Badge showIcon={false}>Domyślny</Badge>
-                    )}
-                </div>
+                <strong>{variant.name}</strong>
                 <p className="text-muted-foreground text-sm">
                     {getCourseVariantTypeLabel(variant.variantType)}
                 </p>
