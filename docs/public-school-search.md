@@ -65,7 +65,7 @@ Public review rows import the shared `ReviewCard` and `ReviewStars` presentation
 
 ## Publiczne usługi szkoły
 
-Profil szkoły renderuje `standaloneServices` zwrócone przez publiczny endpoint szczegółów szkoły. Są to wyłącznie aktywne usługi dostępne do samodzielnego zakupu, niezależnie od zapisu na kurs. Karta usługi pokazuje typ, sposób realizacji, kategorie prawa jazdy, ilość, progi ilościowe i końcową kwotę.
+Profil szkoły renderuje `standaloneServices` zwrócone przez publiczny endpoint szczegółów szkoły. Są to wyłącznie aktywne usługi dostępne do samodzielnego zakupu, niezależnie od zapisu na kurs. Karta usługi pokazuje typ, sposób realizacji, kategorie prawa jazdy, ilość, progi ilościowe i końcową kwotę. Gdy backend zwraca `usesStudentPricing=true`, frontend używa `studentPrice` oraz `studentDiscountRules`, oznacza kartę badge’em `cena kursanta` i pokazuje standardową cenę standalone jako punkt odniesienia. Darmowe dodatki kursowe nie są traktowane jako darmowy standalone zakup.
 
 Zakup usługi korzysta ze wspólnego `PaymentCheckoutButton` z `sourceType=school_service`, `sourceUuid` usługi i wybraną `quantity`. Aktualny etap nie rezerwuje jeszcze terminu ani nie pokazuje salda godzin po zakupie; po płatności szkoła potwierdza realizację poza terminarzem, a pełne saldo godzin będzie osobnym krokiem.
 

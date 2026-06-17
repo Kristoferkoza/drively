@@ -11,7 +11,10 @@ export {
     SCHOOL_SERVICE_FULFILLMENT_OPTIONS,
     SCHOOL_SERVICE_TYPE_OPTIONS,
 } from './labels';
-export { getSchoolServiceUnitPriceForQuantity } from './pricing';
+export {
+    getSchoolServiceCustomerPricing,
+    getSchoolServiceUnitPriceForQuantity,
+} from './pricing';
 export {
     schoolServiceDiscountRuleSchema,
     schoolServiceFulfillmentTypeSchema,

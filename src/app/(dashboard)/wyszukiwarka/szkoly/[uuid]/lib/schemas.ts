@@ -51,6 +51,18 @@ export const publicSchoolServiceSchema = z.object({
     minQuantity: z.number().int().positive().default(1),
     maxQuantity: z.number().int().positive().default(1),
     discountRules: z.array(schoolServiceDiscountRuleSchema).default([]),
+    studentPrice: z
+        .number()
+        .int()
+        .nonnegative()
+        .nullable()
+        .optional()
+        .default(null),
+    studentDiscountRules: z
+        .array(schoolServiceDiscountRuleSchema)
+        .optional()
+        .default([]),
+    usesStudentPricing: z.boolean().optional().default(false),
     availableAsCourseAddon: z.boolean().optional().default(false),
     availableStandalone: z.boolean().optional().default(true),
 });

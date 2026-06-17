@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 
 import { formatMoney } from '@/lib/formatters/money';
 import {
+    getSchoolServiceCustomerPricing,
     getSchoolServiceFulfillmentLabel,
     getSchoolServiceTypeLabel,
     getSchoolServiceUnitPriceForQuantity,
@@ -36,7 +37,20 @@ export const SchoolStandaloneServiceCard = ({
     const [quantity, setQuantity] = useState(service.minQuantity);
     const quantityInputId = `service-${service.uuid}-quantity`;
 
+    const customerPricing = useMemo(
+        () => getSchoolServiceCustomerPricing(service),
+        [service],
+    );
     const unitPrice = useMemo(
+        () =>
+            getSchoolServiceUnitPriceForQuantity({
+                basePrice: customerPricing.basePrice,
+                discountRules: customerPricing.discountRules,
+                quantity,
+            }),
+        [customerPricing, quantity],
+    );
+    const regularUnitPrice = useMemo(
         () =>
             getSchoolServiceUnitPriceForQuantity({
                 basePrice: service.price,
@@ -46,7 +60,8 @@ export const SchoolStandaloneServiceCard = ({
         [service.discountRules, service.price, quantity],
     );
     const totalPrice = unitPrice * quantity;
-    const hasQuantityDiscount = unitPrice < service.price;
+    const hasQuantityDiscount = unitPrice < customerPricing.basePrice;
+    const hasStudentPrice = customerPricing.usesStudentPricing;
 
     return (
         <Card className="border-border bg-card">
@@ -64,6 +79,11 @@ export const SchoolStandaloneServiceCard = ({
                                 service.fulfillmentType,
                             )}
                         </Badge>
+                        {hasStudentPrice && (
+                            <Badge variant="success" showIcon={false}>
+                                cena kursanta
+                            </Badge>
+                        )}
                     </div>
 
                     {service.description && (
@@ -115,10 +135,17 @@ export const SchoolStandaloneServiceCard = ({
                         <p className="text-foreground text-lg font-bold">
                             {formatMoney(unitPrice)} / {service.unitLabel}
                         </p>
+                        {hasStudentPrice && (
+                            <p className="text-green-600 text-xs font-bold">
+                                Dla kursantów tej szkoły. Standardowo{' '}
+                                {formatMoney(regularUnitPrice)} /{' '}
+                                {service.unitLabel}.
+                            </p>
+                        )}
                         {hasQuantityDiscount && (
                             <p className="text-muted-foreground text-xs">
-                                Zamiast {formatMoney(service.price)} dzięki
-                                progowi ilościowemu.
+                                Zamiast {formatMoney(customerPricing.basePrice)}
+                                dzięki progowi ilościowemu.
                             </p>
                         )}
                         <p className="text-primary text-xl font-bold">
@@ -127,13 +154,13 @@ export const SchoolStandaloneServiceCard = ({
                     </div>
                 </div>
 
-                {service.discountRules.length > 0 && (
+                {customerPricing.discountRules.length > 0 && (
                     <div className="bg-muted/30 rounded-lg border p-3 text-xs">
                         <p className="text-foreground font-bold">
                             Progi ilościowe
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2">
-                            {service.discountRules.map((rule) => (
+                            {customerPricing.discountRules.map((rule) => (
                                 <Badge
                                     key={`${rule.minQuantity}-${rule.unitPrice}`}
                                     showIcon={false}

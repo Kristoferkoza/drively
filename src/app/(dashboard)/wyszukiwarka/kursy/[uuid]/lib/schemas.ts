@@ -37,6 +37,18 @@ const courseServiceAddonSchema = z.object({
     minQuantity: z.int().positive().default(1),
     maxQuantity: z.int().positive().default(1),
     discountRules: z.array(schoolServiceDiscountRuleSchema).default([]),
+    studentPrice: z
+        .number()
+        .int()
+        .nonnegative()
+        .nullable()
+        .optional()
+        .default(null),
+    studentDiscountRules: z
+        .array(schoolServiceDiscountRuleSchema)
+        .optional()
+        .default([]),
+    usesStudentPricing: z.boolean().optional().default(false),
     availableAsCourseAddon: z.boolean(),
     availableStandalone: z.boolean(),
 });
