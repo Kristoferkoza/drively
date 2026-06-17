@@ -65,6 +65,60 @@ class DrivingHourBalanceSerializer(serializers.ModelSerializer):
         return get_bookable_driving_hour_units(balance)
 
 
+class MySchoolServiceOrderSerializer(serializers.ModelSerializer):
+    schoolUuid = serializers.UUIDField(source="school.uuid")
+    schoolName = serializers.CharField(source="school.name")
+    serviceUuid = serializers.UUIDField(source="service.uuid")
+    serviceName = serializers.CharField(source="service.name")
+    status = serializers.CharField()
+    serviceType = serializers.CharField(source="service_type")
+    fulfillmentType = serializers.CharField(source="fulfillment_type")
+    fulfillmentStatus = serializers.CharField(source="fulfillment_status")
+    quantity = serializers.IntegerField()
+    unitLabel = serializers.CharField(source="unit_label")
+    unitPrice = serializers.IntegerField(source="unit_price")
+    totalAmount = serializers.IntegerField(source="total_amount")
+    sourceLabel = serializers.CharField(source="source_label")
+    paidAt = serializers.DateTimeField(source="paid_at", allow_null=True)
+    fulfilledAt = serializers.DateTimeField(source="fulfilled_at", allow_null=True)
+    fulfillmentNote = serializers.CharField(source="fulfillment_note")
+    drivingHourBalanceUuid = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = SchoolServiceOrder
+        fields = (
+            "uuid",
+            "schoolUuid",
+            "schoolName",
+            "serviceUuid",
+            "serviceName",
+            "status",
+            "serviceType",
+            "fulfillmentType",
+            "fulfillmentStatus",
+            "quantity",
+            "unitLabel",
+            "unitPrice",
+            "totalAmount",
+            "sourceLabel",
+            "paidAt",
+            "fulfilledAt",
+            "fulfillmentNote",
+            "drivingHourBalanceUuid",
+            "metadata",
+            "createdAt",
+            "updatedAt",
+        )
+
+    def get_drivingHourBalanceUuid(self, order):
+        try:
+            return str(order.driving_hour_balance.uuid)
+        except DrivingHourBalance.DoesNotExist:
+            return None
+
+
 class SchoolServiceOrderManagementSerializer(serializers.ModelSerializer):
     userUuid = serializers.UUIDField(source="user.uuid")
     customerName = serializers.SerializerMethodField()

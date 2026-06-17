@@ -164,11 +164,15 @@ Udany checkout standalone tworzy domenowe zamówienie usługi w modelu `SchoolSe
 
 Jeżeli usługa ma `fulfillment_type=DRIVING_HOUR_BALANCE`, backend tworzy `DrivingHourBalance`. Saldo ma liczbę kupionych jednostek, liczbę wykorzystanych jednostek, opcjonalną kategorię prawa jazdy oraz status `ACTIVE`, `USED_UP` albo `CANCELLED`. Dla usługi z dokładnie jedną kategorią saldo jest od razu przypięte do tej kategorii. Dla usług wielokategoryjnych kategoria pozostaje pusta i jest walidowana względem kategorii usługi podczas planowania lekcji.
 
-Student może pobrać swoje salda przez:
+Student może pobrać swoje zamówione usługi i salda przez:
 
 ```text
+GET /api/v1/schools/my-service-orders/
+GET /api/v1/schools/my-service-orders/<order_uuid>/
 GET /api/v1/schools/my-driving-hour-balances/
 ```
+
+`my-service-orders` zwraca tylko zamówienia zalogowanego użytkownika, bez danych klienta, za to z nazwą szkoły, usługą, statusem płatności, statusem realizacji, notatką realizacji i opcjonalnym `drivingHourBalanceUuid`. Lista obsługuje filtry `status`, `fulfillmentStatus`, `serviceType`, `fulfillmentType`, `q`, `limit` i `offset`, dzięki czemu frontend profilu może zbudować widok „Moje usługi” bez używania panelowego API szkoły.
 
 Panel szkoły widzi zamówienia standalone przez API finansowe szkoły:
 

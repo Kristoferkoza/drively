@@ -13,7 +13,11 @@ from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
 from ..api.join_requests import SchoolStaffJoinRequestCreateView
 from ..api.lessons import MyUpcomingDrivingLessonListView
 from ..api.reviews import MyCourseReviewCreateView
-from ..api.service_orders import MyDrivingHourBalanceListView
+from ..api.service_orders import (
+    MyDrivingHourBalanceListView,
+    MySchoolServiceOrderDetailView,
+    MySchoolServiceOrderListView,
+)
 
 urlpatterns = [
     path("connections/", UserConnectionsView.as_view(), name="user-connections"),
@@ -57,6 +61,16 @@ urlpatterns = [
         "my-lessons/upcoming/",
         MyUpcomingDrivingLessonListView.as_view(),
         name="my-upcoming-driving-lessons",
+    ),
+    path(
+        "my-service-orders/",
+        MySchoolServiceOrderListView.as_view(),
+        name="my-school-service-order-list",
+    ),
+    path(
+        "my-service-orders/<uuid:order_uuid>/",
+        MySchoolServiceOrderDetailView.as_view(),
+        name="my-school-service-order-detail",
     ),
     path(
         "my-driving-hour-balances/",

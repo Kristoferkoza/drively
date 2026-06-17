@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from ..models import DrivingHourBalance, SchoolServiceOrder
 from ..serializers.service_orders import (
     DrivingHourBalanceSerializer,
+    MySchoolServiceOrderSerializer,
     SchoolServiceOrderFulfillmentUpdateSerializer,
     SchoolServiceOrderManagementSerializer,
 )
@@ -31,6 +32,72 @@ class MyDrivingHourBalanceListView(APIView):
     def get(self, request):
         serializer = DrivingHourBalanceSerializer(self.get_queryset(), many=True)
         return Response(serializer.data)
+
+
+class MySchoolServiceOrderListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        queryset = (
+            SchoolServiceOrder.objects.filter(user=self.request.user)
+            .select_related("school", "service", "driving_hour_balance")
+            .order_by("-paid_at", "-created_at")
+        )
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            queryset = queryset.filter(status=status_filter.upper())
+
+        fulfillment_status = self.request.query_params.get("fulfillmentStatus")
+        if fulfillment_status:
+            queryset = queryset.filter(fulfillment_status=fulfillment_status.upper())
+
+        service_type = self.request.query_params.get("serviceType")
+        if service_type:
+            queryset = queryset.filter(service_type=service_type.upper())
+
+        fulfillment_type = self.request.query_params.get("fulfillmentType")
+        if fulfillment_type:
+            queryset = queryset.filter(fulfillment_type=fulfillment_type.upper())
+
+        search_query = (self.request.query_params.get("q") or "").strip()
+        if search_query:
+            queryset = queryset.filter(
+                Q(school__name__icontains=search_query)
+                | Q(service__name__icontains=search_query)
+                | Q(source_label__icontains=search_query)
+            )
+        return queryset
+
+    def get(self, request):
+        queryset = self.get_queryset()
+        total_count = queryset.count()
+        limit = max(min(int(request.query_params.get("limit", 50)), 100), 1)
+        offset = max(int(request.query_params.get("offset", 0)), 0)
+        serializer = MySchoolServiceOrderSerializer(
+            queryset[offset : offset + limit],
+            many=True,
+        )
+        return Response(
+            {
+                "orders": serializer.data,
+                "ordersTotalCount": total_count,
+            }
+        )
+
+
+class MySchoolServiceOrderDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        return SchoolServiceOrder.objects.filter(user=self.request.user).select_related(
+            "school",
+            "service",
+            "driving_hour_balance",
+        )
+
+    def get(self, request, order_uuid):
+        order = get_object_or_404(self.get_queryset(), uuid=order_uuid)
+        return Response(MySchoolServiceOrderSerializer(order).data)
 
 
 class SchoolServiceOrderListView(APIView):
