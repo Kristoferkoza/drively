@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
@@ -77,11 +78,27 @@ export const SchoolStandaloneServicesCard = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Usługi dodatkowe</CardTitle>
-                <CardDescription>
-                    Dodaj do koszyka jazdy doszkalające, podstawienie pojazdu,
-                    badania albo inne usługi szkoły i opłać je jedną płatnością.
-                </CardDescription>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                        <CardTitle>Usługi dodatkowe</CardTitle>
+                        <CardDescription>
+                            Dodaj do koszyka jazdy doszkalające, podstawienie
+                            pojazdu, badania albo inne usługi szkoły i opłać je
+                            jedną płatnością.
+                        </CardDescription>
+                    </div>
+                    <Badge
+                        variant={
+                            selectedServices.length > 0
+                                ? 'success'
+                                : 'secondary'
+                        }
+                    >
+                        {selectedServices.length > 0
+                            ? `${selectedServices.length} z ${services.length} usług`
+                            : `${services.length} usług`}
+                    </Badge>
+                </div>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="divide-border rounded-xl border">

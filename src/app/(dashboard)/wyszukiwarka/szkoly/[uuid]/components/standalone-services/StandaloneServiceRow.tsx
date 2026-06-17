@@ -3,6 +3,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 import {
     getSchoolServiceFulfillmentLabel,
@@ -31,9 +32,15 @@ export const StandaloneServiceRow = ({
 }: StandaloneServiceRowProps) => {
     const quantityInputId = `service-${service.uuid}-quantity`;
     const selectionInputId = `service-${service.uuid}-selected`;
+    const quantityRangeLabel = `Od ${service.minQuantity} do ${service.maxQuantity} ${service.unitLabel}.`;
 
     return (
-        <div className="space-y-3 border-b p-4 last:border-b-0">
+        <div
+            className={cn(
+                'space-y-3 border-b p-4 last:border-b-0',
+                selected && 'bg-muted/30',
+            )}
+        >
             <div className="flex gap-3">
                 <Checkbox
                     id={selectionInputId}
@@ -71,6 +78,21 @@ export const StandaloneServiceRow = ({
                         </p>
                     )}
 
+                    <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                        <span>
+                            {formatMoney(summary.unitPrice)} /{' '}
+                            {service.unitLabel}
+                        </span>
+                        <span>{quantityRangeLabel}</span>
+                        {summary.hasStudentPrice && (
+                            <span className="text-green-600 font-bold">
+                                Standardowo{' '}
+                                {formatMoney(summary.regularUnitPrice)} /{' '}
+                                {service.unitLabel}
+                            </span>
+                        )}
+                    </div>
+
                     {service.categories.length > 0 && (
                         <div className="flex flex-wrap gap-1">
                             {service.categories.map((category) => (
@@ -83,54 +105,43 @@ export const StandaloneServiceRow = ({
                 </div>
             </div>
 
-            <div className="grid gap-3 pl-7 sm:grid-cols-[minmax(0,13rem)_1fr] sm:items-end">
-                <div className="space-y-2">
-                    <Label htmlFor={quantityInputId}>Ilość</Label>
-                    <Input
-                        id={quantityInputId}
-                        type="number"
-                        inputMode="numeric"
-                        min={service.minQuantity}
-                        max={service.maxQuantity}
-                        value={quantity}
-                        disabled={!selected}
-                        onChange={(event) =>
-                            onQuantityChange(
-                                service,
-                                event.currentTarget.valueAsNumber,
-                            )
-                        }
-                    />
-                    <p className="text-muted-foreground text-xs">
-                        Od {service.minQuantity} do {service.maxQuantity}{' '}
-                        {service.unitLabel}.
-                    </p>
-                </div>
+            {selected ? (
+                <div className="grid gap-3 pl-7 sm:grid-cols-[minmax(0,11rem)_1fr] sm:items-end">
+                    <div className="space-y-2">
+                        <Label htmlFor={quantityInputId}>Ilość</Label>
+                        <Input
+                            id={quantityInputId}
+                            type="number"
+                            inputMode="numeric"
+                            min={service.minQuantity}
+                            max={service.maxQuantity}
+                            value={quantity}
+                            onChange={(event) =>
+                                onQuantityChange(
+                                    service,
+                                    event.currentTarget.valueAsNumber,
+                                )
+                            }
+                        />
+                    </div>
 
-                <div className="space-y-1 sm:text-right">
-                    <p className="text-foreground font-bold">
-                        {formatMoney(summary.unitPrice)} / {service.unitLabel}
-                    </p>
-                    {summary.hasStudentPrice && (
-                        <p className="text-green-600 text-xs font-bold">
-                            Dla kursantów tej szkoły. Standardowo{' '}
-                            {formatMoney(summary.regularUnitPrice)} /{' '}
-                            {service.unitLabel}.
+                    <div className="space-y-1 sm:text-right">
+                        {summary.hasQuantityDiscount && (
+                            <p className="text-muted-foreground text-xs">
+                                Uwzględniono próg ilościowy dla {quantity}{' '}
+                                {service.unitLabel}.
+                            </p>
+                        )}
+                        <p className="text-primary text-lg font-bold">
+                            Razem {formatMoney(summary.totalPrice)}
                         </p>
-                    )}
-                    {summary.hasQuantityDiscount && (
-                        <p className="text-muted-foreground text-xs">
-                            Uwzględniono próg ilościowy dla {quantity}{' '}
-                            {service.unitLabel}.
-                        </p>
-                    )}
-                    <p className="text-primary text-lg font-bold">
-                        {selected
-                            ? `Razem ${formatMoney(summary.totalPrice)}`
-                            : 'Zaznacz, aby dodać'}
-                    </p>
+                    </div>
                 </div>
-            </div>
+            ) : (
+                <p className="text-primary pl-7 text-sm font-bold">
+                    Zaznacz, aby dodać do koszyka
+                </p>
+            )}
         </div>
     );
 };
