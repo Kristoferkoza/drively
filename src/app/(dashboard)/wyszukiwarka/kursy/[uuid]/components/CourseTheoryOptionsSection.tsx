@@ -1,82 +1,84 @@
 import { CheckCircle2 } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { cn } from '@/lib/cn';
 
-import { formatCourseTheoryPriceDelta } from '../lib/course-theory-selection';
-import type { CourseTheoryOption } from '../lib/schemas';
+import {
+    formatCourseTheoryPriceDelta,
+    type CourseTheoryOptionChoice,
+} from '../lib/course-theory-selection';
 
 interface CourseTheoryOptionsSectionProps {
-    options: CourseTheoryOption[];
+    options: CourseTheoryOptionChoice[];
     selectedMode: CourseTheoryMode;
-    theoryHours: number;
     onSelectMode: (mode: CourseTheoryMode) => void;
 }
+
+const getTheoryOptionStatus = (option: CourseTheoryOptionChoice): string => {
+    if (!option.isAvailable) return 'Niedostępne';
+    if (option.priceDelta === 0) return 'W cenie kursu';
+
+    return formatCourseTheoryPriceDelta(option.priceDelta);
+};
 
 export const CourseTheoryOptionsSection = ({
     options,
     selectedMode,
-    theoryHours,
     onSelectMode,
 }: CourseTheoryOptionsSectionProps) => {
     if (options.length === 0) return null;
-
-    const isPracticeOnly = theoryHours <= 0;
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle>Wybierz sposób realizacji teorii</CardTitle>
-                {isPracticeOnly && (
-                    <p className="text-muted-foreground text-sm">
-                        Wybrany wariant nie obejmuje teorii, dlatego opcja
-                        „brak teorii” jest ustawiona automatycznie.
-                    </p>
-                )}
             </CardHeader>
 
-            <CardContent className="grid gap-3 sm:grid-cols-2">
+            <CardContent className="space-y-3">
                 {options.map((option) => {
                     const isSelected = option.mode === selectedMode;
-
-                    return (
+                    const optionButton = (
                         <button
                             key={option.mode}
                             type="button"
-                            onClick={() => onSelectMode(option.mode)}
+                            onClick={() => {
+                                if (option.isAvailable) {
+                                    onSelectMode(option.mode);
+                                }
+                            }}
                             aria-pressed={isSelected}
-                            disabled={isPracticeOnly}
+                            aria-disabled={!option.isAvailable}
                             className={cn(
-                                'focus-ring w-full rounded-2xl p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-70',
-                                isSelected
-                                    ? 'bg-primary/10 ring-primary ring-2'
-                                    : 'bg-muted/30 hover:bg-muted/60',
+                                'focus-ring w-full rounded-2xl p-4 text-left transition',
+                                option.isAvailable
+                                    ? 'bg-muted/30 hover:bg-muted/60'
+                                    : 'bg-muted/25 text-muted-foreground opacity-80',
+                                isSelected &&
+                                    'bg-primary/10 ring-primary ring-2 hover:bg-primary/10',
                             )}
                         >
-                            <div className="flex items-start justify-between gap-4">
-                                <div className="min-w-0 space-y-1">
-                                    <strong>{option.name}</strong>
-                                    {option.description && (
-                                        <p className="text-muted-foreground text-sm">
-                                            {option.description}
-                                        </p>
-                                    )}
-                                </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <strong>{option.name}</strong>
 
                                 <div className="flex shrink-0 items-center gap-2">
                                     <span
                                         className={cn(
                                             'font-bold whitespace-nowrap',
-                                            option.priceDelta === 0
-                                                ? 'text-green-600'
-                                                : 'text-primary',
+                                            !option.isAvailable
+                                                ? 'text-destructive'
+                                                : option.priceDelta === 0
+                                                  ? 'text-green-600'
+                                                  : 'text-primary',
                                         )}
                                     >
-                                        {formatCourseTheoryPriceDelta(
-                                            option.priceDelta,
-                                        )}
+                                        {getTheoryOptionStatus(option)}
                                     </span>
                                     {isSelected && (
                                         <CheckCircle2
@@ -87,6 +89,19 @@ export const CourseTheoryOptionsSection = ({
                                 </div>
                             </div>
                         </button>
+                    );
+
+                    if (!option.unavailableReason) return optionButton;
+
+                    return (
+                        <Tooltip key={option.mode}>
+                            <TooltipTrigger asChild>{optionButton}</TooltipTrigger>
+                            <TooltipContent>
+                                <p className="max-w-xs">
+                                    {option.unavailableReason}
+                                </p>
+                            </TooltipContent>
+                        </Tooltip>
                     );
                 })}
             </CardContent>

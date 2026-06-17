@@ -19,7 +19,7 @@ import {
     type SelectedCourseServiceAddon,
 } from '../lib/course-service-addon-selection';
 import {
-    getAvailableCourseTheoryOptions,
+    getCourseTheoryOptionChoices,
     getSelectedCourseTheoryOption,
     sanitizeCourseTheoryMode,
 } from '../lib/course-theory-selection';
@@ -127,9 +127,9 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
         selectedVariant,
     );
 
-    const availableTheoryOptions = useMemo(
+    const theoryOptionChoices = useMemo(
         () =>
-            getAvailableCourseTheoryOptions(
+            getCourseTheoryOptionChoices(
                 course.theoryOptions,
                 selectedTheoryHours,
             ),
@@ -265,9 +265,8 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
             />
 
             <CourseTheoryOptionsSection
-                options={availableTheoryOptions}
+                options={theoryOptionChoices}
                 selectedMode={selectedTheoryOption.mode}
-                theoryHours={selectedTheoryHours}
                 onSelectMode={selectTheoryMode}
             />
 

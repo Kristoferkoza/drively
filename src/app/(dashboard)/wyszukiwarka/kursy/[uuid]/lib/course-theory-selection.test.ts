@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     getAvailableCourseTheoryOptions,
+    getCourseTheoryOptionChoices,
     getCourseTheoryPriceDelta,
     getSelectedCourseTheoryOption,
 } from './course-theory-selection';
@@ -28,6 +29,63 @@ const options: CourseTheoryOption[] = [
 ];
 
 describe('course theory selection', () => {
+    it('shows available choices first and keeps stationary theory before online theory', () => {
+        assert.deepEqual(
+            getCourseTheoryOptionChoices(options, 30).map((option) => ({
+                mode: option.mode,
+                isAvailable: option.isAvailable,
+                unavailableReason: option.unavailableReason,
+            })),
+            [
+                {
+                    mode: 'ON_SITE',
+                    isAvailable: true,
+                    unavailableReason: null,
+                },
+                {
+                    mode: 'ONLINE',
+                    isAvailable: true,
+                    unavailableReason: null,
+                },
+                {
+                    mode: 'NONE',
+                    isAvailable: false,
+                    unavailableReason:
+                        'Wybrany wariant kursu zawiera obowiązkowe godziny teorii.',
+                },
+            ],
+        );
+    });
+
+    it('keeps available options before unavailable options', () => {
+        assert.deepEqual(
+            getCourseTheoryOptionChoices([options[0]], 30).map((option) => ({
+                mode: option.mode,
+                isAvailable: option.isAvailable,
+                unavailableReason: option.unavailableReason,
+            })),
+            [
+                {
+                    mode: 'ONLINE',
+                    isAvailable: true,
+                    unavailableReason: null,
+                },
+                {
+                    mode: 'ON_SITE',
+                    isAvailable: false,
+                    unavailableReason:
+                        'Ta szkoła nie oferuje tej formy realizacji zajęć teoretycznych.',
+                },
+                {
+                    mode: 'NONE',
+                    isAvailable: false,
+                    unavailableReason:
+                        'Wybrany wariant kursu zawiera obowiązkowe godziny teorii.',
+                },
+            ],
+        );
+    });
+
     it('returns only no-theory option for practice-only variants', () => {
         assert.deepEqual(getAvailableCourseTheoryOptions(options, 0), [
             {
@@ -38,6 +96,20 @@ describe('course theory selection', () => {
                 isDefault: true,
             },
         ]);
+    });
+
+    it('shows no-theory first for practice-only variants', () => {
+        assert.deepEqual(
+            getCourseTheoryOptionChoices(options, 0).map((option) => ({
+                mode: option.mode,
+                isAvailable: option.isAvailable,
+            })),
+            [
+                { mode: 'NONE', isAvailable: true },
+                { mode: 'ON_SITE', isAvailable: false },
+                { mode: 'ONLINE', isAvailable: false },
+            ],
+        );
     });
 
     it('disables no-theory mode for variants with theory hours', () => {
