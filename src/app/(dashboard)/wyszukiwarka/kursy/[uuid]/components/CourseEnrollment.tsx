@@ -6,10 +6,12 @@ import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { searchRoutes } from '@/lib/routes';
 
 import {
+    hasCourseCheckoutDraft,
     readCourseCheckoutDraft,
     saveCourseCheckoutDraft,
 } from '../lib/course-checkout-draft';
 import {
+    getDefaultCourseServiceAddonSelection,
     getSelectedCourseServiceAddonDetails,
     normalizeCourseServiceAddonQuantity,
     sanitizeCourseServiceAddonSelection,
@@ -51,6 +53,7 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const selectedVariantUuid = selectedVariant?.uuid ?? null;
 
     useEffect(() => {
+        const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
         const draft = readCourseCheckoutDraft(course.uuid);
         const allowedInstructors = new Set(
             course.instructors.map((item) => item.uuid),
@@ -68,10 +71,12 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
         );
         setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
         setSelectedServiceAddons(
-            sanitizeCourseServiceAddonSelection(
-                course.serviceAddons,
-                draft.selectedServiceAddons,
-            ),
+            hasStoredDraft
+                ? sanitizeCourseServiceAddonSelection(
+                      course.serviceAddons,
+                      draft.selectedServiceAddons,
+                  )
+                : getDefaultCourseServiceAddonSelection(course.serviceAddons),
         );
         setIsDraftHydrated(true);
     }, [course]);

@@ -10,10 +10,12 @@ import { Form } from '@/components/ui/form';
 import type { LicenseCategoryCode } from '@/lib/category';
 
 import {
+    hasCourseCheckoutDraft,
     readCourseCheckoutDraft,
     saveCourseCheckoutDraft,
 } from '../../lib/course-checkout-draft';
 import {
+    getDefaultCourseServiceAddonSelection,
     sanitizeCourseServiceAddonSelection,
     type SelectedCourseServiceAddon,
 } from '../../lib/course-service-addon-selection';
@@ -53,6 +55,7 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const selectedVariantUuid = selectedVariant?.uuid ?? null;
 
     useEffect(() => {
+        const hasStoredDraft = hasCourseCheckoutDraft(course.uuid);
         const draft = readCourseCheckoutDraft(course.uuid);
         const allowedInstructors = new Set(
             course.instructors.map((item) => item.uuid),
@@ -70,10 +73,12 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
         );
         setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
         setSelectedServiceAddons(
-            sanitizeCourseServiceAddonSelection(
-                course.serviceAddons,
-                draft.selectedServiceAddons,
-            ),
+            hasStoredDraft
+                ? sanitizeCourseServiceAddonSelection(
+                      course.serviceAddons,
+                      draft.selectedServiceAddons,
+                  )
+                : getDefaultCourseServiceAddonSelection(course.serviceAddons),
         );
         setIsDraftHydrated(true);
     }, [course]);

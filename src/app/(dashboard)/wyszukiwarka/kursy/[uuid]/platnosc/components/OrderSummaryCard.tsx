@@ -76,8 +76,6 @@ export const OrderSummaryCard = ({
                         </p>
                     )}
 
-
-
                     {selectedServiceAddons.map(
                         ({ addon, quantity, totalPrice }) => (
                             <div
@@ -90,8 +88,16 @@ export const OrderSummaryCard = ({
                                         ? ` x ${quantity} ${addon.unitLabel}`
                                         : ''}
                                 </span>
-                                <b className="whitespace-nowrap">
-                                    +{formatMoney(totalPrice)}
+                                <b
+                                    className={
+                                        totalPrice === 0
+                                            ? 'text-green-600 whitespace-nowrap'
+                                            : 'whitespace-nowrap'
+                                    }
+                                >
+                                    {totalPrice === 0
+                                        ? 'darmowe'
+                                        : `+${formatMoney(totalPrice)}`}
                                 </b>
                             </div>
                         ),

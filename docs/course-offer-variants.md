@@ -18,7 +18,7 @@ W panelu szkoły warianty są zarządzane w formularzu oferty kursu. Każdy wari
 
 Jazdy doszkalające nie są wariantem kursu. Wariant opisuje sposób realizacji kursu bazowego (np. ekspresowy, indywidualny, automat), a jazdy doszkalające są dodatkiem ilościowym do wybranego kursu.
 
-Frontend przechowuje wybór dodatków w `sessionStorage`, pod kluczem zależnym od `courseUuid`. Dzięki temu adres checkoutu nie jest zanieczyszczany listą dodatków i ich ilościami, a użytkownik może wrócić z checkoutu do wyboru kursu w tej samej karcie przeglądarki bez utraty wyboru. Query params pozostają tylko dla stanu, który warto udostępnić linkiem: kategorii, instruktora i wariantu kursu.
+Frontend przechowuje wybór dodatków w `sessionStorage`, pod kluczem zależnym od `courseUuid`. Dzięki temu adres checkoutu nie jest zanieczyszczany listą dodatków i ich ilościami, a użytkownik może wrócić z checkoutu do wyboru kursu w tej samej karcie przeglądarki bez utraty wyboru. Darmowe dodatki kursowe, np. badania lekarskie w cenie kursu, są zaznaczane domyślnie przy pierwszym wejściu i prezentowane jako `darmowe` zamiast `0 zł`. Pusty wybór dodatków po ręcznym odznaczeniu jest nadal zapisywany w drafcie, żeby checkout nie zaznaczył darmowego dodatku ponownie wbrew decyzji użytkownika. Query params pozostają tylko dla stanu, który warto udostępnić linkiem: kategorii, instruktora i wariantu kursu.
 
 Dodatki ilościowe używają backendowych pól `minQuantity`, `maxQuantity` i `discountRules`. Publiczny wybór dodatku pozwala zwiększać, zmniejszać albo ręcznie wpisać ilość w zakresie ustawionym przez szkołę oraz liczy cenę z najlepszego pasującego progu, np. 10 godzin jazd doszkalających po niższej cenie jednostkowej.
 

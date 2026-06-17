@@ -39,6 +39,8 @@ export const CourseServiceAddonCard = ({
         : addon.minQuantity;
     const unitPrice = getCourseServiceAddonUnitPrice(addon, selectedQuantity);
     const totalPrice = unitPrice * selectedQuantity;
+    const displayPrice = isSelected ? totalPrice : addon.price;
+    const isFree = displayPrice === 0;
     const unitLabel = addon.unitLabel || 'szt.';
     const isQuantitySelectable = isCourseServiceAddonQuantitySelectable(addon);
     const canIncrease =
@@ -147,9 +149,16 @@ export const CourseServiceAddonCard = ({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
-                        <span className="text-primary font-bold whitespace-nowrap">
-                            +
-                            {formatMoney(isSelected ? totalPrice : addon.price)}
+                        <span
+                            className={
+                                isFree
+                                    ? 'text-green-600 font-bold whitespace-nowrap'
+                                    : 'text-primary font-bold whitespace-nowrap'
+                            }
+                        >
+                            {isFree
+                                ? 'darmowe'
+                                : `+${formatMoney(displayPrice)}`}
                         </span>
 
                         <div

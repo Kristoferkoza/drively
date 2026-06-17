@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 
 import {
     emptyCourseCheckoutDraft,
-    isEmptyCourseCheckoutDraft,
     parseCourseCheckoutDraft,
 } from './course-checkout-draft';
 
@@ -48,17 +47,6 @@ describe('course checkout draft', () => {
                 }),
             ),
             emptyCourseCheckoutDraft,
-        );
-    });
-
-    it('detects empty drafts', () => {
-        assert.equal(isEmptyCourseCheckoutDraft(emptyCourseCheckoutDraft), true);
-        assert.equal(
-            isEmptyCourseCheckoutDraft({
-                ...emptyCourseCheckoutDraft,
-                selectedVariantUuid: '22222222-2222-2222-2222-222222222222',
-            }),
-            false,
         );
     });
 });

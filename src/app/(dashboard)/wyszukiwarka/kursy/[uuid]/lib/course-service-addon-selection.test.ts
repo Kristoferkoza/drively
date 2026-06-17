@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    getDefaultCourseServiceAddonSelection,
     getSelectedCourseServiceAddonDetails,
     normalizeCourseServiceAddonQuantity,
     parseStoredCourseServiceAddonSelection,
@@ -43,6 +44,29 @@ describe('course service addon selection', () => {
                     quantity: 10,
                     unitPrice: 17_000,
                     totalPrice: 170_000,
+                },
+            ],
+        );
+    });
+
+    it('selects free course add-ons by default', () => {
+        assert.deepEqual(
+            getDefaultCourseServiceAddonSelection([
+                addon,
+                {
+                    ...addon,
+                    uuid: '22222222-2222-2222-2222-222222222222',
+                    name: 'Badania lekarskie',
+                    price: 0,
+                    minQuantity: 1,
+                    maxQuantity: 1,
+                    discountRules: [],
+                },
+            ]),
+            [
+                {
+                    uuid: '22222222-2222-2222-2222-222222222222',
+                    quantity: 1,
                 },
             ],
         );

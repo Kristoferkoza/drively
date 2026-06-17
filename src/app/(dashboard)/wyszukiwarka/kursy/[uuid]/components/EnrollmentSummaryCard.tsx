@@ -58,8 +58,16 @@ export const EnrollmentSummaryCard = ({
                                     ? ` x ${quantity} ${addon.unitLabel}`
                                     : ''}
                             </span>
-                            <span className="whitespace-nowrap">
-                                +{formatMoney(totalPrice)}
+                            <span
+                                className={
+                                    totalPrice === 0
+                                        ? 'text-green-600 whitespace-nowrap'
+                                        : 'whitespace-nowrap'
+                                }
+                            >
+                                {totalPrice === 0
+                                    ? 'darmowe'
+                                    : `+${formatMoney(totalPrice)}`}
                             </span>
                         </div>
                     ),

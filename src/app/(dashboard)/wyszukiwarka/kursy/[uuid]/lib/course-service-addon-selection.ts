@@ -14,7 +14,6 @@ export interface SelectedCourseServiceAddonDetails {
     totalPrice: number;
 }
 
-
 const getCourseServiceAddonMinQuantity = (addon: CourseServiceAddon): number =>
     Math.max(addon.minQuantity, 1);
 
@@ -36,6 +35,20 @@ export const getCourseServiceAddonUnitPrice = (
         discountRules: addon.discountRules,
         quantity,
     });
+
+export const isFreeCourseServiceAddon = (addon: CourseServiceAddon): boolean =>
+    getCourseServiceAddonUnitPrice(
+        addon,
+        getCourseServiceAddonMinQuantity(addon),
+    ) === 0;
+
+export const getDefaultCourseServiceAddonSelection = (
+    addons: CourseServiceAddon[],
+): SelectedCourseServiceAddon[] =>
+    addons.filter(isFreeCourseServiceAddon).map((addon) => ({
+        uuid: addon.uuid,
+        quantity: getCourseServiceAddonMinQuantity(addon),
+    }));
 
 export const normalizeCourseServiceAddonQuantity = (
     addon: CourseServiceAddon,

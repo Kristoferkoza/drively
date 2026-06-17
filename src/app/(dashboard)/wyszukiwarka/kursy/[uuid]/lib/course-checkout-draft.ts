@@ -76,6 +76,12 @@ export const parseCourseCheckoutDraft = (
     }
 };
 
+export const hasCourseCheckoutDraft = (courseUuid: string): boolean => {
+    if (typeof window === 'undefined') return false;
+
+    return window.sessionStorage.getItem(getStorageKey(courseUuid)) !== null;
+};
+
 export const readCourseCheckoutDraft = (
     courseUuid: string,
 ): CourseCheckoutDraft => {
@@ -86,26 +92,16 @@ export const readCourseCheckoutDraft = (
     );
 };
 
-export const isEmptyCourseCheckoutDraft = (
-    draft: CourseCheckoutDraft,
-): boolean =>
-    !draft.selectedInstructorUuid &&
-    !draft.selectedVariantUuid &&
-    draft.selectedServiceAddons.length === 0;
-
 export const saveCourseCheckoutDraft = (
     courseUuid: string,
     draft: CourseCheckoutDraft,
 ) => {
     if (typeof window === 'undefined') return;
 
-    const storageKey = getStorageKey(courseUuid);
-    if (isEmptyCourseCheckoutDraft(draft)) {
-        window.sessionStorage.removeItem(storageKey);
-        return;
-    }
-
-    window.sessionStorage.setItem(storageKey, JSON.stringify(draft));
+    window.sessionStorage.setItem(
+        getStorageKey(courseUuid),
+        JSON.stringify(draft),
+    );
 };
 
 export const clearCourseCheckoutDraft = (courseUuid: string) => {
