@@ -25,7 +25,7 @@ The current demo accounts use the `drively.com` domain. Old `@drively.local` acc
 
 | Account | Main scenario | First routes to check |
 | --- | --- | --- |
-| `new@drively.com` | Fresh account without course, theory progress or payments. | `/strona-glowna`, `/wyszukiwarka/wybierz-kategorie`, `/wyszukiwarka/szkoly`, `/teoria`, `/platnosci/cennik#teoria` |
+| `new@drively.com` | Account without course or theory progress, with a paid standalone AUTOWERA service cart. | `/strona-glowna`, `/wyszukiwarka/szkoly`, `/moje-kursy/uslugi`, `/moje-kursy/jazdy-doszkalajace`, `/platnosci` |
 | `enrolled@drively.com` | First active category B course, first lesson scheduled, failed first payment and retry checkout pending. | `/moje-kursy`, `/moje-kursy/[uuid]`, `/platnosci`, `/powiadomienia` |
 | `student@drively.com` | Active category B course, historical category A course and broad demo access to AUTOWERA panel. | `/moje-kursy`, `/teoria`, `/szkoly`, `/szkoly/[uuid]` |
 | `paperwork@drively.com` | Category B automatic course blocked by document problems. | `/moje-kursy/[uuid]`, `/szkoly/[uuid]/dokumenty`, `/powiadomienia` |
@@ -58,17 +58,18 @@ After `seed_school_course_offers --reset`, public discovery should be rich enoug
 - `/wyszukiwarka/szkoly` should include real Warsaw schools such as AUTOWERA and TARVO.
 - `/wyszukiwarka/szkoly/[uuid]` should show verified public profile data, categories and course offers where the public seed contains them.
 - `/wyszukiwarka/kursy` should expose course offers with category, transmission, pricing and add-on information.
-- TARVO is a public profile only; it should not have local synthetic staff, reviews or pass-rate records unless a later patch explicitly adds verified data.
+- TARVO is a real public school profile with seeded course offers and service add-ons; it should not have local synthetic staff, reviews or pass-rate records unless a later patch explicitly adds verified data.
 
 ## Suggested demo flows
 
-### Fresh learner path
+### Fresh learner and standalone service path
 
 1. Sign in as `new@drively.com`.
-2. Open `/wyszukiwarka/wybierz-kategorie` and choose a category.
-3. Open `/wyszukiwarka/szkoly` and compare public school cards.
-4. Open a school profile and then a course offer.
-5. Finish on `/teoria` to confirm the account starts from an empty learning state.
+2. Open `/wyszukiwarka/szkoly` and compare public school cards.
+3. Open a school profile with standalone services and verify the compact service cart: multiple rows, quantities, one consent block and one checkout button.
+4. Open `/moje-kursy/uslugi` to verify the seeded AUTOWERA standalone service orders.
+5. Open `/moje-kursy/jazdy-doszkalajace` to verify the 10-hour driving balance created without course enrollment.
+6. Open `/teoria` to confirm the account still starts from an empty learning state.
 
 ### Theory-progress path
 
