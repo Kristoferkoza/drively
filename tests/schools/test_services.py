@@ -200,6 +200,24 @@ def test_school_service_validation_rejects_hidden_or_inconsistent_service():
     assert missing_standalone_price_response.status_code == 400
     assert "standalonePrice" in missing_standalone_price_response.data
 
+    free_course_addon_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/services/",
+        {
+            "name": "Badania lekarskie w cenie kursu",
+            "serviceType": "MEDICAL_EXAM",
+            "fulfillmentType": "SCHEDULED_APPOINTMENT",
+            "courseAddonPrice": 0,
+            "standalonePrice": 0,
+            "availableAsCourseAddon": True,
+            "availableStandalone": False,
+        },
+        format="json",
+    )
+    assert free_course_addon_response.status_code == 201
+    assert free_course_addon_response.data["courseAddonPrice"] == 0
+    assert free_course_addon_response.data["availableAsCourseAddon"] is True
+    assert free_course_addon_response.data["availableStandalone"] is False
+
     duplicate_discount_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/services/",
         {

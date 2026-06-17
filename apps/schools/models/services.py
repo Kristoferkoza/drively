@@ -97,10 +97,8 @@ class SchoolService(models.Model):
             errors["__all__"] = (
                 "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup."
             )
-        if self.available_as_course_addon and self.course_addon_price <= 0:
-            errors["course_addon_price"] = (
-                "Cena dodatku do kursu musi być dodatnia dla aktywnego kontekstu sprzedaży."
-            )
+        if self.course_addon_price < 0:
+            errors["course_addon_price"] = "Cena dodatku do kursu nie może być ujemna."
         if self.available_standalone and self.standalone_price <= 0:
             errors["standalone_price"] = (
                 "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."

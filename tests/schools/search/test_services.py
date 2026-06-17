@@ -104,7 +104,7 @@ def test_public_course_offer_service_addons_are_filtered_by_offer_category():
         description="Usługa bez ograniczenia do kategorii.",
         service_type=SchoolServiceType.MEDICAL_EXAM,
         fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
-        course_addon_price=240,
+        course_addon_price=0,
         standalone_price=260,
         available_as_course_addon=True,
         available_standalone=True,
@@ -146,5 +146,5 @@ def test_public_course_offer_service_addons_are_filtered_by_offer_category():
         str(universal_service.uuid),
         str(category_service.uuid),
     ]
-    assert response.data["serviceAddons"][0]["price"] == 240
+    assert response.data["serviceAddons"][0]["price"] == 0
     assert response.data["serviceAddons"][1]["price"] == 180

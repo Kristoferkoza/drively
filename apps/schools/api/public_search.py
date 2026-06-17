@@ -90,7 +90,6 @@ class PublicCourseOfferDetailView(generics.RetrieveAPIView):
                 queryset=SchoolService.objects.filter(
                     is_active=True,
                     available_as_course_addon=True,
-                    course_addon_price__gt=0,
                 )
                 .prefetch_related("categories")
                 .order_by("sort_order", "name"),

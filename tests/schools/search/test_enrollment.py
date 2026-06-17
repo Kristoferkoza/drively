@@ -431,7 +431,7 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
         name="Badania lekarskie",
         service_type=SchoolServiceType.MEDICAL_EXAM,
         fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
-        course_addon_price=220,
+        course_addon_price=0,
         standalone_price=250,
         min_quantity=1,
         max_quantity=1,
@@ -467,6 +467,9 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
     )
     assert orders.count() == 2
     assert {order.service for order in orders} == {driving_service, medical_service}
+    medical_order = next(order for order in orders if order.service == medical_service)
+    assert medical_order.unit_price == 0
+    assert medical_order.total_amount == 0
     assert DrivingHourBalance.objects.filter(
         service_order__checkout_session=checkout,
     ).count() == 1

@@ -145,10 +145,8 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
             instance.standalone_price if instance is not None else 0,
         )
         price_errors = {}
-        if available_as_course_addon and course_addon_price <= 0:
-            price_errors["courseAddonPrice"] = (
-                "Cena dodatku do kursu musi być dodatnia dla aktywnego kontekstu sprzedaży."
-            )
+        if course_addon_price < 0:
+            price_errors["courseAddonPrice"] = "Cena dodatku do kursu nie może być ujemna."
         if available_standalone and standalone_price <= 0:
             price_errors["standalonePrice"] = (
                 "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."

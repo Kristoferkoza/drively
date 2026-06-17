@@ -38,7 +38,7 @@ course_addon_price
 standalone_price
 ```
 
-Nie ma osobnego pola `standalone_student_price`. Kursant szkoły korzysta z ceny `course_addon_price`, a osoba spoza szkoły z `standalone_price`. Dzięki temu unikamy trzeciej ceny, która dublowałaby logikę dodatku do kursu. Jeżeli dany kontekst sprzedaży jest aktywny, jego cena musi być dodatnia: `available_as_course_addon=true` wymaga `course_addon_price > 0`, a `available_standalone=true` wymaga `standalone_price > 0`.
+Nie ma osobnego pola `standalone_student_price`. Kursant szkoły korzysta z ceny `course_addon_price`, a osoba spoza szkoły z `standalone_price`. Dzięki temu unikamy trzeciej ceny, która dublowałaby logikę dodatku do kursu. Dodatki do kursu mogą być darmowe, np. gdy szkoła finansuje badania lekarskie przy zakupie kursu (`course_addon_price = 0`). Płatny osobny zakup nadal wymaga dodatniej ceny: `available_standalone=true` wymaga `standalone_price > 0`.
 
 Reguły rabatowe też są rozdzielone:
 
@@ -93,7 +93,7 @@ Publiczne szczegóły oferty kursu zwracają aktywne usługi katalogowe dostępn
 GET /api/v1/schools/course-offers/<course_uuid>/
 ```
 
-Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, dodatnią ceną `course_addon_price` i regułami `course_addon_discount_rules`. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` zostało usunięte z publicznego kontraktu.
+Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, ceną `course_addon_price` oraz regułami `course_addon_discount_rules`. Cena dodatku kursowego może wynosić `0`, żeby obsłużyć świadczenia dodawane bez dopłaty przy zakupie kursu, np. badania lekarskie. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` zostało usunięte z publicznego kontraktu.
 
 Publiczny serializer usług zwraca:
 
@@ -119,7 +119,7 @@ Payload zapisu na kurs może zawierać:
 }
 ```
 
-Backend przyjmuje tylko aktywne usługi z `available_as_course_addon=true`, należące do tej samej szkoły i pasujące do kategorii oferty kursu. Ilość musi mieścić się między `min_quantity` i `max_quantity`. Cena jednostkowa jest liczona z `course_addon_price` oraz `course_addon_discount_rules`, więc pakiety typu 5 lub 10 godzin mogą mieć cenę promocyjną.
+Backend przyjmuje tylko aktywne usługi z `available_as_course_addon=true`, należące do tej samej szkoły i pasujące do kategorii oferty kursu. Ilość musi mieścić się między `min_quantity` i `max_quantity`. Cena jednostkowa jest liczona z `course_addon_price` oraz `course_addon_discount_rules`, więc pakiety typu 5 lub 10 godzin mogą mieć cenę promocyjną, a świadczenia typu badania lekarskie mogą mieć cenę `0` w kontekście zakupu kursu.
 
 Checkout kursu zapisuje snapshot dodatków w metadanych `PaymentCheckoutSession` jako `serviceAddons`, `serviceAddonsAmount` i `courseBaseAmount`. `PaymentOrder` dostaje osobne linie zamówienia dla kursu oraz katalogowych usług. Linie usług mają `source_type=school_service`, `source_id=<service_uuid>` i `purchaseContext=COURSE_ADDON`. Po udanym checkoutcie katalogowe dodatki kupione z kursem tworzą też `SchoolServiceOrder`; dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` powstaje `DrivingHourBalance`, dzięki czemu np. pakiet 10 jazd kupiony razem z kursem można później wykorzystać w terminarzu.
 
