@@ -97,6 +97,10 @@ describe('application route builders', () => {
             '/moje-kursy/jazdy-doszkalajace',
         );
         assert.equal(
+            myCourseRoutes.serviceOrders.format(),
+            '/moje-kursy/uslugi',
+        );
+        assert.equal(
             myCourseRoutes.details.format({ courseUuid: 'course-uuid' }),
             '/moje-kursy/course-uuid',
         );

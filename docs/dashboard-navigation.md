@@ -28,6 +28,6 @@ The main school cennik page remains `/szkoly/[uuid]/cennik` and manages course o
 
 The `Moje kursy` navigation item is visible whenever the learning section is enabled, not only when the user already has an enrollment. This keeps the learner area reachable for users who bought standalone driving-hour packages without enrolling in a full course.
 
-Standalone driving-hour balances live under `/moje-kursy/jazdy-doszkalajace`. The main `/moje-kursy` header links to that page, while the existing course detail routes remain under `/moje-kursy/[uuid]`.
+Standalone service orders live under `/moje-kursy/uslugi`, while driving-hour balances live under `/moje-kursy/jazdy-doszkalajace`. The main `/moje-kursy` header links to both pages, and the existing course detail routes remain under `/moje-kursy/[uuid]`.
 
 The service order management page lives at `/szkoly/[uuid]/zamowienia-uslug`. It is linked from the school finances page and the service catalog header when the user can view finances. Viewing requires the finance view permission group, while fulfillment updates require `canManageFinances`.

@@ -121,6 +121,14 @@ describe('api path builders', () => {
 
     it('formats student course paths', () => {
         assert.equal(
+            myCoursesApiPaths.serviceOrders.format(),
+            '/api/v1/schools/my-service-orders/',
+        );
+        assert.equal(
+            myCoursesApiPaths.serviceOrder.format({ orderUuid: 'order-uuid' }),
+            '/api/v1/schools/my-service-orders/order-uuid/',
+        );
+        assert.equal(
             myCoursesApiPaths.documentUpload.format({
                 courseUuid: 'course-uuid',
                 documentUuid: 'document-uuid',

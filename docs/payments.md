@@ -275,9 +275,18 @@ Dla starszych płatności bez centralnej sesji checkoutu frontend dostaje prowiz
 
 Backendowa komenda `expire_payment_checkouts` wygasza przeterminowane checkouty oczekujące. Frontend nie wylicza tego samodzielnie, tylko pokazuje `expiresAt` i odświeża status z backendu.
 
-## Standalone driving-hour balances
+## Learner service orders and standalone driving-hour balances
 
-After a successful checkout for a school service fulfilled as `DRIVING_HOUR_BALANCE`, the frontend can read the resulting balances from:
+After a successful standalone checkout for a school service, the frontend can read the learner's purchased services from:
+
+```text
+GET /api/v1/schools/my-service-orders/
+GET /api/v1/schools/my-service-orders/<order_uuid>/
+```
+
+The learner-facing page `/moje-kursy/uslugi` shows payment status, operational fulfillment status, school, service type, quantity, amount and optional fulfillment notes. This page is the general history for standalone services such as medical exams, exam-car rental, materials and services that create driving-hour balances.
+
+For school services fulfilled as `DRIVING_HOUR_BALANCE`, the frontend can also read the resulting balances from:
 
 ```text
 GET /api/v1/schools/my-driving-hour-balances/

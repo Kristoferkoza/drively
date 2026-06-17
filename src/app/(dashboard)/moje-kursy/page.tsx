@@ -31,11 +31,18 @@ export default async function MyCoursesPage() {
                 title="Moje kursy"
                 description="Zarządzaj swoimi jazdami i śledź postępy"
             >
-                <Button variant="outline" asChild>
-                    <Link href={myCourseRoutes.drivingHourBalances.format()}>
-                        Jazdy doszkalające
-                    </Link>
-                </Button>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button variant="outline" asChild>
+                        <Link href={myCourseRoutes.serviceOrders.format()}>
+                            Moje usługi
+                        </Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href={myCourseRoutes.drivingHourBalances.format()}>
+                            Jazdy doszkalające
+                        </Link>
+                    </Button>
+                </div>
             </DashboardHeader>
 
             {nextLesson ? (

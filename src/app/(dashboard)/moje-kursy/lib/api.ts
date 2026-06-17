@@ -16,7 +16,7 @@ import {
     rawDrivingHourBalancesSchema,
     type DrivingHourBalance,
 } from '@/lib/school-services';
-import { api, query } from '@/server';
+import { api, query, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
 import {
@@ -26,6 +26,56 @@ import {
     type CourseReview,
     type MyCourse,
 } from './schemas';
+import {
+    rawMyServiceOrderSchema,
+    rawMyServiceOrdersResponseSchema,
+    type MyServiceOrder,
+    type MyServiceOrdersResponse,
+} from './service-orders';
+import type { MyServiceOrderParams } from './service-order-params';
+
+
+const buildMyServiceOrderParams = ({
+    search,
+    status,
+    fulfillmentStatus,
+    serviceType,
+    fulfillmentType,
+    limit,
+    offset,
+}: MyServiceOrderParams): QueryParams => ({
+    q: search,
+    status,
+    fulfillmentStatus,
+    serviceType,
+    fulfillmentType,
+    limit,
+    offset,
+});
+
+export const getMyServiceOrders = async (
+    params: MyServiceOrderParams = {},
+): Promise<MyServiceOrdersResponse> => {
+    return query(
+        myCoursesApiPaths.serviceOrders.format(),
+        rawMyServiceOrdersResponseSchema,
+        {
+            params: buildMyServiceOrderParams(params),
+            fallback: { orders: [], ordersTotalCount: 0 },
+            fallbackStatuses: [401, 403, 404],
+        },
+    );
+};
+
+export const getMyServiceOrder = async (
+    orderUuid: string,
+): Promise<MyServiceOrder | null> => {
+    return query(
+        myCoursesApiPaths.serviceOrder.format({ orderUuid }),
+        rawMyServiceOrderSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
 
 export const getMyDrivingHourBalances = async (): Promise<
     DrivingHourBalance[]

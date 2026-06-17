@@ -1,8 +1,10 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 
 import { Car } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { myCourseRoutes } from '@/lib/routes';
 
@@ -25,7 +27,13 @@ export default async function MyDrivingHourBalancesPage() {
                 description="Kupione pakiety godzin poza kursem i ich aktualne wykorzystanie"
                 backLinkHref={myCourseRoutes.list.format()}
                 backLinkText="Wróć do kursów"
-            />
+            >
+                <Button variant="outline" asChild>
+                    <Link href={myCourseRoutes.serviceOrders.format()}>
+                        Moje usługi
+                    </Link>
+                </Button>
+            </DashboardHeader>
 
             <DrivingHourBalanceList balances={balances} />
         </div>
