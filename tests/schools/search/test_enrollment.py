@@ -9,11 +9,13 @@ from apps.schools.models import (
     CoursePayment,
     CoursePaymentProvider,
     CoursePaymentStatus,
+    DrivingHourBalance,
     DrivingSchool,
     SchoolCourseOffer,
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolService,
+    SchoolServiceOrder,
     SchoolServiceFulfillmentType,
     SchoolServiceType,
 )
@@ -399,6 +401,102 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
     assert lines[f"school-service:{service.uuid}"].unit_amount == 160
     assert lines[f"school-service:{service.uuid}"].total_amount == 1600
     assert lines[f"school-service:{service.uuid}"].source_type == "school_service"
+
+    service_order = SchoolServiceOrder.objects.get(
+        checkout_session=checkout,
+        service=service,
+    )
+    assert service_order.user == user
+    assert service_order.school == school
+    assert service_order.quantity == 10
+    assert service_order.unit_price == 160
+    assert service_order.total_amount == 1600
+    assert service_order.metadata["purchaseContext"] == "COURSE_ADDON"
+    assert service_order.metadata["courseOfferUuid"] == str(offer.uuid)
+
+    balance = DrivingHourBalance.objects.get(service_order=service_order)
+    assert balance.user == user
+    assert balance.school == school
+    assert balance.service == service
+    assert balance.category == category_b
+    assert balance.purchased_units == 10
+    assert balance.available_units == 10
+
+
+def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="multiple-service-addons@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(name="OSK Kilka Uslug", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+    driving_service = SchoolService.objects.create(
+        school=school,
+        name="Jazdy doszkalające",
+        service_type=SchoolServiceType.DRIVING_HOURS,
+        fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+        course_addon_price=180,
+        standalone_price=200,
+        unit_label="godz.",
+        min_quantity=1,
+        max_quantity=20,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    medical_service = SchoolService.objects.create(
+        school=school,
+        name="Badania lekarskie",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        course_addon_price=220,
+        standalone_price=250,
+        min_quantity=1,
+        max_quantity=1,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    driving_service.categories.add(category_b)
+    medical_service.categories.add(category_b)
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedExtras": [],
+            "selectedServiceAddons": [
+                {"uuid": str(driving_service.uuid), "quantity": 2},
+                {"uuid": str(medical_service.uuid), "quantity": 1},
+            ],
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    payment = CoursePayment.objects.get(enrollment=enrollment)
+    checkout = PaymentCheckoutSession.objects.get(
+        provider_reference=payment.provider_reference,
+    )
+    orders = SchoolServiceOrder.objects.filter(checkout_session=checkout).order_by(
+        "service__name",
+    )
+    assert orders.count() == 2
+    assert {order.service for order in orders} == {driving_service, medical_service}
+    assert DrivingHourBalance.objects.filter(
+        service_order__checkout_session=checkout,
+    ).count() == 1
+
 
 
 def test_course_offer_enrollment_rejects_unmatched_service_addon_category(

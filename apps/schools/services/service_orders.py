@@ -2,6 +2,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from apps.licensing.models import LicenseCategory
+
 from ..models import (
     DrivingHourBalance,
     SchoolService,
@@ -12,7 +14,15 @@ from ..models import (
 )
 
 
-def get_single_service_category(service):
+def get_service_balance_category(service, *, category_code: str = ""):
+    if category_code:
+        category = service.categories.filter(code=category_code).first()
+        if category is not None:
+            return category
+        category = LicenseCategory.objects.filter(code=category_code).first()
+        if category is not None:
+            return category
+
     categories = list(service.categories.order_by("display_order", "code")[:2])
     if len(categories) == 1:
         return categories[0]
@@ -37,7 +47,16 @@ def get_initial_fulfilled_at(service, completed_at):
     return None
 
 
-def build_service_order_defaults(session, service, metadata, quantity, unit_price):
+def build_service_order_defaults(
+    *,
+    session,
+    service,
+    quantity: int,
+    unit_price: int,
+    total_amount: int,
+    source_label: str,
+    metadata: dict,
+):
     return {
         "user": session.user,
         "school": service.school,
@@ -50,17 +69,10 @@ def build_service_order_defaults(session, service, metadata, quantity, unit_pric
         "quantity": quantity,
         "unit_label": metadata.get("unitLabel") or service.unit_label,
         "unit_price": unit_price,
-        "total_amount": int(metadata.get("serviceAmount") or session.amount),
-        "source_label": session.source_label,
+        "total_amount": total_amount,
+        "source_label": source_label,
         "paid_at": session.completed_at,
-        "metadata": {
-            "checkoutSessionUuid": str(session.uuid),
-            "providerReference": session.provider_reference,
-            "schoolUuid": str(service.school.uuid),
-            "serviceUuid": str(service.uuid),
-            "purchaseContext": metadata.get("purchaseContext") or "STANDALONE",
-            "hasSchoolCourse": bool(metadata.get("hasSchoolCourse")),
-        },
+        "metadata": metadata,
     }
 
 
@@ -81,6 +93,68 @@ def sync_service_order_snapshot(order, defaults):
         order.save(update_fields=update_fields)
 
 
+def ensure_driving_hour_balance_for_order(
+    *,
+    order: SchoolServiceOrder,
+    service: SchoolService,
+    category_code: str = "",
+) -> None:
+    if service.fulfillment_type != SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE:
+        return
+
+    DrivingHourBalance.objects.update_or_create(
+        service_order=order,
+        defaults={
+            "user": order.user,
+            "school": service.school,
+            "service": service,
+            "category": get_service_balance_category(
+                service,
+                category_code=category_code,
+            ),
+            "purchased_units": order.quantity,
+            "unit_label": service.unit_label,
+            "expires_at": None,
+        },
+    )
+
+
+def ensure_service_order(
+    *,
+    session,
+    service: SchoolService,
+    quantity: int,
+    unit_price: int,
+    total_amount: int,
+    source_label: str,
+    metadata: dict,
+    category_code: str = "",
+) -> SchoolServiceOrder:
+    defaults = build_service_order_defaults(
+        session=session,
+        service=service,
+        quantity=quantity,
+        unit_price=unit_price,
+        total_amount=total_amount,
+        source_label=source_label,
+        metadata=metadata,
+    )
+    order, created = SchoolServiceOrder.objects.get_or_create(
+        checkout_session=session,
+        service=service,
+        defaults=defaults,
+    )
+    if not created:
+        sync_service_order_snapshot(order, defaults)
+
+    ensure_driving_hour_balance_for_order(
+        order=order,
+        service=service,
+        category_code=category_code,
+    )
+    return order
+
+
 @transaction.atomic
 def ensure_school_service_order_for_session(session):
     if session.source_type != "school_service" or not session.source_id:
@@ -93,33 +167,78 @@ def ensure_school_service_order_for_session(session):
     metadata = session.metadata or {}
     quantity = int(metadata.get("quantity") or 1)
     unit_price = int(metadata.get("unitPrice") or session.amount)
-    defaults = build_service_order_defaults(
-        session,
-        service,
-        metadata,
-        quantity,
-        unit_price,
+    order_metadata = {
+        "checkoutSessionUuid": str(session.uuid),
+        "providerReference": session.provider_reference,
+        "schoolUuid": str(service.school.uuid),
+        "serviceUuid": str(service.uuid),
+        "purchaseContext": metadata.get("purchaseContext") or "STANDALONE",
+        "hasSchoolCourse": bool(metadata.get("hasSchoolCourse")),
+        "unitLabel": metadata.get("unitLabel") or service.unit_label,
+    }
+
+    return ensure_service_order(
+        session=session,
+        service=service,
+        quantity=quantity,
+        unit_price=unit_price,
+        total_amount=int(metadata.get("serviceAmount") or session.amount),
+        source_label=session.source_label,
+        metadata=order_metadata,
     )
 
-    order, created = SchoolServiceOrder.objects.get_or_create(
-        checkout_session=session,
-        defaults=defaults,
-    )
-    if not created:
-        sync_service_order_snapshot(order, defaults)
 
-    if service.fulfillment_type == SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE:
-        DrivingHourBalance.objects.update_or_create(
-            service_order=order,
-            defaults={
-                "user": session.user,
-                "school": service.school,
-                "service": service,
-                "category": get_single_service_category(service),
-                "purchased_units": quantity,
-                "unit_label": service.unit_label,
-                "expires_at": None,
-            },
+@transaction.atomic
+def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder]:
+    if session.source_type != "course_enrollment":
+        return []
+
+    metadata = session.metadata or {}
+    service_addons = metadata.get("serviceAddons") or []
+    if not service_addons:
+        return []
+
+    services_by_uuid = {
+        str(service.uuid): service
+        for service in SchoolService.objects.select_related("school")
+        .prefetch_related("categories")
+        .filter(uuid__in=[addon.get("uuid") for addon in service_addons])
+    }
+    category_code = str(metadata.get("courseCategory") or "")
+    orders = []
+    for addon in service_addons:
+        service_uuid = str(addon.get("uuid") or "")
+        service = services_by_uuid.get(service_uuid)
+        if service is None:
+            continue
+
+        quantity = int(addon.get("quantity") or 1)
+        unit_price = int(addon.get("unitPrice") or 0)
+        total_amount = int(addon.get("totalPrice") or unit_price * quantity)
+        order_metadata = {
+            "checkoutSessionUuid": str(session.uuid),
+            "providerReference": session.provider_reference,
+            "schoolUuid": str(service.school.uuid),
+            "courseOfferUuid": str(metadata.get("courseOfferUuid") or session.source_id),
+            "courseVariantUuid": str(metadata.get("courseVariantUuid") or ""),
+            "courseCategory": category_code,
+            "serviceUuid": service_uuid,
+            "purchaseContext": "COURSE_ADDON",
+            "serviceType": addon.get("serviceType") or service.service_type,
+            "fulfillmentType": addon.get("fulfillmentType") or service.fulfillment_type,
+            "unitLabel": addon.get("unitLabel") or service.unit_label,
+        }
+        orders.append(
+            ensure_service_order(
+                session=session,
+                service=service,
+                quantity=quantity,
+                unit_price=unit_price,
+                total_amount=total_amount,
+                source_label=addon.get("name") or service.name,
+                metadata=order_metadata,
+                category_code=category_code,
+            )
         )
 
-    return order
+    return orders

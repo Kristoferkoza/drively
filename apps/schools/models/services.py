@@ -189,9 +189,9 @@ class SchoolServiceOrder(models.Model):
         related_name="orders",
         on_delete=models.PROTECT,
     )
-    checkout_session = models.OneToOneField(
+    checkout_session = models.ForeignKey(
         "payments.PaymentCheckoutSession",
-        related_name="school_service_order",
+        related_name="school_service_orders",
         on_delete=models.PROTECT,
     )
     status = models.CharField(
@@ -245,6 +245,12 @@ class SchoolServiceOrder(models.Model):
             models.Index(
                 fields=("school", "fulfillment_status"),
                 name="svc_order_fulfill_status_idx",
+            ),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("checkout_session", "service"),
+                name="svc_order_checkout_svc_uniq",
             ),
         ]
 

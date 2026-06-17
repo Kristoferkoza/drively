@@ -122,7 +122,7 @@ Payload zapisu na kurs może zawierać:
 
 Backend przyjmuje tylko aktywne usługi z `available_as_course_addon=true`, należące do tej samej szkoły i pasujące do kategorii oferty kursu. Ilość musi mieścić się między `min_quantity` i `max_quantity`. Cena jednostkowa jest liczona z `course_addon_price` oraz `course_addon_discount_rules`, więc pakiety typu 5 lub 10 godzin mogą mieć cenę promocyjną.
 
-Checkout kursu zapisuje snapshot dodatków w metadanych `PaymentCheckoutSession` jako `serviceAddons`, `serviceAddonsAmount`, `legacyCourseExtras` i `courseBaseAmount`. `PaymentOrder` dostaje osobne linie zamówienia dla kursu, historycznych dodatków i katalogowych usług. Linie usług mają `source_type=school_service`, `source_id=<service_uuid>` i `purchaseContext=COURSE_ADDON`. Sam zakup z kursem nie tworzy jeszcze osobnego `SchoolServiceOrder` ani `DrivingHourBalance`; te rekordy pozostają zarezerwowane dla checkoutu standalone.
+Checkout kursu zapisuje snapshot dodatków w metadanych `PaymentCheckoutSession` jako `serviceAddons`, `serviceAddonsAmount`, `legacyCourseExtras` i `courseBaseAmount`. `PaymentOrder` dostaje osobne linie zamówienia dla kursu, historycznych dodatków i katalogowych usług. Linie usług mają `source_type=school_service`, `source_id=<service_uuid>` i `purchaseContext=COURSE_ADDON`. Po udanym checkoutcie katalogowe dodatki kupione z kursem tworzą też `SchoolServiceOrder`; dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` powstaje `DrivingHourBalance`, dzięki czemu np. pakiet 10 jazd kupiony razem z kursem można później wykorzystać w terminarzu.
 
 ## Checkout standalone
 
