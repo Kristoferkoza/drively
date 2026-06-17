@@ -9,8 +9,11 @@ from apps.schools.models import (
     CourseExam,
     CourseExamKind,
     CourseExamType,
+    CourseOfferVariantType,
+    CourseTheoryMode,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolCourseTheoryOption,
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolReview,
@@ -166,6 +169,36 @@ def test_seed_school_course_offers_is_idempotent():
         ).count()
         == first_practical_attempt_count
     )
+
+
+def test_seed_school_course_offers_collapses_theory_delivery_variants():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    offer = SchoolCourseOffer.objects.get(
+        school__slug="warszawa-autowera",
+        category__code="B",
+    )
+
+    assert not offer.variants.filter(
+        variant_type=CourseOfferVariantType.E_LEARNING,
+    ).exists()
+    assert offer.variants.filter(name="Kurs B programowy").exists()
+    assert offer.theory_options.filter(
+        mode=CourseTheoryMode.ON_SITE,
+        price_delta=0,
+        is_default=True,
+    ).exists()
+    assert offer.theory_options.filter(
+        mode=CourseTheoryMode.ONLINE,
+        price_delta=0,
+    ).exists()
+
+    none_theory_option = SchoolCourseTheoryOption.objects.filter(
+        course_offer__school__slug="warszawa-autowera",
+        course_offer__category__code="B+E",
+        mode=CourseTheoryMode.NONE,
+    ).get()
+    assert none_theory_option.is_default is True
 
 
 def test_seed_school_course_offers_expands_real_service_catalog():
