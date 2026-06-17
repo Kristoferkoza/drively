@@ -18,6 +18,9 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     selectedServiceAddons = serializers.JSONField(source="selected_service_addons")
+    theoryMode = serializers.CharField(source="theory_mode")
+    theoryModeLabel = serializers.CharField(source="theory_mode_label")
+    theoryPriceDelta = serializers.IntegerField(source="theory_price_delta")
     totalPrice = serializers.IntegerField(source="total_price")
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
@@ -46,6 +49,9 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "nextLessonAt",
             "nextLesson",
             "selectedServiceAddons",
+            "theoryMode",
+            "theoryModeLabel",
+            "theoryPriceDelta",
             "totalPrice",
             "progress",
             "payment",

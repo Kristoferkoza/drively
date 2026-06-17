@@ -5,7 +5,10 @@ from ..common import (
     serializers,
 )
 from .common import build_public_offer_requirements
-from .list import PublicCourseVariantPreviewSerializer
+from .list import (
+    PublicCourseTheoryOptionSerializer,
+    PublicCourseVariantPreviewSerializer,
+)
 from .services import PublicSchoolServiceSerializer, public_service_matches_category
 
 
@@ -34,6 +37,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     schoolUuid = serializers.UUIDField(source="school.uuid")
     serviceAddons = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
+    theoryOptions = serializers.SerializerMethodField()
     instructors = serializers.SerializerMethodField()
     requirements = serializers.SerializerMethodField()
 
@@ -48,6 +52,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "price",
             "schoolUuid",
             "variants",
+            "theoryOptions",
             "serviceAddons",
             "instructors",
             "requirements",
@@ -83,6 +88,10 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
         variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
         return PublicCourseVariantPreviewSerializer(variants, many=True).data
 
+    def get_theoryOptions(self, offer):
+        options = offer.theory_options.filter(is_active=True)
+        return PublicCourseTheoryOptionSerializer(options, many=True).data
+
     def get_instructors(self, offer):
         instructors = [
             instructor
@@ -97,6 +106,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
 
 __all__ = [
     "PublicCourseInstructorSerializer",
+    "PublicCourseTheoryOptionSerializer",
     "PublicSchoolServiceSerializer",
     "PublicCourseOfferDetailSerializer",
 ]

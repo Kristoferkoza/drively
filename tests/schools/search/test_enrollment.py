@@ -9,9 +9,11 @@ from apps.schools.models import (
     CoursePayment,
     CoursePaymentProvider,
     CoursePaymentStatus,
+    CourseTheoryMode,
     DrivingHourBalance,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolCourseTheoryOption,
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolService,
@@ -84,6 +86,140 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert response.data["payment"]["status"] == CoursePaymentStatus.SUCCEEDED
     assert response.data["enrollment"]["courseOfferUuid"] == str(offer.uuid)
     assert response.data["enrollment"]["selectedServiceAddons"] == []
+
+
+def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
+    user = django_user_model.objects.create_user(
+        email="teoria@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(
+        name="OSK Teoria",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    SchoolCourseTheoryOption.objects.create(
+        course_offer=offer,
+        mode=CourseTheoryMode.ONLINE,
+        name="Teoria zdalna",
+        is_default=True,
+    )
+    SchoolCourseTheoryOption.objects.create(
+        course_offer=offer,
+        mode=CourseTheoryMode.ON_SITE,
+        name="Teoria stacjonarna",
+        price_delta=250,
+        sort_order=1,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedTheoryMode": CourseTheoryMode.ON_SITE,
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    assert enrollment.theory_mode == CourseTheoryMode.ON_SITE
+    assert enrollment.theory_mode_label == "Teoria stacjonarna"
+    assert enrollment.theory_price_delta == 250
+    assert enrollment.total_price == 4150
+    assert response.data["totalPrice"] == 4150
+    assert response.data["enrollment"]["theoryMode"] == CourseTheoryMode.ON_SITE
+    assert response.data["enrollment"]["theoryPriceDelta"] == 250
+
+    payment = CoursePayment.objects.get(enrollment=enrollment)
+    checkout = PaymentCheckoutSession.objects.get(
+        provider_reference=payment.provider_reference,
+    )
+    assert checkout.amount == 4150
+    assert checkout.metadata["courseBaseAmount"] == 4150
+    assert checkout.metadata["theoryOption"]["mode"] == CourseTheoryMode.ON_SITE
+    assert checkout.metadata["theoryOption"]["priceDelta"] == 250
+
+
+def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="bez-teorii@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = DrivingSchool.objects.create(name="OSK Bez Teorii", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "selectedTheoryMode": CourseTheoryMode.NONE,
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 0
+
+
+def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
+    django_user_model,
+):
+    user = django_user_model.objects.create_user(
+        email="praktyka-only@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_be = LicenseCategory.objects.get(code="B+E")
+    school = DrivingSchool.objects.create(name="OSK Praktyka", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_be,
+        base_price=2800,
+        theory_hours=0,
+        practice_hours=15,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    assert enrollment.theory_mode == CourseTheoryMode.NONE
+    assert enrollment.theory_required == 0
+
 
 
 def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):

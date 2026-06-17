@@ -264,6 +264,7 @@ def ensure_course_enrollment_order_lines(
                 "courseOfferUuid": metadata.get("courseOfferUuid", session.source_id),
                 "courseVariantUuid": metadata.get("courseVariantUuid", ""),
                 "courseBaseAmount": course_base_amount,
+                "theoryOption": metadata.get("theoryOption") or {},
             },
         }
     ]

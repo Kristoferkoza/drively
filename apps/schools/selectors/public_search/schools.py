@@ -127,6 +127,7 @@ def get_public_driving_school_detail_queryset():
         ),
         "course_offers__category",
         "course_offers__variants",
+        "course_offers__theory_options",
         "instructors",
         "vehicles__license_category",
         "reviews__category",

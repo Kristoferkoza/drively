@@ -18,12 +18,15 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    CourseOfferVariantType,
+    CourseTheoryMode,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolCourseTheoryOption,
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolService,
@@ -175,7 +178,8 @@ def upsert_school_assets(
             },
         )
         offers_count += 1
-        upsert_course_variants(offer_object, offer_data)
+        normalized_variants = upsert_course_variants(offer_object, offer_data)
+        upsert_course_theory_options(offer_object, offer_data, normalized_variants)
     upsert_school_services(school, school_data.get("services", []), categories)
     upsert_instructors(school, school_data["instructors"])
     upsert_vehicles(school, school_data["fleet"], categories, school_data["plate_prefix"])
@@ -244,7 +248,7 @@ def normalize_course_variant_data(
 def upsert_course_variants(
     offer_object: SchoolCourseOffer,
     offer_data: dict[str, Any],
-) -> None:
+) -> list[dict[str, Any]]:
     variants_data = offer_data.get("variants")
     if not variants_data:
         variants_data = [build_default_course_variant(offer_object)]
@@ -283,6 +287,121 @@ def upsert_course_variants(
         seen_ids.append(variant_object.id)
 
     offer_object.variants.exclude(id__in=seen_ids).delete()
+    return normalized_variants
+
+
+def build_default_course_theory_options(
+    offer_object: SchoolCourseOffer,
+    normalized_variants: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    if offer_object.theory_hours <= 0 and all(
+        variant["theory_hours"] <= 0 for variant in normalized_variants
+    ):
+        return [
+            {
+                "mode": CourseTheoryMode.NONE,
+                "name": CourseTheoryMode.NONE.label,
+                "description": "Ten kurs nie obejmuje zajęć teoretycznych.",
+                "price_delta": 0,
+                "sort_order": 0,
+                "is_default": True,
+                "is_active": True,
+            }
+        ]
+
+    has_online_variant = any(
+        variant["theory_hours"] > 0
+        and (
+            variant["variant_type"] == CourseOfferVariantType.E_LEARNING
+            or "e-learning" in variant["name"].lower()
+            or "online" in variant["description"].lower()
+            or "zdal" in variant["description"].lower()
+        )
+        for variant in normalized_variants
+    )
+    has_on_site_variant = any(
+        variant["theory_hours"] > 0
+        and variant["variant_type"] != CourseOfferVariantType.E_LEARNING
+        for variant in normalized_variants
+    )
+
+    options = []
+    if has_on_site_variant:
+        options.append(
+            {
+                "mode": CourseTheoryMode.ON_SITE,
+                "name": CourseTheoryMode.ON_SITE.label,
+                "description": "Zajęcia teoretyczne realizowane w sali szkoły jazdy.",
+                "price_delta": 0,
+                "sort_order": 0,
+                "is_default": not has_online_variant,
+                "is_active": True,
+            }
+        )
+    if has_online_variant or not options:
+        options.append(
+            {
+                "mode": CourseTheoryMode.ONLINE,
+                "name": CourseTheoryMode.ONLINE.label,
+                "description": "Zajęcia teoretyczne realizowane zdalnie.",
+                "price_delta": 0,
+                "sort_order": 1 if has_on_site_variant else 0,
+                "is_default": True,
+                "is_active": True,
+            }
+        )
+    return options
+
+
+def upsert_course_theory_options(
+    offer_object: SchoolCourseOffer,
+    offer_data: dict[str, Any],
+    normalized_variants: list[dict[str, Any]],
+) -> None:
+    options_data = offer_data.get("theory_options")
+    if options_data is None:
+        options_data = build_default_course_theory_options(
+            offer_object,
+            normalized_variants,
+        )
+
+    normalized_options = [
+        {
+            "mode": option_data.get("mode", CourseTheoryMode.ONLINE),
+            "name": option_data["name"],
+            "description": option_data.get("description", ""),
+            "price_delta": option_data.get("price_delta", 0),
+            "sort_order": option_data.get("sort_order", index),
+            "is_default": option_data.get("is_default", False),
+            "is_active": option_data.get("is_active", True),
+        }
+        for index, option_data in enumerate(options_data)
+    ]
+    if normalized_options and not any(
+        option_data["is_default"] for option_data in normalized_options
+    ):
+        normalized_options[0]["is_default"] = True
+
+    if any(option_data["is_default"] for option_data in normalized_options):
+        offer_object.theory_options.update(is_default=False)
+
+    seen_ids = []
+    for option_data in normalized_options:
+        option_object, _ = SchoolCourseTheoryOption.objects.update_or_create(
+            course_offer=offer_object,
+            mode=option_data["mode"],
+            defaults={
+                "name": option_data["name"],
+                "description": option_data["description"],
+                "price_delta": option_data["price_delta"],
+                "sort_order": option_data["sort_order"],
+                "is_default": option_data["is_default"],
+                "is_active": option_data["is_active"],
+            },
+        )
+        seen_ids.append(option_object.id)
+
+    offer_object.theory_options.exclude(id__in=seen_ids).delete()
 
 
 def upsert_school_services(

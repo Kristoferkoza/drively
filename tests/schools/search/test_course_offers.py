@@ -3,8 +3,10 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
+    CourseTheoryMode,
     DrivingSchool,
     SchoolCourseOffer,
+    SchoolCourseTheoryOption,
     SchoolInstructor,
     SchoolService,
     SchoolServiceFulfillmentType,
@@ -37,6 +39,22 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
         categories=["B"],
         rating=4.9,
     )
+    SchoolCourseTheoryOption.objects.create(
+        course_offer=offer,
+        mode=CourseTheoryMode.ONLINE,
+        name="Teoria zdalna",
+        description="Teoria realizowana online.",
+        is_default=True,
+    )
+    SchoolCourseTheoryOption.objects.create(
+        course_offer=offer,
+        mode=CourseTheoryMode.ON_SITE,
+        name="Teoria stacjonarna",
+        description="Teoria w sali wykładowej.",
+        price_delta=200,
+        sort_order=1,
+    )
+
     service_addon = SchoolService.objects.create(
         school=school,
         name="Jazda doszkalająca z katalogu",
@@ -79,6 +97,24 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
     assert response.data["requirements"]["minAgeYears"] == 17
     assert response.data["requirements"]["requiresMedicalCertificate"] is True
     assert response.data["instructors"][0]["name"] == "Anna Instruktor"
+    assert response.data["theoryOptions"] == [
+        {
+            "uuid": str(offer.theory_options.get(mode=CourseTheoryMode.ONLINE).uuid),
+            "mode": CourseTheoryMode.ONLINE,
+            "name": "Teoria zdalna",
+            "description": "Teoria realizowana online.",
+            "priceDelta": 0,
+            "isDefault": True,
+        },
+        {
+            "uuid": str(offer.theory_options.get(mode=CourseTheoryMode.ON_SITE).uuid),
+            "mode": CourseTheoryMode.ON_SITE,
+            "name": "Teoria stacjonarna",
+            "description": "Teoria w sali wykładowej.",
+            "priceDelta": 200,
+            "isDefault": False,
+        },
+    ]
     assert response.data["serviceAddons"] == [
         {
             "uuid": str(service_addon.uuid),

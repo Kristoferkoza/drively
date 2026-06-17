@@ -122,8 +122,8 @@ podman compose exec backend python manage.py seed_school_course_offers --reset
 
 Public school search and detail responses expose only the computed pass-rate percentage. The public API never exposes individual course exam attempts. The percentage is calculated from practical WORD `CourseExam` rows with final `PASSED` / `FAILED` statuses; scheduled and cancelled terms are excluded.
 
-## Wybór wariantu przy zapisie
+## Wybór wariantu i realizacji teorii przy zapisie
 
-Zapisy na kurs przyjmują opcjonalne pole `selectedVariantUuid`. Jeżeli wariant jest aktywny, należy do wybranej oferty i przyjmuje zapisy, backend liczy płatność oraz wymagane godziny teorii/praktyki z wariantu. Bez wskazanego wariantu używany jest domyślny aktywny wariant oferty, a w ostateczności cena bazowa oferty.
+Zapisy na kurs przyjmują opcjonalne pola `selectedVariantUuid` oraz `selectedTheoryMode`. Wariant opisuje zakres i tempo kursu, np. standardowy, przyspieszony, rozszerzony albo tylko praktyka. Sposób realizacji teorii jest oddzielną decyzją użytkownika i pochodzi z `SchoolCourseTheoryOption` (`ONLINE`, `ON_SITE`, `NONE`). Jeżeli wybrany wariant ma `theory_hours=0`, backend automatycznie zapisuje `NONE` i odrzuca próby wybrania teorii zdalnej lub stacjonarnej. Jeżeli wariant ma teorię, `NONE` jest niedostępne. `price_delta` opcji teorii jest doliczany do ceny wariantu/oferty i trafia do `courseBaseAmount` oraz metadanych checkoutu jako `theoryOption`. Bez wskazanego wariantu używany jest domyślny aktywny wariant oferty, a bez wskazanego trybu teorii domyślna aktywna opcja teorii oferty.
 
 Dla kategorii B+E aplikacja pozwala rozpocząć szkolenie bez wcześniejszego zapisania posiadanej kat. B w profilu użytkownika. Kat. B pozostaje wymagana przed uzyskaniem uprawnień, ale nie blokuje samego zapisu na kurs w Drively.

@@ -1,10 +1,32 @@
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
-from ..common import DrivingSchool, SchoolCourseOffer, SchoolCourseVariant, serializers
+from ..common import (
+    DrivingSchool,
+    SchoolCourseOffer,
+    SchoolCourseTheoryOption,
+    SchoolCourseVariant,
+    serializers,
+)
 from .common import (
     build_public_offer_requirements,
     build_public_school_distance,
     build_public_school_location,
 )
+
+
+class PublicCourseTheoryOptionSerializer(serializers.ModelSerializer):
+    priceDelta = serializers.IntegerField(source="price_delta")
+    isDefault = serializers.BooleanField(source="is_default")
+
+    class Meta:
+        model = SchoolCourseTheoryOption
+        fields = (
+            "uuid",
+            "mode",
+            "name",
+            "description",
+            "priceDelta",
+            "isDefault",
+        )
 
 
 class PublicCourseVariantPreviewSerializer(serializers.ModelSerializer):
@@ -37,6 +59,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     installmentsAvailable = serializers.BooleanField(source="installments_available")
     requirements = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
+    theoryOptions = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -48,6 +71,7 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
             "practiceHours",
             "installmentsAvailable",
             "variants",
+            "theoryOptions",
             "requirements",
         )
 
@@ -57,6 +81,10 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
     def get_variants(self, offer):
         variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
         return PublicCourseVariantPreviewSerializer(variants, many=True).data
+
+    def get_theoryOptions(self, offer):
+        options = offer.theory_options.filter(is_active=True)
+        return PublicCourseTheoryOptionSerializer(options, many=True).data
 
 
 class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
@@ -128,6 +156,7 @@ class DrivingSchoolSearchResponseSerializer(serializers.Serializer):
 __all__ = [
     "DrivingSchoolSearchResponseSerializer",
     "PublicCourseOfferPreviewSerializer",
+    "PublicCourseTheoryOptionSerializer",
     "PublicCourseVariantPreviewSerializer",
     "PublicDrivingSchoolSearchSerializer",
 ]

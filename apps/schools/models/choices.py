@@ -41,6 +41,12 @@ class VehicleTransmission(models.TextChoices):
     AUTOMATIC = "AUTOMATIC", "Automatyczna"
 
 
+class CourseTheoryMode(models.TextChoices):
+    ONLINE = "ONLINE", "Teoria zdalna"
+    ON_SITE = "ON_SITE", "Teoria stacjonarna"
+    NONE = "NONE", "Brak teorii"
+
+
 class CourseOfferVariantType(models.TextChoices):
     STANDARD = "STANDARD", "Standardowy"
     E_LEARNING = "E_LEARNING", "E-learning"

@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-from .choices import CourseEnrollmentStatus
+from .choices import CourseEnrollmentStatus, CourseTheoryMode
 
 
 class CourseEnrollment(models.Model):
@@ -43,6 +43,13 @@ class CourseEnrollment(models.Model):
     instructor_name = models.CharField(max_length=255, blank=True)
     instructor_phone = models.CharField(max_length=32, blank=True)
     selected_service_addons = models.JSONField(default=list, blank=True)
+    theory_mode = models.CharField(
+        max_length=16,
+        choices=CourseTheoryMode.choices,
+        default=CourseTheoryMode.ONLINE,
+    )
+    theory_mode_label = models.CharField(max_length=120, blank=True)
+    theory_price_delta = models.IntegerField(default=0)
     total_price = models.PositiveIntegerField(default=0)
     started_at = models.DateField()
     last_lesson_at = models.DateTimeField(null=True, blank=True)

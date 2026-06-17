@@ -26,8 +26,10 @@ def create_course_enrollment_checkout(
     course_variant=None,
     course_base_amount: int | None = None,
     service_addons=None,
+    theory_option=None,
 ) -> CheckoutResult:
     service_addons = list(service_addons or [])
+    theory_option = dict(theory_option or {})
     course_base_amount = int(
         amount if course_base_amount is None else course_base_amount,
     )
@@ -37,6 +39,7 @@ def create_course_enrollment_checkout(
         "courseCategory": course_offer.category.code,
         "courseBaseAmount": course_base_amount,
         "serviceAddons": service_addons,
+        "theoryOption": theory_option,
         "serviceAddonsAmount": sum(
             int(addon["totalPrice"]) for addon in service_addons
         ),

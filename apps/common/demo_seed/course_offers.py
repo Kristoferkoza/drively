@@ -2,7 +2,28 @@ from __future__ import annotations
 
 from typing import Any
 
-from apps.schools.models import CourseOfferVariantType
+from apps.schools.models import CourseOfferVariantType, CourseTheoryMode
+
+
+def theory_option(
+    mode: CourseTheoryMode | str,
+    name: str,
+    *,
+    description: str = "",
+    price_delta: int = 0,
+    sort_order: int = 0,
+    is_default: bool = False,
+    is_active: bool = True,
+) -> dict[str, Any]:
+    return {
+        "mode": mode.value if hasattr(mode, "value") else str(mode),
+        "name": name,
+        "description": description,
+        "price_delta": price_delta,
+        "sort_order": sort_order,
+        "is_default": is_default,
+        "is_active": is_active,
+    }
 
 
 def course_variant(
@@ -41,6 +62,7 @@ def offer(
     practice_hours: int = 30,
     installments_available: bool = True,
     variants: list[dict[str, Any]] | None = None,
+    theory_options: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     return {
         "category": category,
@@ -50,4 +72,5 @@ def offer(
         "practice_hours": practice_hours,
         "installments_available": installments_available,
         "variants": variants,
+        "theory_options": theory_options,
     }

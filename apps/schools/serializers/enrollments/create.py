@@ -9,7 +9,9 @@ from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    CourseTheoryMode,
     CoursePaymentStatus,
+    SchoolCourseTheoryOption,
     SchoolService,
     SchoolServicePurchaseContext,
     build_eligibility,
@@ -33,6 +35,12 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         allow_empty=True,
     )
     selectedVariantUuid = serializers.UUIDField(required=False, allow_null=True)
+    selectedTheoryMode = serializers.ChoiceField(
+        choices=CourseTheoryMode.choices,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
     acceptedTerms = serializers.BooleanField(write_only=True)
     acceptedPolicy = serializers.BooleanField(write_only=True)
     paymentScenario = serializers.ChoiceField(
@@ -57,6 +65,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
+        "invalid_theory_mode": "Wybrany sposób realizacji teorii nie jest dostępny dla tego kursu.",
         "invalid_service_addons": "Wybrane usługi dodatkowe nie są dostępne dla tego kursu.",
         "invalid_service_addon_quantity": "Wybrana ilość usługi dodatkowej nie mieści się w dozwolonym zakresie.",
         "payment_failed": "Płatność została odrzucona.",
@@ -116,6 +125,12 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     }
                 )
 
+        selected_theory_option = self._resolve_selected_theory_option(
+            offer,
+            theory_hours=variant.theory_hours if variant else offer.theory_hours,
+            selected_mode=attrs.get("selectedTheoryMode") or "",
+        )
+
         selected_service_addons = self._build_selected_service_addons(
             offer,
             attrs.get("selectedServiceAddons") or [],
@@ -124,14 +139,84 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             addon["totalPrice"] for addon in selected_service_addons
         )
         base_price = variant.price if variant else offer.base_price
+        course_base_price = base_price + selected_theory_option["priceDelta"]
+        if course_base_price < 0:
+            raise serializers.ValidationError(
+                {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+            )
 
         attrs["instructor"] = instructor
         attrs["variant"] = variant
-        attrs["courseBasePrice"] = base_price
+        attrs["selectedTheoryOption"] = selected_theory_option
+        attrs["courseBasePrice"] = course_base_price
         attrs["selectedServiceAddons"] = selected_service_addons
         attrs["serviceAddonsTotal"] = service_addons_total
-        attrs["totalPrice"] = base_price + service_addons_total
+        attrs["totalPrice"] = course_base_price + service_addons_total
         return attrs
+
+
+    def _resolve_selected_theory_option(
+        self,
+        offer,
+        *,
+        theory_hours: int,
+        selected_mode: str,
+    ) -> dict:
+        if theory_hours <= 0:
+            if selected_mode and selected_mode != CourseTheoryMode.NONE:
+                raise serializers.ValidationError(
+                    {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+                )
+            return {
+                "uuid": "",
+                "mode": CourseTheoryMode.NONE,
+                "name": CourseTheoryMode.NONE.label,
+                "description": "Ten wariant nie obejmuje zajęć teoretycznych.",
+                "priceDelta": 0,
+            }
+
+        if selected_mode == CourseTheoryMode.NONE:
+            raise serializers.ValidationError(
+                {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+            )
+
+        options = list(
+            SchoolCourseTheoryOption.objects.filter(
+                course_offer=offer,
+                is_active=True,
+            )
+            .exclude(mode=CourseTheoryMode.NONE)
+            .order_by("-is_default", "sort_order", "name")
+        )
+        selected_option = None
+        if selected_mode:
+            selected_option = next(
+                (option for option in options if option.mode == selected_mode),
+                None,
+            )
+            if selected_option is None:
+                raise serializers.ValidationError(
+                    {"selectedTheoryMode": self.error_messages["invalid_theory_mode"]}
+                )
+        elif options:
+            selected_option = options[0]
+
+        if selected_option is None:
+            return {
+                "uuid": "",
+                "mode": CourseTheoryMode.ONLINE,
+                "name": CourseTheoryMode.ONLINE.label,
+                "description": "Teoria realizowana zdalnie.",
+                "priceDelta": 0,
+            }
+
+        return {
+            "uuid": str(selected_option.uuid),
+            "mode": selected_option.mode,
+            "name": selected_option.name,
+            "description": selected_option.description,
+            "priceDelta": selected_option.price_delta,
+        }
 
     @staticmethod
     def _is_valid_quantity(extra, quantity: int) -> bool:
@@ -219,6 +304,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         )
         total_price = validated_data["totalPrice"]
 
+        selected_theory_option = validated_data["selectedTheoryOption"]
         course_label = offer.display_name
         if variant:
             course_label = f"{offer.display_name} · {variant.name}"
@@ -233,6 +319,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             course_variant=variant,
             course_base_amount=validated_data.get("courseBasePrice", total_price),
             service_addons=validated_data.get("selectedServiceAddons", []),
+            theory_option=selected_theory_option,
         ).session
         payment = CoursePayment.objects.create(
             user=request.user,
@@ -260,6 +347,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             status=CourseEnrollmentStatus.ACTIVE,
             instructor_name=instructor.name if instructor else "",
             selected_service_addons=validated_data.get("selectedServiceAddons", []),
+            theory_mode=selected_theory_option["mode"],
+            theory_mode_label=selected_theory_option["name"],
+            theory_price_delta=selected_theory_option["priceDelta"],
             total_price=total_price,
             started_at=timezone.localdate(),
             theory_required=variant.theory_hours if variant else offer.theory_hours,
