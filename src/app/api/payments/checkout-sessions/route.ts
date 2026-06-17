@@ -9,11 +9,17 @@ import { paymentsApiPaths } from '@/server/api-paths/payments';
 
 export const dynamic = 'force-dynamic';
 
+const schoolServiceItemRequestSchema = z.object({
+    serviceUuid: z.uuid(),
+    quantity: z.number().int().min(1).max(100),
+});
+
 const checkoutSessionRequestSchema = z.object({
     priceCode: z.string().min(1).optional(),
     sourceType: z.enum(['driver_zone_material', 'school_service']).optional(),
     sourceUuid: z.uuid().optional(),
     quantity: z.number().int().min(1).max(100).optional(),
+    schoolServiceItems: z.array(schoolServiceItemRequestSchema).optional(),
     idempotencyKey: z.string().trim().min(1).max(120).optional(),
     promotionCode: z.string().trim().min(1).max(40).optional(),
     acceptedConsents: z

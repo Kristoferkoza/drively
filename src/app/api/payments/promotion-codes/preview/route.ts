@@ -9,6 +9,11 @@ import { paymentsApiPaths } from '@/server/api-paths/payments';
 
 export const dynamic = 'force-dynamic';
 
+const schoolServiceItemRequestSchema = z.object({
+    serviceUuid: z.uuid(),
+    quantity: z.number().int().min(1).max(100),
+});
+
 const promotionCodePreviewRequestSchema = z.object({
     code: z.string().trim().min(1).max(40),
     priceCode: z.string().trim().min(1).optional(),
@@ -18,6 +23,7 @@ const promotionCodePreviewRequestSchema = z.object({
     sourceUuid: z.uuid().optional(),
     amount: z.number().int().nonnegative().optional(),
     quantity: z.number().int().min(1).max(100).optional(),
+    schoolServiceItems: z.array(schoolServiceItemRequestSchema).optional(),
 });
 
 export async function POST(request: Request) {

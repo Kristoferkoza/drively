@@ -277,14 +277,14 @@ Backendowa komenda `expire_payment_checkouts` wygasza przeterminowane checkouty 
 
 ## Learner service orders and standalone driving-hour balances
 
-After a successful standalone checkout for a school service, the frontend can read the learner's purchased services from:
+After a successful standalone checkout for one or more school services, the frontend can read the learner's purchased services from:
 
 ```text
 GET /api/v1/schools/my-service-orders/
 GET /api/v1/schools/my-service-orders/<order_uuid>/
 ```
 
-The learner-facing page `/moje-kursy/uslugi` shows payment status, operational fulfillment status, school, service type, quantity, amount and optional fulfillment notes. This page is the general history for standalone services such as medical exams, exam-car rental, materials and services that create driving-hour balances.
+The learner-facing page `/moje-kursy/uslugi` shows payment status, operational fulfillment status, school, service type, quantity, amount and optional fulfillment notes. A single checkout can create multiple service orders, so this page lists each purchased service separately even when they were paid together. This page is the general history for standalone services such as medical exams, exam-car rental, materials and services that create driving-hour balances.
 
 For school services fulfilled as `DRIVING_HOUR_BALANCE`, the frontend can also read the resulting balances from:
 
@@ -296,4 +296,4 @@ The learner-facing page `/moje-kursy/jazdy-doszkalajace` shows purchased, schedu
 
 ## Panel zamówień usług szkoły
 
-Panel `/szkoly/[uuid]/zamowienia-uslug` pokazuje zamówienia usług powstałe po checkoutcie standalone. Status płatności (`PAID`, `CANCELLED`, `REFUNDED`) jest tylko informacją finansową, a szkoła zarządza osobnym statusem realizacji (`PENDING`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`). Frontend nie tworzy ani nie modyfikuje zamówień usług bezpośrednio; może tylko aktualizować realizację przez membership API finansów szkoły.
+Panel `/szkoly/[uuid]/zamowienia-uslug` pokazuje zamówienia usług powstałe po checkoutcie standalone. Jedna sesja płatności może wygenerować kilka zamówień usług, po jednym dla każdej pozycji koszyka, żeby szkoła mogła osobno obsłużyć np. jazdy doszkalające i podstawienie auta na egzamin. Status płatności (`PAID`, `CANCELLED`, `REFUNDED`) jest tylko informacją finansową, a szkoła zarządza osobnym statusem realizacji (`PENDING`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`). Frontend nie tworzy ani nie modyfikuje zamówień usług bezpośrednio; może tylko aktualizować realizację przez membership API finansów szkoły.

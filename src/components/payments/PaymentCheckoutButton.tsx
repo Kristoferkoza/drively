@@ -20,7 +20,10 @@ import {
     getCheckoutPayload,
     getConsentDescription,
 } from '@/components/payments/checkout-button/checkoutHelpers';
-import type { PaymentCheckoutSourceType } from '@/components/payments/checkout-button/types';
+import type {
+    PaymentCheckoutSourceType,
+    PaymentSchoolServiceCheckoutItem,
+} from '@/components/payments/checkout-button/types';
 import { Button } from '@/components/ui/button';
 
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
@@ -31,6 +34,7 @@ interface PaymentCheckoutButtonProps {
     sourceType?: PaymentCheckoutSourceType;
     sourceUuid?: string;
     quantity?: number;
+    schoolServiceItems?: PaymentSchoolServiceCheckoutItem[];
     className?: string;
     size?: 'default' | 'sm' | 'xs';
     variant?: 'default' | 'outline' | 'secondary';
@@ -45,6 +49,7 @@ export const PaymentCheckoutButton = ({
     sourceType,
     sourceUuid,
     quantity,
+    schoolServiceItems,
     className,
     size = 'default',
     variant = 'default',
@@ -69,12 +74,13 @@ export const PaymentCheckoutButton = ({
         disabled || isPreviewPending || !promotionCode.trim();
     const consentDescription = getConsentDescription(sourceType);
     const promotionInputId = `${consentId}-promotion`;
+    const schoolServiceItemsKey = JSON.stringify(schoolServiceItems ?? []);
 
     useEffect(() => {
         setPromotionPreview(null);
         setError('');
         idempotencyKeyRef.current = null;
-    }, [priceCode, sourceType, sourceUuid, quantity]);
+    }, [priceCode, sourceType, sourceUuid, quantity, schoolServiceItemsKey]);
 
     const startCheckout = () => {
         if (requiresConsents && !hasAcceptedConsents) {
@@ -95,6 +101,7 @@ export const PaymentCheckoutButton = ({
                 sourceType,
                 sourceUuid,
                 quantity,
+                schoolServiceItems,
             });
             const response = await fetch('/api/payments/checkout-sessions', {
                 method: 'POST',
@@ -132,6 +139,7 @@ export const PaymentCheckoutButton = ({
                 sourceType,
                 sourceUuid,
                 quantity,
+                schoolServiceItems,
             });
             const response = await fetch(
                 '/api/payments/promotion-codes/preview',

@@ -1,4 +1,7 @@
-import type { PaymentCheckoutSourceType } from '@/components/payments/checkout-button/types';
+import type {
+    PaymentCheckoutSourceType,
+    PaymentSchoolServiceCheckoutItem,
+} from '@/components/payments/checkout-button/types';
 
 const SUBSCRIPTION_CHECKOUT_CONSENTS = [
     'TERMS_AND_CONDITIONS',
@@ -23,6 +26,7 @@ interface CheckoutPayloadInput {
     sourceType?: PaymentCheckoutSourceType;
     sourceUuid?: string;
     quantity?: number;
+    schoolServiceItems?: PaymentSchoolServiceCheckoutItem[];
 }
 
 export const getCheckoutPayload = ({
@@ -30,6 +34,7 @@ export const getCheckoutPayload = ({
     sourceType,
     sourceUuid,
     quantity,
+    schoolServiceItems,
 }: CheckoutPayloadInput) => {
     if (priceCode) return { priceCode };
 
@@ -37,6 +42,7 @@ export const getCheckoutPayload = ({
         sourceType,
         sourceUuid,
         ...(quantity ? { quantity } : {}),
+        ...(schoolServiceItems?.length ? { schoolServiceItems } : {}),
     };
 };
 
