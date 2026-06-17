@@ -70,15 +70,23 @@ Real schools can be seeded in two data-completeness levels:
 
 TARVO is seeded with category B, A, A2, A1 and AM offers from its official pages, including manual and automatic category B variants, LIVE/e-learning theory variants, refresher lesson extras, the `Wróć do jazdy` package, automatic exam-car rental and confirmed Suzuki Swift, Hyundai i20, Toyota Aygo X, Skoda Fabia, Yamaha MT-07 ABS, Honda/KTM 125 and scooter/moped fleet entries. Multi-location support and non-course products such as motorcycle rental remain in `docs/backlog/real-school-tarvo.md`.
 
-Vistula Driving School is seeded as an English-focused category B school with manual, automatic, express and convenient variants, plus medical exam, exam-car rental and quantity-based refresher lesson extras.
+Auto Kurs is seeded with category A1, A2, A, B, B+E, C, C+E and D offers plus standalone/course-addon refresher lessons with 10-hour discount thresholds for each confirmed category.
 
-OSK Dobry Bieg is seeded as a category B school with online, stationary, manual, automatic, extended, VIP and night-driving variants, plus the `Powrót za kółko` package approximated as an extra until standalone practical products are supported.
+Zielona Auto Szkoła is seeded with category B offers and a paid medical-exam service available both during course checkout and as a standalone school service.
+
+OSK ALEJA is seeded with category B offers plus refresher lessons, paid medical exam and free course materials exposed as a course addon with price `0`.
+
+OSK Bulwar is seeded as a category B school with Polish and English course variants, two-hour minimum refresher lessons with 10-hour package thresholds, stationary-theory surcharge, medical exam and automatic exam-car rental.
+
+Vistula Driving School is seeded as an English-focused category B school with manual, automatic, express and convenient variants, plus medical exam, exam-car rental, guaranteed evening/weekend lessons as a course addon and quantity-based refresher lessons available standalone.
+
+OSK Dobry Bieg is seeded as a category B school with online, stationary, manual, automatic, extended, VIP and night-driving variants, plus the standalone `Powrót za kółko B` package represented as 10 driving-hour balance units.
 
 OSK Topola is seeded as a category B school with manual, automatic, express, individual, extended, practice-only and B1-based variants. Confirmed Hyundai i20 and Toyota AYGO X vehicles are included, while refresher lesson pricing, exam-car rental and medical exam pricing remain in `docs/backlog/real-school-osk-lambo.md` until the public source confirms prices.
 
 Moto Start Warszawa is seeded with category B and A offers from the provided price list, including student, e-learning, automatic and English-language B variants plus quantity-based refresher lesson extras. Fleet data remains in `docs/backlog/real-school-moto-start.md` until official vehicle models are confirmed.
 
-Szkoła Jazdy Model is seeded with category B, A and A2 offers from the provided Śródmieście price list, including stationary, online and e-learning theory variants, automatic B, lower-category transition variants, express-driving surcharges, refresher lessons and confirmed Suzuki Swift, Toyota Yaris, Opel Mokka and Yamaha MT-07 vehicles. Payment schedules, 0% installments and conditional discounts remain in `docs/backlog/real-school-model.md`.
+Szkoła Jazdy Model is seeded with category B, A and A2 offers from the provided Śródmieście price list, including stationary, online and e-learning theory variants, automatic B, lower-category transition variants and confirmed Suzuki Swift, Toyota Yaris, Opel Mokka and Yamaha MT-07 vehicles. Service prices, payment schedules, 0% installments and conditional discounts remain in `docs/backlog/real-school-model.md` until the service values are represented in the seed.
 
 Szkoła Nauki Jazdy SKILL is seeded as a profile-only real school with confirmed mapped address, phone number and opening hours. Offers, extras and fleet remain in `docs/backlog/real-school-skill.md` until an official price list and vehicle data are confirmed.
 
@@ -86,7 +94,7 @@ Nauka Jazdy KLON is seeded as a profile-only real school with confirmed mapped F
 
 NOSK is seeded as a profile-only real school with confirmed mapped Białołęka address, phone number, opening hours and public-profile category signals for A and B. Offers, extras, fleet, email and website remain in `docs/backlog/real-school-bosk.md` until an official price list and source data are confirmed.
 
-Auto-Top is seeded with category AM, A, A1, A2, B, B1, B+E and C offers from the provided price list, including automatic B, lower-category transitions, quantity-based refresher lesson extras, exam-car rental extras for B1 and automatic B, theory refresher training and confirmed training vehicles. Public exam fees and the cross-category `A i B` bundle remain in `docs/backlog/real-school-auto-top.md`.
+Auto-Top is seeded with category AM, A, A1, A2, B, B1, B+E and C offers from the provided price list, including automatic B, lower-category transitions and confirmed training vehicles. Public exam fees, service-level refresher lesson prices, exam-car rental products and the cross-category `A i B` bundle remain in `docs/backlog/real-school-auto-top.md`.
 
 The large static dataset lives in `apps/common/demo_seed/`: real school profiles
 in `school_profiles/real_warsaw.py`, reusable offer and extra helpers in

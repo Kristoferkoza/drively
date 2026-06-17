@@ -202,13 +202,14 @@ Odczyt wymaga `canViewPricing`, a zapis `canManagePricing`. Usunięcie i dezakty
 
 `seed_school_course_offers` potrafi tworzyć usługi przez opcjonalne pole `services` w profilu szkoły. Seed zawiera różne kombinacje do ręcznego testowania:
 
-- jazdy doszkalające B dostępne jako dodatek i osobny zakup,
-- różne ceny dla kursanta i osoby spoza szkoły,
-- pakiety godzin z rabatami ilościowymi,
+- jazdy doszkalające dostępne jako dodatek i osobny zakup, także dla kategorii A1, A2, A, B, B+E, C, C+E i D,
+- różne ceny dla kursanta i osoby spoza szkoły, np. OSK ALEJA ma niższą cenę jazdy B w kontekście kursu niż standalone,
+- pakiety godzin z rabatami ilościowymi, np. Auto Kurs, Bulwar i Vistula Driving School mają progi 10 godzin,
+- standalone pakiet `Powrót za kółko B` w OSK Dobry Bieg zapisany jako 10 godzin salda jazd,
 - podstawienie auta na egzamin,
-- badania lekarskie i psychologiczne,
+- płatne i darmowe badania lekarskie, w tym darmowe badania TARVO jako dodatek do kursu,
 - dodatkową pierwszą pomoc,
-- materiały drukowane,
+- materiały drukowane oraz darmowe materiały kursowe OSK ALEJA,
 - wypożyczenie wyposażenia motocyklowego,
 - zimowanie motocykla,
 - nieaktywną usługę testową.

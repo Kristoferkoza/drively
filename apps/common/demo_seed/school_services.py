@@ -46,6 +46,40 @@ def school_service(
     }
 
 
+def driving_hours_service(
+    name: str,
+    description: str,
+    *,
+    categories: list[str],
+    course_addon_price: int,
+    standalone_price: int,
+    discount_rules: list[dict[str, int]] | None = None,
+    unit_label: str = "godz.",
+    min_quantity: int = 1,
+    max_quantity: int = 50,
+    available_as_course_addon: bool = True,
+    available_standalone: bool = True,
+    sort_order: int = 0,
+) -> dict[str, Any]:
+    return school_service(
+        name,
+        description,
+        service_type=SchoolServiceType.DRIVING_HOURS,
+        fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+        categories=categories,
+        course_addon_price=course_addon_price,
+        standalone_price=standalone_price,
+        unit_label=unit_label,
+        min_quantity=min_quantity,
+        max_quantity=max_quantity,
+        course_addon_discount_rules=discount_rules,
+        standalone_discount_rules=discount_rules,
+        available_as_course_addon=available_as_course_addon,
+        available_standalone=available_standalone,
+        sort_order=sort_order,
+    )
+
+
 AUTOWERA_SERVICES = [
     school_service(
         "Jazda doszkalająca B",
@@ -244,12 +278,13 @@ TARVO_SERVICES = [
     ),
     school_service(
         "Badania lekarskie TARVO",
-        "Rezerwacja badań lekarskich u partnera szkoły.",
+        "Badania lekarskie dodawane do kursu bez dodatkowej opłaty.",
         service_type=SchoolServiceType.MEDICAL_EXAM,
         fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        course_addon_price=0,
         standalone_price=0,
-        available_as_course_addon=False,
-        available_standalone=True,
+        available_as_course_addon=True,
+        available_standalone=False,
         sort_order=40,
     ),
     school_service(
@@ -279,5 +314,273 @@ TARVO_SERVICES = [
         available_as_course_addon=False,
         available_standalone=True,
         sort_order=60,
+    ),
+]
+
+AUTO_KURS_SERVICES = [
+    driving_hours_service(
+        "Jazda doszkalająca A1",
+        "Godzina jazdy doszkalającej kategorii A1 z progiem pakietu 10 godzin.",
+        categories=["A1"],
+        course_addon_price=150,
+        standalone_price=150,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 140}],
+        sort_order=10,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca A2",
+        "Godzina jazdy doszkalającej kategorii A2 z progiem pakietu 10 godzin.",
+        categories=["A2"],
+        course_addon_price=150,
+        standalone_price=150,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 140}],
+        sort_order=11,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca A",
+        "Godzina jazdy doszkalającej kategorii A z progiem pakietu 10 godzin.",
+        categories=["A"],
+        course_addon_price=165,
+        standalone_price=165,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 150}],
+        sort_order=12,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca B",
+        "Godzina jazdy doszkalającej kategorii B z progiem pakietu 10 godzin.",
+        categories=["B"],
+        course_addon_price=150,
+        standalone_price=150,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 140}],
+        sort_order=13,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca B+E",
+        "Godzina jazdy doszkalającej zestawem B+E z progiem pakietu 10 godzin.",
+        categories=["B+E"],
+        course_addon_price=180,
+        standalone_price=180,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 170}],
+        sort_order=14,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca C",
+        "Godzina jazdy doszkalającej kategorii C z progiem pakietu 10 godzin.",
+        categories=["C"],
+        course_addon_price=200,
+        standalone_price=200,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 190}],
+        sort_order=15,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca C+E",
+        "Godzina jazdy doszkalającej zestawem C+E z progiem pakietu 10 godzin.",
+        categories=["C+E"],
+        course_addon_price=250,
+        standalone_price=250,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 240}],
+        sort_order=16,
+    ),
+    driving_hours_service(
+        "Jazda doszkalająca D",
+        "Godzina jazdy doszkalającej kategorii D z progiem pakietu 10 godzin.",
+        categories=["D"],
+        course_addon_price=200,
+        standalone_price=200,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 190}],
+        sort_order=17,
+    ),
+]
+
+DOBRA_AUTO_SZKOLA_SERVICES = [
+    school_service(
+        "Badania lekarskie",
+        (
+            "Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym "
+            "cennikiem szkoły."
+        ),
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        course_addon_price=240,
+        standalone_price=240,
+        available_as_course_addon=True,
+        available_standalone=True,
+        sort_order=10,
+    ),
+]
+
+OSK_TEST_SERVICES = [
+    driving_hours_service(
+        "Jazda doszkalająca B",
+        (
+            "Godzina jazdy doszkalającej kategorii B. Osoby z prawem jazdy "
+            "kupują ją w cenie standalone."
+        ),
+        categories=["B"],
+        course_addon_price=130,
+        standalone_price=170,
+        sort_order=10,
+    ),
+    school_service(
+        "Badania lekarskie",
+        (
+            "Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym "
+            "cennikiem szkoły."
+        ),
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        categories=["B"],
+        course_addon_price=200,
+        standalone_price=200,
+        available_as_course_addon=True,
+        available_standalone=True,
+        sort_order=20,
+    ),
+    school_service(
+        "Materiały szkoleniowe",
+        (
+            "Materiały szkoleniowe przekazywane kursantowi bez dodatkowej "
+            "opłaty przy zakupie kursu."
+        ),
+        service_type=SchoolServiceType.MATERIALS,
+        fulfillment_type=SchoolServiceFulfillmentType.MANUAL_FULFILLMENT,
+        categories=["B"],
+        course_addon_price=0,
+        standalone_price=0,
+        available_as_course_addon=True,
+        available_standalone=False,
+        sort_order=30,
+    ),
+]
+
+BULWAR_SERVICES = [
+    driving_hours_service(
+        "Jazdy doszkalające B",
+        (
+            "Jazdy doszkalające kategorii B sprzedawane w blokach od 2 godzin; "
+            "pakiet 10 godzin ma niższą stawkę."
+        ),
+        categories=["B"],
+        course_addon_price=160,
+        standalone_price=160,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 150}],
+        min_quantity=2,
+        sort_order=10,
+    ),
+    driving_hours_service(
+        "Extra lessons B in English",
+        (
+            "Extra lessons in English sold from 2 hours; the 10-hour package "
+            "has a lower hourly rate."
+        ),
+        categories=["B"],
+        course_addon_price=170,
+        standalone_price=170,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 160}],
+        min_quantity=2,
+        sort_order=11,
+    ),
+    school_service(
+        "Szkolenie teoretyczne stacjonarne",
+        "Dopłata do teorii stacjonarnej prowadzonej w sali wykładowej.",
+        service_type=SchoolServiceType.OTHER,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        categories=["B"],
+        course_addon_price=200,
+        standalone_price=0,
+        available_as_course_addon=True,
+        available_standalone=False,
+        sort_order=20,
+    ),
+    school_service(
+        "Badanie lekarskie",
+        "Badanie lekarskie wymagane do uzyskania profilu PKK.",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        categories=["B"],
+        course_addon_price=200,
+        standalone_price=200,
+        available_as_course_addon=True,
+        available_standalone=True,
+        sort_order=30,
+    ),
+    school_service(
+        "Podstawienie auta automat na egzamin",
+        "Podstawienie samochodu z automatyczną skrzynią biegów na egzamin państwowy.",
+        service_type=SchoolServiceType.EXAM_CAR_RENTAL,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        categories=["B"],
+        course_addon_price=300,
+        standalone_price=300,
+        available_as_course_addon=True,
+        available_standalone=True,
+        sort_order=40,
+    ),
+]
+
+WARSAW_DRIVING_SCHOOL_SERVICES = [
+    driving_hours_service(
+        "Single driving lesson B",
+        "Single category B driving lesson with a lower unit price from a 10-hour package.",
+        categories=["B"],
+        course_addon_price=190,
+        standalone_price=190,
+        discount_rules=[{"minQuantity": 10, "unitPrice": 180}],
+        sort_order=10,
+    ),
+    school_service(
+        "Medical exam",
+        "Medical exam required before creating the PKK profile.",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        categories=["B"],
+        course_addon_price=250,
+        standalone_price=250,
+        available_as_course_addon=True,
+        available_standalone=True,
+        sort_order=20,
+    ),
+    school_service(
+        "Automatic exam car rental",
+        "Renting a car with automatic gearbox for the state practical exam.",
+        service_type=SchoolServiceType.EXAM_CAR_RENTAL,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        categories=["B"],
+        course_addon_price=350,
+        standalone_price=350,
+        available_as_course_addon=True,
+        available_standalone=True,
+        sort_order=30,
+    ),
+    school_service(
+        "Guaranteed evening and weekend lessons",
+        "Dopłata za gwarantowane jazdy po 17:00 w dni powszednie i w weekendy.",
+        service_type=SchoolServiceType.OTHER,
+        fulfillment_type=SchoolServiceFulfillmentType.MANUAL_FULFILLMENT,
+        categories=["B"],
+        course_addon_price=500,
+        standalone_price=0,
+        available_as_course_addon=True,
+        available_standalone=False,
+        sort_order=40,
+    ),
+]
+
+MAX_PRAWKO_SERVICES = [
+    driving_hours_service(
+        "Powrót za kółko B",
+        (
+            "Samodzielny pakiet 10 godzin praktyki dla osób wracających "
+            "do prowadzenia samochodu."
+        ),
+        categories=["B"],
+        course_addon_price=0,
+        standalone_price=219,
+        unit_label="godz.",
+        min_quantity=10,
+        max_quantity=10,
+        available_as_course_addon=False,
+        available_standalone=True,
+        sort_order=10,
     ),
 ]

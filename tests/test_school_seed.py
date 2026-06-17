@@ -15,6 +15,7 @@ from apps.schools.models import (
     SchoolInstructor,
     SchoolReview,
     SchoolService,
+    SchoolServiceFulfillmentType,
     SchoolServicePurchaseContext,
     SchoolServiceType,
     SchoolVehicle,
@@ -57,7 +58,7 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     assert active_offers.count() == 37
     assert SchoolService.objects.filter(
         school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).count() >= 18
+    ).count() >= 40
     assert (
         active_schools.filter(
             latitude__isnull=False,
@@ -165,6 +166,90 @@ def test_seed_school_course_offers_is_idempotent():
         ).count()
         == first_practical_attempt_count
     )
+
+
+def test_seed_school_course_offers_expands_real_service_catalog():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    services = SchoolService.objects.filter(
+        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        is_active=True,
+    )
+
+    assert services.count() >= 39
+    assert not services.filter(
+        available_standalone=True,
+        standalone_price=0,
+    ).exists()
+    for service in services:
+        service.full_clean()
+
+    auto_kurs = DrivingSchool.objects.get(slug="warszawa-auto-kurs")
+    auto_kurs_b = SchoolService.objects.get(
+        school=auto_kurs,
+        name="Jazda doszkalająca B",
+    )
+    assert auto_kurs_b.service_type == SchoolServiceType.DRIVING_HOURS
+    assert auto_kurs_b.fulfillment_type == (
+        SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE
+    )
+    assert auto_kurs_b.get_unit_price_for_quantity(
+        10,
+        purchase_context=SchoolServicePurchaseContext.STANDALONE,
+    ) == 140
+
+    tarvo_medical = SchoolService.objects.get(
+        school__slug="warszawa-tarvo",
+        name="Badania lekarskie TARVO",
+    )
+    assert tarvo_medical.available_as_course_addon is True
+    assert tarvo_medical.available_standalone is False
+    assert tarvo_medical.course_addon_price == 0
+
+    max_prawko_return = SchoolService.objects.get(
+        school__slug="warszawa-osk-max-prawko",
+        name="Powrót za kółko B",
+    )
+    assert max_prawko_return.min_quantity == 10
+    assert max_prawko_return.max_quantity == 10
+    assert max_prawko_return.calculate_total_price(
+        10,
+        purchase_context=SchoolServicePurchaseContext.STANDALONE,
+    ) == 2190
+
+
+def test_seed_school_course_offers_exposes_real_standalone_and_free_addon_services():
+    call_command("seed_school_course_offers", verbosity=0)
+
+    client = APIClient()
+    school = DrivingSchool.objects.get(slug="warszawa-warsaw-driving-school")
+    school_response = client.get(f"/api/v1/schools/public/{school.uuid}/")
+
+    assert school_response.status_code == 200
+    standalone_service_names = {
+        service["name"] for service in school_response.data["standaloneServices"]
+    }
+    assert {
+        "Single driving lesson B",
+        "Medical exam",
+        "Automatic exam car rental",
+    }.issubset(standalone_service_names)
+
+    course_offer = SchoolCourseOffer.objects.get(
+        school__slug="warszawa-osk-test",
+        category__code="B",
+    )
+    course_response = client.get(f"/api/v1/schools/course-offers/{course_offer.uuid}/")
+
+    assert course_response.status_code == 200
+    free_addon = next(
+        service
+        for service in course_response.data["serviceAddons"]
+        if service["name"] == "Materiały szkoleniowe"
+    )
+    assert free_addon["price"] == 0
+    assert free_addon["availableAsCourseAddon"] is True
+    assert free_addon["availableStandalone"] is False
 
 
 def test_seed_school_course_offers_supports_public_search_variants():
