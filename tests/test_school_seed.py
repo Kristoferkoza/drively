@@ -9,7 +9,6 @@ from apps.schools.models import (
     CourseExam,
     CourseExamKind,
     CourseExamType,
-    CourseOfferVariantType,
     CourseTheoryMode,
     DrivingSchool,
     SchoolCourseOffer,
@@ -180,7 +179,10 @@ def test_seed_school_course_offers_collapses_theory_delivery_variants():
     )
 
     assert not offer.variants.filter(
-        variant_type=CourseOfferVariantType.E_LEARNING,
+        variant_type="E_LEARNING",
+    ).exists()
+    assert not SchoolCourseVariant.objects.filter(
+        variant_type="E_LEARNING",
     ).exists()
     assert offer.variants.filter(name="Kurs B programowy").exists()
     assert offer.theory_options.filter(

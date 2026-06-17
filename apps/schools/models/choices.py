@@ -49,7 +49,6 @@ class CourseTheoryMode(models.TextChoices):
 
 class CourseOfferVariantType(models.TextChoices):
     STANDARD = "STANDARD", "Standardowy"
-    E_LEARNING = "E_LEARNING", "E-learning"
     WEEKEND = "WEEKEND", "Weekendowy"
     MORNING = "MORNING", "Poranny"
     AFTERNOON = "AFTERNOON", "Popołudniowy"

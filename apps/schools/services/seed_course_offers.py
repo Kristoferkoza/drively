@@ -41,6 +41,7 @@ from apps.schools.models import (
 from apps.users.models import User
 
 SEED_REGISTRY_PREFIX = "DRIVELY-SEED"
+LEGACY_ELEARNING_VARIANT_TYPE = "E_LEARNING"
 
 
 def get_seed_registry_number(school_key: str) -> str:
@@ -306,6 +307,10 @@ def upsert_course_variants(
     )
     normalized_variants = seed_result.variants
 
+    for variant_data in normalized_variants:
+        if variant_data["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE:
+            variant_data["variant_type"] = CourseOfferVariantType.STANDARD
+
     if not any(variant_data["is_default"] for variant_data in normalized_variants):
         normalized_variants[0]["is_default"] = True
 
@@ -348,7 +353,7 @@ def find_matching_on_site_variant(
     matches = [
         variant
         for variant in variants
-        if variant["variant_type"] != CourseOfferVariantType.E_LEARNING
+        if variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE
         and variant["theory_hours"] == theory_variant["theory_hours"]
         and variant["practice_hours"] == theory_variant["practice_hours"]
         and variant["is_active"] == theory_variant["is_active"]
@@ -380,7 +385,7 @@ def collapse_theory_delivery_variants(
     should_keep_theory_variants = False
 
     for variant in variants:
-        if variant["variant_type"] != CourseOfferVariantType.E_LEARNING:
+        if variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE:
             continue
 
         matching_variant = find_matching_on_site_variant(variant, variants)
@@ -400,7 +405,7 @@ def collapse_theory_delivery_variants(
 
     had_default_theory_variant = False
     for variant in variants:
-        if variant["variant_type"] == CourseOfferVariantType.E_LEARNING:
+        if variant["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE:
             had_default_theory_variant = (
                 had_default_theory_variant or variant["is_default"]
             )
@@ -469,7 +474,7 @@ def build_default_course_theory_options(
     has_online_variant = any(
         variant["theory_hours"] > 0
         and (
-            variant["variant_type"] == CourseOfferVariantType.E_LEARNING
+            variant["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE
             or "e-learning" in variant["name"].lower()
             or "online" in variant["description"].lower()
             or "zdal" in variant["description"].lower()
@@ -478,7 +483,7 @@ def build_default_course_theory_options(
     )
     has_on_site_variant = any(
         variant["theory_hours"] > 0
-        and variant["variant_type"] != CourseOfferVariantType.E_LEARNING
+        and variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE
         for variant in normalized_variants
     )
 
