@@ -26,7 +26,6 @@ import type { LicenseCategory } from '@/lib/category';
 import { createCourseOffer, updateCourseOffer } from '../lib/actions';
 import { courseOfferFormSchema, type CourseOffer } from '../lib/schemas';
 import { CourseOfferBaseFields } from './CourseOfferBaseFields';
-import { CourseOfferExtrasFields } from './CourseOfferExtrasFields';
 import { CourseOfferFlagsFields } from './CourseOfferFlagsFields';
 import { CourseOfferVariantsFields } from './CourseOfferVariantsFields';
 import { getCourseOfferDefaultFormValues } from './course-offer-defaults';
@@ -86,7 +85,8 @@ export const CourseOfferDialog = ({
                     </DialogTitle>
                     <DialogDescription>
                         Uzupełnij kategorię, cenę bazową, liczbę godzin oraz
-                        warianty i dodatki widoczne w publicznej wyszukiwarce.
+                        warianty widoczne w publicznej wyszukiwarce. Dodatki
+                        do kursu skonfigurujesz w katalogu usług szkoły.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -104,7 +104,6 @@ export const CourseOfferDialog = ({
                         />
                         <CourseOfferFlagsFields form={form} />
                         <CourseOfferVariantsFields form={form} />
-                        <CourseOfferExtrasFields form={form} />
 
                         <DialogFooter>
                             <Button

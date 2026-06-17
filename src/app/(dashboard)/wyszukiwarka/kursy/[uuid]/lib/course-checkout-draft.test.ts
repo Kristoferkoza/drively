@@ -16,12 +16,6 @@ describe('course checkout draft', () => {
                         '11111111-1111-1111-1111-111111111111',
                     selectedVariantUuid:
                         '22222222-2222-2222-2222-222222222222',
-                    selectedExtras: [
-                        {
-                            uuid: '33333333-3333-3333-3333-333333333333',
-                            quantity: 2.9,
-                        },
-                    ],
                     selectedServiceAddons: [
                         {
                             uuid: '44444444-4444-4444-4444-444444444444',
@@ -34,12 +28,6 @@ describe('course checkout draft', () => {
                 selectedInstructorUuid:
                     '11111111-1111-1111-1111-111111111111',
                 selectedVariantUuid: '22222222-2222-2222-2222-222222222222',
-                selectedExtras: [
-                    {
-                        uuid: '33333333-3333-3333-3333-333333333333',
-                        quantity: 2,
-                    },
-                ],
                 selectedServiceAddons: [
                     {
                         uuid: '44444444-4444-4444-4444-444444444444',
@@ -56,10 +44,6 @@ describe('course checkout draft', () => {
                 JSON.stringify({
                     selectedInstructorUuid: 123,
                     selectedVariantUuid: '',
-                    selectedExtras: [
-                        { uuid: '33333333-3333-3333-3333-333333333333' },
-                        { uuid: 456, quantity: 1 },
-                    ],
                     selectedServiceAddons: 'wrong',
                 }),
             ),

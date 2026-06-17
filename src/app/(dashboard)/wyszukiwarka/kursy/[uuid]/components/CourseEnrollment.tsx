@@ -10,12 +10,6 @@ import {
     saveCourseCheckoutDraft,
 } from '../lib/course-checkout-draft';
 import {
-    getSelectedCourseExtraDetails,
-    normalizeCourseExtraQuantity,
-    sanitizeCourseExtraSelection,
-    type SelectedCourseExtra,
-} from '../lib/course-extra-selection';
-import {
     getSelectedCourseServiceAddonDetails,
     normalizeCourseServiceAddonQuantity,
     sanitizeCourseServiceAddonSelection,
@@ -29,7 +23,6 @@ import {
 } from '../lib/course-variant-selection';
 import type { Instructor, SchoolCourse } from '../lib/schemas';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
-import { CourseExtrasSection } from './CourseExtrasSection';
 import { CourseRequirementsCard } from './CourseRequirementsCard';
 import { CourseServiceAddonsSection } from './CourseServiceAddonsSection';
 import { CourseVariantsSection } from './CourseVariantsSection';
@@ -45,9 +38,6 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState<
         string | null
     >(null);
-    const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>(
-        [],
-    );
     const [selectedServiceAddons, setSelectedServiceAddons] = useState<
         SelectedCourseServiceAddon[]
     >([]);
@@ -77,12 +67,6 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 : null,
         );
         setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
-        setSelectedExtras(
-            sanitizeCourseExtraSelection(
-                course.courseExtras,
-                draft.selectedExtras,
-            ),
-        );
         setSelectedServiceAddons(
             sanitizeCourseServiceAddonSelection(
                 course.serviceAddons,
@@ -98,13 +82,11 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
         saveCourseCheckoutDraft(course.uuid, {
             selectedInstructorUuid,
             selectedVariantUuid,
-            selectedExtras,
             selectedServiceAddons,
         });
     }, [
         course.uuid,
         isDraftHydrated,
-        selectedExtras,
         selectedInstructorUuid,
         selectedServiceAddons,
         selectedVariantUuid,
@@ -115,12 +97,6 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     const selectedPracticeHours = getCoursePracticeHours(
         course,
         selectedVariant,
-    );
-
-    const selectedExtraDetails = useMemo(
-        () =>
-            getSelectedCourseExtraDetails(course.courseExtras, selectedExtras),
-        [course.courseExtras, selectedExtras],
     );
 
     const selectedServiceAddonDetails = useMemo(
@@ -139,42 +115,13 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
     }, [course.instructors, course.category]);
 
     const totalPrice = useMemo(() => {
-        const extrasTotal = selectedExtraDetails.reduce(
-            (sum, selectedExtra) => sum + selectedExtra.totalPrice,
-            0,
-        );
         const serviceAddonsTotal = selectedServiceAddonDetails.reduce(
             (sum, selectedAddon) => sum + selectedAddon.totalPrice,
             0,
         );
 
-        return selectedBasePrice + extrasTotal + serviceAddonsTotal;
-    }, [selectedBasePrice, selectedExtraDetails, selectedServiceAddonDetails]);
-
-    const changeExtraQuantity = (extraUuid: string, quantity: number) => {
-        const extra = course.courseExtras.find(
-            (item) => item.uuid === extraUuid,
-        );
-        if (!extra) return;
-
-        const normalizedQuantity =
-            quantity > 0 ? normalizeCourseExtraQuantity(extra, quantity) : 0;
-
-        setSelectedExtras((current) => {
-            const withoutCurrent = current.filter(
-                (item) => item.uuid !== extraUuid,
-            );
-            if (normalizedQuantity === 0) return withoutCurrent;
-
-            return [
-                ...withoutCurrent,
-                {
-                    uuid: extraUuid,
-                    quantity: normalizedQuantity,
-                },
-            ];
-        });
-    };
+        return selectedBasePrice + serviceAddonsTotal;
+    }, [selectedBasePrice, selectedServiceAddonDetails]);
 
     const changeServiceAddonQuantity = (
         addonUuid: string,
@@ -252,12 +199,6 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 onChangeAddonQuantity={changeServiceAddonQuantity}
             />
 
-            <CourseExtrasSection
-                extras={course.courseExtras}
-                selectedExtras={selectedExtras}
-                onChangeExtraQuantity={changeExtraQuantity}
-            />
-
             <InstructorSection
                 category={course.category}
                 instructors={availableInstructors as Instructor[]}
@@ -270,7 +211,6 @@ export const CourseEnrollment = ({ course }: { course: SchoolCourse }) => {
                 category={course.category}
                 basePrice={selectedBasePrice}
                 selectedVariant={selectedVariant}
-                selectedExtras={selectedExtraDetails}
                 selectedServiceAddons={selectedServiceAddonDetails}
                 totalPrice={totalPrice}
             />

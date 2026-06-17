@@ -1,6 +1,5 @@
 import type {
     CourseOffer,
-    CourseOfferFormExtra,
     CourseOfferFormInput,
     CourseOfferFormVariant,
 } from '../lib/schemas';
@@ -19,20 +18,6 @@ export const toCourseOfferFormVariant = (
     isDefault: variant?.isDefault ?? true,
     isActive: variant?.isActive ?? true,
     acceptsEnrollments: variant?.acceptsEnrollments ?? true,
-});
-
-export const toCourseOfferFormExtra = (
-    extra?: CourseOffer['extras'][number],
-): CourseOfferFormExtra => ({
-    uuid: extra?.uuid,
-    name: extra?.name ?? '',
-    description: extra?.description ?? '',
-    price: extra?.price ?? 0,
-    unitLabel: extra?.unitLabel ?? 'szt.',
-    minQuantity: extra?.minQuantity ?? 1,
-    maxQuantity: extra?.maxQuantity ?? 1,
-    discountRules: extra?.discountRules ?? [],
-    isActive: extra?.isActive ?? true,
 });
 
 export const getCourseOfferDefaultFormValues = (
@@ -59,5 +44,4 @@ export const getCourseOfferDefaultFormValues = (
                   practiceHours: offer?.practiceHours ?? 30,
               },
           ],
-    extras: offer?.extras.length ? offer.extras.map(toCourseOfferFormExtra) : [],
 });

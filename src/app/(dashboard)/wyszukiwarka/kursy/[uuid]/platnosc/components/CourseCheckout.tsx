@@ -14,10 +14,6 @@ import {
     saveCourseCheckoutDraft,
 } from '../../lib/course-checkout-draft';
 import {
-    sanitizeCourseExtraSelection,
-    type SelectedCourseExtra,
-} from '../../lib/course-extra-selection';
-import {
     sanitizeCourseServiceAddonSelection,
     type SelectedCourseServiceAddon,
 } from '../../lib/course-service-addon-selection';
@@ -45,9 +41,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const [storedSelectedVariantUuid, setStoredSelectedVariantUuid] = useState<
         string | null
     >(null);
-    const [selectedExtras, setSelectedExtras] = useState<SelectedCourseExtra[]>(
-        [],
-    );
     const [selectedServiceAddons, setSelectedServiceAddons] = useState<
         SelectedCourseServiceAddon[]
     >([]);
@@ -76,12 +69,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
                 : null,
         );
         setStoredSelectedVariantUuid(selectedDraftVariant?.uuid ?? null);
-        setSelectedExtras(
-            sanitizeCourseExtraSelection(
-                course.courseExtras,
-                draft.selectedExtras,
-            ),
-        );
         setSelectedServiceAddons(
             sanitizeCourseServiceAddonSelection(
                 course.serviceAddons,
@@ -97,13 +84,11 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
         saveCourseCheckoutDraft(course.uuid, {
             selectedInstructorUuid,
             selectedVariantUuid,
-            selectedExtras,
             selectedServiceAddons,
         });
     }, [
         course.uuid,
         isDraftHydrated,
-        selectedExtras,
         selectedInstructorUuid,
         selectedServiceAddons,
         selectedVariantUuid,
@@ -124,14 +109,12 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     });
 
     const {
-        selectedExtras: selectedExtraDetails,
         selectedServiceAddons: selectedServiceAddonDetails,
         selectedInstructorName,
         totalPrice,
     } = useCourseCheckoutSelection({
         course,
         selectedInstructorUuid,
-        selectedExtras,
         selectedServiceAddons,
         selectedVariant,
     });
@@ -147,15 +130,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
         totalPrice,
     });
 
-    const enrollmentSelectedExtras = useMemo(
-        () =>
-            selectedExtraDetails.map(({ extra, quantity }) => ({
-                uuid: extra.uuid,
-                quantity,
-            })),
-        [selectedExtraDetails],
-    );
-
     const enrollmentSelectedServiceAddons = useMemo(
         () =>
             selectedServiceAddonDetails.map(({ addon, quantity }) => ({
@@ -168,7 +142,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
     const { isProcessing, handleEnrollment } = useCourseEnrollmentSubmit({
         courseUuid: course.uuid,
         selectedInstructorUuid,
-        selectedExtras: enrollmentSelectedExtras,
         selectedServiceAddons: enrollmentSelectedServiceAddons,
         selectedVariantUuid,
     });
@@ -197,7 +170,6 @@ export const CourseCheckout = ({ course, category }: CourseCheckoutProps) => {
                 <OrderSummaryCard
                     course={course}
                     category={category}
-                    selectedExtras={selectedExtraDetails}
                     selectedServiceAddons={selectedServiceAddonDetails}
                     selectedInstructorName={selectedInstructorName}
                     selectedVariant={selectedVariant}

@@ -5,7 +5,6 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { SelectedCourseExtraDetails } from '../lib/course-extra-selection';
 import type { SelectedCourseServiceAddonDetails } from '../lib/course-service-addon-selection';
 import type { CourseVariant } from '../lib/schemas';
 
@@ -14,7 +13,6 @@ export const EnrollmentSummaryCard = ({
     category,
     basePrice,
     selectedVariant,
-    selectedExtras,
     selectedServiceAddons,
     totalPrice,
 }: {
@@ -22,7 +20,6 @@ export const EnrollmentSummaryCard = ({
     category: LicenseCategoryCode;
     basePrice: number;
     selectedVariant: CourseVariant | null;
-    selectedExtras: SelectedCourseExtraDetails[];
     selectedServiceAddons: SelectedCourseServiceAddonDetails[];
     totalPrice: number;
 }) => (
@@ -48,23 +45,6 @@ export const EnrollmentSummaryCard = ({
                         {getCourseVariantTypeLabel(selectedVariant.variantType)}
                     </p>
                 )}
-
-                {selectedExtras.map(({ extra, quantity, totalPrice }) => (
-                    <div
-                        key={extra.uuid}
-                        className="flex justify-between gap-4 text-sm"
-                    >
-                        <span className="text-muted-foreground">
-                            {extra.name}
-                            {quantity > 1
-                                ? ` x ${quantity} ${extra.unitLabel}`
-                                : ''}
-                        </span>
-                        <span className="whitespace-nowrap">
-                            +{formatMoney(totalPrice)}
-                        </span>
-                    </div>
-                ))}
 
                 {selectedServiceAddons.map(
                     ({ addon, quantity, totalPrice }) => (

@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
 
 import {
-    getSelectedCourseExtraDetails,
-    type SelectedCourseExtra,
-} from '../../../lib/course-extra-selection';
-import {
     getSelectedCourseServiceAddonDetails,
     type SelectedCourseServiceAddon,
 } from '../../../lib/course-service-addon-selection';
@@ -18,7 +14,6 @@ import type { CourseVariant, SchoolCourse } from '../../../lib/schemas';
 interface UseCourseCheckoutSelectionParams {
     course: SchoolCourse;
     selectedInstructorUuid: string | null;
-    selectedExtras: SelectedCourseExtra[];
     selectedServiceAddons: SelectedCourseServiceAddon[];
     selectedVariant: CourseVariant | null;
 }
@@ -26,17 +21,9 @@ interface UseCourseCheckoutSelectionParams {
 export const useCourseCheckoutSelection = ({
     course,
     selectedInstructorUuid,
-    selectedExtras,
     selectedServiceAddons,
     selectedVariant,
 }: UseCourseCheckoutSelectionParams) => {
-    const selectedExtraDetails = useMemo(() => {
-        return getSelectedCourseExtraDetails(
-            course.courseExtras,
-            selectedExtras,
-        );
-    }, [course.courseExtras, selectedExtras]);
-
     const selectedServiceAddonDetails = useMemo(() => {
         return getSelectedCourseServiceAddonDetails(
             course.serviceAddons,
@@ -59,22 +46,17 @@ export const useCourseCheckoutSelection = ({
     const practiceHours = getCoursePracticeHours(course, selectedVariant);
 
     const totalPrice = useMemo(() => {
-        const extrasTotal = selectedExtraDetails.reduce(
-            (sum, selectedExtra) => sum + selectedExtra.totalPrice,
-            0,
-        );
         const serviceAddonsTotal = selectedServiceAddonDetails.reduce(
             (sum, selectedAddon) => sum + selectedAddon.totalPrice,
             0,
         );
 
-        return coursePrice + extrasTotal + serviceAddonsTotal;
-    }, [coursePrice, selectedExtraDetails, selectedServiceAddonDetails]);
+        return coursePrice + serviceAddonsTotal;
+    }, [coursePrice, selectedServiceAddonDetails]);
 
     return {
         coursePrice,
         practiceHours,
-        selectedExtras: selectedExtraDetails,
         selectedServiceAddons: selectedServiceAddonDetails,
         selectedInstructorName,
         theoryHours,

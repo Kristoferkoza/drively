@@ -1,17 +1,14 @@
-import type { SelectedCourseExtra } from './course-extra-selection';
 import type { SelectedCourseServiceAddon } from './course-service-addon-selection';
 
 export interface CourseCheckoutDraft {
     selectedInstructorUuid: string | null;
     selectedVariantUuid: string | null;
-    selectedExtras: SelectedCourseExtra[];
     selectedServiceAddons: SelectedCourseServiceAddon[];
 }
 
 export const emptyCourseCheckoutDraft: CourseCheckoutDraft = {
     selectedInstructorUuid: null,
     selectedVariantUuid: null,
-    selectedExtras: [],
     selectedServiceAddons: [],
 };
 
@@ -70,9 +67,6 @@ export const parseCourseCheckoutDraft = (
                 rawDraft.selectedInstructorUuid,
             ),
             selectedVariantUuid: parseOptionalUuid(rawDraft.selectedVariantUuid),
-            selectedExtras: parseSelection<SelectedCourseExtra>(
-                rawDraft.selectedExtras,
-            ),
             selectedServiceAddons: parseSelection<SelectedCourseServiceAddon>(
                 rawDraft.selectedServiceAddons,
             ),
@@ -97,7 +91,6 @@ export const isEmptyCourseCheckoutDraft = (
 ): boolean =>
     !draft.selectedInstructorUuid &&
     !draft.selectedVariantUuid &&
-    draft.selectedExtras.length === 0 &&
     draft.selectedServiceAddons.length === 0;
 
 export const saveCourseCheckoutDraft = (

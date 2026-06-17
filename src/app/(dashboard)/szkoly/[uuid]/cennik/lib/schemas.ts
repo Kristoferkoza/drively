@@ -9,18 +9,6 @@ const booleanFormValueSchema = z.preprocess(
 );
 
 const nonnegativeIntegerFormValueSchema = z.coerce.number().int().nonnegative();
-const quantityFormValueSchema = z.coerce.number().int().min(1).max(100);
-
-const discountRuleSchema = z.object({
-    minQuantity: z.number().int().positive(),
-    unitPrice: z.number().int().nonnegative(),
-});
-
-const discountRuleFormSchema = z.object({
-    minQuantity: quantityFormValueSchema,
-    unitPrice: nonnegativeIntegerFormValueSchema,
-});
-
 export const courseOfferVariantSchema = z.object({
     uuid: z.uuid(),
     variantType: z.enum(COURSE_VARIANT_TYPES),
@@ -35,18 +23,6 @@ export const courseOfferVariantSchema = z.object({
     acceptsEnrollments: z.boolean(),
 });
 
-export const courseOfferExtraSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string(),
-    description: z.string().optional().default(''),
-    price: z.number().int().nonnegative(),
-    unitLabel: z.string().default('szt.'),
-    minQuantity: z.number().int().positive().default(1),
-    maxQuantity: z.number().int().positive().default(1),
-    discountRules: z.array(discountRuleSchema).default([]),
-    isActive: z.boolean(),
-});
-
 export const courseOfferSchema = z.object({
     uuid: z.uuid(),
     name: z.string().optional().default(''),
@@ -59,7 +35,6 @@ export const courseOfferSchema = z.object({
     isActive: z.boolean(),
     acceptsEnrollments: z.boolean(),
     variants: z.array(courseOfferVariantSchema).optional().default([]),
-    extras: z.array(courseOfferExtraSchema),
     createdAt: z.string(),
     updatedAt: z.string(),
 });
@@ -80,49 +55,6 @@ export const courseOfferFormVariantSchema = z.object({
     acceptsEnrollments: booleanFormValueSchema.default(true),
 });
 
-export const courseOfferFormExtraSchema = z
-    .object({
-        uuid: z.uuid().optional(),
-        name: z.string().trim().min(2).max(120),
-        description: z.string().trim().max(255).default(''),
-        price: nonnegativeIntegerFormValueSchema,
-        unitLabel: z.string().trim().min(1).max(32).default('szt.'),
-        minQuantity: quantityFormValueSchema.default(1),
-        maxQuantity: quantityFormValueSchema.default(1),
-        discountRules: z.array(discountRuleFormSchema).default([]),
-        isActive: booleanFormValueSchema.default(true),
-    })
-    .superRefine((extra, ctx) => {
-        if (extra.maxQuantity < extra.minQuantity) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ['maxQuantity'],
-                message: 'Maksymalna ilość nie może być mniejsza od minimalnej.',
-            });
-        }
-
-        const usedRuleQuantities = new Set<number>();
-        extra.discountRules.forEach((rule, index) => {
-            if (rule.minQuantity > extra.maxQuantity) {
-                ctx.addIssue({
-                    code: 'custom',
-                    path: ['discountRules', index, 'minQuantity'],
-                    message: 'Próg nie może przekraczać maksymalnej ilości.',
-                });
-            }
-
-            if (usedRuleQuantities.has(rule.minQuantity)) {
-                ctx.addIssue({
-                    code: 'custom',
-                    path: ['discountRules', index, 'minQuantity'],
-                    message: 'Progi ilościowe muszą być unikalne.',
-                });
-            }
-
-            usedRuleQuantities.add(rule.minQuantity);
-        });
-    });
-
 export const courseOfferFormSchema = z
     .object({
         schoolUuid: z.uuid(),
@@ -136,7 +68,6 @@ export const courseOfferFormSchema = z
         isActive: booleanFormValueSchema,
         acceptsEnrollments: booleanFormValueSchema,
         variants: z.array(courseOfferFormVariantSchema).default([]),
-        extras: z.array(courseOfferFormExtraSchema).default([]),
     })
     .superRefine((data, ctx) => {
         const defaultVariantsCount = data.variants.filter(
@@ -155,6 +86,5 @@ export const courseOfferFormSchema = z
 export type CourseOfferVariant = z.infer<typeof courseOfferVariantSchema>;
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
 export type CourseOfferFormVariant = z.output<typeof courseOfferFormVariantSchema>;
-export type CourseOfferFormExtra = z.output<typeof courseOfferFormExtraSchema>;
 export type CourseOfferFormInput = z.input<typeof courseOfferFormSchema>;
 export type CourseOfferFormData = z.output<typeof courseOfferFormSchema>;

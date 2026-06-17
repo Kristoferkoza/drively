@@ -80,38 +80,6 @@ const getCourseOfferVariantsInput = (
         ),
     }));
 
-const getCourseOfferExtraDiscountRulesInput = (
-    formData: FormData,
-    extraIndex: number,
-): NonNullable<CourseOfferFormInput['extras']>[number]['discountRules'] =>
-    getFormArrayIndexes(formData, `extras.${extraIndex}.discountRules`).map(
-        (ruleIndex) => ({
-            minQuantity: getStringValue(
-                formData,
-                `extras.${extraIndex}.discountRules.${ruleIndex}.minQuantity`,
-            ),
-            unitPrice: getStringValue(
-                formData,
-                `extras.${extraIndex}.discountRules.${ruleIndex}.unitPrice`,
-            ),
-        }),
-    );
-
-const getCourseOfferExtrasInput = (
-    formData: FormData,
-): CourseOfferFormInput['extras'] =>
-    getFormArrayIndexes(formData, 'extras').map((index) => ({
-        uuid: getOptionalStringValue(formData, `extras.${index}.uuid`),
-        name: getStringValue(formData, `extras.${index}.name`),
-        description: getStringValue(formData, `extras.${index}.description`),
-        price: getStringValue(formData, `extras.${index}.price`),
-        unitLabel: getStringValue(formData, `extras.${index}.unitLabel`),
-        minQuantity: getStringValue(formData, `extras.${index}.minQuantity`),
-        maxQuantity: getStringValue(formData, `extras.${index}.maxQuantity`),
-        discountRules: getCourseOfferExtraDiscountRulesInput(formData, index),
-        isActive: getStringValue(formData, `extras.${index}.isActive`),
-    }));
-
 const getCourseOfferFormInput = (
     formData: FormData,
 ): ValidationResult<CourseOfferFormData> => {
@@ -130,7 +98,6 @@ const getCourseOfferFormInput = (
         isActive: getStringValue(formData, 'isActive'),
         acceptsEnrollments: getStringValue(formData, 'acceptsEnrollments'),
         variants: getCourseOfferVariantsInput(formData),
-        extras: getCourseOfferExtrasInput(formData),
     });
 
     if (!validatedFields.success) {

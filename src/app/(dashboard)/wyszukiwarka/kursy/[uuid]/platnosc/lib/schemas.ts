@@ -16,7 +16,7 @@ export const courseCheckoutSchema = z.object({
     promotionCode: z.string().trim().max(40).optional(),
 });
 
-const selectedExtraSchema = z.object({
+const selectedServiceAddonSchema = z.object({
     uuid: z.uuid(),
     quantity: z.int().positive(),
 });
@@ -24,8 +24,7 @@ const selectedExtraSchema = z.object({
 export const createEnrollmentInputSchema = courseCheckoutSchema.extend({
     courseUuid: z.uuid(),
     selectedInstructorUuid: z.uuid().nullable(),
-    selectedExtras: z.array(selectedExtraSchema),
-    selectedServiceAddons: z.array(selectedExtraSchema),
+    selectedServiceAddons: z.array(selectedServiceAddonSchema),
     selectedVariantUuid: z.uuid().nullable(),
     paymentScenario: paymentScenarioSchema.optional(),
 });

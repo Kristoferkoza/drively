@@ -33,7 +33,7 @@ Finance and settlement views should use business-facing labels for schools. Pref
 
 The school services catalog lives at `/szkoly/[uuid]/uslugi` and uses the same pricing permission groups as the course-offer cennik. `pricingView` allows reading services, while `pricingManage` allows creating, editing and deactivating them.
 
-Services are separate from legacy `CourseOfferExtra` rows. A service can be visible as a course add-on, standalone purchase, or both. The frontend keeps both price contexts in the form:
+Services are the only supported source of course add-ons. A service can be visible as a course add-on, standalone purchase, or both. The frontend keeps both price contexts in the form:
 
 - `courseAddonPrice` and `courseAddonDiscountRules` for services selected during course checkout,
 - `standalonePrice` and `standaloneDiscountRules` for services bought outside a course.

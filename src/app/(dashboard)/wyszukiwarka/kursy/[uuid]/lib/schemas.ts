@@ -24,21 +24,6 @@ const courseVariantSchema = z.object({
     acceptsEnrollments: z.boolean().optional().default(true),
 });
 
-const courseExtraDiscountRuleSchema = z.object({
-    minQuantity: z.int().positive(),
-    unitPrice: z.int().nonnegative(),
-});
-
-const courseExtraSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string(),
-    description: z.string(),
-    price: z.int().nonnegative(),
-    unitLabel: z.string().default('szt.'),
-    minQuantity: z.int().positive().default(1),
-    maxQuantity: z.int().positive().default(1),
-    discountRules: z.array(courseExtraDiscountRuleSchema).default([]),
-});
 
 const courseServiceAddonSchema = z.object({
     uuid: z.uuid(),
@@ -73,7 +58,6 @@ const schoolCourseSchema = z.object({
     price: z.int(),
     schoolUuid: z.uuid(),
     variants: z.array(courseVariantSchema).optional().default([]),
-    courseExtras: z.array(courseExtraSchema),
     serviceAddons: z.array(courseServiceAddonSchema),
     instructors: z.array(instructorSchema),
     requirements: licenseEligibilitySchema,
@@ -84,5 +68,4 @@ export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema);
 export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type SchoolCourse = z.infer<typeof schoolCourseSchema>;
 export type Instructor = z.infer<typeof instructorSchema>;
-export type CourseExtra = z.infer<typeof courseExtraSchema>;
 export type CourseServiceAddon = z.infer<typeof courseServiceAddonSchema>;

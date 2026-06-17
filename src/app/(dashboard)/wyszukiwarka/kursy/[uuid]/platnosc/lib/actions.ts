@@ -53,7 +53,6 @@ export const createCourseEnrollmentAction = async (
     const {
         courseUuid,
         selectedInstructorUuid,
-        selectedExtras,
         selectedServiceAddons,
         selectedVariantUuid,
         acceptedTerms,
@@ -67,7 +66,6 @@ export const createCourseEnrollmentAction = async (
             schoolsApiPaths.courseOfferEnrollment.format({ courseUuid }),
             {
                 selectedInstructorUuid,
-                selectedExtras,
                 selectedServiceAddons,
                 selectedVariantUuid,
                 acceptedTerms,

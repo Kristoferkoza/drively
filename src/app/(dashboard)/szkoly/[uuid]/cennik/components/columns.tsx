@@ -82,25 +82,6 @@ export const getCourseOfferColumns = ({
             ),
     }),
     createColumn<CourseOffer>({
-        header: 'Dodatki',
-        cell: (offer) =>
-            offer.extras.length > 0 ? (
-                <div className="space-y-1">
-                    {offer.extras.map((extra) => (
-                        <div key={extra.uuid} className="text-sm">
-                            {extra.name}{' '}
-                            <span className="text-muted-foreground">
-                                ({formatMoney(extra.price)} / {extra.unitLabel},{' '}
-                                max {extra.maxQuantity})
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <span className="text-muted-foreground">Brak</span>
-            ),
-    }),
-    createColumn<CourseOffer>({
         header: 'Status',
         cell: (offer) => (
             <div className="flex flex-wrap gap-1">

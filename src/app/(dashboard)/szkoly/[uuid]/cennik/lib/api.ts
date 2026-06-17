@@ -21,7 +21,6 @@ const toPayload = (input: CourseOfferFormData) => ({
     isActive: input.isActive,
     acceptsEnrollments: input.acceptsEnrollments,
     variants: input.variants,
-    extras: input.extras,
 });
 
 export const getSchoolCourseOffers = async (

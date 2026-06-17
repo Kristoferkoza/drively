@@ -138,7 +138,7 @@ School reviews use `schoolsApiPaths.membershipReviews` and validate responses wi
 
 ## Payments
 
-Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. Course selection state that must survive moving from the course page to `/platnosc` is stored in `sessionStorage` by `course-checkout-draft.ts`; do not add instructor, variant or addon selections to checkout query params. Catalog add-ons selected on the course page are sent as `selectedServiceAddons`, while legacy course-offer extras still use `selectedExtras`. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
+Course checkout uses `schoolsApiPaths.courseOfferEnrollment`. The UI does not expose provider controls. Course selection state that must survive moving from the course page to `/platnosc` is stored in `sessionStorage` by `course-checkout-draft.ts`; do not add instructor, variant or addon selections to checkout query params. Catalog add-ons selected on the course page are sent as `selectedServiceAddons`; the old course-offer add-on contract has been removed. The server action accepts optional `paymentScenario` only for demo/test callers and otherwise lets the backend provider abstraction choose the default successful flow.
 
 ## Notifications
 
@@ -160,7 +160,7 @@ Standalone service checkout goes through the shared frontend payment route handl
 
 School service management uses the authenticated school membership endpoints under `schoolsApiPaths.membershipServices`, `membershipService` and `membershipServiceDeactivate`. The route-local module `src/app/(dashboard)/szkoly/[uuid]/uslugi/lib/` validates the list and mutation responses with Zod and keeps the server actions responsible for revalidating the dashboard, cennik, services page and public search.
 
-The service catalog is intentionally modeled separately from course-offer extras. Course-offer extras remain supported as the legacy `selectedExtras` contract, while new course add-ons use the broader `/uslugi` catalog and `selectedServiceAddons`.
+The service catalog is the only supported source of course add-ons. Course-offer payloads no longer expose old inline add-ons, and checkout payloads send course add-ons through the broader `/uslugi` catalog and `selectedServiceAddons`.
 
 ## Driving hour balances
 
