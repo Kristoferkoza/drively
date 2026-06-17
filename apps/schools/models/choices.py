@@ -54,7 +54,6 @@ class CourseOfferVariantType(models.TextChoices):
     AUTOMATIC = "AUTOMATIC", "Automat"
     LANGUAGE = "LANGUAGE", "Językowy"
     PRACTICE_ONLY = "PRACTICE_ONLY", "Tylko praktyka"
-    REFRESHER = "REFRESHER", "Jazdy doszkalające"
 
 
 class SchoolServiceType(models.TextChoices):

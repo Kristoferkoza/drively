@@ -187,6 +187,83 @@ def test_school_service_validation_rejects_hidden_or_inconsistent_service():
     assert discount_response.status_code == 400
     assert "standaloneDiscountRules" in discount_response.data
 
+    missing_standalone_price_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/services/",
+        {
+            "name": "Jazda bez ceny standalone",
+            "serviceType": "DRIVING_HOURS",
+            "availableStandalone": True,
+            "standalonePrice": 0,
+        },
+        format="json",
+    )
+    assert missing_standalone_price_response.status_code == 400
+    assert "standalonePrice" in missing_standalone_price_response.data
+
+    duplicate_discount_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/services/",
+        {
+            "name": "Pakiet z powtórzonym progiem",
+            "standalonePrice": 300,
+            "maxQuantity": 10,
+            "standaloneDiscountRules": [
+                {"minQuantity": 5, "unitPrice": 280},
+                {"minQuantity": 5, "unitPrice": 260},
+            ],
+        },
+        format="json",
+    )
+    assert duplicate_discount_response.status_code == 400
+    assert "standaloneDiscountRules" in duplicate_discount_response.data
+
+    zero_discount_price_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/services/",
+        {
+            "name": "Pakiet z zerową ceną rabatową",
+            "standalonePrice": 300,
+            "maxQuantity": 10,
+            "standaloneDiscountRules": [{"minQuantity": 5, "unitPrice": 0}],
+        },
+        format="json",
+    )
+    assert zero_discount_price_response.status_code == 400
+    assert "standaloneDiscountRules" in zero_discount_price_response.data
+
+
+def test_school_service_discount_rules_are_saved_in_deterministic_order():
+    manager = create_user("services-discounts-order@example.com")
+    school = create_school("OSK Kolejność Rabatów")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/services/",
+        {
+            "name": "Jazdy z rabatem ilościowym",
+            "serviceType": "DRIVING_HOURS",
+            "fulfillmentType": "DRIVING_HOUR_BALANCE",
+            "standalonePrice": 220,
+            "maxQuantity": 20,
+            "standaloneDiscountRules": [
+                {"minQuantity": 10, "unitPrice": 190},
+                {"minQuantity": 5, "unitPrice": 200},
+            ],
+            "availableStandalone": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["standaloneDiscountRules"] == [
+        {"minQuantity": 5, "unitPrice": 200},
+        {"minQuantity": 10, "unitPrice": 190},
+    ]
+
 
 def test_school_service_uses_course_addon_price_for_school_students():
     school = create_school("OSK Ceny Kontekstowe")

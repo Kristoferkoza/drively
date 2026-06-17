@@ -38,7 +38,7 @@ course_addon_price
 standalone_price
 ```
 
-Nie ma osobnego pola `standalone_student_price`. Kursant szkoły korzysta z ceny `course_addon_price`, a osoba spoza szkoły z `standalone_price`. Dzięki temu unikamy trzeciej ceny, która dublowałaby logikę dodatku do kursu.
+Nie ma osobnego pola `standalone_student_price`. Kursant szkoły korzysta z ceny `course_addon_price`, a osoba spoza szkoły z `standalone_price`. Dzięki temu unikamy trzeciej ceny, która dublowałaby logikę dodatku do kursu. Jeżeli dany kontekst sprzedaży jest aktywny, jego cena musi być dodatnia: `available_as_course_addon=true` wymaga `course_addon_price > 0`, a `available_standalone=true` wymaga `standalone_price > 0`.
 
 Reguły rabatowe też są rozdzielone:
 
@@ -47,7 +47,7 @@ course_addon_discount_rules
 standalone_discount_rules
 ```
 
-To pozwala ustawić np. 10 godzin jazd doszkalających taniej dla kursanta niż dla osoby z zewnątrz.
+To pozwala ustawić np. 10 godzin jazd doszkalających taniej dla kursanta niż dla osoby z zewnątrz. Każda reguła musi mieć dodatnie `minQuantity` i `unitPrice`, nie może przekraczać `max_quantity`, a progi `minQuantity` muszą być unikalne. Backend zapisuje reguły w rosnącej kolejności progów, żeby API i panel szkoły miały deterministyczny kontrakt.
 
 ## Typy usług
 
@@ -85,7 +85,7 @@ Publiczny profil szkoły zwraca aktywne usługi dostępne jako osobny zakup:
 GET /api/v1/schools/public/<school_uuid>/
 ```
 
-Pole `standaloneServices` zawiera usługi z `available_standalone=true`, ceną `standalone_price` i regułami `standalone_discount_rules`. Usługi nieaktywne oraz dostępne wyłącznie jako dodatek do kursu nie są zwracane w tej liście.
+Pole `standaloneServices` zawiera usługi z `available_standalone=true`, dodatnią ceną `standalone_price` i regułami `standalone_discount_rules`. Usługi nieaktywne, dostępne wyłącznie jako dodatek do kursu albo oznaczone jako standalone bez ceny płatności nie są zwracane w tej liście.
 
 Publiczne szczegóły oferty kursu zwracają aktywne usługi katalogowe dostępne jako dodatki do tej konkretnej kategorii prawa jazdy:
 
@@ -93,7 +93,7 @@ Publiczne szczegóły oferty kursu zwracają aktywne usługi katalogowe dostępn
 GET /api/v1/schools/course-offers/<course_uuid>/
 ```
 
-Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, ceną `course_addon_price` i regułami `course_addon_discount_rules`. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` zostało usunięte z publicznego kontraktu.
+Pole `serviceAddons` zawiera usługi z `available_as_course_addon=true`, dodatnią ceną `course_addon_price` i regułami `course_addon_discount_rules`. Jeżeli usługa ma przypisane kategorie, pojawia się tylko przy ofertach zgodnych z tymi kategoriami. Usługa bez przypisanych kategorii jest traktowana jako pasująca do każdej aktywnej oferty szkoły. Stare pole `courseExtras` zostało usunięte z publicznego kontraktu.
 
 Publiczny serializer usług zwraca:
 
@@ -142,7 +142,7 @@ Minimalny payload:
 }
 ```
 
-Backend przyjmuje tylko aktywne usługi dostępne jako `available_standalone=true`, sprawdza zakres ilości i liczy kwotę na podstawie `standalone_price` / `standalone_discount_rules`. Jeżeli kupujący ma aktywny albo zakończony kurs w tej szkole, używana jest cena kursanta z `course_addon_price` / `course_addon_discount_rules`.
+Backend przyjmuje tylko aktywne usługi dostępne jako `available_standalone=true` z dodatnią ceną standalone, sprawdza zakres ilości i liczy kwotę na podstawie `standalone_price` / `standalone_discount_rules`. Jeżeli kupujący ma aktywny albo zakończony kurs w tej szkole, używana jest cena kursanta z `course_addon_price` / `course_addon_discount_rules`, ale sama usługa nadal musi mieć poprawnie skonfigurowany płatny kontekst standalone.
 
 Checkout zapisuje `source_type=school_service`, `source_id=<service_uuid>`, konto sprzedawcy szkoły i metadane usługi: szkołę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową i informację, czy klient jest kursantem szkoły. Zamówienie ma jedną linię, ale z faktyczną ilością usługi, dzięki czemu pakiet 10 godzin nie wygląda jak jedna sztuka. Po statusie `SUCCEEDED` użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`, powstaje domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`.
 

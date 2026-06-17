@@ -1,3 +1,5 @@
+from apps.schools.service_pricing import normalize_school_service_discount_rules
+
 from .common import (
     LicenseCategory,
     SchoolService,
@@ -134,22 +136,49 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
                 "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup."
             )
 
-        self._validate_discount_rules(
-            attrs.get(
-                "courseAddonDiscountRules",
-                instance.course_addon_discount_rules if instance is not None else [],
-            ),
+        course_addon_price = attrs.get(
+            "courseAddonPrice",
+            instance.course_addon_price if instance is not None else 0,
+        )
+        standalone_price = attrs.get(
+            "standalonePrice",
+            instance.standalone_price if instance is not None else 0,
+        )
+        price_errors = {}
+        if available_as_course_addon and course_addon_price <= 0:
+            price_errors["courseAddonPrice"] = (
+                "Cena dodatku do kursu musi być dodatnia dla aktywnego kontekstu sprzedaży."
+            )
+        if available_standalone and standalone_price <= 0:
+            price_errors["standalonePrice"] = (
+                "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."
+            )
+        if price_errors:
+            raise serializers.ValidationError(price_errors)
+
+        course_addon_discount_rules = attrs.get(
+            "courseAddonDiscountRules",
+            instance.course_addon_discount_rules if instance is not None else [],
+        )
+        standalone_discount_rules = attrs.get(
+            "standaloneDiscountRules",
+            instance.standalone_discount_rules if instance is not None else [],
+        )
+        normalized_course_addon_discount_rules = self._validate_discount_rules(
+            course_addon_discount_rules,
             max_quantity,
             field_name="courseAddonDiscountRules",
         )
-        self._validate_discount_rules(
-            attrs.get(
-                "standaloneDiscountRules",
-                instance.standalone_discount_rules if instance is not None else [],
-            ),
+        normalized_standalone_discount_rules = self._validate_discount_rules(
+            standalone_discount_rules,
             max_quantity,
             field_name="standaloneDiscountRules",
         )
+        if "courseAddonDiscountRules" in attrs:
+            attrs["courseAddonDiscountRules"] = normalized_course_addon_discount_rules
+        if "standaloneDiscountRules" in attrs:
+            attrs["standaloneDiscountRules"] = normalized_standalone_discount_rules
+
         self._validate_unique_name(attrs)
         return attrs
 
@@ -169,29 +198,13 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
 
     @staticmethod
     def _validate_discount_rules(discount_rules, max_quantity, *, field_name: str):
-        if not isinstance(discount_rules, list):
-            raise serializers.ValidationError({field_name: "Reguły rabatowe muszą być listą."})
-
-        for rule in discount_rules:
-            if not isinstance(rule, dict):
-                raise serializers.ValidationError(
-                    {field_name: "Każda reguła rabatowa musi być obiektem."}
-                )
-
-            min_quantity = rule.get("minQuantity")
-            unit_price = rule.get("unitPrice")
-            if not isinstance(min_quantity, int) or min_quantity < 1:
-                raise serializers.ValidationError(
-                    {field_name: "Reguła musi zawierać dodatnie minQuantity."}
-                )
-            if min_quantity > max_quantity:
-                raise serializers.ValidationError(
-                    {field_name: "minQuantity nie może przekraczać maxQuantity."}
-                )
-            if not isinstance(unit_price, int) or unit_price < 0:
-                raise serializers.ValidationError(
-                    {field_name: "Reguła musi zawierać nieujemne unitPrice."}
-                )
+        normalized_rules, error = normalize_school_service_discount_rules(
+            discount_rules,
+            max_quantity,
+        )
+        if error:
+            raise serializers.ValidationError({field_name: error})
+        return normalized_rules
 
     def _apply_fields(self, service, validated_data):
         field_map = {

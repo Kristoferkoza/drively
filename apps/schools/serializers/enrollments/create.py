@@ -152,6 +152,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 school=offer.school,
                 is_active=True,
                 available_as_course_addon=True,
+                course_addon_price__gt=0,
                 uuid__in=selected_addon_ids,
             )
             .prefetch_related("categories")

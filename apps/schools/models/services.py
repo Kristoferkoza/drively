@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+from ..service_pricing import normalize_school_service_discount_rules
 from .choices import (
     DrivingHourBalanceStatus,
     SchoolServiceFulfillmentType,
@@ -89,14 +90,42 @@ class SchoolService(models.Model):
 
     def clean(self) -> None:
         super().clean()
+        errors = {}
         if self.max_quantity < self.min_quantity:
-            raise ValidationError(
-                {"max_quantity": "Maksymalna ilość nie może być mniejsza od minimalnej."}
-            )
+            errors["max_quantity"] = "Maksymalna ilość nie może być mniejsza od minimalnej."
         if not self.available_as_course_addon and not self.available_standalone:
-            raise ValidationError(
+            errors["__all__"] = (
                 "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup."
             )
+        if self.available_as_course_addon and self.course_addon_price <= 0:
+            errors["course_addon_price"] = (
+                "Cena dodatku do kursu musi być dodatnia dla aktywnego kontekstu sprzedaży."
+            )
+        if self.available_standalone and self.standalone_price <= 0:
+            errors["standalone_price"] = (
+                "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."
+            )
+
+        addon_rules, addon_rules_error = normalize_school_service_discount_rules(
+            self.course_addon_discount_rules or [],
+            self.max_quantity,
+        )
+        if addon_rules_error:
+            errors["course_addon_discount_rules"] = addon_rules_error
+        else:
+            self.course_addon_discount_rules = addon_rules
+
+        standalone_rules, standalone_rules_error = normalize_school_service_discount_rules(
+            self.standalone_discount_rules or [],
+            self.max_quantity,
+        )
+        if standalone_rules_error:
+            errors["standalone_discount_rules"] = standalone_rules_error
+        else:
+            self.standalone_discount_rules = standalone_rules
+
+        if errors:
+            raise ValidationError(errors)
 
     def get_base_price_for_context(
         self,

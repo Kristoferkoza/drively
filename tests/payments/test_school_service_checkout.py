@@ -158,6 +158,16 @@ def test_school_service_checkout_rejects_inactive_course_only_or_invalid_quantit
         max_quantity=1,
         available_standalone=True,
     )
+    price_missing_service = SchoolService.objects.create(
+        school=school,
+        name="Jazda doszkalająca bez ceny standalone",
+        service_type=SchoolServiceType.DRIVING_HOURS,
+        fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+        course_addon_price=180,
+        standalone_price=0,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
     client = authenticated_client(user)
 
     course_only_response = client.post(
@@ -170,9 +180,15 @@ def test_school_service_checkout_rejects_inactive_course_only_or_invalid_quantit
         school_service_checkout_payload(quantity_limited_service.uuid, quantity=2),
         format="json",
     )
+    price_missing_response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_checkout_payload(price_missing_service.uuid),
+        format="json",
+    )
 
     assert course_only_response.status_code == 400
     assert quantity_response.status_code == 400
+    assert price_missing_response.status_code == 400
     assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
 
 

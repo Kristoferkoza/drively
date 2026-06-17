@@ -58,6 +58,14 @@ def test_public_school_detail_includes_standalone_services_only():
         is_active=False,
     )
     inactive_service.categories.add(category_a)
+    price_missing_service = SchoolService.objects.create(
+        school=school,
+        name="Usługa standalone bez ceny",
+        description="Nie powinna być widoczna jako płatny osobny zakup.",
+        standalone_price=0,
+        available_standalone=True,
+    )
+    price_missing_service.categories.add(category_b)
 
     response = APIClient().get(f"/api/v1/schools/public/{school.uuid}/")
 

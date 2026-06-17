@@ -62,6 +62,7 @@ def resolve_school_service_checkout_details(
             uuid=service_uuid,
             is_active=True,
             available_standalone=True,
+            standalone_price__gt=0,
         )
         .first()
     )
