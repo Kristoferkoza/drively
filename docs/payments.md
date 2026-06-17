@@ -445,21 +445,23 @@ Premium obejmuje wyłącznie pakiety i materiały należące do Drively, więc n
 
 ## Katalog usług szkoły a płatności
 
-`SchoolService` jest podłączony do centralnego checkoutu jako produkt `school-service` i `sourceType=school_service`. Checkout jest dostępny tylko dla aktywnych usług z `available_standalone=true`, sprawdza `min_quantity` / `max_quantity`, przelicza cenę jednostkową z rabatami ilościowymi i zapisuje w metadanych snapshot:
+`SchoolService` jest podłączony do centralnego checkoutu jako produkt `school-service` i `sourceType=school_service`. Backendowa logika przygotowania koszyka usług szkoły znajduje się w `apps/payments/checkouts/school_services.py`, a wspólny eksport pozostaje w `apps/payments/checkouts/__init__.py`. Dzięki temu `apps/payments/checkouts/specialized.py` obsługuje już tylko kursy i materiały Strefy kierowcy.
 
-- `schoolUuid`,
-- `serviceUuid`,
+Checkout jest dostępny tylko dla aktywnych usług z `available_standalone=true`, sprawdza `min_quantity` / `max_quantity`, przelicza cenę jednostkową z rabatami ilościowymi i zapisuje w metadanych snapshot `serviceItems`. Każda pozycja koszyka zawiera:
+
+- `uuid`,
+- `name`,
 - `serviceType`,
 - `fulfillmentType`,
 - `purchaseContext=STANDALONE`,
 - `quantity`,
 - `unitLabel`,
 - `unitPrice`,
-- `serviceAmount`,
+- `totalPrice`,
 - `hasSchoolCourse`.
 
-Jeżeli użytkownik ma aktywny albo zakończony kurs w tej szkole, checkout używa ceny i progów z kontekstu kursanta (`course_addon_price` oraz `course_addon_discount_rules`). Pozostałe osoby dostają cenę publiczną (`standalone_price` oraz `standalone_discount_rules`).
+Dla pojedynczej usługi backend utrzymuje także skrócony snapshot `serviceUuid`, `quantity`, `unitPrice` i `serviceAmount`, żeby istniejące widoki płatności nadal miały prosty dostęp do najważniejszych danych. Jeżeli użytkownik ma aktywny albo zakończony kurs w tej szkole, checkout używa ceny i progów z kontekstu kursanta (`course_addon_price` oraz `course_addon_discount_rules`). Pozostałe osoby dostają cenę publiczną (`standalone_price` oraz `standalone_discount_rules`).
 
-Po udanym checkoutcie standalone powstaje standardowe `PaymentOrder`, główna linia zamówienia pokazuje faktyczną ilość i cenę jednostkową usługi, a użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`. Równolegle backend tworzy domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`, które może zostać użyte do zaplanowania jazdy bez pełnego kursu. `SchoolServiceOrder` przechowuje również niezależny status realizacji (`fulfillment_status`) i notatkę szkoły. Usługi automatyczne, takie jak saldo godzin, są oznaczane jako `COMPLETED`, a usługi ręczne startują jako `PENDING` i mogą być później aktualizowane przez panel szkoły. Zalogowany użytkownik pobiera własne zamówienia przez `GET /api/v1/schools/my-service-orders/`, natomiast szkoła korzysta z finansowego API panelowego.
+Po udanym checkoutcie standalone powstaje standardowe `PaymentOrder`, osobna linia zamówienia dla każdej pozycji koszyka, a użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>` dla każdej kupionej usługi. Równolegle backend tworzy domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`, które może zostać użyte do zaplanowania jazdy bez pełnego kursu. `SchoolServiceOrder` przechowuje również niezależny status realizacji (`fulfillment_status`) i notatkę szkoły. Usługi automatyczne, takie jak saldo godzin, są oznaczane jako `COMPLETED`, a usługi ręczne startują jako `PENDING` i mogą być później aktualizowane przez panel szkoły. Zalogowany użytkownik pobiera własne zamówienia przez `GET /api/v1/schools/my-service-orders/`, natomiast szkoła korzysta z finansowego API panelowego.
 
 Checkout kursu obsługuje katalogowe dodatki przez `selectedServiceAddons`. Kwota kursu jest sumą ceny wariantu albo oferty oraz katalogowych usług z `course_addon_price` i `course_addon_discount_rules`. Snapshot checkoutu zapisuje `courseBaseAmount`, `serviceAddons` i `serviceAddonsAmount`, a `PaymentOrder` ma osobne linie dla kursu oraz każdego dodatku. Linie katalogowych dodatków mają `source_type=school_service` i `purchaseContext=COURSE_ADDON`. Po udanym checkoutcie dodatki katalogowe tworzą `SchoolServiceOrder`, a dodatki z `fulfillment_type=DRIVING_HOUR_BALANCE` tworzą `DrivingHourBalance`, tak samo jak zakup standalone, ale z metadanymi `purchaseContext=COURSE_ADDON`.

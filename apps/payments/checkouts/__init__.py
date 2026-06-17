@@ -4,12 +4,14 @@ from .creation import (
     create_dynamic_checkout_session,
 )
 from .references import build_provider_reference
-from .specialized import (
-    create_course_enrollment_checkout,
-    create_driver_zone_material_checkout,
+from .school_services import (
     create_school_service_checkout,
     resolve_school_service_checkout_bundle_details,
     resolve_school_service_checkout_details,
+)
+from .specialized import (
+    create_course_enrollment_checkout,
+    create_driver_zone_material_checkout,
 )
 from .types import CheckoutResult
 from .validation import (
