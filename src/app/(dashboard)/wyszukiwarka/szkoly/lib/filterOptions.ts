@@ -1,6 +1,6 @@
 import type { SelectOption } from '@/components/select';
 
-import { COURSE_VARIANT_TYPE_OPTIONS } from '@/lib/course-variants';
+import { COURSE_VARIANT_FILTER_OPTIONS } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
 const BASE_SORT_BY_OPTIONS: SelectOption[] = [
@@ -9,7 +9,7 @@ const BASE_SORT_BY_OPTIONS: SelectOption[] = [
     { label: 'Zdawalność', value: 'pass_rate' },
 ];
 
-export const COURSE_MODE_OPTIONS = COURSE_VARIANT_TYPE_OPTIONS;
+export const COURSE_VARIANT_OPTIONS = COURSE_VARIANT_FILTER_OPTIONS;
 
 export const LOCATION_RADIUS_OPTIONS: SelectOption[] = [
     { label: 'do 5 km', value: '5' },

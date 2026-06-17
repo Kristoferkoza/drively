@@ -43,7 +43,7 @@ export const getActiveSchoolFilters = ({
     if (filters.trybKursu) {
         activeFilters.push({
             key: 'trybKursu',
-            label: `Tryb: ${getCourseVariantTypeLabel(filters.trybKursu)}`,
+            label: `Wariant: ${getCourseVariantTypeLabel(filters.trybKursu)}`,
             onRemove: () => actions.setCourseMode(null),
         });
     }
