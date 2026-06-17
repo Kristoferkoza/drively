@@ -26,6 +26,9 @@ from apps.common.demo_seed.constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
+from apps.common.demo_seed.school_service_showcase import (
+    create_demo_standalone_school_service_purchase,
+)
 from apps.common.demo_seed.schools import create_demo_school_data
 from apps.common.demo_seed.theory import (
     THEORY_HEAVY_CORRECT_ANSWERS,
@@ -34,6 +37,7 @@ from apps.common.demo_seed.theory import (
     pick_demo_questions,
 )
 from apps.common.demo_seed.users import create_demo_users, reset_demo_users
+from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
     CheckoutSessionStatus,
     PaymentComplaintStatus,
@@ -45,6 +49,7 @@ from apps.payments.choices import (
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentComplaint,
+    PaymentEntitlement,
     PaymentOrder,
     PaymentPayout,
     PaymentRefund,
@@ -60,10 +65,12 @@ from apps.schools.models import (
     CourseExamType,
     CoursePayment,
     CourseRequirementStatus,
+    DrivingHourBalance,
     DrivingLesson,
     DrivingSchool,
     InstructorAvailabilitySlot,
     SchoolAnnouncement,
+    SchoolServiceOrder,
     SchoolStaffJoinRequest,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -186,6 +193,56 @@ def test_create_demo_users_builds_named_personas_on_drively_domain():
     assert not get_user_model().objects.filter(
         email__in=DEPRECATED_DEMO_EMAILS,
     ).exists()
+
+
+def test_demo_standalone_school_service_purchase_creates_cart_without_course():
+    users = create_demo_users()
+    call_command("seed_school_course_offers", reset=True)
+    sync_payment_catalog()
+    now = timezone.now()
+
+    session = create_demo_standalone_school_service_purchase(
+        user=users["new"],
+        now=now,
+    )
+
+    assert session.source_type == "school_service"
+    assert session.status == CheckoutSessionStatus.SUCCEEDED
+    assert session.metadata["standaloneSchoolServiceSeed"] is True
+    assert len(session.metadata["serviceItems"]) == 2
+    assert not CourseEnrollment.objects.filter(user=users["new"]).exists()
+
+    assert PaymentOrder.objects.filter(checkout_session=session).exists()
+    assert session.order.lines.count() == 2
+    assert PaymentEntitlement.objects.filter(
+        user=users["new"],
+        checkout_session=session,
+        code__startswith="school.service.",
+    ).count() == 2
+
+    service_orders = SchoolServiceOrder.objects.filter(
+        user=users["new"],
+        checkout_session=session,
+    )
+    assert service_orders.count() == 2
+    assert service_orders.filter(
+        service__name="Jazda doszkalająca B",
+        quantity=10,
+        total_amount=1800,
+    ).exists()
+    assert service_orders.filter(
+        service__name="Podstawienie auta na egzamin B automat",
+        quantity=1,
+        total_amount=350,
+    ).exists()
+
+    balance = DrivingHourBalance.objects.get(
+        user=users["new"],
+        service__name="Jazda doszkalająca B",
+    )
+    assert balance.purchased_units == 10
+    assert balance.used_units == 0
+    assert balance.available_units == 10
 
 
 def test_demo_school_data_assigns_student_to_one_real_school():

@@ -230,3 +230,5 @@ Odczyt wymaga `canViewPricing`, a zapis `canManagePricing`. Usunięcie i dezakty
 - nieaktywną usługę testową.
 
 Katalog jest podłączony do publicznego profilu szkoły, szczegółów oferty kursu, panelu zarządzania szkoły, backendowego checkoutu standalone, domenowych zamówień usług oraz salda godzin jazdy. Osobny zakup usługi korzysta z `POST /api/v1/payments/checkout-sessions/` z `sourceType=school_service`; może wysłać pojedyncze `sourceUuid`/`quantity` albo koszyk `schoolServiceItems`. Po udanym checkoutcie powstaje `PaymentOrder`, linie zamówienia dla każdej pozycji, `SchoolServiceOrder`, techniczne uprawnienie `school.service.<service_uuid>`, a dla jazd doszkalających także `DrivingHourBalance`.
+
+`seed_demo_data` tworzy również gotowy scenariusz prezentacyjny dla `new@drively.com`: użytkownik nie ma zapisu na kurs, ale ma opłacony koszyk usług AUTOWERA obejmujący 10 godzin jazd doszkalających B oraz podstawienie auta na egzamin. Dzięki temu widoki `my-service-orders` i salda jazd można testować od razu po seedzie, bez ręcznego przechodzenia checkoutu.

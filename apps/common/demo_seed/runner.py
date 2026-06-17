@@ -13,6 +13,7 @@ from .driver_zone_glossary import create_demo_driver_zone_glossary_terms
 from .output import write_demo_seed_summary
 from .payment_promotions import create_demo_promotion_codes
 from .payment_showcase import create_demo_payment_showcase
+from .school_service_showcase import create_demo_standalone_school_service_purchase
 from .schools import create_demo_school_data
 from .theory import create_demo_theory_progress, pick_demo_questions
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
@@ -68,6 +69,7 @@ def seed_demo_data(*, skip_offers: bool, with_admin: bool):
         ),
         now=now,
     )
+    create_demo_standalone_school_service_purchase(user=users["new"], now=now)
     create_demo_payment_showcase(users=users, now=now)
     create_demo_theory_progress(users=users, questions=questions, now=now)
 
