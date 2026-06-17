@@ -92,6 +92,13 @@ class SchoolServiceOrderStatus(models.TextChoices):
     REFUNDED = "REFUNDED", "Zwrócone"
 
 
+class SchoolServiceOrderFulfillmentStatus(models.TextChoices):
+    PENDING = "PENDING", "Do realizacji"
+    IN_PROGRESS = "IN_PROGRESS", "W realizacji"
+    COMPLETED = "COMPLETED", "Zrealizowane"
+    CANCELLED = "CANCELLED", "Anulowane"
+
+
 class DrivingHourBalanceStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywne"
     USED_UP = "USED_UP", "Wykorzystane"

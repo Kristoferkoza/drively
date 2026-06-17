@@ -123,6 +123,15 @@ def get_school_finance_membership(user, school_uuid):
     )
 
 
+def get_school_finance_management_membership(user, school_uuid):
+    return get_staff_membership_with_permissions(
+        user,
+        school_uuid,
+        ("canManageFinances",),
+        "Nie masz uprawnień do zarządzania finansami tej szkoły.",
+    )
+
+
 def get_school_student_membership(user, school_uuid):
     return get_staff_membership_with_permissions(
         user,

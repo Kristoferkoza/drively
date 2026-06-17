@@ -170,6 +170,16 @@ Student może pobrać swoje salda przez:
 GET /api/v1/schools/my-driving-hour-balances/
 ```
 
+Panel szkoły widzi zamówienia standalone przez API finansowe szkoły:
+
+```text
+GET   /api/v1/schools/memberships/<school_uuid>/service-orders/
+GET   /api/v1/schools/memberships/<school_uuid>/service-orders/<order_uuid>/
+PATCH /api/v1/schools/memberships/<school_uuid>/service-orders/<order_uuid>/
+```
+
+Lista wymaga `canViewFinances` i zwraca `orders` oraz `ordersTotalCount`. Obsługuje filtry `status`, `fulfillmentStatus`, `serviceType`, `fulfillmentType`, `q`, `limit` i `offset`. Aktualizacja wymaga `canManageFinances` i przyjmuje `fulfillmentStatus` oraz opcjonalne `fulfillmentNote`. Status realizacji jest niezależny od statusu płatności: płatność może być `PAID`, a realizacja `PENDING`, `IN_PROGRESS`, `COMPLETED` albo `CANCELLED`. Usługi automatyczne, takie jak saldo godzin, po utworzeniu salda dostają realizację `COMPLETED`; usługi ręczne zostają `PENDING`, żeby szkoła mogła je obsłużyć w panelu.
+
 ## API panelu szkoły
 
 Katalog usług korzysta z uprawnień cennika szkoły.

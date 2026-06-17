@@ -4,10 +4,12 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 from .choices import (
     DrivingHourBalanceStatus,
     SchoolServiceFulfillmentType,
+    SchoolServiceOrderFulfillmentStatus,
     SchoolServiceOrderStatus,
     SchoolServicePurchaseContext,
     SchoolServiceType,
@@ -197,6 +199,11 @@ class SchoolServiceOrder(models.Model):
         choices=SchoolServiceOrderStatus.choices,
         default=SchoolServiceOrderStatus.PAID,
     )
+    fulfillment_status = models.CharField(
+        max_length=20,
+        choices=SchoolServiceOrderFulfillmentStatus.choices,
+        default=SchoolServiceOrderFulfillmentStatus.PENDING,
+    )
     service_type = models.CharField(max_length=40, choices=SchoolServiceType.choices)
     fulfillment_type = models.CharField(
         max_length=40,
@@ -210,6 +217,8 @@ class SchoolServiceOrder(models.Model):
     total_amount = models.PositiveIntegerField(default=0)
     source_label = models.CharField(max_length=180, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
+    fulfilled_at = models.DateTimeField(null=True, blank=True)
+    fulfillment_note = models.CharField(max_length=1000, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -233,10 +242,42 @@ class SchoolServiceOrder(models.Model):
                 fields=("fulfillment_type", "status"),
                 name="service_order_fulfill_idx",
             ),
+            models.Index(
+                fields=("school", "fulfillment_status"),
+                name="svc_order_fulfill_status_idx",
+            ),
         ]
 
     def __str__(self) -> str:
         return f"{self.source_label or self.service.name} - {self.status}"
+
+    def mark_fulfillment_status(
+        self,
+        fulfillment_status: SchoolServiceOrderFulfillmentStatus | str,
+        *,
+        note: str | None = None,
+    ) -> None:
+        status_value = (
+            fulfillment_status.value
+            if hasattr(fulfillment_status, "value")
+            else str(fulfillment_status)
+        )
+        self.fulfillment_status = status_value
+        if note is not None:
+            self.fulfillment_note = note.strip()
+        self.fulfilled_at = (
+            timezone.now()
+            if status_value == SchoolServiceOrderFulfillmentStatus.COMPLETED
+            else None
+        )
+        self.save(
+            update_fields=(
+                "fulfillment_status",
+                "fulfillment_note",
+                "fulfilled_at",
+                "updated_at",
+            )
+        )
 
 
 class DrivingHourBalance(models.Model):

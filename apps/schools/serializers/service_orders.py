@@ -1,5 +1,11 @@
 from ..services.lessons import get_bookable_driving_hour_units
-from .common import DrivingHourBalance, serializers
+from .common import (
+    DrivingHourBalance,
+    SchoolServiceOrder,
+    SchoolServiceOrderFulfillmentStatus,
+    SchoolServiceOrderStatus,
+    serializers,
+)
 
 
 class DrivingHourBalanceSerializer(serializers.ModelSerializer):
@@ -57,3 +63,92 @@ class DrivingHourBalanceSerializer(serializers.ModelSerializer):
 
     def get_availableUnits(self, balance):
         return get_bookable_driving_hour_units(balance)
+
+
+class SchoolServiceOrderManagementSerializer(serializers.ModelSerializer):
+    userUuid = serializers.UUIDField(source="user.uuid")
+    customerName = serializers.SerializerMethodField()
+    customerEmail = serializers.EmailField(source="user.email")
+    schoolUuid = serializers.UUIDField(source="school.uuid")
+    serviceUuid = serializers.UUIDField(source="service.uuid")
+    serviceName = serializers.CharField(source="service.name")
+    status = serializers.CharField()
+    serviceType = serializers.CharField(source="service_type")
+    fulfillmentType = serializers.CharField(source="fulfillment_type")
+    fulfillmentStatus = serializers.CharField(source="fulfillment_status")
+    quantity = serializers.IntegerField()
+    unitLabel = serializers.CharField(source="unit_label")
+    unitPrice = serializers.IntegerField(source="unit_price")
+    totalAmount = serializers.IntegerField(source="total_amount")
+    sourceLabel = serializers.CharField(source="source_label")
+    paidAt = serializers.DateTimeField(source="paid_at", allow_null=True)
+    fulfilledAt = serializers.DateTimeField(source="fulfilled_at", allow_null=True)
+    fulfillmentNote = serializers.CharField(source="fulfillment_note")
+    drivingHourBalanceUuid = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
+
+    class Meta:
+        model = SchoolServiceOrder
+        fields = (
+            "uuid",
+            "userUuid",
+            "customerName",
+            "customerEmail",
+            "schoolUuid",
+            "serviceUuid",
+            "serviceName",
+            "status",
+            "serviceType",
+            "fulfillmentType",
+            "fulfillmentStatus",
+            "quantity",
+            "unitLabel",
+            "unitPrice",
+            "totalAmount",
+            "sourceLabel",
+            "paidAt",
+            "fulfilledAt",
+            "fulfillmentNote",
+            "drivingHourBalanceUuid",
+            "metadata",
+            "createdAt",
+            "updatedAt",
+        )
+
+    def get_customerName(self, order):
+        return order.user.get_full_name() or order.user.email
+
+    def get_drivingHourBalanceUuid(self, order):
+        try:
+            return str(order.driving_hour_balance.uuid)
+        except DrivingHourBalance.DoesNotExist:
+            return None
+
+
+class SchoolServiceOrderFulfillmentUpdateSerializer(serializers.Serializer):
+    fulfillmentStatus = serializers.ChoiceField(
+        choices=SchoolServiceOrderFulfillmentStatus.choices,
+    )
+    fulfillmentNote = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=1000,
+    )
+
+    def validate(self, attrs):
+        if self.instance.status != SchoolServiceOrderStatus.PAID:
+            raise serializers.ValidationError(
+                "Można aktualizować wyłącznie realizację opłaconego zamówienia."
+            )
+        return attrs
+
+    def update(self, instance, validated_data):
+        instance.mark_fulfillment_status(
+            validated_data["fulfillmentStatus"],
+            note=validated_data.get("fulfillmentNote"),
+        )
+        return instance
+
+    def create(self, validated_data):
+        raise NotImplementedError
