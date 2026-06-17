@@ -15,6 +15,9 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
     minQuantity = serializers.IntegerField(source="min_quantity")
     maxQuantity = serializers.IntegerField(source="max_quantity")
     discountRules = serializers.SerializerMethodField()
+    studentPrice = serializers.SerializerMethodField()
+    studentDiscountRules = serializers.SerializerMethodField()
+    usesStudentPricing = serializers.SerializerMethodField()
     availableAsCourseAddon = serializers.BooleanField(source="available_as_course_addon")
     availableStandalone = serializers.BooleanField(source="available_standalone")
 
@@ -32,6 +35,9 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
             "minQuantity",
             "maxQuantity",
             "discountRules",
+            "studentPrice",
+            "studentDiscountRules",
+            "usesStudentPricing",
             "availableAsCourseAddon",
             "availableStandalone",
         )
@@ -44,6 +50,29 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
 
     def get_discountRules(self, service):
         return service.get_discount_rules_for_context(self._purchase_context())
+
+    def get_studentPrice(self, service):
+        if not self.get_usesStudentPricing(service):
+            return None
+        return service.get_base_price_for_context(
+            SchoolServicePurchaseContext.STANDALONE,
+            has_school_course=True,
+        )
+
+    def get_studentDiscountRules(self, service):
+        if not self.get_usesStudentPricing(service):
+            return []
+        return service.get_discount_rules_for_context(
+            SchoolServicePurchaseContext.STANDALONE,
+            has_school_course=True,
+        )
+
+    def get_usesStudentPricing(self, service):
+        return (
+            self._purchase_context() == SchoolServicePurchaseContext.STANDALONE
+            and self.context.get("has_school_course") is True
+            and service.uses_student_standalone_pricing()
+        )
 
     def _purchase_context(self):
         return self.context.get(

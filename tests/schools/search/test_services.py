@@ -1,13 +1,17 @@
+from datetime import date
+
 import pytest
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    CourseEnrollment,
+    CourseEnrollmentStatus,
     SchoolCourseOffer,
     SchoolService,
     SchoolServiceFulfillmentType,
     SchoolServiceType,
 )
-from tests.helpers.schools import create_school, get_category
+from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
 
@@ -83,10 +87,108 @@ def test_public_school_detail_includes_standalone_services_only():
             "minQuantity": 10,
             "maxQuantity": 10,
             "discountRules": [{"minQuantity": 10, "unitPrice": 170}],
+            "studentPrice": None,
+            "studentDiscountRules": [],
+            "usesStudentPricing": False,
             "availableAsCourseAddon": True,
             "availableStandalone": True,
         }
     ]
+
+
+def test_public_school_detail_includes_student_pricing_for_school_students():
+    category_b = get_category("B")
+    user = create_user("student-pricing@example.com")
+    school = create_school("OSK Cena Kursanta")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs kat. B",
+        status=CourseEnrollmentStatus.ACTIVE,
+        total_price=3900,
+        started_at=date(2026, 1, 2),
+    )
+    service = SchoolService.objects.create(
+        school=school,
+        name="Jazda doszkalająca B",
+        service_type=SchoolServiceType.DRIVING_HOURS,
+        fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
+        course_addon_price=170,
+        standalone_price=200,
+        unit_label="godz.",
+        min_quantity=1,
+        max_quantity=20,
+        course_addon_discount_rules=[{"minQuantity": 10, "unitPrice": 160}],
+        standalone_discount_rules=[{"minQuantity": 10, "unitPrice": 190}],
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    service.categories.add(category_b)
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/public/{school.uuid}/")
+
+    assert response.status_code == 200
+    [service_data] = response.data["standaloneServices"]
+    assert service_data["uuid"] == str(service.uuid)
+    assert service_data["price"] == 200
+    assert service_data["discountRules"] == [{"minQuantity": 10, "unitPrice": 190}]
+    assert service_data["studentPrice"] == 170
+    assert service_data["studentDiscountRules"] == [
+        {"minQuantity": 10, "unitPrice": 160}
+    ]
+    assert service_data["usesStudentPricing"] is True
+
+
+def test_public_school_detail_does_not_turn_free_course_addon_into_standalone_student_price():
+    category_b = get_category("B")
+    user = create_user("free-addon-student@example.com")
+    school = create_school("OSK Darmowy Benefit")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+    )
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs kat. B",
+        status=CourseEnrollmentStatus.ACTIVE,
+        total_price=3900,
+        started_at=date(2026, 1, 2),
+    )
+    service = SchoolService.objects.create(
+        school=school,
+        name="Badania lekarskie",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        course_addon_price=0,
+        standalone_price=260,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get(f"/api/v1/schools/public/{school.uuid}/")
+
+    assert response.status_code == 200
+    [service_data] = response.data["standaloneServices"]
+    assert service_data["uuid"] == str(service.uuid)
+    assert service_data["price"] == 260
+    assert service_data["studentPrice"] is None
+    assert service_data["studentDiscountRules"] == []
+    assert service_data["usesStudentPricing"] is False
 
 
 def test_public_course_offer_service_addons_are_filtered_by_offer_category():

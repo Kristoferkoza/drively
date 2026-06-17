@@ -138,6 +138,48 @@ def test_school_service_checkout_uses_course_price_for_existing_school_student(u
     assert session.metadata["hasSchoolCourse"] is True
 
 
+def test_school_service_checkout_keeps_standalone_price_for_free_course_addon(user):
+    category = get_category("B")
+    school = create_school("OSK Bezplatny Dodatek")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        base_price=3900,
+    )
+    service = SchoolService.objects.create(
+        school=school,
+        name="Badania lekarskie",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        course_addon_price=0,
+        standalone_price=260,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs kat. B",
+        status=CourseEnrollmentStatus.ACTIVE,
+        total_price=3900,
+        started_at=date(2026, 1, 1),
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_checkout_payload(service.uuid),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["amount"] == 260
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    assert session.metadata["unitPrice"] == 260
+    assert session.metadata["hasSchoolCourse"] is True
+
+
 def test_school_service_checkout_rejects_inactive_course_only_or_invalid_quantity(user):
     school = create_school("OSK Niedostepne Uslugi")
     course_only_service = SchoolService.objects.create(

@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from apps.schools.selectors.services import user_has_school_course
+
 from ..choices import PaymentScenario
 from ..constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
@@ -26,19 +28,6 @@ class SchoolServiceCheckoutDetails:
     total_amount: int
     source_label: str
     has_school_course: bool
-
-
-def user_has_school_course(*, user, school) -> bool:
-    from apps.schools.models import CourseEnrollment, CourseEnrollmentStatus
-
-    return CourseEnrollment.objects.filter(
-        user=user,
-        school=school,
-        status__in=(
-            CourseEnrollmentStatus.ACTIVE,
-            CourseEnrollmentStatus.INACTIVE,
-        ),
-    ).exists()
 
 
 def build_school_service_source_label(*, service, quantity: int) -> str:

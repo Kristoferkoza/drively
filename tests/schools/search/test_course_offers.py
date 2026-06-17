@@ -92,6 +92,9 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
             "minQuantity": 1,
             "maxQuantity": 20,
             "discountRules": [{"minQuantity": 10, "unitPrice": 160}],
+            "studentPrice": None,
+            "studentDiscountRules": [],
+            "usesStudentPricing": False,
             "availableAsCourseAddon": True,
             "availableStandalone": True,
         }

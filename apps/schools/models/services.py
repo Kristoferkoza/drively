@@ -125,6 +125,9 @@ class SchoolService(models.Model):
         if errors:
             raise ValidationError(errors)
 
+    def uses_student_standalone_pricing(self) -> bool:
+        return self.available_as_course_addon and self.course_addon_price > 0
+
     def get_base_price_for_context(
         self,
         purchase_context: SchoolServicePurchaseContext | str,
@@ -138,7 +141,7 @@ class SchoolService(models.Model):
         )
         if context == SchoolServicePurchaseContext.COURSE_ADDON:
             return self.course_addon_price
-        if has_school_course and self.available_as_course_addon:
+        if has_school_course and self.uses_student_standalone_pricing():
             return self.course_addon_price
         return self.standalone_price
 
@@ -155,7 +158,7 @@ class SchoolService(models.Model):
         )
         if context == SchoolServicePurchaseContext.COURSE_ADDON:
             return self.course_addon_discount_rules or []
-        if has_school_course and self.available_as_course_addon:
+        if has_school_course and self.uses_student_standalone_pricing():
             return self.course_addon_discount_rules or []
         return self.standalone_discount_rules or []
 

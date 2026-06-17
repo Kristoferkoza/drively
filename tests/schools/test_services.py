@@ -313,3 +313,27 @@ def test_school_service_uses_course_addon_price_for_school_students():
         3,
         purchase_context=SchoolServicePurchaseContext.COURSE_ADDON,
     ) == 540
+
+
+def test_school_service_keeps_standalone_price_when_course_addon_is_free():
+    school = create_school("OSK Darmowe Badania")
+    service = SchoolService.objects.create(
+        school=school,
+        name="Badania lekarskie",
+        service_type=SchoolServiceType.MEDICAL_EXAM,
+        fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
+        course_addon_price=0,
+        standalone_price=260,
+        available_as_course_addon=True,
+        available_standalone=True,
+    )
+
+    assert service.get_unit_price_for_quantity(
+        1,
+        purchase_context=SchoolServicePurchaseContext.COURSE_ADDON,
+    ) == 0
+    assert service.get_unit_price_for_quantity(
+        1,
+        purchase_context=SchoolServicePurchaseContext.STANDALONE,
+        has_school_course=True,
+    ) == 260

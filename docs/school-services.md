@@ -38,7 +38,7 @@ course_addon_price
 standalone_price
 ```
 
-Nie ma osobnego pola `standalone_student_price`. Kursant szkoły korzysta z ceny `course_addon_price`, a osoba spoza szkoły z `standalone_price`. Dzięki temu unikamy trzeciej ceny, która dublowałaby logikę dodatku do kursu. Dodatki do kursu mogą być darmowe, np. gdy szkoła finansuje badania lekarskie przy zakupie kursu (`course_addon_price = 0`). Płatny osobny zakup nadal wymaga dodatniej ceny: `available_standalone=true` wymaga `standalone_price > 0`.
+Nie ma osobnego pola `standalone_student_price`. Kursant szkoły może korzystać z ceny `course_addon_price`, a osoba spoza szkoły z `standalone_price`, dzięki czemu unikamy trzeciej ceny dublującej logikę dodatku do kursu. Preferencyjna cena kursanta dla zakupu standalone działa tylko wtedy, gdy `course_addon_price > 0`. Dodatki do kursu mogą być darmowe, np. gdy szkoła finansuje badania lekarskie przy zakupie kursu (`course_addon_price = 0`), ale taka darmowa cena nie zamienia osobnego zakupu w darmową płatność. Płatny osobny zakup nadal wymaga dodatniej ceny: `available_standalone=true` wymaga `standalone_price > 0`.
 
 Reguły rabatowe też są rozdzielone:
 
@@ -85,7 +85,7 @@ Publiczny profil szkoły zwraca aktywne usługi dostępne jako osobny zakup:
 GET /api/v1/schools/public/<school_uuid>/
 ```
 
-Pole `standaloneServices` zawiera usługi z `available_standalone=true`, dodatnią ceną `standalone_price` i regułami `standalone_discount_rules`. Usługi nieaktywne, dostępne wyłącznie jako dodatek do kursu albo oznaczone jako standalone bez ceny płatności nie są zwracane w tej liście.
+Pole `standaloneServices` zawiera usługi z `available_standalone=true`, dodatnią ceną `standalone_price` i regułami `standalone_discount_rules`. Usługi nieaktywne, dostępne wyłącznie jako dodatek do kursu albo oznaczone jako standalone bez ceny płatności nie są zwracane w tej liście. Dla zalogowanego kursanta danej szkoły API może dodatkowo zwrócić `usesStudentPricing=true`, `studentPrice` oraz `studentDiscountRules`, jeżeli usługa ma dodatnią cenę kursanta w kontekście dodatku do kursu. Darmowe dodatki kursowe (`course_addon_price=0`) pozostają widoczne jako darmowe tylko w `serviceAddons` oferty kursu, a osobny zakup nadal pokazuje i rozlicza `standalone_price`.
 
 Publiczne szczegóły oferty kursu zwracają aktywne usługi katalogowe dostępne jako dodatki do tej konkretnej kategorii prawa jazdy:
 
@@ -142,7 +142,7 @@ Minimalny payload:
 }
 ```
 
-Backend przyjmuje tylko aktywne usługi dostępne jako `available_standalone=true` z dodatnią ceną standalone, sprawdza zakres ilości i liczy kwotę na podstawie `standalone_price` / `standalone_discount_rules`. Jeżeli kupujący ma aktywny albo zakończony kurs w tej szkole, używana jest cena kursanta z `course_addon_price` / `course_addon_discount_rules`, ale sama usługa nadal musi mieć poprawnie skonfigurowany płatny kontekst standalone.
+Backend przyjmuje tylko aktywne usługi dostępne jako `available_standalone=true` z dodatnią ceną standalone, sprawdza zakres ilości i liczy kwotę na podstawie `standalone_price` / `standalone_discount_rules`. Jeżeli kupujący ma aktywny albo zakończony kurs w tej szkole i usługa ma dodatnią cenę dodatku kursowego, używana jest preferencyjna cena kursanta z `course_addon_price` / `course_addon_discount_rules`. Jeżeli dodatek kursowy jest darmowy (`course_addon_price=0`), zakup standalone pozostaje płatny według `standalone_price`, żeby np. badania lekarskie w cenie kursu nie tworzyły zerowej płatności standalone.
 
 Checkout zapisuje `source_type=school_service`, `source_id=<service_uuid>`, konto sprzedawcy szkoły i metadane usługi: szkołę, typ usługi, typ realizacji, ilość, etykietę jednostki, cenę jednostkową i informację, czy klient jest kursantem szkoły. Zamówienie ma jedną linię, ale z faktyczną ilością usługi, dzięki czemu pakiet 10 godzin nie wygląda jak jedna sztuka. Po statusie `SUCCEEDED` użytkownik otrzymuje techniczne uprawnienie `school.service.<service_uuid>`, powstaje domenowy `SchoolServiceOrder`, a dla usług z `fulfillment_type=DRIVING_HOUR_BALANCE` także `DrivingHourBalance`.
 

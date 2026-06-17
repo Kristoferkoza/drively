@@ -1,4 +1,5 @@
 from ...selectors.pass_rate import get_school_practical_exam_pass_rate
+from ...selectors.services import user_has_school_course
 from ..common import (
     DrivingSchool,
     SchoolInstructor,
@@ -144,10 +145,18 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
                 is_active=True,
                 available_standalone=True,
             ).prefetch_related("categories").order_by("sort_order", "name")
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
         return PublicSchoolServiceSerializer(
             services,
             many=True,
-            context=self.context,
+            context={
+                **self.context,
+                "has_school_course": user_has_school_course(
+                    user=user,
+                    school=school,
+                ),
+            },
         ).data
 
 
