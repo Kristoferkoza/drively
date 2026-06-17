@@ -4,7 +4,7 @@ Wariant kursu jest podtypem istniejącej oferty szkoły dla danej kategorii praw
 
 ## Wyszukiwarka szkół
 
-Publiczna wyszukiwarka szkół obsługuje parametr `trybKursu`, ale w UI opisuje go jako `Wariant kursu`, żeby nie mylić go ze sposobem realizacji teorii. Filtr jest widoczny obok kategorii i sortowania, ponieważ jest jednym z podstawowych kryteriów wyboru oferty. Nie pokazuje opcji `E-learning`, bo teoria online/stacjonarna jest wybierana dopiero na szczegółach kursu. Karty szkół pokazują dostępne warianty dla wybranego kursu i liczą cenę `od` z uwzględnieniem cen wariantów.
+Publiczna wyszukiwarka szkół obsługuje parametr `trybKursu`, ale w UI opisuje go jako `Wariant kursu`, żeby nie mylić go ze sposobem realizacji teorii. Filtr jest widoczny obok kategorii i sortowania, ponieważ jest jednym z podstawowych kryteriów wyboru oferty. Kontrakt wariantów kursu nie zawiera już `E-learning`; teoria online/stacjonarna jest wybierana dopiero na szczegółach kursu. Karty szkół pokazują dostępne warianty dla wybranego kursu i liczą cenę `od` z uwzględnieniem cen wariantów.
 
 ## Szczegóły szkoły
 

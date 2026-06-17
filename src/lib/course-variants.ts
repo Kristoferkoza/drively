@@ -2,7 +2,6 @@ import type { SelectOption } from '@/components/select';
 
 export const COURSE_VARIANT_TYPES = [
     'STANDARD',
-    'E_LEARNING',
     'WEEKEND',
     'MORNING',
     'AFTERNOON',
@@ -37,8 +36,6 @@ export const getCourseVariantTypeLabel = (type: string): string => {
     switch (type) {
         case 'STANDARD':
             return 'Standardowy';
-        case 'E_LEARNING':
-            return 'E-learning';
         case 'WEEKEND':
             return 'Weekendowy';
         case 'MORNING':
