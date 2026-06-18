@@ -4,6 +4,7 @@ import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCar
 import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
 import { FirstLessonPlanningCard } from '../(first-lesson-planning)/components/FirstLessonPlanningCard';
+import { PendingInstructorProposalsCard } from '../(instructor-proposals)/components/PendingInstructorProposalsCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { MyPendingLessonsCard } from '../(my-pending-lessons)/components/MyPendingLessonsCard';
 import { MyStudentsCard } from '../(my-students)/components/MyStudentsCard';
@@ -44,6 +45,7 @@ export const SchoolDetailsCards = ({
         showStudents &&
         showUpcomingLessons &&
         (p.canManageLessons || p.canManageStudents);
+    const showPendingInstructorProposals = showStudents && p.canManageStudents;
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">
@@ -73,6 +75,13 @@ export const SchoolDetailsCards = ({
                 <FirstLessonPlanningCard
                     schoolUuid={schoolDetails.uuid}
                     students={dashboard.studentsWithoutFirstLesson}
+                />
+            )}
+
+            {showPendingInstructorProposals && (
+                <PendingInstructorProposalsCard
+                    schoolUuid={schoolDetails.uuid}
+                    proposals={dashboard.pendingInstructorProposals}
                 />
             )}
 

@@ -47,3 +47,27 @@ export const firstLessonPlanningStudentSchema = z.object({
 export type FirstLessonPlanningStudent = z.infer<
     typeof firstLessonPlanningStudentSchema
 >;
+
+export const pendingInstructorProposalSchema = z.object({
+    uuid: z.uuid(),
+    enrollmentUuid: z.uuid(),
+    studentUuid: z.uuid(),
+    studentName: z.string(),
+    studentPhone: z.string(),
+    category: z.string(),
+    courseLabel: z.string(),
+    proposedInstructorName: z.string(),
+    previousPreferredInstructorName: z.string(),
+    previousAssignedInstructorName: z.string(),
+    reason: z.string(),
+    reasonLabel: z.string(),
+    message: z.string(),
+    createdByName: z.string(),
+    createdAt: dateTimeSchema,
+    expiresAt: dateTimeSchema,
+    daysUntilExpires: z.int().nonnegative(),
+});
+
+export type PendingInstructorProposal = z.infer<
+    typeof pendingInstructorProposalSchema
+>;
