@@ -174,6 +174,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.status_code == 200
     assert len(response.data["upcomingLessons"]) == 1
     assert response.data["myTodayLessons"] == []
+    assert response.data["myPendingLessons"] == []
     assert response.data["myStudents"] == []
     assert response.data["students"] == {
         "activeStudents": 2,
@@ -242,6 +243,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
         datetime.combine(timezone.localdate(), time(hour=12)),
     )
     tomorrow_at_10 = today_at_10 + timedelta(days=1)
+    yesterday_at_10 = today_at_10 - timedelta(days=1)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -276,6 +278,16 @@ def test_school_dashboard_returns_instructor_today_lessons():
     DrivingLesson.objects.create(
         enrollment=enrollment,
         school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=yesterday_at_10,
+        ends_at=yesterday_at_10 + timedelta(minutes=90),
+        topic="MANEUVERS",
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
         instructor=other_membership,
         category=category,
         status=DrivingLessonStatus.SCHEDULED,
@@ -296,6 +308,13 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert today_lesson["startTime"] == "12:00:00"
     assert today_lesson["canComplete"] is True
     assert today_lesson["canMarkNoShow"] is True
+    assert len(response.data["myPendingLessons"]) == 1
+    pending_lesson = response.data["myPendingLessons"][0]
+    assert pending_lesson["studentName"] == "Kasia Kursantka"
+    assert pending_lesson["topic"] == "MANEUVERS"
+    assert pending_lesson["startTime"] == "10:00:00"
+    assert pending_lesson["canComplete"] is True
+    assert pending_lesson["canMarkNoShow"] is True
     assert len(response.data["myStudents"]) == 1
     my_student = response.data["myStudents"][0]
     assert my_student["fullName"] == "Kasia Kursantka"

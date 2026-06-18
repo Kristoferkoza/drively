@@ -154,6 +154,19 @@ def create_demo_lessons(
         ),
         lesson(
             enrollments["enrolled_b"],
+            instructor=instructor_membership,
+            vehicle=manual_b_vehicle,
+            category=category_b,
+            starts_at=now - timedelta(days=1, hours=4),
+            status=DrivingLessonStatus.SCHEDULED,
+            topic=DrivingLessonTopic.MANEUVERS,
+            start_location="Plac manewrowy Drively, ul. Radarowa 12",
+            start_location_note=(
+                "Zaległa jazda testowa widoczna jako zadanie do rozliczenia."
+            ),
+        ),
+        lesson(
+            enrollments["enrolled_b"],
             instructor=instructor_two_schools_membership,
             vehicle=manual_b_vehicle,
             category=category_b,

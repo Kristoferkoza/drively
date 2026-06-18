@@ -41,6 +41,7 @@ class InstructorDashboardStudentSerializer(serializers.ModelSerializer):
 class SchoolDashboardSerializer(serializers.Serializer):
     upcomingLessons = DrivingLessonSerializer(many=True)
     myTodayLessons = DrivingLessonSerializer(many=True)
+    myPendingLessons = DrivingLessonSerializer(many=True)
     myStudents = InstructorDashboardStudentSerializer(many=True)
     announcements = serializers.DictField()
     students = serializers.DictField()

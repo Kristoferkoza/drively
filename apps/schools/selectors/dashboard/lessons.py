@@ -43,6 +43,24 @@ def get_instructor_today_lessons(membership):
     )
 
 
+def get_instructor_pending_lesson_completions(membership):
+    permissions = membership.permissions or {}
+    if not has_work_permission(permissions, "canTeachLessons"):
+        return DrivingLesson.objects.none()
+
+    today_start, _ = get_local_day_bounds(timezone.localdate())
+    return (
+        get_driving_lesson_queryset()
+        .filter(
+            school=membership.school,
+            instructor=membership,
+            status=DrivingLessonStatus.SCHEDULED,
+            ends_at__lt=today_start,
+        )
+        .order_by("starts_at", "id")[:6]
+    )
+
+
 def get_school_dashboard_lessons(membership):
     permissions = membership.permissions or {}
     if not can_view_dashboard_lessons(permissions):
