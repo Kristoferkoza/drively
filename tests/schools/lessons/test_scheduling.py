@@ -137,7 +137,6 @@ def test_school_lesson_can_be_scheduled_by_manager():
             "category": "B",
             "startsAt": starts_at.isoformat(),
             "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
-            "practiceUnits": 2,
             "topic": DrivingLessonTopic.CITY_TRAFFIC,
             "startLocation": "Plac manewrowy OSK Planowanie",
             "startLocationNote": "Wejście od strony biura.",
@@ -151,6 +150,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
     assert response.data["status"] == "scheduled"
     assert response.data["topic"] == DrivingLessonTopic.CITY_TRAFFIC
     assert response.data["topicLabel"] == "Ruch miejski"
+    assert response.data["practiceUnits"] == 1.5
     assert response.data["startLocation"] == "Plac manewrowy OSK Planowanie"
     assert response.data["startLocationNote"] == "Wejście od strony biura."
     assert response.data["canCancel"] is True

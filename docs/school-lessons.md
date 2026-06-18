@@ -50,7 +50,7 @@ Response shape:
       "serviceName": "",
       "instructorUuid": "...",
       "vehicleUuid": "...",
-      "practiceUnits": 2,
+      "practiceUnits": 1.5,
       "cancellationReason": "",
       "canComplete": true,
       "canReschedule": true,
@@ -113,12 +113,11 @@ Standalone refresher lessons should not create fake `CourseEnrollment` records. 
   "vehicleUuid": "...",
   "category": "B",
   "startsAt": "2026-06-20T10:00:00+02:00",
-  "endsAt": "2026-06-20T11:30:00+02:00",
-  "practiceUnits": 2
+  "endsAt": "2026-06-20T11:30:00+02:00"
 }
 ```
 
-The balance is not consumed at scheduling time. Scheduled lessons reserve units so the school cannot overbook a package. Units are consumed only when the lesson is completed. Cancelling or rescheduling a scheduled balance lesson releases the reservation because the original lesson is marked `CANCELLED`.
+The backend derives `practiceUnits` from `startsAt` and `endsAt`, so a 90-minute lesson reserves and later consumes 1.5 hours. The balance is not consumed at scheduling time. Scheduled lessons reserve hours so the school cannot overbook a package. Hours are consumed only when the lesson is completed. Cancelling or rescheduling a scheduled balance lesson releases the reservation because the original lesson is marked `CANCELLED`.
 
 Students can list their balances with:
 

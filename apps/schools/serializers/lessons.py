@@ -25,7 +25,7 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     serviceName = serializers.SerializerMethodField()
     instructorUuid = serializers.UUIDField(source="instructor.user.uuid", allow_null=True)
     vehicleUuid = serializers.UUIDField(source="vehicle.uuid", allow_null=True)
-    practiceUnits = serializers.IntegerField(source="practice_units")
+    practiceUnits = serializers.FloatField(source="practice_units")
     topic = serializers.CharField()
     topicLabel = serializers.CharField(source="get_topic_display")
     startLocation = serializers.CharField(source="start_location", allow_blank=True)
@@ -191,7 +191,6 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
     category = serializers.CharField(required=False, max_length=16)
     startsAt = serializers.DateTimeField(required=False)
     endsAt = serializers.DateTimeField(required=False)
-    practiceUnits = serializers.IntegerField(required=False, min_value=1, max_value=10)
     topic = serializers.ChoiceField(
         choices=DrivingLesson._meta.get_field("topic").choices,
         required=False,

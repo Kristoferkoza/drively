@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db.models import Sum
 
 from .common import (
@@ -12,39 +14,39 @@ class SchoolStudentAdditionalHourBalanceSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     serviceName = serializers.CharField()
     status = serializers.CharField()
-    purchasedUnits = serializers.IntegerField(min_value=0)
-    usedUnits = serializers.IntegerField(min_value=0)
-    scheduledUnits = serializers.IntegerField(min_value=0)
-    availableUnits = serializers.IntegerField(min_value=0)
+    purchasedUnits = serializers.FloatField(min_value=0)
+    usedUnits = serializers.FloatField(min_value=0)
+    scheduledUnits = serializers.FloatField(min_value=0)
+    availableUnits = serializers.FloatField(min_value=0)
     unitLabel = serializers.CharField()
 
 
 class SchoolStudentPracticeBalanceSerializer(serializers.Serializer):
-    requiredUnits = serializers.IntegerField(min_value=0)
-    completedUnits = serializers.IntegerField(min_value=0)
-    scheduledUnits = serializers.IntegerField(min_value=0)
-    cancelledUnits = serializers.IntegerField(min_value=0)
-    noShowUnits = serializers.IntegerField(min_value=0)
-    remainingUnits = serializers.IntegerField(min_value=0)
-    remainingAfterScheduledUnits = serializers.IntegerField(min_value=0)
-    lateCancellationLostUnits = serializers.IntegerField(min_value=0)
+    requiredUnits = serializers.FloatField(min_value=0)
+    completedUnits = serializers.FloatField(min_value=0)
+    scheduledUnits = serializers.FloatField(min_value=0)
+    cancelledUnits = serializers.FloatField(min_value=0)
+    noShowUnits = serializers.FloatField(min_value=0)
+    remainingUnits = serializers.FloatField(min_value=0)
+    remainingAfterScheduledUnits = serializers.FloatField(min_value=0)
+    lateCancellationLostUnits = serializers.FloatField(min_value=0)
     completionPercent = serializers.IntegerField(min_value=0, max_value=100)
-    additionalPurchasedUnits = serializers.IntegerField(min_value=0)
-    additionalUsedUnits = serializers.IntegerField(min_value=0)
-    additionalScheduledUnits = serializers.IntegerField(min_value=0)
-    additionalAvailableUnits = serializers.IntegerField(min_value=0)
+    additionalPurchasedUnits = serializers.FloatField(min_value=0)
+    additionalUsedUnits = serializers.FloatField(min_value=0)
+    additionalScheduledUnits = serializers.FloatField(min_value=0)
+    additionalAvailableUnits = serializers.FloatField(min_value=0)
     additionalBalances = SchoolStudentAdditionalHourBalanceSerializer(many=True)
 
 
-def _sum_practice_units(queryset) -> int:
-    return queryset.aggregate(total=Sum("practice_units"))["total"] or 0
+def _sum_practice_units(queryset):
+    return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
 
 
 def _build_additional_balance_payload(balance) -> dict:
     scheduled_units = _sum_practice_units(
         balance.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
     )
-    available_units = max(balance.available_units - scheduled_units, 0)
+    available_units = max(balance.available_units - scheduled_units, Decimal("0.00"))
     return {
         "uuid": balance.uuid,
         "serviceName": balance.service.name,
@@ -70,8 +72,8 @@ def build_school_student_practice_balance(enrollment) -> dict:
     )
     required_units = enrollment.practice_required
     completed_units = min(enrollment.practice_done, required_units)
-    remaining_units = max(required_units - completed_units, 0)
-    remaining_after_scheduled_units = max(remaining_units - scheduled_units, 0)
+    remaining_units = max(required_units - completed_units, Decimal("0.00"))
+    remaining_after_scheduled_units = max(remaining_units - scheduled_units, Decimal("0.00"))
     completion_percent = 100 if required_units == 0 else round(
         min(completed_units, required_units) / required_units * 100
     )

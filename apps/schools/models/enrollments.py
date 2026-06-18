@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -82,10 +83,19 @@ class CourseEnrollment(models.Model):
     theory_required = models.PositiveSmallIntegerField(default=30)
     first_aid_done = models.PositiveSmallIntegerField(default=0)
     first_aid_required = models.PositiveSmallIntegerField(default=6)
-    practice_done = models.PositiveSmallIntegerField(default=0)
-    practice_required = models.PositiveSmallIntegerField(
-        default=30,
-        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    practice_done = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
+    practice_required = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("30.00"),
+        validators=[
+            MinValueValidator(Decimal("1.00")),
+            MaxValueValidator(Decimal("100.00")),
+        ],
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

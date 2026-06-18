@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -346,10 +347,19 @@ class DrivingHourBalance(models.Model):
         choices=DrivingHourBalanceStatus.choices,
         default=DrivingHourBalanceStatus.ACTIVE,
     )
-    purchased_units = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    purchased_units = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        validators=[
+            MinValueValidator(Decimal("1.00")),
+            MaxValueValidator(Decimal("100.00")),
+        ],
     )
-    used_units = models.PositiveSmallIntegerField(default=0)
+    used_units = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
     unit_label = models.CharField(max_length=32, default="godz.")
     expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -386,11 +396,11 @@ class DrivingHourBalance(models.Model):
         return f"{self.service.name} - {self.user} ({self.available_units}/{self.purchased_units})"
 
     @property
-    def available_units(self) -> int:
-        return max(self.purchased_units - self.used_units, 0)
+    def available_units(self):
+        return max(self.purchased_units - self.used_units, Decimal("0.00"))
 
-    def consume_units(self, units: int) -> None:
-        if units < 1:
+    def consume_units(self, units) -> None:
+        if units <= 0:
             raise ValidationError("Liczba wykorzystywanych godzin musi być dodatnia.")
         if self.status != DrivingHourBalanceStatus.ACTIVE:
             raise ValidationError("Saldo godzin jazdy nie jest aktywne.")

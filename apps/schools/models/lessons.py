@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -56,9 +57,14 @@ class DrivingLesson(models.Model):
     )
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
-    practice_units = models.PositiveSmallIntegerField(
-        default=1,
-        validators=[MinValueValidator(1), MaxValueValidator(10)],
+    practice_units = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("1.00"),
+        validators=[
+            MinValueValidator(Decimal("0.25")),
+            MaxValueValidator(Decimal("10.00")),
+        ],
     )
     topic = models.CharField(
         max_length=32,

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -63,7 +65,7 @@ def get_scheduled_driving_hour_units(balance, *, excluded_lesson=None):
     queryset = balance.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
     if excluded_lesson is not None and excluded_lesson.pk:
         queryset = queryset.exclude(pk=excluded_lesson.pk)
-    return queryset.aggregate(total=Sum("practice_units"))["total"] or 0
+    return queryset.aggregate(total=Sum("practice_units"))["total"] or Decimal("0.00")
 
 
 def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
@@ -73,8 +75,17 @@ def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
             balance,
             excluded_lesson=excluded_lesson,
         ),
-        0,
+        Decimal("0.00"),
     )
+
+
+def calculate_practice_units_from_time_range(starts_at, ends_at):
+    duration_seconds = Decimal(str((ends_at - starts_at).total_seconds()))
+    return (duration_seconds / Decimal("3600")).quantize(Decimal("0.01"))
+
+
+def format_practice_units(value):
+    return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
 def create_lesson_notification(lesson, notification_type, title, message):
@@ -237,7 +248,7 @@ def validate_driving_hour_balance_capacity(
             {
                 "practiceUnits": (
                     "Saldo godzin jazdy nie wystarcza na zaplanowanie lekcji. "
-                    f"Dostępne do zaplanowania: {bookable_units}."
+                    f"Dostępne do zaplanowania: {format_practice_units(bookable_units)}."
                 )
             }
         )
@@ -286,12 +297,6 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         "endsAt",
         lesson,
         lambda item: item.ends_at,
-    )
-    practice_units = get_schedule_payload_value(
-        data,
-        "practiceUnits",
-        lesson,
-        lambda item: item.practice_units,
     )
     topic = get_schedule_payload_value(
         data,
@@ -388,7 +393,7 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
             }
         )
 
-    practice_units = practice_units or 1
+    practice_units = calculate_practice_units_from_time_range(starts_at, ends_at)
     validate_driving_hour_balance_capacity(
         balance=driving_hour_balance,
         practice_units=practice_units,
