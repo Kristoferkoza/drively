@@ -8,6 +8,7 @@ import { announcementsPreviewSchema } from '../(announcement)/lib/schemas';
 import { monthlyIncomeSchema } from '../(finances)/lib/schemas';
 import { staffStatsSchema } from '../(staff)/lib/schemas';
 import {
+    firstLessonPlanningStudentSchema,
     instructorDashboardStudentSchema,
     studentsCardStatsSchema,
 } from '../(students)/lib/schemas';
@@ -37,6 +38,7 @@ export const schoolDashboardSchema = z.object({
     myTodayLessons: drivingLessonsSchema,
     myPendingLessons: drivingLessonsSchema,
     myStudents: z.array(instructorDashboardStudentSchema),
+    studentsWithoutFirstLesson: z.array(firstLessonPlanningStudentSchema),
     announcements: announcementsPreviewSchema,
     students: studentsCardStatsSchema,
     staff: staffStatsSchema,

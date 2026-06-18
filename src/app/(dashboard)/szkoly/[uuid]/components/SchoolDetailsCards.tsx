@@ -3,6 +3,7 @@ import { canAccessSchoolSection } from '@/lib/work-permissions';
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
 import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
+import { FirstLessonPlanningCard } from '../(first-lesson-planning)/components/FirstLessonPlanningCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
 import { MyPendingLessonsCard } from '../(my-pending-lessons)/components/MyPendingLessonsCard';
 import { MyStudentsCard } from '../(my-students)/components/MyStudentsCard';
@@ -39,6 +40,10 @@ export const SchoolDetailsCards = ({
     const showCoursesAndPricing = canAccessSchoolSection(p, 'pricing');
     const showReviews = canAccessSchoolSection(p, 'reviews');
     const showReports = canAccessSchoolSection(p, 'reports');
+    const showFirstLessonPlanning =
+        showStudents &&
+        showUpcomingLessons &&
+        (p.canManageLessons || p.canManageStudents);
 
     return (
         <section className="flex flex-col gap-4 md:gap-5">
@@ -62,6 +67,13 @@ export const SchoolDetailsCards = ({
                         students={dashboard.myStudents}
                     />
                 </>
+            )}
+
+            {showFirstLessonPlanning && (
+                <FirstLessonPlanningCard
+                    schoolUuid={schoolDetails.uuid}
+                    students={dashboard.studentsWithoutFirstLesson}
+                />
             )}
 
             {showUpcomingLessons && (

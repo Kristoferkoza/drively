@@ -29,3 +29,21 @@ export const instructorDashboardStudentSchema = z.object({
 export type InstructorDashboardStudent = z.infer<
     typeof instructorDashboardStudentSchema
 >;
+
+export const firstLessonPlanningStudentSchema = z.object({
+    uuid: z.uuid(),
+    studentUuid: z.uuid(),
+    fullName: z.string(),
+    phoneNumber: z.string(),
+    category: z.string(),
+    courseLabel: z.string(),
+    startedAt: dateSchema,
+    assignedInstructorUuid: z.uuid(),
+    assignedInstructorName: z.string(),
+    assignedInstructorAt: dateTimeSchema.nullable(),
+    daysSinceInstructorAssigned: z.int().nonnegative(),
+});
+
+export type FirstLessonPlanningStudent = z.infer<
+    typeof firstLessonPlanningStudentSchema
+>;
