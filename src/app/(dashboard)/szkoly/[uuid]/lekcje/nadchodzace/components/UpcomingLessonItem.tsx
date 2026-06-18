@@ -127,7 +127,7 @@ export const UpcomingLessonItem = ({
                         icon={Car}
                         size="xs"
                         className="min-w-0 max-w-full"
-                        textClassName="truncate"
+                        textClassName="truncate text-[11px]"
                         childrenAsText
                     >
                         {lesson.vehicleName}
@@ -136,7 +136,7 @@ export const UpcomingLessonItem = ({
                         icon={User}
                         size="xs"
                         className="min-w-0 max-w-full"
-                        textClassName="truncate"
+                        textClassName="truncate text-[11px]"
                         childrenAsText
                     >
                         {lesson.instructorName}
@@ -145,7 +145,7 @@ export const UpcomingLessonItem = ({
                         icon={BookOpen}
                         size="xs"
                         className="min-w-0 max-w-full"
-                        textClassName="truncate"
+                        textClassName="truncate text-[11px]"
                         childrenAsText
                     >
                         {lesson.topicLabel}
@@ -155,7 +155,7 @@ export const UpcomingLessonItem = ({
                             icon={MapPin}
                             size="xs"
                             className="min-w-0 max-w-full"
-                            textClassName="truncate"
+                            textClassName="truncate text-[11px]"
                             childrenAsText
                         >
                             {lesson.startLocation}
@@ -166,7 +166,7 @@ export const UpcomingLessonItem = ({
                             icon={PackageCheck}
                             size="xs"
                             className="min-w-0 max-w-full"
-                            textClassName="truncate"
+                            textClassName="truncate text-[11px]"
                             childrenAsText
                         >
                             {lesson.serviceName || 'Jazdy doszkalające'}

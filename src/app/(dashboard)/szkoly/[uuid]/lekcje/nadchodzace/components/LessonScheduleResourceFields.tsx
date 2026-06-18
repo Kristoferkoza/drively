@@ -52,7 +52,6 @@ export const LessonScheduleResourceFields = ({
                     <LessonScheduleReadOnlyField
                         label="Instruktor"
                         value={lesson.instructorName}
-                        description="Zmiana instruktora jest dostępna z karty kursanta."
                     />
                 </>
             ) : (

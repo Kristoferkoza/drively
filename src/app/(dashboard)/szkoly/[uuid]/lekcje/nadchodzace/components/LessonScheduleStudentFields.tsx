@@ -51,7 +51,6 @@ export const LessonScheduleStudentFields = ({
                     label="Kursant"
                     value={lesson.studentName}
                     description={getReadOnlyLessonSourceDescription(lesson)}
-                    className="sm:col-span-2"
                 />
             </>
         ) : (
@@ -60,7 +59,6 @@ export const LessonScheduleStudentFields = ({
                 name="lessonSourceKey"
                 label="Kursant lub saldo godzin"
                 description="Wybierz aktywny kurs albo kupione saldo jazd doszkalających."
-                className="sm:col-span-2"
                 options={getLessonSourceSelectOptions(options, lesson)}
                 showClearOption={false}
             />

@@ -17,10 +17,30 @@ import type { LessonScheduleFormInput } from '../../lib/schemas';
 const DEFAULT_LESSON_CATEGORY: LicenseCategoryCode = 'B';
 const DEFAULT_LESSON_START_TIME = '10:00';
 const DEFAULT_LESSON_DURATION_MINUTES = 90;
-const DEFAULT_LESSON_PRACTICE_UNITS = 1;
 const DEFAULT_LESSON_TOPIC: DrivingLessonTopic = 'GENERAL';
 
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
+
+const parseTimeToMinutes = (time: string): number => {
+    const [hoursRaw, minutesRaw] = time.split(':');
+    const hours = Number(hoursRaw);
+    const minutes = Number(minutesRaw);
+
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
+        return DEFAULT_LESSON_DURATION_MINUTES;
+    }
+
+    return hours * 60 + minutes;
+};
+
+const getLessonDurationMinutes = (lesson: DrivingLesson): number => {
+    const startMinutes = parseTimeToMinutes(lesson.startTime);
+    const endMinutes = parseTimeToMinutes(lesson.endTime);
+
+    if (endMinutes <= startMinutes) return DEFAULT_LESSON_DURATION_MINUTES;
+
+    return endMinutes - startMinutes;
+};
 
 export const getLessonSourceCategory = (
     options: LessonSchedulingOptions,
@@ -118,8 +138,9 @@ export const getDefaultLessonScheduleValues = (
         startTime: lesson
             ? formatTimeInputValue(lesson.startTime)
             : DEFAULT_LESSON_START_TIME,
-        durationMinutes: DEFAULT_LESSON_DURATION_MINUTES,
-        practiceUnits: lesson?.practiceUnits ?? DEFAULT_LESSON_PRACTICE_UNITS,
+        durationMinutes: lesson
+            ? getLessonDurationMinutes(lesson)
+            : DEFAULT_LESSON_DURATION_MINUTES,
         topic: lesson?.topic ?? DEFAULT_LESSON_TOPIC,
         startLocation: lesson?.startLocation ?? '',
         startLocationNote: lesson?.startLocationNote ?? '',

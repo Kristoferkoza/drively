@@ -17,7 +17,6 @@ interface LessonPayload {
     category: string;
     startsAt: string;
     endsAt: string;
-    practiceUnits: number;
     topic: string;
     startLocation: string;
     startLocationNote: string;
@@ -50,7 +49,6 @@ const getLessonScheduleFormInput = (formData: FormData) => {
         lessonDate: getStringValue(formData, 'lessonDate'),
         startTime: getStringValue(formData, 'startTime'),
         durationMinutes: getStringValue(formData, 'durationMinutes'),
-        practiceUnits: getStringValue(formData, 'practiceUnits'),
         topic: getStringValue(formData, 'topic'),
         startLocation: getStringValue(formData, 'startLocation'),
         startLocationNote: getStringValue(formData, 'startLocationNote'),
@@ -75,7 +73,6 @@ const buildLessonPayload = (
         category: input.category,
         startsAt: dateTimes.startsAt,
         endsAt: dateTimes.endsAt,
-        practiceUnits: input.practiceUnits,
         topic: input.topic,
         startLocation: input.startLocation,
         startLocationNote: input.startLocationNote,

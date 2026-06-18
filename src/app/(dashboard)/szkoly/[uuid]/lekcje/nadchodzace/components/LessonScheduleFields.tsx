@@ -156,17 +156,6 @@ export const LessonScheduleFields = ({
                     required
                 />
 
-                <InputFormField
-                    control={form.control}
-                    name="practiceUnits"
-                    label="Jednostki praktyki"
-                    type="number"
-                    min={1}
-                    max={10}
-                    step={1}
-                    required
-                />
-
                 <SingleSelectFormField
                     control={form.control}
                     name="topic"

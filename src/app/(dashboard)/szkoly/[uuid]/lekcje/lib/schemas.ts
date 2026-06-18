@@ -53,12 +53,6 @@ const durationMinutesSchema = z.coerce
     .min(30, { error: 'Jazda musi trwać przynajmniej 30 minut.' })
     .max(240, { error: 'Jazda może trwać maksymalnie 240 minut.' });
 
-const practiceUnitsSchema = z.coerce
-    .number()
-    .int({ error: 'Liczba jednostek musi być liczbą całkowitą.' })
-    .min(1, { error: 'Podaj przynajmniej jedną jednostkę praktyki.' })
-    .max(10, { error: 'Jedna lekcja może mieć maksymalnie 10 jednostek.' });
-
 const padTimePart = (value: number): string =>
     value.toString().padStart(2, '0');
 
@@ -108,7 +102,6 @@ export const lessonScheduleSchema = z
         lessonDate: lessonDateSchema,
         startTime: timeInputSchema,
         durationMinutes: durationMinutesSchema,
-        practiceUnits: practiceUnitsSchema,
         topic: drivingLessonTopicSchema,
         startLocation: z
             .string()

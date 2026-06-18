@@ -78,7 +78,7 @@ export const LessonScheduleDialog = ({
             vehicleUuid: 'vehicleUuid',
             startsAt: 'lessonDate',
             endsAt: 'durationMinutes',
-            practiceUnits: 'practiceUnits',
+            practiceUnits: 'durationMinutes',
             topic: 'topic',
         });
     }, [form, state.fieldErrors]);
@@ -110,8 +110,9 @@ export const LessonScheduleDialog = ({
                         {lesson ? 'Zmień termin jazdy' : 'Zaplanuj jazdę'}
                     </DialogTitle>
                     <DialogDescription>
-                        Wybierz kursanta, instruktora, pojazd i termin. Backend
-                        sprawdzi konflikty kursanta, instruktora oraz pojazdu.
+                        {lesson
+                            ? 'Zmień termin, pojazd, temat albo lokalizację jazdy. Kursant i instruktor pozostają przypisani do tej lekcji.'
+                            : 'Wybierz kursanta, instruktora, pojazd i termin. Liczba godzin praktyki zostanie wyliczona z czasu trwania jazdy.'}
                     </DialogDescription>
                 </DialogHeader>
 

@@ -13,18 +13,11 @@ export const LessonScheduleReadOnlyField = ({
     description,
     className,
 }: LessonScheduleReadOnlyFieldProps) => (
-    <div
-        className={cn(
-            'border-input bg-muted/40 rounded-md border px-4 py-3',
-            className,
-        )}
-    >
-        <p className="text-muted-foreground text-xs font-bold uppercase tracking-wide">
-            {label}
-        </p>
-        <p className="mt-1 truncate text-sm font-bold">{value}</p>
+    <div className={cn('min-w-0', className)}>
+        <p className="text-sm font-bold">{label}</p>
+        <p className="mt-3 truncate text-base">{value}</p>
         {description ? (
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="text-muted-foreground mt-2 truncate text-sm">
                 {description}
             </p>
         ) : null}

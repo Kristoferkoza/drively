@@ -63,7 +63,7 @@ export const drivingLessonSchema = z.object({
     serviceName: z.string().default(''),
     instructorUuid: z.uuid().nullable().optional(),
     vehicleUuid: z.uuid().nullable().optional(),
-    practiceUnits: z.number().int().min(1).default(1),
+    practiceUnits: z.number().min(0).default(1),
     topic: drivingLessonTopicSchema,
     topicLabel: z.string().min(1),
     startLocation: z.string().default(''),
