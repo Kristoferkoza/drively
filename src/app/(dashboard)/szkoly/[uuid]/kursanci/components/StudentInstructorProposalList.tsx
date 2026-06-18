@@ -88,7 +88,10 @@ export const StudentInstructorProposalList = ({
                         {proposal.message && <p>{proposal.message}</p>}
                         {proposal.responseNote && (
                             <p className="text-muted-foreground">
-                                Odpowiedź: {proposal.responseNote}
+                                {proposal.status === 'EXPIRED'
+                                    ? 'Zamknięcie'
+                                    : 'Odpowiedź'}
+                                : {proposal.responseNote}
                             </p>
                         )}
                         <p className="text-muted-foreground">
@@ -98,7 +101,7 @@ export const StudentInstructorProposalList = ({
                             )}
                         </p>
 
-                        {canManageInstructor && proposal.status === 'PENDING' && (
+                        {canManageInstructor && proposal.isActive && (
                             <StudentInstructorProposalCancelForm
                                 schoolUuid={schoolUuid}
                                 courseUuid={courseUuid}

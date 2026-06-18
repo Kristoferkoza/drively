@@ -36,7 +36,7 @@ export const StudentInstructorCard = ({
     canManageInstructor = false,
 }: StudentInstructorCardProps) => {
     const hasPendingProposal = assignmentProposals.some(
-        (proposal) => proposal.status === 'PENDING',
+        (proposal) => proposal.isActive,
     );
 
     return (

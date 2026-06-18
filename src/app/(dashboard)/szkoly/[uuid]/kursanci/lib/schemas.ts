@@ -52,6 +52,7 @@ const instructorAssignmentHistoryActionSchema = z.enum([
     'PROPOSAL_CANCELLED',
     'PROPOSAL_ACCEPTED',
     'PROPOSAL_DECLINED',
+    'PROPOSAL_EXPIRED',
 ]);
 
 const studentInstructorAssignmentHistorySchema = z.object({
@@ -99,6 +100,7 @@ const studentInstructorAssignmentProposalSchema = z.object({
     respondedAt: dateTimeSchema.nullable(),
     createdByName: z.string(),
     createdAt: dateTimeSchema,
+    isActive: z.boolean(),
 });
 
 export const studentInstructorOptionSchema = z.object({

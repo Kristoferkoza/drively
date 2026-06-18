@@ -51,6 +51,7 @@ export const instructorAssignmentProposalSchema = z.object({
     respondedAt: dateTimeSchema.nullable(),
     createdByName: z.string(),
     createdAt: dateTimeSchema,
+    isActive: z.boolean(),
 });
 
 export const myCourseInstructorProposalResponseSchema = z

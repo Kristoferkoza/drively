@@ -14,6 +14,7 @@ const instructorAssignmentHistoryActionLabels = {
     PROPOSAL_CANCELLED: 'Anulowano',
     PROPOSAL_ACCEPTED: 'Akceptacja',
     PROPOSAL_DECLINED: 'Odrzucenie',
+    PROPOSAL_EXPIRED: 'Wygasła',
 } as const satisfies Record<StudentInstructorAssignmentHistory['action'], string>;
 
 interface StudentInstructorHistoryListProps {
@@ -49,6 +50,9 @@ const getHistoryTitle = ({
     }
     if (action === 'PROPOSAL_DECLINED') {
         return `Odrzucono propozycję: ${getInstructorName(assignedInstructorName)}`;
+    }
+    if (action === 'PROPOSAL_EXPIRED') {
+        return `Wygasła propozycja: ${getInstructorName(assignedInstructorName)}`;
     }
     return 'Zaktualizowano notatkę przypisania';
 };

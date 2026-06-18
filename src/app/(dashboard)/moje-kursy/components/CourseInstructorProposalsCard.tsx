@@ -89,11 +89,14 @@ export const CourseInstructorProposalsCard = ({
                         {proposal.message && <p>{proposal.message}</p>}
                         {proposal.responseNote && (
                             <p className="text-muted-foreground">
-                                Twoja odpowiedź: {proposal.responseNote}
+                                {proposal.status === 'EXPIRED'
+                                    ? 'Status'
+                                    : 'Twoja odpowiedź'}
+                                : {proposal.responseNote}
                             </p>
                         )}
 
-                        {proposal.status === 'PENDING' ? (
+                        {proposal.isActive ? (
                             <div className="grid gap-2 sm:grid-cols-2">
                                 <CourseInstructorProposalResponseForm
                                     courseUuid={courseUuid}
@@ -113,7 +116,9 @@ export const CourseInstructorProposalsCard = ({
                                 icon={MessageSquare}
                                 className="text-muted-foreground gap-2"
                             >
-                                {proposal.respondedAt ? (
+                                {proposal.status === 'EXPIRED' ? (
+                                    'Propozycja wygasła po upływie terminu.'
+                                ) : proposal.respondedAt ? (
                                     <>
                                         Odpowiedź zapisana{' '}
                                         <DateTime date={proposal.respondedAt} />

@@ -42,7 +42,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
     const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = formatCourseTitle(course);
     const hasPendingInstructorProposal = course.instructorAssignmentProposals.some(
-        (proposal) => proposal.status === 'PENDING',
+        (proposal) => proposal.isActive,
     );
     const contactHref = course.school.email
         ? `mailto:${course.school.email}`
