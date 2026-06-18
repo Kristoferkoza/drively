@@ -220,6 +220,38 @@ export const schoolStudentsResponseSchema = z.object({
     totalCount: z.number().int().min(0),
 });
 
+const waitingInstructorFormalitiesSchema = z.object({
+    status: z.enum(['READY', 'MISSING_DOCUMENTS', 'NEEDS_CORRECTION']),
+    label: z.string(),
+    missingCount: z.number().int().min(0),
+    acceptedCount: z.number().int().min(0),
+    requiredCount: z.number().int().min(0),
+});
+
+const waitingInstructorActiveProposalSchema = z.object({
+    uuid: z.uuid(),
+    proposedInstructorName: z.string(),
+    reason: instructorAssignmentProposalReasonSchema,
+    reasonLabel: z.string(),
+    expiresAt: dateTimeSchema,
+    createdAt: dateTimeSchema,
+});
+
+export const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({
+    waitingSince: dateSchema,
+    waitingDays: z.number().int().min(0),
+    preferredInstructorName: z.string(),
+    waitingForLabel: z.string(),
+    formalities: waitingInstructorFormalitiesSchema,
+    activeProposal: waitingInstructorActiveProposalSchema.nullable(),
+    actionHint: z.string(),
+});
+
+export const schoolWaitingInstructorStudentsResponseSchema = z.object({
+    items: z.array(schoolWaitingInstructorStudentSchema),
+    totalCount: z.number().int().min(0),
+});
+
 export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     documents: z.array(courseDocumentSchema),
     payments: z.array(studentPaymentDetailSchema),
@@ -242,12 +274,21 @@ export const rawSchoolStudentsResponseSchema = createRawSchema(
 export const rawSchoolStudentDetailSchema = createRawSchema(
     schoolStudentDetailSchema,
 );
+export const rawSchoolWaitingInstructorStudentsResponseSchema = createRawSchema(
+    schoolWaitingInstructorStudentsResponseSchema,
+);
 
 export type SchoolStudent = z.infer<typeof schoolStudentSchema>;
 export type SchoolStudentsResponse = z.infer<
     typeof schoolStudentsResponseSchema
 >;
 export type SchoolStudentDetail = z.infer<typeof schoolStudentDetailSchema>;
+export type SchoolWaitingInstructorStudent = z.infer<
+    typeof schoolWaitingInstructorStudentSchema
+>;
+export type SchoolWaitingInstructorStudentsResponse = z.infer<
+    typeof schoolWaitingInstructorStudentsResponseSchema
+>;
 export type CourseProgressSection = z.infer<typeof courseProgressSectionSchema>;
 
 export const rawStudentInstructorOptionsResponseSchema = createRawSchema(

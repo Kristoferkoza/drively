@@ -1,7 +1,10 @@
-import { Users } from 'lucide-react';
+import Link from 'next/link';
+
+import { Clock, Users } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Button } from '@/components/ui/button';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { schoolRoutes } from '@/lib/routes';
@@ -61,7 +64,18 @@ export default async function StudentsPage({
                     schoolUuid: uuid,
                 })}
                 backLinkText="Wróć do strony głównej"
-            />
+            >
+                <Button variant="outline" size="sm" asChild>
+                    <Link
+                        href={schoolRoutes.studentsWaitingInstructor.format({
+                            schoolUuid: uuid,
+                        })}
+                    >
+                        <Clock className="size-4" aria-hidden="true" />
+                        Kolejka do instruktora
+                    </Link>
+                </Button>
+            </DashboardHeader>
 
             <StudentsSummaryCards
                 students={students.items}

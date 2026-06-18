@@ -94,6 +94,22 @@ The list response is validated by `rawSchoolStudentsResponseSchema`:
 
 `StudentsSummaryCards` renders high-level counters from the current page payload and `StudentsList` renders URL-backed filters, `StaticTable` columns and shared pagination.
 
+## Waiting instructor queue
+
+The waiting queue page lives under:
+
+```text
+/szkoly/{school_uuid}/kursanci/oczekujacy
+```
+
+Backend endpoint:
+
+```text
+GET /api/v1/schools/memberships/{school_uuid}/students/waiting-instructor/
+```
+
+The page shows active course enrollments without a factual assigned instructor. Each row includes the student, category, waiting days, preferred instructor, formalities summary, payment status, active instructor proposal if present and a link to the `Instruktor` tab on the student card. The route uses shared pagination params and validates the response with `rawSchoolWaitingInstructorStudentsResponseSchema`.
+
 ## Student course card data
 
 A list item contains the course enrollment summary, not just the user profile:
