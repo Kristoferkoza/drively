@@ -218,6 +218,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
         "today-student@example.com",
         first_name="Kasia",
         last_name="Kursantka",
+        phone="+48 501 222 333",
     )
     school = create_school("OSK Dzisiaj")
     category = get_category("B")
@@ -285,6 +286,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert len(response.data["myTodayLessons"]) == 1
     today_lesson = response.data["myTodayLessons"][0]
     assert today_lesson["studentName"] == "Kasia Kursantka"
+    assert today_lesson["studentPhone"] == "+48 501 222 333"
     assert today_lesson["startTime"] == "12:00:00"
     assert today_lesson["canComplete"] is True
     assert today_lesson["canMarkNoShow"] is True

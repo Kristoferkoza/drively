@@ -13,6 +13,7 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     endTime = serializers.SerializerMethodField()
     studentName = serializers.SerializerMethodField()
     studentEmail = serializers.SerializerMethodField()
+    studentPhone = serializers.SerializerMethodField()
     instructorName = serializers.SerializerMethodField()
     vehicleName = serializers.SerializerMethodField()
     category = serializers.CharField(source="category.code")
@@ -54,6 +55,7 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "endTime",
             "studentName",
             "studentEmail",
+            "studentPhone",
             "instructorName",
             "vehicleName",
             "category",
@@ -110,6 +112,10 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     def get_studentEmail(self, lesson):
         student = lesson.get_student()
         return student.email if student is not None else ""
+
+    def get_studentPhone(self, lesson):
+        student = lesson.get_student()
+        return student.phone if student is not None else ""
 
     def get_instructorName(self, lesson):
         if lesson.instructor_id:
