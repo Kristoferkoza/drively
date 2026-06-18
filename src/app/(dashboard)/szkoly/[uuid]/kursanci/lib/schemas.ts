@@ -256,6 +256,7 @@ const waitingInstructorActiveProposalSchema = z.object({
 });
 
 export const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({
+    preferredInstructorUuid: z.uuid().nullable(),
     waitingSince: dateSchema,
     waitingDays: z.number().int().min(0),
     waitEstimate: studentWaitEstimateSchema,
@@ -266,7 +267,15 @@ export const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({
     actionHint: z.string(),
 });
 
-export const schoolWaitingInstructorStudentsResponseSchema = z.object({
+const schoolPreferredInstructorQueueInstructorSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string(),
+    categories: z.array(z.string()),
+    isActive: z.boolean(),
+});
+
+export const schoolPreferredInstructorQueueResponseSchema = z.object({
+    instructor: schoolPreferredInstructorQueueInstructorSchema,
     items: z.array(schoolWaitingInstructorStudentSchema),
     totalCount: z.number().int().min(0),
 });
@@ -297,6 +306,9 @@ export const rawSchoolStudentDetailSchema = createRawSchema(
 export const rawSchoolWaitingInstructorStudentsResponseSchema = createRawSchema(
     schoolWaitingInstructorStudentsResponseSchema,
 );
+export const rawSchoolPreferredInstructorQueueResponseSchema = createRawSchema(
+    schoolPreferredInstructorQueueResponseSchema,
+);
 
 export type SchoolStudent = z.infer<typeof schoolStudentSchema>;
 export type SchoolStudentsResponse = z.infer<
@@ -308,6 +320,9 @@ export type SchoolWaitingInstructorStudent = z.infer<
 >;
 export type SchoolWaitingInstructorStudentsResponse = z.infer<
     typeof schoolWaitingInstructorStudentsResponseSchema
+>;
+export type SchoolPreferredInstructorQueueResponse = z.infer<
+    typeof schoolPreferredInstructorQueueResponseSchema
 >;
 export type CourseProgressSection = z.infer<typeof courseProgressSectionSchema>;
 

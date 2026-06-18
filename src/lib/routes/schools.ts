@@ -26,6 +26,9 @@ export const schoolRoutes = {
     studentsWaitingInstructor: routePath(
         '/szkoly/{schoolUuid}/kursanci/oczekujacy',
     ),
+    preferredInstructorQueue: routePath(
+        '/szkoly/{schoolUuid}/kursanci/instruktorzy/{instructorUuid}/kolejka',
+    ),
     student: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}'),
     studentTab: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}/{tab}'),
     staff: routePath('/szkoly/{schoolUuid}/pracownicy'),

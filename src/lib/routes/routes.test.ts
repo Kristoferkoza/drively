@@ -33,6 +33,13 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/kursanci/oczekujacy',
         );
         assert.equal(
+            schoolRoutes.preferredInstructorQueue.format({
+                schoolUuid: 'school-uuid',
+                instructorUuid: 'instructor uuid',
+            }),
+            '/szkoly/school-uuid/kursanci/instruktorzy/instructor%20uuid/kolejka',
+        );
+        assert.equal(
             schoolRoutes.staffRequests.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/pracownicy/oczekujacy',
         );

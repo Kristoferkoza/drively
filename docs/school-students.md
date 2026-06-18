@@ -288,3 +288,8 @@ Keep write actions in the owning modules and revalidate the student details page
 - Keep license category filters backend-backed.
 - Keep course-readiness schemas shared between list/detail UI and server actions.
 - Do not add student-detail mutations for records owned by lessons, exams, documents or payments unless the backend exposes a dedicated student-context endpoint.
+
+
+## Kolejka preferowanego instruktora
+
+Widok `/szkoly/{schoolUuid}/kursanci/instruktorzy/{instructorUuid}/kolejka` pokazuje kursantów oczekujących na konkretnego preferowanego instruktora. Jest dostępny z ogólnej kolejki do instruktora oraz z zakładki `Instruktor` na karcie kursanta, jeśli kursant wskazał preferencję i nadal nie ma faktycznie przypisanego instruktora. Widok używa wspólnych metryk, tabeli i paginacji z kolejką ogólną.

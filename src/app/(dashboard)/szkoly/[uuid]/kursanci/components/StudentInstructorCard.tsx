@@ -1,9 +1,13 @@
+import Link from 'next/link';
+
 import { Clock, Phone, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import { schoolRoutes } from '@/lib/routes';
 
 import type {
     SchoolStudentDetail,
@@ -16,7 +20,6 @@ import { StudentInstructorAssignmentForm } from './StudentInstructorAssignmentFo
 import { StudentInstructorHistoryList } from './StudentInstructorHistoryList';
 import { StudentInstructorProposalForm } from './StudentInstructorProposalForm';
 import { StudentInstructorProposalList } from './StudentInstructorProposalList';
-
 
 const getWaitEstimateBadgeVariant = (
     level: StudentWaitEstimate['level'],
@@ -118,6 +121,22 @@ export const StudentInstructorCard = ({
                             </span>
                         )}
                     </div>
+                    {instructor.preferred.uuid && !instructor.assigned && (
+                        <Button variant="outline" size="sm" asChild>
+                            <Link
+                                href={schoolRoutes.preferredInstructorQueue.format({
+                                    schoolUuid,
+                                    instructorUuid: instructor.preferred.uuid,
+                                })}
+                            >
+                                <Clock
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                Zobacz kolejkę instruktora
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 {instructor.phone && (

@@ -21,6 +21,10 @@ interface WaitingInstructorQueueProps {
     schoolUuid: string;
     students: SchoolWaitingInstructorStudent[];
     totalCount: number;
+    title?: string;
+    description?: string;
+    backLinkHref?: string;
+    backLinkLabel?: string;
 }
 
 const getFormalitiesBadgeVariant = (
@@ -97,7 +101,19 @@ const getWaitingInstructorColumns = (schoolUuid: string) => [
         header: 'Preferencja',
         cell: (row) => (
             <div className="space-y-1">
-                <div>{row.preferredInstructorName || 'Dowolny instruktor'}</div>
+                {row.preferredInstructorUuid ? (
+                    <Link
+                        href={schoolRoutes.preferredInstructorQueue.format({
+                            schoolUuid,
+                            instructorUuid: row.preferredInstructorUuid,
+                        })}
+                        className="font-bold hover:underline"
+                    >
+                        {row.preferredInstructorName}
+                    </Link>
+                ) : (
+                    <div>Dowolny instruktor</div>
+                )}
                 <div className="text-muted-foreground text-xs">
                     {row.waitingForLabel}
                 </div>
@@ -168,6 +184,10 @@ export const WaitingInstructorQueue = ({
     schoolUuid,
     students,
     totalCount,
+    title = 'Kolejka do instruktora',
+    description = 'Najstarsi oczekujący są na górze listy.',
+    backLinkHref = schoolRoutes.students.format({ schoolUuid }),
+    backLinkLabel = 'Wszyscy kursanci',
 }: WaitingInstructorQueueProps) => {
     const withPreference = students.filter(
         (student) => student.preferredInstructorName,
@@ -226,19 +246,15 @@ export const WaitingInstructorQueue = ({
             <Card>
                 <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle>Kolejka do instruktora</CardTitle>
+                        <CardTitle>{title}</CardTitle>
                         <p className="text-muted-foreground text-sm">
-                            Najstarsi oczekujący są na górze listy.
+                            {description}
                         </p>
                     </div>
                     <Button variant="outline" size="sm" asChild>
-                        <Link
-                            href={schoolRoutes.students.format({
-                                schoolUuid,
-                            })}
-                        >
+                        <Link href={backLinkHref}>
                             <Clock className="size-4" aria-hidden="true" />
-                            Wszyscy kursanci
+                            {backLinkLabel}
                         </Link>
                     </Button>
                 </CardHeader>

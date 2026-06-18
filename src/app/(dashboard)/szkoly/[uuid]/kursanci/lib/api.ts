@@ -9,10 +9,12 @@ import { api, query, queryRequired, type QueryParams } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    rawSchoolPreferredInstructorQueueResponseSchema,
     rawSchoolStudentDetailSchema,
     rawSchoolStudentsResponseSchema,
     rawSchoolWaitingInstructorStudentsResponseSchema,
     rawStudentInstructorOptionsResponseSchema,
+    type SchoolPreferredInstructorQueueResponse,
     type SchoolStudentDetail,
     type SchoolStudentsResponse,
     type SchoolWaitingInstructorStudentsResponse,
@@ -65,6 +67,21 @@ export const getSchoolStudentsWaitingInstructor = async (
             schoolUuid,
         }),
         rawSchoolWaitingInstructorStudentsResponseSchema,
+        { params: { limit: params.limit, offset: params.offset } },
+    );
+};
+
+export const getSchoolPreferredInstructorQueue = async (
+    schoolUuid: string,
+    instructorUuid: string,
+    params: Pick<SchoolStudentsParams, 'limit' | 'offset'>,
+): Promise<SchoolPreferredInstructorQueueResponse> => {
+    return queryRequired(
+        schoolsApiPaths.membershipStudentsPreferredInstructorQueue.format({
+            schoolUuid,
+            instructorUuid,
+        }),
+        rawSchoolPreferredInstructorQueueResponseSchema,
         { params: { limit: params.limit, offset: params.offset } },
     );
 };
