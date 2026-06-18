@@ -72,7 +72,10 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert enrollment.course_offer == offer
     assert enrollment.school == school
     assert enrollment.category == "B"
-    assert enrollment.instructor_name == "Anna Instruktor"
+    assert enrollment.preferred_instructor == instructor
+    assert enrollment.preferred_instructor_name == "Anna Instruktor"
+    assert enrollment.instructor_name == ""
+    assert enrollment.assigned_instructor is None
     assert enrollment.selected_service_addons == []
     assert enrollment.total_price == 3900
 

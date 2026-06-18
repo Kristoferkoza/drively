@@ -1,4 +1,5 @@
 from ..presenters.users import get_user_display_name
+from .enrollments.instructors import get_enrollment_instructor_payload
 from .common import (
     CourseEnrollment,
     CourseRequirementStatus,
@@ -54,11 +55,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         return get_user_display_name(enrollment.user)
 
     def get_instructor(self, enrollment):
-        return {
-            "name": enrollment.instructor_name or "Instruktor nieprzypisany",
-            "phone": enrollment.instructor_phone or None,
-            "assigned": bool(enrollment.instructor_name),
-        }
+        return get_enrollment_instructor_payload(enrollment)
 
     def get_progress(self, enrollment):
         return {
@@ -172,3 +169,41 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             ).order_by("-starts_at", "-id")[:10]
 
         return DrivingLessonSerializer(lessons, many=True).data
+
+
+class SchoolStudentInstructorOptionSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(source="user.uuid")
+    fullName = serializers.SerializerMethodField()
+    email = serializers.EmailField(source="user.email")
+    phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
+    categories = serializers.JSONField()
+    activeStudentsCount = serializers.IntegerField(source="active_students_count")
+
+    def get_fullName(self, membership):
+        return get_user_display_name(membership.user)
+
+
+class SchoolStudentInstructorPreferredSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(allow_null=True)
+    name = serializers.CharField(allow_blank=True)
+    selected = serializers.BooleanField()
+
+
+class SchoolStudentInstructorPayloadSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(allow_null=True)
+    name = serializers.CharField()
+    phone = serializers.CharField(allow_null=True, allow_blank=True)
+    assigned = serializers.BooleanField()
+    assignedAt = serializers.DateTimeField(allow_null=True)
+    preferred = SchoolStudentInstructorPreferredSerializer()
+    assignmentNote = serializers.CharField(allow_blank=True)
+
+
+class SchoolStudentInstructorOptionsResponseSerializer(serializers.Serializer):
+    current = SchoolStudentInstructorPayloadSerializer()
+    options = SchoolStudentInstructorOptionSerializer(many=True)
+
+
+class SchoolStudentInstructorAssignmentSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField(required=False, allow_null=True)
+    note = serializers.CharField(max_length=255, required=False, allow_blank=True)

@@ -25,6 +25,9 @@ def get_user_course_enrollments(user):
             "course_offer",
             "course_offer__category",
             "course_variant",
+            "preferred_instructor",
+            "assigned_instructor",
+            "assigned_instructor__user",
             "review",
             "review__category",
         )
@@ -58,6 +61,9 @@ def get_school_student_enrollments(school):
             "course_offer",
             "course_offer__category",
             "course_variant",
+            "preferred_instructor",
+            "assigned_instructor",
+            "assigned_instructor__user",
         )
         .annotate(
             scheduled_lessons_count=Count(
@@ -116,9 +122,11 @@ def apply_school_student_filters(queryset, request):
         "instruktor"
     )
     if instructor == "unassigned":
-        queryset = queryset.filter(instructor_name="")
+        queryset = queryset.filter(assigned_instructor__isnull=True, instructor_name="")
     elif instructor == "assigned":
-        queryset = queryset.exclude(instructor_name="")
+        queryset = queryset.filter(
+            Q(assigned_instructor__isnull=False) | ~Q(instructor_name="")
+        )
 
     payment_status = (
         request.query_params.get("paymentStatus")

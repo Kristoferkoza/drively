@@ -40,6 +40,23 @@ class CourseEnrollment(models.Model):
         choices=CourseEnrollmentStatus.choices,
         default=CourseEnrollmentStatus.ACTIVE,
     )
+    preferred_instructor = models.ForeignKey(
+        "schools.SchoolInstructor",
+        related_name="preferred_course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    preferred_instructor_name = models.CharField(max_length=255, blank=True)
+    assigned_instructor = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="assigned_course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    assigned_instructor_at = models.DateTimeField(null=True, blank=True)
+    instructor_assignment_note = models.CharField(max_length=255, blank=True)
     instructor_name = models.CharField(max_length=255, blank=True)
     instructor_phone = models.CharField(max_length=32, blank=True)
     selected_service_addons = models.JSONField(default=list, blank=True)
@@ -73,6 +90,10 @@ class CourseEnrollment(models.Model):
         indexes = [
             models.Index(fields=("user", "status")),
             models.Index(fields=("school", "status")),
+            models.Index(
+                fields=("school", "assigned_instructor", "status"),
+                name="course_enroll_assigned_idx",
+            ),
         ]
 
     def __str__(self) -> str:

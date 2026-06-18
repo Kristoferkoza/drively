@@ -11,7 +11,10 @@ from apps.schools.models import (
     DrivingLessonStatus,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -78,13 +81,18 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
     assert item["fullName"] == "Lena Kursantka"
     assert item["phoneNumber"] == "+48 500 100 200"
     assert item["instructor"] == {
+        "uuid": None,
         "name": "Adam Instruktor",
         "phone": "+48 111 222 333",
         "assigned": True,
+        "assignedAt": None,
+        "preferred": {"uuid": None, "name": "", "selected": False},
+        "assignmentNote": "",
     }
     assert item["progress"]["practice"] == {"done": 8, "required": 30}
     assert item["payment"]["status"] == "SUCCEEDED"
     assert item["lessons"]["completed"] == 1
+
 
 def test_school_students_list_supports_filters_and_pagination():
     manager = create_user("students-filter-manager@example.com")
@@ -150,6 +158,7 @@ def test_school_students_list_supports_filters_and_pagination():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(first_enrollment.uuid)
 
+
 def test_school_student_detail_returns_recent_lessons():
     manager = create_user("students-detail-manager@example.com")
     student = create_user("students-detail@example.com")
@@ -187,6 +196,104 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)
     assert response.data["recentLessons"][0]["uuid"] == str(lesson.uuid)
+
+
+def test_school_can_assign_instructor_to_student_course():
+    manager = create_user("students-assign-manager@example.com")
+    instructor_user = create_user(
+        "students-assign-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+        phone="+48 777 888 999",
+    )
+    student = create_user("students-assign-student@example.com")
+    school = create_school("OSK Przypisanie Instruktora")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "note": "Kursant czekał na wolny termin u preferowanego instruktora.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    enrollment.refresh_from_db()
+    assert enrollment.assigned_instructor == instructor
+    assert enrollment.assigned_instructor_at is not None
+    assert enrollment.instructor_name == "Adam Instruktor"
+    assert enrollment.instructor_phone == "+48 777 888 999"
+    assert enrollment.instructor_assignment_note == (
+        "Kursant czekał na wolny termin u preferowanego instruktora."
+    )
+    assert response.data["instructor"]["uuid"] == str(instructor.user.uuid)
+    assert response.data["instructor"]["name"] == "Adam Instruktor"
+    assert response.data["instructor"]["phone"] == "+48 777 888 999"
+    assert response.data["instructor"]["assigned"] is True
+
+
+def test_school_student_instructor_assignment_rejects_wrong_category():
+    manager = create_user("students-assign-category-manager@example.com")
+    instructor_user = create_user("students-assign-category-instructor@example.com")
+    student = create_user("students-assign-category-student@example.com")
+    school = create_school("OSK Przypisanie Kategorii")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["A"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
+        {"instructorUuid": str(instructor.user.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "kategorii kursu" in str(response.data["instructorUuid"])
+
 
 def test_school_students_require_student_view_permission():
     user = create_user("no-student-view@example.com")

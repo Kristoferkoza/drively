@@ -20,9 +20,17 @@ from ..serializers.readiness import (
 )
 from ..serializers.students import (
     SchoolStudentDetailSerializer,
+    SchoolStudentInstructorAssignmentSerializer,
+    SchoolStudentInstructorOptionsResponseSerializer,
     SchoolStudentListResponseSerializer,
 )
+from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
 from ..services.readiness import build_readiness_payload
+from ..services.student_instructors import (
+    assign_course_instructor,
+    get_assignable_instructor_or_error,
+    get_assignable_instructors,
+)
 from .memberships import get_school_student_management_membership, get_school_student_membership
 
 
@@ -83,6 +91,49 @@ class SchoolStudentDetailView(APIView):
         )
         serializer = SchoolStudentDetailSerializer(enrollment)
         return Response(serializer.data)
+
+
+class SchoolStudentInstructorAssignmentView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def _get_enrollment(self, school, enrollment_uuid):
+        return get_object_or_404(
+            get_school_student_enrollments(school),
+            uuid=enrollment_uuid,
+        )
+
+    def get(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = self._get_enrollment(membership.school, enrollment_uuid)
+        instructors = get_assignable_instructors(membership.school, enrollment.category)
+        serializer = SchoolStudentInstructorOptionsResponseSerializer(
+            {
+                "current": get_enrollment_instructor_payload(enrollment),
+                "options": instructors,
+            }
+        )
+        return Response(serializer.data)
+
+    def patch(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = self._get_enrollment(membership.school, enrollment_uuid)
+        serializer = SchoolStudentInstructorAssignmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        instructor = get_assignable_instructor_or_error(
+            membership.school,
+            serializer.validated_data.get("instructorUuid"),
+            enrollment.category,
+        )
+        assign_course_instructor(
+            enrollment,
+            instructor=instructor,
+            note=serializer.validated_data.get("note", ""),
+        )
+
+        refreshed = self._get_enrollment(membership.school, enrollment_uuid)
+        response_serializer = SchoolStudentDetailSerializer(refreshed)
+        return Response(response_serializer.data)
 
 
 class SchoolStudentReadinessView(APIView):

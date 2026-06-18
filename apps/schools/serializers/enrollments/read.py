@@ -7,6 +7,7 @@ from ..common import (
 )
 from ..exams import CourseExamSerializer
 from ..lessons import DrivingLessonSerializer
+from .instructors import get_enrollment_instructor_payload
 from ..reviews import SchoolReviewSerializer
 
 
@@ -98,10 +99,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         return DrivingLessonSerializer(lesson, context=self.context).data
 
     def get_instructor(self, enrollment):
-        return {
-            "name": enrollment.instructor_name or "Instruktor nieprzypisany",
-            "phone": enrollment.instructor_phone or None,
-        }
+        return get_enrollment_instructor_payload(enrollment)
 
     def get_payment(self, enrollment):
         payment = getattr(enrollment, "payment", None)
