@@ -194,6 +194,33 @@ const studentLessonStatsSchema = z.object({
     cancelled: z.number().int().min(0),
 });
 
+const studentAdditionalHourBalanceSchema = z.object({
+    uuid: z.uuid(),
+    serviceName: z.string(),
+    status: z.enum(['ACTIVE', 'USED_UP', 'CANCELLED']),
+    purchasedUnits: z.number().int().min(0),
+    usedUnits: z.number().int().min(0),
+    scheduledUnits: z.number().int().min(0),
+    availableUnits: z.number().int().min(0),
+    unitLabel: z.string(),
+});
+
+const studentPracticeBalanceSchema = z.object({
+    requiredUnits: z.number().int().min(0),
+    completedUnits: z.number().int().min(0),
+    scheduledUnits: z.number().int().min(0),
+    cancelledUnits: z.number().int().min(0),
+    remainingUnits: z.number().int().min(0),
+    remainingAfterScheduledUnits: z.number().int().min(0),
+    lateCancellationLostUnits: z.number().int().min(0),
+    completionPercent: z.number().int().min(0).max(100),
+    additionalPurchasedUnits: z.number().int().min(0),
+    additionalUsedUnits: z.number().int().min(0),
+    additionalScheduledUnits: z.number().int().min(0),
+    additionalAvailableUnits: z.number().int().min(0),
+    additionalBalances: z.array(studentAdditionalHourBalanceSchema),
+});
+
 export const schoolStudentSchema = z.object({
     uuid: z.uuid(),
     studentUuid: z.uuid(),
@@ -274,6 +301,11 @@ const schoolPreferredInstructorQueueInstructorSchema = z.object({
     isActive: z.boolean(),
 });
 
+export const schoolWaitingInstructorStudentsResponseSchema = z.object({
+    items: z.array(schoolWaitingInstructorStudentSchema),
+    totalCount: z.number().int().min(0),
+});
+
 export const schoolPreferredInstructorQueueResponseSchema = z.object({
     instructor: schoolPreferredInstructorQueueInstructorSchema,
     items: z.array(schoolWaitingInstructorStudentSchema),
@@ -295,6 +327,7 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     risks: z.array(studentRiskSchema),
     timeline: z.array(studentTimelineItemSchema),
     waitEstimate: studentWaitEstimateSchema,
+    practiceBalance: studentPracticeBalanceSchema,
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(
@@ -333,6 +366,9 @@ export const rawStudentInstructorOptionsResponseSchema = createRawSchema(
 export type StudentRisk = z.infer<typeof studentRiskSchema>;
 export type StudentTimelineItem = z.infer<typeof studentTimelineItemSchema>;
 export type StudentWaitEstimate = z.infer<typeof studentWaitEstimateSchema>;
+export type StudentPracticeBalance = z.infer<
+    typeof studentPracticeBalanceSchema
+>;
 export type StudentInstructorOption = z.infer<
     typeof studentInstructorOptionSchema
 >;

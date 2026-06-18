@@ -199,13 +199,14 @@ instructorAssignmentProposals
 risks
 timeline
 waitEstimate
+practiceBalance
 ```
 
 `StudentCourseDetails` is a composition component. It keeps the page-level layout and delegates detail sections to focused cards grouped by tab:
 
 - `podsumowanie`: `StudentCourseOverviewTiles`, `StudentCourseProgressCard`, `StudentRisksCard` and `StudentNotesCard`,
 - `instruktor`: `StudentInstructorCard` with current assignment, wait estimate, proposals, history and assignment forms,
-- `lekcje`: `StudentLessonSummaryCard` and `StudentCourseRecentLessonsCard`,
+- `lekcje`: `StudentLessonSummaryCard`, `StudentPracticeBalanceCard` and `StudentCourseRecentLessonsCard`,
 - `formalnosci`: `CourseReadinessCard`, `StudentCourseDocumentsCard`, `StudentCoursePaymentsCard` and `StudentCourseExamsCard`,
 - `historia`: `StudentTimelineCard` for the operational timeline built from course, payment, instructor, document, lesson and exam events.
 
@@ -214,6 +215,8 @@ Keep new student-detail sections in separate cards and attach them to the releva
 The `risks` section is a read model only. It should not persist separate risk rows until there is a task/owner workflow. Current risks are derived from the same payload that powers the course card and should stay synchronized with backend rules rather than being recalculated in React.
 
 The student lesson card can open the shared `LessonScheduleDialog` when the staff member can manage lessons. The card narrows scheduling options to the current course enrollment and category, defaults the instructor to the currently assigned instructor when possible, and still lets backend scheduling validation reject conflicts. This keeps student-context scheduling consistent with the main lessons module instead of introducing a second scheduling flow.
+
+`StudentPracticeBalanceCard` renders backend `practiceBalance`. It shows course-required, completed, scheduled, cancelled and remaining practice units, plus active additional driving-hour balances for the same category. `lateCancellationLostUnits` is displayed but remains `0` until the late-cancellation policy starts marking lost units.
 
 Documents reuse schemas from `src/lib/course-readiness/schemas.ts` and render workflow statuses through `DocumentStatusBadge`, exams reuse `src/lib/course-exams/schemas.ts` and `ExamStatusBadge`, and lessons reuse `src/lib/lesson/schemas.ts` with `LessonStatusBadge`. The status labels and variants for those badges stay centralized in `src/lib/status/*`.
 

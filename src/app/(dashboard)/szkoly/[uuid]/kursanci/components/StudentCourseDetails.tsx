@@ -20,6 +20,7 @@ import { StudentDetailsTabNav } from './StudentDetailsTabNav';
 import { StudentInstructorCard } from './StudentInstructorCard';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
+import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
 import { StudentRisksCard } from './StudentRisksCard';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
@@ -92,7 +93,12 @@ export const StudentCourseDetails = ({
 
             {activeTab === 'lekcje' && (
                 <div className="grid gap-4 xl:grid-cols-[0.8fr_1.2fr]">
-                    <StudentLessonSummaryCard lessons={student.lessons} />
+                    <div className="space-y-4">
+                        <StudentLessonSummaryCard lessons={student.lessons} />
+                        <StudentPracticeBalanceCard
+                            balance={student.practiceBalance}
+                        />
+                    </div>
                     <StudentCourseRecentLessonsCard
                         schoolUuid={schoolUuid}
                         student={student}
