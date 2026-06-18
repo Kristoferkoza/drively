@@ -192,6 +192,7 @@ def create_demo_school_data(
     create_demo_notifications(
         student=student,
         enrolled=enrolled,
+        paperwork=paperwork,
         passed=passed,
         manager=manager,
         instructor=instructor,

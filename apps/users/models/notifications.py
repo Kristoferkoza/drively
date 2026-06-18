@@ -14,6 +14,12 @@ class UserNotificationType(models.TextChoices):
     LESSON_RESCHEDULED = "lesson_rescheduled", "Zmiana terminu jazdy"
     LESSON_CANCELLED = "lesson_cancelled", "Jazda odwołana"
     AVAILABILITY_REQUEST = "availability_request", "Prośba o dostępność"
+    INSTRUCTOR_ASSIGNED = "instructor_assigned", "Instruktor przypisany"
+    INSTRUCTOR_PROPOSAL = "instructor_proposal", "Propozycja instruktora"
+    INSTRUCTOR_PROPOSAL_RESPONSE = (
+        "instructor_proposal_response",
+        "Odpowiedź na propozycję instruktora",
+    )
     NEW_STUDENT_ASSIGNED = "new_student_assigned", "Nowy kursant"
     REQUIREMENT_MISSING = "requirement_missing", "Brak wymagania"
     DEADLINE_REMINDER = "deadline_reminder", "Przypomnienie o terminie"

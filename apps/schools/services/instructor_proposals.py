@@ -12,6 +12,10 @@ from ..models import (
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
 )
+from .instructor_notifications import (
+    notify_school_about_instructor_proposal_response,
+    notify_student_about_instructor_proposal,
+)
 from .student_instructors import assign_course_instructor, create_assignment_history_entry
 
 DEFAULT_PROPOSAL_VALID_DAYS = 7
@@ -145,6 +149,7 @@ def create_instructor_assignment_proposal(
             action=CourseInstructorAssignmentHistoryAction.PROPOSAL_SENT,
             note=get_history_note(normalized_message),
         )
+        notify_student_about_instructor_proposal(proposal)
     return proposal
 
 
@@ -210,6 +215,11 @@ def respond_to_instructor_assignment_proposal(
                 else CourseInstructorAssignmentHistoryAction.PROPOSAL_DECLINED
             ),
             note=get_history_note(normalized_note),
+        )
+        notify_school_about_instructor_proposal_response(
+            proposal,
+            accepted=accepted,
+            response_note=normalized_note,
         )
         if accepted:
             assign_course_instructor(

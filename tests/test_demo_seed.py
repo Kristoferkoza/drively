@@ -331,7 +331,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         == 20
     )
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
-    assert DrivingLesson.objects.filter(school=school).count() == 24
+    assert DrivingLesson.objects.filter(school=school).count() == 25
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
     assert (
         SchoolVehicle.objects.filter(

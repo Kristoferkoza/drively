@@ -19,6 +19,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -198,7 +199,7 @@ def test_my_course_detail_includes_instructor_assignment_proposals():
     assert proposal_payload["uuid"] == str(proposal.uuid)
     assert proposal_payload["status"] == "PENDING"
     assert proposal_payload["isActive"] is True
-    assert proposal_payload["reasonLabel"] == "Długi czas oczekiwania"
+    assert proposal_payload["reasonLabel"] == "Krótszy czas oczekiwania"
     assert proposal_payload["proposedInstructorName"] == "Ewa Szybka"
     assert proposal_payload["message"] == "Ewa ma wolne terminy już w tym tygodniu."
 
@@ -321,6 +322,17 @@ def test_student_can_accept_instructor_assignment_proposal():
         )
     )
     assert {"PROPOSAL_ACCEPTED", "ASSIGNED"}.issubset(history_actions)
+    assert UserNotification.objects.filter(
+        user=manager,
+        type=UserNotificationType.INSTRUCTOR_PROPOSAL_RESPONSE,
+        title="Kursant zaakceptował propozycję instruktora",
+        action_url=f"/szkoly/{school.uuid}/kursanci/{enrollment.uuid}/instruktor",
+    ).exists()
+    assert UserNotification.objects.filter(
+        user=proposed_user,
+        type=UserNotificationType.NEW_STUDENT_ASSIGNED,
+        title="Przypisano kursanta",
+    ).exists()
 
 
 def test_student_can_decline_instructor_assignment_proposal():
@@ -380,6 +392,12 @@ def test_student_can_decline_instructor_assignment_proposal():
         enrollment=enrollment,
         action="PROPOSAL_DECLINED",
         assigned_instructor=proposed_instructor,
+    ).exists()
+    assert UserNotification.objects.filter(
+        user=manager,
+        type=UserNotificationType.INSTRUCTOR_PROPOSAL_RESPONSE,
+        title="Kursant odrzucił propozycję instruktora",
+        action_url=f"/szkoly/{school.uuid}/kursanci/{enrollment.uuid}/instruktor",
     ).exists()
 
 

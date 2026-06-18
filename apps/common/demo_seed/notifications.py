@@ -15,6 +15,7 @@ def create_demo_notifications(
     *,
     student,
     enrolled,
+    paperwork,
     passed,
     manager,
     instructor,
@@ -61,6 +62,22 @@ def create_demo_notifications(
             "action_url": "/moje-kursy",
             "action_label": "Sprawdź kurs",
             "created_at": now - timedelta(hours=8),
+            "read_at": None,
+        },
+        {
+            "user": paperwork,
+            "type": UserNotificationType.INSTRUCTOR_PROPOSAL,
+            "title": "Propozycja innego instruktora",
+            "message": (
+                f"Szkoła {school.name} proponuje zmianę instruktora, żeby szybciej "
+                "rozpocząć jazdy praktyczne."
+            ),
+            "status": UserNotificationStatus.INFO,
+            "priority": UserNotificationPriority.HIGH,
+            "school_name": school.name,
+            "action_url": "/moje-kursy",
+            "action_label": "Podejmij decyzję",
+            "created_at": now - timedelta(hours=6),
             "read_at": None,
         },
         {

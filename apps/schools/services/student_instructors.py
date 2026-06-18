@@ -10,6 +10,7 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
+from .instructor_notifications import notify_about_course_instructor_assignment
 
 
 def get_assignable_instructors(school, category: str | None = None):
@@ -138,4 +139,9 @@ def assign_course_instructor(enrollment, *, instructor, note: str = "", changed_
         action=action,
         note=normalized_note,
     )
+    if action in (
+        CourseInstructorAssignmentHistoryAction.ASSIGNED,
+        CourseInstructorAssignmentHistoryAction.CHANGED,
+    ):
+        notify_about_course_instructor_assignment(enrollment, instructor=instructor)
     return enrollment

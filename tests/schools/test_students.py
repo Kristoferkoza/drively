@@ -24,6 +24,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -483,6 +484,7 @@ def test_school_student_detail_returns_practice_balance():
         "completedUnits": 8,
         "scheduledUnits": 2,
         "cancelledUnits": 1,
+        "noShowUnits": 0,
         "remainingUnits": 22,
         "remainingAfterScheduledUnits": 20,
         "lateCancellationLostUnits": 0,
@@ -551,6 +553,19 @@ def test_school_can_assign_instructor_to_student_course():
     assert response.data["instructor"]["name"] == "Adam Instruktor"
     assert response.data["instructor"]["phone"] == "+48 777 888 999"
     assert response.data["instructor"]["assigned"] is True
+
+    assert UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.INSTRUCTOR_ASSIGNED,
+        title="Przypisano instruktora",
+        action_url=f"/moje-kursy/{enrollment.uuid}",
+    ).exists()
+    assert UserNotification.objects.filter(
+        user=instructor_user,
+        type=UserNotificationType.NEW_STUDENT_ASSIGNED,
+        title="Przypisano kursanta",
+        action_url=f"/szkoly/{school.uuid}/kursanci/{enrollment.uuid}/instruktor",
+    ).exists()
 
     history = CourseInstructorAssignmentHistory.objects.get(enrollment=enrollment)
     assert history.school == school
@@ -712,6 +727,12 @@ def test_school_can_create_instructor_assignment_proposal():
         == "Ewa Szybka"
     )
     assert response.data["instructorAssignmentHistory"][0]["action"] == "PROPOSAL_SENT"
+    assert UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.INSTRUCTOR_PROPOSAL,
+        title="Propozycja innego instruktora",
+        action_url=f"/moje-kursy/{enrollment.uuid}",
+    ).exists()
 
 
 def test_school_can_cancel_instructor_assignment_proposal():
