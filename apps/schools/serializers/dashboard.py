@@ -4,6 +4,7 @@ from .lessons import DrivingLessonSerializer
 
 class SchoolDashboardSerializer(serializers.Serializer):
     upcomingLessons = DrivingLessonSerializer(many=True)
+    myTodayLessons = DrivingLessonSerializer(many=True)
     announcements = serializers.DictField()
     students = serializers.DictField()
     staff = serializers.DictField()

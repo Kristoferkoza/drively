@@ -15,7 +15,7 @@ from ..serializers.membership import (
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
 )
-from ..services.lessons import can_complete_driving_lesson
+from ..services.lessons import build_lesson_serializer_context
 
 
 class DashboardNavStateView(APIView):
@@ -71,11 +71,6 @@ class SchoolDashboardView(APIView):
         )
         serializer = SchoolDashboardSerializer(
             build_school_dashboard_payload(membership),
-            context={
-                "can_complete_lesson": lambda lesson: can_complete_driving_lesson(
-                    membership,
-                    lesson,
-                ),
-            },
+            context=build_lesson_serializer_context(membership),
         )
         return Response(serializer.data)

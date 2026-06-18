@@ -8,7 +8,7 @@ from ...presenters.availability import (
 from ..availability import get_availability_slots
 from .announcements import get_school_dashboard_announcements
 from .finances import get_school_dashboard_finances
-from .lessons import get_school_dashboard_lessons
+from .lessons import get_instructor_today_lessons, get_school_dashboard_lessons
 from .pricing import get_school_dashboard_pricing
 from .reviews import get_school_dashboard_reviews
 from .staff import get_school_dashboard_staff
@@ -21,6 +21,7 @@ def build_school_dashboard_payload(membership):
     permissions = membership.permissions or {}
     return {
         "upcomingLessons": list(get_school_dashboard_lessons(membership)),
+        "myTodayLessons": list(get_instructor_today_lessons(membership)),
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(school, permissions),
         "staff": get_school_dashboard_staff(school, permissions),

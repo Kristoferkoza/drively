@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.utils import timezone
@@ -173,6 +173,7 @@ def test_school_dashboard_returns_card_data_for_manager():
 
     assert response.status_code == 200
     assert len(response.data["upcomingLessons"]) == 1
+    assert response.data["myTodayLessons"] == []
     assert response.data["students"] == {
         "activeStudents": 2,
         "newStudentsThisMonth": 1,
@@ -204,6 +205,89 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
     assert response.data["announcements"] == {"items": []}
     assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+
+def test_school_dashboard_returns_instructor_today_lessons():
+    instructor = create_user(
+        "today-instructor@example.com",
+        first_name="Adam",
+        last_name="Dzisiejszy",
+    )
+    other_instructor = create_user("today-other-instructor@example.com")
+    student = create_user(
+        "today-student@example.com",
+        first_name="Kasia",
+        last_name="Kursantka",
+    )
+    school = create_school("OSK Dzisiaj")
+    category = get_category("B")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_membership = SchoolStaffMembership.objects.create(
+        user=other_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=timezone.localdate(),
+    )
+    today_at_10 = timezone.make_aware(
+        datetime.combine(timezone.localdate(), time(hour=10)),
+    )
+    today_at_12 = timezone.make_aware(
+        datetime.combine(timezone.localdate(), time(hour=12)),
+    )
+    tomorrow_at_10 = today_at_10 + timedelta(days=1)
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=today_at_12,
+        ends_at=today_at_12 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=tomorrow_at_10,
+        ends_at=tomorrow_at_10 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=today_at_10,
+        ends_at=today_at_10 + timedelta(minutes=90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=instructor)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["myTodayLessons"]) == 1
+    today_lesson = response.data["myTodayLessons"][0]
+    assert today_lesson["studentName"] == "Kasia Kursantka"
+    assert today_lesson["startTime"] == "12:00:00"
+    assert today_lesson["canComplete"] is True
+    assert today_lesson["canMarkNoShow"] is True
 
 
 def test_school_dashboard_requires_school_membership():

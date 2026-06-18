@@ -1,5 +1,7 @@
 """Lesson-related dashboard selectors."""
 
+from datetime import datetime, time
+
 from django.utils import timezone
 
 from ...models import DrivingLesson, DrivingLessonStatus
@@ -13,6 +15,32 @@ from ..lessons import get_driving_lesson_queryset
 
 def can_view_dashboard_lessons(permissions):
     return has_any_work_permission(permissions, LESSON_VIEW_PERMISSION_KEYS)
+
+
+def get_local_day_bounds(day):
+    return (
+        timezone.make_aware(datetime.combine(day, time.min)),
+        timezone.make_aware(datetime.combine(day, time.max)),
+    )
+
+
+def get_instructor_today_lessons(membership):
+    permissions = membership.permissions or {}
+    if not has_work_permission(permissions, "canTeachLessons"):
+        return DrivingLesson.objects.none()
+
+    start, end = get_local_day_bounds(timezone.localdate())
+    return (
+        get_driving_lesson_queryset()
+        .filter(
+            school=membership.school,
+            instructor=membership,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__gte=start,
+            starts_at__lte=end,
+        )
+        .order_by("starts_at", "id")[:6]
+    )
 
 
 def get_school_dashboard_lessons(membership):

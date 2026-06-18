@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.utils import timezone
+
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     DrivingLesson,
@@ -19,6 +21,15 @@ LESSON_ENROLLMENT_KEYS = (
     "failed_exam_b",
     "passed_b",
 )
+
+
+def lesson_today_at(now, hour, minute=0):
+    return timezone.localtime(now).replace(
+        hour=hour,
+        minute=minute,
+        second=0,
+        microsecond=0,
+    )
 
 
 def pick_vehicle(*, school, category, transmission=None):
@@ -135,8 +146,11 @@ def create_demo_lessons(
             instructor=instructor_membership,
             vehicle=manual_b_vehicle,
             category=category_b,
-            starts_at=now + timedelta(days=1, hours=4),
+            starts_at=lesson_today_at(now, 10),
             status=DrivingLessonStatus.SCHEDULED,
+            topic=DrivingLessonTopic.CITY_TRAFFIC,
+            start_location="OSK Drively Bemowo",
+            start_location_note="Dzisiejsza jazda instruktora widoczna na pulpicie.",
         ),
         lesson(
             enrollments["enrolled_b"],
