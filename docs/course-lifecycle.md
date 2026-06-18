@@ -37,7 +37,7 @@ Important enrollment-related data:
 - price,
 - next and last lesson timestamps.
 
-The school student detail API also exposes a `timeline` read model. It is built from existing enrollment, payment, instructor-assignment history, document, lesson and exam rows, so it gives the office a chronological view without introducing a separate event table yet.
+The school student detail API also exposes `timeline` and `risks` read models. `timeline` is built from existing enrollment, payment, instructor-assignment history, document, lesson and exam rows. `risks` derives current operational warnings from instructor assignment, pending instructor proposals, required documents, payment status, lessons and upcoming practical exams. Both read models avoid separate event tables for now and give the office a fuller course card without duplicating domain state.
 
 ## Step 4: Documents
 

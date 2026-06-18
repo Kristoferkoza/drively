@@ -15,6 +15,10 @@ from .instructor_proposals import (
     get_membership_display_name,
 )
 from .lessons import DrivingLessonSerializer
+from .student_risks import (
+    SchoolStudentRiskSerializer,
+    build_school_student_risks,
+)
 from .student_timeline import (
     SchoolStudentTimelineItemSerializer,
     build_school_student_timeline,
@@ -155,6 +159,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     schoolNotes = serializers.SerializerMethodField()
     instructorAssignmentHistory = serializers.SerializerMethodField()
     instructorAssignmentProposals = serializers.SerializerMethodField()
+    risks = serializers.SerializerMethodField()
     timeline = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
@@ -166,6 +171,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "schoolNotes",
             "instructorAssignmentHistory",
             "instructorAssignmentProposals",
+            "risks",
             "timeline",
         )
 
@@ -237,6 +243,10 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             ).order_by("-created_at", "-id")[:10]
 
         return InstructorAssignmentProposalSerializer(proposals, many=True).data
+
+    def get_risks(self, enrollment):
+        risks = build_school_student_risks(enrollment)
+        return SchoolStudentRiskSerializer(risks, many=True).data
 
     def get_timeline(self, enrollment):
         timeline = build_school_student_timeline(enrollment)

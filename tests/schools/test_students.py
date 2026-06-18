@@ -756,6 +756,102 @@ def test_school_student_detail_returns_operational_timeline():
     )
 
 
+def test_school_student_detail_returns_operational_risks():
+    manager = create_user("students-risks-manager@example.com")
+    instructor_user = create_user("students-risks-instructor@example.com")
+    student = create_user("students-risks@example.com")
+    school = create_school("OSK Ryzyka Kursanta")
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor,
+        assigned_instructor_at=timezone.now() - timedelta(days=2),
+        started_at=date(2026, 1, 10),
+        practice_done=18,
+        practice_required=30,
+    )
+    CourseDocument.objects.create(
+        enrollment=enrollment,
+        type="PKK",
+        status="ACCEPTED",
+        verified_by=manager,
+        verified_at=timezone.now() - timedelta(days=3),
+    )
+    CourseDocument.objects.create(
+        enrollment=enrollment,
+        type="MEDICAL_CERTIFICATE",
+        status="ACCEPTED",
+        verified_by=manager,
+        verified_at=timezone.now() - timedelta(days=3),
+    )
+    CoursePayment.objects.create(
+        user=student,
+        enrollment=enrollment,
+        amount=320000,
+        provider_reference="DEMO-STUDENT-RISKS",
+        status="FAILED",
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind="STATE",
+        type="PRACTICAL",
+        status="SCHEDULED",
+        scheduled_at=timezone.now() + timedelta(days=7),
+        created_by=manager,
+        updated_by=manager,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        instructor=instructor,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=timezone.now() - timedelta(days=2),
+        ends_at=timezone.now() - timedelta(days=2, minutes=-90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        instructor=instructor,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=timezone.now() - timedelta(days=1),
+        ends_at=timezone.now() - timedelta(days=1, minutes=-90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
+
+    assert response.status_code == 200
+    risk_codes = {risk["code"] for risk in response.data["risks"]}
+    assert "PAYMENT_FAILED" in risk_codes
+    assert "FIRST_LESSON_NOT_SCHEDULED" in risk_codes
+    assert "MANY_CANCELLED_LESSONS" in risk_codes
+    assert "PRACTICE_HOURS_LOW_BEFORE_EXAM" in risk_codes
+    assert "DOCUMENTS_MISSING" not in risk_codes
+    assert response.data["risks"][0]["severity"] in {"HIGH", "MEDIUM", "LOW"}
+
+
 def test_school_students_require_student_view_permission():
     user = create_user("no-student-view@example.com")
     school = create_school("OSK Bez Dostępu Do Kursantów")
