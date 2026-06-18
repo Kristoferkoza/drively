@@ -19,6 +19,8 @@ Supported query params:
 - `status` - one or more lesson statuses (`SCHEDULED`, `COMPLETED`, `CANCELLED`) or lowercase aliases (`scheduled`, `completed`, `cancelled`).
 - `search` / `szukaj` - searches by student first name, last name or e-mail.
 - `category` / `kategoria` - filters by license category code.
+- `enrollmentUuid` / `courseUuid` / `course` - filters course lessons to one course enrollment. Student detail views should use this instead of client-side slicing when they need a full lesson list.
+- `drivingHourBalanceUuid` / `balanceUuid` / `balance` - filters standalone driving-hour-balance lessons to one purchased balance.
 - `term` / `termin` - date shortcut: `today`, `tomorrow`, `next_7_days`.
 - `scope` - `upcoming` or `past`.
 - `limit` - page size. Invalid values use the default page size and values above 100 are capped at 100.

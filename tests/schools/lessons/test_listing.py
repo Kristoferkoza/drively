@@ -4,6 +4,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffMembership,
@@ -66,6 +67,47 @@ def test_school_lessons_can_be_listed_by_instructor():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(lesson.uuid)
     assert response.data["items"][0]["canComplete"] is True
+
+
+def test_school_lessons_can_be_filtered_by_course_enrollment():
+    _student, instructor_user, school, _enrollment, instructor, first_lesson = (
+        create_lesson_fixture()
+    )
+    second_student = create_user("lesson-filter-second-student@example.com")
+    second_enrollment = CourseEnrollment.objects.create(
+        user=second_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=first_lesson.starts_at.date(),
+    )
+    second_lesson = DrivingLesson.objects.create(
+        enrollment=second_enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=first_lesson.vehicle,
+        category=first_lesson.category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=first_lesson.starts_at + timedelta(days=1),
+        ends_at=first_lesson.ends_at + timedelta(days=1),
+        practice_units=2,
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"enrollmentUuid": str(second_enrollment.uuid)},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
+    assert response.data["items"][0]["courseEnrollmentUuid"] == str(
+        second_enrollment.uuid
+    )
+    assert response.data["items"][0]["uuid"] != str(first_lesson.uuid)
 
 
 def test_school_lessons_return_paginated_response():

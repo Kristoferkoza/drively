@@ -68,6 +68,22 @@ def apply_school_lesson_filters(queryset, request):
     if category:
         queryset = queryset.filter(category__code=category)
 
+    enrollment_uuid = (
+        request.query_params.get("enrollmentUuid")
+        or request.query_params.get("courseUuid")
+        or request.query_params.get("course")
+    )
+    if enrollment_uuid:
+        queryset = queryset.filter(enrollment__uuid=enrollment_uuid)
+
+    driving_hour_balance_uuid = (
+        request.query_params.get("drivingHourBalanceUuid")
+        or request.query_params.get("balanceUuid")
+        or request.query_params.get("balance")
+    )
+    if driving_hour_balance_uuid:
+        queryset = queryset.filter(driving_hour_balance__uuid=driving_hour_balance_uuid)
+
     term = request.query_params.get("term") or request.query_params.get("termin")
     today = timezone.localdate()
     if term == "today":
