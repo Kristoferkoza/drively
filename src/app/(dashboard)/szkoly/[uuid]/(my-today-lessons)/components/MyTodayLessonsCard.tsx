@@ -1,4 +1,4 @@
-import { CalendarClock, Car, MapPin } from 'lucide-react';
+import { CalendarClock, Car, MapPin, PhoneCall } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
@@ -79,6 +79,21 @@ export const MyTodayLessonsCard = ({
                                         >
                                             {lesson.vehicleName}
                                         </IconText>
+
+                                        {lesson.studentPhone && (
+                                            <IconText
+                                                icon={PhoneCall}
+                                                iconClassName="size-3"
+                                                className="truncate"
+                                            >
+                                                <a
+                                                    href={`tel:${lesson.studentPhone}`}
+                                                    className="hover:text-primary transition-colors"
+                                                >
+                                                    {lesson.studentPhone}
+                                                </a>
+                                            </IconText>
+                                        )}
 
                                         {lesson.startLocation && (
                                             <IconText

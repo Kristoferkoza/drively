@@ -50,6 +50,7 @@ export const drivingLessonSchema = z.object({
 
     studentName: z.string().min(1),
     studentEmail: z.email().optional(),
+    studentPhone: z.string().default(''),
     instructorName: z.string().min(1),
     vehicleName: z.string().min(1),
 
