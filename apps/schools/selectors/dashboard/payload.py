@@ -13,6 +13,7 @@ from .lessons import (
     get_instructor_pending_lesson_completions,
     get_instructor_today_lessons,
     get_school_dashboard_lessons,
+    get_school_tomorrow_lessons,
 )
 from .pricing import get_school_dashboard_pricing
 from .reviews import get_school_dashboard_reviews
@@ -31,6 +32,7 @@ def build_school_dashboard_payload(membership):
     permissions = membership.permissions or {}
     return {
         "upcomingLessons": list(get_school_dashboard_lessons(membership)),
+        "tomorrowLessons": list(get_school_tomorrow_lessons(membership)),
         "myTodayLessons": list(get_instructor_today_lessons(membership)),
         "myPendingLessons": list(get_instructor_pending_lesson_completions(membership)),
         "myStudents": list(get_instructor_dashboard_students(membership)),

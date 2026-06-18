@@ -176,6 +176,8 @@ def test_school_dashboard_returns_card_data_for_manager():
 
     assert response.status_code == 200
     assert len(response.data["upcomingLessons"]) == 1
+    assert len(response.data["tomorrowLessons"]) == 1
+    assert response.data["tomorrowLessons"][0]["studentName"]
     assert response.data["myTodayLessons"] == []
     assert response.data["myPendingLessons"] == []
     assert response.data["myStudents"] == []
@@ -214,6 +216,87 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
     assert response.data["announcements"] == {"items": []}
     assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+
+def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
+    manager = create_user("tomorrow-dashboard-manager@example.com")
+    student = create_user(
+        "tomorrow-dashboard-student@example.com",
+        first_name="Ola",
+        last_name="Jutro",
+    )
+    school = create_school("OSK Jutro")
+    category = get_category("B")
+    membership = SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Adam Instruktor",
+        started_at=timezone.localdate(),
+        total_price=3200,
+    )
+    tomorrow_at_9 = timezone.make_aware(
+        datetime.combine(timezone.localdate() + timedelta(days=1), time(hour=9)),
+    )
+    today_at_9 = tomorrow_at_9 - timedelta(days=1)
+    day_after_tomorrow_at_9 = tomorrow_at_9 + timedelta(days=1)
+
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=today_at_9,
+        ends_at=today_at_9 + timedelta(minutes=90),
+    )
+    tomorrow_lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=tomorrow_at_9,
+        ends_at=tomorrow_at_9 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=tomorrow_at_9 + timedelta(hours=2),
+        ends_at=tomorrow_at_9 + timedelta(hours=3, minutes=30),
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=day_after_tomorrow_at_9,
+        ends_at=day_after_tomorrow_at_9 + timedelta(minutes=90),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["tomorrowLessons"]] == [
+        str(tomorrow_lesson.uuid),
+    ]
+    assert response.data["tomorrowLessons"][0]["studentName"] == "Ola Jutro"
+    assert response.data["tomorrowLessons"][0]["startTime"] == "09:00:00"
 
 
 def test_school_dashboard_returns_students_waiting_for_instructor():

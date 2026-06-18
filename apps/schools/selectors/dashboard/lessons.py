@@ -1,6 +1,6 @@
 """Lesson-related dashboard selectors."""
 
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
@@ -56,6 +56,24 @@ def get_instructor_pending_lesson_completions(membership):
             instructor=membership,
             status=DrivingLessonStatus.SCHEDULED,
             ends_at__lt=today_start,
+        )
+        .order_by("starts_at", "id")[:6]
+    )
+
+
+def get_school_tomorrow_lessons(membership):
+    permissions = membership.permissions or {}
+    if not can_view_dashboard_lessons(permissions):
+        return DrivingLesson.objects.none()
+
+    start, end = get_local_day_bounds(timezone.localdate() + timedelta(days=1))
+    return (
+        get_driving_lesson_queryset()
+        .filter(
+            school=membership.school,
+            status=DrivingLessonStatus.SCHEDULED,
+            starts_at__gte=start,
+            starts_at__lte=end,
         )
         .order_by("starts_at", "id")[:6]
     )
