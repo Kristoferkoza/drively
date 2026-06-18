@@ -1,9 +1,14 @@
 """Student-related dashboard selectors."""
 
+from django.db.models import F
 from django.utils import timezone
 
 from ...models import CourseEnrollment, CourseEnrollmentStatus
-from ...permissions import STUDENT_VIEW_PERMISSION_KEYS, has_any_work_permission
+from ...permissions import (
+    STUDENT_VIEW_PERMISSION_KEYS,
+    has_any_work_permission,
+    has_work_permission,
+)
 
 
 def get_school_dashboard_students(school, permissions):
@@ -29,3 +34,25 @@ def get_school_dashboard_students(school, permissions):
             instructor_name="",
         ).count(),
     }
+
+
+def get_instructor_dashboard_students(membership):
+    permissions = membership.permissions or {}
+    if not has_work_permission(permissions, "canTeachLessons"):
+        return CourseEnrollment.objects.none()
+
+    return (
+        CourseEnrollment.objects.filter(
+            school=membership.school,
+            status=CourseEnrollmentStatus.ACTIVE,
+            assigned_instructor=membership,
+        )
+        .select_related("user", "assigned_instructor", "assigned_instructor__user")
+        .order_by(
+            F("next_lesson_at").asc(nulls_last=True),
+            "user__last_name",
+            "user__first_name",
+            "user__email",
+            "id",
+        )[:6]
+    )

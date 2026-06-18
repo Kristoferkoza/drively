@@ -174,6 +174,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.status_code == 200
     assert len(response.data["upcomingLessons"]) == 1
     assert response.data["myTodayLessons"] == []
+    assert response.data["myStudents"] == []
     assert response.data["students"] == {
         "activeStudents": 2,
         "newStudentsThisMonth": 1,
@@ -234,14 +235,6 @@ def test_school_dashboard_returns_instructor_today_lessons():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    enrollment = CourseEnrollment.objects.create(
-        user=student,
-        school=school,
-        category="B",
-        course_label="Standardowy",
-        status="ACTIVE",
-        started_at=timezone.localdate(),
-    )
     today_at_10 = timezone.make_aware(
         datetime.combine(timezone.localdate(), time(hour=10)),
     )
@@ -249,6 +242,19 @@ def test_school_dashboard_returns_instructor_today_lessons():
         datetime.combine(timezone.localdate(), time(hour=12)),
     )
     tomorrow_at_10 = today_at_10 + timedelta(days=1)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=1),
+        started_at=timezone.localdate(),
+        next_lesson_at=today_at_12,
+        practice_done=6,
+        practice_required=30,
+    )
     DrivingLesson.objects.create(
         enrollment=enrollment,
         school=school,
@@ -290,6 +296,12 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert today_lesson["startTime"] == "12:00:00"
     assert today_lesson["canComplete"] is True
     assert today_lesson["canMarkNoShow"] is True
+    assert len(response.data["myStudents"]) == 1
+    my_student = response.data["myStudents"][0]
+    assert my_student["fullName"] == "Kasia Kursantka"
+    assert my_student["phoneNumber"] == "+48 501 222 333"
+    assert my_student["category"] == "B"
+    assert my_student["practice"] == {"done": 6, "required": 30}
 
 
 def test_school_dashboard_requires_school_membership():

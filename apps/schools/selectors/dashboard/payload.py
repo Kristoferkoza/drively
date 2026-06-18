@@ -12,7 +12,7 @@ from .lessons import get_instructor_today_lessons, get_school_dashboard_lessons
 from .pricing import get_school_dashboard_pricing
 from .reviews import get_school_dashboard_reviews
 from .staff import get_school_dashboard_staff
-from .students import get_school_dashboard_students
+from .students import get_instructor_dashboard_students, get_school_dashboard_students
 from .vehicles import get_school_dashboard_vehicles
 
 
@@ -22,6 +22,7 @@ def build_school_dashboard_payload(membership):
     return {
         "upcomingLessons": list(get_school_dashboard_lessons(membership)),
         "myTodayLessons": list(get_instructor_today_lessons(membership)),
+        "myStudents": list(get_instructor_dashboard_students(membership)),
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(school, permissions),
         "staff": get_school_dashboard_staff(school, permissions),
