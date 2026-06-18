@@ -13,6 +13,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "category",
         "status",
         "topic",
+        "start_location",
         "starts_at",
         "ends_at",
         "cancelled_by",
@@ -27,6 +28,8 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "instructor__user__email",
         "vehicle__brand",
         "vehicle__model",
+        "start_location",
+        "start_location_note",
         "completion_note",
         "no_show_note",
     )

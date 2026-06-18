@@ -324,6 +324,8 @@ def _get_lesson_description(lesson):
     instructor_name = get_membership_display_name(lesson.instructor)
     if instructor_name:
         description_parts.append(instructor_name)
+    if lesson.start_location:
+        description_parts.append(f"Start: {lesson.start_location}")
     return " · ".join(description_parts)
 
 

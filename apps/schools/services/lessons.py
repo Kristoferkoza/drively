@@ -299,6 +299,24 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         lesson,
         lambda item: item.topic,
     ) or DrivingLessonTopic.GENERAL
+    start_location = (
+        get_schedule_payload_value(
+            data,
+            "startLocation",
+            lesson,
+            lambda item: item.start_location,
+        )
+        or ""
+    ).strip()
+    start_location_note = (
+        get_schedule_payload_value(
+            data,
+            "startLocationNote",
+            lesson,
+            lambda item: item.start_location_note,
+        )
+        or ""
+    ).strip()
 
     missing_fields = [
         label
@@ -407,6 +425,8 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         "ends_at": ends_at,
         "practice_units": practice_units,
         "topic": topic,
+        "start_location": start_location,
+        "start_location_note": start_location_note,
     }
 
 

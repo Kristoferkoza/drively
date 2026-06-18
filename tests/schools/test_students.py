@@ -393,6 +393,8 @@ def test_school_student_detail_returns_recent_lessons():
         category=category,
         status=DrivingLessonStatus.COMPLETED,
         topic=DrivingLessonTopic.PARKING,
+        start_location="WORD Warszawa Bemowo",
+        start_location_note="Spotkanie przy wejściu do budynku głównego.",
         completion_note="Powtórzyć parkowanie równoległe na kolejnej jeździe.",
         completed_by=manager,
         completed_at=timezone.now(),
@@ -412,6 +414,11 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.data["recentLessons"][0]["uuid"] == str(lesson.uuid)
     assert response.data["recentLessons"][0]["topic"] == DrivingLessonTopic.PARKING
     assert response.data["recentLessons"][0]["topicLabel"] == "Parkowanie"
+    assert response.data["recentLessons"][0]["startLocation"] == "WORD Warszawa Bemowo"
+    assert (
+        response.data["recentLessons"][0]["startLocationNote"]
+        == "Spotkanie przy wejściu do budynku głównego."
+    )
     assert (
         response.data["recentLessons"][0]["completionNote"]
         == "Powtórzyć parkowanie równoległe na kolejnej jeździe."
@@ -1001,6 +1008,7 @@ def test_school_student_detail_returns_operational_timeline():
         instructor=instructor,
         status=DrivingLessonStatus.SCHEDULED,
         topic=DrivingLessonTopic.EXAM_ROUTES,
+        start_location="Plac manewrowy przy szkole",
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
@@ -1052,6 +1060,7 @@ def test_school_student_detail_returns_operational_timeline():
     assert lesson_event["category"] == "LESSON"
     assert lesson_event["title"] == "Lekcja zaplanowana"
     assert "Trasy egzaminacyjne" in lesson_event["description"]
+    assert "Start: Plac manewrowy przy szkole" in lesson_event["description"]
     completed_lesson_event = next(
         item for item in timeline if item["type"] == "LESSON_COMPLETED"
     )

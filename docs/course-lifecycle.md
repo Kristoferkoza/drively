@@ -54,13 +54,15 @@ Accepted documents synchronize readiness flags through the readiness service.
 
 ## Step 5: Lessons
 
-Driving lessons are scheduled against enrollment, school, category, instructor, and optionally a vehicle. Planning should respect:
+Driving lessons are scheduled against enrollment, school, category, instructor, optionally a vehicle and an optional start location. Planning should respect:
 
 - instructor availability,
 - school availability,
 - instructor conflicts,
 - vehicle conflicts,
 - active vehicle status.
+
+Lesson scheduling can include `start_location` and `start_location_note`, which are returned by the lesson serializer, visible in the school panel and included in the student timeline. The fields are intentionally text-based for now; saved school pickup points, geocoding and travel-time calculations can be added later.
 
 Lesson completion stores the user who marked the lesson as completed, the completion timestamp and an optional `completion_note`. Completed course lessons update practice progress, `last_lesson_at` and the next scheduled lesson pointer. Completion notes are returned by the lesson serializer and included in the school student timeline. Hour totals may become part of stricter readiness rules in future work.
 
@@ -117,7 +119,7 @@ Szczegóły kursanta w panelu szkoły zwracają pole `practiceBalance`. Jest to 
 
 ### Tematy jazd
 
-Lekcja jazdy przechowuje temat w polu `DrivingLesson.topic`. Pierwszy zestaw tematów obejmuje praktykę ogólną, plac manewrowy, parkowanie, ruch miejski, trasy egzaminacyjne, jazdę nocną, egzamin wewnętrzny, jazdę doszkalającą i temat własny. Temat jest zwracany w serializerze lekcji jako `topic` oraz `topicLabel`, trafia do osi czasu kursanta i jest uzupełniany w seedzie demo. Demo seed uzupełnia też przykładowe notatki po wybranych zakończonych jazdach oraz scenariusz nieobecności kursanta na jeździe.
+Lekcja jazdy przechowuje temat w polu `DrivingLesson.topic`. Pierwszy zestaw tematów obejmuje praktykę ogólną, plac manewrowy, parkowanie, ruch miejski, trasy egzaminacyjne, jazdę nocną, egzamin wewnętrzny, jazdę doszkalającą i temat własny. Temat jest zwracany w serializerze lekcji jako `topic` oraz `topicLabel`, trafia do osi czasu kursanta i jest uzupełniany w seedzie demo. Demo seed uzupełnia też przykładowe notatki po wybranych zakończonych jazdach, scenariusz nieobecności kursanta na jeździe oraz lokalizacje startu wybranych jazd.
 
 
 ### Nieobecność kursanta na jeździe

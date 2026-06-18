@@ -46,6 +46,8 @@ def lesson(
     topic=DrivingLessonTopic.GENERAL,
     completion_note="",
     no_show_note="",
+    start_location="",
+    start_location_note="",
 ):
     return {
         "enrollment": enrollment,
@@ -59,6 +61,8 @@ def lesson(
         "topic": topic,
         "completion_note": completion_note,
         "no_show_note": no_show_note,
+        "start_location": start_location,
+        "start_location_note": start_location_note,
     }
 
 
@@ -100,6 +104,8 @@ def create_demo_lessons(
             starts_at=now - timedelta(days=2, hours=3),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.MANEUVERS,
+            start_location="Plac manewrowy Drively, ul. Radarowa 12",
+            start_location_note="Spotkanie przy bramie od strony biura.",
             completion_note=(
                 "Pierwsza jazda po placu, do powtórzenia ruszanie pod górkę."
             ),
@@ -112,6 +118,8 @@ def create_demo_lessons(
             starts_at=now + timedelta(days=3, hours=2),
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
+            start_location="OSK Drively Bemowo",
+            start_location_note="Kursant czeka przy wejściu głównym.",
         ),
         lesson(
             enrollments["student_b"],
@@ -155,6 +163,7 @@ def create_demo_lessons(
             starts_at=now - timedelta(days=1, hours=2),
             status=DrivingLessonStatus.NO_SHOW,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
+            start_location="Metro Bemowo, wyjście północne",
             no_show_note="Kursant nie pojawił się na miejscu startu.",
         ),
         lesson(
@@ -329,6 +338,8 @@ def create_demo_lessons(
                 "ends_at": starts_at + timedelta(minutes=90),
                 "practice_units": item["practice_units"],
                 "topic": item["topic"],
+                "start_location": item["start_location"],
+                "start_location_note": item["start_location_note"],
                 "completion_note": item["completion_note"],
                 "completed_by": (
                     item["instructor"].user

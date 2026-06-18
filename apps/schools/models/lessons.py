@@ -65,6 +65,8 @@ class DrivingLesson(models.Model):
         choices=DrivingLessonTopic.choices,
         default=DrivingLessonTopic.GENERAL,
     )
+    start_location = models.CharField(max_length=255, blank=True)
+    start_location_note = models.TextField(blank=True)
     cancellation_reason = models.CharField(max_length=255, blank=True)
     cancelled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

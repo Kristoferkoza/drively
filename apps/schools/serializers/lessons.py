@@ -27,6 +27,11 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     practiceUnits = serializers.IntegerField(source="practice_units")
     topic = serializers.CharField()
     topicLabel = serializers.CharField(source="get_topic_display")
+    startLocation = serializers.CharField(source="start_location", allow_blank=True)
+    startLocationNote = serializers.CharField(
+        source="start_location_note",
+        allow_blank=True,
+    )
     cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
     completionNote = serializers.CharField(source="completion_note", allow_blank=True)
     completedByName = serializers.SerializerMethodField()
@@ -63,6 +68,8 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "practiceUnits",
             "topic",
             "topicLabel",
+            "startLocation",
+            "startLocationNote",
             "cancellationReason",
             "completionNote",
             "completedByName",
@@ -182,6 +189,18 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
     topic = serializers.ChoiceField(
         choices=DrivingLesson._meta.get_field("topic").choices,
         required=False,
+    )
+    startLocation = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    startLocationNote = serializers.CharField(
+        max_length=1200,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
     )
 
     def validate(self, attrs):
