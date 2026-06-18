@@ -139,6 +139,26 @@ export const studentInstructorProposalCancelSchema = z.object({
     note: z.string().max(1200).optional(),
 });
 
+const studentRiskSeveritySchema = z.enum(['HIGH', 'MEDIUM', 'LOW']);
+
+const studentRiskCategorySchema = z.enum([
+    'INSTRUCTOR',
+    'DOCUMENT',
+    'PAYMENT',
+    'LESSON',
+    'EXAM',
+]);
+
+const studentRiskSchema = z.object({
+    id: z.string(),
+    code: z.string(),
+    severity: studentRiskSeveritySchema,
+    category: studentRiskCategorySchema,
+    title: z.string(),
+    description: z.string(),
+    actionLabel: z.string(),
+});
+
 const studentTimelineCategorySchema = z.enum([
     'COURSE',
     'PAYMENT',
@@ -212,6 +232,7 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     instructorAssignmentProposals: z.array(
         studentInstructorAssignmentProposalSchema,
     ),
+    risks: z.array(studentRiskSchema),
     timeline: z.array(studentTimelineItemSchema),
 });
 
@@ -233,6 +254,7 @@ export const rawStudentInstructorOptionsResponseSchema = createRawSchema(
     studentInstructorOptionsResponseSchema,
 );
 
+export type StudentRisk = z.infer<typeof studentRiskSchema>;
 export type StudentTimelineItem = z.infer<typeof studentTimelineItemSchema>;
 export type StudentInstructorOption = z.infer<
     typeof studentInstructorOptionSchema

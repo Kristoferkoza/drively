@@ -170,6 +170,7 @@ exams
 schoolNotes
 instructorAssignmentHistory
 instructorAssignmentProposals
+risks
 timeline
 ```
 
@@ -182,6 +183,7 @@ timeline
 - `StudentCoursePaymentsCard` for payment records,
 - `StudentCourseRecentLessonsCard` for the student lesson list and the student-context scheduling entry point,
 - `StudentTimelineCard` for the operational timeline built from course, payment, instructor, document, lesson and exam events,
+- `StudentRisksCard` for operational risks derived from instructor assignment, documents, payment, lessons and upcoming practical exams,
 - `StudentContactCard` for student contact actions,
 - `StudentInstructorCard` for instructor contact actions,
 - `StudentNotesCard` for school notes,
@@ -189,6 +191,8 @@ timeline
 - `CourseReadinessCard` for the course-readiness checklist and document upload entry point.
 
 Keep new student-detail sections in separate cards instead of growing `StudentCourseDetails`. The parent component should only orchestrate data flow and layout. Section-level empty lists such as documents, payments, exams and recent lessons should render the shared `EmptyState` with the `inline` variant instead of ad-hoc muted paragraphs.
+
+The `risks` section is a read model only. It should not persist separate risk rows until there is a task/owner workflow. Current risks are derived from the same payload that powers the course card and should stay synchronized with backend rules rather than being recalculated in React.
 
 The student lesson card can open the shared `LessonScheduleDialog` when the staff member can manage lessons. The card narrows scheduling options to the current course enrollment and category, defaults the instructor to the currently assigned instructor when possible, and still lets backend scheduling validation reject conflicts. This keeps student-context scheduling consistent with the main lessons module instead of introducing a second scheduling flow.
 

@@ -21,6 +21,7 @@ import { StudentCourseRecentLessonsCard } from './StudentCourseRecentLessonsCard
 import { StudentInstructorCard } from './StudentInstructorCard';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
+import { StudentRisksCard } from './StudentRisksCard';
 import { StudentStatusBadge } from './StudentStatusBadge';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
@@ -102,6 +103,7 @@ export const StudentCourseDetails = ({
 
         <div className="space-y-4">
             <StudentContactCard student={student} />
+            <StudentRisksCard risks={student.risks} />
             <StudentInstructorCard
                 schoolUuid={schoolUuid}
                 courseUuid={courseUuid}
