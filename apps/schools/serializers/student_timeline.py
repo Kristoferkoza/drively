@@ -186,6 +186,7 @@ def _append_lesson_events(events, enrollment):
     if lessons is None:
         lessons = enrollment.driving_lessons.select_related(
             "completed_by",
+            "no_show_marked_by",
             "instructor",
             "instructor__user",
             "vehicle",
@@ -195,11 +196,13 @@ def _append_lesson_events(events, enrollment):
         DrivingLessonStatus.SCHEDULED: "LESSON_SCHEDULED",
         DrivingLessonStatus.COMPLETED: "LESSON_COMPLETED",
         DrivingLessonStatus.CANCELLED: "LESSON_CANCELLED",
+        DrivingLessonStatus.NO_SHOW: "LESSON_NO_SHOW",
     }
     status_to_title = {
         DrivingLessonStatus.SCHEDULED: "Lekcja zaplanowana",
         DrivingLessonStatus.COMPLETED: "Lekcja odbyta",
         DrivingLessonStatus.CANCELLED: "Lekcja odwołana",
+        DrivingLessonStatus.NO_SHOW: "Nieobecność na lekcji",
     }
 
     for lesson in lessons:
@@ -219,6 +222,11 @@ def _append_lesson_events(events, enrollment):
             occurred_at = lesson.cancelled_at or lesson.updated_at
             if lesson.cancellation_reason:
                 description = f"{description} · {lesson.cancellation_reason}"
+        elif lesson.status == DrivingLessonStatus.NO_SHOW:
+            actor_name = _get_actor_name(lesson.no_show_marked_by)
+            occurred_at = lesson.no_show_marked_at or lesson.updated_at
+            if lesson.no_show_note:
+                description = f"{description} · {lesson.no_show_note}"
         _append_event(
             events,
             event_id=f"lesson:{lesson.uuid}:{lesson.status.lower()}",

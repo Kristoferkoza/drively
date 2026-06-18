@@ -45,6 +45,7 @@ def lesson(
     cancellation_reason="",
     topic=DrivingLessonTopic.GENERAL,
     completion_note="",
+    no_show_note="",
 ):
     return {
         "enrollment": enrollment,
@@ -57,6 +58,7 @@ def lesson(
         "cancellation_reason": cancellation_reason,
         "topic": topic,
         "completion_note": completion_note,
+        "no_show_note": no_show_note,
     }
 
 
@@ -144,6 +146,16 @@ def create_demo_lessons(
             starts_at=now + timedelta(days=5, hours=1),
             status=DrivingLessonStatus.CANCELLED,
             cancellation_reason="Kursant poprosił o zmianę terminu.",
+        ),
+        lesson(
+            enrollments["enrolled_b"],
+            instructor=instructor_membership,
+            vehicle=manual_b_vehicle,
+            category=category_b,
+            starts_at=now - timedelta(days=1, hours=2),
+            status=DrivingLessonStatus.NO_SHOW,
+            topic=DrivingLessonTopic.CITY_TRAFFIC,
+            no_show_note="Kursant nie pojawił się na miejscu startu.",
         ),
         lesson(
             enrollments["paperwork_b"],
@@ -324,11 +336,20 @@ def create_demo_lessons(
                     else None
                 ),
                 "cancellation_reason": item["cancellation_reason"],
+                "no_show_note": item["no_show_note"],
+                "no_show_marked_by": (
+                    item["instructor"].user
+                    if item["status"] == DrivingLessonStatus.NO_SHOW
+                    else None
+                ),
                 "completed_at": starts_at + timedelta(minutes=90)
                 if item["status"] == DrivingLessonStatus.COMPLETED
                 else None,
                 "cancelled_at": starts_at - timedelta(hours=8)
                 if item["status"] == DrivingLessonStatus.CANCELLED
+                else None,
+                "no_show_marked_at": starts_at + timedelta(minutes=15)
+                if item["status"] == DrivingLessonStatus.NO_SHOW
                 else None,
             },
         )

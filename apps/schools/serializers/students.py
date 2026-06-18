@@ -162,6 +162,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             "scheduled": getattr(enrollment, "scheduled_lessons_count", 0),
             "completed": getattr(enrollment, "completed_lessons_count", 0),
             "cancelled": getattr(enrollment, "cancelled_lessons_count", 0),
+            "noShow": getattr(enrollment, "no_show_lessons_count", 0),
         }
 
 
@@ -429,6 +430,8 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
                 "category",
                 "enrollment",
                 "enrollment__user",
+                "completed_by",
+                "no_show_marked_by",
                 "instructor",
                 "instructor__user",
                 "school",

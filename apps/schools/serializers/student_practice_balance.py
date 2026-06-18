@@ -24,6 +24,7 @@ class SchoolStudentPracticeBalanceSerializer(serializers.Serializer):
     completedUnits = serializers.IntegerField(min_value=0)
     scheduledUnits = serializers.IntegerField(min_value=0)
     cancelledUnits = serializers.IntegerField(min_value=0)
+    noShowUnits = serializers.IntegerField(min_value=0)
     remainingUnits = serializers.IntegerField(min_value=0)
     remainingAfterScheduledUnits = serializers.IntegerField(min_value=0)
     lateCancellationLostUnits = serializers.IntegerField(min_value=0)
@@ -64,6 +65,9 @@ def build_school_student_practice_balance(enrollment) -> dict:
     cancelled_units = _sum_practice_units(
         lessons.filter(status=DrivingLessonStatus.CANCELLED)
     )
+    no_show_units = _sum_practice_units(
+        lessons.filter(status=DrivingLessonStatus.NO_SHOW)
+    )
     required_units = enrollment.practice_required
     completed_units = min(enrollment.practice_done, required_units)
     remaining_units = max(required_units - completed_units, 0)
@@ -88,6 +92,7 @@ def build_school_student_practice_balance(enrollment) -> dict:
         "completedUnits": completed_units,
         "scheduledUnits": scheduled_units,
         "cancelledUnits": cancelled_units,
+        "noShowUnits": no_show_units,
         "remainingUnits": remaining_units,
         "remainingAfterScheduledUnits": remaining_after_scheduled_units,
         "lateCancellationLostUnits": 0,

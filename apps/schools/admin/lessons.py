@@ -17,6 +17,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "ends_at",
         "cancelled_by",
         "completed_by",
+        "no_show_marked_by",
     )
     search_fields = (
         "enrollment__user__email",
@@ -27,6 +28,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "vehicle__brand",
         "vehicle__model",
         "completion_note",
+        "no_show_note",
     )
     list_filter = ("status", "topic", "category", "school__city")
     readonly_fields = (
@@ -35,6 +37,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "updated_at",
         "completed_at",
         "cancelled_at",
+        "no_show_marked_at",
     )
     autocomplete_fields = (
         "enrollment",
@@ -44,6 +47,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "category",
         "completed_by",
         "cancelled_by",
+        "no_show_marked_by",
     )
 
 

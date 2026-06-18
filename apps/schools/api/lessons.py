@@ -29,6 +29,7 @@ from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
     DrivingLessonCompleteSerializer,
+    DrivingLessonNoShowSerializer,
     DrivingLessonSerializer,
     DrivingLessonWriteSerializer,
     SchoolDrivingLessonListResponseSerializer,
@@ -37,6 +38,7 @@ from ..services.lessons import (
     build_lesson_serializer_context,
     build_lesson_time_label,
     can_complete_driving_lesson,
+    can_mark_driving_lesson_no_show,
     create_lesson_notification,
     get_bookable_driving_hour_units,
     resolve_scheduled_lesson_payload,
@@ -367,10 +369,16 @@ class SchoolDrivingLessonCompleteView(APIView):
         )
 
         if not can_complete_driving_lesson(membership, lesson):
-            raise PermissionDenied("Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej.")
+            raise PermissionDenied(
+                "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej."
+            )
 
         if lesson.status == DrivingLessonStatus.CANCELLED:
             raise ValidationError("Odwołanej lekcji nie można oznaczyć jako zakończonej.")
+        if lesson.status == DrivingLessonStatus.NO_SHOW:
+            raise ValidationError(
+                "Nieobecności nie można oznaczyć jako zakończonej."
+            )
 
         serializer = DrivingLessonCompleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -382,6 +390,54 @@ class SchoolDrivingLessonCompleteView(APIView):
             )
         except DjangoValidationError as exc:
             raise ValidationError(exc.messages) from exc
+
+        serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(serializer.data)
+
+
+class SchoolDrivingLessonNoShowView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid, lesson_uuid):
+        membership = get_school_lesson_membership(request.user, school_uuid)
+        lesson = get_object_or_404(
+            DrivingLesson.objects.select_for_update(of=("self",)).select_related(
+                "category",
+                "enrollment",
+                "enrollment__user",
+                "school",
+            ),
+            school=membership.school,
+            uuid=lesson_uuid,
+        )
+
+        if not can_mark_driving_lesson_no_show(membership, lesson):
+            raise PermissionDenied("Nie masz uprawnień do oznaczenia nieobecności.")
+
+        if lesson.status != DrivingLessonStatus.SCHEDULED:
+            raise ValidationError(
+                "Nieobecność można oznaczyć tylko dla zaplanowanej lekcji."
+            )
+
+        serializer = DrivingLessonNoShowSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lesson.mark_no_show(
+            marked_by=request.user,
+            note=serializer.validated_data.get("note", ""),
+        )
+        create_lesson_notification(
+            lesson,
+            UserNotificationType.SYSTEM,
+            "Oznaczono nieobecność na jeździe",
+            (
+                f"Szkoła {lesson.school.name} oznaczyła nieobecność na jeździe "
+                f"zaplanowanej na {build_lesson_time_label(lesson)}."
+            ),
+        )
 
         serializer = DrivingLessonSerializer(
             lesson,

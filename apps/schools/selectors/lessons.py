@@ -16,6 +16,7 @@ def get_driving_lesson_queryset():
         "driving_hour_balance__user",
         "driving_hour_balance__service",
         "completed_by",
+        "no_show_marked_by",
         "instructor",
         "instructor__user",
         "school",
@@ -29,6 +30,8 @@ def get_lesson_status_filters(request):
         "scheduled": DrivingLessonStatus.SCHEDULED,
         "completed": DrivingLessonStatus.COMPLETED,
         "cancelled": DrivingLessonStatus.CANCELLED,
+        "no_show": DrivingLessonStatus.NO_SHOW,
+        "no-show": DrivingLessonStatus.NO_SHOW,
     }
 
     statuses = []
@@ -104,6 +107,7 @@ def apply_school_lesson_filters(queryset, request):
                 status__in=[
                     DrivingLessonStatus.COMPLETED,
                     DrivingLessonStatus.CANCELLED,
+                    DrivingLessonStatus.NO_SHOW,
                 ]
             )
         )

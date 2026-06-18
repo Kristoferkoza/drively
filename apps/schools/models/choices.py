@@ -56,6 +56,7 @@ class DrivingLessonStatus(models.TextChoices):
     SCHEDULED = "SCHEDULED", "Zaplanowana"
     COMPLETED = "COMPLETED", "Zakończona"
     CANCELLED = "CANCELLED", "Odwołana"
+    NO_SHOW = "NO_SHOW", "Nieobecność"
 
 
 class DrivingLessonTopic(models.TextChoices):

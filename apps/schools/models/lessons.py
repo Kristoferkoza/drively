@@ -83,6 +83,16 @@ class DrivingLesson(models.Model):
         blank=True,
     )
     completed_at = models.DateTimeField(null=True, blank=True)
+
+    no_show_note = models.TextField(blank=True)
+    no_show_marked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="no_show_driving_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    no_show_marked_at = models.DateTimeField(null=True, blank=True)
     rescheduled_from = models.ForeignKey(
         "self",
         related_name="rescheduled_lessons",
@@ -167,6 +177,41 @@ class DrivingLesson(models.Model):
         if self.enrollment_id:
             self.update_enrollment_progress(now)
         return True
+
+    def mark_no_show(self, *, marked_by=None, note="") -> bool:
+        if self.status != DrivingLessonStatus.SCHEDULED:
+            return False
+
+        self.status = DrivingLessonStatus.NO_SHOW
+        self.no_show_marked_by = marked_by
+        self.no_show_note = note.strip()
+        self.no_show_marked_at = timezone.now()
+        self.save(
+            update_fields=[
+                "status",
+                "no_show_note",
+                "no_show_marked_by",
+                "no_show_marked_at",
+                "updated_at",
+            ]
+        )
+
+        if self.enrollment_id:
+            self.update_next_lesson_after_non_completed_change()
+        return True
+
+    def update_next_lesson_after_non_completed_change(self):
+        enrollment = self.enrollment
+        next_lesson = (
+            enrollment.driving_lessons.filter(
+                status=DrivingLessonStatus.SCHEDULED,
+                starts_at__gt=timezone.now(),
+            )
+            .order_by("starts_at")
+            .first()
+        )
+        enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
+        enrollment.save(update_fields=["next_lesson_at", "updated_at"])
 
     def update_enrollment_progress(self, now):
         enrollment = self.enrollment

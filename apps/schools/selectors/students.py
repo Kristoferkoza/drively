@@ -100,6 +100,11 @@ def get_school_student_enrollments(school):
                 filter=Q(driving_lessons__status=DrivingLessonStatus.CANCELLED),
                 distinct=True,
             ),
+            no_show_lessons_count=Count(
+                "driving_lessons",
+                filter=Q(driving_lessons__status=DrivingLessonStatus.NO_SHOW),
+                distinct=True,
+            ),
         )
     )
 

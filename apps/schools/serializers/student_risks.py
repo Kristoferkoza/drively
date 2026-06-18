@@ -199,6 +199,11 @@ def _append_lesson_risks(risks, enrollment):
         "cancelled_lessons_count",
         DrivingLessonStatus.CANCELLED,
     )
+    no_show_count = _get_count(
+        enrollment,
+        "no_show_lessons_count",
+        DrivingLessonStatus.NO_SHOW,
+    )
     has_assigned_instructor = bool(enrollment.assigned_instructor_id or enrollment.instructor_name)
 
     if has_assigned_instructor and scheduled_count == 0 and completed_count == 0:
@@ -227,6 +232,20 @@ def _append_lesson_risks(risks, enrollment):
                 "Warto sprawdzić przyczynę."
             ),
             action_label="Przejrzyj lekcje",
+        )
+
+    if no_show_count > 0:
+        _append_risk(
+            risks,
+            code="LESSON_NO_SHOW",
+            severity="MEDIUM",
+            category="LESSON",
+            title="Nieobecność na jeździe",
+            description=(
+                f"Ten kurs ma {no_show_count} oznaczoną nieobecność. "
+                "Warto ustalić z kursantem kolejny termin i zasady odrabiania."
+            ),
+            action_label="Skontaktuj się z kursantem",
         )
 
     if has_assigned_instructor and scheduled_count == 0 and completed_count > 0:

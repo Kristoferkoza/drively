@@ -40,6 +40,10 @@ def can_manage_driving_lesson(membership, lesson):
     return has_school_permission(membership, "canManageLessons")
 
 
+def can_mark_driving_lesson_no_show(membership, lesson):
+    return can_complete_driving_lesson(membership, lesson)
+
+
 def update_enrollment_next_lesson(enrollment):
     if enrollment is None:
         return
@@ -413,6 +417,10 @@ def build_lesson_serializer_context(membership):
             lesson,
         ),
         "can_manage_lesson": lambda lesson: can_manage_driving_lesson(
+            membership,
+            lesson,
+        ),
+        "can_mark_no_show_lesson": lambda lesson: can_mark_driving_lesson_no_show(
             membership,
             lesson,
         ),
