@@ -4,6 +4,7 @@ import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCar
 import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
+import { MyTodayLessonsCard } from '../(my-today-lessons)/components/MyTodayLessonsCard';
 import { PassRateCard } from '../(pass-rate)/components/PassRateCard';
 import { PricingCard } from '../(pricing)/components/PricingCard';
 import { ReportsCard } from '../(reports)/components/ReportsCard';
@@ -26,6 +27,7 @@ export const SchoolDetailsCards = ({
     const p = schoolDetails.permissions;
 
     const showUpcomingLessons = canAccessSchoolSection(p, 'lessons');
+    const showInstructorTodayLessons = p.canTeachLessons;
     const showVehicles = canAccessSchoolSection(p, 'vehicles');
     const showStaff = canAccessSchoolSection(p, 'staff');
     const showStudents = canAccessSchoolSection(p, 'students');
@@ -42,6 +44,13 @@ export const SchoolDetailsCards = ({
                 schoolUuid={schoolDetails.uuid}
                 data={dashboard.announcements}
             />
+
+            {showInstructorTodayLessons && (
+                <MyTodayLessonsCard
+                    schoolUuid={schoolDetails.uuid}
+                    lessons={dashboard.myTodayLessons}
+                />
+            )}
 
             {showUpcomingLessons && (
                 <UpcomingLessonsCard
