@@ -149,7 +149,17 @@ Each progress section contains `done` and `required` values. `lib/utils.ts` cent
 
 ## Student details
 
-The details page reads both the student course details and course-readiness checklist in parallel.
+The details page is split into route-backed tabs. The base route redirects to the summary tab:
+
+```text
+/szkoly/{school_uuid}/kursanci/{course_uuid}/podsumowanie
+/szkoly/{school_uuid}/kursanci/{course_uuid}/instruktor
+/szkoly/{school_uuid}/kursanci/{course_uuid}/lekcje
+/szkoly/{school_uuid}/kursanci/{course_uuid}/formalnosci
+/szkoly/{school_uuid}/kursanci/{course_uuid}/historia
+```
+
+A compact `StudentDetailsSummaryCard` stays above the tabs and shows the core identity/contact data: full name, course category, status, payment status, email, phone number, instructor and nearest lesson. The tab content still reads the student course details and course-readiness checklist in parallel.
 
 Backend endpoints:
 
@@ -174,23 +184,15 @@ risks
 timeline
 ```
 
-`StudentCourseDetails` is a composition component. It keeps the page-level layout and delegates detail sections to focused cards:
+`StudentCourseDetails` is a composition component. It keeps the page-level layout and delegates detail sections to focused cards grouped by tab:
 
-- `StudentCourseOverviewTiles` for start date, next lesson and course value,
-- `StudentCourseProgressCard` for theory, first aid and practice progress,
-- `StudentCourseExamsCard` for exam history,
-- `StudentCourseDocumentsCard` for documents,
-- `StudentCoursePaymentsCard` for payment records,
-- `StudentCourseRecentLessonsCard` for the student lesson list and the student-context scheduling entry point,
-- `StudentTimelineCard` for the operational timeline built from course, payment, instructor, document, lesson and exam events,
-- `StudentRisksCard` for operational risks derived from instructor assignment, documents, payment, lessons and upcoming practical exams,
-- `StudentContactCard` for student contact actions,
-- `StudentInstructorCard` for instructor contact actions,
-- `StudentNotesCard` for school notes,
-- `StudentLessonSummaryCard` for lesson totals,
-- `CourseReadinessCard` for the course-readiness checklist and document upload entry point.
+- `podsumowanie`: `StudentCourseOverviewTiles`, `StudentCourseProgressCard`, `StudentRisksCard` and `StudentNotesCard`,
+- `instruktor`: `StudentInstructorCard` with current assignment, proposals, history and assignment forms,
+- `lekcje`: `StudentLessonSummaryCard` and `StudentCourseRecentLessonsCard`,
+- `formalnosci`: `CourseReadinessCard`, `StudentCourseDocumentsCard`, `StudentCoursePaymentsCard` and `StudentCourseExamsCard`,
+- `historia`: `StudentTimelineCard` for the operational timeline built from course, payment, instructor, document, lesson and exam events.
 
-Keep new student-detail sections in separate cards instead of growing `StudentCourseDetails`. The parent component should only orchestrate data flow and layout. Section-level empty lists such as documents, payments, exams and recent lessons should render the shared `EmptyState` with the `inline` variant instead of ad-hoc muted paragraphs.
+Keep new student-detail sections in separate cards and attach them to the relevant tab instead of growing a single long scroll page. `StudentCourseDetails` should only orchestrate data flow, tabs and layout. Section-level empty lists such as documents, payments, exams and recent lessons should render the shared `EmptyState` with the `inline` variant instead of ad-hoc muted paragraphs.
 
 The `risks` section is a read model only. It should not persist separate risk rows until there is a task/owner workflow. Current risks are derived from the same payload that powers the course card and should stay synchronized with backend rules rather than being recalculated in React.
 

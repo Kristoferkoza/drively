@@ -1,4 +1,13 @@
+import {
+    CalendarDays,
+    ClipboardCheck,
+    History,
+    LayoutDashboard,
+    UserRound,
+} from 'lucide-react';
+
 import type { SelectOption } from '@/components/select';
+import type { TabOption } from '@/components/tab-nav';
 
 import {
     getCoursePaymentStatusLabel,
@@ -37,3 +46,48 @@ export const studentSortOptions = [
     { value: 'next-lesson', label: 'Najbliższa lekcja' },
     { value: 'practice-desc', label: 'Postęp praktyki' },
 ] satisfies SelectOption[];
+
+export const studentDetailTabValues = [
+    'podsumowanie',
+    'instruktor',
+    'lekcje',
+    'formalnosci',
+    'historia',
+] as const;
+
+export type StudentDetailTabValue = (typeof studentDetailTabValues)[number];
+
+export const defaultStudentDetailTab: StudentDetailTabValue = 'podsumowanie';
+
+export const studentDetailTabOptions: TabOption[] = [
+    {
+        value: 'podsumowanie',
+        label: 'Podsumowanie',
+        icon: LayoutDashboard,
+    },
+    {
+        value: 'instruktor',
+        label: 'Instruktor',
+        icon: UserRound,
+    },
+    {
+        value: 'lekcje',
+        label: 'Lekcje',
+        icon: CalendarDays,
+    },
+    {
+        value: 'formalnosci',
+        label: 'Formalności',
+        icon: ClipboardCheck,
+    },
+    {
+        value: 'historia',
+        label: 'Historia',
+        icon: History,
+    },
+] satisfies TabOption[];
+
+export const isStudentDetailTabValue = (
+    value: string,
+): value is StudentDetailTabValue =>
+    studentDetailTabValues.includes(value as StudentDetailTabValue);

@@ -24,6 +24,7 @@ export const schoolRoutes = {
     serviceOrders: routePath('/szkoly/{schoolUuid}/zamowienia-uslug'),
     students: routePath('/szkoly/{schoolUuid}/kursanci'),
     student: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}'),
+    studentTab: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}/{tab}'),
     staff: routePath('/szkoly/{schoolUuid}/pracownicy'),
     staffMember: routePath('/szkoly/{schoolUuid}/pracownicy/{staffUuid}'),
     staffRequests: routePath('/szkoly/{schoolUuid}/pracownicy/oczekujacy'),

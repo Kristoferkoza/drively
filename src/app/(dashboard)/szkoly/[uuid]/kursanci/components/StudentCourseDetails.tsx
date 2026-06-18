@@ -1,33 +1,32 @@
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
+import type { StudentDetailTabValue } from '../lib/constants';
 import type {
     SchoolStudentDetail,
     StudentInstructorOption,
 } from '../lib/schemas';
-import { PaymentStatusBadge } from './PaymentStatusBadge';
-import { StudentContactCard } from './StudentContactCard';
 import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
 import { StudentCourseExamsCard } from './StudentCourseExamsCard';
 import { StudentCourseOverviewTiles } from './StudentCourseOverviewTiles';
 import { StudentCoursePaymentsCard } from './StudentCoursePaymentsCard';
 import { StudentCourseProgressCard } from './StudentCourseProgressCard';
 import { StudentCourseRecentLessonsCard } from './StudentCourseRecentLessonsCard';
+import { StudentDetailsSummaryCard } from './StudentDetailsSummaryCard';
+import { StudentDetailsTabNav } from './StudentDetailsTabNav';
 import { StudentInstructorCard } from './StudentInstructorCard';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentRisksCard } from './StudentRisksCard';
-import { StudentStatusBadge } from './StudentStatusBadge';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
 interface StudentCourseDetailsProps {
     schoolUuid: string;
     courseUuid: string;
+    activeTab: StudentDetailTabValue;
     student: SchoolStudentDetail;
     readiness: CourseReadiness;
     canManageReadiness: boolean;
@@ -48,6 +47,7 @@ interface StudentCourseDetailsProps {
 export const StudentCourseDetails = ({
     schoolUuid,
     courseUuid,
+    activeTab,
     student,
     readiness,
     canManageReadiness,
@@ -58,63 +58,76 @@ export const StudentCourseDetails = ({
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
-    <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <Card>
-            <CardHeader className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle>{student.fullName}</CardTitle>
-                    <Badge variant="primary" showIcon={false}>
-                        Kat. {student.category}
-                    </Badge>
-                    <StudentStatusBadge status={student.status} />
-                    <PaymentStatusBadge status={student.payment.status} />
+    <div className="space-y-4">
+        <StudentDetailsSummaryCard student={student} />
+
+        <StudentDetailsTabNav
+            baseHref={schoolRoutes.student.format({ schoolUuid, courseUuid })}
+        >
+            {activeTab === 'podsumowanie' && (
+                <div className="space-y-4">
+                    <StudentCourseOverviewTiles student={student} />
+                    <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
+                        <StudentCourseProgressCard
+                            progress={student.progress}
+                        />
+                        <StudentRisksCard risks={student.risks} />
+                    </div>
+                    <StudentNotesCard schoolNotes={student.schoolNotes} />
                 </div>
-                <p className="text-muted-foreground text-sm">
-                    {student.courseLabel ||
-                        `Kurs kategorii ${student.category}`}
-                </p>
-            </CardHeader>
+            )}
 
-            <CardContent className="space-y-5">
-                <StudentCourseOverviewTiles student={student} />
-                <StudentCourseProgressCard progress={student.progress} />
-
-                <CourseReadinessCard
-                    readiness={readiness}
-                    editable={canManageReadiness}
-                    formAction={
-                        canManageReadiness ? updateReadinessAction : undefined
-                    }
-                    uploadDocumentAction={uploadDocumentAction}
-                />
-
-                <StudentCourseExamsCard exams={student.exams} />
-                <StudentCourseDocumentsCard documents={student.documents} />
-                <StudentCoursePaymentsCard payments={student.payments} />
-                <StudentCourseRecentLessonsCard
+            {activeTab === 'instruktor' && (
+                <StudentInstructorCard
                     schoolUuid={schoolUuid}
-                    student={student}
-                    schedulingOptions={lessonSchedulingOptions}
-                    canManageLessons={canManageLessons}
+                    courseUuid={courseUuid}
+                    instructor={student.instructor}
+                    assignmentHistory={student.instructorAssignmentHistory}
+                    assignmentProposals={student.instructorAssignmentProposals}
+                    instructorOptions={instructorOptions}
+                    canManageInstructor={canManageInstructor}
                 />
-                <StudentTimelineCard timeline={student.timeline} />
-            </CardContent>
-        </Card>
+            )}
 
-        <div className="space-y-4">
-            <StudentContactCard student={student} />
-            <StudentRisksCard risks={student.risks} />
-            <StudentInstructorCard
-                schoolUuid={schoolUuid}
-                courseUuid={courseUuid}
-                instructor={student.instructor}
-                assignmentHistory={student.instructorAssignmentHistory}
-                assignmentProposals={student.instructorAssignmentProposals}
-                instructorOptions={instructorOptions}
-                canManageInstructor={canManageInstructor}
-            />
-            <StudentNotesCard schoolNotes={student.schoolNotes} />
-            <StudentLessonSummaryCard lessons={student.lessons} />
-        </div>
+            {activeTab === 'lekcje' && (
+                <div className="grid gap-4 xl:grid-cols-[0.8fr_1.2fr]">
+                    <StudentLessonSummaryCard lessons={student.lessons} />
+                    <StudentCourseRecentLessonsCard
+                        schoolUuid={schoolUuid}
+                        student={student}
+                        schedulingOptions={lessonSchedulingOptions}
+                        canManageLessons={canManageLessons}
+                    />
+                </div>
+            )}
+
+            {activeTab === 'formalnosci' && (
+                <div className="space-y-4">
+                    <CourseReadinessCard
+                        readiness={readiness}
+                        editable={canManageReadiness}
+                        formAction={
+                            canManageReadiness
+                                ? updateReadinessAction
+                                : undefined
+                        }
+                        uploadDocumentAction={uploadDocumentAction}
+                    />
+                    <div className="grid gap-4 xl:grid-cols-2">
+                        <StudentCourseDocumentsCard
+                            documents={student.documents}
+                        />
+                        <StudentCoursePaymentsCard
+                            payments={student.payments}
+                        />
+                    </div>
+                    <StudentCourseExamsCard exams={student.exams} />
+                </div>
+            )}
+
+            {activeTab === 'historia' && (
+                <StudentTimelineCard timeline={student.timeline} />
+            )}
+        </StudentDetailsTabNav>
     </div>
 );
