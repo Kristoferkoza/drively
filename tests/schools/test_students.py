@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
+    CourseInstructorAssignmentHistory,
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -252,6 +253,93 @@ def test_school_can_assign_instructor_to_student_course():
     assert response.data["instructor"]["name"] == "Adam Instruktor"
     assert response.data["instructor"]["phone"] == "+48 777 888 999"
     assert response.data["instructor"]["assigned"] is True
+
+    history = CourseInstructorAssignmentHistory.objects.get(enrollment=enrollment)
+    assert history.school == school
+    assert history.action == "ASSIGNED"
+    assert history.previous_instructor is None
+    assert history.assigned_instructor == instructor
+    assert history.changed_by == manager
+    assert history.note == "Kursant czekał na wolny termin u preferowanego instruktora."
+    assert response.data["instructorAssignmentHistory"][0]["action"] == "ASSIGNED"
+    assert (
+        response.data["instructorAssignmentHistory"][0]["assignedInstructorName"]
+        == "Adam Instruktor"
+    )
+    assert response.data["instructorAssignmentHistory"][0]["changedByName"] == manager.email
+
+
+def test_school_can_track_instructor_change_and_unassignment_history():
+    manager = create_user("students-change-manager@example.com")
+    first_instructor_user = create_user(
+        "students-change-first@example.com",
+        first_name="Adam",
+        last_name="Pierwszy",
+    )
+    second_instructor_user = create_user(
+        "students-change-second@example.com",
+        first_name="Ewa",
+        last_name="Druga",
+    )
+    student = create_user("students-change-student@example.com")
+    school = create_school("OSK Historia Instruktora")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    first_instructor = SchoolStaffMembership.objects.create(
+        user=first_instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    second_instructor = SchoolStaffMembership.objects.create(
+        user=second_instructor_user,
+        school=school,
+        position="Instruktorka",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=first_instructor,
+        instructor_name="Adam Pierwszy",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    change_response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
+        {
+            "instructorUuid": str(second_instructor.user.uuid),
+            "note": "Zmiana ze względu na szybszy start jazd.",
+        },
+        format="json",
+    )
+    unassign_response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
+        {"instructorUuid": None, "note": "Kursant wraca do kolejki."},
+        format="json",
+    )
+
+    assert change_response.status_code == 200
+    assert unassign_response.status_code == 200
+    history = list(CourseInstructorAssignmentHistory.objects.filter(enrollment=enrollment))
+    assert [entry.action for entry in history] == ["UNASSIGNED", "CHANGED"]
+    assert history[0].previous_instructor == second_instructor
+    assert history[0].assigned_instructor is None
+    assert history[1].previous_instructor == first_instructor
+    assert history[1].assigned_instructor == second_instructor
+    assert unassign_response.data["instructor"]["assigned"] is False
+    assert unassign_response.data["instructorAssignmentHistory"][0]["action"] == "UNASSIGNED"
 
 
 def test_school_student_instructor_assignment_rejects_wrong_category():

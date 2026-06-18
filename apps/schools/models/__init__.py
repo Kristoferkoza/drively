@@ -14,6 +14,7 @@ from .choices import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    CourseInstructorAssignmentHistoryAction,
     CourseOfferVariantType,
     CoursePaymentProvider,
     CoursePaymentStatus,
@@ -32,7 +33,11 @@ from .choices import (
     VehicleTransmission,
 )
 from .documents import CourseDocument, CourseDocumentAttachment
-from .enrollments import CourseEnrollment, CourseRequirementStatus
+from .enrollments import (
+    CourseEnrollment,
+    CourseInstructorAssignmentHistory,
+    CourseRequirementStatus,
+)
 from .exams import CourseExam
 from .lessons import DrivingLesson
 from .offers import SchoolCourseOffer, SchoolCourseTheoryOption, SchoolCourseVariant
@@ -59,6 +64,8 @@ __all__ = [
     "CourseDocumentStatus",
     "CourseDocumentType",
     "CourseEnrollment",
+    "CourseInstructorAssignmentHistory",
+    "CourseInstructorAssignmentHistoryAction",
     "CourseEnrollmentStatus",
     "CourseExam",
     "CourseExamKind",

@@ -14,6 +14,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.student_instructors import assign_course_instructor
 
 from .announcements import create_demo_announcements
 from .availability import create_demo_availability
@@ -135,6 +136,11 @@ def create_demo_school_data(
         secondary_school=secondary_school,
         now=now,
     )
+    create_demo_instructor_assignments(
+        enrollments=enrollments,
+        memberships=memberships,
+        changed_by=manager,
+    )
 
     create_demo_announcements(
         school=school,
@@ -186,6 +192,43 @@ def create_demo_school_data(
         school=school,
         now=now,
     )
+
+
+def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
+    assignments = {
+        "student_b": (
+            memberships["instructor"],
+            "Kontynuacja kursu u instruktora prowadzącego jazdy kat. B.",
+        ),
+        "student_a": (
+            memberships["manager"],
+            "Historyczny kurs motocyklowy prowadzony przez kadrę zarządzającą.",
+        ),
+        "enrolled_b": (
+            memberships["instructor_two_schools"],
+            "Przypisanie po zapisie, pierwsza jazda czeka na termin.",
+        ),
+        "exam_ready_b": (
+            memberships["manager"],
+            "Kursant gotowy do egzaminu, opieka koordynatora szkolenia.",
+        ),
+        "failed_exam_b": (
+            memberships["instructor"],
+            "Jazdy po niezdanym egzaminie zaplanowane u stałego instruktora.",
+        ),
+        "passed_b": (
+            memberships["owner"],
+            "Zamknięty kurs pozostaje w historii przypisań szkoły.",
+        ),
+    }
+
+    for enrollment_key, (instructor, note) in assignments.items():
+        assign_course_instructor(
+            enrollments[enrollment_key],
+            instructor=instructor,
+            note=note,
+            changed_by=changed_by,
+        )
 
 
 def create_demo_staff_memberships(

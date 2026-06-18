@@ -3,7 +3,11 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from ..models import SchoolStaffMembership
+from ..models import (
+    CourseInstructorAssignmentHistory,
+    CourseInstructorAssignmentHistoryAction,
+    SchoolStaffMembership,
+)
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 
@@ -56,12 +60,64 @@ def get_instructor_phone(instructor):
     return instructor.user.phone or ""
 
 
-def assign_course_instructor(enrollment, *, instructor, note: str = ""):
+def get_assignment_history_action(*, previous_instructor, instructor, note_changed: bool):
+    if previous_instructor == instructor:
+        if note_changed:
+            return CourseInstructorAssignmentHistoryAction.NOTE_UPDATED
+        return None
+    if instructor is None:
+        return CourseInstructorAssignmentHistoryAction.UNASSIGNED
+    if previous_instructor is None:
+        return CourseInstructorAssignmentHistoryAction.ASSIGNED
+    return CourseInstructorAssignmentHistoryAction.CHANGED
+
+
+def create_assignment_history_entry(
+    enrollment,
+    *,
+    previous_instructor,
+    instructor,
+    changed_by=None,
+    action,
+    note: str,
+):
+    if action is None:
+        return None
+
+    return CourseInstructorAssignmentHistory.objects.create(
+        enrollment=enrollment,
+        school=enrollment.school,
+        previous_instructor=previous_instructor,
+        assigned_instructor=instructor,
+        changed_by=changed_by,
+        action=action,
+        note=note,
+    )
+
+
+def assign_course_instructor(enrollment, *, instructor, note: str = "", changed_by=None):
     """Persist actual instructor assignment chosen by the school."""
 
+    previous_instructor = enrollment.assigned_instructor
+    previous_note = enrollment.instructor_assignment_note
+    normalized_note = note.strip()
+    action = get_assignment_history_action(
+        previous_instructor=previous_instructor,
+        instructor=instructor,
+        note_changed=previous_note != normalized_note,
+    )
+
+    assignment_started_at = None
+    if instructor is not None:
+        assignment_started_at = (
+            enrollment.assigned_instructor_at
+            if previous_instructor == instructor and enrollment.assigned_instructor_at
+            else timezone.now()
+        )
+
     enrollment.assigned_instructor = instructor
-    enrollment.assigned_instructor_at = timezone.now() if instructor else None
-    enrollment.instructor_assignment_note = note.strip()
+    enrollment.assigned_instructor_at = assignment_started_at
+    enrollment.instructor_assignment_note = normalized_note
     enrollment.instructor_name = get_instructor_display_name(instructor)
     enrollment.instructor_phone = get_instructor_phone(instructor)
     enrollment.save(
@@ -73,5 +129,13 @@ def assign_course_instructor(enrollment, *, instructor, note: str = ""):
             "instructor_phone",
             "updated_at",
         ]
+    )
+    create_assignment_history_entry(
+        enrollment,
+        previous_instructor=previous_instructor,
+        instructor=instructor,
+        changed_by=changed_by,
+        action=action,
+        note=normalized_note,
     )
     return enrollment

@@ -1,6 +1,7 @@
 from ..presenters.users import get_user_display_name
 from .common import (
     CourseEnrollment,
+    CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
     get_required_course_document_types,
     serializers,
@@ -9,6 +10,52 @@ from .documents import CourseDocumentSerializer
 from .enrollments.instructors import get_enrollment_instructor_payload
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
+
+
+def get_membership_display_name(membership):
+    if membership is None:
+        return ""
+    return get_user_display_name(membership.user)
+
+
+class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
+    previousInstructorUuid = serializers.UUIDField(
+        source="previous_instructor.user.uuid",
+        allow_null=True,
+    )
+    previousInstructorName = serializers.SerializerMethodField()
+    assignedInstructorUuid = serializers.UUIDField(
+        source="assigned_instructor.user.uuid",
+        allow_null=True,
+    )
+    assignedInstructorName = serializers.SerializerMethodField()
+    changedByName = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = CourseInstructorAssignmentHistory
+        fields = (
+            "uuid",
+            "action",
+            "previousInstructorUuid",
+            "previousInstructorName",
+            "assignedInstructorUuid",
+            "assignedInstructorName",
+            "changedByName",
+            "note",
+            "createdAt",
+        )
+
+    def get_previousInstructorName(self, history):
+        return get_membership_display_name(history.previous_instructor)
+
+    def get_assignedInstructorName(self, history):
+        return get_membership_display_name(history.assigned_instructor)
+
+    def get_changedByName(self, history):
+        if history.changed_by is None:
+            return ""
+        return get_user_display_name(history.changed_by)
 
 
 class SchoolStudentListItemSerializer(serializers.ModelSerializer):
@@ -103,6 +150,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     recentLessons = serializers.SerializerMethodField()
     exams = serializers.SerializerMethodField()
     schoolNotes = serializers.SerializerMethodField()
+    instructorAssignmentHistory = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -111,6 +159,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "recentLessons",
             "exams",
             "schoolNotes",
+            "instructorAssignmentHistory",
         )
 
     def get_documents(self, enrollment):
@@ -154,6 +203,19 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
         except CourseRequirementStatus.DoesNotExist:
             return ""
         return requirement_status.notes
+
+    def get_instructorAssignmentHistory(self, enrollment):
+        history = getattr(enrollment, "prefetched_instructor_assignment_history", None)
+        if history is None:
+            history = enrollment.instructor_assignment_history.select_related(
+                "previous_instructor",
+                "previous_instructor__user",
+                "assigned_instructor",
+                "assigned_instructor__user",
+                "changed_by",
+            ).order_by("-created_at", "-id")[:10]
+
+        return CourseInstructorAssignmentHistorySerializer(history, many=True).data
 
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)

@@ -4,7 +4,11 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-from .choices import CourseEnrollmentStatus, CourseTheoryMode
+from .choices import (
+    CourseEnrollmentStatus,
+    CourseInstructorAssignmentHistoryAction,
+    CourseTheoryMode,
+)
 
 
 class CourseEnrollment(models.Model):
@@ -137,3 +141,60 @@ class CourseRequirementStatus(models.Model):
 
     def __str__(self) -> str:
         return f"Requirements for {self.enrollment}"
+
+
+class CourseInstructorAssignmentHistory(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    enrollment = models.ForeignKey(
+        CourseEnrollment,
+        related_name="instructor_assignment_history",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="instructor_assignment_history",
+        on_delete=models.CASCADE,
+    )
+    previous_instructor = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="previous_instructor_assignment_history",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    assigned_instructor = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="new_instructor_assignment_history",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="changed_course_instructor_assignments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    action = models.CharField(
+        max_length=20,
+        choices=CourseInstructorAssignmentHistoryAction.choices,
+    )
+    note = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("enrollment", "-created_at"),
+                name="course_instr_hist_enroll_idx",
+            ),
+            models.Index(
+                fields=("school", "-created_at"),
+                name="course_instr_hist_school_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Instructor assignment {self.action} for {self.enrollment}"

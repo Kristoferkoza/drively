@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import CourseDocument
+from ..models import CourseDocument, CourseInstructorAssignmentHistory
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.students import (
@@ -88,6 +88,17 @@ class SchoolStudentDetailView(APIView):
                     ),
                     to_attr="prefetched_course_exams",
                 ),
+                Prefetch(
+                    "instructor_assignment_history",
+                    queryset=CourseInstructorAssignmentHistory.objects.select_related(
+                        "previous_instructor",
+                        "previous_instructor__user",
+                        "assigned_instructor",
+                        "assigned_instructor__user",
+                        "changed_by",
+                    ).order_by("-created_at", "-id"),
+                    to_attr="prefetched_instructor_assignment_history",
+                ),
             ),
             uuid=enrollment_uuid,
         )
@@ -131,6 +142,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
             enrollment,
             instructor=instructor,
             note=serializer.validated_data.get("note", ""),
+            changed_by=request.user,
         )
 
         refreshed = self._get_enrollment(membership.school, enrollment_uuid)

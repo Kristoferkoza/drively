@@ -12,6 +12,13 @@ class CoursePaymentStatus(models.TextChoices):
     FAILED = "FAILED", "Odrzucona"
 
 
+class CourseInstructorAssignmentHistoryAction(models.TextChoices):
+    ASSIGNED = "ASSIGNED", "Przypisano instruktora"
+    CHANGED = "CHANGED", "Zmieniono instruktora"
+    UNASSIGNED = "UNASSIGNED", "Usunięto przypisanie instruktora"
+    NOTE_UPDATED = "NOTE_UPDATED", "Zaktualizowano notatkę przypisania"
+
+
 class CoursePaymentProvider(models.TextChoices):
     DEMO = "DEMO", "Demo"
     MANUAL = "MANUAL", "Ręczna"
