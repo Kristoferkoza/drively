@@ -37,6 +37,7 @@ interface LessonScheduleDialogProps {
     options: LessonSchedulingOptions;
     lesson?: DrivingLesson;
     defaultInstructorUuid?: string | null;
+    triggerClassName?: string;
 }
 
 export const LessonScheduleDialog = ({
@@ -44,6 +45,7 @@ export const LessonScheduleDialog = ({
     options,
     lesson,
     defaultInstructorUuid = null,
+    triggerClassName,
 }: LessonScheduleDialogProps) => {
     const [open, setOpen] = useState(false);
     const action = lesson ? rescheduleLessonAction : createLessonAction;
@@ -90,7 +92,11 @@ export const LessonScheduleDialog = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant={lesson ? 'outline' : 'default'}>
+                <Button
+                    size="sm"
+                    variant={lesson ? 'outline' : 'default'}
+                    className={triggerClassName}
+                >
                     <TriggerIcon
                         className="size-4 shrink-0"
                         aria-hidden="true"

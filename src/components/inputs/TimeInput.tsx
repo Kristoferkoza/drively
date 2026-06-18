@@ -1,27 +1,167 @@
+'use client';
+
+import type { ComponentProps } from 'react';
+
 import { ClockIcon } from 'lucide-react';
 
+import { Input } from '@/components/ui/input';
 import {
-    InputGroup,
-    InputGroupAddon,
-    InputGroupInput,
-} from '@/components/ui/input-group';
+    Popover,
+    PopoverAnchor,
+    PopoverContent,
+} from '@/components/ui/popover';
 
 import { cn } from '@/lib/cn';
 
+import { TimeSegmentControl } from './TimeSegmentControl';
+import { useTimeInput } from './useTimeInput';
+
+export type TimeInputProps = ComponentProps<'input'> & {
+    minuteStep?: number;
+    popoverClassName?: string;
+};
+
 export const TimeInput = ({
+    id,
+    value,
+    onChange,
+    minuteStep,
+    step,
+    min,
+    max,
+    popoverClassName,
     className,
-    step = 60,
+    ref,
+    disabled,
+    readOnly,
+    onBlur,
+    onFocus,
+    onKeyDown,
+    onClick,
+    'aria-invalid': ariaInvalid,
     ...props
-}: React.ComponentProps<'input'>) => (
-    <InputGroup>
-        <InputGroupInput
-            {...props}
-            type="time"
-            step={step}
-            className={cn('tabular-nums', className)}
-        />
-        <InputGroupAddon align="inline-end">
-            <ClockIcon className="size-5 shrink-0" aria-hidden="true" />
-        </InputGroupAddon>
-    </InputGroup>
-);
+}: TimeInputProps) => {
+    const nativeStep = Number(step);
+    const selectedMinuteStep =
+        minuteStep ??
+        (Number.isFinite(nativeStep) && nativeStep > 0
+            ? Math.max(1, Math.floor(nativeStep / 60))
+            : 10);
+    const {
+        canEdit,
+        displayValue,
+        handleHourChange,
+        handleHourStep,
+        handleInputBlur,
+        handleInputChange,
+        handleInputClick,
+        handleInputFocus,
+        handleInputKeyDown,
+        handleMinuteChange,
+        handleMinuteStep,
+        handleOpenChange,
+        handleRef,
+        hourValue,
+        inputId,
+        isOpen,
+        minuteValue,
+        popoverId,
+        safeMinuteStep,
+    } = useTimeInput({
+        disabled,
+        id,
+        max,
+        min,
+        minuteStep: selectedMinuteStep,
+        onBlur,
+        onChange,
+        onClick,
+        onFocus,
+        onKeyDown,
+        readOnly,
+        ref,
+        value,
+    });
+
+    return (
+        <Popover open={isOpen} onOpenChange={handleOpenChange}>
+            <PopoverAnchor asChild>
+                <div className="relative w-full">
+                    <Input
+                        {...props}
+                        id={inputId}
+                        ref={handleRef}
+                        type="text"
+                        value={displayValue}
+                        onFocus={handleInputFocus}
+                        onClick={handleInputClick}
+                        onChange={handleInputChange}
+                        onBlur={handleInputBlur}
+                        onKeyDown={handleInputKeyDown}
+                        inputMode="numeric"
+                        pattern="[0-9 :]*"
+                        placeholder="--:--"
+                        autoComplete="off"
+                        disabled={disabled}
+                        readOnly={readOnly}
+                        aria-invalid={ariaInvalid}
+                        aria-haspopup="dialog"
+                        aria-expanded={isOpen}
+                        aria-controls={isOpen ? popoverId : undefined}
+                        className={cn(
+                            'pr-11 text-center tabular-nums',
+                            canEdit && 'cursor-pointer',
+                            className,
+                        )}
+                    />
+                    <ClockIcon
+                        className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+                        aria-hidden="true"
+                    />
+                </div>
+            </PopoverAnchor>
+
+            <PopoverContent
+                id={popoverId}
+                role="dialog"
+                aria-label="Wybór godziny"
+                sideOffset={8}
+                onOpenAutoFocus={(event) => event.preventDefault()}
+                className={cn('w-fit px-3 py-4 shadow-lg', popoverClassName)}
+            >
+                <div className="flex items-center justify-center gap-2">
+                    <TimeSegmentControl
+                        label="Godzina"
+                        value={hourValue}
+                        min={0}
+                        max={23}
+                        disabled={!canEdit}
+                        incrementLabel="Zwiększ godzinę o 1"
+                        decrementLabel="Zmniejsz godzinę o 1"
+                        onChange={handleHourChange}
+                        onStep={handleHourStep}
+                    />
+
+                    <span
+                        className="text-muted-foreground text-lg font-bold"
+                        aria-hidden="true"
+                    >
+                        :
+                    </span>
+
+                    <TimeSegmentControl
+                        label="Minuty"
+                        value={minuteValue}
+                        min={0}
+                        max={59}
+                        disabled={!canEdit}
+                        incrementLabel={`Zwiększ minuty o ${safeMinuteStep}`}
+                        decrementLabel={`Zmniejsz minuty o ${safeMinuteStep}`}
+                        onChange={handleMinuteChange}
+                        onStep={handleMinuteStep}
+                    />
+                </div>
+            </PopoverContent>
+        </Popover>
+    );
+};

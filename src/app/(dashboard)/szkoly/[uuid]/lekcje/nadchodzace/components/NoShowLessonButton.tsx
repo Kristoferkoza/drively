@@ -23,11 +23,13 @@ import { markLessonNoShowAction } from '../../lib/actions';
 interface NoShowLessonButtonProps {
     schoolUuid: string;
     lessonUuid: string;
+    triggerClassName?: string;
 }
 
 export const NoShowLessonButton = ({
     schoolUuid,
     lessonUuid,
+    triggerClassName,
 }: NoShowLessonButtonProps) => {
     const [open, setOpen] = useState(false);
     const [note, setNote] = useState('');
@@ -58,7 +60,7 @@ export const NoShowLessonButton = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant="outline" size="xs">
+                <Button type="button" variant="outline" size="xs" className={triggerClassName}>
                     <UserX className="size-4" />
                     Nieobecność
                 </Button>

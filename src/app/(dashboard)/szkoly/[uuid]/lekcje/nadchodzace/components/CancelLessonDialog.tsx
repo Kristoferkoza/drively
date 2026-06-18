@@ -28,11 +28,13 @@ import { cancelLessonSchema } from '../../lib/schemas';
 interface CancelLessonDialogProps {
     schoolUuid: string;
     lessonUuid: string;
+    triggerClassName?: string;
 }
 
 export const CancelLessonDialog = ({
     schoolUuid,
     lessonUuid,
+    triggerClassName,
 }: CancelLessonDialogProps) => {
     const router = useRouter();
     const [open, setOpen] = useState(false);
@@ -58,7 +60,7 @@ export const CancelLessonDialog = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant="destructive">
+                <Button size="sm" variant="destructive" className={triggerClassName}>
                     <XCircle className="size-4" aria-hidden="true" />
                     Odwołaj
                 </Button>

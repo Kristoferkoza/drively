@@ -1,8 +1,21 @@
-import { BookOpen, Car, MapPin, PackageCheck, User } from 'lucide-react';
+import {
+    BookOpen,
+    Car,
+    MapPin,
+    MoreHorizontal,
+    PackageCheck,
+    User,
+} from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
@@ -19,46 +32,121 @@ interface UpcomingLessonItemProps {
     schedulingOptions?: LessonSchedulingOptions | null;
 }
 
+const actionTriggerClassName = 'w-full justify-start';
+
+const LessonActionsPopover = ({
+    lesson,
+    schoolUuid,
+    schedulingOptions,
+}: UpcomingLessonItemProps) => {
+    const canReschedule =
+        lesson.status === 'scheduled' &&
+        lesson.canReschedule &&
+        Boolean(schedulingOptions);
+    const canCancel = lesson.status === 'scheduled' && lesson.canCancel;
+    const canMarkNoShow =
+        lesson.status === 'scheduled' && lesson.canMarkNoShow;
+    const canComplete = lesson.status === 'scheduled' && lesson.canComplete;
+    const hasActions = canReschedule || canCancel || canMarkNoShow || canComplete;
+
+    if (!hasActions) return null;
+
+    return (
+        <Popover>
+            <PopoverTrigger asChild>
+                <Button size="xs" variant="outline" aria-label="Akcje lekcji">
+                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                    Akcje
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-52 space-y-2 p-2">
+                {canReschedule && schedulingOptions ? (
+                    <LessonScheduleDialog
+                        schoolUuid={schoolUuid}
+                        options={schedulingOptions}
+                        lesson={lesson}
+                        triggerClassName={actionTriggerClassName}
+                    />
+                ) : null}
+                {canCancel ? (
+                    <CancelLessonDialog
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                        triggerClassName={actionTriggerClassName}
+                    />
+                ) : null}
+                {canMarkNoShow ? (
+                    <NoShowLessonButton
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                        triggerClassName={actionTriggerClassName}
+                    />
+                ) : null}
+                {canComplete ? (
+                    <CompleteLessonButton
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                        triggerClassName={actionTriggerClassName}
+                    />
+                ) : null}
+            </PopoverContent>
+        </Popover>
+    );
+};
+
 export const UpcomingLessonItem = ({
     lesson,
     schoolUuid,
     schedulingOptions,
 }: UpcomingLessonItemProps) => (
-    <div className="bg-muted rounded-md px-4 py-2 transition-colors">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
+    <div className="bg-muted rounded-md px-4 py-3 transition-colors">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-3 lg:w-28 lg:shrink-0">
                 <TimeRange
                     startTime={lesson.startTime}
                     endTime={lesson.endTime}
                 />
 
-                <div className="bg-border hidden h-8 w-px sm:block" />
+                <div className="bg-border hidden h-8 w-px lg:block" />
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1">
-                <p className="truncate text-sm font-bold">
-                    {lesson.studentName}
-                </p>
+            <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <p className="min-w-0 truncate text-sm font-bold">
+                        {lesson.studentName}
+                    </p>
+                    <LessonStatusBadge status={lesson.status} />
+                    {lesson.sourceType === 'driving_hour_balance' && (
+                        <Badge variant="secondary">Saldo godzin</Badge>
+                    )}
+                    <Badge variant="primary">Kat. {lesson.category}</Badge>
+                </div>
 
-                <div className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:gap-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <IconText
                         icon={Car}
                         iconClassName="size-3"
-                        className="truncate text-xs"
+                        className="min-w-0 max-w-full text-xs"
+                        textClassName="truncate"
+                        childrenAsText
                     >
                         {lesson.vehicleName}
                     </IconText>
                     <IconText
                         icon={User}
                         iconClassName="size-3"
-                        className="truncate text-xs"
+                        className="min-w-0 max-w-full text-xs"
+                        textClassName="truncate"
+                        childrenAsText
                     >
                         {lesson.instructorName}
                     </IconText>
                     <IconText
                         icon={BookOpen}
                         iconClassName="size-3"
-                        className="truncate text-xs"
+                        className="min-w-0 max-w-full text-xs"
+                        textClassName="truncate"
+                        childrenAsText
                     >
                         {lesson.topicLabel}
                     </IconText>
@@ -66,7 +154,9 @@ export const UpcomingLessonItem = ({
                         <IconText
                             icon={MapPin}
                             iconClassName="size-3"
-                            className="truncate text-xs"
+                            className="min-w-0 max-w-full text-xs"
+                            textClassName="truncate"
+                            childrenAsText
                         >
                             {lesson.startLocation}
                         </IconText>
@@ -75,62 +165,38 @@ export const UpcomingLessonItem = ({
                         <IconText
                             icon={PackageCheck}
                             iconClassName="size-3"
-                            className="truncate text-xs"
+                            className="min-w-0 max-w-full text-xs"
+                            textClassName="truncate"
+                            childrenAsText
                         >
                             {lesson.serviceName || 'Jazdy doszkalające'}
                         </IconText>
                     )}
-                    {lesson.startLocationNote ? (
-                        <p className="text-muted-foreground text-xs">
-                            Dojazd: {lesson.startLocationNote}
-                        </p>
-                    ) : null}
-                    {lesson.status === 'completed' && lesson.completionNote ? (
-                        <p className="text-muted-foreground text-xs">
-                            Notatka: {lesson.completionNote}
-                        </p>
-                    ) : null}
-                    {lesson.status === 'no_show' && lesson.noShowNote ? (
-                        <p className="text-muted-foreground text-xs">
-                            Nieobecność: {lesson.noShowNote}
-                        </p>
-                    ) : null}
                 </div>
+
+                {lesson.startLocationNote ? (
+                    <p className="text-muted-foreground text-xs">
+                        Dojazd: {lesson.startLocationNote}
+                    </p>
+                ) : null}
+                {lesson.status === 'completed' && lesson.completionNote ? (
+                    <p className="text-muted-foreground text-xs">
+                        Notatka: {lesson.completionNote}
+                    </p>
+                ) : null}
+                {lesson.status === 'no_show' && lesson.noShowNote ? (
+                    <p className="text-muted-foreground text-xs">
+                        Nieobecność: {lesson.noShowNote}
+                    </p>
+                ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-                <LessonStatusBadge status={lesson.status} />
-                {lesson.sourceType === 'driving_hour_balance' && (
-                    <Badge variant="secondary">Saldo godzin</Badge>
-                )}
-                <Badge variant="primary">Kat. {lesson.category}</Badge>
-                {lesson.status === 'scheduled' &&
-                    lesson.canReschedule &&
-                    schedulingOptions && (
-                        <LessonScheduleDialog
-                            schoolUuid={schoolUuid}
-                            options={schedulingOptions}
-                            lesson={lesson}
-                        />
-                    )}
-                {lesson.status === 'scheduled' && lesson.canCancel && (
-                    <CancelLessonDialog
-                        schoolUuid={schoolUuid}
-                        lessonUuid={lesson.uuid}
-                    />
-                )}
-                {lesson.status === 'scheduled' && lesson.canMarkNoShow && (
-                    <NoShowLessonButton
-                        schoolUuid={schoolUuid}
-                        lessonUuid={lesson.uuid}
-                    />
-                )}
-                {lesson.status === 'scheduled' && lesson.canComplete && (
-                    <CompleteLessonButton
-                        schoolUuid={schoolUuid}
-                        lessonUuid={lesson.uuid}
-                    />
-                )}
+            <div className="flex shrink-0 justify-end">
+                <LessonActionsPopover
+                    lesson={lesson}
+                    schoolUuid={schoolUuid}
+                    schedulingOptions={schedulingOptions}
+                />
             </div>
         </div>
     </div>

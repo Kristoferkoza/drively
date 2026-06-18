@@ -23,11 +23,13 @@ import { completeLessonAction } from '../../lib/actions';
 interface CompleteLessonButtonProps {
     schoolUuid: string;
     lessonUuid: string;
+    triggerClassName?: string;
 }
 
 export const CompleteLessonButton = ({
     schoolUuid,
     lessonUuid,
+    triggerClassName,
 }: CompleteLessonButtonProps) => {
     const [open, setOpen] = useState(false);
     const [completionNote, setCompletionNote] = useState('');
@@ -60,7 +62,7 @@ export const CompleteLessonButton = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant="success" size="xs">
+                <Button type="button" variant="success" size="xs" className={triggerClassName}>
                     <Check className="size-4" />
                     Zakończ
                 </Button>
