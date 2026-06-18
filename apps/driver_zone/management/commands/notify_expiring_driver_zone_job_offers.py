@@ -35,7 +35,5 @@ class Command(BaseCommand):
         )
 
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Created {len(posts)} driver-zone job offer expiry reminder(s)."
-            )
+            self.style.SUCCESS(f"Created {len(posts)} driver-zone job offer expiry reminder(s).")
         )

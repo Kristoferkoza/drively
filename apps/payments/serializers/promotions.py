@@ -54,6 +54,7 @@ class PaymentPromotionCodeRestrictionsSerializer(serializers.Serializer):
     sourceType = serializers.CharField(allow_blank=True)
     sourceId = serializers.CharField(allow_blank=True)
 
+
 class PaymentPromotionCodePreviewResponseSerializer(serializers.Serializer):
     code = serializers.CharField()
     name = serializers.CharField()
@@ -194,19 +195,16 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                     raise serializers.ValidationError(
                         {"sourceUuid": [self.error_messages["missing_source"]]}
                     )
-                post = (
-                    DriverZonePost.objects.filter(
-                        uuid=source_uuid,
-                        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-                        status=DriverZonePostStatus.PUBLISHED,
-                        price_type__in=(
-                            DriverZoneMaterialPriceType.PAID,
-                            DriverZoneMaterialPriceType.FREEMIUM,
-                        ),
-                        is_drively_intermediated=True,
-                    )
-                    .first()
-                )
+                post = DriverZonePost.objects.filter(
+                    uuid=source_uuid,
+                    kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+                    status=DriverZonePostStatus.PUBLISHED,
+                    price_type__in=(
+                        DriverZoneMaterialPriceType.PAID,
+                        DriverZoneMaterialPriceType.FREEMIUM,
+                    ),
+                    is_drively_intermediated=True,
+                ).first()
                 if not post or not post.price_amount:
                     raise serializers.ValidationError(
                         {"sourceUuid": [self.error_messages["invalid_material"]]}

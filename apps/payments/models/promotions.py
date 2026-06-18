@@ -85,6 +85,7 @@ class PaymentPromotionCode(models.Model):
     def __str__(self) -> str:
         return self.code
 
+
 class PaymentPromotionRedemption(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     promotion_code = models.ForeignKey(

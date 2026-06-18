@@ -199,11 +199,15 @@ def create_demo_course_checkout_session(*, enrollment, payment, now, config):
     completed_at = now - config.completed_delta if config.completed_delta else None
     if config.status == CheckoutSessionStatus.SUCCEEDED and completed_at is None:
         completed_at = payment.paid_at or now
-    if config.status in (
-        CheckoutSessionStatus.FAILED,
-        CheckoutSessionStatus.CANCELLED,
-        CheckoutSessionStatus.EXPIRED,
-    ) and completed_at is None:
+    if (
+        config.status
+        in (
+            CheckoutSessionStatus.FAILED,
+            CheckoutSessionStatus.CANCELLED,
+            CheckoutSessionStatus.EXPIRED,
+        )
+        and completed_at is None
+    ):
         completed_at = now - timedelta(hours=2)
 
     checkout_session, _created = PaymentCheckoutSession.objects.update_or_create(

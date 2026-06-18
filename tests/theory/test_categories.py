@@ -79,7 +79,9 @@ def test_theory_category_questions_endpoint_filters_by_category(user, seeded_que
     assert "correctAnswer" not in response.data[0]
 
 
-def test_theory_category_questions_endpoint_returns_only_uncompleted_questions(user, seeded_questions):
+def test_theory_category_questions_endpoint_returns_only_uncompleted_questions(
+    user, seeded_questions
+):
     grant_theory_access(user)
     question = seeded_questions.filter(category="road-rules").first()
     assert question is not None

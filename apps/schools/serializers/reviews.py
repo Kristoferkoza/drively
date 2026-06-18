@@ -83,8 +83,7 @@ class CourseReviewCreateSerializer(serializers.Serializer):
     default_error_messages = {
         "duplicate": "Opinia dla tego kursu została już dodana.",
         "too_early": (
-            "Opinię możesz dodać po pierwszej zakończonej jeździe "
-            "lub po zakończeniu kursu."
+            "Opinię możesz dodać po pierwszej zakończonej jeździe lub po zakończeniu kursu."
         ),
         "missing_category": "Nie można ustalić kategorii prawa jazdy dla tego kursu.",
     }

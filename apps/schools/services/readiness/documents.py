@@ -15,8 +15,7 @@ def get_course_document_meta(document_type):
         return {
             "label": "Numer PKK",
             "description": (
-                "Profil Kandydata na Kierowcę identyfikuje kursanta w urzędzie, "
-                "OSK i WORD."
+                "Profil Kandydata na Kierowcę identyfikuje kursanta w urzędzie, OSK i WORD."
             ),
         }
     if document_type == CourseDocumentType.MEDICAL_CERTIFICATE:
@@ -35,8 +34,7 @@ def get_course_document_meta(document_type):
         return {
             "label": "Orzeczenie psychologiczne",
             "description": (
-                "Wymagane dla kategorii zawodowych i ciężkich wskazanych "
-                "w katalogu prawa jazdy."
+                "Wymagane dla kategorii zawodowych i ciężkich wskazanych w katalogu prawa jazdy."
             ),
         }
     return {
@@ -89,9 +87,7 @@ def sync_required_course_documents(enrollment):
 
 def get_course_documents_for_enrollment(enrollment):
     required_types = get_required_course_document_types(enrollment)
-    required_order = {
-        document_type: index for index, document_type in enumerate(required_types)
-    }
+    required_order = {document_type: index for index, document_type in enumerate(required_types)}
     fallback_order = len(required_order)
     documents = list(
         CourseDocument.objects.filter(enrollment=enrollment)
@@ -111,8 +107,7 @@ def get_course_documents_for_enrollment(enrollment):
 def sync_readiness_from_documents(enrollment, *, updated_by):
     requirement_status = get_or_create_requirement_status(enrollment)
     documents_by_type = {
-        document.type: document
-        for document in CourseDocument.objects.filter(enrollment=enrollment)
+        document.type: document for document in CourseDocument.objects.filter(enrollment=enrollment)
     }
     pkk_document = documents_by_type.get(CourseDocumentType.PKK)
 

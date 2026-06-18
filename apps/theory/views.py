@@ -210,10 +210,14 @@ class QuestionListView(generics.ListAPIView):
     serializer_class = QuestionListSerializer
 
     def get_queryset(self):
-        return Question.objects.filter(
-            is_active=True,
-            license_categories__code=get_license_category_code(self.request),
-        ).distinct().prefetch_related("options")
+        return (
+            Question.objects.filter(
+                is_active=True,
+                license_categories__code=get_license_category_code(self.request),
+            )
+            .distinct()
+            .prefetch_related("options")
+        )
 
 
 class ExamSessionCreateView(APIView):
@@ -242,7 +246,9 @@ class ExamSessionCreateView(APIView):
 class ExamSessionDetailView(APIView):
     def get(self, request, session_id):
         session = get_object_or_404(
-            ExamSession.objects.filter(user=request.user).prefetch_related("session_questions", "answers"),
+            ExamSession.objects.filter(user=request.user).prefetch_related(
+                "session_questions", "answers"
+            ),
             id=session_id,
         )
         return Response(serialize_session_payload(session))

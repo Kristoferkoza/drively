@@ -31,7 +31,5 @@ class Command(BaseCommand):
             batch_size=batch_size,
         )
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Created {notified_count} ending subscription notifications."
-            )
+            self.style.SUCCESS(f"Created {notified_count} ending subscription notifications.")
         )

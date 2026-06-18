@@ -37,11 +37,13 @@ class PaymentPriceSerializer(serializers.ModelSerializer):
             "platformCommissionRate",
         )
 
+
 class PaymentCheckoutConsentDefinitionSerializer(serializers.Serializer):
     consentType = serializers.CharField()
     version = serializers.CharField()
     label = serializers.CharField()
     statement = serializers.CharField()
+
 
 class PaymentProductSerializer(serializers.ModelSerializer):
     productType = serializers.CharField(source="product_type")
@@ -68,6 +70,7 @@ class PaymentProductSerializer(serializers.ModelSerializer):
             many=True,
         ).data
 
+
 class PaymentCheckoutConsentSerializer(serializers.ModelSerializer):
     consentType = serializers.CharField(source="consent_type")
     acceptedAt = serializers.DateTimeField(source="accepted_at")
@@ -82,6 +85,7 @@ class PaymentCheckoutConsentSerializer(serializers.ModelSerializer):
             "statement",
             "acceptedAt",
         )
+
 
 class PaymentSellerAccountSerializer(serializers.ModelSerializer):
     accountType = serializers.CharField(source="account_type")
@@ -110,6 +114,7 @@ class PaymentSellerAccountSerializer(serializers.ModelSerializer):
             "currency",
         )
 
+
 class PaymentOrderLineSerializer(serializers.ModelSerializer):
     lineKey = serializers.CharField(source="line_key")
     productCode = serializers.CharField(source="product.code")
@@ -136,6 +141,7 @@ class PaymentOrderLineSerializer(serializers.ModelSerializer):
             "sourceType",
             "sourceId",
         )
+
 
 class PaymentRefundSerializer(serializers.ModelSerializer):
     checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
@@ -167,6 +173,7 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
             "processedAt",
             "createdAt",
         )
+
 
 class PaymentPromotionRedemptionSerializer(serializers.ModelSerializer):
     promotionCode = serializers.CharField(source="promotion_code.code")
@@ -210,6 +217,7 @@ class PaymentPromotionRedemptionSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
+
 class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
     checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
     orderUuid = serializers.UUIDField(source="order.uuid", allow_null=True)
@@ -246,6 +254,7 @@ class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
             "downloadUrl",
             "createdAt",
         )
+
 
 class PaymentEntitlementSerializer(serializers.ModelSerializer):
     startsAt = serializers.DateTimeField(source="starts_at")

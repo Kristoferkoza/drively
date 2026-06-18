@@ -17,6 +17,4 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         batch_size = max(1, options["batch_size"])
         expired_count = expire_stale_checkout_sessions(batch_size=batch_size)
-        self.stdout.write(
-            self.style.SUCCESS(f"Wygaszono {expired_count} sesji checkoutu.")
-        )
+        self.stdout.write(self.style.SUCCESS(f"Wygaszono {expired_count} sesji checkoutu."))

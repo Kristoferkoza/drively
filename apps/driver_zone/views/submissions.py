@@ -23,9 +23,7 @@ class DriverZoneEducationalMaterialSubmissionView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request):
-        serializer = DriverZoneEducationalMaterialSubmissionSerializer(
-            data=request.data
-        )
+        serializer = DriverZoneEducationalMaterialSubmissionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         post = create_educational_material_submission(
             author=request.user,

@@ -9,9 +9,9 @@ from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
     DEMO_EMAILS,
-    DEPRECATED_DEMO_EMAILS,
     DEMO_PASSWORD,
     DEMO_USER_EMAIL,
+    DEPRECATED_DEMO_EMAILS,
     ENROLLED_USER_EMAIL,
     EXAM_READY_USER_EMAIL,
     FAILED_EXAM_USER_EMAIL,
@@ -190,9 +190,13 @@ def test_create_demo_users_builds_named_personas_on_drively_domain():
     reset_demo_users()
 
     assert not get_user_model().objects.filter(email__in=DEMO_EMAILS).exists()
-    assert not get_user_model().objects.filter(
-        email__in=DEPRECATED_DEMO_EMAILS,
-    ).exists()
+    assert (
+        not get_user_model()
+        .objects.filter(
+            email__in=DEPRECATED_DEMO_EMAILS,
+        )
+        .exists()
+    )
 
 
 def test_demo_standalone_school_service_purchase_creates_cart_without_course():
@@ -214,11 +218,14 @@ def test_demo_standalone_school_service_purchase_creates_cart_without_course():
 
     assert PaymentOrder.objects.filter(checkout_session=session).exists()
     assert session.order.lines.count() == 2
-    assert PaymentEntitlement.objects.filter(
-        user=users["new"],
-        checkout_session=session,
-        code__startswith="school.service.",
-    ).count() == 2
+    assert (
+        PaymentEntitlement.objects.filter(
+            user=users["new"],
+            checkout_session=session,
+            code__startswith="school.service.",
+        ).count()
+        == 2
+    )
 
     service_orders = SchoolServiceOrder.objects.filter(
         user=users["new"],
@@ -302,25 +309,37 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     }
 
     assert CoursePayment.objects.filter(enrollment__school=school).count() == 7
-    assert CourseDocument.objects.filter(
-        enrollment__school=school,
-        **demo_enrollment_filter,
-    ).count() == 21
-    assert CourseExam.objects.filter(
-        enrollment__school=school,
-        **demo_enrollment_filter,
-    ).count() == 20
+    assert (
+        CourseDocument.objects.filter(
+            enrollment__school=school,
+            **demo_enrollment_filter,
+        ).count()
+        == 21
+    )
+    assert (
+        CourseExam.objects.filter(
+            enrollment__school=school,
+            **demo_enrollment_filter,
+        ).count()
+        == 20
+    )
     assert SchoolAnnouncement.objects.filter(school=school).count() == 2
     assert DrivingLesson.objects.filter(school=school).count() == 24
     assert SchoolStaffJoinRequest.objects.filter(school=school).count() == 2
-    assert SchoolVehicle.objects.filter(
-        school=school,
-        status=SchoolVehicleStatus.SERVICE,
-    ).count() == 1
-    assert SchoolVehicle.objects.filter(
-        school=school,
-        status=SchoolVehicleStatus.RETIRED,
-    ).count() == 1
+    assert (
+        SchoolVehicle.objects.filter(
+            school=school,
+            status=SchoolVehicleStatus.SERVICE,
+        ).count()
+        == 1
+    )
+    assert (
+        SchoolVehicle.objects.filter(
+            school=school,
+            status=SchoolVehicleStatus.RETIRED,
+        ).count()
+        == 1
+    )
 
     two_school_memberships = SchoolStaffMembership.objects.filter(
         user=users["instructor_two_schools"],
@@ -332,11 +351,14 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         "OSK Bulwar",
     }
 
-    assert InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor__isnull=True,
-        weekday__isnull=False,
-    ).count() >= 10
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor__isnull=True,
+            weekday__isnull=False,
+        ).count()
+        >= 10
+    )
     assert InstructorAvailabilitySlot.objects.filter(
         school=school,
         instructor__isnull=False,
@@ -424,17 +446,26 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     assert sessions.filter(status=CheckoutSessionStatus.FAILED).count() == 1
     assert sessions.filter(status=CheckoutSessionStatus.PENDING).count() == 1
     assert sessions.filter(status=CheckoutSessionStatus.REQUIRES_ACTION).count() == 1
-    assert PaymentOrder.objects.filter(
-        checkout_session__metadata__coursePaymentSeed=True,
-    ).count() == 9
-    assert PaymentTransaction.objects.filter(
-        checkout_session__metadata__coursePaymentSeed=True,
-        status=PaymentTransactionStatus.SUCCEEDED,
-    ).count() == 6
-    assert PaymentTransaction.objects.filter(
-        checkout_session__metadata__coursePaymentSeed=True,
-        status=PaymentTransactionStatus.FAILED,
-    ).count() == 1
+    assert (
+        PaymentOrder.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+        ).count()
+        == 9
+    )
+    assert (
+        PaymentTransaction.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+            status=PaymentTransactionStatus.SUCCEEDED,
+        ).count()
+        == 6
+    )
+    assert (
+        PaymentTransaction.objects.filter(
+            checkout_session__metadata__coursePaymentSeed=True,
+            status=PaymentTransactionStatus.FAILED,
+        ).count()
+        == 1
+    )
 
     enrolled_checkout = sessions.get(
         user__email=ENROLLED_USER_EMAIL,
@@ -470,9 +501,7 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     )
     assert partial_refund.status == PaymentRefundStatus.SUCCEEDED
     assert partial_refund.checkout_session.user.email == FAILED_EXAM_USER_EMAIL
-    assert partial_refund.checkout_session.order.status == (
-        PaymentOrderStatus.PARTIALLY_REFUNDED
-    )
+    assert partial_refund.checkout_session.order.status == (PaymentOrderStatus.PARTIALLY_REFUNDED)
 
     pending_refund = PaymentRefund.objects.get(
         provider_reference__endswith="REFUND-PENDING",
@@ -480,29 +509,44 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     assert pending_refund.status == PaymentRefundStatus.PENDING
     assert pending_refund.checkout_session.user.email == EXAM_READY_USER_EMAIL
 
-    assert PaymentComplaint.objects.filter(
-        metadata__coursePaymentSeed=True,
-        status=PaymentComplaintStatus.RESOLVED,
-    ).count() == 1
-    assert PaymentComplaint.objects.filter(
-        metadata__coursePaymentSeed=True,
-        status=PaymentComplaintStatus.IN_REVIEW,
-    ).count() == 1
-    assert PaymentComplaint.objects.filter(
-        metadata__coursePaymentSeed=True,
-        status=PaymentComplaintStatus.NEW,
-    ).count() == 1
+    assert (
+        PaymentComplaint.objects.filter(
+            metadata__coursePaymentSeed=True,
+            status=PaymentComplaintStatus.RESOLVED,
+        ).count()
+        == 1
+    )
+    assert (
+        PaymentComplaint.objects.filter(
+            metadata__coursePaymentSeed=True,
+            status=PaymentComplaintStatus.IN_REVIEW,
+        ).count()
+        == 1
+    )
+    assert (
+        PaymentComplaint.objects.filter(
+            metadata__coursePaymentSeed=True,
+            status=PaymentComplaintStatus.NEW,
+        ).count()
+        == 1
+    )
 
-    assert PaymentPayout.objects.filter(
-        seller_account__source_id=str(school.uuid),
-        metadata__coursePaymentSeed=True,
-        status=PaymentPayoutStatus.PAID,
-    ).count() == 1
-    assert PaymentPayout.objects.filter(
-        seller_account__source_id=str(school.uuid),
-        metadata__coursePaymentSeed=True,
-        status=PaymentPayoutStatus.PENDING,
-    ).count() == 1
+    assert (
+        PaymentPayout.objects.filter(
+            seller_account__source_id=str(school.uuid),
+            metadata__coursePaymentSeed=True,
+            status=PaymentPayoutStatus.PAID,
+        ).count()
+        == 1
+    )
+    assert (
+        PaymentPayout.objects.filter(
+            seller_account__source_id=str(school.uuid),
+            metadata__coursePaymentSeed=True,
+            status=PaymentPayoutStatus.PENDING,
+        ).count()
+        == 1
+    )
 
 
 def test_demo_school_data_seeds_document_and_exam_readiness_states():
@@ -549,10 +593,7 @@ def test_demo_school_data_seeds_document_and_exam_readiness_states():
         for document in documents.filter(enrollment=enrollments_by_email[PAPERWORK_USER_EMAIL])
     }
     assert paperwork_documents["PKK"].status == CourseDocumentStatus.NEEDS_CORRECTION
-    assert (
-        paperwork_documents["MEDICAL_CERTIFICATE"].status
-        == CourseDocumentStatus.REJECTED
-    )
+    assert paperwork_documents["MEDICAL_CERTIFICATE"].status == CourseDocumentStatus.REJECTED
     assert paperwork_documents["OTHER"].status == CourseDocumentStatus.PENDING
 
     exam_ready = enrollments_by_email[EXAM_READY_USER_EMAIL]
@@ -650,18 +691,13 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     )
 
     assert (
-        SchoolStaffMembership.objects.filter(school=school).count()
-        == first_counts["memberships"]
+        SchoolStaffMembership.objects.filter(school=school).count() == first_counts["memberships"]
     )
     assert CourseEnrollment.objects.filter(school=school).count() == first_counts["enrollments"]
     assert (
-        CoursePayment.objects.filter(enrollment__school=school).count()
-        == first_counts["payments"]
+        CoursePayment.objects.filter(enrollment__school=school).count() == first_counts["payments"]
     )
-    assert (
-        SchoolAnnouncement.objects.filter(school=school).count()
-        == first_counts["announcements"]
-    )
+    assert SchoolAnnouncement.objects.filter(school=school).count() == first_counts["announcements"]
     assert (
         InstructorAvailabilitySlot.objects.filter(school=school).count()
         == first_counts["availability"]
@@ -729,12 +765,8 @@ def test_demo_theory_progress_builds_realistic_learning_personas(seeded_question
     theory_heavy_answers = TheoryPracticeAnswer.objects.filter(
         user=users["theory_heavy"],
     )
-    assert theory_heavy_answers.filter(is_correct=True).count() == (
-        THEORY_HEAVY_CORRECT_ANSWERS
-    )
-    assert theory_heavy_answers.filter(is_correct=False).count() == (
-        THEORY_HEAVY_WRONG_ANSWERS
-    )
+    assert theory_heavy_answers.filter(is_correct=True).count() == (THEORY_HEAVY_CORRECT_ANSWERS)
+    assert theory_heavy_answers.filter(is_correct=False).count() == (THEORY_HEAVY_WRONG_ANSWERS)
     theory_heavy_summary = get_theory_summary(users["theory_heavy"])
     assert theory_heavy_summary["accuracy"] == 97
     assert theory_heavy_summary["mistakesCount"] > 0

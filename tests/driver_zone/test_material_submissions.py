@@ -91,7 +91,9 @@ def test_user_can_submit_educational_material_for_moderation():
     assert post.author_bio.startswith("Instruktor specjalizujący")
     assert post.tags.get() == tag
     assert response.data["materialType"] == DriverZoneMaterialType.VIDEO
-    assert response.data["materialDifficultyLevel"] == DriverZoneMaterialDifficultyLevel.INTERMEDIATE
+    assert (
+        response.data["materialDifficultyLevel"] == DriverZoneMaterialDifficultyLevel.INTERMEDIATE
+    )
     assert response.data["estimatedLearningMinutes"] == 35
     assert response.data["materialDurationRangeLabel"] == "30-60 min"
     assert response.data["priceType"] == DriverZoneMaterialPriceType.FREEMIUM
@@ -132,10 +134,13 @@ def test_material_submission_is_rate_limited_per_author():
     )
 
     assert response.status_code == 400
-    assert DriverZonePost.objects.filter(
-        author=user,
-        title="Jak ćwiczyć obserwację na skrzyżowaniach?",
-    ).count() == 0
+    assert (
+        DriverZonePost.objects.filter(
+            author=user,
+            title="Jak ćwiczyć obserwację na skrzyżowaniach?",
+        ).count()
+        == 0
+    )
 
 
 def test_material_submission_requires_meaningful_content():

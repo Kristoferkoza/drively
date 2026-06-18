@@ -11,10 +11,13 @@ def get_client_ip(request) -> str | None:
     """Return a validated client IP address from proxy-aware request headers."""
 
     forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    candidate = forwarded_for.split(",", 1)[0].strip() or request.META.get(
-        "REMOTE_ADDR",
-        "",
-    ).strip()
+    candidate = (
+        forwarded_for.split(",", 1)[0].strip()
+        or request.META.get(
+            "REMOTE_ADDR",
+            "",
+        ).strip()
+    )
     if not candidate:
         return None
 

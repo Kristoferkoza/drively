@@ -137,7 +137,9 @@ def has_any_work_permission(
     permission_keys: Iterable[str],
 ) -> bool:
     """Check a raw permission mapping for any permission key from a group."""
-    return any(has_work_permission(permissions, permission_key) for permission_key in permission_keys)
+    return any(
+        has_work_permission(permissions, permission_key) for permission_key in permission_keys
+    )
 
 
 def has_school_permission(membership: Any, permission_key: str) -> bool:

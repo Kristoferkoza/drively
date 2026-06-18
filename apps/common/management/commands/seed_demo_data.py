@@ -13,10 +13,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--with-admin",
             action="store_true",
-            help=(
-                "Create a local demo admin user: "
-                "admin@drively.com / StrongPass123!."
-            ),
+            help=("Create a local demo admin user: admin@drively.com / StrongPass123!."),
         )
         parser.add_argument(
             "--skip-offers",

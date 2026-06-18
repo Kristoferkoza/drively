@@ -45,14 +45,15 @@ def test_pending_promotion_redemption_reserves_global_limit(user, django_user_mo
 
     assert first_response.status_code == 201
     assert first_response.data["status"] == CheckoutSessionStatus.PENDING
-    assert PaymentPromotionRedemption.objects.filter(
-        promotion_code__code="ONE-USE",
-        status=PaymentPromotionRedemptionStatus.APPLIED,
-    ).count() == 1
-    assert second_response.status_code == 400
-    assert "Limit wykorzystań kodu promocyjnego został wyczerpany." in str(
-        second_response.data
+    assert (
+        PaymentPromotionRedemption.objects.filter(
+            promotion_code__code="ONE-USE",
+            status=PaymentPromotionRedemptionStatus.APPLIED,
+        ).count()
+        == 1
     )
+    assert second_response.status_code == 400
+    assert "Limit wykorzystań kodu promocyjnego został wyczerpany." in str(second_response.data)
 
 
 def test_idempotent_checkout_retry_ignores_own_promotion_reservation(user):
@@ -86,7 +87,10 @@ def test_idempotent_checkout_retry_ignores_own_promotion_reservation(user):
     assert first_response.status_code == 201
     assert second_response.status_code == 201
     assert second_response.data["uuid"] == first_response.data["uuid"]
-    assert PaymentPromotionRedemption.objects.filter(
-        promotion_code__code="RETRY20",
-        user=user,
-    ).count() == 1
+    assert (
+        PaymentPromotionRedemption.objects.filter(
+            promotion_code__code="RETRY20",
+            user=user,
+        ).count()
+        == 1
+    )

@@ -7,7 +7,6 @@ def migrate_mock_provider_to_demo(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("schools", "0013_course_exam"),
     ]

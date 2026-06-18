@@ -2,7 +2,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("driver_zone", "0004_driver_zone_job_offer_fields"),
     ]

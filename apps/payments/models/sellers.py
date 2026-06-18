@@ -61,6 +61,7 @@ class PaymentSellerAccount(models.Model):
     def __str__(self) -> str:
         return self.display_name
 
+
 class PaymentPayout(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     seller_account = models.ForeignKey(

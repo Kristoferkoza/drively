@@ -73,16 +73,12 @@ class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         data = {**getattr(self.instance, "__dict__", {}), **attrs}
-        has_filter = any(
-            data.get(field)
-            for field in LEGAL_UPDATE_SUBSCRIPTION_FILTER_FIELDS
-        )
+        has_filter = any(data.get(field) for field in LEGAL_UPDATE_SUBSCRIPTION_FILTER_FIELDS)
         if not has_filter:
             raise serializers.ValidationError(
                 {
                     "nonFieldErrors": [
-                        "Wybierz co najmniej jeden warunek powiadomienia "
-                        "o zmianach prawnych."
+                        "Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych."
                     ]
                 }
             )
@@ -97,12 +93,7 @@ class DriverZoneLegalUpdateSubscriptionSerializer(serializers.ModelSerializer):
             duplicate_subscription = duplicate_subscription.exclude(pk=self.instance.pk)
         if duplicate_subscription.exists():
             raise serializers.ValidationError(
-                {
-                    "name": [
-                        "Masz już powiadomienie o zmianach prawnych "
-                        "o takiej nazwie."
-                    ]
-                }
+                {"name": ["Masz już powiadomienie o zmianach prawnych o takiej nazwie."]}
             )
 
         return attrs

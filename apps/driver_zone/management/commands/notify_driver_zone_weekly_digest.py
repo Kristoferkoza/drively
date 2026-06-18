@@ -9,7 +9,5 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         sent_count = notify_driver_zone_weekly_digests()
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Created {sent_count} driver-zone weekly digest notification(s)."
-            )
+            self.style.SUCCESS(f"Created {sent_count} driver-zone weekly digest notification(s).")
         )

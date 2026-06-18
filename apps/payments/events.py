@@ -45,9 +45,7 @@ def record_provider_event(
             "transaction": payment_transaction,
             "refund": refund,
             "processed_at": (
-                timezone.now()
-                if status == PaymentProviderEventStatus.PROCESSED
-                else None
+                timezone.now() if status == PaymentProviderEventStatus.PROCESSED else None
             ),
             "payload": payload or {},
             "error": error,

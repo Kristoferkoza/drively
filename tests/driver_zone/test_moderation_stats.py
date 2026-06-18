@@ -23,13 +23,12 @@ pytestmark = pytest.mark.django_db
 
 
 def test_non_staff_user_cannot_read_driver_zone_moderation_stats():
-    client = authenticated_client(
-        create_user(email="regular-stats-reader@example.com")
-    )
+    client = authenticated_client(create_user(email="regular-stats-reader@example.com"))
 
     response = client.get("/api/v1/driver-zone/moderation/stats/")
 
     assert response.status_code == 403
+
 
 def test_staff_user_can_read_driver_zone_moderation_stats():
     now = timezone.now()
@@ -91,9 +90,7 @@ def test_staff_user_can_read_driver_zone_moderation_stats():
     DriverZonePost.objects.filter(pk=archived_post.pk).update(
         created_at=now - timedelta(hours=10),
     )
-    client = authenticated_client(
-        create_user(email="staff-stats@example.com", is_staff=True)
-    )
+    client = authenticated_client(create_user(email="staff-stats@example.com", is_staff=True))
 
     response = client.get("/api/v1/driver-zone/moderation/stats/")
 
@@ -114,9 +111,7 @@ def test_staff_user_can_read_driver_zone_moderation_stats():
         "kindLabel": "Materiał edukacyjny",
         "reportCount": 2,
     }
-    pending_by_kind = {
-        item["value"]: item["count"] for item in response.data["pendingByKind"]
-    }
+    pending_by_kind = {item["value"]: item["count"] for item in response.data["pendingByKind"]}
     assert pending_by_kind[DriverZonePostKind.EDUCATIONAL_MATERIAL] == 1
     assert pending_by_kind[DriverZonePostKind.JOB_OFFER] == 1
     assert response.data["rejectionReasons"] == [

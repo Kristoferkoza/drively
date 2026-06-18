@@ -63,11 +63,7 @@ class DriverZoneModerationSubmissionLabelMixin:
         return post.get_job_work_mode_display() if post.job_work_mode else ""
 
     def get_jobExperienceLevelLabel(self, post):
-        return (
-            post.get_job_experience_level_display()
-            if post.job_experience_level
-            else ""
-        )
+        return post.get_job_experience_level_display() if post.job_experience_level else ""
 
     def get_rejectionReasonLabel(self, post):
         return post.get_rejection_reason_display() if post.rejection_reason else ""

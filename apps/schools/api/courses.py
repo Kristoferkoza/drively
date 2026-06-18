@@ -35,12 +35,12 @@ class MyCourseReadinessView(APIView):
 
     def get(self, request, course_uuid):
         enrollment = get_object_or_404(
-            get_user_course_enrollments(request.user).prefetch_related("documents__attachments__uploaded_by"),
+            get_user_course_enrollments(request.user).prefetch_related(
+                "documents__attachments__uploaded_by"
+            ),
             uuid=course_uuid,
         )
-        serializer = CourseReadinessSerializer(
-            build_readiness_payload(enrollment)
-        )
+        serializer = CourseReadinessSerializer(build_readiness_payload(enrollment))
         return Response(serializer.data)
 
 

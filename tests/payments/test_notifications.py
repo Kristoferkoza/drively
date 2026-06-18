@@ -100,12 +100,15 @@ def test_demo_webhook_success_notifies_user_once(user):
         provider_reference=checkout.provider_reference,
     )
 
-    assert UserNotification.objects.filter(
-        user=user,
-        type=UserNotificationType.PAYMENT_STATUS,
-        title="Płatność została przyjęta",
-        action_url=f"/platnosci/{checkout.uuid}",
-    ).count() == 1
+    assert (
+        UserNotification.objects.filter(
+            user=user,
+            type=UserNotificationType.PAYMENT_STATUS,
+            title="Płatność została przyjęta",
+            action_url=f"/platnosci/{checkout.uuid}",
+        ).count()
+        == 1
+    )
 
 
 def test_expired_checkout_notifies_user(user):
@@ -154,12 +157,15 @@ def test_subscription_ending_soon_notification_is_idempotent(user):
 
     assert first_count == 1
     assert second_count == 0
-    assert UserNotification.objects.filter(
-        user=user,
-        type=UserNotificationType.PAYMENT_SUBSCRIPTION,
-        title="Subskrypcja kończy się wkrótce",
-        action_url="/profil/platnosci",
-    ).count() == 1
+    assert (
+        UserNotification.objects.filter(
+            user=user,
+            type=UserNotificationType.PAYMENT_SUBSCRIPTION,
+            title="Subskrypcja kończy się wkrótce",
+            action_url="/profil/platnosci",
+        ).count()
+        == 1
+    )
     assert PaymentProviderEvent.objects.filter(
         checkout_session=checkout,
         event_type=PaymentProviderEventType.SUBSCRIPTION_ENDING_SOON,

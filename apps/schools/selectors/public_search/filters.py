@@ -155,17 +155,9 @@ def get_school_filters(query_params):
 def get_public_school_search_filters(query_params):
     return PublicSchoolSearchFilters(
         category=query_params.get("category") or query_params.get("kategoria"),
-        query=(
-            query_params.get("query")
-            or query_params.get("q")
-            or query_params.get("nazwa")
-        ),
+        query=(query_params.get("query") or query_params.get("q") or query_params.get("nazwa")),
         city=query_params.get("city") or query_params.get("miasto"),
-        sort=(
-            query_params.get("sort")
-            or query_params.get("sortowanie")
-            or "rating"
-        ),
+        sort=(query_params.get("sort") or query_params.get("sortowanie") or "rating"),
         location=get_location_filter(query_params),
         course=get_course_filters(query_params),
         school=get_school_filters(query_params),
@@ -174,13 +166,9 @@ def get_public_school_search_filters(query_params):
 
 def apply_course_offer_filters(offers_queryset, course_filters):
     if course_filters.min_price is not None:
-        offers_queryset = offers_queryset.filter(
-            base_price__gte=course_filters.min_price
-        )
+        offers_queryset = offers_queryset.filter(base_price__gte=course_filters.min_price)
     if course_filters.max_price is not None:
-        offers_queryset = offers_queryset.filter(
-            base_price__lte=course_filters.max_price
-        )
+        offers_queryset = offers_queryset.filter(base_price__lte=course_filters.max_price)
     if course_filters.installments_available:
         offers_queryset = offers_queryset.filter(installments_available=True)
     if course_filters.min_practice_hours is not None:
@@ -198,9 +186,7 @@ def apply_course_offer_filters(offers_queryset, course_filters):
 
 def apply_school_filters(schools_queryset, school_filters):
     if school_filters.min_rating is not None:
-        schools_queryset = schools_queryset.filter(
-            rating__gte=school_filters.min_rating
-        )
+        schools_queryset = schools_queryset.filter(rating__gte=school_filters.min_rating)
     if school_filters.verified_only:
         schools_queryset = schools_queryset.filter(is_registry_verified=True)
     return schools_queryset

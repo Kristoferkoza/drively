@@ -17,7 +17,6 @@ def copy_status_to_visibility(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
         ("schools", "0015_course_document_attachment"),

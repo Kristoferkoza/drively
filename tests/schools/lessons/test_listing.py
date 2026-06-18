@@ -19,9 +19,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_my_upcoming_lessons_returns_student_lessons():
-    student, _instructor_user, _school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    student, _instructor_user, _school, _enrollment, _instructor, lesson = create_lesson_fixture()
     client = APIClient()
     client.force_authenticate(user=student)
 
@@ -52,9 +50,7 @@ def test_school_lessons_require_lesson_view_permission():
 
 
 def test_school_lessons_can_be_listed_by_instructor():
-    _student, instructor_user, school, _enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     client = APIClient()
     client.force_authenticate(user=instructor_user)
 
@@ -104,9 +100,7 @@ def test_school_lessons_can_be_filtered_by_course_enrollment():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
-    assert response.data["items"][0]["courseEnrollmentUuid"] == str(
-        second_enrollment.uuid
-    )
+    assert response.data["items"][0]["courseEnrollmentUuid"] == str(second_enrollment.uuid)
     assert response.data["items"][0]["uuid"] != str(first_lesson.uuid)
 
 

@@ -170,23 +170,17 @@ class DriverZoneEducationalMaterialSubmissionSerializer(
 
     def validate_excerpt(self, value):
         if len(value) < 20:
-            raise serializers.ValidationError(
-                "Krótki opis musi mieć co najmniej 20 znaków."
-            )
+            raise serializers.ValidationError("Krótki opis musi mieć co najmniej 20 znaków.")
         return value
 
     def validate_content(self, value):
         if len(value) < 80:
-            raise serializers.ValidationError(
-                "Opis materiału musi mieć co najmniej 80 znaków."
-            )
+            raise serializers.ValidationError("Opis materiału musi mieć co najmniej 80 znaków.")
         return value
 
     def validate_learning_goal(self, value):
         if len(value) < 20:
-            raise serializers.ValidationError(
-                "Cel materiału musi mieć co najmniej 20 znaków."
-            )
+            raise serializers.ValidationError("Cel materiału musi mieć co najmniej 20 znaków.")
         return value
 
     def validate(self, attrs):

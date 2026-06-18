@@ -73,6 +73,7 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
     def get_canBeCancelledByUser(self, complaint):
         return can_cancel_payment_complaint(complaint)
 
+
 class PaymentComplaintCreateSerializer(serializers.Serializer):
     complaintType = serializers.ChoiceField(choices=PaymentComplaintType.choices)
     subject = serializers.CharField(max_length=160, trim_whitespace=True)
@@ -99,16 +100,9 @@ class PaymentComplaintCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"message": ["Opisz sprawę w co najmniej 20 znakach."]}
             )
-        if (
-            requested_amount is not None
-            and requested_amount > checkout_session.amount
-        ):
+        if requested_amount is not None and requested_amount > checkout_session.amount:
             raise serializers.ValidationError(
-                {
-                    "requestedAmount": [
-                        "Kwota zgłoszenia nie może przekraczać wartości płatności."
-                    ]
-                }
+                {"requestedAmount": ["Kwota zgłoszenia nie może przekraczać wartości płatności."]}
             )
         return attrs
 
@@ -124,6 +118,7 @@ class PaymentComplaintCreateSerializer(serializers.Serializer):
             contact_email=validated_data.get("contactEmail", ""),
             requested_amount=validated_data.get("requestedAmount"),
         )
+
 
 class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
@@ -153,11 +148,15 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
         note = attrs.get("resolutionNote", "")
         create_refund = attrs.get("createRefund", False)
         refund_amount = attrs.get("refundAmount")
-        if target_status in (
-            PaymentComplaintStatus.RESOLVED,
-            PaymentComplaintStatus.REJECTED,
-            PaymentComplaintStatus.CANCELLED,
-        ) and len(note.strip()) < 5:
+        if (
+            target_status
+            in (
+                PaymentComplaintStatus.RESOLVED,
+                PaymentComplaintStatus.REJECTED,
+                PaymentComplaintStatus.CANCELLED,
+            )
+            and len(note.strip()) < 5
+        ):
             raise serializers.ValidationError(
                 {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]}
             )

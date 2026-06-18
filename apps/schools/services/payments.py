@@ -116,9 +116,7 @@ def build_finance_payment_row(enrollment, checkout_sessions_by_reference):
         "platformFeeAmount": platform_fee_amount,
         "providerFeeAmount": provider_fee_amount,
         "sellerAmount": seller_amount,
-        "outstandingAmount": 0
-        if status_value == CoursePaymentStatus.SUCCEEDED
-        else amount,
+        "outstandingAmount": 0 if status_value == CoursePaymentStatus.SUCCEEDED else amount,
         "totalPrice": enrollment.total_price,
         "paidAt": payment.paid_at if payment else None,
         "startedAt": enrollment.started_at,
@@ -275,9 +273,7 @@ def finance_csv_status_label(status_value):
 def build_school_finance_csv_response(school, request):
     rows = build_school_finance_rows(school, request)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = (
-        f'attachment; filename="{school.uuid}-finanse.csv"'
-    )
+    response["Content-Disposition"] = f'attachment; filename="{school.uuid}-finanse.csv"'
     response.write("\ufeff")
 
     writer = csv.writer(response)
@@ -296,9 +292,7 @@ def build_school_finance_csv_response(school, request):
                 row["providerFeeAmount"],
                 row["sellerAmount"],
                 row["outstandingAmount"],
-                timezone.localtime(paid_at).date().isoformat()
-                if paid_at is not None
-                else "",
+                timezone.localtime(paid_at).date().isoformat() if paid_at is not None else "",
                 row["startedAt"].isoformat(),
             ]
         )

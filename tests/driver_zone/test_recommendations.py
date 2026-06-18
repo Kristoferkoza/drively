@@ -119,9 +119,7 @@ def test_recommendations_skip_job_offers_when_user_is_not_interested():
     assert summary["interestedInJobOffers"] is False
 
     job_section = next(
-        section
-        for section in response.data["sections"]
-        if section["id"] == "JOB_OFFERS"
+        section for section in response.data["sections"] if section["id"] == "JOB_OFFERS"
     )
     assert job_section["items"] == []
     assert job_section["totalCount"] == 0

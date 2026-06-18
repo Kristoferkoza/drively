@@ -142,9 +142,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         "SUCCEEDED",
         "MISSING",
     }
-    paid_payment = next(
-        item for item in response.data["payments"] if item["status"] == "SUCCEEDED"
-    )
+    paid_payment = next(item for item in response.data["payments"] if item["status"] == "SUCCEEDED")
     assert paid_payment["platformFeeAmount"] == 48
     assert paid_payment["sellerAmount"] == 3152
     assert response.data["paymentsTotalCount"] == 2
@@ -212,8 +210,7 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
     assert response.data["paymentsTotalCount"] == 3
     assert len(response.data["payments"]) == 1
     assert (
-        response.data["payments"][0]["studentEmail"]
-        == "finance-pagination-student-1@example.com"
+        response.data["payments"][0]["studentEmail"] == "finance-pagination-student-1@example.com"
     )
     assert response.data["summary"]["overdueCount"] == 3
     assert response.data["summary"]["outstandingAmount"] == 9003
@@ -265,15 +262,11 @@ def test_school_finances_export_requires_finance_permission():
 
     client = APIClient()
     client.force_authenticate(user=viewer)
-    forbidden_response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/finances/export/"
-    )
+    forbidden_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
     assert forbidden_response.status_code == 403
 
     client.force_authenticate(user=manager)
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/finances/export/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
 
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/csv")
@@ -316,9 +309,7 @@ def test_school_finance_settlement_lists_provider_transactions_and_payouts():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    details_response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/finances/settlement/"
-    )
+    details_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/settlement/")
 
     assert details_response.status_code == 200
     assert details_response.data["summary"]["provider"] == "DEMO"

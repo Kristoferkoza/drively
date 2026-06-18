@@ -45,6 +45,7 @@ def test_user_can_report_published_driver_zone_post():
     assert post.report_count == 1
     assert post.status == DriverZonePostStatus.PUBLISHED
 
+
 def test_reporting_same_post_updates_existing_report():
     user = create_user(email="repeat-reporter@example.com")
     post = create_post(title="Materiał z jednym zgłoszeniem")
@@ -75,6 +76,7 @@ def test_reporting_same_post_updates_existing_report():
     assert DriverZoneContentReport.objects.filter(post=post).count() == 1
     assert post.report_count == 1
 
+
 def test_reported_driver_zone_post_is_marked_for_current_user():
     user = create_user(email="reported-flag@example.com")
     post = create_post(title="Materiał już zgłoszony")
@@ -91,6 +93,7 @@ def test_reported_driver_zone_post_is_marked_for_current_user():
 
     assert response.status_code == 200
     assert response.data["isReportedByMe"] is True
+
 
 def test_reporting_threshold_auto_hides_published_driver_zone_post():
     post = create_post(title="Materiał ukrywany po zgłoszeniach")
@@ -115,10 +118,9 @@ def test_reporting_threshold_auto_hides_published_driver_zone_post():
     assert post.report_count == 5
     assert "Automatycznie ukryto" in post.moderation_note
 
-    hidden_response = authenticated_client().get(
-        f"/api/v1/driver-zone/posts/{post.uuid}/"
-    )
+    hidden_response = authenticated_client().get(f"/api/v1/driver-zone/posts/{post.uuid}/")
     assert hidden_response.status_code == 404
+
 
 def test_user_cannot_report_unpublished_driver_zone_post():
     post = create_post(status=DriverZonePostStatus.PENDING, published_at=None)
@@ -132,6 +134,7 @@ def test_user_cannot_report_unpublished_driver_zone_post():
 
     assert response.status_code == 404
     assert DriverZoneContentReport.objects.count() == 0
+
 
 def test_resolved_report_can_be_reopened_by_same_user():
     user = create_user(email="reopen-reporter@example.com")
@@ -162,6 +165,7 @@ def test_resolved_report_can_be_reopened_by_same_user():
     assert report.resolved_at is None
     assert post.report_count == 1
 
+
 def test_non_staff_user_cannot_read_driver_zone_moderation_queue():
     post = create_post(title="Zgłoszenie niewidoczne dla zwykłego użytkownika")
     DriverZoneContentReport.objects.create(
@@ -176,6 +180,7 @@ def test_non_staff_user_cannot_read_driver_zone_moderation_queue():
     response = client.get("/api/v1/driver-zone/moderation/reports/")
 
     assert response.status_code == 403
+
 
 def test_staff_user_can_read_driver_zone_moderation_queue():
     reporter = create_user(email="queue-reporter@example.com")
@@ -192,9 +197,7 @@ def test_staff_user_can_read_driver_zone_moderation_queue():
     )
     post.report_count = 1
     post.save(update_fields=["report_count"])
-    client = authenticated_client(
-        create_user(email="staff-reader@example.com", is_staff=True)
-    )
+    client = authenticated_client(create_user(email="staff-reader@example.com", is_staff=True))
 
     response = client.get("/api/v1/driver-zone/moderation/reports/")
 
@@ -204,11 +207,9 @@ def test_staff_user_can_read_driver_zone_moderation_queue():
     assert item["uuid"] == str(post.uuid)
     assert item["status"] == DriverZonePostStatus.PENDING
     assert item["reportCount"] == 1
-    assert (
-        item["latestReports"][0]["reason"]
-        == DriverZoneContentReportReason.FACTUAL_ERROR
-    )
+    assert item["latestReports"][0]["reason"] == DriverZoneContentReportReason.FACTUAL_ERROR
     assert item["latestReports"][0]["userEmail"] == reporter.email
+
 
 def test_staff_user_can_restore_auto_hidden_driver_zone_post():
     moderator = create_user(email="restore-moderator@example.com", is_staff=True)
@@ -249,6 +250,7 @@ def test_staff_user_can_restore_auto_hidden_driver_zone_post():
     assert report.status == DriverZoneContentReportStatus.RESOLVED
     assert report.resolved_by == moderator
 
+
 def test_staff_user_can_archive_reported_driver_zone_post():
     moderator = create_user(email="archive-moderator@example.com", is_staff=True)
     post = create_post(title="Materiał archiwizowany po zgłoszeniach", report_count=1)
@@ -274,7 +276,10 @@ def test_staff_user_can_archive_reported_driver_zone_post():
     assert post.status == DriverZonePostStatus.ARCHIVED
     assert post.report_count == 0
     assert post.moderation_note == "Oferta narusza zasady publikacji."
-    assert DriverZoneContentReport.objects.filter(
-        post=post,
-        status=DriverZoneContentReportStatus.OPEN,
-    ).count() == 0
+    assert (
+        DriverZoneContentReport.objects.filter(
+            post=post,
+            status=DriverZoneContentReportStatus.OPEN,
+        ).count()
+        == 0
+    )

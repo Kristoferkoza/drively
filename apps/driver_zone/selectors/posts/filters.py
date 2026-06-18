@@ -97,9 +97,7 @@ def filter_driver_zone_posts(
         ).distinct()
 
     if filters.license_category:
-        queryset = queryset.filter(
-            license_category__iexact=filters.license_category
-        )
+        queryset = queryset.filter(license_category__iexact=filters.license_category)
 
     if filters.city:
         queryset = queryset.filter(city__iexact=filters.city)
@@ -108,9 +106,7 @@ def filter_driver_zone_posts(
         queryset = queryset.filter(is_featured=True)
 
     if filters.content_freshness_status in DriverZoneContentFreshnessStatus.values:
-        queryset = queryset.filter(
-            content_freshness_status=filters.content_freshness_status
-        )
+        queryset = queryset.filter(content_freshness_status=filters.content_freshness_status)
 
     if filters.material_type in DriverZoneMaterialType.values:
         queryset = queryset.filter(material_type=filters.material_type)
@@ -125,9 +121,7 @@ def filter_driver_zone_posts(
         queryset = queryset.filter(price_type=filters.price_type)
 
     if filters.material_difficulty_level in DriverZoneMaterialDifficultyLevel.values:
-        queryset = queryset.filter(
-            material_difficulty_level=filters.material_difficulty_level
-        )
+        queryset = queryset.filter(material_difficulty_level=filters.material_difficulty_level)
 
     if filters.material_duration_range in DriverZoneMaterialDurationRange.values:
         queryset = filter_material_duration_range(
@@ -136,9 +130,7 @@ def filter_driver_zone_posts(
         )
 
     if filters.author_verification_status in DriverZoneAuthorVerificationStatus.values:
-        queryset = queryset.filter(
-            author_verification_status=filters.author_verification_status
-        )
+        queryset = queryset.filter(author_verification_status=filters.author_verification_status)
 
     if filters.published_at_range in DriverZoneDateRange.values:
         queryset = filter_datetime_range(

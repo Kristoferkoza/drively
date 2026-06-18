@@ -33,8 +33,7 @@ def expire_checkout_session(
         return session
 
     failure_reason = (
-        reason.strip()[:255]
-        or "Sesja checkoutu wygasła przed potwierdzeniem płatności."
+        reason.strip()[:255] or "Sesja checkoutu wygasła przed potwierdzeniem płatności."
     )
     metadata = dict(session.metadata or {})
     metadata["expiredBy"] = "checkout_expiration"

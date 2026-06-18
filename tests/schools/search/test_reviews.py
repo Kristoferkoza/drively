@@ -82,8 +82,7 @@ def test_public_school_reviews_support_filters_summary_and_pagination():
     assert response.data["items"][0]["categoryName"] == category_b.name
     assert response.data["summary"]["publicCount"] == 3
     rating_counts = {
-        item["rating"]: item["count"]
-        for item in response.data["summary"]["ratingCounts"]
+        item["rating"]: item["count"] for item in response.data["summary"]["ratingCounts"]
     }
     assert rating_counts[5] == 2
     assert rating_counts[1] == 0

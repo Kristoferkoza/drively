@@ -129,17 +129,21 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     def get_lessonHistory(self, membership):
         lessons = getattr(membership, "prefetched_staff_lesson_history", None)
         if lessons is None:
-            lessons = membership.driving_lessons.exclude(
-                status=DrivingLessonStatus.SCHEDULED,
-            ).select_related(
-                "category",
-                "enrollment",
-                "enrollment__user",
-                "instructor",
-                "instructor__user",
-                "school",
-                "vehicle",
-            ).order_by("-starts_at", "-id")[:8]
+            lessons = (
+                membership.driving_lessons.exclude(
+                    status=DrivingLessonStatus.SCHEDULED,
+                )
+                .select_related(
+                    "category",
+                    "enrollment",
+                    "enrollment__user",
+                    "instructor",
+                    "instructor__user",
+                    "school",
+                    "vehicle",
+                )
+                .order_by("-starts_at", "-id")[:8]
+            )
         return DrivingLessonSerializer(list(lessons)[:8], many=True).data
 
     def get_weeklyAvailability(self, membership):

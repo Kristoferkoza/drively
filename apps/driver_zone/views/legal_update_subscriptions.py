@@ -20,9 +20,7 @@ class DriverZoneLegalUpdateSubscriptionListCreateView(generics.ListCreateAPIView
         return user_driver_zone_legal_update_subscriptions(user=self.request.user)
 
     def list(self, request, *args, **kwargs):
-        serializer = DriverZoneLegalUpdateSubscriptionListSerializer(
-            {"items": self.get_queryset()}
-        )
+        serializer = DriverZoneLegalUpdateSubscriptionListSerializer({"items": self.get_queryset()})
         return Response(serializer.data)
 
 

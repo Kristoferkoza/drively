@@ -12,11 +12,9 @@ def complete_educational_material_for_user(
     user,
     post: DriverZonePost,
 ) -> DriverZoneCompletedEducationalMaterial:
-    completed_material, _created = (
-        DriverZoneCompletedEducationalMaterial.objects.get_or_create(
-            user=user,
-            post=post,
-        )
+    completed_material, _created = DriverZoneCompletedEducationalMaterial.objects.get_or_create(
+        user=user,
+        post=post,
     )
     return completed_material
 

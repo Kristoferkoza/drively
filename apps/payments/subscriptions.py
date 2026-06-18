@@ -160,9 +160,7 @@ def expire_subscription_period(
             status=PaymentEntitlementStatus.ACTIVE,
         ).exists():
             subscription.checkout_session.access_granted = False
-            subscription.checkout_session.save(
-                update_fields=("access_granted", "updated_at")
-            )
+            subscription.checkout_session.save(update_fields=("access_granted", "updated_at"))
 
         record_provider_event(
             event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,

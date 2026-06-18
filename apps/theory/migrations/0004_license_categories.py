@@ -47,9 +47,11 @@ def assign_existing_questions_to_default_category(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ("theory", "0003_rename_theory_exam_session_b68f96_idx_theory_exam_session_5ffa6d_idx_and_more"),
+        (
+            "theory",
+            "0003_rename_theory_exam_session_b68f96_idx_theory_exam_session_5ffa6d_idx_and_more",
+        ),
     ]
 
     operations = [
@@ -73,7 +75,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="QuestionLicenseCategory",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 (
                     "license_category",
@@ -113,7 +120,9 @@ class Migration(migrations.Migration):
                 to="theory.licensecategory",
             ),
         ),
-        migrations.RunPython(assign_existing_questions_to_default_category, migrations.RunPython.noop),
+        migrations.RunPython(
+            assign_existing_questions_to_default_category, migrations.RunPython.noop
+        ),
         migrations.AddConstraint(
             model_name="questionlicensecategory",
             constraint=models.UniqueConstraint(

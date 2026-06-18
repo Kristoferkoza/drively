@@ -9,7 +9,5 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         sent_count = notify_driver_zone_reminders()
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Created {sent_count} driver-zone reminder notification(s)."
-            )
+            self.style.SUCCESS(f"Created {sent_count} driver-zone reminder notification(s).")
         )

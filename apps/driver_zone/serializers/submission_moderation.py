@@ -28,18 +28,12 @@ class DriverZoneSubmissionModerationSerializer(serializers.Serializer):
         rejection_reason = attrs.get("rejection_reason", "")
         note = attrs.get("note", "")
 
-        if (
-            action == DriverZoneSubmissionModerationAction.REJECT
-            and not rejection_reason
-        ):
+        if action == DriverZoneSubmissionModerationAction.REJECT and not rejection_reason:
             raise serializers.ValidationError(
                 {"rejectionReason": ["Wybierz powód odrzucenia zgłoszenia."]}
             )
 
-        if (
-            action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES
-            and not note
-        ):
+        if action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES and not note:
             raise serializers.ValidationError(
                 {"note": ["Napisz, co autor powinien poprawić przed ponowną publikacją."]}
             )
@@ -51,6 +45,7 @@ class DriverZoneSubmissionModerationSerializer(serializers.Serializer):
             attrs["rejection_reason"] = ""
 
         return attrs
+
 
 class DriverZoneSubmissionModerationResponseSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()

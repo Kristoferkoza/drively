@@ -133,11 +133,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
                 existing = existing.exclude(pk=instance.pk)
             if existing.exists():
                 raise serializers.ValidationError(
-                    {
-                        "registrationNumber": self.error_messages[
-                            "duplicate_registration"
-                        ]
-                    }
+                    {"registrationNumber": self.error_messages["duplicate_registration"]}
                 )
 
         return attrs

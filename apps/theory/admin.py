@@ -32,7 +32,16 @@ class LicenseCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ("external_id", "category", "topic", "scope", "points", "correct_answer", "is_active", "updated_at")
+    list_display = (
+        "external_id",
+        "category",
+        "topic",
+        "scope",
+        "points",
+        "correct_answer",
+        "is_active",
+        "updated_at",
+    )
     list_filter = ("category", "scope", "points", "is_active")
     search_fields = ("external_id", "text", "topic")
     inlines = (QuestionLicenseCategoryInline, QuestionOptionInline)
@@ -70,7 +79,15 @@ class ExamAnswerInline(admin.TabularInline):
 
 @admin.register(ExamSession)
 class ExamSessionAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "license_category", "status", "started_at", "finished_at", "current_index")
+    list_display = (
+        "id",
+        "user",
+        "license_category",
+        "status",
+        "started_at",
+        "finished_at",
+        "current_index",
+    )
     list_filter = ("license_category", "status", "started_at")
     search_fields = ("id", "user__email")
     readonly_fields = ("id", "created_at", "updated_at")
@@ -86,7 +103,14 @@ class ExamSessionQuestionAdmin(admin.ModelAdmin):
 
 @admin.register(ExamAnswer)
 class ExamAnswerAdmin(admin.ModelAdmin):
-    list_display = ("session", "session_question", "selected_answer", "is_correct", "awarded_points", "timed_out")
+    list_display = (
+        "session",
+        "session_question",
+        "selected_answer",
+        "is_correct",
+        "awarded_points",
+        "timed_out",
+    )
     list_filter = ("is_correct", "timed_out")
     search_fields = ("session__id", "session_question__snapshot_external_id")
 

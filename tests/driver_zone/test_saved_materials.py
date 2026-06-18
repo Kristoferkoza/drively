@@ -31,6 +31,7 @@ def test_driver_zone_material_list_marks_saved_posts_for_current_user():
     assert saved_flags[str(saved_post.uuid)] is True
     assert saved_flags[str(other_post.uuid)] is False
 
+
 def test_driver_zone_material_detail_marks_saved_post_for_current_user():
     user = create_user(email="saved-material-detail@example.com")
     post = create_post()
@@ -42,23 +43,26 @@ def test_driver_zone_material_detail_marks_saved_post_for_current_user():
     assert response.status_code == 200
     assert response.data["isSaved"] is True
 
+
 def test_user_can_save_educational_material_for_later():
     user = create_user(email="save-material@example.com")
     post = create_post()
     client = authenticated_client(user)
 
     response = client.post(f"/api/v1/driver-zone/posts/{post.uuid}/saved-material/")
-    duplicate_response = client.post(
-        f"/api/v1/driver-zone/posts/{post.uuid}/saved-material/"
-    )
+    duplicate_response = client.post(f"/api/v1/driver-zone/posts/{post.uuid}/saved-material/")
 
     assert response.status_code == 200
     assert response.data["isSaved"] is True
     assert duplicate_response.status_code == 200
-    assert DriverZoneSavedEducationalMaterial.objects.filter(
-        user=user,
-        post=post,
-    ).count() == 1
+    assert (
+        DriverZoneSavedEducationalMaterial.objects.filter(
+            user=user,
+            post=post,
+        ).count()
+        == 1
+    )
+
 
 def test_user_can_list_saved_educational_materials():
     user = create_user(email="saved-material-page@example.com")
@@ -79,6 +83,7 @@ def test_user_can_list_saved_educational_materials():
     assert response.data["items"][0]["uuid"] == str(saved_post.uuid)
     assert response.data["items"][0]["isSaved"] is True
 
+
 def test_user_can_remove_saved_educational_material():
     user = create_user(email="remove-saved-material@example.com")
     post = create_post()
@@ -88,10 +93,14 @@ def test_user_can_remove_saved_educational_material():
     response = client.delete(f"/api/v1/driver-zone/posts/{post.uuid}/saved-material/")
 
     assert response.status_code == 204
-    assert DriverZoneSavedEducationalMaterial.objects.filter(
-        user=user,
-        post=post,
-    ).count() == 0
+    assert (
+        DriverZoneSavedEducationalMaterial.objects.filter(
+            user=user,
+            post=post,
+        ).count()
+        == 0
+    )
+
 
 def test_user_cannot_save_non_educational_material_post_as_material():
     post = create_post(kind=DriverZonePostKind.JOB_OFFER)

@@ -55,12 +55,16 @@ class SchoolServiceManagementSerializer(serializers.ModelSerializer):
         )
 
     def get_categories(self, service):
-        return list(service.categories.order_by("display_order", "code").values_list("code", flat=True))
+        return list(
+            service.categories.order_by("display_order", "code").values_list("code", flat=True)
+        )
 
 
 class SchoolServiceWriteSerializer(serializers.Serializer):
     name = serializers.CharField(required=True, max_length=160, allow_blank=False)
-    description = serializers.CharField(required=False, max_length=500, allow_blank=True, default="")
+    description = serializers.CharField(
+        required=False, max_length=500, allow_blank=True, default=""
+    )
     serviceType = serializers.ChoiceField(
         choices=SchoolServiceType.choices,
         default=SchoolServiceType.OTHER,
@@ -76,7 +80,9 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
     )
     courseAddonPrice = serializers.IntegerField(required=False, min_value=0, default=0)
     standalonePrice = serializers.IntegerField(required=False, min_value=0, default=0)
-    unitLabel = serializers.CharField(required=False, max_length=32, allow_blank=False, default="szt.")
+    unitLabel = serializers.CharField(
+        required=False, max_length=32, allow_blank=False, default="szt."
+    )
     minQuantity = serializers.IntegerField(required=False, min_value=1, max_value=100, default=1)
     maxQuantity = serializers.IntegerField(required=False, min_value=1, max_value=100, default=1)
     courseAddonDiscountRules = serializers.JSONField(required=False, default=list)

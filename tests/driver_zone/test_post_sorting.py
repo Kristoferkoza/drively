@@ -41,6 +41,8 @@ def test_driver_zone_post_list_sorts_by_newest_by_default():
         str(newer_post.uuid),
         str(older_post.uuid),
     ]
+
+
 def test_driver_zone_post_list_sorts_featured_posts_first():
     newest_regular_post = create_post(
         title="Najnowsza zwykła aktualność",
@@ -70,6 +72,8 @@ def test_driver_zone_post_list_sorts_featured_posts_first():
         str(newest_regular_post.uuid),
     ]
     assert response.data["items"][0]["isFeatured"] is True
+
+
 def test_driver_zone_post_list_sorts_by_popularity():
     least_popular_post = create_post(
         title="Najmniej popularny poradnik",

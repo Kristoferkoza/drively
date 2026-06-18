@@ -21,9 +21,7 @@ def build_public_school_distance(school):
 
 def build_public_offer_requirements(serializer, offer):
     request = serializer.context.get("request")
-    birth_date = (
-        request.user.birth_date if request and request.user.is_authenticated else None
-    )
+    birth_date = request.user.birth_date if request and request.user.is_authenticated else None
     return build_eligibility(
         offer.category,
         birth_date,

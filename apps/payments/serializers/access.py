@@ -10,8 +10,10 @@ class PaymentAccessSummarySerializer(serializers.Serializer):
     freeExamAttemptsRemainingToday = serializers.IntegerField()
     canCreateExamSession = serializers.BooleanField()
 
+
 class PaymentAccessSummaryResponseSerializer(serializers.Serializer):
     theory = PaymentAccessSummarySerializer()
+
 
 def serialize_payment_access_summary(user):
     return {"theory": get_theory_access_status(user)}

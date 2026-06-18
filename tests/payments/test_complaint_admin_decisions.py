@@ -47,6 +47,7 @@ def test_staff_can_list_and_move_complaint_to_review(user):
     assert update_response.data["handledAt"] is not None
     assert update_response.data["resolvedAt"] is None
 
+
 def test_staff_resolution_requires_note_for_final_status(user):
     client = authenticated_client(user)
     checkout = create_checkout(client)
@@ -73,10 +74,12 @@ def test_staff_resolution_requires_note_for_final_status(user):
 
     assert response.status_code == 400
 
+
 def test_non_staff_cannot_access_complaint_admin_queue(user):
     response = authenticated_client(user).get("/api/v1/payments/admin/complaints/")
 
     assert response.status_code == 403
+
 
 def test_staff_resolution_notifies_complaint_owner(user):
     client = authenticated_client(user)
@@ -113,6 +116,7 @@ def test_staff_resolution_notifies_complaint_owner(user):
         status="success",
         action_url=f"/platnosci/{checkout['uuid']}",
     ).exists()
+
 
 def test_staff_cannot_create_refund_for_non_refund_complaint(user):
     client = authenticated_client(user)

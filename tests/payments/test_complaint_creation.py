@@ -42,6 +42,7 @@ def test_user_can_create_payment_complaint_for_own_checkout(user):
         payload__complaintUuid=str(complaint.uuid),
     ).exists()
 
+
 def test_payment_complaint_creation_notifies_user_and_staff(user):
     staff_user = get_user_model().objects.create_user(
         email="complaint-staff@example.com",
@@ -77,6 +78,7 @@ def test_payment_complaint_creation_notifies_user_and_staff(user):
         action_label="Otwórz kolejkę",
     ).exists()
 
+
 def test_payment_checkout_detail_includes_complaints(user):
     client = authenticated_client(user)
     checkout = create_checkout(client)
@@ -96,6 +98,7 @@ def test_payment_checkout_detail_includes_complaints(user):
     assert detail_response.status_code == 200
     assert len(detail_response.data["complaints"]) == 1
     assert detail_response.data["complaints"][0]["complaintType"] == "ACCESS_PROBLEM"
+
 
 def test_user_cannot_create_complaint_for_other_users_checkout(user):
     owner_client = authenticated_client(user)
@@ -118,6 +121,7 @@ def test_user_cannot_create_complaint_for_other_users_checkout(user):
     assert response.status_code == 404
     assert PaymentComplaint.objects.filter(user=other_user).count() == 0
 
+
 def test_payment_complaint_requires_actionable_message(user):
     client = authenticated_client(user)
     checkout = create_checkout(client)
@@ -134,6 +138,7 @@ def test_payment_complaint_requires_actionable_message(user):
 
     assert response.status_code == 400
     assert PaymentComplaint.objects.count() == 0
+
 
 def test_payment_complaint_requested_amount_cannot_exceed_checkout_amount(user):
     client = authenticated_client(user)

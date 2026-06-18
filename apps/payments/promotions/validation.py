@@ -46,8 +46,10 @@ def promotion_code_matches_checkout(
         return False
     if promotion_code.applies_to_product_id and promotion_code.applies_to_product_id != product.id:
         return False
-    if price is not None and promotion_code.applies_to_price_id and (
-        promotion_code.applies_to_price_id != price.id
+    if (
+        price is not None
+        and promotion_code.applies_to_price_id
+        and (promotion_code.applies_to_price_id != price.id)
     ):
         return False
     if price is None and promotion_code.applies_to_price_id:

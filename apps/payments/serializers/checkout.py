@@ -377,19 +377,16 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                 {"sourceUuid": [self.error_messages["missing_source"]]}
             )
 
-        post = (
-            DriverZonePost.objects.filter(
-                uuid=source_uuid,
-                kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-                status=DriverZonePostStatus.PUBLISHED,
-                price_type__in=(
-                    DriverZoneMaterialPriceType.PAID,
-                    DriverZoneMaterialPriceType.FREEMIUM,
-                ),
-                is_drively_intermediated=True,
-            )
-            .first()
-        )
+        post = DriverZonePost.objects.filter(
+            uuid=source_uuid,
+            kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            status=DriverZonePostStatus.PUBLISHED,
+            price_type__in=(
+                DriverZoneMaterialPriceType.PAID,
+                DriverZoneMaterialPriceType.FREEMIUM,
+            ),
+            is_drively_intermediated=True,
+        ).first()
         if not post:
             raise serializers.ValidationError(
                 {"sourceUuid": [self.error_messages["invalid_material"]]}

@@ -29,6 +29,4 @@ def active_legal_alert_posts(
     return queryset.filter(
         kind=DriverZonePostKind.LEGAL_UPDATE,
         is_legal_alert=True,
-    ).filter(
-        Q(legal_alert_expires_at__isnull=True) | Q(legal_alert_expires_at__gt=now)
-    )
+    ).filter(Q(legal_alert_expires_at__isnull=True) | Q(legal_alert_expires_at__gt=now))

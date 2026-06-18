@@ -69,9 +69,7 @@ def grant_manual_entitlement(
             "grantReference": entitlement.grant_reference,
             "grantedById": entitlement.granted_by_id,
             "startsAt": entitlement.starts_at.isoformat(),
-            "expiresAt": entitlement.expires_at.isoformat()
-            if entitlement.expires_at
-            else None,
+            "expiresAt": entitlement.expires_at.isoformat() if entitlement.expires_at else None,
         },
     )
     return entitlement

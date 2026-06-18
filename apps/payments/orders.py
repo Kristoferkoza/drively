@@ -48,9 +48,7 @@ def ensure_order_for_session(session: PaymentCheckoutSession) -> PaymentOrder:
             "source_type": session.source_type,
             "source_id": session.source_id,
             "source_label": session.source_label,
-            "paid_at": session.completed_at
-            if status == PaymentOrderStatus.PAID
-            else None,
+            "paid_at": session.completed_at if status == PaymentOrderStatus.PAID else None,
             "closed_at": get_order_closed_at_for_session(
                 session=session,
                 status=status,

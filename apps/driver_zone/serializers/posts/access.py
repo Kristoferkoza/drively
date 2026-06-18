@@ -10,7 +10,8 @@ class DriverZonePostAccessMixin:
         return (
             post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
             and post.is_drively_intermediated
-            and post.price_type in (
+            and post.price_type
+            in (
                 DriverZoneMaterialPriceType.PAID,
                 DriverZoneMaterialPriceType.FREEMIUM,
             )

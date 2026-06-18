@@ -12,7 +12,6 @@ class Command(BaseCommand):
         sent_count = notify_driver_zone_legal_update_subscriptions()
         self.stdout.write(
             self.style.SUCCESS(
-                f"Created {sent_count} Driver Zone legal update subscription "
-                "notifications."
+                f"Created {sent_count} Driver Zone legal update subscription notifications."
             )
         )

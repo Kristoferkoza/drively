@@ -46,9 +46,10 @@ def test_premium_checkout_grants_premium_and_theory_access(user):
     )
 
     assert response.status_code == 201
-    assert {
-        entitlement.code for entitlement in PaymentEntitlement.objects.filter(user=user)
-    } == {PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT}
+    assert {entitlement.code for entitlement in PaymentEntitlement.objects.filter(user=user)} == {
+        PREMIUM_ACCESS_ENTITLEMENT,
+        THEORY_ACCESS_ENTITLEMENT,
+    }
 
 
 def test_premium_checkout_unlocks_only_included_driver_zone_materials(user):

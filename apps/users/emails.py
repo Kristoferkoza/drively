@@ -35,8 +35,7 @@ def send_email_verification_message(user):
         button_label="Potwierdź e-mail",
         button_url=verification_url,
         footer_note=(
-            "Dopóki nie potwierdzisz adresu e-mail, logowanie do aplikacji "
-            "będzie zablokowane."
+            "Dopóki nie potwierdzisz adresu e-mail, logowanie do aplikacji będzie zablokowane."
         ),
     )
     return verification_url

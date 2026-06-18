@@ -48,6 +48,7 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
     assert response.data["manual"]["internalExamRequired"] is True
     assert {item["key"]: item["status"] for item in response.data["items"]}["practice"] == "MISSING"
 
+
 def test_staff_can_update_course_readiness_and_documents():
     manager = create_user("readiness-manager@example.com")
     student = create_user("readiness-managed-student@example.com", birth_date=date(1998, 1, 1))
@@ -98,10 +99,14 @@ def test_staff_can_update_course_readiness_and_documents():
     requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
     assert requirement_status.updated_by == manager
     assert requirement_status.pkk_completed is True
-    assert CourseDocument.objects.get(
-        enrollment=enrollment,
-        type=CourseDocumentType.PKK,
-    ).status == CourseDocumentStatus.ACCEPTED
+    assert (
+        CourseDocument.objects.get(
+            enrollment=enrollment,
+            type=CourseDocumentType.PKK,
+        ).status
+        == CourseDocumentStatus.ACCEPTED
+    )
+
 
 def test_staff_readiness_update_requires_student_management_permission():
     user = create_user("readiness-viewer@example.com")

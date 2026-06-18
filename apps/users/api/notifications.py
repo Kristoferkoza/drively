@@ -69,9 +69,7 @@ class NotificationInboxView(APIView):
                 "items": items,
                 "totalCount": total_count,
                 "unreadCount": unread_count,
-                "channels": [
-                    choice[0] for choice in UserNotificationDeliveryChannel.choices
-                ],
+                "channels": [choice[0] for choice in UserNotificationDeliveryChannel.choices],
             },
         )
         return Response(serializer.data)

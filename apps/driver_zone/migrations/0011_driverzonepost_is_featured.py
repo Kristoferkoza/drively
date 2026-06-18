@@ -2,7 +2,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("driver_zone", "0010_driver_zone_educational_material_ratings"),
     ]

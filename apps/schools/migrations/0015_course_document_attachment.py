@@ -8,7 +8,6 @@ import apps.schools.models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("schools", "0014_course_payment_provider_default"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

@@ -204,7 +204,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="LicenseCategory",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
                 ("uuid", models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
                 ("code", models.CharField(max_length=16, unique=True)),
                 ("name", models.CharField(max_length=80)),
@@ -221,10 +226,22 @@ class Migration(migrations.Migration):
                 ("requires_medical_certificate", models.BooleanField(default=True)),
                 ("requires_psychological_certificate", models.BooleanField(default=False)),
                 ("requires_existing_license_category", models.CharField(blank=True, max_length=16)),
-                ("existing_license_min_years", models.PositiveSmallIntegerField(blank=True, null=True)),
-                ("alternative_min_age_years", models.PositiveSmallIntegerField(blank=True, null=True)),
-                ("alternative_requires_existing_license_category", models.CharField(blank=True, max_length=16)),
-                ("alternative_existing_license_min_years", models.PositiveSmallIntegerField(blank=True, null=True)),
+                (
+                    "existing_license_min_years",
+                    models.PositiveSmallIntegerField(blank=True, null=True),
+                ),
+                (
+                    "alternative_min_age_years",
+                    models.PositiveSmallIntegerField(blank=True, null=True),
+                ),
+                (
+                    "alternative_requires_existing_license_category",
+                    models.CharField(blank=True, max_length=16),
+                ),
+                (
+                    "alternative_existing_license_min_years",
+                    models.PositiveSmallIntegerField(blank=True, null=True),
+                ),
                 ("is_professional", models.BooleanField(default=False)),
                 ("professional_qualification_note", models.TextField(blank=True)),
                 ("legal_note", models.TextField(blank=True)),
@@ -239,7 +256,9 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="licensecategory",
-            index=models.Index(fields=["is_active", "display_order"], name="licensing_l_is_acti_f495d3_idx"),
+            index=models.Index(
+                fields=["is_active", "display_order"], name="licensing_l_is_acti_f495d3_idx"
+            ),
         ),
         migrations.RunPython(seed_categories, unseed_categories),
     ]

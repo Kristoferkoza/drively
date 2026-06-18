@@ -15,9 +15,7 @@ from .services import PublicSchoolServiceSerializer
 
 
 class PublicInstructorSerializer(serializers.ModelSerializer):
-    avatarUrl = serializers.URLField(
-        source="avatar_url", allow_blank=True, allow_null=True
-    )
+    avatarUrl = serializers.URLField(source="avatar_url", allow_blank=True, allow_null=True)
     rating = serializers.FloatField()
     experience = serializers.IntegerField(source="experience_years")
 
@@ -55,12 +53,8 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     courses = serializers.SerializerMethodField()
     standaloneServices = serializers.SerializerMethodField()
     registryNumber = serializers.CharField(source="registry_number", allow_blank=True)
-    registryAuthority = serializers.CharField(
-        source="registry_authority", allow_blank=True
-    )
-    registryVerifiedAt = serializers.DateTimeField(
-        source="registry_verified_at", allow_null=True
-    )
+    registryAuthority = serializers.CharField(source="registry_authority", allow_blank=True)
+    registryVerifiedAt = serializers.DateTimeField(source="registry_verified_at", allow_null=True)
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
 
     class Meta:
@@ -141,10 +135,14 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     def get_standaloneServices(self, school):
         services = getattr(school, "prefetched_public_standalone_services", None)
         if services is None:
-            services = school.services.filter(
-                is_active=True,
-                available_standalone=True,
-            ).prefetch_related("categories").order_by("sort_order", "name")
+            services = (
+                school.services.filter(
+                    is_active=True,
+                    available_standalone=True,
+                )
+                .prefetch_related("categories")
+                .order_by("sort_order", "name")
+            )
         request = self.context.get("request")
         user = getattr(request, "user", None)
         return PublicSchoolServiceSerializer(

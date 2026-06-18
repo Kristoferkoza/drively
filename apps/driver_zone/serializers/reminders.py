@@ -13,10 +13,7 @@ def add_months(value: date, months: int) -> date:
     month = month % 12 + 1
     day = min(
         value.day,
-        (
-            date(year + int(month == 12), 1 if month == 12 else month + 1, 1)
-            - timedelta(days=1)
-        ).day,
+        (date(year + int(month == 12), 1 if month == 12 else month + 1, 1) - timedelta(days=1)).day,
     )
     return date(year, month, day)
 

@@ -17,11 +17,7 @@ class DriverZoneRecommendationListView(APIView):
 
     def get(self, request):
         recommendations = get_driver_zone_recommendations(user=request.user)
-        posts = [
-            post
-            for section in recommendations.sections
-            for post in section.items
-        ]
+        posts = [post for section in recommendations.sections for post in section.items]
         serializer = DriverZoneRecommendationsResponseSerializer(
             recommendations,
             context={

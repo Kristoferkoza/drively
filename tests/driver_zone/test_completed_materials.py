@@ -30,11 +30,10 @@ def test_driver_zone_material_list_marks_completed_posts_for_current_user():
     )
 
     assert response.status_code == 200
-    completed_flags = {
-        item["uuid"]: item["isCompleted"] for item in response.data["items"]
-    }
+    completed_flags = {item["uuid"]: item["isCompleted"] for item in response.data["items"]}
     assert completed_flags[str(completed_post.uuid)] is True
     assert completed_flags[str(other_post.uuid)] is False
+
 
 def test_driver_zone_material_detail_marks_completed_post_for_current_user():
     user = create_user(email="completed-material-detail@example.com")
@@ -47,25 +46,26 @@ def test_driver_zone_material_detail_marks_completed_post_for_current_user():
     assert response.status_code == 200
     assert response.data["isCompleted"] is True
 
+
 def test_user_can_mark_educational_material_as_completed():
     user = create_user(email="complete-material@example.com")
     post = create_post()
     client = authenticated_client(user)
 
-    response = client.post(
-        f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/"
-    )
-    duplicate_response = client.post(
-        f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/"
-    )
+    response = client.post(f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/")
+    duplicate_response = client.post(f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/")
 
     assert response.status_code == 200
     assert response.data["isCompleted"] is True
     assert duplicate_response.status_code == 200
-    assert DriverZoneCompletedEducationalMaterial.objects.filter(
-        user=user,
-        post=post,
-    ).count() == 1
+    assert (
+        DriverZoneCompletedEducationalMaterial.objects.filter(
+            user=user,
+            post=post,
+        ).count()
+        == 1
+    )
+
 
 def test_user_can_list_completed_educational_materials():
     user = create_user(email="completed-material-page@example.com")
@@ -89,29 +89,30 @@ def test_user_can_list_completed_educational_materials():
     assert response.data["items"][0]["uuid"] == str(completed_post.uuid)
     assert response.data["items"][0]["isCompleted"] is True
 
+
 def test_user_can_remove_completed_educational_material():
     user = create_user(email="remove-completed-material@example.com")
     post = create_post()
     DriverZoneCompletedEducationalMaterial.objects.create(user=user, post=post)
     client = authenticated_client(user)
 
-    response = client.delete(
-        f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/"
-    )
+    response = client.delete(f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/")
 
     assert response.status_code == 204
-    assert DriverZoneCompletedEducationalMaterial.objects.filter(
-        user=user,
-        post=post,
-    ).count() == 0
+    assert (
+        DriverZoneCompletedEducationalMaterial.objects.filter(
+            user=user,
+            post=post,
+        ).count()
+        == 0
+    )
+
 
 def test_user_cannot_mark_non_educational_material_post_as_completed():
     post = create_post(kind=DriverZonePostKind.JOB_OFFER)
     client = authenticated_client()
 
-    response = client.post(
-        f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/"
-    )
+    response = client.post(f"/api/v1/driver-zone/posts/{post.uuid}/completed-material/")
 
     assert response.status_code == 404
     assert DriverZoneCompletedEducationalMaterial.objects.count() == 0

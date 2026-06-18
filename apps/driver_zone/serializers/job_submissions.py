@@ -157,64 +157,38 @@ class DriverZoneJobOfferSubmissionSerializer(
 
     def validate_excerpt(self, value):
         if len(value) < 20:
-            raise serializers.ValidationError(
-                "Krótki opis musi mieć co najmniej 20 znaków."
-            )
+            raise serializers.ValidationError("Krótki opis musi mieć co najmniej 20 znaków.")
         return value
 
     def validate_content(self, value):
         if len(value) < 80:
-            raise serializers.ValidationError(
-                "Opis oferty musi mieć co najmniej 80 znaków."
-            )
+            raise serializers.ValidationError("Opis oferty musi mieć co najmniej 80 znaków.")
         return value
 
     def validate(self, attrs):
         if not (
-            attrs.get("external_url")
-            or attrs.get("contact_email")
-            or attrs.get("contact_phone")
+            attrs.get("external_url") or attrs.get("contact_email") or attrs.get("contact_phone")
         ):
             raise serializers.ValidationError(
-                {
-                    "nonFieldErrors": [
-                        "Podaj przynajmniej jedną metodę kontaktu do rekrutacji."
-                    ]
-                }
+                {"nonFieldErrors": ["Podaj przynajmniej jedną metodę kontaktu do rekrutacji."]}
             )
 
         salary_min = attrs.get("job_salary_min")
         salary_max = attrs.get("job_salary_max")
         if (salary_min is None) != (salary_max is None):
             raise serializers.ValidationError(
-                {
-                    "jobSalaryMax": [
-                        "Podaj obie granice wynagrodzenia albo zostaw obie puste."
-                    ]
-                }
+                {"jobSalaryMax": ["Podaj obie granice wynagrodzenia albo zostaw obie puste."]}
             )
 
-        if (
-            salary_min is not None
-            and salary_max is not None
-            and salary_min > salary_max
-        ):
+        if salary_min is not None and salary_max is not None and salary_min > salary_max:
             raise serializers.ValidationError(
-                {
-                    "jobSalaryMax": [
-                        "Górna granica wynagrodzenia nie może być niższa od dolnej."
-                    ]
-                }
+                {"jobSalaryMax": ["Górna granica wynagrodzenia nie może być niższa od dolnej."]}
             )
 
         application_deadline = attrs.get("job_application_deadline")
         if application_deadline and application_deadline < timezone.localdate():
             raise serializers.ValidationError(
-                {
-                    "jobApplicationDeadline": [
-                        "Termin aplikowania nie może być z przeszłości."
-                    ]
-                }
+                {"jobApplicationDeadline": ["Termin aplikowania nie może być z przeszłości."]}
             )
 
         validate_driver_zone_submission_policy(

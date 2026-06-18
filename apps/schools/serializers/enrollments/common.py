@@ -17,10 +17,7 @@ def format_enrollment_eligibility_error(eligibility):
 
     eligible_from = eligibility["eligibleFrom"]
     if eligible_from:
-        return (
-            "Możesz rozpocząć tę kategorię najwcześniej "
-            f"{eligible_from.strftime('%d.%m.%Y')}."
-        )
+        return f"Możesz rozpocząć tę kategorię najwcześniej {eligible_from.strftime('%d.%m.%Y')}."
 
     return "Nie spełniasz jeszcze wymagań formalnych dla tej kategorii prawa jazdy."
 

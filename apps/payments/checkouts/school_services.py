@@ -145,9 +145,7 @@ def resolve_school_service_checkout_bundle_details(
         )
     }
     if len(services_by_uuid) != len(requested_uuids):
-        raise PaymentCheckoutError(
-            "Jedna z usług szkoły nie jest dostępna do osobnego zakupu."
-        )
+        raise PaymentCheckoutError("Jedna z usług szkoły nie jest dostępna do osobnego zakupu.")
 
     schools = {services_by_uuid[item_uuid].school_id for item_uuid in requested_uuids}
     if len(schools) != 1:
@@ -245,9 +243,7 @@ def create_school_service_checkout(
         service_items=service_items,
     )
     primary_item = details.items[0]
-    service_items_payload = [
-        serialize_school_service_checkout_item(item) for item in details.items
-    ]
+    service_items_payload = [serialize_school_service_checkout_item(item) for item in details.items]
     metadata = {
         "schoolUuid": str(details.school.uuid),
         "purchaseContext": "STANDALONE",
@@ -271,9 +267,7 @@ def create_school_service_checkout(
         )
 
     source_id = (
-        str(primary_item.service.uuid)
-        if len(details.items) == 1
-        else str(details.school.uuid)
+        str(primary_item.service.uuid) if len(details.items) == 1 else str(details.school.uuid)
     )
 
     return create_dynamic_checkout_session(

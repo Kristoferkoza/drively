@@ -75,8 +75,7 @@ def is_lesson_within_availability_slots(slots, starts_at, ends_at):
         return False
 
     if any(
-        _slot_is_available(slot)
-        and _slot_contains_range(slot, lesson_date, start_time, end_time)
+        _slot_is_available(slot) and _slot_contains_range(slot, lesson_date, start_time, end_time)
         for slot in slots
     ):
         return True

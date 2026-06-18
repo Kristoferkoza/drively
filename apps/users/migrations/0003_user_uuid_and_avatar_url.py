@@ -11,7 +11,6 @@ def populate_user_uuids(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("users", "0002_user_registration_profile_fields"),
     ]

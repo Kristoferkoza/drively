@@ -55,6 +55,7 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     assert response.data["items"][0]["permissions"] == INSTRUCTOR_WORK_PERMISSIONS
     assert response.data["items"][0]["schoolUuid"] == str(school.uuid)
 
+
 def test_school_staff_list_supports_search_filters_and_pagination():
     manager = create_user("filter-manager@example.com")
     instructor = create_user(
@@ -108,6 +109,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
     assert len(response.data["items"]) == 1
     assert response.data["items"][0]["email"] == instructor.email
 
+
 def test_school_staff_list_requires_staff_view_permission():
     user = create_user("no-staff-view@example.com")
     school = create_school()
@@ -122,6 +124,7 @@ def test_school_staff_list_requires_staff_view_permission():
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
 
     assert response.status_code == 403
+
 
 def test_request_join_school_by_code_creates_pending_request():
     user = create_user("candidate@example.com")
@@ -153,6 +156,7 @@ def test_request_join_school_by_code_creates_pending_request():
     assert duplicate_response.status_code == 200
     assert SchoolStaffJoinRequest.objects.filter(user=user, school=school).count() == 1
 
+
 def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     manager = create_user("manager@example.com")
     candidate = create_user("candidate@example.com")
@@ -170,17 +174,14 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    list_response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/join-requests/"
-    )
+    list_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")
 
     assert list_response.status_code == 200
     assert list_response.data[0]["uuid"] == str(join_request.uuid)
     assert list_response.data[0]["email"] == candidate.email
 
     approve_response = client.post(
-        f"/api/v1/schools/memberships/{school.uuid}/join-requests/"
-        f"{join_request.uuid}/approve/",
+        f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/approve/",
     )
 
     assert approve_response.status_code == 200
@@ -192,10 +193,9 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     assert staff_membership.is_active is True
     assert staff_membership.permissions == INSTRUCTOR_WORK_PERMISSIONS
 
-    empty_list_response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/join-requests/"
-    )
+    empty_list_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")
     assert empty_list_response.data == []
+
 
 def test_pending_staff_requests_require_staff_management_permission():
     user = create_user("viewer@example.com")
@@ -211,6 +211,7 @@ def test_pending_staff_requests_require_staff_management_permission():
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")
 
     assert response.status_code == 403
+
 
 def test_pending_staff_request_can_be_rejected_by_manager():
     manager = create_user("reject-manager@example.com")
@@ -229,8 +230,7 @@ def test_pending_staff_request_can_be_rejected_by_manager():
     client = APIClient()
     client.force_authenticate(user=manager)
     response = client.post(
-        f"/api/v1/schools/memberships/{school.uuid}/join-requests/"
-        f"{join_request.uuid}/reject/",
+        f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/reject/",
     )
 
     assert response.status_code == 200

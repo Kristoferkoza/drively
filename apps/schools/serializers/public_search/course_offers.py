@@ -13,9 +13,7 @@ from .services import PublicSchoolServiceSerializer, public_service_matches_cate
 
 
 class PublicCourseInstructorSerializer(serializers.ModelSerializer):
-    avatarUrl = serializers.URLField(
-        source="avatar_url", allow_blank=True, allow_null=True
-    )
+    avatarUrl = serializers.URLField(source="avatar_url", allow_blank=True, allow_null=True)
     rating = serializers.FloatField()
 
     class Meta:
@@ -65,10 +63,14 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             None,
         )
         if services is None:
-            services = offer.school.services.filter(
-                is_active=True,
-                available_as_course_addon=True,
-            ).prefetch_related("categories").order_by("sort_order", "name")
+            services = (
+                offer.school.services.filter(
+                    is_active=True,
+                    available_as_course_addon=True,
+                )
+                .prefetch_related("categories")
+                .order_by("sort_order", "name")
+            )
 
         matching_services = [
             service

@@ -77,8 +77,7 @@ def test_school_reviews_list_supports_filters_summary_and_pagination():
     assert response.data["summary"]["hiddenCount"] == 1
     assert response.data["summary"]["pendingCount"] == 1
     rating_counts = {
-        item["rating"]: item["count"]
-        for item in response.data["summary"]["ratingCounts"]
+        item["rating"]: item["count"] for item in response.data["summary"]["ratingCounts"]
     }
     assert rating_counts[5] == 1
     assert hidden_review.uuid

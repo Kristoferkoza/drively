@@ -3,9 +3,9 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from ..models import SchoolStaffMembership
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
-from ..models import SchoolStaffMembership
 
 
 def get_assignable_instructors(school, category: str | None = None):
@@ -34,13 +34,9 @@ def get_assignable_instructor_or_error(school, instructor_uuid, category: str):
         .first()
     )
     if instructor is None:
-        raise ValidationError(
-            {"instructorUuid": "Wybrany instruktor nie należy do tej szkoły."}
-        )
+        raise ValidationError({"instructorUuid": "Wybrany instruktor nie należy do tej szkoły."})
     if not has_school_permission(instructor, "canTeachLessons"):
-        raise ValidationError(
-            {"instructorUuid": "Wybrany pracownik nie ma uprawnień instruktora."}
-        )
+        raise ValidationError({"instructorUuid": "Wybrany pracownik nie ma uprawnień instruktora."})
     if category not in (instructor.categories or []):
         raise ValidationError(
             {"instructorUuid": "Instruktor nie prowadzi lekcji dla kategorii kursu."}

@@ -309,9 +309,7 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
     post_ids = queryset.values("pk")
     tags = [
         DriverZoneFilterOption(value=tag.slug, label=tag.label)
-        for tag in DriverZoneTag.objects.filter(posts__pk__in=post_ids)
-        .order_by("label")
-        .distinct()
+        for tag in DriverZoneTag.objects.filter(posts__pk__in=post_ids).order_by("label").distinct()
     ]
 
     return DriverZoneFilterOptions(

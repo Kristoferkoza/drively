@@ -92,9 +92,7 @@ def test_user_can_read_own_school_service_order_detail_only():
 
     client = authenticated_client(customer)
     response = client.get(f"/api/v1/schools/my-service-orders/{order.uuid}/")
-    forbidden_response = client.get(
-        f"/api/v1/schools/my-service-orders/{other_order.uuid}/"
-    )
+    forbidden_response = client.get(f"/api/v1/schools/my-service-orders/{other_order.uuid}/")
 
     assert response.status_code == 200
     assert response.data["uuid"] == str(order.uuid)

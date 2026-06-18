@@ -17,8 +17,8 @@ from apps.schools.models import (
     SchoolCourseVariant,
     SchoolInstructor,
     SchoolService,
-    SchoolServiceOrder,
     SchoolServiceFulfillmentType,
+    SchoolServiceOrder,
     SchoolServiceType,
 )
 
@@ -222,7 +222,6 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
     enrollment = CourseEnrollment.objects.get(user=user)
     assert enrollment.theory_mode == CourseTheoryMode.NONE
     assert enrollment.theory_required == 0
-
 
 
 def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):
@@ -609,10 +608,12 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
     medical_order = next(order for order in orders if order.service == medical_service)
     assert medical_order.unit_price == 0
     assert medical_order.total_amount == 0
-    assert DrivingHourBalance.objects.filter(
-        service_order__checkout_session=checkout,
-    ).count() == 1
-
+    assert (
+        DrivingHourBalance.objects.filter(
+            service_order__checkout_session=checkout,
+        ).count()
+        == 1
+    )
 
 
 def test_course_offer_enrollment_rejects_unmatched_service_addon_category(

@@ -16,9 +16,7 @@ def get_renewable_job_offer_for_user_or_404(*, post_uuid, user) -> DriverZonePos
         raise NotFound()
 
     if not user.is_staff and post.author_id != user.id:
-        raise PermissionDenied(
-            "Możesz odnowić tylko własną ofertę pracy w Strefie kierowcy."
-        )
+        raise PermissionDenied("Możesz odnowić tylko własną ofertę pracy w Strefie kierowcy.")
 
     if post.status != DriverZonePostStatus.PUBLISHED:
         raise ValidationError(

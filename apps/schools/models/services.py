@@ -135,9 +135,7 @@ class SchoolService(models.Model):
         has_school_course: bool = False,
     ) -> int:
         context = (
-            purchase_context.value
-            if hasattr(purchase_context, "value")
-            else str(purchase_context)
+            purchase_context.value if hasattr(purchase_context, "value") else str(purchase_context)
         )
         if context == SchoolServicePurchaseContext.COURSE_ADDON:
             return self.course_addon_price
@@ -152,9 +150,7 @@ class SchoolService(models.Model):
         has_school_course: bool = False,
     ) -> list[dict]:
         context = (
-            purchase_context.value
-            if hasattr(purchase_context, "value")
-            else str(purchase_context)
+            purchase_context.value if hasattr(purchase_context, "value") else str(purchase_context)
         )
         if context == SchoolServicePurchaseContext.COURSE_ADDON:
             return self.course_addon_discount_rules or []
@@ -387,10 +383,7 @@ class DrivingHourBalance(models.Model):
         ]
 
     def __str__(self) -> str:
-        return (
-            f"{self.service.name} - {self.user} "
-            f"({self.available_units}/{self.purchased_units})"
-        )
+        return f"{self.service.name} - {self.user} ({self.available_units}/{self.purchased_units})"
 
     @property
     def available_units(self) -> int:
@@ -402,9 +395,7 @@ class DrivingHourBalance(models.Model):
         if self.status != DrivingHourBalanceStatus.ACTIVE:
             raise ValidationError("Saldo godzin jazdy nie jest aktywne.")
         if units > self.available_units:
-            raise ValidationError(
-                "Saldo godzin jazdy nie wystarcza na zakończenie lekcji."
-            )
+            raise ValidationError("Saldo godzin jazdy nie wystarcza na zakończenie lekcji.")
 
         self.used_units += units
         if self.used_units >= self.purchased_units:

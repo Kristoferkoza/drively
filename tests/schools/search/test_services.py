@@ -142,9 +142,7 @@ def test_public_school_detail_includes_student_pricing_for_school_students():
     assert service_data["price"] == 200
     assert service_data["discountRules"] == [{"minQuantity": 10, "unitPrice": 190}]
     assert service_data["studentPrice"] == 170
-    assert service_data["studentDiscountRules"] == [
-        {"minQuantity": 10, "unitPrice": 160}
-    ]
+    assert service_data["studentDiscountRules"] == [{"minQuantity": 10, "unitPrice": 160}]
     assert service_data["usesStudentPricing"] is True
 
 

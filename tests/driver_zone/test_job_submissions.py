@@ -86,7 +86,9 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.author == user
     assert post.organization_name == "Weekend Delivery Demo"
     assert post.employer_verification_status == DriverZoneEmployerVerificationStatus.UNVERIFIED
-    assert post.employer_description == "Firma demonstracyjna obsługująca weekendowe dostawy miejskie."
+    assert (
+        post.employer_description == "Firma demonstracyjna obsługująca weekendowe dostawy miejskie."
+    )
     assert post.employer_website_url == "https://example.com/weekend-delivery"
     assert post.external_url == "https://example.com/praca/weekend-delivery"
     assert post.contact_email == "jobs@example.com"
@@ -103,9 +105,15 @@ def test_user_can_submit_job_offer_for_moderation():
     assert post.job_application_deadline == application_deadline
     assert post.is_remote_recruitment is True
     assert post.job_experience_level == DriverZoneJobExperienceLevel.NO_EXPERIENCE
-    assert response.data["employerVerificationStatus"] == DriverZoneEmployerVerificationStatus.UNVERIFIED
+    assert (
+        response.data["employerVerificationStatus"]
+        == DriverZoneEmployerVerificationStatus.UNVERIFIED
+    )
     assert response.data["employerVerificationStatusLabel"] == "Niezweryfikowana"
-    assert response.data["employerDescription"] == "Firma demonstracyjna obsługująca weekendowe dostawy miejskie."
+    assert (
+        response.data["employerDescription"]
+        == "Firma demonstracyjna obsługująca weekendowe dostawy miejskie."
+    )
     assert response.data["employerWebsiteUrl"] == "https://example.com/weekend-delivery"
     assert response.data["jobOfferType"] == DriverZoneJobOfferType.COURIER
     assert response.data["jobOfferTypeLabel"] == "Kurier"
@@ -116,7 +124,10 @@ def test_user_can_submit_job_offer_for_moderation():
     assert response.data["jobSalary"] == "Nie podano"
     assert response.data["jobSalaryMin"] is None
     assert response.data["jobSalaryMax"] is None
-    assert response.data["jobBenefits"] == "Elastyczny grafik, wdrożenie i samochód służbowy na zmianie."
+    assert (
+        response.data["jobBenefits"]
+        == "Elastyczny grafik, wdrożenie i samochód służbowy na zmianie."
+    )
     assert response.data["jobApplicationDeadline"] == application_deadline.isoformat()
     assert response.data["isRemoteRecruitment"] is True
     assert response.data["jobExperienceLevel"] == DriverZoneJobExperienceLevel.NO_EXPERIENCE
@@ -143,8 +154,7 @@ def test_job_offer_submission_is_rate_limited_per_author():
         {
             "title": "Kierowca kat. B do przewozów lokalnych",
             "excerpt": (
-                "Oferta dla kierowcy z kategorią B w przewozach lokalnych "
-                "na terenie miasta."
+                "Oferta dla kierowcy z kategorią B w przewozach lokalnych na terenie miasta."
             ),
             "content": (
                 "Firma szuka kierowcy z kategorią B do codziennych przewozów "
@@ -176,10 +186,13 @@ def test_job_offer_submission_is_rate_limited_per_author():
     )
 
     assert response.status_code == 400
-    assert DriverZonePost.objects.filter(
-        author=user,
-        title="Kierowca kat. B do przewozów lokalnych",
-    ).count() == 0
+    assert (
+        DriverZonePost.objects.filter(
+            author=user,
+            title="Kierowca kat. B do przewozów lokalnych",
+        ).count()
+        == 0
+    )
 
 
 def _set_created_at(posts, created_at):
@@ -281,6 +294,7 @@ def test_job_offer_submission_rejects_monthly_volume_limit():
         title="Kierowca kat. B ponad limit miesięczny",
     ).exists()
 
+
 def test_job_offer_submission_rejects_invalid_salary_range():
     client = authenticated_client()
 
@@ -322,12 +336,7 @@ def test_job_offer_submission_rejects_invalid_salary_range():
     )
 
     assert response.status_code == 400
-    assert (
-        DriverZonePost.objects.filter(
-            title="Kierowca kat. B do stałych dostaw"
-        ).count()
-        == 0
-    )
+    assert DriverZonePost.objects.filter(title="Kierowca kat. B do stałych dostaw").count() == 0
 
 
 def test_job_offer_submission_rejects_past_application_deadline():
@@ -373,10 +382,7 @@ def test_job_offer_submission_rejects_past_application_deadline():
     assert response.status_code == 400
     assert "jobApplicationDeadline" in response.data
     assert (
-        DriverZonePost.objects.filter(
-            title="Kierowca kat. B z zakończoną rekrutacją"
-        ).count()
-        == 0
+        DriverZonePost.objects.filter(title="Kierowca kat. B z zakończoną rekrutacją").count() == 0
     )
 
 
@@ -506,9 +512,7 @@ def test_user_can_list_own_driver_zone_submissions_with_status_details():
     assert rejected_item["moderationNote"] == "Dopisz konkretny plan ćwiczeń dla kursanta."
 
     changes_requested_item = next(
-        item
-        for item in response.data["items"]
-        if item["uuid"] == str(changes_requested_post.uuid)
+        item for item in response.data["items"] if item["uuid"] == str(changes_requested_post.uuid)
     )
     assert changes_requested_item["status"] == DriverZonePostStatus.CHANGES_REQUESTED
     assert changes_requested_item["statusLabel"] == "Wymaga poprawek"
@@ -555,8 +559,5 @@ def test_job_offer_submission_requires_recruitment_contact():
 
     assert response.status_code == 400
     assert (
-        DriverZonePost.objects.filter(
-            title="Kierowca kat. B do przewozów miejskich"
-        ).count()
-        == 0
+        DriverZonePost.objects.filter(title="Kierowca kat. B do przewozów miejskich").count() == 0
     )

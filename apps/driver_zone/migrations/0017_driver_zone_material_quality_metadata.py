@@ -2,7 +2,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("driver_zone", "0016_driver_zone_legal_update_metadata"),
     ]

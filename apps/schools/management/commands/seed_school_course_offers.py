@@ -40,9 +40,7 @@ class Command(BaseCommand):
                 f"{result.offers_count} course offers."
             )
         )
-        self.stdout.write(
-            "Use --reset when you want to recreate the dataset from scratch."
-        )
+        self.stdout.write("Use --reset when you want to recreate the dataset from scratch.")
 
 
 __all__ = ["Command", "SEED_REGISTRY_PREFIX"]

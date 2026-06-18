@@ -48,9 +48,7 @@ def apply_school_lesson_filters(queryset, request):
         queryset = queryset.filter(status__in=statuses)
 
     search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
+        request.query_params.get("search") or request.query_params.get("szukaj") or ""
     ).strip()
     if search:
         queryset = queryset.filter(
@@ -62,9 +60,7 @@ def apply_school_lesson_filters(queryset, request):
             | Q(driving_hour_balance__user__email__icontains=search)
         )
 
-    category = request.query_params.get("category") or request.query_params.get(
-        "kategoria"
-    )
+    category = request.query_params.get("category") or request.query_params.get("kategoria")
     if category:
         queryset = queryset.filter(category__code=category)
 
@@ -103,10 +99,12 @@ def apply_school_lesson_filters(queryset, request):
     elif scope == "past":
         queryset = queryset.filter(
             Q(ends_at__lt=timezone.now())
-            | Q(status__in=[
-                DrivingLessonStatus.COMPLETED,
-                DrivingLessonStatus.CANCELLED,
-            ])
+            | Q(
+                status__in=[
+                    DrivingLessonStatus.COMPLETED,
+                    DrivingLessonStatus.CANCELLED,
+                ]
+            )
         )
 
     return queryset

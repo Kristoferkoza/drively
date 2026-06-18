@@ -54,10 +54,14 @@ def test_my_instructor_availability_can_be_updated():
         "ranges": [{"from": "09:00", "to": "15:00"}],
     }
     assert response.data["dateExceptions"][0]["note"] == "Urlop"
-    assert InstructorAvailabilitySlot.objects.filter(
-        school=school,
-        instructor=membership,
-    ).count() == 2
+    assert (
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=membership,
+        ).count()
+        == 2
+    )
+
 
 def test_manager_can_update_instructor_availability():
     manager = create_user("availability-manager@example.com")

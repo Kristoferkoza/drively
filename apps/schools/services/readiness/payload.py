@@ -168,8 +168,7 @@ def build_readiness_payload(enrollment):
                 practical_exam_ready,
                 automatic=True,
                 description=(
-                    "Wymaga dokumentów, teorii, pierwszej pomocy, jazd "
-                    "i egzaminów wewnętrznych."
+                    "Wymaga dokumentów, teorii, pierwszej pomocy, jazd i egzaminów wewnętrznych."
                 ),
             ),
         ]

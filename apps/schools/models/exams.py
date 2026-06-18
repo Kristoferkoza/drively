@@ -65,7 +65,9 @@ class CourseExam(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=("school", "kind", "type", "status"), name="course_exam_school_idx"),
+            models.Index(
+                fields=("school", "kind", "type", "status"), name="course_exam_school_idx"
+            ),
             models.Index(fields=("enrollment", "kind", "type"), name="course_exam_enroll_idx"),
             models.Index(fields=("scheduled_at",), name="course_exam_scheduled_idx"),
         ]

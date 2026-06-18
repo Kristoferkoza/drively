@@ -88,9 +88,12 @@ def test_checkout_session_for_theory_plan_grants_entitlement(user):
         PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
         PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
     }
-    assert PaymentCheckoutConsent.objects.filter(
-        checkout_session__uuid=response.data["uuid"],
-    ).count() == 4
+    assert (
+        PaymentCheckoutConsent.objects.filter(
+            checkout_session__uuid=response.data["uuid"],
+        ).count()
+        == 4
+    )
     assert PaymentEntitlement.objects.filter(
         user=user,
         code=THEORY_ACCESS_ENTITLEMENT,

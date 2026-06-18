@@ -40,10 +40,7 @@ def test_driver_zone_legal_update_detail_includes_editorial_metadata():
     assert response.status_code == 200
     assert response.data["legalScope"] == DriverZoneLegalUpdateScope.LOCAL
     assert response.data["legalScopeLabel"] == "Lokalna"
-    assert (
-        response.data["legalImpactLevel"]
-        == DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS
-    )
+    assert response.data["legalImpactLevel"] == DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS
     assert response.data["legalImpactLevelLabel"] == "Ważna dla kursantów"
     assert response.data["effectiveFrom"] == effective_from.isoformat()
     assert response.data["summaryForLearners"].startswith("Sprawdź termin")
@@ -54,6 +51,8 @@ def test_driver_zone_legal_update_detail_includes_editorial_metadata():
     assert response.data["checkedByName"] == "Redakcja Drively"
     assert response.data["checkedByRole"] == "Zespół redakcyjny"
     assert response.data["updatedAt"] is not None
+
+
 def test_driver_zone_legal_update_list_filters_by_scope_and_impact():
     matching_post = create_post(
         kind=DriverZonePostKind.LEGAL_UPDATE,
@@ -82,6 +81,8 @@ def test_driver_zone_legal_update_list_filters_by_scope_and_impact():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
+
+
 def test_driver_zone_legal_update_list_filters_active_alerts():
     matching_post = create_post(
         kind=DriverZonePostKind.LEGAL_UPDATE,
@@ -116,14 +117,11 @@ def test_driver_zone_legal_update_list_filters_active_alerts():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
     assert response.data["items"][0]["isLegalAlert"] is True
-    assert (
-        response.data["items"][0]["legalAlertTitle"]
-        == "Sprawdź dokumenty przed egzaminem"
-    )
-    assert response.data["items"][0]["legalAlertSummary"].startswith(
-        "Brak dokumentu"
-    )
+    assert response.data["items"][0]["legalAlertTitle"] == "Sprawdź dokumenty przed egzaminem"
+    assert response.data["items"][0]["legalAlertSummary"].startswith("Brak dokumentu")
     assert response.data["items"][0]["legalAlertExpiresAt"] is not None
+
+
 def test_driver_zone_legal_update_filter_options_include_scope_and_impact():
     create_post(
         kind=DriverZonePostKind.LEGAL_UPDATE,
@@ -144,9 +142,7 @@ def test_driver_zone_legal_update_filter_options_include_scope_and_impact():
     )
 
     assert response.status_code == 200
-    assert response.data["legalScopes"] == [
-        {"value": "LOCAL", "label": "Lokalna"}
-    ]
+    assert response.data["legalScopes"] == [{"value": "LOCAL", "label": "Lokalna"}]
     assert response.data["legalImpactLevels"] == [
         {
             "value": "IMPORTANT_FOR_INSTRUCTORS",

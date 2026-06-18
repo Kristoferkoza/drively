@@ -84,9 +84,7 @@ def create_user_notification(
                     if channel == UserNotificationDeliveryChannel.PLATFORM
                     else UserNotificationDeliveryStatus.PENDING
                 ),
-                delivered_at=(
-                    now if channel == UserNotificationDeliveryChannel.PLATFORM else None
-                ),
+                delivered_at=(now if channel == UserNotificationDeliveryChannel.PLATFORM else None),
             )
             for channel in channels
         )

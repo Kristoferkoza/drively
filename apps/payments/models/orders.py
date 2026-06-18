@@ -49,6 +49,7 @@ class PaymentOrder(models.Model):
     def __str__(self) -> str:
         return f"{self.uuid} - {self.status}"
 
+
 class PaymentOrderLine(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     order = models.ForeignKey(

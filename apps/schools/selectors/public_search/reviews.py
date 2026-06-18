@@ -25,8 +25,7 @@ def parse_public_review_rating_filter(value):
 def build_public_review_summary(queryset):
     average = queryset.aggregate(average=Avg("rating"))["average"] or 0
     rating_counts = {
-        row["rating"]: row["count"]
-        for row in queryset.values("rating").annotate(count=Count("id"))
+        row["rating"]: row["count"] for row in queryset.values("rating").annotate(count=Count("id"))
     }
     category_counts = list(
         queryset.values("category__code", "category__name")
@@ -38,8 +37,7 @@ def build_public_review_summary(queryset):
         "averageRating": round(float(average), 2),
         "publicCount": queryset.count(),
         "ratingCounts": [
-            {"rating": rating, "count": rating_counts.get(rating, 0)}
-            for rating in range(5, 0, -1)
+            {"rating": rating, "count": rating_counts.get(rating, 0)} for rating in range(5, 0, -1)
         ],
         "categoryCounts": [
             {
@@ -61,9 +59,7 @@ def get_public_review_queryset(school):
 def apply_public_review_filters(queryset, query_params):
     search = (query_params.get("search") or query_params.get("szukaj") or "").strip()
     if search:
-        queryset = queryset.filter(
-            Q(author_name__icontains=search) | Q(comment__icontains=search)
-        )
+        queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
 
     rating_filter = parse_public_review_rating_filter(
         query_params.get("rating") or query_params.get("ocena")
@@ -71,9 +67,7 @@ def apply_public_review_filters(queryset, query_params):
     if rating_filter is not None:
         queryset = queryset.filter(rating=rating_filter)
 
-    category = (
-        query_params.get("category") or query_params.get("kategoria") or ""
-    ).strip()
+    category = (query_params.get("category") or query_params.get("kategoria") or "").strip()
     if category:
         queryset = queryset.filter(category__code__iexact=category)
 

@@ -40,10 +40,7 @@ def get_initial_fulfillment_status(service):
 
 
 def get_initial_fulfilled_at(service, completed_at):
-    if (
-        get_initial_fulfillment_status(service)
-        == SchoolServiceOrderFulfillmentStatus.COMPLETED
-    ):
+    if get_initial_fulfillment_status(service) == SchoolServiceOrderFulfillmentStatus.COMPLETED:
         return completed_at or timezone.now()
     return None
 

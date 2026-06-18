@@ -29,12 +29,14 @@ def get_answered_question_ids_for_user(
     license_category_code: str | None = None,
 ) -> set[int]:
     normalized_license_category = normalize_license_category_code(license_category_code)
-    exam_question_ids = ExamAnswer.objects.filter(
-        session__user=user,
-        session__license_category_id=normalized_license_category,
-    ).exclude(
-        session__status=ExamSessionStatus.IN_PROGRESS
-    ).values_list("session_question__question_id", flat=True)
+    exam_question_ids = (
+        ExamAnswer.objects.filter(
+            session__user=user,
+            session__license_category_id=normalized_license_category,
+        )
+        .exclude(session__status=ExamSessionStatus.IN_PROGRESS)
+        .values_list("session_question__question_id", flat=True)
+    )
     practice_question_ids = TheoryPracticeAnswer.objects.filter(
         user=user,
         question__license_categories__code=normalized_license_category,
@@ -101,8 +103,7 @@ def get_theory_categories(
     active_questions = get_active_questions_for_license_category(license_category_code)
 
     total_by_category = dict(
-        active_questions
-        .order_by()
+        active_questions.order_by()
         .values("category")
         .annotate(total=Count("id", distinct=True))
         .values_list("category", "total")
@@ -134,9 +135,7 @@ def get_theory_summary(
     completed_sessions = ExamSession.objects.filter(
         user=user,
         license_category_id=normalized_license_category,
-    ).exclude(
-        status=ExamSessionStatus.IN_PROGRESS
-    )
+    ).exclude(status=ExamSessionStatus.IN_PROGRESS)
 
     answer_events = get_latest_theory_answer_events(
         user,
@@ -212,11 +211,16 @@ def get_quick_review_questions(
 
     remaining = limit - len(selected_questions)
     if remaining > 0:
-        fallback_questions = get_active_questions_for_license_category(
-            normalized_license_category,
-        ).exclude(
-            id__in=selected_ids,
-        ).prefetch_related("options").order_by("?")[:remaining]
+        fallback_questions = (
+            get_active_questions_for_license_category(
+                normalized_license_category,
+            )
+            .exclude(
+                id__in=selected_ids,
+            )
+            .prefetch_related("options")
+            .order_by("?")[:remaining]
+        )
 
         selected_questions.extend(fallback_questions)
 

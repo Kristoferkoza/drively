@@ -21,9 +21,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_school_lesson_reschedule_returns_structured_conflicts():
-    _student, _instructor_user, school, _enrollment, instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-conflict-manager@example.com")
     SchoolStaffMembership.objects.create(
         user=manager,
@@ -79,9 +77,7 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
 
 
 def test_school_lesson_can_be_rescheduled_by_manager():
-    student, _instructor_user, school, enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-manager@example.com")
     SchoolStaffMembership.objects.create(
         user=manager,

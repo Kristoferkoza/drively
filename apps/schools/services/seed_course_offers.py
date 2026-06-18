@@ -18,12 +18,12 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
-    CourseOfferVariantType,
-    CourseTheoryMode,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    CourseOfferVariantType,
+    CourseTheoryMode,
     DrivingHourBalance,
     DrivingLesson,
     DrivingSchool,
@@ -31,10 +31,10 @@ from apps.schools.models import (
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
     SchoolInstructor,
-    SchoolService,
-    SchoolServiceOrder,
     SchoolReview,
     SchoolReviewStatus,
+    SchoolService,
+    SchoolServiceOrder,
     SchoolVehicle,
     SchoolVehicleStatus,
 )
@@ -406,24 +406,18 @@ def collapse_theory_delivery_variants(
     had_default_theory_variant = False
     for variant in variants:
         if variant["variant_type"] == LEGACY_ELEARNING_VARIANT_TYPE:
-            had_default_theory_variant = (
-                had_default_theory_variant or variant["is_default"]
-            )
+            had_default_theory_variant = had_default_theory_variant or variant["is_default"]
             continue
         kept_variants.append(variant)
 
-    if had_default_theory_variant and not any(
-        variant["is_default"] for variant in kept_variants
-    ):
+    if had_default_theory_variant and not any(variant["is_default"] for variant in kept_variants):
         kept_variants[0]["is_default"] = True
 
     collapsed_options.append(
         {
             "mode": CourseTheoryMode.ONLINE,
             "name": CourseTheoryMode.ONLINE.label,
-            "description": (
-                "Teoria realizowana zdalnie zamiast osobnego wariantu e-learning."
-            ),
+            "description": ("Teoria realizowana zdalnie zamiast osobnego wariantu e-learning."),
             "price_delta": online_price_delta,
             "sort_order": 1,
             "is_default": False,
@@ -482,8 +476,7 @@ def build_default_course_theory_options(
         for variant in normalized_variants
     )
     has_on_site_variant = any(
-        variant["theory_hours"] > 0
-        and variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE
+        variant["theory_hours"] > 0 and variant["variant_type"] != LEGACY_ELEARNING_VARIANT_TYPE
         for variant in normalized_variants
     )
 
@@ -618,7 +611,6 @@ def upsert_school_services(
         school.services.exclude(id__in=seen_ids).delete()
 
 
-
 def upsert_instructors(school: DrivingSchool, instructors: list[dict[str, Any]]) -> None:
     for instructor_data in instructors:
         SchoolInstructor.objects.update_or_create(
@@ -679,9 +671,7 @@ def upsert_reviews(
     school_data: dict[str, Any],
     categories: dict[str, LicenseCategory],
 ) -> None:
-    offer_categories = [
-        categories[offer_data["category"]] for offer_data in school_data["offers"]
-    ]
+    offer_categories = [categories[offer_data["category"]] for offer_data in school_data["offers"]]
     expected_public_reviews = []
     target_review_count = school_data["review_count"]
 
@@ -832,9 +822,7 @@ def upsert_practical_exam_attempts(
                 "selected_service_addons": [],
                 "total_price": offer.base_price,
                 "started_at": date(2025, 1, 1) + timedelta(days=index % 180),
-                "last_lesson_at": timezone.make_aware(
-                    timezone.datetime(2026, 1, 1, 12, 0)
-                )
+                "last_lesson_at": timezone.make_aware(timezone.datetime(2026, 1, 1, 12, 0))
                 + timedelta(days=index),
                 "next_lesson_at": None,
                 "theory_done": 30,
@@ -845,13 +833,13 @@ def upsert_practical_exam_attempts(
                 "practice_required": 30,
             },
         )
-        scheduled_at = timezone.make_aware(
-            timezone.datetime(2026, 1, 15, 9, 0)
-        ) + timedelta(days=index * 3, hours=index % 5)
+        scheduled_at = timezone.make_aware(timezone.datetime(2026, 1, 15, 9, 0)) + timedelta(
+            days=index * 3, hours=index % 5
+        )
         if status == CourseExamStatus.SCHEDULED:
-            scheduled_at = timezone.make_aware(
-                timezone.datetime(2026, 9, 1, 9, 0)
-            ) + timedelta(days=index, hours=index % 5)
+            scheduled_at = timezone.make_aware(timezone.datetime(2026, 9, 1, 9, 0)) + timedelta(
+                days=index, hours=index % 5
+            )
 
         CourseExam.objects.update_or_create(
             enrollment=enrollment,
@@ -925,9 +913,7 @@ def create_inactive_offer_variant(
     if existing_inactive_offer is not None:
         inactive_category = existing_inactive_offer.category
     else:
-        existing_category_codes = set(
-            school.course_offers.values_list("category__code", flat=True)
-        )
+        existing_category_codes = set(school.course_offers.values_list("category__code", flat=True))
         inactive_category = next(
             (
                 categories[category_code]
@@ -952,7 +938,6 @@ def create_inactive_offer_variant(
             "accepts_enrollments": False,
         },
     )
-
 
 
 def create_inactive_instructor_variant(school: DrivingSchool) -> None:

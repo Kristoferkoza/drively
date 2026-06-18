@@ -181,9 +181,7 @@ def create_entitlement(
                 "entitlementUuid": str(entitlement.uuid),
                 "code": code,
                 "expiresAt": (
-                    entitlement.expires_at.isoformat()
-                    if entitlement.expires_at
-                    else None
+                    entitlement.expires_at.isoformat() if entitlement.expires_at else None
                 ),
             },
         )

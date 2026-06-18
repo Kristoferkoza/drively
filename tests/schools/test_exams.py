@@ -125,10 +125,13 @@ def test_school_staff_can_not_manage_state_exams():
 
     assert create_response.status_code == 400
     assert update_response.status_code == 400
-    assert CourseExam.objects.filter(
-        enrollment=enrollment,
-        kind=CourseExamKind.STATE,
-    ).count() == 1
+    assert (
+        CourseExam.objects.filter(
+            enrollment=enrollment,
+            kind=CourseExamKind.STATE,
+        ).count()
+        == 1
+    )
     exam.refresh_from_db()
     assert exam.status == CourseExamStatus.SCHEDULED
 

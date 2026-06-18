@@ -188,8 +188,7 @@ def test_school_lesson_schedule_rejects_overbooking_driving_hour_balance():
 
     assert response.status_code == 400
     assert response.data["practiceUnits"] == (
-        "Saldo godzin jazdy nie wystarcza na zaplanowanie lekcji. "
-        "Dostępne do zaplanowania: 1."
+        "Saldo godzin jazdy nie wystarcza na zaplanowanie lekcji. Dostępne do zaplanowania: 1."
     )
 
 

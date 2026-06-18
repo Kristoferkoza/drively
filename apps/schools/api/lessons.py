@@ -70,9 +70,7 @@ class SchoolDrivingLessonOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
-        category = request.query_params.get("category") or request.query_params.get(
-            "kategoria"
-        )
+        category = request.query_params.get("category") or request.query_params.get("kategoria")
         enrollments = (
             CourseEnrollment.objects.filter(
                 school=membership.school,
@@ -276,9 +274,8 @@ class SchoolDrivingLessonDetailView(APIView):
             rescheduled_from=lesson,
         )
         update_enrollment_next_lesson(old_enrollment)
-        if (
-            new_lesson.enrollment_id
-            and (old_enrollment is None or new_lesson.enrollment_id != old_enrollment.id)
+        if new_lesson.enrollment_id and (
+            old_enrollment is None or new_lesson.enrollment_id != old_enrollment.id
         ):
             update_enrollment_next_lesson(new_lesson.enrollment)
         create_lesson_notification(
@@ -369,9 +366,7 @@ class SchoolDrivingLessonCompleteView(APIView):
         )
 
         if not can_complete_driving_lesson(membership, lesson):
-            raise PermissionDenied(
-                "Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej."
-            )
+            raise PermissionDenied("Nie masz uprawnień do oznaczenia tej lekcji jako zakończonej.")
 
         if lesson.status == DrivingLessonStatus.CANCELLED:
             raise ValidationError("Odwołanej lekcji nie można oznaczyć jako zakończonej.")

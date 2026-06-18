@@ -21,7 +21,6 @@ from apps.schools.models import (
     SchoolServicePurchaseContext,
     SchoolServiceType,
     SchoolVehicle,
-    VehicleTransmission,
 )
 
 pytestmark = pytest.mark.django_db
@@ -58,9 +57,12 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
         == active_schools.count()
     )
     assert active_offers.count() == 37
-    assert SchoolService.objects.filter(
-        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).count() >= 40
+    assert (
+        SchoolService.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        ).count()
+        >= 40
+    )
     assert (
         active_schools.filter(
             latitude__isnull=False,
@@ -70,28 +72,43 @@ def test_seed_school_course_offers_creates_warsaw_city_dataset():
     )
     assert active_offers.filter(category__code="B").count() >= 10
     assert active_offers.filter(category__code="D").exists()
-    assert SchoolVehicle.objects.filter(
-        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-        school__is_active=True,
-        is_active=True,
-    ).count() >= 30
-    assert SchoolReview.objects.filter(
-        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).count() == 0
-    assert SchoolInstructor.objects.filter(
-        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).count() == 0
-    assert CourseExam.objects.filter(
-        school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-    ).count() == 0
+    assert (
+        SchoolVehicle.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+            school__is_active=True,
+            is_active=True,
+        ).count()
+        >= 30
+    )
+    assert (
+        SchoolReview.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        ).count()
+        == 0
+    )
+    assert (
+        SchoolInstructor.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        ).count()
+        == 0
+    )
+    assert (
+        CourseExam.objects.filter(
+            school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+        ).count()
+        == 0
+    )
     assert all(school.review_count == 0 for school in active_schools)
     assert all(school.pass_rate == 0 for school in active_schools)
     assert not active_schools.filter(is_registry_verified=True).exists()
-    assert SchoolCourseVariant.objects.filter(
-        course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
-        is_default=True,
-        is_active=True,
-    ).count() >= active_offers.count()
+    assert (
+        SchoolCourseVariant.objects.filter(
+            course_offer__school__registry_number__startswith=SEED_REGISTRY_PREFIX,
+            is_default=True,
+            is_active=True,
+        ).count()
+        >= active_offers.count()
+    )
 
 
 def test_seed_school_course_offers_deletes_deprecated_seed_schools():
@@ -105,9 +122,9 @@ def test_seed_school_course_offers_deletes_deprecated_seed_schools():
     call_command("seed_school_course_offers", verbosity=0)
 
     assert not DrivingSchool.objects.filter(city="Pruszków").exists()
-    assert set(
-        seeded_schools().filter(is_active=True).values_list("city", flat=True)
-    ) == {"Warszawa"}
+    assert set(seeded_schools().filter(is_active=True).values_list("city", flat=True)) == {
+        "Warszawa"
+    }
 
 
 def test_seed_school_course_offers_is_idempotent():
@@ -225,13 +242,14 @@ def test_seed_school_course_offers_expands_real_service_catalog():
         name="Jazda doszkalająca B",
     )
     assert auto_kurs_b.service_type == SchoolServiceType.DRIVING_HOURS
-    assert auto_kurs_b.fulfillment_type == (
-        SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE
+    assert auto_kurs_b.fulfillment_type == (SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE)
+    assert (
+        auto_kurs_b.get_unit_price_for_quantity(
+            10,
+            purchase_context=SchoolServicePurchaseContext.STANDALONE,
+        )
+        == 140
     )
-    assert auto_kurs_b.get_unit_price_for_quantity(
-        10,
-        purchase_context=SchoolServicePurchaseContext.STANDALONE,
-    ) == 140
 
     tarvo_medical = SchoolService.objects.get(
         school__slug="warszawa-tarvo",
@@ -247,10 +265,13 @@ def test_seed_school_course_offers_expands_real_service_catalog():
     )
     assert max_prawko_return.min_quantity == 10
     assert max_prawko_return.max_quantity == 10
-    assert max_prawko_return.calculate_total_price(
-        10,
-        purchase_context=SchoolServicePurchaseContext.STANDALONE,
-    ) == 2190
+    assert (
+        max_prawko_return.calculate_total_price(
+            10,
+            purchase_context=SchoolServicePurchaseContext.STANDALONE,
+        )
+        == 2190
+    )
 
 
 def test_seed_school_course_offers_exposes_real_standalone_and_free_addon_services():
@@ -362,17 +383,6 @@ def test_seed_school_course_offers_supports_public_search_variants():
     assert inactive_response.data["totalCount"] == 0
 
 
-
-
-
-
-
-
-
-
-
-
-
 def test_seed_school_course_offers_adds_real_skill_profile_only():
     call_command("seed_school_course_offers", verbosity=0)
 
@@ -424,9 +434,7 @@ def test_seed_school_course_offers_adds_real_mdk_profile_only():
 def test_seed_school_course_offers_adds_real_bosk_profile_only():
     call_command("seed_school_course_offers", verbosity=0)
 
-    school = DrivingSchool.objects.get(
-        slug="warszawa-bosk-bialolecki-osrodek-szkolenia-kierowcow"
-    )
+    school = DrivingSchool.objects.get(slug="warszawa-bosk-bialolecki-osrodek-szkolenia-kierowcow")
 
     assert school.name == "NOSK - Nadrzeczny Ośrodek Szkolenia Kierowców"
     assert school.city == "Warszawa"

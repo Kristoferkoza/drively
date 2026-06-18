@@ -14,6 +14,7 @@ from ..selectors.students import (
     get_school_student_enrollments,
     order_school_student_enrollments,
 )
+from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
 from ..serializers.readiness import (
     CourseReadinessSerializer,
     CourseReadinessUpdateSerializer,
@@ -24,7 +25,6 @@ from ..serializers.students import (
     SchoolStudentInstructorOptionsResponseSerializer,
     SchoolStudentListResponseSerializer,
 )
-from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
 from ..services.readiness import build_readiness_payload
 from ..services.student_instructors import (
     assign_course_instructor,
@@ -74,7 +74,9 @@ class SchoolStudentDetailView(APIView):
                 ),
                 Prefetch(
                     "documents",
-                    queryset=CourseDocument.objects.select_related("verified_by").order_by("type", "id"),
+                    queryset=CourseDocument.objects.select_related("verified_by").order_by(
+                        "type", "id"
+                    ),
                     to_attr="prefetched_course_documents",
                 ),
                 Prefetch(
@@ -142,18 +144,20 @@ class SchoolStudentReadinessView(APIView):
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related("documents__attachments__uploaded_by"),
+            get_school_student_enrollments(membership.school).prefetch_related(
+                "documents__attachments__uploaded_by"
+            ),
             uuid=enrollment_uuid,
         )
-        serializer = CourseReadinessSerializer(
-            build_readiness_payload(enrollment)
-        )
+        serializer = CourseReadinessSerializer(build_readiness_payload(enrollment))
         return Response(serializer.data)
 
     def patch(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related("documents__attachments__uploaded_by"),
+            get_school_student_enrollments(membership.school).prefetch_related(
+                "documents__attachments__uploaded_by"
+            ),
             uuid=enrollment_uuid,
         )
         serializer = CourseReadinessUpdateSerializer(data=request.data)
@@ -161,10 +165,10 @@ class SchoolStudentReadinessView(APIView):
         serializer.save(enrollment=enrollment, updated_by=request.user)
 
         refreshed = get_object_or_404(
-            get_school_student_enrollments(membership.school).prefetch_related("documents__attachments__uploaded_by"),
+            get_school_student_enrollments(membership.school).prefetch_related(
+                "documents__attachments__uploaded_by"
+            ),
             uuid=enrollment_uuid,
         )
-        response_serializer = CourseReadinessSerializer(
-            build_readiness_payload(refreshed)
-        )
+        response_serializer = CourseReadinessSerializer(build_readiness_payload(refreshed))
         return Response(response_serializer.data)

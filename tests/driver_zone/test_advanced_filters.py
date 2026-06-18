@@ -19,16 +19,12 @@ def test_driver_zone_material_list_filters_by_author_verification_status():
     matching_post = create_post(
         title="Materiał od zweryfikowanego instruktora",
         author_name="Adam Instruktor",
-        author_verification_status=(
-            DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR
-        ),
+        author_verification_status=(DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR),
     )
     create_post(
         title="Materiał od partnera Drively",
         author_name="Partner Drively",
-        author_verification_status=(
-            DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER
-        ),
+        author_verification_status=(DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER),
     )
     client = authenticated_client()
 
@@ -36,9 +32,7 @@ def test_driver_zone_material_list_filters_by_author_verification_status():
         "/api/v1/driver-zone/posts/",
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "authorVerificationStatus": (
-                DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR
-            ),
+            "authorVerificationStatus": (DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR),
         },
     )
 
@@ -53,15 +47,11 @@ def test_driver_zone_material_list_filters_by_author_verification_status():
 def test_driver_zone_post_filter_options_include_author_verification_statuses():
     create_post(
         title="Materiał instruktora z weryfikacją",
-        author_verification_status=(
-            DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR
-        ),
+        author_verification_status=(DriverZoneAuthorVerificationStatus.VERIFIED_INSTRUCTOR),
     )
     create_post(
         title="Materiał szkoły z weryfikacją",
-        author_verification_status=(
-            DriverZoneAuthorVerificationStatus.VERIFIED_SCHOOL
-        ),
+        author_verification_status=(DriverZoneAuthorVerificationStatus.VERIFIED_SCHOOL),
     )
     client = authenticated_client()
 
@@ -164,15 +154,9 @@ def test_driver_zone_post_filter_options_include_legal_date_ranges():
     )
 
     assert response.status_code == 200
-    assert {item["value"] for item in response.data["publishedAtRanges"]} >= {
-        "LAST_30_DAYS"
-    }
-    assert {item["value"] for item in response.data["effectiveFromRanges"]} >= {
-        "NEXT_30_DAYS"
-    }
-    assert {item["value"] for item in response.data["lastVerifiedAtRanges"]} >= {
-        "LAST_30_DAYS"
-    }
+    assert {item["value"] for item in response.data["publishedAtRanges"]} >= {"LAST_30_DAYS"}
+    assert {item["value"] for item in response.data["effectiveFromRanges"]} >= {"NEXT_30_DAYS"}
+    assert {item["value"] for item in response.data["lastVerifiedAtRanges"]} >= {"LAST_30_DAYS"}
 
 
 def create_legal_update(**overrides):

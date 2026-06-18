@@ -87,11 +87,7 @@ class DriverZoneJobAlertSerializer(serializers.ModelSerializer):
         data = {**getattr(self.instance, "__dict__", {}), **attrs}
         if not any(str(data.get(field, "")).strip() for field in JOB_ALERT_FILTER_FIELDS):
             raise serializers.ValidationError(
-                {
-                    "nonFieldErrors": [
-                        "Wybierz co najmniej jeden warunek alertu ofert pracy."
-                    ]
-                }
+                {"nonFieldErrors": ["Wybierz co najmniej jeden warunek alertu ofert pracy."]}
             )
 
         user = self.context["request"].user

@@ -44,13 +44,9 @@ def get_saved_driver_zone_post_ids(
         return set()
 
     material_post_ids = [
-        post.pk
-        for post in posts
-        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+        post.pk for post in posts if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
     ]
-    job_offer_post_ids = [
-        post.pk for post in posts if post.kind == DriverZonePostKind.JOB_OFFER
-    ]
+    job_offer_post_ids = [post.pk for post in posts if post.kind == DriverZonePostKind.JOB_OFFER]
     saved_post_ids: set[int] = set()
 
     if material_post_ids:
@@ -81,9 +77,7 @@ def get_driver_zone_material_rating_values(
         return {}
 
     material_post_ids = [
-        post.pk
-        for post in posts
-        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+        post.pk for post in posts if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
     ]
     if not material_post_ids:
         return {}
@@ -105,9 +99,7 @@ def get_completed_driver_zone_material_ids(
         return set()
 
     material_post_ids = [
-        post.pk
-        for post in posts
-        if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
+        post.pk for post in posts if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
     ]
     if not material_post_ids:
         return set()

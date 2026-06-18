@@ -66,6 +66,7 @@ def test_school_vehicles_can_be_managed_by_manager():
     vehicle.refresh_from_db()
     assert vehicle.is_active is False
 
+
 def test_school_vehicle_deactivate_retires_vehicle():
     manager = create_user("vehicles-retire-manager@example.com")
     school = create_school("OSK Wycofanie")

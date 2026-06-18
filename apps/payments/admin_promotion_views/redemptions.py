@@ -12,15 +12,12 @@ class PaymentAdminPromotionRedemptionListView(generics.ListAPIView):
     serializer_class = PaymentAdminPromotionRedemptionSerializer
 
     def get_queryset(self):
-        queryset = (
-            PaymentPromotionRedemption.objects.select_related(
-                "promotion_code",
-                "user",
-                "checkout_session",
-                "bonus_entitlement",
-            )
-            .order_by("-created_at")
-        )
+        queryset = PaymentPromotionRedemption.objects.select_related(
+            "promotion_code",
+            "user",
+            "checkout_session",
+            "bonus_entitlement",
+        ).order_by("-created_at")
         queryset = filter_queryset_by_param(
             queryset,
             self.request,

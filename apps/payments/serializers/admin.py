@@ -46,6 +46,7 @@ class PaymentAdminOrderSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
+
 class PaymentAdminTransactionSerializer(serializers.ModelSerializer):
     checkoutSessionUuid = serializers.UUIDField(source="checkout_session.uuid")
     checkoutStatus = serializers.CharField(source="checkout_session.status")
@@ -76,6 +77,7 @@ class PaymentAdminTransactionSerializer(serializers.ModelSerializer):
             "createdAt",
         )
 
+
 class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
     targetStatus = serializers.ChoiceField(
         choices=(
@@ -92,9 +94,7 @@ class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
 
     def validate_reason(self, value):
         if len(value.strip()) < 5:
-            raise serializers.ValidationError(
-                "Podaj powód ręcznej zmiany statusu płatności."
-            )
+            raise serializers.ValidationError("Podaj powód ręcznej zmiany statusu płatności.")
         return value
 
     def save(self, **kwargs):
@@ -104,6 +104,7 @@ class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
             reason=self.validated_data["reason"],
             actor=self.context["request"].user,
         )
+
 
 class PaymentAdminRefundCreateSerializer(serializers.Serializer):
     amount = serializers.IntegerField(
@@ -118,9 +119,7 @@ class PaymentAdminRefundCreateSerializer(serializers.Serializer):
 
     def validate_reason(self, value):
         if len(value.strip()) < 5:
-            raise serializers.ValidationError(
-                "Podaj powód ręcznego zwrotu płatności."
-            )
+            raise serializers.ValidationError("Podaj powód ręcznego zwrotu płatności.")
         return value
 
     def validate(self, attrs):

@@ -395,10 +395,7 @@ AUTO_KURS_SERVICES = [
 DOBRA_AUTO_SZKOLA_SERVICES = [
     school_service(
         "Badania lekarskie",
-        (
-            "Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym "
-            "cennikiem szkoły."
-        ),
+        ("Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym cennikiem szkoły."),
         service_type=SchoolServiceType.MEDICAL_EXAM,
         fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
         course_addon_price=240,
@@ -423,10 +420,7 @@ OSK_TEST_SERVICES = [
     ),
     school_service(
         "Badania lekarskie",
-        (
-            "Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym "
-            "cennikiem szkoły."
-        ),
+        ("Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym cennikiem szkoły."),
         service_type=SchoolServiceType.MEDICAL_EXAM,
         fulfillment_type=SchoolServiceFulfillmentType.SCHEDULED_APPOINTMENT,
         categories=["B"],
@@ -438,10 +432,7 @@ OSK_TEST_SERVICES = [
     ),
     school_service(
         "Materiały szkoleniowe",
-        (
-            "Materiały szkoleniowe przekazywane kursantowi bez dodatkowej "
-            "opłaty przy zakupie kursu."
-        ),
+        ("Materiały szkoleniowe przekazywane kursantowi bez dodatkowej opłaty przy zakupie kursu."),
         service_type=SchoolServiceType.MATERIALS,
         fulfillment_type=SchoolServiceFulfillmentType.MANUAL_FULFILLMENT,
         categories=["B"],
@@ -569,10 +560,7 @@ WARSAW_DRIVING_SCHOOL_SERVICES = [
 MAX_PRAWKO_SERVICES = [
     driving_hours_service(
         "Powrót za kółko B",
-        (
-            "Samodzielny pakiet 10 godzin praktyki dla osób wracających "
-            "do prowadzenia samochodu."
-        ),
+        ("Samodzielny pakiet 10 godzin praktyki dla osób wracających do prowadzenia samochodu."),
         categories=["B"],
         course_addon_price=0,
         standalone_price=219,

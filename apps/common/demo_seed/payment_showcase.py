@@ -347,9 +347,13 @@ def create_demo_billing_document_states(*, premium_session):
 
 
 def create_demo_operational_payouts(*, now):
-    seller_account = PaymentSellerAccount.objects.filter(
-        account_type=PaymentSellerAccountType.SCHOOL,
-    ).order_by("display_name").first()
+    seller_account = (
+        PaymentSellerAccount.objects.filter(
+            account_type=PaymentSellerAccountType.SCHOOL,
+        )
+        .order_by("display_name")
+        .first()
+    )
     if seller_account is None:
         return
 

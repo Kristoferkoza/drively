@@ -55,11 +55,7 @@ class UserNotificationSerializer(serializers.ModelSerializer):
         )
 
     def get_deliveredChannels(self, obj) -> list[str]:
-        channels = [
-            delivery.channel
-            for delivery in obj.deliveries.all()
-            if delivery.channel
-        ]
+        channels = [delivery.channel for delivery in obj.deliveries.all() if delivery.channel]
         if UserNotificationDeliveryChannel.PLATFORM not in channels:
             channels.append(UserNotificationDeliveryChannel.PLATFORM)
         return channels

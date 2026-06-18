@@ -11,14 +11,26 @@ class LicenseCategorySerializer(serializers.ModelSerializer):
     minimumAgeNote = serializers.CharField(source="minimum_age_note", allow_blank=True)
     courseStartOffsetMonths = serializers.IntegerField(source="course_start_offset_months")
     allowsUnderageLicense = serializers.BooleanField(source="allows_underage_license")
-    underageRestrictionNote = serializers.CharField(source="underage_restriction_note", allow_blank=True)
-    requiresGuardianConsentUnder18 = serializers.BooleanField(source="requires_guardian_consent_under_18")
+    underageRestrictionNote = serializers.CharField(
+        source="underage_restriction_note", allow_blank=True
+    )
+    requiresGuardianConsentUnder18 = serializers.BooleanField(
+        source="requires_guardian_consent_under_18"
+    )
     requiresMedicalCertificate = serializers.BooleanField(source="requires_medical_certificate")
-    requiresPsychologicalCertificate = serializers.BooleanField(source="requires_psychological_certificate")
-    requiresExistingLicenseCategory = serializers.CharField(source="requires_existing_license_category", allow_blank=True)
-    existingLicenseMinYears = serializers.IntegerField(source="existing_license_min_years", allow_null=True)
+    requiresPsychologicalCertificate = serializers.BooleanField(
+        source="requires_psychological_certificate"
+    )
+    requiresExistingLicenseCategory = serializers.CharField(
+        source="requires_existing_license_category", allow_blank=True
+    )
+    existingLicenseMinYears = serializers.IntegerField(
+        source="existing_license_min_years", allow_null=True
+    )
     isProfessional = serializers.BooleanField(source="is_professional")
-    professionalQualificationNote = serializers.CharField(source="professional_qualification_note", allow_blank=True)
+    professionalQualificationNote = serializers.CharField(
+        source="professional_qualification_note", allow_blank=True
+    )
     legalNote = serializers.CharField(source="legal_note", allow_blank=True)
     eligibility = serializers.SerializerMethodField()
 

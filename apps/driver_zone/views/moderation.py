@@ -25,9 +25,7 @@ class DriverZoneModerationStatsView(APIView):
     permission_classes = (IsAdminUser,)
 
     def get(self, request):
-        serializer = DriverZoneModerationStatsSerializer(
-            get_driver_zone_moderation_stats()
-        )
+        serializer = DriverZoneModerationStatsSerializer(get_driver_zone_moderation_stats())
         return Response(serializer.data)
 
 

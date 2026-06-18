@@ -9,7 +9,6 @@ from apps.schools.models import (
     VehicleTransmission,
 )
 
-
 LESSON_ENROLLMENT_KEYS = (
     "student_b",
     "student_a",
@@ -75,11 +74,14 @@ def create_demo_lessons(
         category=category_b,
         transmission=VehicleTransmission.MANUAL,
     ) or pick_vehicle(school=school, category=category_b)
-    automatic_b_vehicle = pick_vehicle(
-        school=school,
-        category=category_b,
-        transmission=VehicleTransmission.AUTOMATIC,
-    ) or manual_b_vehicle
+    automatic_b_vehicle = (
+        pick_vehicle(
+            school=school,
+            category=category_b,
+            transmission=VehicleTransmission.AUTOMATIC,
+        )
+        or manual_b_vehicle
+    )
     a_vehicle = pick_vehicle(school=school, category=category_a)
 
     demo_lessons = [

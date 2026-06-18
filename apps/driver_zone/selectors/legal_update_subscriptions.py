@@ -14,8 +14,7 @@ def user_driver_zone_legal_update_subscriptions(
     )
 
 
-def active_driver_zone_legal_update_subscriptions(
-) -> QuerySet[DriverZoneLegalUpdateSubscription]:
+def active_driver_zone_legal_update_subscriptions() -> QuerySet[DriverZoneLegalUpdateSubscription]:
     return (
         DriverZoneLegalUpdateSubscription.objects.filter(is_active=True)
         .select_related("user")

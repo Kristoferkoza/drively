@@ -33,7 +33,5 @@ def build_school_dashboard_payload(membership):
             if has_work_permission(permissions, "canTeachLessons")
             else empty_weekly_availability()
         ),
-        "schoolAvailability": build_weekly_availability(
-            list(get_availability_slots(school, None))
-        ),
+        "schoolAvailability": build_weekly_availability(list(get_availability_slots(school, None))),
     }

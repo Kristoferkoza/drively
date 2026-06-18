@@ -59,6 +59,8 @@ def test_driver_zone_material_list_filters_by_material_metadata():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
     assert response.data["items"][0]["priceAmount"] == Decimal("39.00")
+
+
 def test_driver_zone_material_list_filters_by_quality_metadata():
     matching_post = create_post(
         title="Średni materiał o parkowaniu",
@@ -89,6 +91,8 @@ def test_driver_zone_material_list_filters_by_quality_metadata():
     assert response.data["items"][0]["materialDifficultyLevelLabel"] == "Średniozaawansowany"
     assert response.data["items"][0]["materialDurationRangeLabel"] == "30-60 min"
     assert response.data["items"][0]["learningGoal"].startswith("Kursant potrafi")
+
+
 def test_driver_zone_material_filter_options_include_quality_metadata():
     create_post(
         title="Krótki materiał podstawowy",
@@ -116,6 +120,8 @@ def test_driver_zone_material_filter_options_include_quality_metadata():
         {"value": "UP_TO_15", "label": "do 15 min"},
         {"value": "FROM_30_TO_60", "label": "30-60 min"},
     ]
+
+
 def test_driver_zone_material_list_sorts_by_highest_rated():
     unrated_post = create_post(
         title="Najnowszy materiał bez ocen",

@@ -55,9 +55,7 @@ def validate_blocked_submission_phrases(*, text_fields: list[TextFieldRule]):
 
 
 def validate_inline_link_count(*, text_fields: list[TextFieldRule]):
-    inline_link_count = sum(
-        len(get_inline_urls(value)) for _, _, value in text_fields if value
-    )
+    inline_link_count = sum(len(get_inline_urls(value)) for _, _, value in text_fields if value)
     if inline_link_count <= DRIVER_ZONE_MAX_INLINE_LINKS:
         return
 

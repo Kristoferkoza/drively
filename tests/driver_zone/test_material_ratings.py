@@ -39,6 +39,7 @@ def test_driver_zone_material_list_includes_rating_state_for_current_user():
     assert items[str(rated_post.uuid)]["myRating"] == 4
     assert items[str(other_post.uuid)]["myRating"] is None
 
+
 def test_driver_zone_material_detail_includes_rating_state_for_current_user():
     user = create_user(email="rated-material-detail@example.com")
     post = create_post(rating_average=Decimal("4.50"), rating_count=2)
@@ -51,6 +52,7 @@ def test_driver_zone_material_detail_includes_rating_state_for_current_user():
     assert response.data["ratingAverage"] == Decimal("4.50")
     assert response.data["ratingCount"] == 2
     assert response.data["myRating"] == 5
+
 
 def test_user_can_rate_educational_material():
     user = create_user(email="rate-material@example.com")
@@ -70,10 +72,8 @@ def test_user_can_rate_educational_material():
     assert response.data["ratingCount"] == 1
     assert post.rating_average == Decimal("5.00")
     assert post.rating_count == 1
-    assert (
-        DriverZoneEducationalMaterialRating.objects.get(user=user, post=post).value
-        == 5
-    )
+    assert DriverZoneEducationalMaterialRating.objects.get(user=user, post=post).value == 5
+
 
 def test_user_can_update_educational_material_rating():
     user = create_user(email="update-rating@example.com")
@@ -100,10 +100,8 @@ def test_user_can_update_educational_material_rating():
     assert response.data["ratingCount"] == 2
     assert post.rating_average == Decimal("4.50")
     assert post.rating_count == 2
-    assert (
-        DriverZoneEducationalMaterialRating.objects.get(user=user, post=post).value
-        == 5
-    )
+    assert DriverZoneEducationalMaterialRating.objects.get(user=user, post=post).value == 5
+
 
 def test_user_can_remove_educational_material_rating():
     user = create_user(email="remove-rating@example.com")
@@ -117,9 +115,7 @@ def test_user_can_remove_educational_material_rating():
     )
     client = authenticated_client(user)
 
-    response = client.delete(
-        f"/api/v1/driver-zone/posts/{post.uuid}/material-rating/"
-    )
+    response = client.delete(f"/api/v1/driver-zone/posts/{post.uuid}/material-rating/")
 
     post.refresh_from_db()
     assert response.status_code == 200
@@ -133,6 +129,7 @@ def test_user_can_remove_educational_material_rating():
         post=post,
     ).exists()
 
+
 def test_user_cannot_rate_non_educational_material_post():
     post = create_post(kind=DriverZonePostKind.JOB_OFFER)
     client = authenticated_client()
@@ -145,6 +142,7 @@ def test_user_cannot_rate_non_educational_material_post():
 
     assert response.status_code == 404
     assert DriverZoneEducationalMaterialRating.objects.count() == 0
+
 
 def test_material_rating_rejects_value_outside_supported_range():
     post = create_post()

@@ -130,8 +130,6 @@ class DriverZoneLegalUpdateSubscriptionAdmin(admin.ModelAdmin):
     readonly_fields = ("uuid", "created_at", "updated_at", "last_notified_at")
 
 
-
-
 @admin.register(DriverZoneReminder)
 class DriverZoneReminderAdmin(admin.ModelAdmin):
     list_display = (
@@ -323,6 +321,7 @@ class DriverZoneUserPreferenceAdmin(admin.ModelAdmin):
     )
     search_fields = ("user__email", "city")
     readonly_fields = ("uuid", "created_at", "updated_at")
+
 
 @admin.register(DriverZonePostStatusHistory)
 class DriverZonePostStatusHistoryAdmin(admin.ModelAdmin):

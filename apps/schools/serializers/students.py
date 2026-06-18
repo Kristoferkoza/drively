@@ -1,5 +1,4 @@
 from ..presenters.users import get_user_display_name
-from .enrollments.instructors import get_enrollment_instructor_payload
 from .common import (
     CourseEnrollment,
     CourseRequirementStatus,
@@ -7,6 +6,7 @@ from .common import (
     serializers,
 )
 from .documents import CourseDocumentSerializer
+from .enrollments.instructors import get_enrollment_instructor_payload
 from .exams import CourseExamSerializer
 from .lessons import DrivingLessonSerializer
 

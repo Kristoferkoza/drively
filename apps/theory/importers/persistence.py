@@ -78,9 +78,9 @@ def import_theory_questions(
 
         deactivated = 0
         if deactivate_missing:
-            deactivated = Question.objects.exclude(
-                external_id__in=imported_external_ids
-            ).update(is_active=False)
+            deactivated = Question.objects.exclude(external_id__in=imported_external_ids).update(
+                is_active=False
+            )
 
     return QuestionImportResult(
         created=created,

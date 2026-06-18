@@ -12,8 +12,7 @@ def seed_school_service_product(apps, schema_editor):
         defaults={
             "name": "Usługa dodatkowa szkoły",
             "description": (
-                "Jednorazowa płatność za usługę dodatkową oferowaną przez "
-                "szkołę jazdy."
+                "Jednorazowa płatność za usługę dodatkową oferowaną przez szkołę jazdy."
             ),
             "product_type": "SCHOOL_SERVICE",
             "access_mode": "ONE_TIME",

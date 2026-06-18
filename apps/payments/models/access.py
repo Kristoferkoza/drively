@@ -84,6 +84,7 @@ class PaymentEntitlement(models.Model):
     def __str__(self) -> str:
         return f"{self.user_id}: {self.code}"
 
+
 class PaymentSubscription(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(

@@ -1,4 +1,3 @@
-
 import pytest
 
 from apps.driver_zone.choices import (
@@ -75,6 +74,8 @@ def test_driver_zone_post_list_filters_by_search_license_category_city_and_tag()
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
+
+
 def test_driver_zone_post_filters_are_scoped_to_kind():
     material_tag = create_tag(slug="manewry", label="Manewry")
     job_tag = create_tag(slug="praca", label="Praca")
@@ -120,9 +121,7 @@ def test_driver_zone_post_filters_are_scoped_to_kind():
         "employerVerificationStatuses": [
             {"value": "VERIFIED_COMPANY", "label": "Zweryfikowana firma"}
         ],
-        "jobOfferTypes": [
-            {"value": "DRIVER_CATEGORY_C", "label": "Kierowca kat. C"}
-        ],
+        "jobOfferTypes": [{"value": "DRIVER_CATEGORY_C", "label": "Kierowca kat. C"}],
         "jobContractTypes": [{"value": "B2B", "label": "B2B"}],
         "jobWorkModes": [{"value": "NATIONAL", "label": "Krajowa"}],
         "jobExperienceLevels": [

@@ -54,9 +54,7 @@ class SchoolVehicle(models.Model):
         ]
 
     def __str__(self) -> str:
-        registration = (
-            f" · {self.registration_number}" if self.registration_number else ""
-        )
+        registration = f" · {self.registration_number}" if self.registration_number else ""
         return f"{self.brand} {self.model}{registration} ({self.license_category.code})"
 
     def save(self, *args, **kwargs):

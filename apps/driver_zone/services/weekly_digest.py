@@ -230,15 +230,8 @@ def build_driver_zone_weekly_digest_message(
         for section in digest.sections
         if section.count > 0
     ]
-    newest_titles = [
-        f"„{post.title}”"
-        for section in digest.sections
-        for post in section.items[:1]
-    ]
-    message = (
-        "Twój tygodniowy przegląd Strefy kierowcy zawiera: "
-        f"{', '.join(section_summaries)}."
-    )
+    newest_titles = [f"„{post.title}”" for section in digest.sections for post in section.items[:1]]
+    message = f"Twój tygodniowy przegląd Strefy kierowcy zawiera: {', '.join(section_summaries)}."
     if newest_titles:
         message = f"{message} Najnowsze propozycje: {', '.join(newest_titles)}."
     return message

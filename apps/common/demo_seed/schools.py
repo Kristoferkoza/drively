@@ -262,19 +262,17 @@ def create_demo_staff_memberships(
             "is_active": True,
         },
     )
-    memberships["instructor_two_schools"], _ = (
-        SchoolStaffMembership.objects.update_or_create(
-            user=instructor_two_schools,
-            school=school,
-            defaults={
-                "position": "Instruktor kat. B i jazdy doszkalające",
-                "categories": ["B"],
-                "permissions": INSTRUCTOR_WORK_PERMISSIONS,
-                "active_students_count": 21,
-                "next_lesson_at": now + timedelta(days=1, hours=6),
-                "is_active": True,
-            },
-        )
+    memberships["instructor_two_schools"], _ = SchoolStaffMembership.objects.update_or_create(
+        user=instructor_two_schools,
+        school=school,
+        defaults={
+            "position": "Instruktor kat. B i jazdy doszkalające",
+            "categories": ["B"],
+            "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+            "active_students_count": 21,
+            "next_lesson_at": now + timedelta(days=1, hours=6),
+            "is_active": True,
+        },
     )
     memberships["instructor_two_schools_bulwar"], _ = (
         SchoolStaffMembership.objects.update_or_create(

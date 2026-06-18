@@ -163,9 +163,7 @@ def test_subscription_cancel_endpoint_is_limited_to_owner(user, django_user_mode
 def test_expire_payment_subscriptions_closes_period_and_entitlements(user):
     client = authenticated_client(user)
     create_theory_subscription(client)
-    subscription = PaymentSubscription.objects.select_related("checkout_session").get(
-        user=user
-    )
+    subscription = PaymentSubscription.objects.select_related("checkout_session").get(user=user)
     current_time = timezone.now()
     expired_at = current_time - timezone.timedelta(minutes=1)
     subscription.current_period_end = expired_at
@@ -181,10 +179,13 @@ def test_expire_payment_subscriptions_closes_period_and_entitlements(user):
     subscription.checkout_session.refresh_from_db()
     assert subscription.status == PaymentSubscriptionStatus.EXPIRED
     assert subscription.checkout_session.access_granted is False
-    assert PaymentEntitlement.objects.filter(
-        checkout_session=subscription.checkout_session,
-        status=PaymentEntitlementStatus.EXPIRED,
-    ).count() == 1
+    assert (
+        PaymentEntitlement.objects.filter(
+            checkout_session=subscription.checkout_session,
+            status=PaymentEntitlementStatus.EXPIRED,
+        ).count()
+        == 1
+    )
     assert PaymentProviderEvent.objects.filter(
         checkout_session=subscription.checkout_session,
         event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,

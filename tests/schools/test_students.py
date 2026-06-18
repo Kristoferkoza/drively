@@ -189,9 +189,7 @@ def test_school_student_detail_returns_recent_lessons():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(
-        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
-    )
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)

@@ -36,6 +36,7 @@ def test_non_staff_user_cannot_read_driver_zone_submission_moderation_queue():
 
     assert response.status_code == 403
 
+
 def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
     author = create_user(email="pending-author@example.com")
     pending_post = create_post(
@@ -78,6 +79,7 @@ def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
     assert item["statusHistory"][0]["newStatus"] == DriverZonePostStatus.PENDING
     assert item["statusHistory"][0]["newStatusLabel"] == "Do weryfikacji"
     assert item["statusHistory"][0]["actorName"] == author.get_full_name()
+
 
 def test_staff_user_can_publish_pending_driver_zone_submission():
     moderator = create_user(email="publish-submission-moderator@example.com", is_staff=True)
@@ -179,10 +181,7 @@ def test_rejecting_submission_notifies_author_with_reason_and_note():
     assert response.status_code == 200
     history_entry = DriverZonePostStatusHistory.objects.get(post=post)
     assert history_entry.new_status == DriverZonePostStatus.REJECTED
-    assert (
-        history_entry.rejection_reason
-        == DriverZoneSubmissionRejectionReason.LOW_QUALITY
-    )
+    assert history_entry.rejection_reason == DriverZoneSubmissionRejectionReason.LOW_QUALITY
     assert history_entry.note == "Brakuje konkretnych wskazówek dla kursanta."
 
     notification = UserNotification.objects.get(user=author)
@@ -259,6 +258,7 @@ def test_staff_user_can_reject_pending_driver_zone_submission_with_reason():
     assert post.rejection_reason == DriverZoneSubmissionRejectionReason.WRONG_CATEGORY
     assert post.moderation_note == "Materiał nie pasuje do wybranej kategorii."
 
+
 def test_staff_user_can_request_changes_for_pending_driver_zone_submission():
     moderator = create_user(
         email="changes-submission-moderator@example.com",
@@ -292,9 +292,7 @@ def test_staff_user_can_request_changes_for_pending_driver_zone_submission():
     assert post.reviewed_by == moderator
     assert post.reviewed_at is not None
     assert post.rejection_reason == ""
-    assert post.moderation_note == (
-        "Dopisz konkretny cel materiału i usuń ogólny opis oferty."
-    )
+    assert post.moderation_note == ("Dopisz konkretny cel materiału i usuń ogólny opis oferty.")
 
 
 def test_staff_user_cannot_request_changes_without_note():
@@ -316,6 +314,7 @@ def test_staff_user_cannot_request_changes_without_note():
     assert response.status_code == 400
     assert "note" in response.data
     assert post.status == DriverZonePostStatus.PENDING
+
 
 def test_staff_submission_queue_excludes_changes_requested_submissions():
     pending_post = create_post(
@@ -339,6 +338,7 @@ def test_staff_submission_queue_excludes_changes_requested_submissions():
     item_uuids = {item["uuid"] for item in response.data["items"]}
     assert str(pending_post.uuid) in item_uuids
     assert str(changes_requested_post.uuid) not in item_uuids
+
 
 def test_staff_user_cannot_reject_pending_submission_without_reason():
     moderator = create_user(email="reject-no-reason@example.com", is_staff=True)

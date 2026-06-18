@@ -62,8 +62,4 @@ def get_pending_driver_zone_submission_page_for_moderation(
 def get_pending_driver_zone_submission_for_moderation_by_uuid(
     post_uuid,
 ) -> DriverZonePost | None:
-    return (
-        pending_driver_zone_submissions_for_moderation()
-        .filter(uuid=post_uuid)
-        .first()
-    )
+    return pending_driver_zone_submissions_for_moderation().filter(uuid=post_uuid).first()

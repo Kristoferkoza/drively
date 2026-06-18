@@ -23,8 +23,7 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
     stdout.write(style.SUCCESS("Seeded local demo data."))
     stdout.write("\nDemo users:")
     stdout.write(
-        f"- {NEW_USER_EMAIL} / {DEMO_PASSWORD} - nowe konto bez kursu, "
-        "postępu teorii i płatności"
+        f"- {NEW_USER_EMAIL} / {DEMO_PASSWORD} - nowe konto bez kursu, postępu teorii i płatności"
     )
     stdout.write(
         f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
@@ -59,8 +58,7 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "z pełnym dostępem, jazdami i podglądem operacji"
     )
     stdout.write(
-        f"- {MANAGER_USER_EMAIL} / {DEMO_PASSWORD} - manager szkoły z pełnym "
-        "dostępem do panelu"
+        f"- {MANAGER_USER_EMAIL} / {DEMO_PASSWORD} - manager szkoły z pełnym dostępem do panelu"
     )
     stdout.write(
         f"- {INSTRUCTOR_USER_EMAIL} / {DEMO_PASSWORD} - instruktor z lekcjami i kursantami"
@@ -70,24 +68,19 @@ def write_demo_seed_summary(stdout, style, *, with_admin: bool):
         "aktywny w AUTOWERA i OSK Bulwar"
     )
     stdout.write(
-        f"- {SUPPORT_USER_EMAIL} / {DEMO_PASSWORD} - pracownik biura z "
-        "ograniczonymi uprawnieniami"
+        f"- {SUPPORT_USER_EMAIL} / {DEMO_PASSWORD} - pracownik biura z ograniczonymi uprawnieniami"
     )
     stdout.write(
         f"- {PAYMENTS_STAFF_USER_EMAIL} / {DEMO_PASSWORD} - staff płatności "
         "do reklamacji i ręcznych dostępów"
     )
     stdout.write(
-        f"- {CANDIDATE_USER_EMAIL} / {DEMO_PASSWORD} - konto z oczekującym "
-        "zgłoszeniem do szkoły"
+        f"- {CANDIDATE_USER_EMAIL} / {DEMO_PASSWORD} - konto z oczekującym zgłoszeniem do szkoły"
     )
     if with_admin:
-        stdout.write(
-            f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora Django"
-        )
+        stdout.write(f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora Django")
     stdout.write(
-        "\nStrefa kierowcy receives demo legal updates, educational materials "
-        "and job offers."
+        "\nStrefa kierowcy receives demo legal updates, educational materials and job offers."
     )
     stdout.write(
         "\nAUTOWERA receives central course payment scenarios: successful "

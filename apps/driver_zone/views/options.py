@@ -56,9 +56,7 @@ class DriverZonePostKindListView(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request):
-        serializer = DriverZonePostKindListSerializer(
-            {"items": get_driver_zone_kind_payload()}
-        )
+        serializer = DriverZonePostKindListSerializer({"items": get_driver_zone_kind_payload()})
         return Response(serializer.data)
 
 

@@ -15,9 +15,7 @@ def calculate_distance_km(origin_latitude, origin_longitude, school):
 
     haversine = (
         sin(latitude_delta / 2) ** 2
-        + cos(origin_latitude_rad)
-        * cos(school_latitude_rad)
-        * sin(longitude_delta / 2) ** 2
+        + cos(origin_latitude_rad) * cos(school_latitude_rad) * sin(longitude_delta / 2) ** 2
     )
     haversine = min(1, max(0, haversine))
     central_angle = 2 * atan2(sqrt(haversine), sqrt(1 - haversine))
@@ -40,10 +38,7 @@ def apply_location_filter(schools, location_filter):
         )
         if distance_km is None:
             continue
-        if (
-            location_filter.radius_km is not None
-            and distance_km > location_filter.radius_km
-        ):
+        if location_filter.radius_km is not None and distance_km > location_filter.radius_km:
             continue
         school.distance_km = distance_km
         items.append(school)

@@ -129,15 +129,11 @@ class DrivingLesson(models.Model):
 
         now = timezone.now()
         if self.driving_hour_balance_id:
-            balance = (
-                self.driving_hour_balance.__class__.objects.select_for_update().get(
-                    pk=self.driving_hour_balance_id,
-                )
+            balance = self.driving_hour_balance.__class__.objects.select_for_update().get(
+                pk=self.driving_hour_balance_id,
             )
             if balance.available_units < self.practice_units:
-                raise ValidationError(
-                    "Saldo godzin jazdy nie wystarcza na zakończenie lekcji."
-                )
+                raise ValidationError("Saldo godzin jazdy nie wystarcza na zakończenie lekcji.")
             balance.consume_units(self.practice_units)
             self.driving_hour_balance = balance
 

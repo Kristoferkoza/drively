@@ -8,7 +8,6 @@ from apps.schools.models import (
 )
 from apps.schools.services.readiness.exams import sync_readiness_from_exams
 
-
 DEMO_EXAM_SCENARIOS = {
     "student_b": (
         {

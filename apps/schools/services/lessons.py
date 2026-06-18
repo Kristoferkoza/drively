@@ -131,9 +131,12 @@ def get_lesson_conflict_errors(
         queryset = queryset.exclude(pk=excluded_lesson.pk)
 
     errors = []
-    if student_user and queryset.filter(
-        Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user)
-    ).exists():
+    if (
+        student_user
+        and queryset.filter(
+            Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user)
+        ).exists()
+    ):
         errors.append(
             build_lesson_conflict(
                 "drivingHourBalanceUuid" if driving_hour_balance else "enrollmentUuid",
@@ -247,9 +250,7 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         data,
         "drivingHourBalanceUuid",
         lesson,
-        lambda item: item.driving_hour_balance.uuid
-        if item.driving_hour_balance_id
-        else None,
+        lambda item: item.driving_hour_balance.uuid if item.driving_hour_balance_id else None,
     )
     instructor_uuid = get_schedule_payload_value(
         data,

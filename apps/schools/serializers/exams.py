@@ -84,9 +84,13 @@ class CourseExamWriteSerializer(serializers.Serializer):
     enrollmentUuid = serializers.UUIDField(required=False)
     examKind = serializers.ChoiceField(choices=CourseExamKind.values)
     examType = serializers.ChoiceField(choices=CourseExamType.values)
-    status = serializers.ChoiceField(choices=CourseExamStatus.values, default=CourseExamStatus.SCHEDULED)
+    status = serializers.ChoiceField(
+        choices=CourseExamStatus.values, default=CourseExamStatus.SCHEDULED
+    )
     scheduledAt = serializers.DateTimeField(required=False, allow_null=True)
-    theoryPoints = serializers.IntegerField(required=False, allow_null=True, min_value=0, max_value=74)
+    theoryPoints = serializers.IntegerField(
+        required=False, allow_null=True, min_value=0, max_value=74
+    )
     practicePassed = serializers.BooleanField(required=False, allow_null=True)
     resultNote = serializers.CharField(required=False, allow_blank=True, max_length=1000)
 
@@ -98,17 +102,20 @@ class CourseExamWriteSerializer(serializers.Serializer):
         "practice_result_only": "Wynik praktyczny można uzupełnić tylko dla egzaminu praktycznego.",
         "school_mismatch": "Ten kurs nie należy do wybranej szkoły.",
         "state_practical_result_admin_only": (
-            "Wynik egzaminu praktycznego WORD może być uzupełniony tylko "
-            "w panelu administratora."
+            "Wynik egzaminu praktycznego WORD może być uzupełniony tylko w panelu administratora."
         ),
     }
 
     def validate(self, attrs):
         exam_type = attrs.get("examType")
         if exam_type == CourseExamType.PRACTICAL and attrs.get("theoryPoints") is not None:
-            raise serializers.ValidationError({"theoryPoints": self.error_messages["theory_points_only"]})
+            raise serializers.ValidationError(
+                {"theoryPoints": self.error_messages["theory_points_only"]}
+            )
         if exam_type == CourseExamType.THEORY and attrs.get("practicePassed") is not None:
-            raise serializers.ValidationError({"practicePassed": self.error_messages["practice_result_only"]})
+            raise serializers.ValidationError(
+                {"practicePassed": self.error_messages["practice_result_only"]}
+            )
 
         exam_kind = attrs.get("examKind")
         status = attrs.get("status")

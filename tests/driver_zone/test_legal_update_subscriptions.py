@@ -122,9 +122,7 @@ def test_legal_update_subscription_command_creates_single_matching_notification(
         kind=DriverZonePostKind.LEGAL_UPDATE,
         title="Zmiana dla kierowców zawodowych",
         license_category="C+E",
-        legal_impact_level=(
-            DriverZoneLegalImpactLevel.IMPORTANT_FOR_PROFESSIONAL_DRIVERS
-        ),
+        legal_impact_level=(DriverZoneLegalImpactLevel.IMPORTANT_FOR_PROFESSIONAL_DRIVERS),
         is_legal_alert=True,
         legal_alert_expires_at=timezone.now() + timedelta(days=5),
         published_at=timezone.now() - timedelta(hours=1),
@@ -143,8 +141,7 @@ def test_legal_update_subscription_command_creates_single_matching_notification(
     assert notification.priority == "high"
     assert notification.status == "warning"
     assert notification.action_url == (
-        "/strefa-kierowcy/aktualnosci?kategoria=B"
-        "&poziomWplywu=IMPORTANT_FOR_LEARNERS&alerty=1"
+        "/strefa-kierowcy/aktualnosci?kategoria=B&poziomWplywu=IMPORTANT_FOR_LEARNERS&alerty=1"
     )
 
 

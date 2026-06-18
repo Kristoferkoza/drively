@@ -68,6 +68,7 @@ def test_user_connections_include_courses_and_staff_affiliations():
     assert response.data["instructorAffiliations"][0]["name"] == "OSK AutoStart"
     assert "Prowadzenie zajęć" in response.data["instructorAffiliations"][0]["permissions"]
 
+
 def test_my_courses_include_payment_status_and_next_lesson():
     user = create_user("my-courses@example.com")
     school = create_school("OSK Moje Kursy")
@@ -122,6 +123,7 @@ def test_my_courses_include_payment_status_and_next_lesson():
     assert item["payment"]["status"] == "SUCCEEDED"
     assert item["nextLesson"]["uuid"] == str(lesson.uuid)
     assert item["nextLesson"]["schoolName"] == "OSK Moje Kursy"
+
 
 def test_my_course_detail_is_limited_to_current_user():
     owner = create_user("my-course-owner@example.com")

@@ -17,7 +17,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="DrivingSchool",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
                 ("uuid", models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
                 ("name", models.CharField(max_length=255)),
                 ("city", models.CharField(max_length=120)),
@@ -36,11 +41,27 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="CourseEnrollment",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
                 ("uuid", models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
                 ("category", models.CharField(max_length=16)),
                 ("course_label", models.CharField(blank=True, max_length=120)),
-                ("status", models.CharField(choices=[("ACTIVE", "Aktywny"), ("SUSPENDED", "Zawieszony"), ("INACTIVE", "Zakończony")], default="ACTIVE", max_length=20)),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("ACTIVE", "Aktywny"),
+                            ("SUSPENDED", "Zawieszony"),
+                            ("INACTIVE", "Zakończony"),
+                        ],
+                        default="ACTIVE",
+                        max_length=20,
+                    ),
+                ),
                 ("instructor_name", models.CharField(blank=True, max_length=255)),
                 ("instructor_phone", models.CharField(blank=True, max_length=32)),
                 ("started_at", models.DateField()),
@@ -51,11 +72,34 @@ class Migration(migrations.Migration):
                 ("first_aid_done", models.PositiveSmallIntegerField(default=0)),
                 ("first_aid_required", models.PositiveSmallIntegerField(default=6)),
                 ("practice_done", models.PositiveSmallIntegerField(default=0)),
-                ("practice_required", models.PositiveSmallIntegerField(default=30, validators=[django.core.validators.MinValueValidator(1), django.core.validators.MaxValueValidator(100)])),
+                (
+                    "practice_required",
+                    models.PositiveSmallIntegerField(
+                        default=30,
+                        validators=[
+                            django.core.validators.MinValueValidator(1),
+                            django.core.validators.MaxValueValidator(100),
+                        ],
+                    ),
+                ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
-                ("school", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="course_enrollments", to="schools.drivingschool")),
-                ("user", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="course_enrollments", to=settings.AUTH_USER_MODEL)),
+                (
+                    "school",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="course_enrollments",
+                        to="schools.drivingschool",
+                    ),
+                ),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="course_enrollments",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
                 "ordering": ("status", "-started_at", "-created_at"),
@@ -64,7 +108,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="SchoolStaffMembership",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
                 ("position", models.CharField(blank=True, max_length=120)),
                 ("categories", models.JSONField(blank=True, default=list)),
                 ("permissions", models.JSONField(blank=True, default=dict)),
@@ -73,8 +122,22 @@ class Migration(migrations.Migration):
                 ("is_active", models.BooleanField(default=True)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
-                ("school", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="staff_memberships", to="schools.drivingschool")),
-                ("user", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="school_staff_memberships", to=settings.AUTH_USER_MODEL)),
+                (
+                    "school",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="staff_memberships",
+                        to="schools.drivingschool",
+                    ),
+                ),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="school_staff_memberships",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
                 "ordering": ("school__name",),
@@ -102,6 +165,8 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name="schoolstaffmembership",
-            constraint=models.UniqueConstraint(fields=("user", "school"), name="unique_school_staff_membership"),
+            constraint=models.UniqueConstraint(
+                fields=("user", "school"), name="unique_school_staff_membership"
+            ),
         ),
     ]

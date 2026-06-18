@@ -119,6 +119,8 @@ class Command(BaseCommand):
             return
 
         if summary.dry_run:
-            self.stdout.write(self.style.WARNING("Dry run only. Videos and database were not changed."))
+            self.stdout.write(
+                self.style.WARNING("Dry run only. Videos and database were not changed.")
+            )
 
         self.stdout.write(self.style.SUCCESS(build_conversion_summary_message(summary)))

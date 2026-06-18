@@ -72,9 +72,7 @@ def resolve_commission_policy(
 
     def policy_score(policy: PaymentCommissionPolicy) -> tuple[int, int, int, int]:
         source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
-        source_type_score = (
-            1 if policy.source_type and policy.source_type == source_type else 0
-        )
+        source_type_score = 1 if policy.source_type and policy.source_type == source_type else 0
         product_score = 1 if policy.product_type == product.product_type else 0
         return (source_id_score, source_type_score, product_score, policy.priority)
 
@@ -138,9 +136,7 @@ def resolve_provider_fee_policy(
 
     def policy_score(policy: PaymentProviderFeePolicy) -> tuple[int, int, int, int, int]:
         source_id_score = 1 if policy.source_id and policy.source_id == source_id else 0
-        source_type_score = (
-            1 if policy.source_type and policy.source_type == source_type else 0
-        )
+        source_type_score = 1 if policy.source_type and policy.source_type == source_type else 0
         product_score = 1 if policy.product_type == product.product_type else 0
         provider_score = 1 if policy.provider == provider else 0
         return (

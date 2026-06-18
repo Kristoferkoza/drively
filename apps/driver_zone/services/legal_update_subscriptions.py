@@ -77,10 +77,7 @@ def get_legal_update_subscription_action_url(
 def is_active_legal_alert(post: DriverZonePost, *, now) -> bool:
     return bool(
         post.is_legal_alert
-        and (
-            post.legal_alert_expires_at is None
-            or post.legal_alert_expires_at > now
-        )
+        and (post.legal_alert_expires_at is None or post.legal_alert_expires_at > now)
     )
 
 
@@ -96,9 +93,7 @@ def build_legal_update_subscription_notification_message(
         count_label = "1 nową aktualność prawną"
     else:
         count_label = f"{match_count} nowe aktualności prawne"
-    message = (
-        f"Znaleźliśmy {count_label} pasujące do powiadomienia „{subscription.name}”."
-    )
+    message = f"Znaleźliśmy {count_label} pasujące do powiadomienia „{subscription.name}”."
     if has_important_alert:
         message = f"{message} Wśród nich jest ważny alert prawny."
     if preview_titles:
@@ -122,13 +117,8 @@ def notify_driver_zone_legal_update_subscription(
         subscription.save(update_fields=("last_notified_at", "updated_at"))
         return False
 
-    matching_posts = list(
-        matching_queryset[:LEGAL_UPDATE_SUBSCRIPTION_MATCH_PREVIEW_LIMIT]
-    )
-    has_important_alert = any(
-        is_active_legal_alert(post, now=now)
-        for post in matching_posts
-    )
+    matching_posts = list(matching_queryset[:LEGAL_UPDATE_SUBSCRIPTION_MATCH_PREVIEW_LIMIT])
+    has_important_alert = any(is_active_legal_alert(post, now=now) for post in matching_posts)
     create_user_notification(
         user=subscription.user,
         title=(
@@ -144,9 +134,7 @@ def notify_driver_zone_legal_update_subscription(
         ),
         notification_type=UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
         status=(
-            UserNotificationStatus.WARNING
-            if has_important_alert
-            else UserNotificationStatus.INFO
+            UserNotificationStatus.WARNING if has_important_alert else UserNotificationStatus.INFO
         ),
         priority=(
             UserNotificationPriority.HIGH

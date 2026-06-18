@@ -75,9 +75,7 @@ def build_job_alert_notification_message(
         count_label = "1 nową ofertę pracy"
     else:
         count_label = f"{match_count} nowe oferty pracy"
-    message = (
-        f"Znaleźliśmy {count_label} pasujące do alertu „{alert.name}”."
-    )
+    message = f"Znaleźliśmy {count_label} pasujące do alertu „{alert.name}”."
     if preview_titles:
         message = f"{message} Najnowsze: {preview_titles}."
     return message

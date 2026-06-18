@@ -29,9 +29,7 @@ def get_shared_strings(workbook: ZipFile) -> list[str]:
     root = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
     strings = []
     for item in root.findall("m:si", SPREADSHEET_NS):
-        strings.append(
-            "".join(node.text or "" for node in item.findall(".//m:t", SPREADSHEET_NS))
-        )
+        strings.append("".join(node.text or "" for node in item.findall(".//m:t", SPREADSHEET_NS)))
     return strings
 
 

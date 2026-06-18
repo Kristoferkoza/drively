@@ -56,20 +56,12 @@ class AvailabilityWriteSerializer(serializers.Serializer):
         for day_key in WEEKDAY_KEYS:
             day_value = value.get(day_key, {})
             if not isinstance(day_value, dict):
-                raise serializers.ValidationError(
-                    {day_key: self.error_messages["invalid_weekday"]}
-                )
+                raise serializers.ValidationError({day_key: self.error_messages["invalid_weekday"]})
 
             enabled = bool(day_value.get("enabled", False))
-            ranges = (
-                self._validate_ranges(day_value.get("ranges", []))
-                if enabled
-                else []
-            )
+            ranges = self._validate_ranges(day_value.get("ranges", [])) if enabled else []
             if enabled and not ranges:
-                raise serializers.ValidationError(
-                    {day_key: self.error_messages["missing_range"]}
-                )
+                raise serializers.ValidationError({day_key: self.error_messages["missing_range"]})
             normalized[day_key] = {"enabled": enabled, "ranges": ranges}
 
         return normalized
@@ -114,9 +106,7 @@ class AvailabilityWriteSerializer(serializers.Serializer):
                 attrs["weeklyAvailability"]
             )
         if "dateExceptions" in attrs:
-            attrs["dateExceptions"] = self._validate_date_exceptions(
-                attrs["dateExceptions"]
-            )
+            attrs["dateExceptions"] = self._validate_date_exceptions(attrs["dateExceptions"])
         return attrs
 
 

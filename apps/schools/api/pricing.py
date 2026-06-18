@@ -42,9 +42,9 @@ class SchoolCourseOfferListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         offer = serializer.save()
         response_serializer = SchoolCourseOfferManagementSerializer(
-            SchoolCourseOffer.objects.select_related("category").prefetch_related("variants").get(
-                pk=offer.pk
-            )
+            SchoolCourseOffer.objects.select_related("category")
+            .prefetch_related("variants")
+            .get(pk=offer.pk)
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -78,9 +78,9 @@ class SchoolCourseOfferDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         offer = serializer.save()
         response_serializer = SchoolCourseOfferManagementSerializer(
-            SchoolCourseOffer.objects.select_related("category").prefetch_related("variants").get(
-                pk=offer.pk
-            )
+            SchoolCourseOffer.objects.select_related("category")
+            .prefetch_related("variants")
+            .get(pk=offer.pk)
         )
         return Response(response_serializer.data)
 
@@ -111,8 +111,8 @@ class SchoolCourseOfferDeactivateView(APIView):
         offer.accepts_enrollments = False
         offer.save(update_fields=("is_active", "accepts_enrollments", "updated_at"))
         response_serializer = SchoolCourseOfferManagementSerializer(
-            SchoolCourseOffer.objects.select_related("category").prefetch_related("variants").get(
-                pk=offer.pk
-            )
+            SchoolCourseOffer.objects.select_related("category")
+            .prefetch_related("variants")
+            .get(pk=offer.pk)
         )
         return Response(response_serializer.data)

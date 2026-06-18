@@ -123,9 +123,7 @@ def test_staff_can_read_payment_operations_summary(user):
         checkout_session=succeeded_checkout,
     ).update(status=PaymentSubscriptionStatus.PAST_DUE)
 
-    response = authenticated_client(staff_user).get(
-        "/api/v1/payments/admin/operations/"
-    )
+    response = authenticated_client(staff_user).get("/api/v1/payments/admin/operations/")
 
     assert response.status_code == 200
     assert response.data["staleCheckoutMinutes"] == 30
@@ -143,7 +141,4 @@ def test_staff_can_read_payment_operations_summary(user):
     assert sections["OVERDUE_CHECKOUTS"]["severity"] == "critical"
     assert sections["STALE_CHECKOUTS"]["severity"] == "warning"
     assert sections["PROVIDER_EVENTS"]["count"] == 2
-    assert (
-        sections["OPEN_COMPLAINTS"]["actionUrl"]
-        == "/platnosci/reklamacje?status=NEW"
-    )
+    assert sections["OPEN_COMPLAINTS"]["actionUrl"] == "/platnosci/reklamacje?status=NEW"

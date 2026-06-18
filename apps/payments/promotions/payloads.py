@@ -25,9 +25,7 @@ def build_promotion_restrictions_payload(
 
     return {
         "minimumAmount": promotion_code.minimum_amount,
-        "startsAt": promotion_code.starts_at.isoformat()
-        if promotion_code.starts_at
-        else None,
+        "startsAt": promotion_code.starts_at.isoformat() if promotion_code.starts_at else None,
         "endsAt": promotion_code.ends_at.isoformat() if promotion_code.ends_at else None,
         "maxRedemptions": promotion_code.max_redemptions,
         "maxRedemptionsPerUser": promotion_code.max_redemptions_per_user,

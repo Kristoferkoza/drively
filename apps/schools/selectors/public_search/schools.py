@@ -67,9 +67,7 @@ def apply_min_pass_rate_filter(items, min_pass_rate):
     if min_pass_rate is None:
         return items
     return [
-        school
-        for school in items
-        if get_school_practical_exam_pass_rate(school) >= min_pass_rate
+        school for school in items if get_school_practical_exam_pass_rate(school) >= min_pass_rate
     ]
 
 

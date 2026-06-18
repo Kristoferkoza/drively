@@ -9,8 +9,8 @@ from ...services.readiness import sync_required_course_documents
 from ..common import (
     CourseEnrollment,
     CourseEnrollmentStatus,
-    CourseTheoryMode,
     CoursePaymentStatus,
+    CourseTheoryMode,
     SchoolCourseTheoryOption,
     SchoolService,
     SchoolServicePurchaseContext,
@@ -84,9 +84,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             today=timezone.localdate(),
         )
         if not eligibility["canStartCourse"]:
-            raise serializers.ValidationError(
-                format_enrollment_eligibility_error(eligibility)
-            )
+            raise serializers.ValidationError(format_enrollment_eligibility_error(eligibility))
 
         selected_variant_uuid = attrs.get("selectedVariantUuid")
         variant = None
@@ -114,15 +112,9 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 uuid=selected_instructor_uuid,
                 is_active=True,
             ).first()
-            if not instructor or offer.category.code not in (
-                instructor.categories or []
-            ):
+            if not instructor or offer.category.code not in (instructor.categories or []):
                 raise serializers.ValidationError(
-                    {
-                        "selectedInstructorUuid": self.error_messages[
-                            "invalid_instructor"
-                        ]
-                    }
+                    {"selectedInstructorUuid": self.error_messages["invalid_instructor"]}
                 )
 
         selected_theory_option = self._resolve_selected_theory_option(
@@ -135,9 +127,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             offer,
             attrs.get("selectedServiceAddons") or [],
         )
-        service_addons_total = sum(
-            addon["totalPrice"] for addon in selected_service_addons
-        )
+        service_addons_total = sum(addon["totalPrice"] for addon in selected_service_addons)
         base_price = variant.price if variant else offer.base_price
         course_base_price = base_price + selected_theory_option["priceDelta"]
         if course_base_price < 0:
@@ -153,7 +143,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         attrs["serviceAddonsTotal"] = service_addons_total
         attrs["totalPrice"] = course_base_price + service_addons_total
         return attrs
-
 
     def _resolve_selected_theory_option(
         self,
@@ -255,19 +244,11 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             service = services_by_uuid[uuid_text]
             if not self._service_matches_offer_category(service, offer):
                 raise serializers.ValidationError(
-                    {
-                        "selectedServiceAddons": self.error_messages[
-                            "invalid_service_addons"
-                        ]
-                    }
+                    {"selectedServiceAddons": self.error_messages["invalid_service_addons"]}
                 )
             if not self._is_valid_quantity(service, quantity):
                 raise serializers.ValidationError(
-                    {
-                        "selectedServiceAddons": self.error_messages[
-                            "invalid_service_addon_quantity"
-                        ]
-                    }
+                    {"selectedServiceAddons": self.error_messages["invalid_service_addon_quantity"]}
                 )
             unit_price = service.get_unit_price_for_quantity(
                 quantity,
@@ -333,9 +314,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         )
 
         if payment.status == CoursePaymentStatus.FAILED:
-            raise serializers.ValidationError(
-                {"payment": self.error_messages["payment_failed"]}
-            )
+            raise serializers.ValidationError({"payment": self.error_messages["payment_failed"]})
 
         enrollment = CourseEnrollment.objects.create(
             user=request.user,
@@ -354,9 +333,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
             total_price=total_price,
             started_at=timezone.localdate(),
             theory_required=variant.theory_hours if variant else offer.theory_hours,
-            practice_required=(
-                variant.practice_hours if variant else offer.practice_hours
-            ),
+            practice_required=(variant.practice_hours if variant else offer.practice_hours),
         )
         payment.enrollment = enrollment
         payment.save(update_fields=["enrollment"])

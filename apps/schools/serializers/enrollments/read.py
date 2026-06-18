@@ -7,8 +7,8 @@ from ..common import (
 )
 from ..exams import CourseExamSerializer
 from ..lessons import DrivingLessonSerializer
-from .instructors import get_enrollment_instructor_payload
 from ..reviews import SchoolReviewSerializer
+from .instructors import get_enrollment_instructor_payload
 
 
 class CourseEnrollmentSerializer(serializers.ModelSerializer):

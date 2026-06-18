@@ -115,10 +115,7 @@ def test_school_service_order_fulfillment_can_be_updated_by_finance_manager():
 
     assert response.status_code == 200
     assert response.data["fulfillmentStatus"] == "COMPLETED"
-    assert (
-        response.data["fulfillmentNote"]
-        == "Badanie umówione i potwierdzone telefonicznie."
-    )
+    assert response.data["fulfillmentNote"] == "Badanie umówione i potwierdzone telefonicznie."
     assert response.data["fulfilledAt"] is not None
     order.refresh_from_db()
     assert order.fulfillment_status == SchoolServiceOrderFulfillmentStatus.COMPLETED
@@ -147,9 +144,7 @@ def test_school_service_order_list_filters_by_status_and_search_query():
     )
     other_service.service_type = SchoolServiceType.EXAM_CAR_RENTAL
     other_service.save(update_fields=("service_type", "updated_at"))
-    matching_order.mark_fulfillment_status(
-        SchoolServiceOrderFulfillmentStatus.IN_PROGRESS
-    )
+    matching_order.mark_fulfillment_status(SchoolServiceOrderFulfillmentStatus.IN_PROGRESS)
 
     client = APIClient()
     client.force_authenticate(user=manager)

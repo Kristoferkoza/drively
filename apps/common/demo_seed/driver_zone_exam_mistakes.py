@@ -5,8 +5,7 @@ DEMO_DRIVER_ZONE_EXAM_MISTAKES = [
         "slug": "wymuszenie-pierwszenstwa",
         "title": "Wymuszenie pierwszeństwa",
         "description": (
-            "Zbyt szybka decyzja na skrzyżowaniu, rondzie albo wyjeździe "
-            "z drogi podporządkowanej."
+            "Zbyt szybka decyzja na skrzyżowaniu, rondzie albo wyjeździe z drogi podporządkowanej."
         ),
         "recommended_action": (
             "Przećwicz obserwację znaków, ocenę prędkości innych pojazdów "

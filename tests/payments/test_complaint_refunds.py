@@ -47,8 +47,7 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
     assert detail_response.data["refundedAmount"] == checkout["amount"]
     assert detail_response.data["orderStatus"] == "REFUNDED"
     assert (
-        detail_response.data["complaints"][0]["refund"]["uuid"]
-        == response.data["refund"]["uuid"]
+        detail_response.data["complaints"][0]["refund"]["uuid"] == response.data["refund"]["uuid"]
     )
     assert PaymentProviderEvent.objects.filter(
         event_type=PaymentProviderEventType.REFUND_SUCCEEDED,

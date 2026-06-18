@@ -110,9 +110,7 @@ def create_finished_attempt(
             snapshot_media=build_media_snapshot(question),
         )
         selected_answer = (
-            get_wrong_answer(question)
-            if order in wrong_order_set
-            else question.correct_answer
+            get_wrong_answer(question) if order in wrong_order_set else question.correct_answer
         )
         is_correct = selected_answer == question.correct_answer
         ExamAnswer.objects.create(
@@ -152,8 +150,7 @@ def create_practice_history(
                     question.correct_answer if is_correct else get_wrong_answer(question)
                 ),
                 is_correct=is_correct,
-                answered_at=started_at
-                + timedelta(seconds=seconds_between_answers * index),
+                answered_at=started_at + timedelta(seconds=seconds_between_answers * index),
             )
         )
 
@@ -301,6 +298,4 @@ def get_wrong_answer(question: Question) -> str:
     for option in question.options.all():
         if option.key != question.correct_answer:
             return option.key
-    raise CommandError(
-        f"Question {question.external_id} does not have a wrong answer option."
-    )
+    raise CommandError(f"Question {question.external_id} does not have a wrong answer option.")

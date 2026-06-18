@@ -125,7 +125,9 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert question.is_active is True
     assert question.media_type == MediaType.IMAGE
     assert question.media_url == "https://cdn.example.com/theory/IMG_4251orgbm.jpg"
-    assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == ["B"]
+    assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == [
+        "B"
+    ]
     assert LicenseCategory.objects.filter(code="B", is_active=True).exists()
     assert list(question.options.order_by("order").values_list("key", "label")) == [
         (AnswerKey.YES, "Tak"),
@@ -157,7 +159,9 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
     assert question.text == "Zaktualizowana treść pytania?"
     assert question.points == 2
     assert question.correct_answer == AnswerKey.YES
-    assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == ["B"]
+    assert list(question.license_categories.order_by("code").values_list("code", flat=True)) == [
+        "B"
+    ]
     assert QuestionOption.objects.filter(question=question).count() == 2
 
 
@@ -189,11 +193,7 @@ def write_catalog_workbook(path, *, rows, headers=None, sheet_name="katalog"):
         reference = f"{column_name(column_index)}{row_number}"
         if value is None:
             return f'<c r="{reference}"/>'
-        return (
-            f'<c r="{reference}" t="inlineStr">'
-            f"<is><t>{value}</t></is>"
-            "</c>"
-        )
+        return f'<c r="{reference}" t="inlineStr"><is><t>{value}</t></is></c>'
 
     def row_xml(row_number, values):
         cells = "".join(
@@ -212,7 +212,7 @@ def write_catalog_workbook(path, *, rows, headers=None, sheet_name="katalog"):
             (
                 '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
                 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-                f"<sheets><sheet name=\"{sheet_name}\" sheetId=\"1\" r:id=\"rId1\"/>"
+                f'<sheets><sheet name="{sheet_name}" sheetId="1" r:id="rId1"/>'
                 "</sheets></workbook>"
             ),
         )

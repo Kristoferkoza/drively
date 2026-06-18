@@ -36,9 +36,7 @@ class SchoolStaffListView(APIView):
         )
 
         search = (
-            request.query_params.get("search")
-            or request.query_params.get("szukaj")
-            or ""
+            request.query_params.get("search") or request.query_params.get("szukaj") or ""
         ).strip()
         if search:
             staff_memberships = staff_memberships.filter(
@@ -52,9 +50,7 @@ class SchoolStaffListView(APIView):
         if role_filter is not None:
             staff_memberships = staff_memberships.filter(role_filter)
 
-        staff_status = get_staff_member_status(
-            request.query_params.get("status") or ""
-        )
+        staff_status = get_staff_member_status(request.query_params.get("status") or "")
         if staff_status is not None:
             staff_memberships = staff_memberships.filter(is_active=staff_status)
 
@@ -67,9 +63,7 @@ class SchoolStaffListView(APIView):
                 if has_full_staff_access(item.permissions or {}) == (access == "full")
             ]
             total_count = len(memberships)
-            sort_by = request.query_params.get("sortBy") or request.query_params.get(
-                "sortowanie"
-            )
+            sort_by = request.query_params.get("sortBy") or request.query_params.get("sortowanie")
             if sort_by == "name-desc":
                 memberships.reverse()
             elif sort_by == "newest":
@@ -81,9 +75,7 @@ class SchoolStaffListView(APIView):
             limit = get_limit_query_param(request)
             items = memberships[offset : offset + limit]
         else:
-            sort_by = request.query_params.get("sortBy") or request.query_params.get(
-                "sortowanie"
-            )
+            sort_by = request.query_params.get("sortBy") or request.query_params.get("sortowanie")
             if sort_by == "name-desc":
                 staff_memberships = staff_memberships.order_by(
                     "-user__last_name",
@@ -136,7 +128,8 @@ class SchoolStaffDetailView(APIView):
         membership = get_staff_list_membership(request.user, school_uuid)
         now = timezone.now()
         staff_member = get_object_or_404(
-            SchoolStaffMembership.objects.select_related("user", "school").prefetch_related(
+            SchoolStaffMembership.objects.select_related("user", "school")
+            .prefetch_related(
                 Prefetch(
                     "availability_slots",
                     queryset=InstructorAvailabilitySlot.objects.order_by(
@@ -160,7 +153,8 @@ class SchoolStaffDetailView(APIView):
                     .order_by("-starts_at", "-id"),
                     to_attr="prefetched_staff_lesson_history",
                 ),
-            ).filter(school=membership.school),
+            )
+            .filter(school=membership.school),
             user__uuid=staff_uuid,
         )
         serializer = SchoolStaffDetailSerializer(staff_member)

@@ -33,6 +33,7 @@ class PaymentProduct(models.Model):
     def __str__(self) -> str:
         return self.name
 
+
 class PaymentPrice(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     product = models.ForeignKey(
@@ -66,6 +67,7 @@ class PaymentPrice(models.Model):
 
     def __str__(self) -> str:
         return f"{self.product.name} - {self.label}"
+
 
 class PaymentCommissionPolicy(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -101,6 +103,7 @@ class PaymentCommissionPolicy(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
 
 class PaymentProviderFeePolicy(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

@@ -34,6 +34,8 @@ def test_driver_zone_post_list_filters_featured_only():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(featured_post.uuid)
+
+
 def test_driver_zone_post_list_filters_by_content_freshness_status():
     matching_post = create_post(
         title="Nieaktualna aktualność o formalnościach",
@@ -63,6 +65,8 @@ def test_driver_zone_post_list_filters_by_content_freshness_status():
     assert response.data["items"][0]["contentFreshnessStatusLabel"] == "Nieaktualne"
     assert response.data["items"][0]["contentFreshnessNote"].startswith("Zasady")
     assert response.data["items"][0]["contentLastReviewedAt"] is not None
+
+
 def test_driver_zone_post_filter_options_include_content_freshness_statuses():
     create_post(
         title="Materiał do ponownej weryfikacji",

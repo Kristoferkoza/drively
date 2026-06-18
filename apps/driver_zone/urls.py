@@ -39,7 +39,6 @@ from apps.driver_zone.views import (
 
 urlpatterns = [
     path("posts/", DriverZonePostListView.as_view(), name="driver-zone-post-list"),
-
     path(
         "preferences/",
         DriverZoneUserPreferenceView.as_view(),
@@ -50,7 +49,6 @@ urlpatterns = [
         DriverZoneRecommendationListView.as_view(),
         name="driver-zone-recommendations",
     ),
-
     path(
         "career-goals/",
         DriverZoneCareerGoalListView.as_view(),
@@ -101,8 +99,6 @@ urlpatterns = [
         DriverZoneCompletedEducationalMaterialView.as_view(),
         name="driver-zone-completed-material",
     ),
-
-
     path(
         "legal-update-subscriptions/",
         DriverZoneLegalUpdateSubscriptionListCreateView.as_view(),

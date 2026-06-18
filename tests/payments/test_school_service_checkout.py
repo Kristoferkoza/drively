@@ -153,10 +153,13 @@ def test_school_service_bundle_checkout_creates_single_payment_for_multiple_serv
     assert service_orders.count() == 2
     assert service_orders.get(service=driving_service).quantity == 2
     assert service_orders.get(service=exam_car_service).total_amount == 300
-    assert DrivingHourBalance.objects.get(
-        service_order__checkout_session=session,
-        service=driving_service,
-    ).purchased_units == 2
+    assert (
+        DrivingHourBalance.objects.get(
+            service_order__checkout_session=session,
+            service=driving_service,
+        ).purchased_units
+        == 2
+    )
     assert PaymentEntitlement.objects.filter(
         user=user,
         checkout_session=session,

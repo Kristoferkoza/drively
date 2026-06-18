@@ -24,11 +24,7 @@ class EmailVerificationRequestView(APIView):
         )
         serializer.is_valid(raise_exception=True)
 
-        user = (
-            request.user
-            if request.user.is_authenticated
-            else serializer.get_user()
-        )
+        user = request.user if request.user.is_authenticated else serializer.get_user()
         data = {
             "detail": (
                 "Jeśli konto z podanym adresem e-mail istnieje i wymaga "

@@ -153,9 +153,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
 
 
 def test_school_lesson_schedule_blocks_student_conflict():
-    student, _instructor_user, school, enrollment, instructor, lesson = (
-        create_lesson_fixture()
-    )
+    student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-conflict-manager@example.com")
     SchoolStaffMembership.objects.create(
         user=manager,
@@ -274,9 +272,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "category": "B",
         }
     ]
-    assert [item["uuid"] for item in response.data["instructors"]] == [
-        str(instructor_b.user.uuid)
-    ]
+    assert [item["uuid"] for item in response.data["instructors"]] == [str(instructor_b.user.uuid)]
     assert response.data["vehicles"] == [
         {
             "uuid": str(vehicle_b.uuid),

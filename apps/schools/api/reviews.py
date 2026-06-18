@@ -28,9 +28,8 @@ def get_school_review_membership(user, school_uuid):
 
 
 def get_school_review_queryset(school):
-    return (
-        SchoolReview.objects.filter(school=school)
-        .select_related("category", "author", "enrollment")
+    return SchoolReview.objects.filter(school=school).select_related(
+        "category", "author", "enrollment"
     )
 
 
@@ -59,8 +58,7 @@ def build_review_summary(queryset):
     public_queryset = queryset.filter(status=SchoolReviewStatus.PUBLIC)
     average = public_queryset.aggregate(average=Avg("rating"))["average"] or 0
     rating_counts = {
-        row["rating"]: row["count"]
-        for row in queryset.values("rating").annotate(count=Count("id"))
+        row["rating"]: row["count"] for row in queryset.values("rating").annotate(count=Count("id"))
     }
     category_counts = list(
         queryset.values("category__code", "category__name")
@@ -75,8 +73,7 @@ def build_review_summary(queryset):
         "hiddenCount": queryset.filter(status=SchoolReviewStatus.HIDDEN).count(),
         "pendingCount": queryset.filter(status=SchoolReviewStatus.PENDING).count(),
         "ratingCounts": [
-            {"rating": rating, "count": rating_counts.get(rating, 0)}
-            for rating in range(5, 0, -1)
+            {"rating": rating, "count": rating_counts.get(rating, 0)} for rating in range(5, 0, -1)
         ],
         "categoryCounts": [
             {
@@ -91,18 +88,12 @@ def build_review_summary(queryset):
 
 def apply_review_filters(queryset, request):
     search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
+        request.query_params.get("search") or request.query_params.get("szukaj") or ""
     ).strip()
     if search:
-        queryset = queryset.filter(
-            Q(author_name__icontains=search) | Q(comment__icontains=search)
-        )
+        queryset = queryset.filter(Q(author_name__icontains=search) | Q(comment__icontains=search))
 
-    status_filter = get_review_status_filter(
-        request.query_params.get("status") or ""
-    )
+    status_filter = get_review_status_filter(request.query_params.get("status") or "")
     if status_filter is not None:
         queryset = queryset.filter(status=status_filter)
 
@@ -113,9 +104,7 @@ def apply_review_filters(queryset, request):
         queryset = queryset.filter(rating=rating_filter)
 
     category = (
-        request.query_params.get("category")
-        or request.query_params.get("kategoria")
-        or ""
+        request.query_params.get("category") or request.query_params.get("kategoria") or ""
     ).strip()
     if category:
         queryset = queryset.filter(category__code__iexact=category)
@@ -124,9 +113,7 @@ def apply_review_filters(queryset, request):
 
 
 def apply_review_sorting(queryset, request):
-    sort_by = request.query_params.get("sortBy") or request.query_params.get(
-        "sortowanie"
-    )
+    sort_by = request.query_params.get("sortBy") or request.query_params.get("sortowanie")
     if sort_by == "date-asc":
         return queryset.order_by("date", "id")
     if sort_by == "rating-desc":

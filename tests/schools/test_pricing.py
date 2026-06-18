@@ -26,7 +26,6 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
         practice_hours=30,
     )
 
-
     client = APIClient()
     client.force_authenticate(user=user)
 
@@ -37,6 +36,7 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
     assert response.data[0]["uuid"] == str(offer.uuid)
     assert response.data[0]["category"] == "B"
     assert response.data[0]["basePrice"] == 3200
+
 
 def test_school_course_offer_crud_requires_management_permission():
     manager = create_user("pricing-manager@example.com")

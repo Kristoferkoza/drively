@@ -2,7 +2,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("driver_zone", "0017_driver_zone_material_quality_metadata"),
     ]

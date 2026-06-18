@@ -27,8 +27,16 @@ def create_exam_notification(exam, *, created):
         title = "Wynik egzaminu dostępny"
         message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako {result_label}."
         notification_type = UserNotificationType.EXAM_RESULT
-        notification_status = UserNotificationStatus.SUCCESS if exam.status == CourseExamStatus.PASSED else UserNotificationStatus.WARNING
-        priority = UserNotificationPriority.HIGH if exam.status == CourseExamStatus.FAILED else UserNotificationPriority.MEDIUM
+        notification_status = (
+            UserNotificationStatus.SUCCESS
+            if exam.status == CourseExamStatus.PASSED
+            else UserNotificationStatus.WARNING
+        )
+        priority = (
+            UserNotificationPriority.HIGH
+            if exam.status == CourseExamStatus.FAILED
+            else UserNotificationPriority.MEDIUM
+        )
     elif exam.status == CourseExamStatus.CANCELLED:
         title = "Egzamin odwołany"
         message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako odwołany."

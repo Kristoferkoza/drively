@@ -98,8 +98,7 @@ def _build_materials_section(
         total_count=len(items),
         empty_title="Brak materiałów do rekomendacji",
         empty_description=(
-            "Uzupełnij preferencje albo wróć później, gdy pojawią się "
-            "nowe materiały."
+            "Uzupełnij preferencje albo wróć później, gdy pojawią się nowe materiały."
         ),
     )
 
@@ -120,14 +119,12 @@ def _build_job_offers_section(
         items = []
     empty_title = "Brak pasujących ofert pracy"
     empty_description = (
-        "Dodaj miasto lub kategorię prawa jazdy w preferencjach, "
-        "aby zawęzić rekomendacje."
+        "Dodaj miasto lub kategorię prawa jazdy w preferencjach, aby zawęzić rekomendacje."
     )
     if not preferences.interested_in_job_offers:
         empty_title = "Oferty pracy są wyłączone"
         empty_description = (
-            "W preferencjach oznaczyłeś, że nie interesują Cię rekomendacje "
-            "ofert pracy."
+            "W preferencjach oznaczyłeś, że nie interesują Cię rekomendacje ofert pracy."
         )
 
     return DriverZoneRecommendationSection(
@@ -168,8 +165,7 @@ def _build_legal_updates_section(
         total_count=len(items),
         empty_title="Brak aktualności do rekomendacji",
         empty_description=(
-            "Uzupełnij miasto albo kategorię, aby zobaczyć bardziej trafne "
-            "aktualności."
+            "Uzupełnij miasto albo kategorię, aby zobaczyć bardziej trafne aktualności."
         ),
     )
 
@@ -292,10 +288,7 @@ def _build_jobs_reason(preferences: DriverZoneUserPreference) -> str:
     if not preferences.interested_in_job_offers:
         return "Nie pokazujemy ofert pracy, bo wyłączyłeś je w preferencjach."
     if preferences.city and preferences.license_categories:
-        return (
-            f"Uwzględniamy miasto {preferences.city} "
-            "i zapisane kategorie prawa jazdy."
-        )
+        return f"Uwzględniamy miasto {preferences.city} i zapisane kategorie prawa jazdy."
     if preferences.city:
         return f"Uwzględniamy miasto {preferences.city}."
     if preferences.job_offer_types:
@@ -310,7 +303,4 @@ def _build_legal_updates_reason(preferences: DriverZoneUserPreference) -> str:
         return "Uwzględniamy zapisane kategorie prawa jazdy."
     if DriverZonePreferenceTopic.LEGAL_UPDATES in preferences.topics:
         return "Priorytetowo traktujemy ważne alerty prawne."
-    return (
-        "Pokazujemy najnowsze aktualności, dopóki nie uzupełnisz "
-        "preferencji lokalnych."
-    )
+    return "Pokazujemy najnowsze aktualności, dopóki nie uzupełnisz preferencji lokalnych."

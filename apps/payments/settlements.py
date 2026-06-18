@@ -30,8 +30,7 @@ def get_seller_checkout_totals(seller_account) -> dict:
     )
     return {
         "gross_amount": (
-            (checkout_totals["gross_amount"] or 0)
-            - (refund_totals["gross_amount"] or 0)
+            (checkout_totals["gross_amount"] or 0) - (refund_totals["gross_amount"] or 0)
         ),
         "platform_fee_amount": (
             (checkout_totals["platform_fee_amount"] or 0)
@@ -42,8 +41,7 @@ def get_seller_checkout_totals(seller_account) -> dict:
             - (refund_totals["provider_fee_amount"] or 0)
         ),
         "seller_amount": (
-            (checkout_totals["seller_amount"] or 0)
-            - (refund_totals["seller_amount"] or 0)
+            (checkout_totals["seller_amount"] or 0) - (refund_totals["seller_amount"] or 0)
         ),
     }
 

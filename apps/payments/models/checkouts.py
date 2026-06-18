@@ -122,6 +122,7 @@ class PaymentCheckoutSession(models.Model):
     def __str__(self) -> str:
         return f"{self.provider_reference} - {self.status}"
 
+
 class PaymentTransaction(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     checkout_session = models.ForeignKey(
@@ -160,6 +161,7 @@ class PaymentTransaction(models.Model):
     def __str__(self) -> str:
         return f"{self.provider_reference} - {self.status}"
 
+
 class PaymentCheckoutConsent(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     checkout_session = models.ForeignKey(
@@ -196,6 +198,7 @@ class PaymentCheckoutConsent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.checkout_session_id}: {self.consent_type}"
+
 
 class PaymentProviderEvent(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)

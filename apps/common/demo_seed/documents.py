@@ -5,7 +5,6 @@ from apps.schools.models import (
     CourseRequirementStatus,
 )
 
-
 READINESS_BY_ENROLLMENT = {
     "student_b": {
         "pkk_number": "PKK-DEMO-001",
@@ -84,8 +83,7 @@ READINESS_BY_ENROLLMENT = {
         "internal_theory_exam_passed": True,
         "internal_practical_exam_passed": True,
         "notes": (
-            "Po niezdanym egzaminie praktycznym WORD, "
-            "zaplanowano pakiet jazd doszkalających."
+            "Po niezdanym egzaminie praktycznym WORD, zaplanowano pakiet jazd doszkalających."
         ),
     },
     "passed_b": {

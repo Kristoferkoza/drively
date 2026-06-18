@@ -34,9 +34,7 @@ def parse_finance_date_param(request, key):
 
 def apply_school_finance_filters(queryset, request):
     search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
+        request.query_params.get("search") or request.query_params.get("szukaj") or ""
     ).strip()
     if search:
         queryset = queryset.filter(
@@ -47,17 +45,13 @@ def apply_school_finance_filters(queryset, request):
         )
 
     category = (
-        request.query_params.get("category")
-        or request.query_params.get("kategoria")
-        or ""
+        request.query_params.get("category") or request.query_params.get("kategoria") or ""
     ).strip()
     if category:
         queryset = queryset.filter(category=category)
 
     payment_status = (
-        request.query_params.get("status")
-        or request.query_params.get("platnosc")
-        or ""
+        request.query_params.get("status") or request.query_params.get("platnosc") or ""
     ).strip()
     if payment_status:
         if payment_status not in FINANCE_PAYMENT_STATUSES:

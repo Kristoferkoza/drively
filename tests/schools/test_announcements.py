@@ -36,6 +36,7 @@ def test_school_announcements_can_be_listed_by_staff_member():
     assert response.data[0]["authorName"] == "Anna Admin"
     assert response.data[0]["pinned"] is True
 
+
 def test_school_announcement_crud_requires_manage_permission():
     manager = create_user("ann-manager@example.com")
     instructor = create_user("ann-instructor@example.com")

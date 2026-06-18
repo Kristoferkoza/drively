@@ -30,9 +30,10 @@ def test_author_can_renew_published_job_offer():
 
     assert response.status_code == 204
     post.refresh_from_db()
-    assert post.expires_at.date() == (
-        old_expires_at + timedelta(days=DRIVER_ZONE_JOB_OFFER_RENEWAL_DAYS)
-    ).date()
+    assert (
+        post.expires_at.date()
+        == (old_expires_at + timedelta(days=DRIVER_ZONE_JOB_OFFER_RENEWAL_DAYS)).date()
+    )
     assert post.job_offer_expiry_notified_at is None
     assert DriverZonePostStatusHistory.objects.filter(
         post=post,

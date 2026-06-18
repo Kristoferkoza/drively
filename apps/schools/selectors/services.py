@@ -1,6 +1,5 @@
 from ..models import CourseEnrollment, CourseEnrollmentStatus
 
-
 STUDENT_PRICING_COURSE_STATUSES = (
     CourseEnrollmentStatus.ACTIVE,
     CourseEnrollmentStatus.INACTIVE,

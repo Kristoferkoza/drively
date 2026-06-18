@@ -14,6 +14,7 @@ class PaymentOperationsTotalsSerializer(serializers.Serializer):
     pastDueSubscriptionCount = serializers.IntegerField(min_value=0)
     recentFailedCheckoutCount = serializers.IntegerField(min_value=0)
 
+
 class PaymentOperationsSectionSerializer(serializers.Serializer):
     code = serializers.CharField()
     title = serializers.CharField()
@@ -29,12 +30,14 @@ class PaymentOperationsSectionSerializer(serializers.Serializer):
     actionLabel = serializers.CharField(allow_blank=True)
     actionUrl = serializers.CharField(allow_blank=True)
 
+
 class PaymentOperationsSummarySerializer(serializers.Serializer):
     generatedAt = serializers.DateTimeField()
     staleCheckoutMinutes = serializers.IntegerField(min_value=1)
     recentFailureDays = serializers.IntegerField(min_value=1)
     totals = PaymentOperationsTotalsSerializer()
     sections = PaymentOperationsSectionSerializer(many=True)
+
 
 def serialize_payment_operations_summary():
     return get_payment_operations_summary()

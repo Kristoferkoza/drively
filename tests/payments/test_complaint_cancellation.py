@@ -41,6 +41,7 @@ def test_user_can_cancel_open_payment_complaint(user):
         payload__status=PaymentComplaintStatus.CANCELLED,
     ).exists()
 
+
 def test_user_cannot_cancel_closed_payment_complaint(user):
     client = authenticated_client(user)
     checkout = create_checkout(client)

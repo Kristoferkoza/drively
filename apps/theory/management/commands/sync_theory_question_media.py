@@ -84,7 +84,9 @@ class Command(BaseCommand):
                 transaction.set_rollback(True)
 
         if options["dry_run"]:
-            self.stdout.write(self.style.WARNING("Dry run only. Storage and database were not changed."))
+            self.stdout.write(
+                self.style.WARNING("Dry run only. Storage and database were not changed.")
+            )
 
         self.stdout.write(
             self.style.SUCCESS(

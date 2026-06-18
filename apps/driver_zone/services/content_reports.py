@@ -34,10 +34,14 @@ def get_open_report_count(post: DriverZonePost) -> int:
 
 @transaction.atomic
 def report_driver_zone_post(*, user, post: DriverZonePost, reason: str, note: str = ""):
-    report = DriverZoneContentReport.objects.select_for_update().filter(
-        user=user,
-        post=post,
-    ).first()
+    report = (
+        DriverZoneContentReport.objects.select_for_update()
+        .filter(
+            user=user,
+            post=post,
+        )
+        .first()
+    )
     was_open = bool(report and report.status == DriverZoneContentReportStatus.OPEN)
 
     if report:
@@ -81,15 +85,12 @@ def report_driver_zone_post(*, user, post: DriverZonePost, reason: str, note: st
     ):
         post.status = DriverZonePostStatus.PENDING
         post.moderation_note = (
-            "Automatycznie ukryto po zgłoszeniach użytkowników. "
-            "Wpis wymaga ponownej weryfikacji."
+            "Automatycznie ukryto po zgłoszeniach użytkowników. Wpis wymaga ponownej weryfikacji."
         )
         post.reviewed_at = None
         post.reviewed_by = None
         was_auto_hidden = True
-        fields_to_update.extend(
-            ["status", "moderation_note", "reviewed_at", "reviewed_by"]
-        )
+        fields_to_update.extend(["status", "moderation_note", "reviewed_at", "reviewed_by"])
 
     if fields_to_update:
         post.updated_at = timezone.now()

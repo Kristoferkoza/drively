@@ -9,7 +9,5 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         sent_count = notify_driver_zone_job_alerts()
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Created {sent_count} Driver Zone job alert notifications."
-            )
+            self.style.SUCCESS(f"Created {sent_count} Driver Zone job alert notifications.")
         )

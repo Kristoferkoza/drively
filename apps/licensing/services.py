@@ -128,9 +128,7 @@ def build_eligibility(
     can_start_course = today >= eligible_from
     can_obtain_license = today >= license_age_date
     is_under_18 = today < add_years(birth_date, 18)
-    requires_guardian_consent = (
-        category.requires_guardian_consent_under_18 and is_under_18
-    )
+    requires_guardian_consent = category.requires_guardian_consent_under_18 and is_under_18
 
     status = "NOT_ELIGIBLE"
     if can_obtain_license:
@@ -142,14 +140,11 @@ def build_eligibility(
 
     required_existing_category = category.requires_existing_license_category
     required_existing_years = category.existing_license_min_years
-    missing_existing_license = (
-        required_existing_category
-        and not has_existing_license_for_years(
-            existing_license,
-            required_existing_category,
-            required_existing_years,
-            today,
-        )
+    missing_existing_license = required_existing_category and not has_existing_license_for_years(
+        existing_license,
+        required_existing_category,
+        required_existing_years,
+        today,
     )
     if missing_existing_license:
         can_obtain_license = False

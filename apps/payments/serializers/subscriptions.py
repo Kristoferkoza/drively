@@ -51,9 +51,7 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
     def get_cancellationEffectiveAt(self, subscription):
         if not subscription.cancel_at_period_end:
             return None
-        return serializers.DateTimeField().to_representation(
-            subscription.current_period_end
-        )
+        return serializers.DateTimeField().to_representation(subscription.current_period_end)
 
     def get_cancellationPolicy(self, subscription):
         return (subscription.metadata or {}).get(
@@ -63,6 +61,7 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
 
     def get_refundCreated(self, subscription):
         return bool((subscription.metadata or {}).get("refundCreated", False))
+
 
 class PaymentSubscriptionCancelSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255, required=False, allow_blank=True)

@@ -12,10 +12,14 @@ from .lessons import get_driving_lesson_queryset
 
 
 def get_user_course_enrollments(user):
-    upcoming_lessons = get_driving_lesson_queryset().filter(
-        status=DrivingLessonStatus.SCHEDULED,
-        ends_at__gte=timezone.now(),
-    ).order_by("starts_at", "id")
+    upcoming_lessons = (
+        get_driving_lesson_queryset()
+        .filter(
+            status=DrivingLessonStatus.SCHEDULED,
+            ends_at__gte=timezone.now(),
+        )
+        .order_by("starts_at", "id")
+    )
 
     return (
         CourseEnrollment.objects.filter(user=user)
@@ -94,9 +98,7 @@ def get_student_course_status_filter(value):
 
 def apply_school_student_filters(queryset, request):
     search = (
-        request.query_params.get("search")
-        or request.query_params.get("szukaj")
-        or ""
+        request.query_params.get("search") or request.query_params.get("szukaj") or ""
     ).strip()
     if search:
         queryset = queryset.filter(
@@ -106,41 +108,29 @@ def apply_school_student_filters(queryset, request):
             | Q(user__phone__icontains=search)
         )
 
-    category = request.query_params.get("category") or request.query_params.get(
-        "kategoria"
-    )
+    category = request.query_params.get("category") or request.query_params.get("kategoria")
     if category:
         queryset = queryset.filter(category=category.strip().upper())
 
-    course_status = get_student_course_status_filter(
-        request.query_params.get("status") or ""
-    )
+    course_status = get_student_course_status_filter(request.query_params.get("status") or "")
     if course_status:
         queryset = queryset.filter(status=course_status)
 
-    instructor = request.query_params.get("instructor") or request.query_params.get(
-        "instruktor"
-    )
+    instructor = request.query_params.get("instructor") or request.query_params.get("instruktor")
     if instructor == "unassigned":
         queryset = queryset.filter(assigned_instructor__isnull=True, instructor_name="")
     elif instructor == "assigned":
-        queryset = queryset.filter(
-            Q(assigned_instructor__isnull=False) | ~Q(instructor_name="")
-        )
+        queryset = queryset.filter(Q(assigned_instructor__isnull=False) | ~Q(instructor_name=""))
 
     payment_status = (
-        request.query_params.get("paymentStatus")
-        or request.query_params.get("platnosc")
-        or ""
+        request.query_params.get("paymentStatus") or request.query_params.get("platnosc") or ""
     ).upper()
     if payment_status == "MISSING":
         queryset = queryset.filter(payment__isnull=True)
     elif payment_status in CoursePaymentStatus.values:
         queryset = queryset.filter(payment__status=payment_status)
 
-    progress = request.query_params.get("progress") or request.query_params.get(
-        "postep"
-    )
+    progress = request.query_params.get("progress") or request.query_params.get("postep")
     if progress == "practice_completed":
         queryset = queryset.filter(practice_done__gte=F("practice_required"))
     elif progress == "practice_pending":

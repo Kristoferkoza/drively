@@ -8,7 +8,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("schools", "0003_course_enrollment_checkout_fields"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
@@ -83,9 +82,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="coursepayment",
-            index=models.Index(
-                fields=["user", "status"], name="schools_cou_user_id_43cbda_idx"
-            ),
+            index=models.Index(fields=["user", "status"], name="schools_cou_user_id_43cbda_idx"),
         ),
         migrations.AddIndex(
             model_name="coursepayment",

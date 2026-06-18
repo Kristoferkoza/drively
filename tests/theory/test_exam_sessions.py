@@ -36,7 +36,9 @@ def test_in_progress_payload_does_not_expose_correct_answer_or_correctness(user,
     assert payload["reviewQuestions"] is None
 
 
-def test_submit_answer_scores_on_server_but_hides_correctness_while_in_progress(user, seeded_questions):
+def test_submit_answer_scores_on_server_but_hides_correctness_while_in_progress(
+    user, seeded_questions
+):
     session = create_exam_session(user)
     current_question = session.session_questions.all()[0]
 

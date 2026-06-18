@@ -10,8 +10,10 @@ def is_user_minor(user, today=None):
         return False
 
     today = today or timezone.localdate()
-    age = today.year - birth_date.year - (
-        (today.month, today.day) < (birth_date.month, birth_date.day)
+    age = (
+        today.year
+        - birth_date.year
+        - ((today.month, today.day) < (birth_date.month, birth_date.day))
     )
     return age < 18
 

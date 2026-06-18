@@ -74,7 +74,9 @@ class SchoolCourseExamListCreateView(APIView):
         membership = get_school_exam_membership(request.user, school_uuid)
         base_queryset = get_school_course_exam_queryset(membership.school)
         queryset = apply_school_exam_filters(base_queryset, request)
-        scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(queryset)
+        scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(
+            queryset
+        )
         queryset = order_course_exams(queryset, request.query_params.get("sortBy"))
 
         total_count = queryset.count()
@@ -146,10 +148,14 @@ class MyCourseExamListCreateView(APIView):
             get_user_course_enrollments(request.user),
             uuid=course_uuid,
         )
-        exams = get_course_exam_queryset().filter(enrollment=enrollment).order_by(
-            F("scheduled_at").asc(nulls_last=True),
-            "created_at",
-            "id",
+        exams = (
+            get_course_exam_queryset()
+            .filter(enrollment=enrollment)
+            .order_by(
+                F("scheduled_at").asc(nulls_last=True),
+                "created_at",
+                "id",
+            )
         )
         serializer = CourseExamSerializer(exams, many=True)
         return Response(serializer.data)
@@ -184,7 +190,9 @@ class MyCourseExamDetailView(APIView):
             uuid=course_uuid,
         )
         exam = get_object_or_404(
-            get_course_exam_queryset().select_for_update(of=("self",)).filter(
+            get_course_exam_queryset()
+            .select_for_update(of=("self",))
+            .filter(
                 enrollment=enrollment,
                 kind=CourseExamKind.STATE,
             ),

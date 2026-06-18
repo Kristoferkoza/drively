@@ -37,10 +37,7 @@ def get_checkout_status_notification_payload(session: PaymentCheckoutSession) ->
         return {
             "title": "Płatność została odrzucona",
             "message": session.failure_reason
-            or (
-                "Operator odrzucił płatność. Możesz wrócić do produktu i spróbować "
-                "ponownie."
-            ),
+            or ("Operator odrzucił płatność. Możesz wrócić do produktu i spróbować ponownie."),
             "status": UserNotificationStatus.ERROR,
             "priority": UserNotificationPriority.HIGH,
         }

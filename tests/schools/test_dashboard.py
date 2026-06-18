@@ -69,9 +69,7 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
     assert response.data["hideLearningSection"] is True
     assert response.data["hasEnrollments"] is True
     assert response.data["unreadNotificationsCount"] == 1
-    assert response.data["schools"] == [
-        {"uuid": str(school.uuid), "name": "OSK AutoStart"}
-    ]
+    assert response.data["schools"] == [{"uuid": str(school.uuid), "name": "OSK AutoStart"}]
 
 
 def test_school_dashboard_returns_card_data_for_manager():
@@ -194,14 +192,8 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["reviews"]["pendingCount"] == 1
     assert response.data["reviews"]["hiddenCount"] == 1
     assert len(response.data["reviews"]["latestReviews"]) == 3
-    assert (
-        response.data["reviews"]["latestReviews"][0]["status"]
-        == SchoolReviewStatus.HIDDEN
-    )
-    assert (
-        response.data["reviews"]["latestReviews"][0]["categoryName"]
-        == category.name
-    )
+    assert response.data["reviews"]["latestReviews"][0]["status"] == SchoolReviewStatus.HIDDEN
+    assert response.data["reviews"]["latestReviews"][0]["categoryName"] == category.name
     assert response.data["pricing"] == {
         "totalOffersCount": 2,
         "activeOffersCount": 2,
@@ -223,6 +215,7 @@ def test_school_dashboard_requires_school_membership():
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
     assert response.status_code == 404
+
 
 def test_school_dashboard_includes_announcement_preview():
     user = create_user("dashboard-ann@example.com")

@@ -48,9 +48,7 @@ def test_demo_webhook_confirms_pending_checkout_and_grants_access(user):
     assert webhook_response.status_code == 200
     assert webhook_response.data["status"] == PaymentProviderEventStatus.PROCESSED
     assert webhook_response.data["checkoutStatus"] == CheckoutSessionStatus.SUCCEEDED
-    assert webhook_response.data["latestTransactionStatus"] == (
-        PaymentTransactionStatus.SUCCEEDED
-    )
+    assert webhook_response.data["latestTransactionStatus"] == (PaymentTransactionStatus.SUCCEEDED)
 
     session = PaymentCheckoutSession.objects.get(uuid=create_response.data["uuid"])
     assert session.status == CheckoutSessionStatus.SUCCEEDED
@@ -99,10 +97,13 @@ def test_demo_webhook_is_idempotent_for_repeated_event(user):
     assert first_response.status_code == 200
     assert second_response.status_code == 200
     assert PaymentProviderEvent.objects.filter(event_id=payload["eventId"]).count() == 1
-    assert PaymentEntitlement.objects.filter(
-        user=user,
-        code=THEORY_ACCESS_ENTITLEMENT,
-    ).count() == 1
+    assert (
+        PaymentEntitlement.objects.filter(
+            user=user,
+            code=THEORY_ACCESS_ENTITLEMENT,
+        ).count()
+        == 1
+    )
     assert PaymentSubscription.objects.filter(user=user).count() == 1
 
 

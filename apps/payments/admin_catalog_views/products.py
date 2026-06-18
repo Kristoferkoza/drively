@@ -70,9 +70,7 @@ class PaymentAdminProductListCreateView(PaymentAdminListCreateAPIView):
 
     def get_queryset(self):
         queryset = (
-            PaymentProduct.objects.all()
-            .prefetch_related("prices")
-            .order_by("product_type", "name")
+            PaymentProduct.objects.all().prefetch_related("prices").order_by("product_type", "name")
         )
         queryset = filter_queryset_by_param(
             queryset,

@@ -60,9 +60,7 @@ class SchoolVehicleDetailView(APIView):
             school_uuid,
         )
         vehicle = get_object_or_404(
-            SchoolVehicle.objects.select_for_update().select_related(
-                "license_category"
-            ),
+            SchoolVehicle.objects.select_for_update().select_related("license_category"),
             school=membership.school,
             uuid=vehicle_uuid,
         )

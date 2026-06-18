@@ -100,7 +100,6 @@ def backfill_provider_fee_snapshots(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("payments", "0012_demo_webhook_event_types"),
     ]
@@ -109,12 +108,40 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="PaymentProviderFeePolicy",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
                 ("uuid", models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
                 ("code", models.SlugField(max_length=120, unique=True)),
                 ("name", models.CharField(max_length=160)),
-                ("provider", models.CharField(choices=[("DEMO", "Demo"), ("MANUAL", "Ręczna"), ("EXTERNAL", "Zewnętrzna")], default="DEMO", max_length=32)),
-                ("product_type", models.CharField(blank=True, choices=[("COURSE_ENROLLMENT", "Zapis na kurs"), ("THEORY_ACCESS", "Dostęp do teorii"), ("PREMIUM_ACCESS", "Premium Drively"), ("DRIVER_ZONE_MATERIAL", "Materiał w Strefie kierowcy")], max_length=40)),
+                (
+                    "provider",
+                    models.CharField(
+                        choices=[
+                            ("DEMO", "Demo"),
+                            ("MANUAL", "Ręczna"),
+                            ("EXTERNAL", "Zewnętrzna"),
+                        ],
+                        default="DEMO",
+                        max_length=32,
+                    ),
+                ),
+                (
+                    "product_type",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("COURSE_ENROLLMENT", "Zapis na kurs"),
+                            ("THEORY_ACCESS", "Dostęp do teorii"),
+                            ("PREMIUM_ACCESS", "Premium Drively"),
+                            ("DRIVER_ZONE_MATERIAL", "Materiał w Strefie kierowcy"),
+                        ],
+                        max_length=40,
+                    ),
+                ),
                 ("source_type", models.CharField(blank=True, max_length=60)),
                 ("source_id", models.CharField(blank=True, max_length=120)),
                 ("rate", models.DecimalField(decimal_places=2, default=0, max_digits=5)),
@@ -133,10 +160,21 @@ class Migration(migrations.Migration):
             options={
                 "ordering": ("-priority", "code"),
                 "indexes": [
-                    models.Index(fields=["provider", "is_active", "priority"], name="payments_pa_provider_4bd9e0_idx"),
-                    models.Index(fields=["product_type", "is_active", "priority"], name="payments_pa_product_b0ff5f_idx"),
-                    models.Index(fields=["source_type", "source_id", "is_active"], name="payments_pa_source__4a33c0_idx"),
-                    models.Index(fields=["starts_at", "ends_at"], name="payments_pa_starts__ea411e_idx"),
+                    models.Index(
+                        fields=["provider", "is_active", "priority"],
+                        name="payments_pa_provider_4bd9e0_idx",
+                    ),
+                    models.Index(
+                        fields=["product_type", "is_active", "priority"],
+                        name="payments_pa_product_b0ff5f_idx",
+                    ),
+                    models.Index(
+                        fields=["source_type", "source_id", "is_active"],
+                        name="payments_pa_source__4a33c0_idx",
+                    ),
+                    models.Index(
+                        fields=["starts_at", "ends_at"], name="payments_pa_starts__ea411e_idx"
+                    ),
                 ],
             },
         ),
@@ -148,7 +186,13 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="paymentcheckoutsession",
             name="provider_fee_policy",
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="checkout_sessions", to="payments.paymentproviderfeepolicy"),
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="checkout_sessions",
+                to="payments.paymentproviderfeepolicy",
+            ),
         ),
         migrations.AddField(
             model_name="paymentcheckoutsession",

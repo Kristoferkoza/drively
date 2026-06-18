@@ -1,8 +1,6 @@
 def get_wrong_option_key(question):
     return next(
-        option.key
-        for option in question.options.all()
-        if option.key != question.correct_answer
+        option.key for option in question.options.all() if option.key != question.correct_answer
     )
 
 

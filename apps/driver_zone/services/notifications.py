@@ -44,16 +44,11 @@ def get_submission_decision_notification_payload(post) -> dict | None:
             if post.rejection_reason
             else "nie spełnia zasad publikacji"
         )
-        note = (
-            f" Moderator dodał notatkę: {post.moderation_note}"
-            if post.moderation_note
-            else ""
-        )
+        note = f" Moderator dodał notatkę: {post.moderation_note}" if post.moderation_note else ""
         return {
             "title": "Zgłoszenie zostało odrzucone",
             "message": (
-                f"Twoje zgłoszenie „{post.title}” zostało odrzucone. "
-                f"Powód: {reason_label}.{note}"
+                f"Twoje zgłoszenie „{post.title}” zostało odrzucone. Powód: {reason_label}.{note}"
             ),
             "status": UserNotificationStatus.WARNING,
             "priority": UserNotificationPriority.HIGH,

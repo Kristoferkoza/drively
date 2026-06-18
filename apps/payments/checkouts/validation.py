@@ -34,9 +34,7 @@ def ensure_idempotent_checkout_matches_request(
         or session.source_type != source_type
         or session.source_id != source_id
     ):
-        raise PaymentCheckoutError(
-            "Klucz idempotencji został już użyty dla innej płatności."
-        )
+        raise PaymentCheckoutError("Klucz idempotencji został już użyty dla innej płatności.")
 
 
 def normalize_payment_scenario(value) -> str:

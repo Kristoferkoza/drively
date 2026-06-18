@@ -2,7 +2,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("driver_zone", "0013_driver_zone_content_report_resolution"),
     ]

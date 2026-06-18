@@ -35,8 +35,12 @@ def notify_payment_complaint_created(complaint: PaymentComplaint) -> None:
         action_label="Otwórz płatność",
     )
 
-    staff_users = get_user_model().objects.filter(is_active=True, is_staff=True).exclude(
-        id=complaint.user_id,
+    staff_users = (
+        get_user_model()
+        .objects.filter(is_active=True, is_staff=True)
+        .exclude(
+            id=complaint.user_id,
+        )
     )
     for staff_user in staff_users:
         create_user_notification(
@@ -116,8 +120,7 @@ def get_payment_complaint_status_notification_payload(
         return {
             "title": "Zgłoszenie płatności zostało anulowane",
             "message": (
-                "Support anulował zgłoszenie płatnicze. "
-                "Szczegóły znajdziesz przy płatności."
+                "Support anulował zgłoszenie płatnicze. Szczegóły znajdziesz przy płatności."
             ),
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.LOW,

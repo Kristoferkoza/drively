@@ -98,8 +98,7 @@ def issue_demo_billing_document_for_session(
             event_id=build_provider_event_id(
                 provider_reference=session.provider_reference,
                 event_type=(
-                    f"{PaymentProviderEventType.BILLING_DOCUMENT_ISSUED}:"
-                    f"{document.document_type}"
+                    f"{PaymentProviderEventType.BILLING_DOCUMENT_ISSUED}:{document.document_type}"
                 ),
             ),
             checkout_session=session,

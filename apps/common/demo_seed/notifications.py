@@ -107,8 +107,7 @@ def create_demo_notifications(
             "type": UserNotificationType.DRIVER_ZONE_SUBMISSION,
             "title": "Materiał w Strefie kierowcy opublikowany",
             "message": (
-                "Twój poradnik o przygotowaniu do egzaminu jest już widoczny "
-                "dla kursantów."
+                "Twój poradnik o przygotowaniu do egzaminu jest już widoczny dla kursantów."
             ),
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
@@ -122,10 +121,7 @@ def create_demo_notifications(
             "user": enrolled,
             "type": UserNotificationType.DRIVER_ZONE_JOB_ALERT,
             "title": "Nowe oferty pracy w Strefie kierowcy",
-            "message": (
-                "Znaleźliśmy 2 nowe oferty pracy pasujące do alertu "
-                "„Kat. B w Warszawie”."
-            ),
+            "message": ("Znaleźliśmy 2 nowe oferty pracy pasujące do alertu „Kat. B w Warszawie”."),
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": "",
@@ -139,8 +135,7 @@ def create_demo_notifications(
             "type": UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
             "title": "Ważna zmiana prawna w Strefie kierowcy",
             "message": (
-                "W Strefie kierowcy pojawił się ważny alert dotyczący "
-                "egzaminu praktycznego kat. B."
+                "W Strefie kierowcy pojawił się ważny alert dotyczący egzaminu praktycznego kat. B."
             ),
             "status": UserNotificationStatus.WARNING,
             "priority": UserNotificationPriority.HIGH,

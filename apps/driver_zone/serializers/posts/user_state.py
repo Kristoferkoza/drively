@@ -82,7 +82,11 @@ class DriverZonePostUserStateMixin:
         if not request or not request.user.is_authenticated:
             return None
 
-        return DriverZoneEducationalMaterialRating.objects.filter(
-            user=request.user,
-            post=post,
-        ).values_list("value", flat=True).first()
+        return (
+            DriverZoneEducationalMaterialRating.objects.filter(
+                user=request.user,
+                post=post,
+            )
+            .values_list("value", flat=True)
+            .first()
+        )

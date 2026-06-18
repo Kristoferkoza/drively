@@ -48,6 +48,7 @@ class PaymentProviderEventSerializer(serializers.ModelSerializer):
         transaction = get_latest_transaction_for_session(event.checkout_session)
         return transaction.status if transaction else None
 
+
 class PaymentDemoWebhookSerializer(serializers.Serializer):
     eventId = serializers.CharField(max_length=160)
     eventType = serializers.ChoiceField(

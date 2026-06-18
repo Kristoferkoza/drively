@@ -38,7 +38,6 @@ def backfill_school_join_codes(apps, _schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("schools", "0004_coursepayment_and_more"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

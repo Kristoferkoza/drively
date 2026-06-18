@@ -135,8 +135,7 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "code": "OPEN_COMPLAINTS",
             "title": "Otwarte reklamacje płatnicze",
             "description": (
-                "Nowe zgłoszenia i sprawy w weryfikacji powinny być obsługiwane "
-                "z kolejki supportu."
+                "Nowe zgłoszenia i sprawy w weryfikacji powinny być obsługiwane z kolejki supportu."
             ),
             "severity": "warning" if open_complaint_count else "success",
             "count": open_complaint_count,

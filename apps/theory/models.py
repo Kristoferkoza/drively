@@ -62,7 +62,9 @@ class ExamSessionStatus(models.TextChoices):
 class Question(models.Model):
     external_id = models.SlugField(max_length=160, unique=True)
     scope = models.CharField(max_length=20, choices=QuestionScope.choices)
-    points = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(3)])
+    points = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(3)]
+    )
     category = models.CharField(
         max_length=40,
         choices=QuestionCategory.choices,
@@ -101,7 +103,9 @@ class Question(models.Model):
 
 
 class QuestionLicenseCategory(models.Model):
-    question = models.ForeignKey(Question, related_name="license_category_links", on_delete=models.CASCADE)
+    question = models.ForeignKey(
+        Question, related_name="license_category_links", on_delete=models.CASCADE
+    )
     license_category = models.ForeignKey(
         LicenseCategory,
         related_name="question_links",
@@ -142,7 +146,9 @@ class QuestionOption(models.Model):
 
 class ExamSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="theory_exam_sessions", on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="theory_exam_sessions", on_delete=models.CASCADE
+    )
     license_category = models.ForeignKey(
         LicenseCategory,
         related_name="exam_sessions",
@@ -180,8 +186,12 @@ class ExamSession(models.Model):
 
 class ExamSessionQuestion(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    session = models.ForeignKey(ExamSession, related_name="session_questions", on_delete=models.CASCADE)
-    question = models.ForeignKey(Question, related_name="session_questions", on_delete=models.PROTECT)
+    session = models.ForeignKey(
+        ExamSession, related_name="session_questions", on_delete=models.CASCADE
+    )
+    question = models.ForeignKey(
+        Question, related_name="session_questions", on_delete=models.PROTECT
+    )
     order = models.PositiveSmallIntegerField()
 
     read_seconds = models.PositiveSmallIntegerField(default=0)
@@ -189,7 +199,9 @@ class ExamSessionQuestion(models.Model):
 
     snapshot_external_id = models.CharField(max_length=160)
     snapshot_scope = models.CharField(max_length=20, choices=QuestionScope.choices)
-    snapshot_points = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(3)])
+    snapshot_points = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(3)]
+    )
     snapshot_text = models.TextField()
     snapshot_options = models.JSONField(default=list)
     snapshot_correct_answer = models.CharField(max_length=3, choices=AnswerKey.choices)
@@ -201,8 +213,12 @@ class ExamSessionQuestion(models.Model):
     class Meta:
         ordering = ("order",)
         constraints = [
-            models.UniqueConstraint(fields=("session", "order"), name="unique_session_question_order"),
-            models.UniqueConstraint(fields=("session", "question"), name="unique_session_question_source"),
+            models.UniqueConstraint(
+                fields=("session", "order"), name="unique_session_question_order"
+            ),
+            models.UniqueConstraint(
+                fields=("session", "question"), name="unique_session_question_source"
+            ),
         ]
 
     @property
@@ -220,7 +236,9 @@ class ExamAnswer(models.Model):
         related_name="answer",
         on_delete=models.CASCADE,
     )
-    selected_answer = models.CharField(max_length=3, choices=AnswerKey.choices, null=True, blank=True)
+    selected_answer = models.CharField(
+        max_length=3, choices=AnswerKey.choices, null=True, blank=True
+    )
     is_correct = models.BooleanField(default=False)
     awarded_points = models.PositiveSmallIntegerField(default=0)
     timed_out = models.BooleanField(default=False)

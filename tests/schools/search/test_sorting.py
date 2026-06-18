@@ -71,9 +71,7 @@ def test_public_school_search_filters_and_sorts_by_distance():
     assert response.data["items"][0]["location"] == {
         "latitude": 52.2297,
         "longitude": 21.0132,
-        "googleMapsUrl": (
-            "https://www.google.com/maps/search/?api=1&query=52.229700,21.013200"
-        ),
+        "googleMapsUrl": ("https://www.google.com/maps/search/?api=1&query=52.229700,21.013200"),
     }
 
 

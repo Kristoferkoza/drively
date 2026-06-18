@@ -72,8 +72,7 @@ def notify_payment_subscription_ending_soon(
         provider=PaymentProvider.MANUAL,
         event_type=PaymentProviderEventType.SUBSCRIPTION_ENDING_SOON,
         event_id=(
-            f"subscription:{subscription.uuid}:"
-            f"{PaymentProviderEventType.SUBSCRIPTION_ENDING_SOON}"
+            f"subscription:{subscription.uuid}:{PaymentProviderEventType.SUBSCRIPTION_ENDING_SOON}"
         ),
         checkout_session=subscription.checkout_session,
         payload={

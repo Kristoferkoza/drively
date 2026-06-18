@@ -111,9 +111,7 @@ def get_submission_limit_status(*, author, kind: str):
     blocking_reason = ""
 
     if cooldown_remaining_seconds > 0:
-        blocking_reason = (
-            "Kolejną treść w Strefie kierowcy możesz zgłosić po 5 minutach."
-        )
+        blocking_reason = "Kolejną treść w Strefie kierowcy możesz zgłosić po 5 minutach."
     elif daily_used >= config["daily"]:
         blocking_reason = "Osiągnięto dzienny limit zgłoszeń w Strefie kierowcy."
     elif monthly_used >= config["monthly"]:

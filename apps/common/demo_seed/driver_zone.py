@@ -175,7 +175,6 @@ def get_demo_job_offer_metadata(item, now):
     }
 
 
-
 def create_demo_driver_zone_status_histories(*, posts, moderator, now):
     DriverZonePostStatusHistory.objects.filter(post__in=posts).delete()
 
@@ -265,6 +264,7 @@ def create_demo_driver_zone_preferences(*, users):
             user=user,
             defaults=defaults,
         )
+
 
 def create_demo_driver_zone_job_alerts(*, users):
     demo_users = tuple(users)
@@ -494,21 +494,31 @@ def create_demo_driver_zone_posts(
                 "author": item["author"],
                 "author_name": item["author_name"],
                 "organization_name": item.get("organization_name", ""),
-                "employer_verification_status": job_metadata.get("employer_verification_status", ""),
+                "employer_verification_status": job_metadata.get(
+                    "employer_verification_status", ""
+                ),
                 "employer_description": job_metadata.get("employer_description", ""),
                 "employer_website_url": job_metadata.get("employer_website_url", ""),
                 "source_label": item.get("source_label", ""),
                 "source_url": item.get("source_url", ""),
-                "content_freshness_status": content_freshness_metadata.get("content_freshness_status"),
-                "content_freshness_note": content_freshness_metadata.get("content_freshness_note", ""),
-                "content_last_reviewed_at": content_freshness_metadata.get("content_last_reviewed_at"),
+                "content_freshness_status": content_freshness_metadata.get(
+                    "content_freshness_status"
+                ),
+                "content_freshness_note": content_freshness_metadata.get(
+                    "content_freshness_note", ""
+                ),
+                "content_last_reviewed_at": content_freshness_metadata.get(
+                    "content_last_reviewed_at"
+                ),
                 "legal_scope": legal_metadata.get("legal_scope", ""),
                 "legal_impact_level": legal_metadata.get("legal_impact_level", ""),
                 "effective_from": legal_metadata.get("effective_from"),
                 "summary_for_learners": legal_metadata.get("summary_for_learners", ""),
                 "summary_for_schools": legal_metadata.get("summary_for_schools", ""),
                 "summary_for_instructors": legal_metadata.get("summary_for_instructors", ""),
-                "summary_for_professional_drivers": legal_metadata.get("summary_for_professional_drivers", ""),
+                "summary_for_professional_drivers": legal_metadata.get(
+                    "summary_for_professional_drivers", ""
+                ),
                 "last_verified_at": legal_metadata.get("last_verified_at"),
                 "checked_by_name": legal_metadata.get("checked_by_name", ""),
                 "checked_by_role": legal_metadata.get("checked_by_role", ""),
@@ -533,7 +543,9 @@ def create_demo_driver_zone_posts(
                 "price_amount": material_metadata.get("price_amount"),
                 "price_currency": material_metadata.get("price_currency", ""),
                 "purchase_url": material_metadata.get("purchase_url", ""),
-                "is_drively_intermediated": material_metadata.get("is_drively_intermediated", False),
+                "is_drively_intermediated": material_metadata.get(
+                    "is_drively_intermediated", False
+                ),
                 "is_premium_included": material_metadata.get("is_premium_included", False),
                 "commercial_label": item.get(
                     "commercial_label",
@@ -546,7 +558,9 @@ def create_demo_driver_zone_posts(
                 "author_school_name": material_metadata.get("author_school_name", ""),
                 "author_url": material_metadata.get("author_url", ""),
                 "author_bio": material_metadata.get("author_bio", ""),
-                "author_verification_status": material_metadata.get("author_verification_status", ""),
+                "author_verification_status": material_metadata.get(
+                    "author_verification_status", ""
+                ),
                 "job_offer_type": item.get("job_offer_type", ""),
                 "job_contract_type": job_metadata.get("job_contract_type", ""),
                 "job_requirements": item.get("job_requirements", ""),
@@ -568,9 +582,7 @@ def create_demo_driver_zone_posts(
                 "published_at": item.get("published_at"),
                 "expires_at": get_demo_driver_zone_post_expires_at(item),
                 "job_offer_expiry_notified_at": item.get("job_offer_expiry_notified_at"),
-                "reviewed_by": None
-                if status == DriverZonePostStatus.PENDING
-                else editorial_author,
+                "reviewed_by": None if status == DriverZonePostStatus.PENDING else editorial_author,
                 "reviewed_at": None if status == DriverZonePostStatus.PENDING else now,
                 "rejection_reason": item.get("rejection_reason", ""),
                 "moderation_note": item.get("moderation_note", ""),

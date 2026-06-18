@@ -16,9 +16,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_school_lesson_can_be_cancelled_by_manager():
-    student, _instructor_user, school, enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-cancel-manager@example.com")
     SchoolStaffMembership.objects.create(
         user=manager,
@@ -49,9 +47,7 @@ def test_school_lesson_can_be_cancelled_by_manager():
 
 
 def test_school_lesson_completion_updates_enrollment_progress():
-    _student, instructor_user, school, enrollment, _instructor, lesson = (
-        create_lesson_fixture()
-    )
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     client = APIClient()
     client.force_authenticate(user=instructor_user)
 

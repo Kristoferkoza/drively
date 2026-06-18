@@ -53,24 +53,13 @@ def notify_driver_zone_reminder(
     days_left = get_reminder_days_left(reminder=reminder, today=today)
     due_label = get_reminder_due_label(days_left)
     due_date_label = reminder.due_date.strftime("%d.%m.%Y")
-    priority = (
-        UserNotificationPriority.HIGH
-        if days_left <= 1
-        else UserNotificationPriority.MEDIUM
-    )
-    status = (
-        UserNotificationStatus.WARNING
-        if days_left <= 1
-        else UserNotificationStatus.INFO
-    )
+    priority = UserNotificationPriority.HIGH if days_left <= 1 else UserNotificationPriority.MEDIUM
+    status = UserNotificationStatus.WARNING if days_left <= 1 else UserNotificationStatus.INFO
 
     create_user_notification(
         user=reminder.user,
         title=f"Przypomnienie: {reminder.title}",
-        message=(
-            f"Termin „{reminder.title}” wypada {due_label} "
-            f"({due_date_label})."
-        ),
+        message=(f"Termin „{reminder.title}” wypada {due_label} ({due_date_label})."),
         notification_type=UserNotificationType.DEADLINE_REMINDER,
         status=status,
         priority=priority,

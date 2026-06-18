@@ -48,9 +48,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate_email(self, value: str) -> str:
         normalized = User.objects.normalize_email(value).lower()
         if User.objects.filter(email__iexact=normalized).exists():
-            raise serializers.ValidationError(
-                "Użytkownik z tym adresem e-mail już istnieje."
-            )
+            raise serializers.ValidationError("Użytkownik z tym adresem e-mail już istnieje.")
         return normalized
 
     def validate_password(self, value: str) -> str:
@@ -59,9 +57,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_birthDate(self, value):
         if value > timezone.localdate():
-            raise serializers.ValidationError(
-                "Data urodzenia nie może być z przyszłości."
-            )
+            raise serializers.ValidationError("Data urodzenia nie może być z przyszłości.")
         return value
 
     def validate_confirmData(self, value: bool) -> bool:
@@ -114,9 +110,7 @@ class EmailVerificationRequestSerializer(serializers.Serializer):
             return None
 
         return (
-            User.objects.filter(email__iexact=email.lower(), is_active=True)
-            .order_by("id")
-            .first()
+            User.objects.filter(email__iexact=email.lower(), is_active=True).order_by("id").first()
         )
 
 
@@ -193,9 +187,7 @@ class PasswordChangeSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
-            raise serializers.ValidationError(
-                {"confirmPassword": "Nowe hasła nie są identyczne."}
-            )
+            raise serializers.ValidationError({"confirmPassword": "Nowe hasła nie są identyczne."})
 
         validate_password(attrs["newPassword"], self.context["request"].user)
         return attrs
@@ -206,11 +198,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
     def get_user(self):
         email = self.validated_data["email"].lower()
-        return (
-            User.objects.filter(email__iexact=email, is_active=True)
-            .order_by("id")
-            .first()
-        )
+        return User.objects.filter(email__iexact=email, is_active=True).order_by("id").first()
 
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
@@ -221,9 +209,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
-            raise serializers.ValidationError(
-                {"confirmPassword": "Nowe hasła nie są identyczne."}
-            )
+            raise serializers.ValidationError({"confirmPassword": "Nowe hasła nie są identyczne."})
 
         try:
             user_id = force_str(urlsafe_base64_decode(attrs["uid"]))

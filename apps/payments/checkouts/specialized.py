@@ -40,9 +40,7 @@ def create_course_enrollment_checkout(
         "courseBaseAmount": course_base_amount,
         "serviceAddons": service_addons,
         "theoryOption": theory_option,
-        "serviceAddonsAmount": sum(
-            int(addon["totalPrice"]) for addon in service_addons
-        ),
+        "serviceAddonsAmount": sum(int(addon["totalPrice"]) for addon in service_addons),
         "courseEnrollmentAmount": int(amount),
         "commissionPolicyHint": "course-enrollment-default",
     }

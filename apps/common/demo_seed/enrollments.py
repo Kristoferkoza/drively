@@ -4,7 +4,6 @@ from apps.schools.models import CourseEnrollment, CourseOfferVariantType
 
 from .offers import get_active_service_addon_selections
 
-
 DEMO_COURSE_SCENARIOS = (
     "student_b",
     "student_a",
@@ -18,9 +17,7 @@ DEMO_COURSE_SCENARIOS = (
 
 def get_default_variant(offer):
     return (
-        offer.variants.filter(is_default=True, is_active=True)
-        .order_by("sort_order", "id")
-        .first()
+        offer.variants.filter(is_default=True, is_active=True).order_by("sort_order", "id").first()
     )
 
 
@@ -140,9 +137,7 @@ def create_demo_enrollments(
         last_lesson_at=now - timedelta(days=70),
         next_lesson_at=None,
         theory_done=(
-            standard_a_variant.theory_hours
-            if standard_a_variant
-            else a_offer.theory_hours or 30
+            standard_a_variant.theory_hours if standard_a_variant else a_offer.theory_hours or 30
         ),
         first_aid_done=6,
         first_aid_required=6,
