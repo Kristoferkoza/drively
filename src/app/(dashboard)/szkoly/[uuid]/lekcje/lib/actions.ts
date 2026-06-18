@@ -34,6 +34,7 @@ export async function cancelLessonAction(
 export async function completeLessonAction(
     schoolUuid: string,
     lessonUuid: string,
+    completionNote = '',
 ): Promise<FormState> {
-    return completeLesson(schoolUuid, lessonUuid);
+    return completeLesson(schoolUuid, lessonUuid, completionNote);
 }

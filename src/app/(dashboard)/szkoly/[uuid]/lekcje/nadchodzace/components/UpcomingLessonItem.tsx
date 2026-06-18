@@ -70,6 +70,11 @@ export const UpcomingLessonItem = ({
                             {lesson.serviceName || 'Jazdy doszkalające'}
                         </IconText>
                     )}
+                    {lesson.status === 'completed' && lesson.completionNote ? (
+                        <p className="text-muted-foreground text-xs">
+                            Notatka: {lesson.completionNote}
+                        </p>
+                    ) : null}
                 </div>
             </div>
 

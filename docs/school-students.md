@@ -300,4 +300,4 @@ Widok `/szkoly/{schoolUuid}/kursanci/instruktorzy/{instructorUuid}/kolejka` poka
 
 ## Tematy jazd na karcie kursanta
 
-Zakładka `Lekcje` pokazuje przy ostatnich i najbliższych jazdach etykietę tematu zwracaną przez backend w polu `topicLabel`. Ten sam temat można ustawić podczas planowania albo przełożenia jazdy w dialogu lekcji.
+Zakładka `Lekcje` pokazuje przy ostatnich i najbliższych jazdach etykietę tematu zwracaną przez backend w polu `topicLabel`. Ten sam temat można ustawić podczas planowania albo przełożenia jazdy w dialogu lekcji. Zakończone jazdy mogą dodatkowo pokazywać `completionNote`, czyli notatkę po jeździe wpisaną w dialogu `Zakończ`.

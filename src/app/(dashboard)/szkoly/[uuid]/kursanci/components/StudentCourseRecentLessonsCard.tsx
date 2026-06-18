@@ -88,6 +88,12 @@ export const StudentCourseRecentLessonsCard = ({
                                     {lesson.instructorName} ·{' '}
                                     {lesson.vehicleName} · {lesson.topicLabel}
                                 </div>
+                                {lesson.status === 'completed' &&
+                                lesson.completionNote ? (
+                                    <p className="text-muted-foreground text-xs">
+                                        Notatka: {lesson.completionNote}
+                                    </p>
+                                ) : null}
                             </div>
                             <LessonStatusBadge status={lesson.status} />
                         </div>

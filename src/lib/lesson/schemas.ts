@@ -4,6 +4,7 @@ import { licenseCategoryCodeSchema } from '@/lib/category';
 import {
     createRawSchema,
     dateSchema,
+    dateTimeSchema,
     timeSchema,
 } from '@/lib/schemas/transforms';
 import { drivingHourBalanceSchema } from '@/lib/school-services';
@@ -65,6 +66,9 @@ export const drivingLessonSchema = z.object({
     topic: drivingLessonTopicSchema,
     topicLabel: z.string().min(1),
     cancellationReason: z.string().default(''),
+    completionNote: z.string().default(''),
+    completedByName: z.string().default(''),
+    completedAt: dateTimeSchema.nullable().optional(),
     canComplete: z.boolean().default(false),
     canReschedule: z.boolean().default(false),
     canCancel: z.boolean().default(false),

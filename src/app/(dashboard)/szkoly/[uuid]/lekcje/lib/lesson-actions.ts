@@ -21,6 +21,7 @@ import {
     type LessonMutationInput,
     type LessonRescheduleInput,
 } from './lesson-action-payload';
+import { completeLessonSchema } from './schemas';
 import type { CancelLessonInput } from './schemas';
 
 const getLessonPaths = (schoolUuid: string, courseUuid?: string) => {
@@ -134,17 +135,33 @@ export const cancelLessonAction = async (
 export const completeLessonAction = async (
     schoolUuid: string,
     lessonUuid: string,
+    completionNote = '',
 ): Promise<FormState> => {
+    const parsed = completeLessonSchema.safeParse({
+        schoolUuid,
+        lessonUuid,
+        completionNote,
+    });
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Notatka po jeździe jest za długa.',
+        };
+    }
+
+    const input = parsed.data;
+
     return runMutationAction({
         mutate: () =>
             api.post(
                 schoolsApiPaths.membershipLessonComplete.format({
-                    schoolUuid,
-                    lessonUuid,
+                    schoolUuid: input.schoolUuid,
+                    lessonUuid: input.lessonUuid,
                 }),
+                { completionNote: input.completionNote },
             ),
         isSuccess: responseSucceeded,
-        revalidate: () => getLessonPaths(schoolUuid),
+        revalidate: () => getLessonPaths(input.schoolUuid),
         success: () => ({
             success: true,
             message: 'Lekcja została oznaczona jako zakończona.',
