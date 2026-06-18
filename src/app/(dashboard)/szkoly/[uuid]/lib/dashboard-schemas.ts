@@ -7,7 +7,10 @@ import { weeklyAvailabilitySchema } from '@/lib/time';
 import { announcementsPreviewSchema } from '../(announcement)/lib/schemas';
 import { monthlyIncomeSchema } from '../(finances)/lib/schemas';
 import { staffStatsSchema } from '../(staff)/lib/schemas';
-import { studentsCardStatsSchema } from '../(students)/lib/schemas';
+import {
+    instructorDashboardStudentSchema,
+    studentsCardStatsSchema,
+} from '../(students)/lib/schemas';
 import { vehiclesPreviewStatsSchema } from '../(vehicles)/lib/schemas';
 import { schoolReviewSchema } from '../opinie/lib/schemas';
 
@@ -32,6 +35,7 @@ export const pricingStatsSchema = z.object({
 export const schoolDashboardSchema = z.object({
     upcomingLessons: drivingLessonsSchema,
     myTodayLessons: drivingLessonsSchema,
+    myStudents: z.array(instructorDashboardStudentSchema),
     announcements: announcementsPreviewSchema,
     students: studentsCardStatsSchema,
     staff: staffStatsSchema,

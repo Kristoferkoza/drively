@@ -1,11 +1,15 @@
+import Link from 'next/link';
+
 import { CalendarClock, Car, MapPin, PhoneCall } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 import type { DrivingLesson } from '@/lib/lesson/schemas';
+import { schoolRoutes } from '@/lib/routes';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
@@ -26,10 +30,20 @@ export const MyTodayLessonsCard = ({
             title="Dzisiaj prowadzę"
             description="Najbliższe jazdy przypisane do Ciebie"
             schoolUuid={schoolUuid}
-            href="lekcje/nadchodzace"
-            actionLabel="Plan lekcji"
             icon={CalendarClock}
             iconColor="green"
+            headerRight={
+                <Button variant="outline" size="sm" asChild>
+                    <Link
+                        href={schoolRoutes.lessonTab.format({
+                            schoolUuid,
+                            tab: 'nadchodzace',
+                        })}
+                    >
+                        Plan lekcji
+                    </Link>
+                </Button>
+            }
             contentClassName="px-4 pt-2"
         >
             {visibleLessons.length === 0 ? (
