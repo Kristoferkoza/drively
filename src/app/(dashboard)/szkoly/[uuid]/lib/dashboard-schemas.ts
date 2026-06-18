@@ -35,6 +35,7 @@ export const pricingStatsSchema = z.object({
 export const schoolDashboardSchema = z.object({
     upcomingLessons: drivingLessonsSchema,
     myTodayLessons: drivingLessonsSchema,
+    myPendingLessons: drivingLessonsSchema,
     myStudents: z.array(instructorDashboardStudentSchema),
     announcements: announcementsPreviewSchema,
     students: studentsCardStatsSchema,

@@ -4,6 +4,7 @@ import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCar
 import { ExamsCard } from '../(exams)/components/ExamsCard';
 import { FinancesCard } from '../(finances)/components/FinancesCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
+import { MyPendingLessonsCard } from '../(my-pending-lessons)/components/MyPendingLessonsCard';
 import { MyStudentsCard } from '../(my-students)/components/MyStudentsCard';
 import { MyTodayLessonsCard } from '../(my-today-lessons)/components/MyTodayLessonsCard';
 import { PassRateCard } from '../(pass-rate)/components/PassRateCard';
@@ -51,6 +52,10 @@ export const SchoolDetailsCards = ({
                     <MyTodayLessonsCard
                         schoolUuid={schoolDetails.uuid}
                         lessons={dashboard.myTodayLessons}
+                    />
+                    <MyPendingLessonsCard
+                        schoolUuid={schoolDetails.uuid}
+                        lessons={dashboard.myPendingLessons}
                     />
                     <MyStudentsCard
                         schoolUuid={schoolDetails.uuid}
