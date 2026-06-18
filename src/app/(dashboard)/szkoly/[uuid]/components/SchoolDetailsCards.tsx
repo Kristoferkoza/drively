@@ -16,6 +16,7 @@ import { ReviewsCard } from '../(reviews)/components/ReviewsCard';
 import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
+import { TomorrowLessonsCard } from '../(tomorrow-lessons)/components/TomorrowLessonsCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
 import { WaitingInstructorDashboardCard } from '../(waiting-instructor)/components/WaitingInstructorDashboardCard';
@@ -91,6 +92,13 @@ export const SchoolDetailsCards = ({
                 <PendingInstructorProposalsCard
                     schoolUuid={schoolDetails.uuid}
                     proposals={dashboard.pendingInstructorProposals}
+                />
+            )}
+
+            {showUpcomingLessons && (
+                <TomorrowLessonsCard
+                    schoolUuid={schoolDetails.uuid}
+                    lessons={dashboard.tomorrowLessons}
                 />
             )}
 
