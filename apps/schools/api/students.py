@@ -16,6 +16,7 @@ from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.students import (
     apply_school_student_filters,
     get_school_student_enrollments,
+    get_school_waiting_instructor_enrollments,
     order_school_student_enrollments,
 )
 from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
@@ -30,6 +31,7 @@ from ..serializers.students import (
     SchoolStudentInstructorProposalCancelSerializer,
     SchoolStudentInstructorProposalSerializer,
     SchoolStudentListResponseSerializer,
+    SchoolStudentWaitingInstructorResponseSerializer,
 )
 from ..services.instructor_proposals import (
     cancel_instructor_assignment_proposal,
@@ -65,6 +67,25 @@ class SchoolStudentListView(APIView):
         items = list(queryset[offset : offset + limit])
 
         serializer = SchoolStudentListResponseSerializer(
+            {"items": items, "totalCount": total_count}
+        )
+        return Response(serializer.data)
+
+
+class SchoolStudentWaitingInstructorListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        expire_school_instructor_assignment_proposals(membership.school)
+        queryset = get_school_waiting_instructor_enrollments(membership.school)
+
+        total_count = queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        items = list(queryset[offset : offset + limit])
+
+        serializer = SchoolStudentWaitingInstructorResponseSerializer(
             {"items": items, "totalCount": total_count}
         )
         return Response(serializer.data)

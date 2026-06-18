@@ -6,6 +6,8 @@ from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseDocument,
+    CourseDocumentStatus,
+    CourseDocumentType,
     CourseEnrollment,
     CourseExam,
     CourseInstructorAssignmentHistory,
@@ -13,6 +15,8 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
+    InstructorAssignmentProposalStatus,
+    SchoolInstructor,
     SchoolStaffMembership,
 )
 from apps.schools.permissions import (
@@ -161,6 +165,99 @@ def test_school_students_list_supports_filters_and_pagination():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(first_enrollment.uuid)
+
+
+def test_school_waiting_instructor_list_returns_queue_context():
+    manager = create_user("students-waiting-manager@example.com")
+    student = create_user(
+        "students-waiting-student@example.com",
+        first_name="Kinga",
+        last_name="Czeka",
+        phone="+48 500 222 333",
+    )
+    assigned_student = create_user("students-waiting-assigned@example.com")
+    instructor_user = create_user(
+        "students-waiting-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    school = create_school("OSK Kolejka Instruktora")
+    preferred_instructor = SchoolInstructor.objects.create(
+        school=school,
+        name="Marta Preferowana",
+        categories=["B"],
+    )
+    proposed_instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    waiting_enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=preferred_instructor,
+        started_at=date(2026, 1, 10),
+        total_price=320000,
+    )
+    CourseEnrollment.objects.create(
+        user=assigned_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="Przypisany Instruktor",
+        started_at=date(2026, 1, 11),
+    )
+    CourseDocument.objects.create(
+        enrollment=waiting_enrollment,
+        type=CourseDocumentType.PKK,
+        status=CourseDocumentStatus.ACCEPTED,
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=waiting_enrollment,
+        school=school,
+        proposed_instructor=proposed_instructor,
+        previous_preferred_instructor=preferred_instructor,
+        status=InstructorAssignmentProposalStatus.PENDING,
+        reason="LONG_WAIT",
+        expires_at=timezone.now() + timedelta(days=2),
+        created_by=manager,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/waiting-instructor/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    item = response.data["items"][0]
+    assert item["uuid"] == str(waiting_enrollment.uuid)
+    assert item["fullName"] == "Kinga Czeka"
+    assert item["preferredInstructorName"] == "Marta Preferowana"
+    assert item["waitingForLabel"] == "Oczekuje na Marta Preferowana"
+    assert item["waitingDays"] >= 0
+    assert item["formalities"] == {
+        "status": "MISSING_DOCUMENTS",
+        "label": "Braki formalne",
+        "missingCount": 1,
+        "acceptedCount": 1,
+        "requiredCount": 2,
+    }
+    assert item["activeProposal"]["proposedInstructorName"] == "Adam Instruktor"
+    assert item["actionHint"] == "Poczekaj na decyzję kursanta albo anuluj propozycję."
 
 
 def test_school_student_detail_returns_recent_lessons():

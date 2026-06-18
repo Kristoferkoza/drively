@@ -1,9 +1,13 @@
+from django.utils import timezone
+
 from ..presenters.users import get_user_display_name
 from .common import (
+    CourseDocumentStatus,
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
     InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
     get_required_course_document_types,
     serializers,
 )
@@ -148,6 +152,123 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 
 class SchoolStudentListResponseSerializer(serializers.Serializer):
     items = SchoolStudentListItemSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializer):
+    waitingSince = serializers.DateField(source="started_at")
+    waitingDays = serializers.SerializerMethodField()
+    preferredInstructorName = serializers.SerializerMethodField()
+    waitingForLabel = serializers.SerializerMethodField()
+    formalities = serializers.SerializerMethodField()
+    activeProposal = serializers.SerializerMethodField()
+    actionHint = serializers.SerializerMethodField()
+
+    class Meta(SchoolStudentListItemSerializer.Meta):
+        fields = SchoolStudentListItemSerializer.Meta.fields + (
+            "waitingSince",
+            "waitingDays",
+            "preferredInstructorName",
+            "waitingForLabel",
+            "formalities",
+            "activeProposal",
+            "actionHint",
+        )
+
+    def get_waitingDays(self, enrollment):
+        if enrollment.started_at is None:
+            return 0
+        return max((timezone.localdate() - enrollment.started_at).days, 0)
+
+    def get_preferredInstructorName(self, enrollment):
+        if enrollment.preferred_instructor_id:
+            return enrollment.preferred_instructor.name
+        return enrollment.preferred_instructor_name
+
+    def get_waitingForLabel(self, enrollment):
+        preferred_name = self.get_preferredInstructorName(enrollment)
+        if preferred_name:
+            return f"Oczekuje na {preferred_name}"
+        return "Oczekuje na przypisanie dowolnego instruktora"
+
+    def get_formalities(self, enrollment):
+        required_types = get_required_course_document_types(enrollment)
+        documents = getattr(enrollment, "prefetched_course_documents", None)
+        if documents is None:
+            documents = enrollment.documents.all()
+        documents_by_type = {document.type: document for document in documents}
+
+        accepted_count = 0
+        missing_count = 0
+        needs_correction = False
+        for document_type in required_types:
+            document = documents_by_type.get(document_type)
+            if document is None or document.status == CourseDocumentStatus.MISSING:
+                missing_count += 1
+                continue
+            if document.status == CourseDocumentStatus.ACCEPTED:
+                accepted_count += 1
+                continue
+            if document.status in (
+                CourseDocumentStatus.NEEDS_CORRECTION,
+                CourseDocumentStatus.REJECTED,
+            ):
+                needs_correction = True
+
+        if missing_count == 0 and not needs_correction:
+            status = "READY"
+            label = "Formalności kompletne"
+        elif needs_correction:
+            status = "NEEDS_CORRECTION"
+            label = "Dokumenty do poprawy"
+        else:
+            status = "MISSING_DOCUMENTS"
+            label = "Braki formalne"
+
+        return {
+            "status": status,
+            "label": label,
+            "missingCount": missing_count,
+            "acceptedCount": accepted_count,
+            "requiredCount": len(required_types),
+        }
+
+    def get_activeProposal(self, enrollment):
+        proposals = getattr(
+            enrollment,
+            "prefetched_active_instructor_assignment_proposals",
+            None,
+        )
+        if proposals is None:
+            proposals = enrollment.instructor_assignment_proposals.filter(
+                status=InstructorAssignmentProposalStatus.PENDING,
+            ).select_related("proposed_instructor", "proposed_instructor__user")
+        proposal = next(iter(proposals), None)
+        if proposal is None:
+            return None
+
+        return {
+            "uuid": proposal.uuid,
+            "proposedInstructorName": get_membership_display_name(
+                proposal.proposed_instructor
+            ),
+            "reason": proposal.reason,
+            "reasonLabel": proposal.get_reason_display(),
+            "expiresAt": proposal.expires_at,
+            "createdAt": proposal.created_at,
+        }
+
+    def get_actionHint(self, enrollment):
+        active_proposal = self.get_activeProposal(enrollment)
+        if active_proposal:
+            return "Poczekaj na decyzję kursanta albo anuluj propozycję."
+        if self.get_preferredInstructorName(enrollment):
+            return "Przypisz preferowanego instruktora albo zaproponuj krótsze oczekiwanie."
+        return "Przypisz dostępnego instruktora i zaplanuj pierwszą jazdę."
+
+
+class SchoolStudentWaitingInstructorResponseSerializer(serializers.Serializer):
+    items = SchoolStudentWaitingInstructorItemSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
 
 

@@ -2,11 +2,13 @@ from django.db.models import Count, F, Prefetch, Q
 from django.utils import timezone
 
 from ..models import (
+    CourseDocument,
     CourseEnrollment,
     CourseEnrollmentStatus,
     CoursePaymentStatus,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
+    InstructorAssignmentProposalStatus,
 )
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
@@ -99,6 +101,38 @@ def get_school_student_enrollments(school):
                 distinct=True,
             ),
         )
+    )
+
+
+def get_school_waiting_instructor_enrollments(school):
+    active_proposals = InstructorAssignmentProposal.objects.filter(
+        status=InstructorAssignmentProposalStatus.PENDING,
+    ).select_related(
+        "proposed_instructor",
+        "proposed_instructor__user",
+        "created_by",
+    )
+
+    return (
+        get_school_student_enrollments(school)
+        .filter(
+            status=CourseEnrollmentStatus.ACTIVE,
+            assigned_instructor__isnull=True,
+            instructor_name="",
+        )
+        .prefetch_related(
+            Prefetch(
+                "instructor_assignment_proposals",
+                queryset=active_proposals.order_by("expires_at", "created_at", "id"),
+                to_attr="prefetched_active_instructor_assignment_proposals",
+            ),
+            Prefetch(
+                "documents",
+                queryset=CourseDocument.objects.order_by("type", "id"),
+                to_attr="prefetched_course_documents",
+            ),
+        )
+        .order_by("started_at", "created_at", "user__last_name", "user__first_name")
     )
 
 

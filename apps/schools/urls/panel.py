@@ -44,6 +44,7 @@ from ..api.students import (
     SchoolStudentInstructorProposalView,
     SchoolStudentListView,
     SchoolStudentReadinessView,
+    SchoolStudentWaitingInstructorListView,
 )
 from ..api.vehicles import (
     SchoolVehicleDeactivateView,
@@ -166,6 +167,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/students/",
         SchoolStudentListView.as_view(),
         name="school-student-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/waiting-instructor/",
+        SchoolStudentWaitingInstructorListView.as_view(),
+        name="school-student-waiting-instructor-list",
     ),
     path(
         "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/",
