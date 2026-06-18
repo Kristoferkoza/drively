@@ -24,9 +24,8 @@ export class ApiResponseError extends Error {
     }
 }
 
-export const isApiResponseError = (
-    error: unknown,
-): error is ApiResponseError => error instanceof ApiResponseError;
+export const isApiResponseError = (error: unknown): error is ApiResponseError =>
+    error instanceof ApiResponseError;
 
 type FieldErrorMap<TField extends string> = Partial<Record<string, TField>>;
 type FieldErrors<TField extends string> = Partial<Record<TField, string>>;

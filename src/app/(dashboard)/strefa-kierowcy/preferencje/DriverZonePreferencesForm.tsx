@@ -18,7 +18,6 @@ import type { FormState } from '@/types/formState';
 
 import { updateDriverZoneUserPreferences } from '../lib/actions';
 import type { DriverZoneUserPreferences } from '../lib/schemas';
-
 import { JobOfferPreferencesSection } from './JobOfferPreferencesSection';
 
 const INITIAL_STATE: FormState = { success: false };

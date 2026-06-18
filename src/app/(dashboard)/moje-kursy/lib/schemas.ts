@@ -104,7 +104,9 @@ export const myCourseSchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
     nextLesson: drivingLessonSchema.nullable(),
 
-    selectedServiceAddons: z.array(selectedCourseServiceAddonSchema).default([]),
+    selectedServiceAddons: z
+        .array(selectedCourseServiceAddonSchema)
+        .default([]),
     totalPrice: z.number(),
 
     progress: z.object({

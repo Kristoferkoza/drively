@@ -141,9 +141,11 @@ const updateSchoolCourseExamMutation = createMutationAction<
 export const createSchoolCourseExam = async (
     previousState: FormState,
     formData: FormData,
-): Promise<FormState> => createSchoolCourseExamMutation(previousState, formData);
+): Promise<FormState> =>
+    createSchoolCourseExamMutation(previousState, formData);
 
 export const updateSchoolCourseExam = async (
     previousState: FormState,
     formData: FormData,
-): Promise<FormState> => updateSchoolCourseExamMutation(previousState, formData);
+): Promise<FormState> =>
+    updateSchoolCourseExamMutation(previousState, formData);

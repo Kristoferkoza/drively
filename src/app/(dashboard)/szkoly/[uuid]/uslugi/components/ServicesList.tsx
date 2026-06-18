@@ -11,8 +11,8 @@ import {
 import type { LicenseCategory } from '@/lib/category';
 
 import type { SchoolService } from '../lib/schemas';
-import { getServiceColumns } from './columns';
 import { ServiceDialog } from './ServiceDialog';
+import { getServiceColumns } from './columns';
 
 interface ServicesListProps {
     schoolUuid: string;
@@ -51,7 +51,8 @@ export const ServicesList = ({
             <CardHeader>
                 <CardTitle>Usługi dodatkowe</CardTitle>
                 <CardDescription>
-                    Zarządzaj katalogiem usług kupowanych osobno albo jako dodatki do kursów.
+                    Zarządzaj katalogiem usług kupowanych osobno albo jako
+                    dodatki do kursów.
                 </CardDescription>
             </CardHeader>
             <CardContent>

@@ -12,7 +12,6 @@ import {
     getDriverZonePostFilterOptions,
     getDriverZoneUserPreferences,
 } from '../lib/api';
-
 import { DriverZonePreferencesForm } from './DriverZonePreferencesForm';
 
 export const metadata: Metadata = {

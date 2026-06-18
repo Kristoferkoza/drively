@@ -6,15 +6,15 @@ import {
 } from '@/lib/category';
 import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
 import {
-    schoolServiceDiscountRuleSchema,
-    schoolServiceFulfillmentTypeSchema,
-    schoolServiceTypeSchema,
-} from '@/lib/school-services';
-import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
+import {
+    schoolServiceDiscountRuleSchema,
+    schoolServiceFulfillmentTypeSchema,
+    schoolServiceTypeSchema,
+} from '@/lib/school-services';
 
 export const courseVariantSchema = z.object({
     uuid: z.uuid(),

@@ -55,7 +55,9 @@ export const SchoolsList = ({
                     title="Wybierz kategorię kursu"
                     description="Najpierw wskaż kategorię prawa jazdy, żeby porównać właściwe ceny, warianty kursów i wymagania formalne."
                     action={
-                        <EmptyStateAction href={searchRoutes.categoryPicker.format()}>
+                        <EmptyStateAction
+                            href={searchRoutes.categoryPicker.format()}
+                        >
                             Wybierz kategorię
                         </EmptyStateAction>
                     }

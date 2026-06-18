@@ -26,14 +26,13 @@ import {
     type CourseReview,
     type MyCourse,
 } from './schemas';
+import type { MyServiceOrderParams } from './service-order-params';
 import {
     rawMyServiceOrderSchema,
     rawMyServiceOrdersResponseSchema,
     type MyServiceOrder,
     type MyServiceOrdersResponse,
 } from './service-orders';
-import type { MyServiceOrderParams } from './service-order-params';
-
 
 const buildMyServiceOrderParams = ({
     search,

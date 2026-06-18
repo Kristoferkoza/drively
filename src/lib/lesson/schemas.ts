@@ -1,12 +1,12 @@
 import z from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
-import { drivingHourBalanceSchema } from '@/lib/school-services';
 import {
     createRawSchema,
     dateSchema,
     timeSchema,
 } from '@/lib/schemas/transforms';
+import { drivingHourBalanceSchema } from '@/lib/school-services';
 
 export const drivingLessonSourceTypeSchema = z.enum([
     'course_enrollment',

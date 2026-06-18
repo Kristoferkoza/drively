@@ -291,10 +291,10 @@ const hasLearnerJourneyPreferences = (
 ): boolean => {
     return Boolean(
         preferences.city ||
-            preferences.courseStage ||
-            preferences.licenseCategories.length > 0 ||
-            preferences.topics.length > 0 ||
-            preferences.learningCategories.length > 0,
+        preferences.courseStage ||
+        preferences.licenseCategories.length > 0 ||
+        preferences.topics.length > 0 ||
+        preferences.learningCategories.length > 0,
     );
 };
 
@@ -622,9 +622,10 @@ export const getLearnerJourneyProfile = (
             {
                 label: 'Cel',
                 value: `Prawo jazdy kat. ${preferredCategory}`,
-                description: preferences.licenseCategories.length > 0
-                    ? 'kategoria zapisana w preferencjach'
-                    : 'domyślny scenariusz startowy Drively',
+                description:
+                    preferences.licenseCategories.length > 0
+                        ? 'kategoria zapisana w preferencjach'
+                        : 'domyślny scenariusz startowy Drively',
             },
             {
                 label: 'Etap',
@@ -681,8 +682,8 @@ const hasBasicLearnerPreferences = (
 ): boolean => {
     return Boolean(
         preferences.city &&
-            preferences.courseStage &&
-            preferences.licenseCategories.length > 0,
+        preferences.courseStage &&
+        preferences.licenseCategories.length > 0,
     );
 };
 

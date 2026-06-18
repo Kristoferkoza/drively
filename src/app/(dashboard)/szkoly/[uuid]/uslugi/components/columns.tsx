@@ -75,7 +75,8 @@ export const getServiceColumns = ({
             <div className="space-y-1 text-sm">
                 <div>
                     <span className="font-bold">Z kursem:</span>{' '}
-                    {formatMoney(service.courseAddonPrice)} / {service.unitLabel}
+                    {formatMoney(service.courseAddonPrice)} /{' '}
+                    {service.unitLabel}
                 </div>
                 <div>
                     <span className="font-bold">Osobno:</span>{' '}

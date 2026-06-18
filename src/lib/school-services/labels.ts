@@ -23,16 +23,15 @@ export const SCHOOL_SERVICE_TYPE_OPTIONS: ServiceOption<SchoolServiceType>[] = [
     { value: 'OTHER', label: 'Inna usługa' },
 ];
 
-export const SCHOOL_SERVICE_FULFILLMENT_OPTIONS: ServiceOption<
-    SchoolServiceFulfillmentType
->[] = [
-    { value: 'MANUAL_FULFILLMENT', label: 'Ręczna realizacja' },
-    { value: 'DRIVING_HOUR_BALANCE', label: 'Saldo godzin jazdy' },
-    { value: 'SCHEDULED_APPOINTMENT', label: 'Umówiony termin' },
-    { value: 'RENTAL_RESERVATION', label: 'Rezerwacja wypożyczenia' },
-    { value: 'DOCUMENT_SERVICE', label: 'Obsługa dokumentu' },
-    { value: 'NONE', label: 'Bez realizacji' },
-];
+export const SCHOOL_SERVICE_FULFILLMENT_OPTIONS: ServiceOption<SchoolServiceFulfillmentType>[] =
+    [
+        { value: 'MANUAL_FULFILLMENT', label: 'Ręczna realizacja' },
+        { value: 'DRIVING_HOUR_BALANCE', label: 'Saldo godzin jazdy' },
+        { value: 'SCHEDULED_APPOINTMENT', label: 'Umówiony termin' },
+        { value: 'RENTAL_RESERVATION', label: 'Rezerwacja wypożyczenia' },
+        { value: 'DOCUMENT_SERVICE', label: 'Obsługa dokumentu' },
+        { value: 'NONE', label: 'Bez realizacji' },
+    ];
 
 const getOptionLabel = <TValue extends string>(
     options: ServiceOption<TValue>[],

@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 import { ArrowRight, type LucideIcon } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 

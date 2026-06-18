@@ -59,7 +59,7 @@ const ServiceDiscountRulesFields = ({
     });
 
     return (
-        <div className="space-y-2 rounded-lg bg-muted/30 p-3">
+        <div className="bg-muted/30 space-y-2 rounded-lg p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <p className="text-sm font-bold">{title}</p>
@@ -92,7 +92,9 @@ const ServiceDiscountRulesFields = ({
                         >
                             <InputFormField
                                 control={form.control}
-                                name={`${fieldName}.${index}.minQuantity` as const}
+                                name={
+                                    `${fieldName}.${index}.minQuantity` as const
+                                }
                                 label="Od ilości"
                                 showLabel={false}
                                 type="number"
@@ -103,7 +105,9 @@ const ServiceDiscountRulesFields = ({
                             />
                             <InputFormField
                                 control={form.control}
-                                name={`${fieldName}.${index}.unitPrice` as const}
+                                name={
+                                    `${fieldName}.${index}.unitPrice` as const
+                                }
                                 label="Cena jednostkowa"
                                 showLabel={false}
                                 type="number"

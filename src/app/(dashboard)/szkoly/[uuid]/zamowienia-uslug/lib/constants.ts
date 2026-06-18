@@ -1,5 +1,5 @@
-import type { BadgeVariant } from '@/components/ui/badge';
 import type { SelectOption } from '@/components/select';
+import type { BadgeVariant } from '@/components/ui/badge';
 
 import {
     SCHOOL_SERVICE_FULFILLMENT_OPTIONS,

@@ -52,7 +52,9 @@ export const CoursePricingSection = ({
         if (!selectedCourseMode) return null;
 
         const candidateCourses = resolvedInitialCategory
-            ? courses.filter((course) => course.category === resolvedInitialCategory)
+            ? courses.filter(
+                  (course) => course.category === resolvedInitialCategory,
+              )
             : courses;
 
         return (

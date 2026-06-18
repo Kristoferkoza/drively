@@ -38,7 +38,9 @@ export const SchoolStandaloneServicesCard = ({
     const selectedServices = useMemo(
         () =>
             services
-                .filter((service) => selectedServiceUuids.includes(service.uuid))
+                .filter((service) =>
+                    selectedServiceUuids.includes(service.uuid),
+                )
                 .map((service) =>
                     getStandaloneServiceSummary(
                         service,
@@ -127,7 +129,9 @@ export const SchoolStandaloneServicesCard = ({
                     })}
                 </div>
 
-                <StandaloneServicesSummary selectedServices={selectedServices} />
+                <StandaloneServicesSummary
+                    selectedServices={selectedServices}
+                />
             </CardContent>
         </Card>
     );

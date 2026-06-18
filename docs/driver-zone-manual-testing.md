@@ -13,8 +13,8 @@ pnpm build
 ```
 
 - Prepare two browser sessions:
-  - a regular authenticated learner,
-  - a staff account with Driver Zone moderation access.
+    - a regular authenticated learner,
+    - a staff account with Driver Zone moderation access.
 
 ## 1. Hub and learner journey
 
@@ -22,19 +22,19 @@ pnpm build
 
 1. Open `/strefa-kierowcy`.
 2. Confirm that the hub renders:
-   - the personalized `Droga do prawa jazdy` preview,
-   - the main content cards,
-   - thematic topic cards,
-   - legal alerts,
-   - featured posts.
+    - the personalized `Droga do prawa jazdy` preview,
+    - the main content cards,
+    - thematic topic cards,
+    - legal alerts,
+    - featured posts.
 3. Confirm that the preview links to `/strefa-kierowcy/droga-do-prawa-jazdy`.
 4. Open `/strefa-kierowcy/droga-do-prawa-jazdy`.
 5. Confirm that the page renders:
-   - metrics,
-   - status panel,
-   - learner journey checklist,
-   - primary actions,
-   - all step cards.
+    - metrics,
+    - status panel,
+    - learner journey checklist,
+    - primary actions,
+    - all step cards.
 6. Change preferences on `/strefa-kierowcy/preferencje` and return to the hub.
 7. Confirm that the hub preview and the full journey page use the updated city, license category and course stage.
 8. Confirm that every CTA from the journey points to an existing route and does not show a 404.
@@ -114,12 +114,12 @@ pnpm build
 
 1. Open `/strefa-kierowcy/moje-zgloszenia` as a regular user.
 2. Confirm that material and job-offer submissions show:
-   - type,
-   - status,
-   - submission date,
-   - rejection reason when present,
-   - moderator note when present,
-   - status-history timeline.
+    - type,
+    - status,
+    - submission date,
+    - rejection reason when present,
+    - moderator note when present,
+    - status-history timeline.
 3. For a rejected job offer, confirm that the renew action is available when the backend allows it.
 
 ### Acceptance criteria
@@ -135,12 +135,12 @@ pnpm build
 4. Open `/strefa-kierowcy/kariera-kierowcy`.
 5. Open `/strefa-kierowcy/narzedzia`.
 6. Test each local tool:
-   - cost calculator,
-   - learner checklist,
-   - readiness simulation,
-   - theory study planner,
-   - pre-exam driving plan,
-   - instructor-question generator.
+    - cost calculator,
+    - learner checklist,
+    - readiness simulation,
+    - theory study planner,
+    - pre-exam driving plan,
+    - instructor-question generator.
 7. Open `/strefa-kierowcy/po-zdaniu/przypomnienia` and create, update and delete a reminder.
 
 ### Acceptance criteria

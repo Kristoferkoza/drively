@@ -29,10 +29,8 @@ export default async function DashboardPage() {
         getMyCourses(),
         getTheoryLicenseCategories(),
     ]);
-    const licenseCategoryCode = resolveTheoryLicenseCategoryCodeFromSearchParams(
-        {},
-        licenseCategories,
-    );
+    const licenseCategoryCode =
+        resolveTheoryLicenseCategoryCodeFromSearchParams({}, licenseCategories);
     const theorySummary = await getTheorySummary(licenseCategoryCode);
     const dashboard = buildHomeDashboardData({ courses, theorySummary });
 

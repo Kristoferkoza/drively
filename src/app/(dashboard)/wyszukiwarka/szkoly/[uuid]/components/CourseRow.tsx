@@ -11,8 +11,8 @@ import {
 } from '@/components/ui/tooltip';
 
 import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
-import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { cn } from '@/lib/cn';
+import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { Course } from '../lib/schemas';
@@ -123,7 +123,7 @@ export const CourseRow = ({ course, isSelected, onSelect }: CourseRowProps) => {
                         size="sm"
                         iconTone="primary"
                         className={cn(
-                            'mt-1 justify-end text-primary',
+                            'text-primary mt-1 justify-end',
                             !isSelected && 'sr-only',
                         )}
                         textClassName="text-xs font-bold"

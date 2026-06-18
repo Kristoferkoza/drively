@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 import { ArrowRight, BookOpenCheck } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { BgIcon } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -70,7 +70,7 @@ export const AfterPassingMaterialsSections = () => (
                                 key={title}
                                 asChild
                                 variant="outline"
-                                className="relative z-20 h-auto justify-start whitespace-normal p-4 text-left"
+                                className="relative z-20 h-auto justify-start p-4 text-left whitespace-normal"
                             >
                                 <Link href={href}>
                                     <IconText

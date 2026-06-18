@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
 
-import { IconText } from '@/components/IconText';
 import { BgIcon } from '@/components/BgIcon';
+import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type { DriverZoneSectionDefinition } from '../lib/utils';

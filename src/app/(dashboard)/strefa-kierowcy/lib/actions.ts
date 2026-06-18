@@ -28,18 +28,14 @@ import {
     resolveDriverZoneReports as resolveDriverZoneReportsAction,
     resolveDriverZoneSubmission as resolveDriverZoneSubmissionAction,
 } from './actions/moderation';
-import {
-    updateDriverZoneUserPreferences as updateDriverZoneUserPreferencesAction,
-} from './actions/preferences';
+import { updateDriverZoneUserPreferences as updateDriverZoneUserPreferencesAction } from './actions/preferences';
 import {
     completeReminder as completeReminderAction,
     createReminder as createReminderAction,
     deleteReminder as deleteReminderAction,
     toggleReminder as toggleReminderAction,
 } from './actions/reminders';
-import {
-    reportDriverZoneContent as reportDriverZoneContentAction,
-} from './actions/reports';
+import { reportDriverZoneContent as reportDriverZoneContentAction } from './actions/reports';
 import {
     renewJobOffer as renewJobOfferAction,
     submitEducationalMaterial as submitEducationalMaterialAction,

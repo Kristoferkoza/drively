@@ -1,9 +1,4 @@
-import {
-    CarFront,
-    ShieldCheck,
-    Wrench,
-    type LucideIcon,
-} from 'lucide-react';
+import { CarFront, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 
 import { appendQueryString, driverZoneRoutes } from '@/lib/routes';
 

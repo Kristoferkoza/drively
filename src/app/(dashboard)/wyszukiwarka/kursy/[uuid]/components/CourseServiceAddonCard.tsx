@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
+
 import {
     getCourseServiceAddonUnitPrice,
     isCourseServiceAddonQuantitySelectable,
@@ -95,7 +96,7 @@ export const CourseServiceAddonCard = ({
     return (
         <div
             className={cn(
-                'rounded-2xl p-4 transition border ',
+                'rounded-2xl border p-4 transition',
                 isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50 hover:bg-muted/30',
@@ -118,7 +119,6 @@ export const CourseServiceAddonCard = ({
                             )}
                         </div>
 
-
                         {isQuantitySelectable && (
                             <p className="text-muted-foreground text-xs">
                                 Od {addon.minQuantity} do {addon.maxQuantity}{' '}
@@ -131,7 +131,7 @@ export const CourseServiceAddonCard = ({
                         <span
                             className={
                                 isFree
-                                    ? 'text-green-600 font-bold whitespace-nowrap'
+                                    ? 'font-bold whitespace-nowrap text-green-600'
                                     : 'text-primary font-bold whitespace-nowrap'
                             }
                         >

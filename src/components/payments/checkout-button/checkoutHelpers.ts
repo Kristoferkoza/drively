@@ -50,7 +50,8 @@ export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
     if (sourceType === 'driver_zone_material')
         return MATERIAL_CHECKOUT_CONSENTS;
 
-    if (sourceType === 'school_service') return SCHOOL_SERVICE_CHECKOUT_CONSENTS;
+    if (sourceType === 'school_service')
+        return SCHOOL_SERVICE_CHECKOUT_CONSENTS;
 
     return SUBSCRIPTION_CHECKOUT_CONSENTS;
 };

@@ -8,8 +8,8 @@ import {
 } from '../../../lib/course-service-addon-selection';
 import { getSelectedCourseTheoryOption } from '../../../lib/course-theory-selection';
 import {
-    getCoursePrice,
     getCoursePracticeHours,
+    getCoursePrice,
     getCourseTheoryHours,
 } from '../../../lib/course-variant-selection';
 import type { CourseVariant, SchoolCourse } from '../../../lib/schemas';
@@ -63,9 +63,7 @@ export const useCourseCheckoutSelection = ({
         );
 
         return (
-            coursePrice +
-            selectedTheoryOption.priceDelta +
-            serviceAddonsTotal
+            coursePrice + selectedTheoryOption.priceDelta + serviceAddonsTotal
         );
     }, [coursePrice, selectedServiceAddonDetails, selectedTheoryOption]);
 

@@ -61,10 +61,7 @@ const getCourseOfferVariantsInput = (
         uuid: getOptionalStringValue(formData, `variants.${index}.uuid`),
         variantType: getStringValue(formData, `variants.${index}.variantType`),
         name: getStringValue(formData, `variants.${index}.name`),
-        description: getStringValue(
-            formData,
-            `variants.${index}.description`,
-        ),
+        description: getStringValue(formData, `variants.${index}.description`),
         price: getStringValue(formData, `variants.${index}.price`),
         theoryHours: getStringValue(formData, `variants.${index}.theoryHours`),
         practiceHours: getStringValue(

@@ -38,17 +38,17 @@ export async function markNotificationAsReadAction(
 }
 
 export async function markAllNotificationsAsReadAction(): Promise<NotificationActionState> {
-        return runMutationAction({
-            mutate: markAllNotificationsAsReadService,
-            revalidate: () => NOTIFICATION_PATHS,
-            success: (result) => ({
-                success: true,
-                message:
-                    'Wszystkie powiadomienia zostały oznaczone jako przeczytane.',
-                unreadCount: result.unreadCount,
-            }),
-            errorMessage:
-                'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
-            logLabel: 'markAllNotificationsAsReadAction',
-        });
+    return runMutationAction({
+        mutate: markAllNotificationsAsReadService,
+        revalidate: () => NOTIFICATION_PATHS,
+        success: (result) => ({
+            success: true,
+            message:
+                'Wszystkie powiadomienia zostały oznaczone jako przeczytane.',
+            unreadCount: result.unreadCount,
+        }),
+        errorMessage:
+            'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
+        logLabel: 'markAllNotificationsAsReadAction',
+    });
 }

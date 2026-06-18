@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+
 import { BookOpen, CreditCard, Sparkles } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -7,6 +8,7 @@ import {
     getPremiumPrices,
     getTheoryPrices,
 } from '@/components/payments/subscription-plans/planHelpers';
+
 import { getPaymentAccessSummary, getPaymentProducts } from '@/lib/payments';
 import { paymentPricingSectionIds } from '@/lib/routes';
 

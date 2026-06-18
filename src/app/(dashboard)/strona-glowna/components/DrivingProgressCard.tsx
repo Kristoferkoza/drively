@@ -41,7 +41,7 @@ export const DrivingProgressCard = ({
 
                     <div className="space-y-1">
                         <h3 className="text-xl font-bold">Jazdy praktyczne</h3>
-                        <p className="wrap-break-word text-sm text-gray-600">
+                        <p className="text-sm wrap-break-word text-gray-600">
                             {hasCourse
                                 ? courseTitle
                                 : 'Nie masz jeszcze aktywnego kursu.'}
@@ -70,7 +70,7 @@ export const DrivingProgressCard = ({
                                 <Badge
                                     variant="pending"
                                     showIcon={false}
-                                    className="max-w-full whitespace-normal text-left leading-snug"
+                                    className="max-w-full text-left leading-snug whitespace-normal"
                                 >
                                     <CalendarClock
                                         className="size-3 shrink-0"

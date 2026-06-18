@@ -81,10 +81,7 @@ const getPlanHighlights = (price: PaymentPrice) => {
         return ['Pełny dostęp do teorii', 'Spokojny zapas na cały kurs'];
     }
     if (price.code.endsWith('yearly')) {
-        return [
-            'Pełny dostęp do teorii',
-            'Najlepszy koszt w dłuższym okresie',
-        ];
+        return ['Pełny dostęp do teorii', 'Najlepszy koszt w dłuższym okresie'];
     }
 
     return ['Pełny dostęp do teorii'];
@@ -103,7 +100,8 @@ const getMonthlyEquivalent = (price: PaymentPrice) => {
 const getPlanGridClassName = (plansCount: number) => {
     if (plansCount <= 1) return 'mx-auto max-w-md';
     if (plansCount === 2) return 'mx-auto max-w-3xl md:grid-cols-2';
-    if (plansCount === 3) return 'mx-auto max-w-5xl md:grid-cols-2 xl:grid-cols-3';
+    if (plansCount === 3)
+        return 'mx-auto max-w-5xl md:grid-cols-2 xl:grid-cols-3';
 
     return 'md:grid-cols-2 xl:grid-cols-4';
 };
@@ -263,9 +261,9 @@ export const PlanCheckoutSelector = ({
                             className={cn(
                                 'group relative flex cursor-pointer flex-col gap-4 rounded-xl border p-4 text-left transition',
                                 'hover:border-primary/70 hover:bg-primary/5',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
+                                'focus-visible:ring-primary/30 focus-visible:ring-2 focus-visible:outline-none',
                                 isSelected &&
-                                    'border-primary bg-primary/5 shadow-sm ring-2 ring-primary/15',
+                                    'border-primary bg-primary/5 ring-primary/15 shadow-sm ring-2',
                             )}
                         >
                             <div className="flex items-start justify-between gap-3">
@@ -282,7 +280,7 @@ export const PlanCheckoutSelector = ({
                                         'mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border transition',
                                         isSelected
                                             ? 'border-primary bg-primary text-white'
-                                            : 'border-input bg-background text-transparent group-hover:border-primary/70',
+                                            : 'border-input bg-background group-hover:border-primary/70 text-transparent',
                                     )}
                                     aria-hidden="true"
                                 >
@@ -329,7 +327,7 @@ export const PlanCheckoutSelector = ({
 
             <div
                 className={cn(
-                    'grid w-full gap-4 rounded-xl border bg-muted/20 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]',
+                    'bg-muted/20 grid w-full gap-4 rounded-xl border p-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]',
                     getCheckoutPanelClassName(prices.length),
                 )}
             >
@@ -345,8 +343,8 @@ export const PlanCheckoutSelector = ({
                             </p>
                             <p className="text-muted-foreground text-sm">
                                 W następnym kroku bezpiecznie przejdziesz do
-                                płatności. Kod promocyjny możesz sprawdzić
-                                przed zakupem.
+                                płatności. Kod promocyjny możesz sprawdzić przed
+                                zakupem.
                             </p>
                         </div>
                     ) : (

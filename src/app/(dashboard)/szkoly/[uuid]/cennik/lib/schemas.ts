@@ -85,6 +85,8 @@ export const courseOfferFormSchema = z
 
 export type CourseOfferVariant = z.infer<typeof courseOfferVariantSchema>;
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
-export type CourseOfferFormVariant = z.output<typeof courseOfferFormVariantSchema>;
+export type CourseOfferFormVariant = z.output<
+    typeof courseOfferFormVariantSchema
+>;
 export type CourseOfferFormInput = z.input<typeof courseOfferFormSchema>;
 export type CourseOfferFormData = z.output<typeof courseOfferFormSchema>;

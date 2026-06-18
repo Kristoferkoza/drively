@@ -16,14 +16,14 @@ import { driverZoneRoutes } from '@/lib/routes';
 import { DriverZoneFeaturedSection } from './components/DriverZoneFeaturedSection';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
+import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
+import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { DriverZoneLearnerJourneyPreview } from './components/learner-journey/DriverZoneLearnerJourneyPreview';
 import {
     getLearnerJourneyChecklist,
     getLearnerJourneyChecklistSummary,
     getLearnerJourneyProfile,
 } from './components/learner-journey/learnerJourneyData';
-import { DriverZoneModerationInfo } from './components/DriverZoneModerationInfo';
-import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { getDriverZonePosts, getDriverZoneUserPreferences } from './lib/api';
 import { DRIVER_ZONE_SECTIONS, DRIVER_ZONE_TOPICS } from './lib/utils';
 

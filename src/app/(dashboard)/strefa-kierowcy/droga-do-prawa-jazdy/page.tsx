@@ -12,8 +12,8 @@ import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 import { DriverZoneModerationInfo } from '../components/DriverZoneModerationInfo';
 import { LearnerJourneyChecklistPanel } from '../components/learner-journey/LearnerJourneyChecklistPanel';
 import { LearnerJourneyMetricGrid } from '../components/learner-journey/LearnerJourneyMetricGrid';
-import { LearnerJourneyStepCard } from '../components/learner-journey/LearnerJourneyStepCard';
 import { LearnerJourneyStatusPanel } from '../components/learner-journey/LearnerJourneyStatusPanel';
+import { LearnerJourneyStepCard } from '../components/learner-journey/LearnerJourneyStepCard';
 import {
     getLearnerJourneyChecklist,
     getLearnerJourneyChecklistSummary,
@@ -83,8 +83,8 @@ export default async function LearnerJourneyPage() {
                         Jak korzystać z planu
                     </p>
                     <h2 className="text-xl font-bold">
-                        Najpierw decyzja i formalności, potem szkoła,
-                        praktyka oraz egzamin
+                        Najpierw decyzja i formalności, potem szkoła, praktyka
+                        oraz egzamin
                     </h2>
                 </CardHeader>
                 <CardContent className="space-y-4">

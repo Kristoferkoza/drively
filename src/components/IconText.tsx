@@ -2,11 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 
-import {
-    BgIcon,
-    type BgIconColor,
-    type BgIconSize,
-} from '@/components/BgIcon';
+import { BgIcon, type BgIconColor, type BgIconSize } from '@/components/BgIcon';
 
 import { cn } from '@/lib/cn';
 

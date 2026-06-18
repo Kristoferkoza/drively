@@ -17,8 +17,9 @@ export const JobOfferPreferencesSection = ({
     selectedValues,
     interestedInJobOffers,
 }: JobOfferPreferencesSectionProps) => {
-    const [selectedJobOfferTypes, setSelectedJobOfferTypes] =
-        useState<string[]>(interestedInJobOffers ? selectedValues : []);
+    const [selectedJobOfferTypes, setSelectedJobOfferTypes] = useState<
+        string[]
+    >(interestedInJobOffers ? selectedValues : []);
     const [isNotInterested, setIsNotInterested] = useState(
         !interestedInJobOffers,
     );
@@ -57,7 +58,9 @@ export const JobOfferPreferencesSection = ({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {options.map((option) => {
                     const id = `jobOfferTypes-${option.value}`;
-                    const checked = selectedJobOfferTypes.includes(option.value);
+                    const checked = selectedJobOfferTypes.includes(
+                        option.value,
+                    );
 
                     return (
                         <Label

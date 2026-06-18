@@ -22,7 +22,6 @@ const getStorageKey = (courseUuid: string) =>
 const parseOptionalUuid = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value : null;
 
-
 const parseOptionalTheoryMode = (value: unknown): CourseTheoryMode | null => {
     if (value === 'ONLINE' || value === 'ON_SITE' || value === 'NONE') {
         return value;
@@ -79,7 +78,9 @@ export const parseCourseCheckoutDraft = (
             selectedInstructorUuid: parseOptionalUuid(
                 rawDraft.selectedInstructorUuid,
             ),
-            selectedVariantUuid: parseOptionalUuid(rawDraft.selectedVariantUuid),
+            selectedVariantUuid: parseOptionalUuid(
+                rawDraft.selectedVariantUuid,
+            ),
             selectedServiceAddons: parseSelection<SelectedCourseServiceAddon>(
                 rawDraft.selectedServiceAddons,
             ),

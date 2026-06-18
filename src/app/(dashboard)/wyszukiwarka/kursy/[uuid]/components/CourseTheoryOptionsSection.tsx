@@ -7,8 +7,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { cn } from '@/lib/cn';
+import type { CourseTheoryMode } from '@/lib/course-theory-options';
 
 import {
     formatCourseTheoryPriceDelta,
@@ -61,7 +61,7 @@ export const CourseTheoryOptionsSection = ({
                                     ? 'bg-muted/30 hover:bg-muted/60'
                                     : 'bg-muted/25 text-muted-foreground opacity-80',
                                 isSelected &&
-                                    'bg-primary/10 ring-primary ring-2 hover:bg-primary/10',
+                                    'bg-primary/10 ring-primary hover:bg-primary/10 ring-2',
                             )}
                         >
                             <div className="flex items-center justify-between gap-4">
@@ -95,7 +95,9 @@ export const CourseTheoryOptionsSection = ({
 
                     return (
                         <Tooltip key={option.mode}>
-                            <TooltipTrigger asChild>{optionButton}</TooltipTrigger>
+                            <TooltipTrigger asChild>
+                                {optionButton}
+                            </TooltipTrigger>
                             <TooltipContent>
                                 <p className="max-w-xs">
                                     {option.unavailableReason}

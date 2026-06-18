@@ -19,11 +19,10 @@ export type StarRatingValue = (typeof STAR_RATING_VALUES)[number];
 
 type RadioGroupProps = ComponentPropsWithRef<typeof RadioGroup>;
 
-interface StarRatingInputProps
-    extends Omit<
-        RadioGroupProps,
-        'children' | 'disabled' | 'onBlur' | 'onChange' | 'onValueChange' | 'value'
-    > {
+interface StarRatingInputProps extends Omit<
+    RadioGroupProps,
+    'children' | 'disabled' | 'onBlur' | 'onChange' | 'onValueChange' | 'value'
+> {
     value: number | null;
     name?: string;
     disabled?: boolean;
@@ -118,7 +117,7 @@ export function StarRatingInput({
                         hideIndicator
                         aria-label={getRatingLabel(rating, isSelected)}
                         className={cn(
-                            'h-auto w-auto rounded-sm border-0 bg-transparent p-1 shadow-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none data-[state=checked]:bg-transparent',
+                            'focus-visible:ring-ring/30 h-auto w-auto rounded-sm border-0 bg-transparent p-1 shadow-none transition-colors focus-visible:ring-2 focus-visible:outline-none data-[state=checked]:bg-transparent',
                             disabled
                                 ? 'cursor-not-allowed opacity-60'
                                 : 'cursor-pointer',

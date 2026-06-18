@@ -6,13 +6,13 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
+import type { SelectedCourseServiceAddonDetails } from '../../lib/course-service-addon-selection';
 import { formatCourseTheoryPriceDelta } from '../../lib/course-theory-selection';
 import {
     getCoursePracticeHours,
     getCoursePrice,
     getCourseTheoryHours,
 } from '../../lib/course-variant-selection';
-import type { SelectedCourseServiceAddonDetails } from '../../lib/course-service-addon-selection';
 import type {
     CourseTheoryOption,
     CourseVariant,
@@ -83,7 +83,6 @@ export const OrderSummaryCard = ({
                         </p>
                     )}
 
-
                     <div className="flex justify-between gap-4 text-sm">
                         <span className="text-muted-foreground">
                             {selectedTheoryOption.name}
@@ -91,7 +90,7 @@ export const OrderSummaryCard = ({
                         <b
                             className={
                                 selectedTheoryOption.priceDelta === 0
-                                    ? 'text-green-600 whitespace-nowrap'
+                                    ? 'whitespace-nowrap text-green-600'
                                     : 'whitespace-nowrap'
                             }
                         >
@@ -116,7 +115,7 @@ export const OrderSummaryCard = ({
                                 <b
                                     className={
                                         totalPrice === 0
-                                            ? 'text-green-600 whitespace-nowrap'
+                                            ? 'whitespace-nowrap text-green-600'
                                             : 'whitespace-nowrap'
                                     }
                                 >

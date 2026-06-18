@@ -49,7 +49,7 @@ export const LearnerJourneyStatusPanel = ({
                         {profile.statusItems.map((item) => (
                             <div
                                 key={item.label}
-                                className="rounded-xl border bg-background/80 p-4"
+                                className="bg-background/80 rounded-xl border p-4"
                             >
                                 <p className="text-muted-foreground text-xs">
                                     {item.label}

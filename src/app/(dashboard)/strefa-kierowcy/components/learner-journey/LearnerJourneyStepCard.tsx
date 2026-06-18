@@ -82,10 +82,7 @@ export const LearnerJourneyStepCard = ({
                             </p>
                         </div>
                     </div>
-                    <Badge
-                        variant={statusMeta.badgeVariant}
-                        icon={StatusIcon}
-                    >
+                    <Badge variant={statusMeta.badgeVariant} icon={StatusIcon}>
                         {statusMeta.label}
                     </Badge>
                 </div>

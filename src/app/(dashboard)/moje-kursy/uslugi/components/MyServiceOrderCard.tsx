@@ -124,7 +124,10 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
 
             <div className="grid gap-3 border-t pt-4 text-sm md:grid-cols-2">
                 <IconText icon={Banknote} className="gap-2">
-                    Kwota: <span className="font-bold">{formatMoney(order.totalAmount)}</span>
+                    Kwota:{' '}
+                    <span className="font-bold">
+                        {formatMoney(order.totalAmount)}
+                    </span>
                 </IconText>
                 <IconText icon={CalendarClock} className="gap-2">
                     Zakup: {formatDateTime(order.paidAt ?? order.createdAt)}
@@ -139,7 +142,10 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
 
             {order.fulfillmentNote ? (
                 <div className="bg-muted/40 rounded-md p-3 text-sm">
-                    <IconText icon={ClipboardList} className="mb-1 gap-2 font-bold">
+                    <IconText
+                        icon={ClipboardList}
+                        className="mb-1 gap-2 font-bold"
+                    >
                         Notatka realizacji
                     </IconText>
                     <p className="text-muted-foreground">

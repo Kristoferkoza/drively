@@ -5,8 +5,8 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
-import { formatCourseTheoryPriceDelta } from '../lib/course-theory-selection';
 import type { SelectedCourseServiceAddonDetails } from '../lib/course-service-addon-selection';
+import { formatCourseTheoryPriceDelta } from '../lib/course-theory-selection';
 import type { CourseTheoryOption, CourseVariant } from '../lib/schemas';
 
 export const EnrollmentSummaryCard = ({
@@ -56,7 +56,7 @@ export const EnrollmentSummaryCard = ({
                     <span
                         className={
                             selectedTheoryOption.priceDelta === 0
-                                ? 'text-green-600 whitespace-nowrap'
+                                ? 'whitespace-nowrap text-green-600'
                                 : 'whitespace-nowrap'
                         }
                     >
@@ -81,7 +81,7 @@ export const EnrollmentSummaryCard = ({
                             <span
                                 className={
                                     totalPrice === 0
-                                        ? 'text-green-600 whitespace-nowrap'
+                                        ? 'whitespace-nowrap text-green-600'
                                         : 'whitespace-nowrap'
                                 }
                             >

@@ -28,7 +28,8 @@ export const getSchoolServiceDefaultFormValues = (
     minQuantity: service?.minQuantity ?? 1,
     maxQuantity: service?.maxQuantity ?? 1,
     courseAddonDiscountRules:
-        service?.courseAddonDiscountRules.map(toSchoolServiceDiscountRule) ?? [],
+        service?.courseAddonDiscountRules.map(toSchoolServiceDiscountRule) ??
+        [],
     standaloneDiscountRules:
         service?.standaloneDiscountRules.map(toSchoolServiceDiscountRule) ?? [],
     availableAsCourseAddon: service?.availableAsCourseAddon ?? false,

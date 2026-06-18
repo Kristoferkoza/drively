@@ -15,9 +15,7 @@ export const paymentRoutes = {
     account: routePath('/profil/platnosci'),
 } as const;
 
-const getPaymentPricingSectionId = (
-    section: PaymentPricingSection,
-): string => {
+const getPaymentPricingSectionId = (section: PaymentPricingSection): string => {
     if (section === 'theory') return paymentPricingSectionIds.theory;
 
     return paymentPricingSectionIds.premium;

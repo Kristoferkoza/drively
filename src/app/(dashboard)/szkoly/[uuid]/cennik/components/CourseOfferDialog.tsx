@@ -85,8 +85,8 @@ export const CourseOfferDialog = ({
                     </DialogTitle>
                     <DialogDescription>
                         Uzupełnij kategorię, cenę bazową, liczbę godzin oraz
-                        warianty widoczne w publicznej wyszukiwarce. Dodatki
-                        do kursu skonfigurujesz w katalogu usług szkoły.
+                        warianty widoczne w publicznej wyszukiwarce. Dodatki do
+                        kursu skonfigurujesz w katalogu usług szkoły.
                     </DialogDescription>
                 </DialogHeader>
 

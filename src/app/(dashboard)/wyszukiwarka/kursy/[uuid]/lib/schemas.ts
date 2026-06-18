@@ -6,13 +6,12 @@ import {
 } from '@/lib/category';
 import { COURSE_THEORY_MODES } from '@/lib/course-theory-options';
 import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
+import { createRawSchema } from '@/lib/schemas/transforms';
 import {
     schoolServiceDiscountRuleSchema,
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
-import { createRawSchema } from '@/lib/schemas/transforms';
-
 
 const courseTheoryOptionSchema = z.object({
     uuid: z.uuid().optional().nullable(),
@@ -34,7 +33,6 @@ const courseVariantSchema = z.object({
     isDefault: z.boolean().optional().default(false),
     acceptsEnrollments: z.boolean().optional().default(true),
 });
-
 
 const courseServiceAddonSchema = z.object({
     uuid: z.uuid(),

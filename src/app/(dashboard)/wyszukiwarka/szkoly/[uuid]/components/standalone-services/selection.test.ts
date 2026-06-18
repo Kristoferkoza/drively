@@ -72,18 +72,15 @@ describe('getNormalizedStandaloneServiceQuantity', () => {
 
 describe('getStandaloneServiceSummary', () => {
     it('calculates totals with quantity discounts', () => {
-        assert.deepEqual(
-            getStandaloneServiceSummary(createService(), 10),
-            {
-                service: createService(),
-                quantity: 10,
-                unitPrice: 18_000,
-                regularUnitPrice: 18_000,
-                totalPrice: 180_000,
-                hasStudentPrice: false,
-                hasQuantityDiscount: true,
-            },
-        );
+        assert.deepEqual(getStandaloneServiceSummary(createService(), 10), {
+            service: createService(),
+            quantity: 10,
+            unitPrice: 18_000,
+            regularUnitPrice: 18_000,
+            totalPrice: 180_000,
+            hasStudentPrice: false,
+            hasQuantityDiscount: true,
+        });
     });
 
     it('uses student pricing when returned by the backend', () => {

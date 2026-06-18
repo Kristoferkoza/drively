@@ -65,7 +65,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                         </div>
                     </div>
 
-                    <div className="rounded-xl border bg-background/70 p-4">
+                    <div className="bg-background/70 rounded-xl border p-4">
                         <p className="text-muted-foreground text-xs">
                             Aktualny etap
                         </p>
@@ -87,21 +87,23 @@ export const DriverZoneLearnerJourneyPreview = ({
                                 />
                             </Link>
                         </Button>
-                        {profile.recommendedActions.slice(0, 2).map(
-                            (action) => (
+                        {profile.recommendedActions
+                            .slice(0, 2)
+                            .map((action) => (
                                 <Button
                                     key={action.href}
                                     asChild
                                     variant="outline"
                                 >
-                                    <Link href={action.href}>{action.label}</Link>
+                                    <Link href={action.href}>
+                                        {action.label}
+                                    </Link>
                                 </Button>
-                            ),
-                        )}
+                            ))}
                     </div>
                 </div>
 
-                <div className="space-y-4 rounded-xl border bg-background/70 p-4">
+                <div className="bg-background/70 space-y-4 rounded-xl border p-4">
                     <IconText
                         icon={PlannerIcon}
                         showBackground
@@ -111,7 +113,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                         <h3 className="font-bold">Najbliższe działania</h3>
                     </IconText>
 
-                    <div className="rounded-lg border bg-muted/40 p-3">
+                    <div className="bg-muted/40 rounded-lg border p-3">
                         <p className="text-muted-foreground text-xs">
                             Następny punkt checklisty
                         </p>

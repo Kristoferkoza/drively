@@ -6,10 +6,7 @@ import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
-import {
-    StarRatingInput,
-    type StarRatingValue,
-} from './StarRatingInput';
+import { StarRatingInput, type StarRatingValue } from './StarRatingInput';
 
 interface RatingStarsFilterProps {
     value: string;

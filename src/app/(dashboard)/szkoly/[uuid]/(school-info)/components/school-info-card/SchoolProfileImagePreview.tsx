@@ -20,11 +20,7 @@ export const SchoolProfileImagePreview = ({
     if (!imageUrl) {
         return (
             <div className="flex min-h-32 items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 p-4 text-center">
-                <IconText
-                    icon={ImageIcon}
-                    align="start"
-                    iconClassName="size-4"
-                >
+                <IconText icon={ImageIcon} align="start" iconClassName="size-4">
                     <span className="text-muted-foreground text-sm">
                         Brak zdjęcia profilu publicznego. Dodaj je w
                         ustawieniach, żeby wyróżnić szkołę w wyszukiwarce.

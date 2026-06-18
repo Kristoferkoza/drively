@@ -41,7 +41,9 @@ export const getLessonSourceKey = (lesson?: DrivingLesson): string => {
         );
     }
     if (lesson?.courseEnrollmentUuid) {
-        return buildCourseEnrollmentLessonSourceKey(lesson.courseEnrollmentUuid);
+        return buildCourseEnrollmentLessonSourceKey(
+            lesson.courseEnrollmentUuid,
+        );
     }
     return '';
 };

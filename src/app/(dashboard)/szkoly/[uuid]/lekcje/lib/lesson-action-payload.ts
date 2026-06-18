@@ -1,5 +1,6 @@
 import type { ValidationResult } from '@/lib/actions';
 
+import { parseLessonSourceKey } from './lesson-source';
 import {
     buildLessonDateTimeRange,
     cancelLessonSchema,
@@ -7,7 +8,6 @@ import {
     type CancelLessonInput,
     type LessonScheduleFormData,
 } from './schemas';
-import { parseLessonSourceKey } from './lesson-source';
 
 interface LessonPayload {
     enrollmentUuid?: string;

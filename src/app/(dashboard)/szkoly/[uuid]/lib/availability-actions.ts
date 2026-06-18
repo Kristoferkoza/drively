@@ -37,8 +37,8 @@ const updateSchoolAvailabilityMutation = createAvailabilityAction({
     logLabel: 'updateSchoolAvailabilityAction',
 });
 
-const updateSchoolAvailabilityDateExceptionsMutation =
-    createAvailabilityAction({
+const updateSchoolAvailabilityDateExceptionsMutation = createAvailabilityAction(
+    {
         parse: getDateExceptionsAvailabilityInput,
         getEndpoint: (schoolUuid) =>
             schoolsApiPaths.membershipAvailability.format({ schoolUuid }),
@@ -46,7 +46,8 @@ const updateSchoolAvailabilityDateExceptionsMutation =
         fallbackErrorMessage:
             'Nie udało się zapisać wyjątków dostępności szkoły.',
         logLabel: 'updateSchoolAvailabilityDateExceptionsAction',
-    });
+    },
+);
 
 export const updateMyAvailabilityAction = async (
     previousState: FormState,
@@ -62,7 +63,8 @@ export const updateMyAvailabilityDateExceptionsAction = async (
 export const updateSchoolAvailabilityAction = async (
     previousState: FormState,
     formData: FormData,
-): Promise<FormState> => updateSchoolAvailabilityMutation(previousState, formData);
+): Promise<FormState> =>
+    updateSchoolAvailabilityMutation(previousState, formData);
 
 export const updateSchoolAvailabilityDateExceptionsAction = async (
     previousState: FormState,

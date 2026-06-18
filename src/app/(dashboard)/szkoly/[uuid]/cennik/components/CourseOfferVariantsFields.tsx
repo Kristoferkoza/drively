@@ -60,14 +60,17 @@ export const CourseOfferVariantsFields = ({
         >
             {fields.length === 0 ? (
                 <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                    Brak wariantów. Backend utworzy domyślny wariant na podstawie
-                    ceny bazowej, ale warto dodać realne tryby kursu widoczne w
-                    cenniku szkoły.
+                    Brak wariantów. Backend utworzy domyślny wariant na
+                    podstawie ceny bazowej, ale warto dodać realne tryby kursu
+                    widoczne w cenniku szkoły.
                 </div>
             ) : (
                 <div className="space-y-4">
                     {fields.map((field, index) => (
-                        <div key={field.id} className="space-y-3 rounded-lg border p-3">
+                        <div
+                            key={field.id}
+                            className="space-y-3 rounded-lg border p-3"
+                        >
                             <input
                                 type="hidden"
                                 {...form.register(`variants.${index}.uuid`)}

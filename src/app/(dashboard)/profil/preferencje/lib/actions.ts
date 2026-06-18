@@ -16,22 +16,17 @@ class PreferencesUpdateError extends Error {
     }
 }
 
-export async function getNotificationPreferencesAction(): Promise<
-    NotificationPreferences | null
-> {
-        try {
-            const response = await api.get(authApiPaths.preferences.format());
-            if (!response.ok) return null;
+export async function getNotificationPreferencesAction(): Promise<NotificationPreferences | null> {
+    try {
+        const response = await api.get(authApiPaths.preferences.format());
+        if (!response.ok) return null;
 
-            const raw = await response.json();
-            return notificationPreferencesSchema.parse(raw);
-        } catch (error) {
-            console.error(
-                '[getNotificationPreferencesAction] API error:',
-                error,
-            );
-            return null;
-        }
+        const raw = await response.json();
+        return notificationPreferencesSchema.parse(raw);
+    } catch (error) {
+        console.error('[getNotificationPreferencesAction] API error:', error);
+        return null;
+    }
 }
 
 export async function updateNotificationPreferencesAction(

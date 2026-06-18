@@ -105,7 +105,8 @@ export const schoolServiceFormSchema = z
             ctx.addIssue({
                 code: 'custom',
                 path: ['maxQuantity'],
-                message: 'Maksymalna ilość nie może być mniejsza od minimalnej.',
+                message:
+                    'Maksymalna ilość nie może być mniejsza od minimalnej.',
             });
         }
 
@@ -113,7 +114,8 @@ export const schoolServiceFormSchema = z
             ctx.addIssue({
                 code: 'custom',
                 path: ['availableStandalone'],
-                message: 'Usługa musi być dostępna jako dodatek do kursu albo osobno.',
+                message:
+                    'Usługa musi być dostępna jako dodatek do kursu albo osobno.',
             });
         }
 

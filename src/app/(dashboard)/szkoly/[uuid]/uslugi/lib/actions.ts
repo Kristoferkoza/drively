@@ -70,10 +70,7 @@ const getServiceDiscountRulesInput = (
             formData,
             `${fieldName}.${index}.minQuantity`,
         ),
-        unitPrice: getStringValue(
-            formData,
-            `${fieldName}.${index}.unitPrice`,
-        ),
+        unitPrice: getStringValue(formData, `${fieldName}.${index}.unitPrice`),
     }));
 
 const getServiceFormInput = (

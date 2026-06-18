@@ -85,7 +85,8 @@ export const StudentCourseRecentLessonsCard = ({
                                     {lesson.endTime.slice(0, 5)}
                                 </div>
                                 <div className="text-muted-foreground text-xs">
-                                    {lesson.instructorName} · {lesson.vehicleName}
+                                    {lesson.instructorName} ·{' '}
+                                    {lesson.vehicleName}
                                 </div>
                             </div>
                             <LessonStatusBadge status={lesson.status} />
