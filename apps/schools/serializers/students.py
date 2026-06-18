@@ -1,5 +1,3 @@
-from django.utils import timezone
-
 from ..presenters.users import get_user_display_name
 from .common import (
     CourseDocumentStatus,
@@ -26,6 +24,10 @@ from .student_risks import (
 from .student_timeline import (
     SchoolStudentTimelineItemSerializer,
     build_school_student_timeline,
+)
+from .student_wait_estimates import (
+    build_school_student_wait_estimate,
+    get_enrollment_waiting_days,
 )
 
 
@@ -67,6 +69,15 @@ class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
         if history.changed_by is None:
             return ""
         return get_user_display_name(history.changed_by)
+
+
+class SchoolStudentWaitEstimateSerializer(serializers.Serializer):
+    level = serializers.CharField()
+    label = serializers.CharField()
+    description = serializers.CharField()
+    queuePosition = serializers.IntegerField(allow_null=True)
+    waitingStudentsCount = serializers.IntegerField(min_value=0)
+    instructorActiveStudentsCount = serializers.IntegerField(allow_null=True, min_value=0)
 
 
 class SchoolStudentListItemSerializer(serializers.ModelSerializer):
@@ -158,6 +169,7 @@ class SchoolStudentListResponseSerializer(serializers.Serializer):
 class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializer):
     waitingSince = serializers.DateField(source="started_at")
     waitingDays = serializers.SerializerMethodField()
+    waitEstimate = serializers.SerializerMethodField()
     preferredInstructorName = serializers.SerializerMethodField()
     waitingForLabel = serializers.SerializerMethodField()
     formalities = serializers.SerializerMethodField()
@@ -168,6 +180,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
         fields = SchoolStudentListItemSerializer.Meta.fields + (
             "waitingSince",
             "waitingDays",
+            "waitEstimate",
             "preferredInstructorName",
             "waitingForLabel",
             "formalities",
@@ -176,9 +189,11 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
         )
 
     def get_waitingDays(self, enrollment):
-        if enrollment.started_at is None:
-            return 0
-        return max((timezone.localdate() - enrollment.started_at).days, 0)
+        return get_enrollment_waiting_days(enrollment)
+
+    def get_waitEstimate(self, enrollment):
+        estimate = build_school_student_wait_estimate(enrollment)
+        return SchoolStudentWaitEstimateSerializer(estimate).data
 
     def get_preferredInstructorName(self, enrollment):
         if enrollment.preferred_instructor_id:
@@ -282,6 +297,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     instructorAssignmentProposals = serializers.SerializerMethodField()
     risks = serializers.SerializerMethodField()
     timeline = serializers.SerializerMethodField()
+    waitEstimate = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -294,6 +310,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "instructorAssignmentProposals",
             "risks",
             "timeline",
+            "waitEstimate",
         )
 
     def get_documents(self, enrollment):
@@ -372,6 +389,10 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_timeline(self, enrollment):
         timeline = build_school_student_timeline(enrollment)
         return SchoolStudentTimelineItemSerializer(timeline, many=True).data
+
+    def get_waitEstimate(self, enrollment):
+        estimate = build_school_student_wait_estimate(enrollment)
+        return SchoolStudentWaitEstimateSerializer(estimate).data
 
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)

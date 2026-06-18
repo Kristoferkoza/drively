@@ -249,6 +249,11 @@ def test_school_waiting_instructor_list_returns_queue_context():
     assert item["preferredInstructorName"] == "Marta Preferowana"
     assert item["waitingForLabel"] == "Oczekuje na Marta Preferowana"
     assert item["waitingDays"] >= 0
+    assert item["waitEstimate"]["level"] == "VERY_LONG"
+    assert item["waitEstimate"]["label"] == "Bardzo długie oczekiwanie"
+    assert item["waitEstimate"]["queuePosition"] == 1
+    assert item["waitEstimate"]["waitingStudentsCount"] == 1
+    assert item["waitEstimate"]["instructorActiveStudentsCount"] == 0
     assert item["formalities"] == {
         "status": "MISSING_DOCUMENTS",
         "label": "Braki formalne",
@@ -297,6 +302,8 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)
     assert response.data["recentLessons"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["waitEstimate"]["level"] == "UNKNOWN"
+    assert response.data["waitEstimate"]["label"] == "Do decyzji biura"
 
 
 def test_school_can_assign_instructor_to_student_course():

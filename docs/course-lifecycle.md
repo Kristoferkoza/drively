@@ -37,7 +37,7 @@ Important enrollment-related data:
 - price,
 - next and last lesson timestamps.
 
-The school student detail API also exposes `timeline` and `risks` read models. `timeline` is built from existing enrollment, payment, instructor-assignment history, document, lesson and exam rows. `risks` derives current operational warnings from instructor assignment, pending instructor proposals, required documents, payment status, lessons and upcoming practical exams. Both read models avoid separate event tables for now and give the office a fuller course card without duplicating domain state.
+The school student detail API also exposes `timeline`, `risks` and `waitEstimate` read models. `timeline` is built from existing enrollment, payment, instructor-assignment history, document, lesson and exam rows. `risks` derives current operational warnings from instructor assignment, pending instructor proposals, required documents, payment status, lessons and upcoming practical exams. `waitEstimate` gives the office an informational queue label for students waiting for a preferred instructor, including queue position and waiting-student counts. These read models avoid separate event tables for now and give the office a fuller course card without duplicating domain state.
 
 The school panel also exposes a waiting-instructor read model at `GET /api/v1/schools/memberships/{school_uuid}/students/waiting-instructor/`. It lists active enrollments without factual instructor assignment, together with waiting days, preferred instructor, formalities summary, payment status and active instructor proposal context. This is intentionally a read model over existing enrollment/proposal/document rows, not a separate queue table yet.
 
