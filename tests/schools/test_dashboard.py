@@ -179,6 +179,8 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["myTodayLessons"] == []
     assert response.data["myPendingLessons"] == []
     assert response.data["myStudents"] == []
+    assert len(response.data["studentsWaitingForInstructor"]) == 1
+    assert response.data["studentsWaitingForInstructor"][0]["fullName"]
     assert response.data["studentsWithoutFirstLesson"] == []
     assert response.data["pendingInstructorProposals"] == []
     assert response.data["students"] == {
@@ -212,6 +214,90 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
     assert response.data["announcements"] == {"items": []}
     assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+
+def test_school_dashboard_returns_students_waiting_for_instructor():
+    manager = create_user("waiting-dashboard-manager@example.com")
+    student = create_user(
+        "waiting-dashboard-student@example.com",
+        first_name="Anna",
+        last_name="Czekająca",
+        phone="+48 511 777 888",
+    )
+    assigned_student = create_user("waiting-dashboard-assigned@example.com")
+    preferred_instructor = create_user(
+        "waiting-dashboard-preferred@example.com",
+        first_name="Marta",
+        last_name="Preferowana",
+    )
+    proposed_instructor = create_user(
+        "waiting-dashboard-proposed@example.com",
+        first_name="Adam",
+        last_name="Alternatywny",
+    )
+    school = create_school("OSK Kolejka Dashboard")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    preferred_membership = SchoolStaffMembership.objects.create(
+        user=preferred_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    proposed_membership = SchoolStaffMembership.objects.create(
+        user=proposed_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    waiting_enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        preferred_instructor=preferred_membership,
+        started_at=timezone.localdate() - timedelta(days=9),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=waiting_enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_preferred_instructor=preferred_membership,
+        created_by=manager,
+        reason=InstructorAssignmentProposalReason.LONG_WAIT,
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    CourseEnrollment.objects.create(
+        user=assigned_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=preferred_membership,
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["studentsWaitingForInstructor"]) == 1
+    item = response.data["studentsWaitingForInstructor"][0]
+    assert item["uuid"] == str(waiting_enrollment.uuid)
+    assert item["fullName"] == "Anna Czekająca"
+    assert item["phoneNumber"] == "+48 511 777 888"
+    assert item["courseLabel"] == "Kurs standardowy"
+    assert item["waitingDays"] == 9
+    assert item["waitingForLabel"] == "Oczekuje na Marta Preferowana"
+    assert item["preferredInstructorName"] == "Marta Preferowana"
+    assert item["activeProposal"]["proposedInstructorName"] == "Adam Alternatywny"
+    assert item["actionHint"] == "Poczekaj na decyzję kursanta albo anuluj propozycję."
 
 
 def test_school_dashboard_returns_students_without_first_lesson():
@@ -529,6 +615,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert my_student["phoneNumber"] == "+48 501 222 333"
     assert my_student["category"] == "B"
     assert my_student["practice"] == {"done": 6, "required": 30}
+    assert response.data["studentsWaitingForInstructor"] == []
     assert response.data["studentsWithoutFirstLesson"] == []
     assert response.data["pendingInstructorProposals"] == []
 

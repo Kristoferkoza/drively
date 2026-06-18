@@ -3,6 +3,7 @@ from django.utils import timezone
 from ..presenters.users import get_user_display_name
 from .common import CourseEnrollment, InstructorAssignmentProposal, serializers
 from .lessons import DrivingLessonSerializer
+from .students import SchoolStudentWaitingInstructorItemSerializer
 
 
 class InstructorDashboardStudentSerializer(serializers.ModelSerializer):
@@ -153,6 +154,7 @@ class SchoolDashboardSerializer(serializers.Serializer):
     myTodayLessons = DrivingLessonSerializer(many=True)
     myPendingLessons = DrivingLessonSerializer(many=True)
     myStudents = InstructorDashboardStudentSerializer(many=True)
+    studentsWaitingForInstructor = SchoolStudentWaitingInstructorItemSerializer(many=True)
     studentsWithoutFirstLesson = FirstLessonPlanningStudentSerializer(many=True)
     pendingInstructorProposals = PendingInstructorProposalDashboardSerializer(many=True)
     announcements = serializers.DictField()

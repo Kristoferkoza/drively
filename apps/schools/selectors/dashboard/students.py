@@ -10,6 +10,7 @@ from ...permissions import (
     has_any_work_permission,
     has_work_permission,
 )
+from ..students import get_school_waiting_instructor_enrollments
 
 
 def get_school_dashboard_students(school, permissions):
@@ -35,6 +36,17 @@ def get_school_dashboard_students(school, permissions):
             instructor_name="",
         ).count(),
     }
+
+
+def get_students_waiting_for_instructor(membership):
+    permissions = membership.permissions or {}
+    if not (
+        has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS)
+        and has_work_permission(permissions, "canManageStudents")
+    ):
+        return CourseEnrollment.objects.none()
+
+    return get_school_waiting_instructor_enrollments(membership.school)[:6]
 
 
 def get_students_without_first_lesson(membership):
