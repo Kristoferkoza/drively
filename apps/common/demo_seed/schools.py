@@ -217,6 +217,13 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
             memberships["instructor_two_schools"],
             "Przypisanie po zapisie, pierwsza jazda czeka na termin.",
         ),
+        "paperwork_b": (
+            memberships["manager"],
+            (
+                "Kursantka ma instruktora, ale biuro musi zaplanować pierwszą "
+                "jazdę po domknięciu formalności."
+            ),
+        ),
         "exam_ready_b": (
             memberships["manager"],
             "Kursant gotowy do egzaminu, opieka koordynatora szkolenia.",

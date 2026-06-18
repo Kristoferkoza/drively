@@ -16,7 +16,11 @@ from .lessons import (
 from .pricing import get_school_dashboard_pricing
 from .reviews import get_school_dashboard_reviews
 from .staff import get_school_dashboard_staff
-from .students import get_instructor_dashboard_students, get_school_dashboard_students
+from .students import (
+    get_instructor_dashboard_students,
+    get_school_dashboard_students,
+    get_students_without_first_lesson,
+)
 from .vehicles import get_school_dashboard_vehicles
 
 
@@ -28,6 +32,9 @@ def build_school_dashboard_payload(membership):
         "myTodayLessons": list(get_instructor_today_lessons(membership)),
         "myPendingLessons": list(get_instructor_pending_lesson_completions(membership)),
         "myStudents": list(get_instructor_dashboard_students(membership)),
+        "studentsWithoutFirstLesson": list(
+            get_students_without_first_lesson(membership),
+        ),
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(school, permissions),
         "staff": get_school_dashboard_staff(school, permissions),

@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from ...models import CourseEnrollment, CourseEnrollmentStatus
 from ...permissions import (
+    LESSON_VIEW_PERMISSION_KEYS,
     STUDENT_VIEW_PERMISSION_KEYS,
     has_any_work_permission,
     has_work_permission,
@@ -34,6 +35,38 @@ def get_school_dashboard_students(school, permissions):
             instructor_name="",
         ).count(),
     }
+
+
+def get_students_without_first_lesson(membership):
+    permissions = membership.permissions or {}
+    if not (
+        has_any_work_permission(permissions, STUDENT_VIEW_PERMISSION_KEYS)
+        and has_any_work_permission(permissions, LESSON_VIEW_PERMISSION_KEYS)
+        and has_any_work_permission(
+            permissions,
+            ("canManageLessons", "canManageStudents"),
+        )
+    ):
+        return CourseEnrollment.objects.none()
+
+    return (
+        CourseEnrollment.objects.filter(
+            school=membership.school,
+            status=CourseEnrollmentStatus.ACTIVE,
+            assigned_instructor__isnull=False,
+            last_lesson_at__isnull=True,
+            next_lesson_at__isnull=True,
+        )
+        .select_related("user", "assigned_instructor", "assigned_instructor__user")
+        .order_by(
+            F("assigned_instructor_at").asc(nulls_last=True),
+            "started_at",
+            "created_at",
+            "user__last_name",
+            "user__first_name",
+            "id",
+        )[:6]
+    )
 
 
 def get_instructor_dashboard_students(membership):

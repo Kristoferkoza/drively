@@ -311,7 +311,13 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     }
 
     assert CoursePayment.objects.filter(enrollment__school=school).count() == 7
-    assert CourseInstructorAssignmentHistory.objects.filter(school=school).count() == 7
+    assert CourseInstructorAssignmentHistory.objects.filter(school=school).count() == 8
+    assert CourseEnrollment.objects.filter(
+        user=users["paperwork"],
+        assigned_instructor__isnull=False,
+        last_lesson_at__isnull=True,
+        next_lesson_at__isnull=True,
+    ).exists()
     assert (
         InstructorAssignmentProposal.objects.filter(school=school, status="PENDING").count()
         == 1

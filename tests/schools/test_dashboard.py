@@ -176,6 +176,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["myTodayLessons"] == []
     assert response.data["myPendingLessons"] == []
     assert response.data["myStudents"] == []
+    assert response.data["studentsWithoutFirstLesson"] == []
     assert response.data["students"] == {
         "activeStudents": 2,
         "newStudentsThisMonth": 1,
@@ -207,6 +208,90 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["finances"][timezone.localdate().month - 1]["revenue"] == 3200
     assert response.data["announcements"] == {"items": []}
     assert response.data["schoolAvailability"]["MONDAY"]["enabled"] is True
+
+
+def test_school_dashboard_returns_students_without_first_lesson():
+    manager = create_user("first-lesson-manager@example.com")
+    instructor = create_user(
+        "first-lesson-instructor@example.com",
+        first_name="Adam",
+        last_name="Instruktor",
+    )
+    student = create_user(
+        "first-lesson-student@example.com",
+        first_name="Ola",
+        last_name="Startowa",
+        phone="+48 511 222 333",
+    )
+    scheduled_student = create_user("first-lesson-scheduled@example.com")
+    completed_student = create_user("first-lesson-completed@example.com")
+    unassigned_student = create_user("first-lesson-unassigned@example.com")
+    school = create_school("OSK Pierwsze Jazdy")
+    assigned_at = timezone.now() - timedelta(days=4)
+    instructor_membership = SchoolStaffMembership.objects.create(
+        user=instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    missing_first_lesson = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+    CourseEnrollment.objects.create(
+        user=scheduled_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+        next_lesson_at=timezone.now() + timedelta(days=2),
+    )
+    CourseEnrollment.objects.create(
+        user=completed_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+        last_lesson_at=timezone.now() - timedelta(days=1),
+    )
+    CourseEnrollment.objects.create(
+        user=unassigned_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["studentsWithoutFirstLesson"]) == 1
+    item = response.data["studentsWithoutFirstLesson"][0]
+    assert item["uuid"] == str(missing_first_lesson.uuid)
+    assert item["fullName"] == "Ola Startowa"
+    assert item["phoneNumber"] == "+48 511 222 333"
+    assert item["courseLabel"] == "Kurs standardowy"
+    assert item["assignedInstructorName"] == "Adam Instruktor"
+    assert item["daysSinceInstructorAssigned"] == 4
 
 
 def test_school_dashboard_returns_instructor_today_lessons():
@@ -321,6 +406,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert my_student["phoneNumber"] == "+48 501 222 333"
     assert my_student["category"] == "B"
     assert my_student["practice"] == {"done": 6, "required": 30}
+    assert response.data["studentsWithoutFirstLesson"] == []
 
 
 def test_school_dashboard_requires_school_membership():
