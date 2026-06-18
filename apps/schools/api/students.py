@@ -6,7 +6,11 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import CourseDocument, CourseInstructorAssignmentHistory
+from ..models import (
+    CourseDocument,
+    CourseInstructorAssignmentHistory,
+    InstructorAssignmentProposal,
+)
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.students import (
@@ -23,7 +27,13 @@ from ..serializers.students import (
     SchoolStudentDetailSerializer,
     SchoolStudentInstructorAssignmentSerializer,
     SchoolStudentInstructorOptionsResponseSerializer,
+    SchoolStudentInstructorProposalCancelSerializer,
+    SchoolStudentInstructorProposalSerializer,
     SchoolStudentListResponseSerializer,
+)
+from ..services.instructor_proposals import (
+    cancel_instructor_assignment_proposal,
+    create_instructor_assignment_proposal,
 )
 from ..services.readiness import build_readiness_payload
 from ..services.student_instructors import (
@@ -99,6 +109,18 @@ class SchoolStudentDetailView(APIView):
                     ).order_by("-created_at", "-id"),
                     to_attr="prefetched_instructor_assignment_history",
                 ),
+                Prefetch(
+                    "instructor_assignment_proposals",
+                    queryset=InstructorAssignmentProposal.objects.select_related(
+                        "proposed_instructor",
+                        "proposed_instructor__user",
+                        "previous_preferred_instructor",
+                        "previous_assigned_instructor",
+                        "previous_assigned_instructor__user",
+                        "created_by",
+                    ).order_by("-created_at", "-id"),
+                    to_attr="prefetched_instructor_assignment_proposals",
+                ),
             ),
             uuid=enrollment_uuid,
         )
@@ -146,6 +168,76 @@ class SchoolStudentInstructorAssignmentView(APIView):
         )
 
         refreshed = self._get_enrollment(membership.school, enrollment_uuid)
+        response_serializer = SchoolStudentDetailSerializer(refreshed)
+        return Response(response_serializer.data)
+
+
+class SchoolStudentInstructorProposalView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def _get_enrollment(self, school, enrollment_uuid):
+        return get_object_or_404(
+            get_school_student_enrollments(school),
+            uuid=enrollment_uuid,
+        )
+
+    def post(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = self._get_enrollment(membership.school, enrollment_uuid)
+        serializer = SchoolStudentInstructorProposalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        proposed_instructor = get_assignable_instructor_or_error(
+            membership.school,
+            serializer.validated_data["instructorUuid"],
+            enrollment.category,
+        )
+        create_instructor_assignment_proposal(
+            enrollment,
+            proposed_instructor=proposed_instructor,
+            reason=serializer.validated_data["reason"],
+            message=serializer.validated_data.get("message", ""),
+            expires_at=serializer.validated_data.get("expiresAt"),
+            created_by=request.user,
+        )
+
+        refreshed = self._get_enrollment(membership.school, enrollment_uuid)
+        response_serializer = SchoolStudentDetailSerializer(refreshed)
+        return Response(response_serializer.data)
+
+
+class SchoolStudentInstructorProposalCancelView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, school_uuid, enrollment_uuid, proposal_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership.school),
+            uuid=enrollment_uuid,
+        )
+        proposal = get_object_or_404(
+            InstructorAssignmentProposal.objects.select_related(
+                "enrollment",
+                "enrollment__school",
+                "previous_assigned_instructor",
+                "proposed_instructor",
+                "proposed_instructor__user",
+            ),
+            uuid=proposal_uuid,
+            enrollment=enrollment,
+            school=membership.school,
+        )
+        serializer = SchoolStudentInstructorProposalCancelSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        cancel_instructor_assignment_proposal(
+            proposal,
+            cancelled_by=request.user,
+            note=serializer.validated_data.get("note", ""),
+        )
+
+        refreshed = get_object_or_404(
+            get_school_student_enrollments(membership.school),
+            uuid=enrollment_uuid,
+        )
         response_serializer = SchoolStudentDetailSerializer(refreshed)
         return Response(response_serializer.data)
 

@@ -4,6 +4,7 @@ from django.core.management.base import CommandError
 
 from apps.schools.models import (
     DrivingSchool,
+    InstructorAssignmentProposal,
     SchoolCourseOffer,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
@@ -14,6 +15,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.instructor_proposals import create_instructor_assignment_proposal
 from apps.schools.services.student_instructors import assign_course_instructor
 
 from .announcements import create_demo_announcements
@@ -141,6 +143,12 @@ def create_demo_school_data(
         memberships=memberships,
         changed_by=manager,
     )
+    create_demo_instructor_assignment_proposals(
+        enrollments=enrollments,
+        memberships=memberships,
+        changed_by=manager,
+        now=now,
+    )
 
     create_demo_announcements(
         school=school,
@@ -229,6 +237,54 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
             note=note,
             changed_by=changed_by,
         )
+
+
+def create_demo_instructor_assignment_proposals(*, enrollments, memberships, changed_by, now):
+    enrollment = enrollments["paperwork_b"]
+    proposed_instructor = memberships["instructor_two_schools"]
+    message = (
+        "Preferowany instruktor nie ma wolnych terminów w najbliższych dniach. "
+        "Łukasz może rozpocząć jazdy szybciej i prowadzi kategorię B."
+    )
+    proposal = InstructorAssignmentProposal.objects.filter(enrollment=enrollment).first()
+    if proposal is None:
+        create_instructor_assignment_proposal(
+            enrollment,
+            proposed_instructor=proposed_instructor,
+            reason="NO_AVAILABILITY",
+            message=message,
+            expires_at=now + timedelta(days=5),
+            created_by=changed_by,
+        )
+        return
+
+    proposal.school = enrollment.school
+    proposal.proposed_instructor = proposed_instructor
+    proposal.previous_preferred_instructor = enrollment.preferred_instructor
+    proposal.previous_assigned_instructor = enrollment.assigned_instructor
+    proposal.created_by = changed_by
+    proposal.status = "PENDING"
+    proposal.reason = "NO_AVAILABILITY"
+    proposal.message = message
+    proposal.response_note = ""
+    proposal.expires_at = now + timedelta(days=5)
+    proposal.responded_at = None
+    proposal.save(
+        update_fields=[
+            "school",
+            "proposed_instructor",
+            "previous_preferred_instructor",
+            "previous_assigned_instructor",
+            "created_by",
+            "status",
+            "reason",
+            "message",
+            "response_note",
+            "expires_at",
+            "responded_at",
+            "updated_at",
+        ]
+    )
 
 
 def create_demo_staff_memberships(

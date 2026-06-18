@@ -10,6 +10,7 @@ from apps.schools.models import (
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
+    InstructorAssignmentProposal,
     SchoolStaffMembership,
 )
 from apps.schools.permissions import (
@@ -340,6 +341,198 @@ def test_school_can_track_instructor_change_and_unassignment_history():
     assert history[1].assigned_instructor == second_instructor
     assert unassign_response.data["instructor"]["assigned"] is False
     assert unassign_response.data["instructorAssignmentHistory"][0]["action"] == "UNASSIGNED"
+
+
+def test_school_can_create_instructor_assignment_proposal():
+    manager = create_user("students-proposal-manager@example.com")
+    preferred_user = create_user("students-proposal-preferred@example.com")
+    proposed_user = create_user(
+        "students-proposal-new@example.com",
+        first_name="Ewa",
+        last_name="Szybka",
+    )
+    student = create_user("students-proposal-student@example.com")
+    school = create_school("OSK Propozycja Instruktora")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    preferred_membership = SchoolStaffMembership.objects.create(
+        user=preferred_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    proposed_membership = SchoolStaffMembership.objects.create(
+        user=proposed_user,
+        school=school,
+        position="Instruktorka",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=preferred_membership,
+        instructor_name="Obecny Instruktor",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    proposal_url = (
+        f"/api/v1/schools/memberships/{school.uuid}/students/"
+        f"{enrollment.uuid}/instructor-proposals/"
+    )
+    response = client.post(
+        proposal_url,
+        {
+            "instructorUuid": str(proposed_membership.user.uuid),
+            "reason": "LONG_WAIT",
+            "message": "Ewa ma wolne terminy już w tym tygodniu.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    proposal = InstructorAssignmentProposal.objects.get(enrollment=enrollment)
+    assert proposal.school == school
+    assert proposal.status == "PENDING"
+    assert proposal.reason == "LONG_WAIT"
+    assert proposal.proposed_instructor == proposed_membership
+    assert proposal.previous_assigned_instructor == preferred_membership
+    assert proposal.created_by == manager
+    assert proposal.expires_at > timezone.now()
+    assert response.data["instructorAssignmentProposals"][0]["status"] == "PENDING"
+    assert (
+        response.data["instructorAssignmentProposals"][0]["proposedInstructorName"]
+        == "Ewa Szybka"
+    )
+    assert response.data["instructorAssignmentHistory"][0]["action"] == "PROPOSAL_SENT"
+
+
+def test_school_can_cancel_instructor_assignment_proposal():
+    manager = create_user("students-proposal-cancel-manager@example.com")
+    proposed_user = create_user("students-proposal-cancel-instructor@example.com")
+    student = create_user("students-proposal-cancel-student@example.com")
+    school = create_school("OSK Anulowanie Propozycji")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    proposed_membership = SchoolStaffMembership.objects.create(
+        user=proposed_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        created_by=manager,
+        reason="NO_AVAILABILITY",
+        message="Propozycja testowa.",
+        expires_at=timezone.now() + timedelta(days=3),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    cancel_url = (
+        f"/api/v1/schools/memberships/{school.uuid}/students/"
+        f"{enrollment.uuid}/instructor-proposals/{proposal.uuid}/cancel/"
+    )
+    response = client.patch(
+        cancel_url,
+        {"note": "Instruktor jednak nie ma wolnych terminów."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    proposal.refresh_from_db()
+    assert proposal.status == "CANCELLED"
+    assert proposal.response_note == "Instruktor jednak nie ma wolnych terminów."
+    assert proposal.responded_at is not None
+    assert response.data["instructorAssignmentProposals"][0]["status"] == "CANCELLED"
+    assert response.data["instructorAssignmentHistory"][0]["action"] == "PROPOSAL_CANCELLED"
+
+
+def test_school_rejects_second_pending_instructor_assignment_proposal():
+    manager = create_user("students-proposal-second-manager@example.com")
+    first_user = create_user("students-proposal-second-first@example.com")
+    second_user = create_user("students-proposal-second-second@example.com")
+    student = create_user("students-proposal-second-student@example.com")
+    school = create_school("OSK Jedna Propozycja")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    first_membership = SchoolStaffMembership.objects.create(
+        user=first_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    second_membership = SchoolStaffMembership.objects.create(
+        user=second_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=first_membership,
+        reason="LONG_WAIT",
+        expires_at=timezone.now() + timedelta(days=3),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    proposal_url = (
+        f"/api/v1/schools/memberships/{school.uuid}/students/"
+        f"{enrollment.uuid}/instructor-proposals/"
+    )
+    response = client.post(
+        proposal_url,
+        {
+            "instructorUuid": str(second_membership.user.uuid),
+            "reason": "OTHER",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "aktywną propozycję" in str(response.data["nonFieldErrors"])
 
 
 def test_school_student_instructor_assignment_rejects_wrong_category():

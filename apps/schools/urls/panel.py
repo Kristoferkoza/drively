@@ -40,6 +40,8 @@ from ..api.staff import SchoolStaffDetailView, SchoolStaffListView
 from ..api.students import (
     SchoolStudentDetailView,
     SchoolStudentInstructorAssignmentView,
+    SchoolStudentInstructorProposalCancelView,
+    SchoolStudentInstructorProposalView,
     SchoolStudentListView,
     SchoolStudentReadinessView,
 )
@@ -174,6 +176,16 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/instructor/",
         SchoolStudentInstructorAssignmentView.as_view(),
         name="school-student-instructor",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/instructor-proposals/",
+        SchoolStudentInstructorProposalView.as_view(),
+        name="school-student-instructor-proposal",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/instructor-proposals/<uuid:proposal_uuid>/cancel/",
+        SchoolStudentInstructorProposalCancelView.as_view(),
+        name="school-student-instructor-proposal-cancel",
     ),
     path(
         "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/readiness/",

@@ -17,6 +17,26 @@ class CourseInstructorAssignmentHistoryAction(models.TextChoices):
     CHANGED = "CHANGED", "Zmieniono instruktora"
     UNASSIGNED = "UNASSIGNED", "Usunięto przypisanie instruktora"
     NOTE_UPDATED = "NOTE_UPDATED", "Zaktualizowano notatkę przypisania"
+    PROPOSAL_SENT = "PROPOSAL_SENT", "Wysłano propozycję instruktora"
+    PROPOSAL_CANCELLED = "PROPOSAL_CANCELLED", "Anulowano propozycję instruktora"
+    PROPOSAL_ACCEPTED = "PROPOSAL_ACCEPTED", "Zaakceptowano propozycję instruktora"
+    PROPOSAL_DECLINED = "PROPOSAL_DECLINED", "Odrzucono propozycję instruktora"
+
+
+class InstructorAssignmentProposalReason(models.TextChoices):
+    LONG_WAIT = "LONG_WAIT", "Krótszy czas oczekiwania"
+    VACATION = "VACATION", "Urlop lub nieobecność instruktora"
+    NO_AVAILABILITY = "NO_AVAILABILITY", "Brak wolnych terminów"
+    ORGANIZATION_CHANGE = "ORGANIZATION_CHANGE", "Zmiana organizacyjna"
+    OTHER = "OTHER", "Inny powód"
+
+
+class InstructorAssignmentProposalStatus(models.TextChoices):
+    PENDING = "PENDING", "Oczekuje na decyzję"
+    ACCEPTED = "ACCEPTED", "Zaakceptowana"
+    DECLINED = "DECLINED", "Odrzucona"
+    EXPIRED = "EXPIRED", "Wygasła"
+    CANCELLED = "CANCELLED", "Anulowana"
 
 
 class CoursePaymentProvider(models.TextChoices):

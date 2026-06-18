@@ -3,6 +3,8 @@ from .common import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
+    InstructorAssignmentProposal,
+    InstructorAssignmentProposalReason,
     get_required_course_document_types,
     serializers,
 )
@@ -16,6 +18,63 @@ def get_membership_display_name(membership):
     if membership is None:
         return ""
     return get_user_display_name(membership.user)
+
+
+class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
+    proposedInstructorUuid = serializers.UUIDField(source="proposed_instructor.user.uuid")
+    proposedInstructorName = serializers.SerializerMethodField()
+    previousPreferredInstructorUuid = serializers.UUIDField(
+        source="previous_preferred_instructor.uuid",
+        allow_null=True,
+    )
+    previousPreferredInstructorName = serializers.CharField(
+        source="previous_preferred_instructor.name",
+        allow_blank=True,
+        allow_null=True,
+    )
+    previousAssignedInstructorUuid = serializers.UUIDField(
+        source="previous_assigned_instructor.user.uuid",
+        allow_null=True,
+    )
+    previousAssignedInstructorName = serializers.SerializerMethodField()
+    reasonLabel = serializers.CharField(source="get_reason_display")
+    createdByName = serializers.SerializerMethodField()
+    responseNote = serializers.CharField(source="response_note", allow_blank=True)
+    expiresAt = serializers.DateTimeField(source="expires_at")
+    respondedAt = serializers.DateTimeField(source="responded_at", allow_null=True)
+    createdAt = serializers.DateTimeField(source="created_at")
+
+    class Meta:
+        model = InstructorAssignmentProposal
+        fields = (
+            "uuid",
+            "status",
+            "reason",
+            "reasonLabel",
+            "proposedInstructorUuid",
+            "proposedInstructorName",
+            "previousPreferredInstructorUuid",
+            "previousPreferredInstructorName",
+            "previousAssignedInstructorUuid",
+            "previousAssignedInstructorName",
+            "message",
+            "responseNote",
+            "expiresAt",
+            "respondedAt",
+            "createdByName",
+            "createdAt",
+        )
+
+    def get_proposedInstructorName(self, proposal):
+        return get_membership_display_name(proposal.proposed_instructor)
+
+    def get_previousAssignedInstructorName(self, proposal):
+        return get_membership_display_name(proposal.previous_assigned_instructor)
+
+    def get_createdByName(self, proposal):
+        if proposal.created_by is None:
+            return ""
+        return get_user_display_name(proposal.created_by)
 
 
 class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
@@ -151,6 +210,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     exams = serializers.SerializerMethodField()
     schoolNotes = serializers.SerializerMethodField()
     instructorAssignmentHistory = serializers.SerializerMethodField()
+    instructorAssignmentProposals = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -160,6 +220,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "exams",
             "schoolNotes",
             "instructorAssignmentHistory",
+            "instructorAssignmentProposals",
         )
 
     def get_documents(self, enrollment):
@@ -217,6 +278,21 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
         return CourseInstructorAssignmentHistorySerializer(history, many=True).data
 
+
+    def get_instructorAssignmentProposals(self, enrollment):
+        proposals = getattr(enrollment, "prefetched_instructor_assignment_proposals", None)
+        if proposals is None:
+            proposals = enrollment.instructor_assignment_proposals.select_related(
+                "proposed_instructor",
+                "proposed_instructor__user",
+                "previous_preferred_instructor",
+                "previous_assigned_instructor",
+                "previous_assigned_instructor__user",
+                "created_by",
+            ).order_by("-created_at", "-id")[:10]
+
+        return InstructorAssignmentProposalSerializer(proposals, many=True).data
+
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)
         if lessons is None:
@@ -269,3 +345,17 @@ class SchoolStudentInstructorOptionsResponseSerializer(serializers.Serializer):
 class SchoolStudentInstructorAssignmentSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
     note = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+
+class SchoolStudentInstructorProposalSerializer(serializers.Serializer):
+    instructorUuid = serializers.UUIDField()
+    reason = serializers.ChoiceField(
+        choices=InstructorAssignmentProposalReason.choices,
+        default=InstructorAssignmentProposalReason.LONG_WAIT,
+    )
+    message = serializers.CharField(required=False, allow_blank=True, max_length=1200)
+    expiresAt = serializers.DateTimeField(required=False, allow_null=True)
+
+
+class SchoolStudentInstructorProposalCancelSerializer(serializers.Serializer):
+    note = serializers.CharField(required=False, allow_blank=True, max_length=1200)

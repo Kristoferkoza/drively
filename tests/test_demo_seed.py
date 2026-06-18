@@ -59,16 +59,17 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseEnrollment,
-    CourseInstructorAssignmentHistory,
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    CourseInstructorAssignmentHistory,
     CoursePayment,
     CourseRequirementStatus,
     DrivingHourBalance,
     DrivingLesson,
     DrivingSchool,
+    InstructorAssignmentProposal,
     InstructorAvailabilitySlot,
     SchoolAnnouncement,
     SchoolServiceOrder,
@@ -310,7 +311,11 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     }
 
     assert CoursePayment.objects.filter(enrollment__school=school).count() == 7
-    assert CourseInstructorAssignmentHistory.objects.filter(school=school).count() == 6
+    assert CourseInstructorAssignmentHistory.objects.filter(school=school).count() == 7
+    assert (
+        InstructorAssignmentProposal.objects.filter(school=school, status="PENDING").count()
+        == 1
+    )
     assert (
         CourseDocument.objects.filter(
             enrollment__school=school,
@@ -647,6 +652,9 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         "instructor_assignment_history": CourseInstructorAssignmentHistory.objects.filter(
             school=school,
         ).count(),
+        "instructor_assignment_proposals": InstructorAssignmentProposal.objects.filter(
+            school=school,
+        ).count(),
         "announcements": SchoolAnnouncement.objects.filter(school=school).count(),
         "availability": InstructorAvailabilitySlot.objects.filter(school=school).count(),
         "lessons": DrivingLesson.objects.filter(school=school).count(),
@@ -705,6 +713,10 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
     assert (
         CourseInstructorAssignmentHistory.objects.filter(school=school).count()
         == first_counts["instructor_assignment_history"]
+    )
+    assert (
+        InstructorAssignmentProposal.objects.filter(school=school).count()
+        == first_counts["instructor_assignment_proposals"]
     )
     assert SchoolAnnouncement.objects.filter(school=school).count() == first_counts["announcements"]
     assert (

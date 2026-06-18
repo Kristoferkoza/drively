@@ -1,0 +1,164 @@
+"""Instructor assignment proposal workflow for enrolled students."""
+
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from ..models import (
+    CourseInstructorAssignmentHistoryAction,
+    InstructorAssignmentProposal,
+    InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
+)
+from .student_instructors import assign_course_instructor, create_assignment_history_entry
+
+DEFAULT_PROPOSAL_VALID_DAYS = 7
+HISTORY_NOTE_MAX_LENGTH = 255
+
+
+def get_history_note(value: str) -> str:
+    return value[:HISTORY_NOTE_MAX_LENGTH]
+
+
+def get_pending_instructor_proposals(enrollment):
+    return InstructorAssignmentProposal.objects.filter(
+        enrollment=enrollment,
+        status=InstructorAssignmentProposalStatus.PENDING,
+    )
+
+
+def get_default_proposal_expiration():
+    return timezone.now() + timedelta(days=DEFAULT_PROPOSAL_VALID_DAYS)
+
+
+def validate_proposed_instructor(enrollment, instructor):
+    if instructor is None:
+        raise ValidationError({"instructorUuid": "Wybierz instruktora do propozycji."})
+    if enrollment.assigned_instructor_id == instructor.id:
+        raise ValidationError(
+            {"instructorUuid": "Ten instruktor jest już przypisany do kursanta."}
+        )
+    if get_pending_instructor_proposals(enrollment).exists():
+        raise ValidationError(
+            {
+                "nonFieldErrors": (
+                    "Kursant ma już aktywną propozycję instruktora. "
+                    "Najpierw anuluj obecną propozycję."
+                )
+            }
+        )
+
+
+def create_instructor_assignment_proposal(
+    enrollment,
+    *,
+    proposed_instructor,
+    reason: str,
+    message: str = "",
+    expires_at=None,
+    created_by=None,
+):
+    validate_proposed_instructor(enrollment, proposed_instructor)
+    normalized_message = message.strip()
+    normalized_reason = reason or InstructorAssignmentProposalReason.LONG_WAIT
+    expiration = expires_at or get_default_proposal_expiration()
+    if expiration <= timezone.now():
+        raise ValidationError({"expiresAt": "Termin ważności musi być w przyszłości."})
+
+    with transaction.atomic():
+        proposal = InstructorAssignmentProposal.objects.create(
+            enrollment=enrollment,
+            school=enrollment.school,
+            proposed_instructor=proposed_instructor,
+            previous_preferred_instructor=enrollment.preferred_instructor,
+            previous_assigned_instructor=enrollment.assigned_instructor,
+            created_by=created_by,
+            reason=normalized_reason,
+            message=normalized_message,
+            expires_at=expiration,
+        )
+        create_assignment_history_entry(
+            enrollment,
+            previous_instructor=enrollment.assigned_instructor,
+            instructor=proposed_instructor,
+            changed_by=created_by,
+            action=CourseInstructorAssignmentHistoryAction.PROPOSAL_SENT,
+            note=get_history_note(normalized_message),
+        )
+    return proposal
+
+
+def cancel_instructor_assignment_proposal(
+    proposal, *, cancelled_by=None, note: str = ""
+):
+    if proposal.status != InstructorAssignmentProposalStatus.PENDING:
+        raise ValidationError({"status": "Tę propozycję już zamknięto."})
+
+    normalized_note = note.strip()
+    with transaction.atomic():
+        proposal.status = InstructorAssignmentProposalStatus.CANCELLED
+        proposal.response_note = normalized_note
+        proposal.responded_at = timezone.now()
+        proposal.save(
+            update_fields=["status", "response_note", "responded_at", "updated_at"]
+        )
+        create_assignment_history_entry(
+            proposal.enrollment,
+            previous_instructor=proposal.previous_assigned_instructor,
+            instructor=proposal.proposed_instructor,
+            changed_by=cancelled_by,
+            action=CourseInstructorAssignmentHistoryAction.PROPOSAL_CANCELLED,
+            note=get_history_note(normalized_note),
+        )
+    return proposal
+
+
+def respond_to_instructor_assignment_proposal(
+    proposal,
+    *,
+    accepted: bool,
+    response_note: str = "",
+    responded_by=None,
+):
+    if proposal.status != InstructorAssignmentProposalStatus.PENDING:
+        raise ValidationError({"status": "Tę propozycję już zamknięto."})
+    if proposal.expires_at <= timezone.now():
+        proposal.status = InstructorAssignmentProposalStatus.EXPIRED
+        proposal.save(update_fields=["status", "updated_at"])
+        raise ValidationError({"status": "Propozycja wygasła."})
+
+    normalized_note = response_note.strip()
+    with transaction.atomic():
+        proposal.status = (
+            InstructorAssignmentProposalStatus.ACCEPTED
+            if accepted
+            else InstructorAssignmentProposalStatus.DECLINED
+        )
+        proposal.response_note = normalized_note
+        proposal.responded_at = timezone.now()
+        proposal.save(
+        update_fields=["status", "response_note", "responded_at", "updated_at"]
+    )
+
+        create_assignment_history_entry(
+            proposal.enrollment,
+            previous_instructor=proposal.previous_assigned_instructor,
+            instructor=proposal.proposed_instructor,
+            changed_by=responded_by,
+            action=(
+                CourseInstructorAssignmentHistoryAction.PROPOSAL_ACCEPTED
+                if accepted
+                else CourseInstructorAssignmentHistoryAction.PROPOSAL_DECLINED
+            ),
+            note=get_history_note(normalized_note),
+        )
+        if accepted:
+            assign_course_instructor(
+                proposal.enrollment,
+                instructor=proposal.proposed_instructor,
+                note="Kursant zaakceptował propozycję alternatywnego instruktora.",
+                changed_by=responded_by,
+            )
+    return proposal

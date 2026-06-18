@@ -8,6 +8,8 @@ from .choices import (
     CourseEnrollmentStatus,
     CourseInstructorAssignmentHistoryAction,
     CourseTheoryMode,
+    InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
 )
 
 
@@ -141,6 +143,90 @@ class CourseRequirementStatus(models.Model):
 
     def __str__(self) -> str:
         return f"Requirements for {self.enrollment}"
+
+
+
+class InstructorAssignmentProposal(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    enrollment = models.ForeignKey(
+        CourseEnrollment,
+        related_name="instructor_assignment_proposals",
+        on_delete=models.CASCADE,
+    )
+    school = models.ForeignKey(
+        "schools.DrivingSchool",
+        related_name="instructor_assignment_proposals",
+        on_delete=models.CASCADE,
+    )
+    proposed_instructor = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="proposed_instructor_assignments",
+        on_delete=models.CASCADE,
+    )
+    previous_preferred_instructor = models.ForeignKey(
+        "schools.SchoolInstructor",
+        related_name="assignment_proposals_as_previous_preference",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    previous_assigned_instructor = models.ForeignKey(
+        "schools.SchoolStaffMembership",
+        related_name="assignment_proposals_as_previous_assignment",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="created_instructor_assignment_proposals",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=InstructorAssignmentProposalStatus.choices,
+        default=InstructorAssignmentProposalStatus.PENDING,
+    )
+    reason = models.CharField(
+        max_length=32,
+        choices=InstructorAssignmentProposalReason.choices,
+        default=InstructorAssignmentProposalReason.LONG_WAIT,
+    )
+    message = models.TextField(blank=True)
+    response_note = models.TextField(blank=True)
+    expires_at = models.DateTimeField()
+    responded_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("enrollment",),
+                condition=models.Q(status=InstructorAssignmentProposalStatus.PENDING),
+                name="unique_pending_instr_proposal",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=("enrollment", "status", "-created_at"),
+                name="instr_prop_enroll_status_idx",
+            ),
+            models.Index(
+                fields=("school", "status", "expires_at"),
+                name="instr_prop_school_status_idx",
+            ),
+            models.Index(
+                fields=("proposed_instructor", "status"),
+                name="instr_prop_instructor_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Instructor proposal {self.status} for {self.enrollment}"
 
 
 class CourseInstructorAssignmentHistory(models.Model):

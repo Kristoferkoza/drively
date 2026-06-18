@@ -21,6 +21,8 @@ from .choices import (
     CourseTheoryMode,
     DrivingHourBalanceStatus,
     DrivingLessonStatus,
+    InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
     SchoolAnnouncementVisibility,
     SchoolReviewStatus,
     SchoolServiceFulfillmentType,
@@ -37,6 +39,7 @@ from .enrollments import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
+    InstructorAssignmentProposal,
 )
 from .exams import CourseExam
 from .lessons import DrivingLesson
@@ -82,6 +85,9 @@ __all__ = [
     "DrivingLesson",
     "DrivingLessonStatus",
     "DrivingSchool",
+    "InstructorAssignmentProposal",
+    "InstructorAssignmentProposalReason",
+    "InstructorAssignmentProposalStatus",
     "InstructorAvailabilitySlot",
     "SCHOOL_JOIN_CODE_LENGTH",
     "SchoolAnnouncement",
