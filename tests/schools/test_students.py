@@ -5,7 +5,9 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    CourseDocument,
     CourseEnrollment,
+    CourseExam,
     CourseInstructorAssignmentHistory,
     CoursePayment,
     DrivingLesson,
@@ -191,7 +193,9 @@ def test_school_student_detail_returns_recent_lessons():
     client = APIClient()
     client.force_authenticate(user=manager)
 
-    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
 
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)
@@ -649,6 +653,107 @@ def test_school_student_instructor_assignment_rejects_wrong_category():
 
     assert response.status_code == 400
     assert "kategorii kursu" in str(response.data["instructorUuid"])
+
+
+def test_school_student_detail_returns_operational_timeline():
+    manager = create_user("students-timeline-manager@example.com")
+    instructor_user = create_user(
+        "students-timeline-instructor@example.com",
+        first_name="Ewa",
+        last_name="Instruktorka",
+    )
+    student = create_user("students-timeline@example.com")
+    school = create_school("OSK Timeline Kursanta")
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    instructor = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    CoursePayment.objects.create(
+        user=student,
+        enrollment=enrollment,
+        amount=320000,
+        provider_reference="DEMO-STUDENT-TIMELINE",
+        status="SUCCEEDED",
+        paid_at=timezone.now() - timedelta(days=5),
+    )
+    CourseInstructorAssignmentHistory.objects.create(
+        enrollment=enrollment,
+        school=school,
+        assigned_instructor=instructor,
+        changed_by=manager,
+        action="ASSIGNED",
+        note="Przypisano po rozmowie z kursantem.",
+    )
+    CourseDocument.objects.create(
+        enrollment=enrollment,
+        type="PKK",
+        status="ACCEPTED",
+        note="PKK zweryfikowane.",
+        verified_by=manager,
+        verified_at=timezone.now() - timedelta(days=2),
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        instructor=instructor,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(days=1),
+        ends_at=timezone.now() + timedelta(days=1, minutes=90),
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind="INTERNAL",
+        type="THEORY",
+        status="SCHEDULED",
+        scheduled_at=timezone.now() + timedelta(days=7),
+        created_by=manager,
+        updated_by=manager,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
+
+    assert response.status_code == 200
+    timeline = response.data["timeline"]
+    timeline_types = {item["type"] for item in timeline}
+    assert "COURSE_ENROLLED" in timeline_types
+    assert "PAYMENT_SUCCEEDED" in timeline_types
+    assert "INSTRUCTOR_ASSIGNED" in timeline_types
+    assert "DOCUMENT_ACCEPTED" in timeline_types
+    assert "LESSON_SCHEDULED" in timeline_types
+    assert "EXAM_SCHEDULED" in timeline_types
+    lesson_event = next(
+        item for item in timeline if item["type"] == "LESSON_SCHEDULED"
+    )
+    assert lesson_event["relatedObjectUuid"] == str(lesson.uuid)
+    assert lesson_event["category"] == "LESSON"
+    assert lesson_event["title"] == "Lekcja zaplanowana"
+    assert [item["occurredAt"] for item in timeline] == sorted(
+        [item["occurredAt"] for item in timeline],
+        reverse=True,
+    )
 
 
 def test_school_students_require_student_view_permission():

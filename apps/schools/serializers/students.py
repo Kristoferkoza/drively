@@ -15,6 +15,10 @@ from .instructor_proposals import (
     get_membership_display_name,
 )
 from .lessons import DrivingLessonSerializer
+from .student_timeline import (
+    SchoolStudentTimelineItemSerializer,
+    build_school_student_timeline,
+)
 
 
 class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
@@ -151,6 +155,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     schoolNotes = serializers.SerializerMethodField()
     instructorAssignmentHistory = serializers.SerializerMethodField()
     instructorAssignmentProposals = serializers.SerializerMethodField()
+    timeline = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -161,6 +166,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "schoolNotes",
             "instructorAssignmentHistory",
             "instructorAssignmentProposals",
+            "timeline",
         )
 
     def get_documents(self, enrollment):
@@ -218,7 +224,6 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
         return CourseInstructorAssignmentHistorySerializer(history, many=True).data
 
-
     def get_instructorAssignmentProposals(self, enrollment):
         proposals = getattr(enrollment, "prefetched_instructor_assignment_proposals", None)
         if proposals is None:
@@ -232,6 +237,10 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             ).order_by("-created_at", "-id")[:10]
 
         return InstructorAssignmentProposalSerializer(proposals, many=True).data
+
+    def get_timeline(self, enrollment):
+        timeline = build_school_student_timeline(enrollment)
+        return SchoolStudentTimelineItemSerializer(timeline, many=True).data
 
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)

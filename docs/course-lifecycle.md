@@ -26,7 +26,7 @@ Payment processing goes through the provider abstraction described in [Payments]
 
 ## Step 3: Enrollment
 
-`CourseEnrollment` represents the student's course at a given school and category. It is the main aggregate used by documents, lessons, payments, exams, and readiness.
+`CourseEnrollment` represents the student's course at a given school and category. It is the main aggregate used by documents, lessons, payments, exams, readiness and the school-panel operational timeline.
 
 Important enrollment-related data:
 
@@ -36,6 +36,8 @@ Important enrollment-related data:
 - start date,
 - price,
 - next and last lesson timestamps.
+
+The school student detail API also exposes a `timeline` read model. It is built from existing enrollment, payment, instructor-assignment history, document, lesson and exam rows, so it gives the office a chronological view without introducing a separate event table yet.
 
 ## Step 4: Documents
 
