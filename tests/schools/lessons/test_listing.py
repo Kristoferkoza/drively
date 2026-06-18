@@ -7,6 +7,7 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
+    DrivingLessonTopic,
     SchoolStaffMembership,
 )
 from tests.helpers.schools import (
@@ -31,6 +32,8 @@ def test_my_upcoming_lessons_returns_student_lessons():
     assert response.data[0]["studentName"] == "Lena Kursantka"
     assert response.data[0]["vehicleName"] == "Toyota Yaris"
     assert response.data[0]["status"] == "scheduled"
+    assert response.data[0]["topic"] == DrivingLessonTopic.GENERAL
+    assert response.data[0]["topicLabel"] == "Praktyka ogólna"
 
 
 def test_school_lessons_require_lesson_view_permission():

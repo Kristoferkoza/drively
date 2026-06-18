@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
+    DrivingLessonTopic,
     InstructorAvailabilitySlot,
     SchoolStaffMembership,
     SchoolVehicle,
@@ -137,6 +138,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
             "startsAt": starts_at.isoformat(),
             "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
             "practiceUnits": 2,
+            "topic": DrivingLessonTopic.CITY_TRAFFIC,
         },
         format="json",
     )
@@ -145,6 +147,8 @@ def test_school_lesson_can_be_scheduled_by_manager():
     enrollment.refresh_from_db()
     assert enrollment.next_lesson_at == starts_at
     assert response.data["status"] == "scheduled"
+    assert response.data["topic"] == DrivingLessonTopic.CITY_TRAFFIC
+    assert response.data["topicLabel"] == "Ruch miejski"
     assert response.data["canCancel"] is True
     assert UserNotification.objects.filter(
         user=student,

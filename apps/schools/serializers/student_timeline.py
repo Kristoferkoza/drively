@@ -306,10 +306,11 @@ def _get_lesson_description(lesson):
     local_start = timezone.localtime(lesson.starts_at)
     local_end = timezone.localtime(lesson.ends_at)
     time_range = f"{local_start:%d.%m.%Y %H:%M}-{local_end:%H:%M}"
+    description_parts = [time_range, lesson.get_topic_display()]
     instructor_name = get_membership_display_name(lesson.instructor)
     if instructor_name:
-        return f"{time_range} · {instructor_name}"
-    return time_range
+        description_parts.append(instructor_name)
+    return " · ".join(description_parts)
 
 
 def _get_actor_name(user):

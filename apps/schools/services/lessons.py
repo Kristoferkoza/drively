@@ -17,6 +17,7 @@ from ..models import (
     DrivingHourBalanceStatus,
     DrivingLesson,
     DrivingLessonStatus,
+    DrivingLessonTopic,
     SchoolStaffMembership,
     SchoolVehicle,
     SchoolVehicleStatus,
@@ -288,6 +289,12 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         lesson,
         lambda item: item.practice_units,
     )
+    topic = get_schedule_payload_value(
+        data,
+        "topic",
+        lesson,
+        lambda item: item.topic,
+    ) or DrivingLessonTopic.GENERAL
 
     missing_fields = [
         label
@@ -395,6 +402,7 @@ def resolve_scheduled_lesson_payload(membership, data, lesson=None):
         "starts_at": starts_at,
         "ends_at": ends_at,
         "practice_units": practice_units,
+        "topic": topic,
     }
 
 

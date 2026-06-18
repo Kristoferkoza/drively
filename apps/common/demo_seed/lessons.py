@@ -4,6 +4,7 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
+    DrivingLessonTopic,
     SchoolVehicle,
     SchoolVehicleStatus,
     VehicleTransmission,
@@ -42,6 +43,7 @@ def lesson(
     status,
     practice_units=2,
     cancellation_reason="",
+    topic=DrivingLessonTopic.GENERAL,
 ):
     return {
         "enrollment": enrollment,
@@ -52,6 +54,7 @@ def lesson(
         "status": status,
         "practice_units": practice_units,
         "cancellation_reason": cancellation_reason,
+        "topic": topic,
     }
 
 
@@ -92,6 +95,7 @@ def create_demo_lessons(
             category=category_b,
             starts_at=now - timedelta(days=2, hours=3),
             status=DrivingLessonStatus.COMPLETED,
+            topic=DrivingLessonTopic.MANEUVERS,
         ),
         lesson(
             enrollments["student_b"],
@@ -100,6 +104,7 @@ def create_demo_lessons(
             category=category_b,
             starts_at=now + timedelta(days=3, hours=2),
             status=DrivingLessonStatus.SCHEDULED,
+            topic=DrivingLessonTopic.CITY_TRAFFIC,
         ),
         lesson(
             enrollments["student_b"],
@@ -108,6 +113,7 @@ def create_demo_lessons(
             category=category_b,
             starts_at=now + timedelta(days=6, hours=1),
             status=DrivingLessonStatus.SCHEDULED,
+            topic=DrivingLessonTopic.PARKING,
         ),
         lesson(
             enrollments["enrolled_b"],
@@ -150,6 +156,7 @@ def create_demo_lessons(
             category=category_b,
             starts_at=now - timedelta(days=8, hours=1),
             status=DrivingLessonStatus.COMPLETED,
+            topic=DrivingLessonTopic.EXAM_ROUTES,
         ),
         lesson(
             enrollments["exam_ready_b"],
@@ -182,6 +189,7 @@ def create_demo_lessons(
             category=category_b,
             starts_at=now - timedelta(days=5, hours=2),
             status=DrivingLessonStatus.COMPLETED,
+            topic=DrivingLessonTopic.INTERNAL_EXAM,
         ),
         lesson(
             enrollments["failed_exam_b"],
@@ -214,6 +222,7 @@ def create_demo_lessons(
             category=category_a,
             starts_at=now - timedelta(days=70),
             status=DrivingLessonStatus.COMPLETED,
+            topic=DrivingLessonTopic.MANEUVERS,
         ),
         lesson(
             enrollments["student_a"],
@@ -296,6 +305,7 @@ def create_demo_lessons(
                 "status": item["status"],
                 "ends_at": starts_at + timedelta(minutes=90),
                 "practice_units": item["practice_units"],
+                "topic": item["topic"],
                 "cancellation_reason": item["cancellation_reason"],
                 "completed_at": starts_at + timedelta(minutes=90)
                 if item["status"] == DrivingLessonStatus.COMPLETED

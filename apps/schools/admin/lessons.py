@@ -12,6 +12,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "vehicle",
         "category",
         "status",
+        "topic",
         "starts_at",
         "ends_at",
         "cancelled_by",
@@ -25,7 +26,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "vehicle__brand",
         "vehicle__model",
     )
-    list_filter = ("status", "category", "school__city")
+    list_filter = ("status", "topic", "category", "school__city")
     readonly_fields = ("uuid", "created_at", "updated_at", "completed_at", "cancelled_at")
     autocomplete_fields = ("enrollment", "school", "instructor", "vehicle", "category")
 

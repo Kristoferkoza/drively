@@ -25,6 +25,8 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     instructorUuid = serializers.UUIDField(source="instructor.user.uuid", allow_null=True)
     vehicleUuid = serializers.UUIDField(source="vehicle.uuid", allow_null=True)
     practiceUnits = serializers.IntegerField(source="practice_units")
+    topic = serializers.CharField()
+    topicLabel = serializers.CharField(source="get_topic_display")
     cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
     canComplete = serializers.SerializerMethodField()
     canReschedule = serializers.SerializerMethodField()
@@ -52,6 +54,8 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "instructorUuid",
             "vehicleUuid",
             "practiceUnits",
+            "topic",
+            "topicLabel",
             "cancellationReason",
             "canComplete",
             "canReschedule",
@@ -145,6 +149,10 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
     startsAt = serializers.DateTimeField(required=False)
     endsAt = serializers.DateTimeField(required=False)
     practiceUnits = serializers.IntegerField(required=False, min_value=1, max_value=10)
+    topic = serializers.ChoiceField(
+        choices=DrivingLesson._meta.get_field("topic").choices,
+        required=False,
+    )
 
     def validate(self, attrs):
         starts_at = attrs.get("startsAt")

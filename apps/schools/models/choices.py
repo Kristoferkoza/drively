@@ -58,6 +58,18 @@ class DrivingLessonStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Odwołana"
 
 
+class DrivingLessonTopic(models.TextChoices):
+    GENERAL = "GENERAL", "Praktyka ogólna"
+    MANEUVERS = "MANEUVERS", "Plac manewrowy"
+    PARKING = "PARKING", "Parkowanie"
+    CITY_TRAFFIC = "CITY_TRAFFIC", "Ruch miejski"
+    EXAM_ROUTES = "EXAM_ROUTES", "Trasy egzaminacyjne"
+    NIGHT_DRIVING = "NIGHT_DRIVING", "Jazda nocna"
+    INTERNAL_EXAM = "INTERNAL_EXAM", "Egzamin wewnętrzny"
+    ADDITIONAL_PRACTICE = "ADDITIONAL_PRACTICE", "Jazda doszkalająca"
+    OTHER = "OTHER", "Inny"
+
+
 class SchoolVehicleStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywny"
     SERVICE = "SERVICE", "Serwis"

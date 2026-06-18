@@ -6,7 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
-from .choices import DrivingLessonStatus
+from .choices import DrivingLessonStatus, DrivingLessonTopic
 
 
 class DrivingLesson(models.Model):
@@ -59,6 +59,11 @@ class DrivingLesson(models.Model):
     practice_units = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
+    topic = models.CharField(
+        max_length=32,
+        choices=DrivingLessonTopic.choices,
+        default=DrivingLessonTopic.GENERAL,
     )
     cancellation_reason = models.CharField(max_length=255, blank=True)
     cancelled_by = models.ForeignKey(

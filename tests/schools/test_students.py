@@ -14,6 +14,7 @@ from apps.schools.models import (
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
+    DrivingLessonTopic,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
     SchoolInstructor,
@@ -391,6 +392,7 @@ def test_school_student_detail_returns_recent_lessons():
         school=school,
         category=category,
         status=DrivingLessonStatus.SCHEDULED,
+        topic=DrivingLessonTopic.PARKING,
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
@@ -405,6 +407,8 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)
     assert response.data["recentLessons"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["recentLessons"][0]["topic"] == DrivingLessonTopic.PARKING
+    assert response.data["recentLessons"][0]["topicLabel"] == "Parkowanie"
     assert response.data["waitEstimate"]["level"] == "UNKNOWN"
     assert response.data["waitEstimate"]["label"] == "Do decyzji biura"
 
@@ -988,6 +992,7 @@ def test_school_student_detail_returns_operational_timeline():
         category=category,
         instructor=instructor,
         status=DrivingLessonStatus.SCHEDULED,
+        topic=DrivingLessonTopic.EXAM_ROUTES,
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
@@ -1024,6 +1029,7 @@ def test_school_student_detail_returns_operational_timeline():
     assert lesson_event["relatedObjectUuid"] == str(lesson.uuid)
     assert lesson_event["category"] == "LESSON"
     assert lesson_event["title"] == "Lekcja zaplanowana"
+    assert "Trasy egzaminacyjne" in lesson_event["description"]
     assert [item["occurredAt"] for item in timeline] == sorted(
         [item["occurredAt"] for item in timeline],
         reverse=True,
