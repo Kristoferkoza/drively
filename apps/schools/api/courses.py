@@ -13,7 +13,10 @@ from ..serializers.instructor_proposals import (
     InstructorAssignmentProposalResponseSerializer,
 )
 from ..serializers.readiness import CourseReadinessSerializer
-from ..services.instructor_proposals import respond_to_instructor_assignment_proposal
+from ..services.instructor_proposals import (
+    expire_user_instructor_assignment_proposals,
+    respond_to_instructor_assignment_proposal,
+)
 from ..services.readiness import build_readiness_payload
 
 
@@ -22,6 +25,7 @@ class MyCourseEnrollmentListView(generics.ListAPIView):
     serializer_class = CourseEnrollmentSerializer
 
     def get_queryset(self):
+        expire_user_instructor_assignment_proposals(self.request.user)
         return get_user_course_enrollments(self.request.user)
 
 
@@ -32,6 +36,7 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
     lookup_url_kwarg = "course_uuid"
 
     def get_queryset(self):
+        expire_user_instructor_assignment_proposals(self.request.user)
         return get_user_course_enrollments(self.request.user)
 
 

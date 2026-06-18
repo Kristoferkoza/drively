@@ -29,11 +29,69 @@ def get_pending_instructor_proposals(enrollment):
     )
 
 
+def get_expired_pending_instructor_proposals(**filters):
+    return (
+        InstructorAssignmentProposal.objects.select_related(
+            "enrollment",
+            "enrollment__school",
+            "previous_assigned_instructor",
+            "proposed_instructor",
+        )
+        .filter(
+            status=InstructorAssignmentProposalStatus.PENDING,
+            expires_at__lte=timezone.now(),
+            **filters,
+        )
+        .order_by("expires_at", "id")
+    )
+
+
+def expire_instructor_assignment_proposal(proposal):
+    if proposal.status != InstructorAssignmentProposalStatus.PENDING:
+        return proposal
+    if proposal.expires_at > timezone.now():
+        return proposal
+
+    with transaction.atomic():
+        proposal.status = InstructorAssignmentProposalStatus.EXPIRED
+        proposal.responded_at = timezone.now()
+        proposal.response_note = "Propozycja wygasła automatycznie po upływie terminu."
+        proposal.save(
+            update_fields=["status", "response_note", "responded_at", "updated_at"]
+        )
+        create_assignment_history_entry(
+            proposal.enrollment,
+            previous_instructor=proposal.previous_assigned_instructor,
+            instructor=proposal.proposed_instructor,
+            action=CourseInstructorAssignmentHistoryAction.PROPOSAL_EXPIRED,
+            note=get_history_note(proposal.response_note),
+        )
+    return proposal
+
+
+def expire_pending_instructor_assignment_proposals(**filters):
+    expired_count = 0
+    for proposal in get_expired_pending_instructor_proposals(**filters):
+        expire_instructor_assignment_proposal(proposal)
+        expired_count += 1
+    return expired_count
+
+
+def expire_user_instructor_assignment_proposals(user):
+    return expire_pending_instructor_assignment_proposals(enrollment__user=user)
+
+
+def expire_school_instructor_assignment_proposals(school):
+    return expire_pending_instructor_assignment_proposals(school=school)
+
+
 def get_default_proposal_expiration():
     return timezone.now() + timedelta(days=DEFAULT_PROPOSAL_VALID_DAYS)
 
 
 def validate_proposed_instructor(enrollment, instructor):
+    expire_pending_instructor_assignment_proposals(enrollment=enrollment)
+
     if instructor is None:
         raise ValidationError({"instructorUuid": "Wybierz instruktora do propozycji."})
     if enrollment.assigned_instructor_id == instructor.id:
@@ -125,8 +183,7 @@ def respond_to_instructor_assignment_proposal(
     if proposal.status != InstructorAssignmentProposalStatus.PENDING:
         raise ValidationError({"status": "Tę propozycję już zamknięto."})
     if proposal.expires_at <= timezone.now():
-        proposal.status = InstructorAssignmentProposalStatus.EXPIRED
-        proposal.save(update_fields=["status", "updated_at"])
+        expire_instructor_assignment_proposal(proposal)
         raise ValidationError({"status": "Propozycja wygasła."})
 
     normalized_note = response_note.strip()

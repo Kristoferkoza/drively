@@ -197,9 +197,64 @@ def test_my_course_detail_includes_instructor_assignment_proposals():
     [proposal_payload] = response.data["instructorAssignmentProposals"]
     assert proposal_payload["uuid"] == str(proposal.uuid)
     assert proposal_payload["status"] == "PENDING"
+    assert proposal_payload["isActive"] is True
     assert proposal_payload["reasonLabel"] == "Długi czas oczekiwania"
     assert proposal_payload["proposedInstructorName"] == "Ewa Szybka"
     assert proposal_payload["message"] == "Ewa ma wolne terminy już w tym tygodniu."
+
+
+def test_my_course_detail_expires_stale_instructor_assignment_proposal():
+    user = create_user("my-course-proposal-expired-student@example.com")
+    manager = create_user("my-course-proposal-expired-manager@example.com")
+    proposed_user = create_user(
+        "my-course-proposal-expired-instructor@example.com",
+        first_name="Ewa",
+        last_name="Wygasla",
+    )
+    school = create_school("OSK Wygasla Propozycja Kursanta")
+    proposed_instructor = SchoolStaffMembership.objects.create(
+        user=proposed_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_instructor,
+        created_by=manager,
+        reason="LONG_WAIT",
+        message="Ta propozycja powinna wygasnąć.",
+        expires_at=timezone.now() - timedelta(hours=1),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
+
+    assert response.status_code == 200
+    proposal.refresh_from_db()
+    assert proposal.status == "EXPIRED"
+    [proposal_payload] = response.data["instructorAssignmentProposals"]
+    assert proposal_payload["status"] == "EXPIRED"
+    assert proposal_payload["isActive"] is False
+    assert proposal_payload["responseNote"] == (
+        "Propozycja wygasła automatycznie po upływie terminu."
+    )
+    assert CourseInstructorAssignmentHistory.objects.filter(
+        enrollment=enrollment,
+        action="PROPOSAL_EXPIRED",
+        assigned_instructor=proposed_instructor,
+    ).exists()
 
 
 def test_student_can_accept_instructor_assignment_proposal():

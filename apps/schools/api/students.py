@@ -34,6 +34,7 @@ from ..serializers.students import (
 from ..services.instructor_proposals import (
     cancel_instructor_assignment_proposal,
     create_instructor_assignment_proposal,
+    expire_school_instructor_assignment_proposals,
 )
 from ..services.readiness import build_readiness_payload
 from ..services.student_instructors import (
@@ -74,6 +75,7 @@ class SchoolStudentDetailView(APIView):
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
+        expire_school_instructor_assignment_proposals(membership.school)
         recent_lessons = get_driving_lesson_queryset().order_by("-starts_at", "-id")
         enrollment = get_object_or_404(
             get_school_student_enrollments(membership.school).prefetch_related(

@@ -1,5 +1,8 @@
 """Serializers for instructor assignment proposal workflows."""
 
+from django.utils import timezone
+
+from ..models import InstructorAssignmentProposalStatus
 from ..presenters.users import get_user_display_name
 from .common import InstructorAssignmentProposal, serializers
 
@@ -33,6 +36,7 @@ class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
     expiresAt = serializers.DateTimeField(source="expires_at")
     respondedAt = serializers.DateTimeField(source="responded_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
+    isActive = serializers.SerializerMethodField()
 
     class Meta:
         model = InstructorAssignmentProposal
@@ -53,6 +57,13 @@ class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
             "respondedAt",
             "createdByName",
             "createdAt",
+            "isActive",
+        )
+
+    def get_isActive(self, proposal):
+        return (
+            proposal.status == InstructorAssignmentProposalStatus.PENDING
+            and proposal.expires_at > timezone.now()
         )
 
     def get_proposedInstructorName(self, proposal):

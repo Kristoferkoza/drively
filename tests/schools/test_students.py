@@ -535,6 +535,83 @@ def test_school_rejects_second_pending_instructor_assignment_proposal():
     assert "aktywną propozycję" in str(response.data["nonFieldErrors"])
 
 
+def test_school_can_create_new_proposal_after_previous_one_expired():
+    manager = create_user("students-proposal-expired-manager@example.com")
+    first_user = create_user("students-proposal-expired-first@example.com")
+    second_user = create_user("students-proposal-expired-second@example.com")
+    student = create_user("students-proposal-expired-student@example.com")
+    school = create_school("OSK Wygasla Propozycja")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    first_membership = SchoolStaffMembership.objects.create(
+        user=first_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    second_membership = SchoolStaffMembership.objects.create(
+        user=second_user,
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    expired_proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=first_membership,
+        reason="LONG_WAIT",
+        expires_at=timezone.now() - timedelta(hours=1),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.post(
+        (
+            f"/api/v1/schools/memberships/{school.uuid}/students/"
+            f"{enrollment.uuid}/instructor-proposals/"
+        ),
+        {
+            "instructorUuid": str(second_membership.user.uuid),
+            "reason": "OTHER",
+            "message": "Nowa propozycja po wygaśnięciu poprzedniej.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    expired_proposal.refresh_from_db()
+    assert expired_proposal.status == "EXPIRED"
+    assert expired_proposal.responded_at is not None
+    assert InstructorAssignmentProposal.objects.filter(
+        enrollment=enrollment,
+        status="PENDING",
+    ).count() == 1
+    assert [
+        item["status"] for item in response.data["instructorAssignmentProposals"]
+    ] == ["PENDING", "EXPIRED"]
+    assert response.data["instructorAssignmentProposals"][0]["isActive"] is True
+    assert response.data["instructorAssignmentProposals"][1]["isActive"] is False
+    assert CourseInstructorAssignmentHistory.objects.filter(
+        enrollment=enrollment,
+        action="PROPOSAL_EXPIRED",
+        assigned_instructor=first_membership,
+    ).exists()
+
+
 def test_school_student_instructor_assignment_rejects_wrong_category():
     manager = create_user("students-assign-category-manager@example.com")
     instructor_user = create_user("students-assign-category-instructor@example.com")

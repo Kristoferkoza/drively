@@ -21,6 +21,7 @@ class CourseInstructorAssignmentHistoryAction(models.TextChoices):
     PROPOSAL_CANCELLED = "PROPOSAL_CANCELLED", "Anulowano propozycję instruktora"
     PROPOSAL_ACCEPTED = "PROPOSAL_ACCEPTED", "Zaakceptowano propozycję instruktora"
     PROPOSAL_DECLINED = "PROPOSAL_DECLINED", "Odrzucono propozycję instruktora"
+    PROPOSAL_EXPIRED = "PROPOSAL_EXPIRED", "Wygasła propozycja instruktora"
 
 
 class InstructorAssignmentProposalReason(models.TextChoices):
