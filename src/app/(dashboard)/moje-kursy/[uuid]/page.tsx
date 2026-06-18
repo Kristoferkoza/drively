@@ -10,6 +10,7 @@ import { CourseDetails } from '../components/CourseDetails';
 import {
     createMyCourseReviewAction,
     createMyCourseStateExamAction,
+    respondToMyCourseInstructorProposalAction,
     uploadMyCourseDocumentAction,
 } from '../lib/actions';
 import { getMyCourse, getMyCourseReadiness } from '../lib/api';
@@ -52,6 +53,9 @@ export default async function MyCourseDetailsPage({
                     uuid,
                 )}
                 createReviewAction={createMyCourseReviewAction.bind(null, uuid)}
+                respondToInstructorProposalAction={
+                    respondToMyCourseInstructorProposalAction
+                }
             />
         </div>
     );

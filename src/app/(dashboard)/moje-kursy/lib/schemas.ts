@@ -18,6 +18,52 @@ export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export const coursePaymentStatusSchema = z.enum(['SUCCEEDED', 'FAILED']);
 export const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
 
+export const instructorAssignmentProposalStatusSchema = z.enum([
+    'PENDING',
+    'ACCEPTED',
+    'DECLINED',
+    'EXPIRED',
+    'CANCELLED',
+]);
+
+export const instructorAssignmentProposalReasonSchema = z.enum([
+    'LONG_WAIT',
+    'VACATION',
+    'NO_AVAILABILITY',
+    'ORGANIZATION_CHANGE',
+    'OTHER',
+]);
+
+export const instructorAssignmentProposalSchema = z.object({
+    uuid: z.uuid(),
+    status: instructorAssignmentProposalStatusSchema,
+    reason: instructorAssignmentProposalReasonSchema,
+    reasonLabel: z.string(),
+    proposedInstructorUuid: z.uuid(),
+    proposedInstructorName: z.string(),
+    previousPreferredInstructorUuid: z.uuid().nullable(),
+    previousPreferredInstructorName: z.string().nullable(),
+    previousAssignedInstructorUuid: z.uuid().nullable(),
+    previousAssignedInstructorName: z.string(),
+    message: z.string(),
+    responseNote: z.string(),
+    expiresAt: dateTimeSchema,
+    respondedAt: dateTimeSchema.nullable(),
+    createdByName: z.string(),
+    createdAt: dateTimeSchema,
+});
+
+export const myCourseInstructorProposalResponseSchema = z
+    .object({
+        courseUuid: z.uuid(),
+        proposalUuid: z.uuid(),
+        accepted: z.enum(['true', 'false']),
+    })
+    .transform(({ accepted, ...value }) => ({
+        ...value,
+        accepted: accepted === 'true',
+    }));
+
 const selectedCourseServiceAddonSchema = z.object({
     uuid: z.string().min(1),
     sourceType: z.literal('school_service').optional(),
@@ -118,6 +164,9 @@ export const myCourseSchema = z.object({
     payment: coursePaymentSchema.nullable(),
     exams: z.array(courseExamSchema).default([]),
     review: courseReviewSchema.nullable(),
+    instructorAssignmentProposals: z
+        .array(instructorAssignmentProposalSchema)
+        .default([]),
 });
 
 export const myCoursesSchema = z.array(myCourseSchema);
@@ -132,6 +181,15 @@ export type CreateMyCourseReview = z.output<typeof createMyCourseReviewSchema>;
 export type CourseStatus = z.output<typeof courseStatusSchema>;
 export type CoursePaymentStatus = z.output<typeof coursePaymentStatusSchema>;
 export type CourseReviewStatus = z.output<typeof courseReviewStatusSchema>;
+export type InstructorAssignmentProposalStatus = z.output<
+    typeof instructorAssignmentProposalStatusSchema
+>;
+export type InstructorAssignmentProposal = z.output<
+    typeof instructorAssignmentProposalSchema
+>;
+export type MyCourseInstructorProposalResponse = z.output<
+    typeof myCourseInstructorProposalResponseSchema
+>;
 export type CourseReview = z.output<typeof courseReviewSchema>;
 export type MyCourse = z.output<typeof myCourseSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;

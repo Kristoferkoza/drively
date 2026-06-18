@@ -8,6 +8,7 @@ import type { MyCourse } from '../lib/schemas';
 import { CourseDetailsHeader } from './CourseDetailsHeader';
 import { CourseExamsCard } from './CourseExamsCard';
 import { CourseInstructorCard } from './CourseInstructorCard';
+import { CourseInstructorProposalsCard } from './CourseInstructorProposalsCard';
 import { CourseNextLessonCard } from './CourseNextLessonCard';
 import { CoursePaymentCard } from './CoursePaymentCard';
 import { CourseProgressCard } from './CourseProgressCard';
@@ -30,6 +31,10 @@ interface CourseDetailsProps {
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    respondToInstructorProposalAction: (
+        prev: FormState,
+        formData: FormData,
+    ) => Promise<FormState>;
 }
 
 export const CourseDetails = ({
@@ -38,6 +43,7 @@ export const CourseDetails = ({
     createStateExamAction,
     uploadDocumentAction,
     createReviewAction,
+    respondToInstructorProposalAction,
 }: CourseDetailsProps) => {
     const paymentStatus = course.payment?.status ?? 'MISSING';
 
@@ -73,6 +79,11 @@ export const CourseDetails = ({
             </Card>
 
             <div className="space-y-4">
+                <CourseInstructorProposalsCard
+                    courseUuid={course.uuid}
+                    proposals={course.instructorAssignmentProposals}
+                    respondAction={respondToInstructorProposalAction}
+                />
                 <CourseInstructorCard instructor={course.instructor} />
                 <CoursePaymentCard
                     payment={course.payment}

@@ -25,6 +25,7 @@ import {
     rawMyCoursesSchema,
     type CourseReview,
     type MyCourse,
+    type MyCourseInstructorProposalResponse,
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
 import {
@@ -102,6 +103,47 @@ export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
         rawMyCourseSchema,
         { nullableStatuses: [401, 403, 404] },
     );
+};
+
+
+export interface MyCourseInstructorProposalMutationResult {
+    course: MyCourse | null;
+    errorMessage?: string;
+}
+
+const INSTRUCTOR_PROPOSAL_RESPONSE_ERROR_MESSAGE =
+    'Nie udało się zapisać odpowiedzi na propozycję instruktora.';
+
+export const respondToMyCourseInstructorProposal = async (
+    input: MyCourseInstructorProposalResponse,
+): Promise<MyCourseInstructorProposalMutationResult> => {
+    const response = await api.patch(
+        myCoursesApiPaths.instructorProposalResponse.format({
+            courseUuid: input.courseUuid,
+            proposalUuid: input.proposalUuid,
+        }),
+        { accepted: input.accepted },
+    );
+
+    if (
+        response.status === 400 ||
+        response.status === 403 ||
+        response.status === 404
+    ) {
+        return {
+            course: null,
+            errorMessage: await parseApiErrorMessage(
+                response,
+                INSTRUCTOR_PROPOSAL_RESPONSE_ERROR_MESSAGE,
+            ),
+        };
+    }
+    if (!response.ok) {
+        throw new Error('MY_COURSE_INSTRUCTOR_PROPOSAL_RESPONSE_FAILED');
+    }
+
+    const raw = await response.json();
+    return { course: rawMyCourseSchema.parse(raw) };
 };
 
 export const getMyCourseReadiness = async (

@@ -8,13 +8,16 @@ import type { FormState } from '@/types/formState';
 import {
     createMyCourseReview,
     createMyCourseStateExam,
+    respondToMyCourseInstructorProposal,
     uploadMyCourseDocumentFile,
 } from './api';
 import {
     createMyCourseReviewSchema,
     createMyCourseStateExamSchema,
+    myCourseInstructorProposalResponseSchema,
     type CreateMyCourseReview,
     type CreateMyCourseStateExam,
+    type MyCourseInstructorProposalResponse,
 } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
@@ -64,6 +67,49 @@ export const createMyCourseStateExamAction = async (
         invalidMessage: INVALID_DATA_MESSAGE,
         errorMessage: UNEXPECTED_ERROR_MESSAGE,
         logLabel: 'createMyCourseStateExamAction',
+    });
+
+    return mutation(_prev, formData);
+};
+
+const getInstructorProposalResponseInput = (
+    formData: FormData,
+): ValidationResult<MyCourseInstructorProposalResponse> => {
+    const parsed = myCourseInstructorProposalResponseSchema.safeParse({
+        courseUuid: String(formData.get('courseUuid') ?? ''),
+        proposalUuid: String(formData.get('proposalUuid') ?? ''),
+        accepted: String(formData.get('accepted') ?? ''),
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const respondToMyCourseInstructorProposalAction = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getInstructorProposalResponseInput,
+        mutate: respondToMyCourseInstructorProposal,
+        isSuccess: (result) => Boolean(result.course),
+        failure: ({ result }) => ({
+            success: false,
+            message:
+                result.errorMessage ??
+                'Nie udało się zapisać odpowiedzi na propozycję instruktora.',
+        }),
+        revalidate: ({ input }) => COURSE_PATHS(input.courseUuid),
+        success: ({ input }) => ({
+            success: true,
+            message: input.accepted
+                ? 'Propozycja instruktora została zaakceptowana.'
+                : 'Propozycja instruktora została odrzucona.',
+        }),
+        invalidMessage: 'Nieprawidłowa odpowiedź na propozycję instruktora.',
+        errorMessage: 'Nie udało się zapisać odpowiedzi na propozycję instruktora.',
+        logLabel: 'respondToMyCourseInstructorProposalAction',
     });
 
     return mutation(_prev, formData);

@@ -7,6 +7,7 @@ import {
     Car,
     Clock,
     CreditCard,
+    MessageSquare,
     Phone,
     Shield,
     User,
@@ -40,6 +41,9 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
     const isActive = isActiveCourseStatus(course.status);
     const paymentStatus = course.payment?.status ?? 'MISSING';
     const title = formatCourseTitle(course);
+    const hasPendingInstructorProposal = course.instructorAssignmentProposals.some(
+        (proposal) => proposal.status === 'PENDING',
+    );
     const contactHref = course.school.email
         ? `mailto:${course.school.email}`
         : course.instructor.phone
@@ -125,6 +129,16 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             iconClassName="size-3"
                         >
                             {course.instructor.phone}
+                        </IconText>
+                    )}
+
+                    {hasPendingInstructorProposal && (
+                        <IconText
+                            icon={MessageSquare}
+                            className="text-primary gap-1 font-bold"
+                            iconClassName="size-3"
+                        >
+                            Propozycja instruktora
                         </IconText>
                     )}
 

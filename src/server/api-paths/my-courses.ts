@@ -7,6 +7,9 @@ export const myCoursesApiPaths = {
     serviceOrder: path('/api/v1/schools/my-service-orders/{orderUuid}/'),
     detail: path('/api/v1/schools/my-courses/{courseUuid}/'),
     readiness: path('/api/v1/schools/my-courses/{courseUuid}/readiness/'),
+    instructorProposalResponse: path(
+        '/api/v1/schools/my-courses/{courseUuid}/instructor-proposals/{proposalUuid}/response/',
+    ),
     exams: path('/api/v1/schools/my-courses/{courseUuid}/exams/'),
     documentUpload: path(
         '/api/v1/schools/my-courses/{courseUuid}/documents/{documentUuid}/upload/',

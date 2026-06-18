@@ -1,0 +1,131 @@
+import { MessageSquare, UserRoundCheck } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { DateTime } from '@/components/time/DateTime';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import type { FormState } from '@/types/formState';
+
+import type { InstructorAssignmentProposal, MyCourse } from '../lib/schemas';
+import { CourseInstructorProposalResponseForm } from './CourseInstructorProposalResponseForm';
+
+interface CourseInstructorProposalsCardProps {
+    courseUuid: string;
+    proposals: MyCourse['instructorAssignmentProposals'];
+    respondAction: (prev: FormState, formData: FormData) => Promise<FormState>;
+}
+
+const proposalStatusLabels = {
+    PENDING: 'Oczekuje na Twoją odpowiedź',
+    ACCEPTED: 'Zaakceptowana',
+    DECLINED: 'Odrzucona',
+    EXPIRED: 'Wygasła',
+    CANCELLED: 'Anulowana przez szkołę',
+} as const satisfies Record<InstructorAssignmentProposal['status'], string>;
+
+const proposalStatusVariants = {
+    PENDING: 'pending',
+    ACCEPTED: 'success',
+    DECLINED: 'destructive',
+    EXPIRED: 'secondary',
+    CANCELLED: 'secondary',
+} as const satisfies Record<InstructorAssignmentProposal['status'], BadgeVariant>;
+
+export const CourseInstructorProposalsCard = ({
+    courseUuid,
+    proposals,
+    respondAction,
+}: CourseInstructorProposalsCardProps) => {
+    if (proposals.length === 0) return null;
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Propozycja instruktora</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+                {proposals.map((proposal) => (
+                    <div
+                        key={proposal.uuid}
+                        className="space-y-3 rounded-lg border p-3 text-sm"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="space-y-1">
+                                <IconText
+                                    icon={UserRoundCheck}
+                                    className="gap-2 font-bold"
+                                >
+                                    {proposal.proposedInstructorName}
+                                </IconText>
+                                <p className="text-muted-foreground">
+                                    {proposal.reasonLabel} · ważna do{' '}
+                                    <DateTime
+                                        date={proposal.expiresAt}
+                                        format="datetime"
+                                    />
+                                </p>
+                            </div>
+                            <Badge
+                                variant={proposalStatusVariants[proposal.status]}
+                                showIcon={false}
+                            >
+                                {proposalStatusLabels[proposal.status]}
+                            </Badge>
+                        </div>
+
+                        {proposal.previousPreferredInstructorName && (
+                            <p className="text-muted-foreground">
+                                Twoja preferencja z zapisu:{' '}
+                                {proposal.previousPreferredInstructorName}
+                            </p>
+                        )}
+                        {proposal.previousAssignedInstructorName && (
+                            <p className="text-muted-foreground">
+                                Obecne przypisanie:{' '}
+                                {proposal.previousAssignedInstructorName}
+                            </p>
+                        )}
+                        {proposal.message && <p>{proposal.message}</p>}
+                        {proposal.responseNote && (
+                            <p className="text-muted-foreground">
+                                Twoja odpowiedź: {proposal.responseNote}
+                            </p>
+                        )}
+
+                        {proposal.status === 'PENDING' ? (
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                <CourseInstructorProposalResponseForm
+                                    courseUuid={courseUuid}
+                                    proposalUuid={proposal.uuid}
+                                    accepted
+                                    action={respondAction}
+                                />
+                                <CourseInstructorProposalResponseForm
+                                    courseUuid={courseUuid}
+                                    proposalUuid={proposal.uuid}
+                                    accepted={false}
+                                    action={respondAction}
+                                />
+                            </div>
+                        ) : (
+                            <IconText
+                                icon={MessageSquare}
+                                className="text-muted-foreground gap-2"
+                            >
+                                {proposal.respondedAt ? (
+                                    <>
+                                        Odpowiedź zapisana{' '}
+                                        <DateTime date={proposal.respondedAt} />
+                                    </>
+                                ) : (
+                                    'Propozycja jest już zamknięta.'
+                                )}
+                            </IconText>
+                        )}
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+};
