@@ -6,6 +6,7 @@ from ..models import (
     CourseEnrollmentStatus,
     CoursePaymentStatus,
     DrivingLessonStatus,
+    InstructorAssignmentProposal,
 )
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
@@ -49,6 +50,18 @@ def get_user_course_enrollments(user):
                     "id",
                 ),
                 to_attr="prefetched_course_exams",
+            ),
+            Prefetch(
+                "instructor_assignment_proposals",
+                queryset=InstructorAssignmentProposal.objects.select_related(
+                    "proposed_instructor",
+                    "proposed_instructor__user",
+                    "previous_preferred_instructor",
+                    "previous_assigned_instructor",
+                    "previous_assigned_instructor__user",
+                    "created_by",
+                ).order_by("-created_at", "-id"),
+                to_attr="prefetched_instructor_assignment_proposals",
             ),
         )
         .order_by("status", "-started_at", "-created_at")

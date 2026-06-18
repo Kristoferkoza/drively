@@ -139,8 +139,8 @@ def respond_to_instructor_assignment_proposal(
         proposal.response_note = normalized_note
         proposal.responded_at = timezone.now()
         proposal.save(
-        update_fields=["status", "response_note", "responded_at", "updated_at"]
-    )
+            update_fields=["status", "response_note", "responded_at", "updated_at"]
+        )
 
         create_assignment_history_entry(
             proposal.enrollment,

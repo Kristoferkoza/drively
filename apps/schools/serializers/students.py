@@ -3,7 +3,6 @@ from .common import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
-    InstructorAssignmentProposal,
     InstructorAssignmentProposalReason,
     get_required_course_document_types,
     serializers,
@@ -11,70 +10,11 @@ from .common import (
 from .documents import CourseDocumentSerializer
 from .enrollments.instructors import get_enrollment_instructor_payload
 from .exams import CourseExamSerializer
+from .instructor_proposals import (
+    InstructorAssignmentProposalSerializer,
+    get_membership_display_name,
+)
 from .lessons import DrivingLessonSerializer
-
-
-def get_membership_display_name(membership):
-    if membership is None:
-        return ""
-    return get_user_display_name(membership.user)
-
-
-class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):
-    proposedInstructorUuid = serializers.UUIDField(source="proposed_instructor.user.uuid")
-    proposedInstructorName = serializers.SerializerMethodField()
-    previousPreferredInstructorUuid = serializers.UUIDField(
-        source="previous_preferred_instructor.uuid",
-        allow_null=True,
-    )
-    previousPreferredInstructorName = serializers.CharField(
-        source="previous_preferred_instructor.name",
-        allow_blank=True,
-        allow_null=True,
-    )
-    previousAssignedInstructorUuid = serializers.UUIDField(
-        source="previous_assigned_instructor.user.uuid",
-        allow_null=True,
-    )
-    previousAssignedInstructorName = serializers.SerializerMethodField()
-    reasonLabel = serializers.CharField(source="get_reason_display")
-    createdByName = serializers.SerializerMethodField()
-    responseNote = serializers.CharField(source="response_note", allow_blank=True)
-    expiresAt = serializers.DateTimeField(source="expires_at")
-    respondedAt = serializers.DateTimeField(source="responded_at", allow_null=True)
-    createdAt = serializers.DateTimeField(source="created_at")
-
-    class Meta:
-        model = InstructorAssignmentProposal
-        fields = (
-            "uuid",
-            "status",
-            "reason",
-            "reasonLabel",
-            "proposedInstructorUuid",
-            "proposedInstructorName",
-            "previousPreferredInstructorUuid",
-            "previousPreferredInstructorName",
-            "previousAssignedInstructorUuid",
-            "previousAssignedInstructorName",
-            "message",
-            "responseNote",
-            "expiresAt",
-            "respondedAt",
-            "createdByName",
-            "createdAt",
-        )
-
-    def get_proposedInstructorName(self, proposal):
-        return get_membership_display_name(proposal.proposed_instructor)
-
-    def get_previousAssignedInstructorName(self, proposal):
-        return get_membership_display_name(proposal.previous_assigned_instructor)
-
-    def get_createdByName(self, proposal):
-        if proposal.created_by is None:
-            return ""
-        return get_user_display_name(proposal.created_by)
 
 
 class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):

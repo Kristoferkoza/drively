@@ -6,6 +6,7 @@ from ..common import (
     timezone,
 )
 from ..exams import CourseExamSerializer
+from ..instructor_proposals import InstructorAssignmentProposalSerializer
 from ..lessons import DrivingLessonSerializer
 from ..reviews import SchoolReviewSerializer
 from .instructors import get_enrollment_instructor_payload
@@ -33,6 +34,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     payment = serializers.SerializerMethodField()
     exams = serializers.SerializerMethodField()
     review = serializers.SerializerMethodField()
+    instructorAssignmentProposals = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseEnrollment
@@ -58,6 +60,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "payment",
             "exams",
             "review",
+            "instructorAssignmentProposals",
         )
 
     def get_school(self, enrollment):
@@ -100,6 +103,23 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
 
     def get_instructor(self, enrollment):
         return get_enrollment_instructor_payload(enrollment)
+
+    def get_instructorAssignmentProposals(self, enrollment):
+        proposals = getattr(
+            enrollment,
+            "prefetched_instructor_assignment_proposals",
+            None,
+        )
+        if proposals is None:
+            proposals = enrollment.instructor_assignment_proposals.select_related(
+                "proposed_instructor",
+                "proposed_instructor__user",
+                "previous_preferred_instructor",
+                "previous_assigned_instructor",
+                "previous_assigned_instructor__user",
+                "created_by",
+            ).order_by("-created_at", "-id")
+        return InstructorAssignmentProposalSerializer(proposals, many=True).data
 
     def get_payment(self, enrollment):
         payment = getattr(enrollment, "payment", None)

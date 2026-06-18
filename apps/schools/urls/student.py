@@ -6,6 +6,7 @@ from ..api.connections import UserConnectionsView
 from ..api.courses import (
     MyCourseEnrollmentDetailView,
     MyCourseEnrollmentListView,
+    MyCourseInstructorProposalResponseView,
     MyCourseReadinessView,
 )
 from ..api.documents import MyCourseDocumentUploadView
@@ -36,6 +37,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/readiness/",
         MyCourseReadinessView.as_view(),
         name="my-course-readiness",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/instructor-proposals/<uuid:proposal_uuid>/response/",
+        MyCourseInstructorProposalResponseView.as_view(),
+        name="my-course-instructor-proposal-response",
     ),
     path(
         "my-courses/<uuid:course_uuid>/review/",

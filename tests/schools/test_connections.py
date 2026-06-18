@@ -10,9 +10,11 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    CourseInstructorAssignmentHistory,
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
+    InstructorAssignmentProposal,
     SchoolCourseOffer,
     SchoolStaffMembership,
 )
@@ -150,6 +152,180 @@ def test_my_course_detail_is_limited_to_current_user():
 
     assert response.status_code == 200
     assert response.data["uuid"] == str(enrollment.uuid)
+
+
+
+def test_my_course_detail_includes_instructor_assignment_proposals():
+    user = create_user("my-course-proposal-student@example.com")
+    manager = create_user("my-course-proposal-manager@example.com")
+    proposed_user = create_user(
+        "my-course-proposal-instructor@example.com",
+        first_name="Ewa",
+        last_name="Szybka",
+    )
+    school = create_school("OSK Propozycja Dla Kursanta")
+    proposed_instructor = SchoolStaffMembership.objects.create(
+        user=proposed_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_instructor,
+        created_by=manager,
+        reason="LONG_WAIT",
+        message="Ewa ma wolne terminy już w tym tygodniu.",
+        expires_at=timezone.now() + timedelta(days=3),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
+
+    assert response.status_code == 200
+    [proposal_payload] = response.data["instructorAssignmentProposals"]
+    assert proposal_payload["uuid"] == str(proposal.uuid)
+    assert proposal_payload["status"] == "PENDING"
+    assert proposal_payload["reasonLabel"] == "Długi czas oczekiwania"
+    assert proposal_payload["proposedInstructorName"] == "Ewa Szybka"
+    assert proposal_payload["message"] == "Ewa ma wolne terminy już w tym tygodniu."
+
+
+def test_student_can_accept_instructor_assignment_proposal():
+    user = create_user("my-course-proposal-accept-student@example.com")
+    manager = create_user("my-course-proposal-accept-manager@example.com")
+    proposed_user = create_user(
+        "my-course-proposal-accept-instructor@example.com",
+        first_name="Adam",
+        last_name="Dostępny",
+        phone="+48 600 700 800",
+    )
+    school = create_school("OSK Akceptacja Instruktora")
+    proposed_instructor = SchoolStaffMembership.objects.create(
+        user=proposed_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_instructor,
+        created_by=manager,
+        reason="NO_AVAILABILITY",
+        message="Adam może szybciej rozpocząć jazdy.",
+        expires_at=timezone.now() + timedelta(days=3),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.patch(
+        (
+            f"/api/v1/schools/my-courses/{enrollment.uuid}/instructor-proposals/"
+            f"{proposal.uuid}/response/"
+        ),
+        {"accepted": True, "responseNote": "Pasuje mi szybszy start jazd."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    proposal.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert proposal.status == "ACCEPTED"
+    assert proposal.response_note == "Pasuje mi szybszy start jazd."
+    assert proposal.responded_at is not None
+    assert enrollment.assigned_instructor == proposed_instructor
+    assert enrollment.instructor_name == "Adam Dostępny"
+    assert enrollment.instructor_phone == "+48 600 700 800"
+    assert response.data["instructor"]["assigned"] is True
+    assert response.data["instructor"]["name"] == "Adam Dostępny"
+    assert response.data["instructorAssignmentProposals"][0]["status"] == "ACCEPTED"
+    history_actions = set(
+        CourseInstructorAssignmentHistory.objects.filter(enrollment=enrollment).values_list(
+            "action", flat=True
+        )
+    )
+    assert {"PROPOSAL_ACCEPTED", "ASSIGNED"}.issubset(history_actions)
+
+
+def test_student_can_decline_instructor_assignment_proposal():
+    user = create_user("my-course-proposal-decline-student@example.com")
+    manager = create_user("my-course-proposal-decline-manager@example.com")
+    proposed_user = create_user(
+        "my-course-proposal-decline-instructor@example.com",
+        first_name="Ewa",
+        last_name="Alternatywna",
+    )
+    school = create_school("OSK Odrzucenie Instruktora")
+    proposed_instructor = SchoolStaffMembership.objects.create(
+        user=proposed_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_instructor,
+        created_by=manager,
+        reason="ORGANIZATION_CHANGE",
+        message="Propozycja innego instruktora.",
+        expires_at=timezone.now() + timedelta(days=3),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.patch(
+        (
+            f"/api/v1/schools/my-courses/{enrollment.uuid}/instructor-proposals/"
+            f"{proposal.uuid}/response/"
+        ),
+        {"accepted": False, "responseNote": "Wolę poczekać."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    proposal.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert proposal.status == "DECLINED"
+    assert proposal.response_note == "Wolę poczekać."
+    assert proposal.responded_at is not None
+    assert enrollment.assigned_instructor is None
+    assert response.data["instructorAssignmentProposals"][0]["status"] == "DECLINED"
+    assert CourseInstructorAssignmentHistory.objects.filter(
+        enrollment=enrollment,
+        action="PROPOSAL_DECLINED",
+        assigned_instructor=proposed_instructor,
+    ).exists()
 
 
 def test_school_membership_detail_includes_public_profile_data():

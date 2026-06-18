@@ -4,11 +4,16 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ..models import InstructorAssignmentProposal
 from ..selectors.course_offers import active_course_offers
 from ..selectors.students import get_user_course_enrollments
 from ..serializers.enrollments.create import CourseEnrollmentCreateSerializer
 from ..serializers.enrollments.read import CourseEnrollmentSerializer
+from ..serializers.instructor_proposals import (
+    InstructorAssignmentProposalResponseSerializer,
+)
 from ..serializers.readiness import CourseReadinessSerializer
+from ..services.instructor_proposals import respond_to_instructor_assignment_proposal
 from ..services.readiness import build_readiness_payload
 
 
@@ -28,6 +33,44 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return get_user_course_enrollments(self.request.user)
+
+
+class MyCourseInstructorProposalResponseView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, course_uuid, proposal_uuid):
+        enrollment = get_object_or_404(
+            get_user_course_enrollments(request.user),
+            uuid=course_uuid,
+        )
+        proposal = get_object_or_404(
+            InstructorAssignmentProposal.objects.select_related(
+                "enrollment",
+                "enrollment__school",
+                "previous_assigned_instructor",
+                "proposed_instructor",
+                "proposed_instructor__user",
+            ),
+            uuid=proposal_uuid,
+            enrollment=enrollment,
+            school=enrollment.school,
+        )
+        serializer = InstructorAssignmentProposalResponseSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        respond_to_instructor_assignment_proposal(
+            proposal,
+            accepted=serializer.validated_data["accepted"],
+            response_note=serializer.validated_data.get("responseNote", ""),
+            responded_by=request.user,
+        )
+
+        refreshed = get_object_or_404(
+            get_user_course_enrollments(request.user),
+            uuid=course_uuid,
+        )
+        response_serializer = CourseEnrollmentSerializer(refreshed)
+        return Response(response_serializer.data)
 
 
 class MyCourseReadinessView(APIView):
