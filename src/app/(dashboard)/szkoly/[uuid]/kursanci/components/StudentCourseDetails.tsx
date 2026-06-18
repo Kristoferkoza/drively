@@ -22,6 +22,7 @@ import { StudentInstructorCard } from './StudentInstructorCard';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentStatusBadge } from './StudentStatusBadge';
+import { StudentTimelineCard } from './StudentTimelineCard';
 
 interface StudentCourseDetailsProps {
     schoolUuid: string;
@@ -95,6 +96,7 @@ export const StudentCourseDetails = ({
                     schedulingOptions={lessonSchedulingOptions}
                     canManageLessons={canManageLessons}
                 />
+                <StudentTimelineCard timeline={student.timeline} />
             </CardContent>
         </Card>
 

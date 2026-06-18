@@ -139,6 +139,26 @@ export const studentInstructorProposalCancelSchema = z.object({
     note: z.string().max(1200).optional(),
 });
 
+const studentTimelineCategorySchema = z.enum([
+    'COURSE',
+    'PAYMENT',
+    'INSTRUCTOR',
+    'DOCUMENT',
+    'LESSON',
+    'EXAM',
+]);
+
+const studentTimelineItemSchema = z.object({
+    id: z.string(),
+    type: z.string(),
+    category: studentTimelineCategorySchema,
+    title: z.string(),
+    description: z.string(),
+    actorName: z.string(),
+    relatedObjectUuid: z.string(),
+    occurredAt: dateTimeSchema,
+});
+
 const studentPaymentDetailSchema = z.object({
     uuid: z.uuid(),
     status: z.enum(['SUCCEEDED', 'FAILED', 'MISSING']),
@@ -192,6 +212,7 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     instructorAssignmentProposals: z.array(
         studentInstructorAssignmentProposalSchema,
     ),
+    timeline: z.array(studentTimelineItemSchema),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(
@@ -212,6 +233,7 @@ export const rawStudentInstructorOptionsResponseSchema = createRawSchema(
     studentInstructorOptionsResponseSchema,
 );
 
+export type StudentTimelineItem = z.infer<typeof studentTimelineItemSchema>;
 export type StudentInstructorOption = z.infer<
     typeof studentInstructorOptionSchema
 >;

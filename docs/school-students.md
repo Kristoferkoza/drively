@@ -168,6 +168,9 @@ payments
 recentLessons
 exams
 schoolNotes
+instructorAssignmentHistory
+instructorAssignmentProposals
+timeline
 ```
 
 `StudentCourseDetails` is a composition component. It keeps the page-level layout and delegates detail sections to focused cards:
@@ -178,6 +181,7 @@ schoolNotes
 - `StudentCourseDocumentsCard` for documents,
 - `StudentCoursePaymentsCard` for payment records,
 - `StudentCourseRecentLessonsCard` for the student lesson list and the student-context scheduling entry point,
+- `StudentTimelineCard` for the operational timeline built from course, payment, instructor, document, lesson and exam events,
 - `StudentContactCard` for student contact actions,
 - `StudentInstructorCard` for instructor contact actions,
 - `StudentNotesCard` for school notes,
