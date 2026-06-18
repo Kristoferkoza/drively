@@ -109,3 +109,7 @@ The readiness package is split by responsibility:
 - `passed@drively.com` has a completed inactive kat. B course.
 
 The same demo seed now creates document rows across all document statuses and concrete internal/WORD exam rows for demo enrollments. These rows drive readiness states for the demo students only and do not update the public `pass_rate` of the real AUTOWERA profile.
+
+## Saldo godzin na karcie kursanta
+
+Szczegóły kursanta w panelu szkoły zwracają pole `practiceBalance`. Jest to read model budowany z kursu, lekcji i aktywnych sald jazd dodatkowych kursanta. Pierwsza wersja zawiera wymagane godziny praktyki, godziny zrealizowane według `CourseEnrollment.practice_done`, godziny zaplanowane, odwołane, pozostałe przed i po uwzględnieniu planu oraz aktywne pakiety jazd dodatkowych dla tej samej kategorii. Pole `lateCancellationLostUnits` ma obecnie wartość `0`, bo pełna polityka późnych odwołań nie została jeszcze wdrożona.

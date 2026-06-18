@@ -1,0 +1,106 @@
+from django.db.models import Sum
+
+from .common import (
+    DrivingHourBalance,
+    DrivingHourBalanceStatus,
+    DrivingLessonStatus,
+    serializers,
+)
+
+
+class SchoolStudentAdditionalHourBalanceSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    serviceName = serializers.CharField()
+    status = serializers.CharField()
+    purchasedUnits = serializers.IntegerField(min_value=0)
+    usedUnits = serializers.IntegerField(min_value=0)
+    scheduledUnits = serializers.IntegerField(min_value=0)
+    availableUnits = serializers.IntegerField(min_value=0)
+    unitLabel = serializers.CharField()
+
+
+class SchoolStudentPracticeBalanceSerializer(serializers.Serializer):
+    requiredUnits = serializers.IntegerField(min_value=0)
+    completedUnits = serializers.IntegerField(min_value=0)
+    scheduledUnits = serializers.IntegerField(min_value=0)
+    cancelledUnits = serializers.IntegerField(min_value=0)
+    remainingUnits = serializers.IntegerField(min_value=0)
+    remainingAfterScheduledUnits = serializers.IntegerField(min_value=0)
+    lateCancellationLostUnits = serializers.IntegerField(min_value=0)
+    completionPercent = serializers.IntegerField(min_value=0, max_value=100)
+    additionalPurchasedUnits = serializers.IntegerField(min_value=0)
+    additionalUsedUnits = serializers.IntegerField(min_value=0)
+    additionalScheduledUnits = serializers.IntegerField(min_value=0)
+    additionalAvailableUnits = serializers.IntegerField(min_value=0)
+    additionalBalances = SchoolStudentAdditionalHourBalanceSerializer(many=True)
+
+
+def _sum_practice_units(queryset) -> int:
+    return queryset.aggregate(total=Sum("practice_units"))["total"] or 0
+
+
+def _build_additional_balance_payload(balance) -> dict:
+    scheduled_units = _sum_practice_units(
+        balance.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+    )
+    available_units = max(balance.available_units - scheduled_units, 0)
+    return {
+        "uuid": balance.uuid,
+        "serviceName": balance.service.name,
+        "status": balance.status,
+        "purchasedUnits": balance.purchased_units,
+        "usedUnits": balance.used_units,
+        "scheduledUnits": scheduled_units,
+        "availableUnits": available_units,
+        "unitLabel": balance.unit_label,
+    }
+
+
+def build_school_student_practice_balance(enrollment) -> dict:
+    lessons = enrollment.driving_lessons
+    scheduled_units = _sum_practice_units(
+        lessons.filter(status=DrivingLessonStatus.SCHEDULED)
+    )
+    cancelled_units = _sum_practice_units(
+        lessons.filter(status=DrivingLessonStatus.CANCELLED)
+    )
+    required_units = enrollment.practice_required
+    completed_units = min(enrollment.practice_done, required_units)
+    remaining_units = max(required_units - completed_units, 0)
+    remaining_after_scheduled_units = max(remaining_units - scheduled_units, 0)
+    completion_percent = 100 if required_units == 0 else round(
+        min(completed_units, required_units) / required_units * 100
+    )
+    balances = [
+        _build_additional_balance_payload(balance)
+        for balance in DrivingHourBalance.objects.filter(
+            user=enrollment.user,
+            school=enrollment.school,
+            status=DrivingHourBalanceStatus.ACTIVE,
+        )
+        .filter(category__code=enrollment.category)
+        .select_related("service")
+        .order_by("service__name", "created_at", "id")
+    ]
+
+    return {
+        "requiredUnits": required_units,
+        "completedUnits": completed_units,
+        "scheduledUnits": scheduled_units,
+        "cancelledUnits": cancelled_units,
+        "remainingUnits": remaining_units,
+        "remainingAfterScheduledUnits": remaining_after_scheduled_units,
+        "lateCancellationLostUnits": 0,
+        "completionPercent": completion_percent,
+        "additionalPurchasedUnits": sum(
+            balance["purchasedUnits"] for balance in balances
+        ),
+        "additionalUsedUnits": sum(balance["usedUnits"] for balance in balances),
+        "additionalScheduledUnits": sum(
+            balance["scheduledUnits"] for balance in balances
+        ),
+        "additionalAvailableUnits": sum(
+            balance["availableUnits"] for balance in balances
+        ),
+        "additionalBalances": balances,
+    }

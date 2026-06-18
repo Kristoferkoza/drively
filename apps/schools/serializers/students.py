@@ -17,6 +17,10 @@ from .instructor_proposals import (
     get_membership_display_name,
 )
 from .lessons import DrivingLessonSerializer
+from .student_practice_balance import (
+    SchoolStudentPracticeBalanceSerializer,
+    build_school_student_practice_balance,
+)
 from .student_risks import (
     SchoolStudentRiskSerializer,
     build_school_student_risks,
@@ -316,6 +320,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     risks = serializers.SerializerMethodField()
     timeline = serializers.SerializerMethodField()
     waitEstimate = serializers.SerializerMethodField()
+    practiceBalance = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -329,6 +334,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "risks",
             "timeline",
             "waitEstimate",
+            "practiceBalance",
         )
 
     def get_documents(self, enrollment):
@@ -411,6 +417,10 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_waitEstimate(self, enrollment):
         estimate = build_school_student_wait_estimate(enrollment)
         return SchoolStudentWaitEstimateSerializer(estimate).data
+
+    def get_practiceBalance(self, enrollment):
+        balance = build_school_student_practice_balance(enrollment)
+        return SchoolStudentPracticeBalanceSerializer(balance).data
 
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)

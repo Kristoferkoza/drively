@@ -409,6 +409,73 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.data["waitEstimate"]["label"] == "Do decyzji biura"
 
 
+
+
+def test_school_student_detail_returns_practice_balance():
+    manager = create_user("students-balance-manager@example.com")
+    student = create_user("students-balance-student@example.com")
+    school = create_school("OSK Saldo Kursanta")
+    category = get_category("B")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=8,
+        practice_required=30,
+    )
+    starts_at = timezone.now() + timedelta(days=2)
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=2,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        status=DrivingLessonStatus.CANCELLED,
+        starts_at=starts_at + timedelta(days=1),
+        ends_at=starts_at + timedelta(days=1, minutes=90),
+        practice_units=1,
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["practiceBalance"] == {
+        "requiredUnits": 30,
+        "completedUnits": 8,
+        "scheduledUnits": 2,
+        "cancelledUnits": 1,
+        "remainingUnits": 22,
+        "remainingAfterScheduledUnits": 20,
+        "lateCancellationLostUnits": 0,
+        "completionPercent": 27,
+        "additionalPurchasedUnits": 0,
+        "additionalUsedUnits": 0,
+        "additionalScheduledUnits": 0,
+        "additionalAvailableUnits": 0,
+        "additionalBalances": [],
+    }
+
+
 def test_school_can_assign_instructor_to_student_course():
     manager = create_user("students-assign-manager@example.com")
     instructor_user = create_user(
