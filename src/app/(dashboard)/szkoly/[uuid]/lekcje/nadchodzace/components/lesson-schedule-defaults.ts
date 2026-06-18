@@ -123,5 +123,7 @@ export const getDefaultLessonScheduleValues = (
         durationMinutes: DEFAULT_LESSON_DURATION_MINUTES,
         practiceUnits: lesson?.practiceUnits ?? DEFAULT_LESSON_PRACTICE_UNITS,
         topic: lesson?.topic ?? DEFAULT_LESSON_TOPIC,
+        startLocation: lesson?.startLocation ?? '',
+        startLocationNote: lesson?.startLocationNote ?? '',
     };
 };

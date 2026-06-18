@@ -110,6 +110,20 @@ export const lessonScheduleSchema = z
         durationMinutes: durationMinutesSchema,
         practiceUnits: practiceUnitsSchema,
         topic: drivingLessonTopicSchema,
+        startLocation: z
+            .string()
+            .trim()
+            .max(255, {
+                error: 'Lokalizacja startu może mieć maksymalnie 255 znaków.',
+            })
+            .default(''),
+        startLocationNote: z
+            .string()
+            .trim()
+            .max(1200, {
+                error: 'Notatka lokalizacji może mieć maksymalnie 1200 znaków.',
+            })
+            .default(''),
     })
     .superRefine((value, ctx) => {
         if (buildLessonDateTimeRange(value)) return;

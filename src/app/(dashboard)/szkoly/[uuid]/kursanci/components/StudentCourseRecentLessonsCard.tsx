@@ -1,6 +1,7 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, MapPin } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { IconText } from '@/components/IconText';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
@@ -88,6 +89,20 @@ export const StudentCourseRecentLessonsCard = ({
                                     {lesson.instructorName} ·{' '}
                                     {lesson.vehicleName} · {lesson.topicLabel}
                                 </div>
+                                {lesson.startLocation ? (
+                                    <IconText
+                                        icon={MapPin}
+                                        iconClassName="size-3"
+                                        className="text-muted-foreground text-xs"
+                                    >
+                                        {lesson.startLocation}
+                                    </IconText>
+                                ) : null}
+                                {lesson.startLocationNote ? (
+                                    <p className="text-muted-foreground text-xs">
+                                        Dojazd: {lesson.startLocationNote}
+                                    </p>
+                                ) : null}
                                 {lesson.status === 'completed' &&
                                 lesson.completionNote ? (
                                     <p className="text-muted-foreground text-xs">

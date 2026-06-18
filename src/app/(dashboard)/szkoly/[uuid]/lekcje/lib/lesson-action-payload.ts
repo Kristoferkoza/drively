@@ -19,6 +19,8 @@ interface LessonPayload {
     endsAt: string;
     practiceUnits: number;
     topic: string;
+    startLocation: string;
+    startLocationNote: string;
 }
 
 export interface LessonMutationInput {
@@ -50,6 +52,8 @@ const getLessonScheduleFormInput = (formData: FormData) => {
         durationMinutes: getStringValue(formData, 'durationMinutes'),
         practiceUnits: getStringValue(formData, 'practiceUnits'),
         topic: getStringValue(formData, 'topic'),
+        startLocation: getStringValue(formData, 'startLocation'),
+        startLocationNote: getStringValue(formData, 'startLocationNote'),
     };
 };
 
@@ -73,6 +77,8 @@ const buildLessonPayload = (
         endsAt: dateTimes.endsAt,
         practiceUnits: input.practiceUnits,
         topic: input.topic,
+        startLocation: input.startLocation,
+        startLocationNote: input.startLocationNote,
     };
 };
 

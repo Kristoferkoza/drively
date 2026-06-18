@@ -214,7 +214,7 @@ Keep new student-detail sections in separate cards and attach them to the releva
 
 The `risks` section is a read model only. It should not persist separate risk rows until there is a task/owner workflow. Current risks are derived from the same payload that powers the course card and should stay synchronized with backend rules rather than being recalculated in React.
 
-The student lesson card can open the shared `LessonScheduleDialog` when the staff member can manage lessons. The card narrows scheduling options to the current course enrollment and category, defaults the instructor to the currently assigned instructor when possible, and still lets backend scheduling validation reject conflicts. This keeps student-context scheduling consistent with the main lessons module instead of introducing a second scheduling flow.
+The student lesson card can open the shared `LessonScheduleDialog` when the staff member can manage lessons. The card narrows scheduling options to the current course enrollment and category, defaults the instructor to the currently assigned instructor when possible, and still lets backend scheduling validation reject conflicts. The same dialog captures lesson topic, start location and an optional pickup/access note. This keeps student-context scheduling consistent with the main lessons module instead of introducing a second scheduling flow.
 
 `StudentPracticeBalanceCard` renders backend `practiceBalance`. It shows course-required, completed, scheduled, cancelled and remaining practice units, plus active additional driving-hour balances for the same category. `lateCancellationLostUnits` is displayed but remains `0` until the late-cancellation policy starts marking lost units.
 

@@ -7,6 +7,7 @@ import {
     DatePickerFormField,
     InputFormField,
     SingleSelectFormField,
+    TextareaFormField,
 } from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
 
@@ -165,7 +166,22 @@ export const LessonScheduleFields = ({
                     placeholder="Wybierz temat jazdy"
                     required
                 />
+
+                <InputFormField
+                    control={form.control}
+                    name="startLocation"
+                    label="Lokalizacja startu"
+                    placeholder="np. plac manewrowy, WORD albo ustalony punkt"
+                />
             </div>
+
+            <TextareaFormField
+                control={form.control}
+                name="startLocationNote"
+                label="Notatka dojazdu"
+                placeholder="np. gdzie dokładnie kursant ma czekać"
+                textareaClassName="min-h-20"
+            />
 
             {children?.({ canSubmit })}
         </>

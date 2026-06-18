@@ -76,3 +76,9 @@ The backend still receives explicit source fields, but the UI avoids rendering t
 `LessonSchedulingOptions` includes `drivingHourBalances` next to `students`, `instructors` and `vehicles`. The source selector merges active course enrollments and bookable balances. When editing an existing lesson, the current source is preserved as an option even if the balance has no extra units available beyond the already scheduled lesson.
 
 Lessons returned by the API expose `sourceType`, optional `courseEnrollmentUuid`, optional `drivingHourBalanceUuid` and optional `serviceName`. Upcoming lesson rows show a `Saldo godzin` badge for standalone balance lessons, while course lessons keep the existing visual treatment.
+
+## Lesson topic and start location
+
+`LessonScheduleDialog` captures the lesson topic, optional `startLocation` and optional `startLocationNote`. The shared `DrivingLesson` schema exposes these values as `topic`, `topicLabel`, `startLocation` and `startLocationNote`.
+
+Upcoming and past lesson rows show the start location when it is present, and the student course details tab shows the same location and access note in the recent lessons card. The student-facing next-lesson card also shows the start location so the learner does not need to infer it from the school address.

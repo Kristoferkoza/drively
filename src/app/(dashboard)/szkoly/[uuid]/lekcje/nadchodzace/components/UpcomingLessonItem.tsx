@@ -1,4 +1,4 @@
-import { BookOpen, Car, PackageCheck, User } from 'lucide-react';
+import { BookOpen, Car, MapPin, PackageCheck, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
@@ -62,6 +62,15 @@ export const UpcomingLessonItem = ({
                     >
                         {lesson.topicLabel}
                     </IconText>
+                    {lesson.startLocation ? (
+                        <IconText
+                            icon={MapPin}
+                            iconClassName="size-3"
+                            className="truncate text-xs"
+                        >
+                            {lesson.startLocation}
+                        </IconText>
+                    ) : null}
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <IconText
                             icon={PackageCheck}
@@ -71,6 +80,11 @@ export const UpcomingLessonItem = ({
                             {lesson.serviceName || 'Jazdy doszkalające'}
                         </IconText>
                     )}
+                    {lesson.startLocationNote ? (
+                        <p className="text-muted-foreground text-xs">
+                            Dojazd: {lesson.startLocationNote}
+                        </p>
+                    ) : null}
                     {lesson.status === 'completed' && lesson.completionNote ? (
                         <p className="text-muted-foreground text-xs">
                             Notatka: {lesson.completionNote}
