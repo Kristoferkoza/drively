@@ -86,7 +86,7 @@ export const StudentCourseRecentLessonsCard = ({
                                 </div>
                                 <div className="text-muted-foreground text-xs">
                                     {lesson.instructorName} ·{' '}
-                                    {lesson.vehicleName}
+                                    {lesson.vehicleName} · {lesson.topicLabel}
                                 </div>
                             </div>
                             <LessonStatusBadge status={lesson.status} />

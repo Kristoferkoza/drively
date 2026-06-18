@@ -2,6 +2,7 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { formatIsoDate } from '@/lib/formatters/date';
 import type {
     DrivingLesson,
+    DrivingLessonTopic,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 
@@ -17,6 +18,7 @@ const DEFAULT_LESSON_CATEGORY: LicenseCategoryCode = 'B';
 const DEFAULT_LESSON_START_TIME = '10:00';
 const DEFAULT_LESSON_DURATION_MINUTES = 90;
 const DEFAULT_LESSON_PRACTICE_UNITS = 1;
+const DEFAULT_LESSON_TOPIC: DrivingLessonTopic = 'GENERAL';
 
 const formatTimeInputValue = (time: string): string => time.slice(0, 5);
 
@@ -120,5 +122,6 @@ export const getDefaultLessonScheduleValues = (
             : DEFAULT_LESSON_START_TIME,
         durationMinutes: DEFAULT_LESSON_DURATION_MINUTES,
         practiceUnits: lesson?.practiceUnits ?? DEFAULT_LESSON_PRACTICE_UNITS,
+        topic: lesson?.topic ?? DEFAULT_LESSON_TOPIC,
     };
 };

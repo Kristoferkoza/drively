@@ -17,6 +17,20 @@ export type DrivingLessonSourceType = z.infer<
     typeof drivingLessonSourceTypeSchema
 >;
 
+export const drivingLessonTopicSchema = z.enum([
+    'GENERAL',
+    'MANEUVERS',
+    'PARKING',
+    'CITY_TRAFFIC',
+    'EXAM_ROUTES',
+    'NIGHT_DRIVING',
+    'INTERNAL_EXAM',
+    'ADDITIONAL_PRACTICE',
+    'OTHER',
+]);
+
+export type DrivingLessonTopic = z.infer<typeof drivingLessonTopicSchema>;
+
 export const workLessonStatusSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,
@@ -48,6 +62,8 @@ export const drivingLessonSchema = z.object({
     instructorUuid: z.uuid().nullable().optional(),
     vehicleUuid: z.uuid().nullable().optional(),
     practiceUnits: z.number().int().min(1).default(1),
+    topic: drivingLessonTopicSchema,
+    topicLabel: z.string().min(1),
     cancellationReason: z.string().default(''),
     canComplete: z.boolean().default(false),
     canReschedule: z.boolean().default(false),

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { drivingLessonTopicSchema } from '@/lib/lesson/schemas';
 
 export const cancelLessonSchema = z.object({
     schoolUuid: z.uuid(),
@@ -88,6 +89,7 @@ export const lessonScheduleSchema = z
         startTime: timeInputSchema,
         durationMinutes: durationMinutesSchema,
         practiceUnits: practiceUnitsSchema,
+        topic: drivingLessonTopicSchema,
     })
     .superRefine((value, ctx) => {
         if (buildLessonDateTimeRange(value)) return;

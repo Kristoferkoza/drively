@@ -77,6 +77,7 @@ export const LessonScheduleDialog = ({
             startsAt: 'lessonDate',
             endsAt: 'durationMinutes',
             practiceUnits: 'practiceUnits',
+            topic: 'topic',
         });
     }, [form, state.fieldErrors]);
 

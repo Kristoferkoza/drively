@@ -3,8 +3,14 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
 
-import { DatePickerFormField, InputFormField } from '@/components/form-fields';
+import {
+    DatePickerFormField,
+    InputFormField,
+    SingleSelectFormField,
+} from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
+
+import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
 import type {
     DrivingLesson,
@@ -148,6 +154,15 @@ export const LessonScheduleFields = ({
                     min={1}
                     max={10}
                     step={1}
+                    required
+                />
+
+                <SingleSelectFormField
+                    control={form.control}
+                    name="topic"
+                    label="Temat jazdy"
+                    options={drivingLessonTopicOptions}
+                    placeholder="Wybierz temat jazdy"
                     required
                 />
             </div>

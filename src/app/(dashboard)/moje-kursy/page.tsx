@@ -49,7 +49,7 @@ export default async function MyCoursesPage() {
 
             {nextLesson ? (
                 <NextLessonBanner
-                    topic={`Jazda praktyczna kat. ${nextLesson.category}`}
+                    topic={nextLesson.topicLabel}
                     startDatetime={toLessonDateTime(
                         nextLesson,
                         nextLesson.startTime,

@@ -1,4 +1,4 @@
-import { Calendar, Car } from 'lucide-react';
+import { BookOpen, Calendar, Car } from 'lucide-react';
 
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 
@@ -25,6 +25,11 @@ export const CourseNextLessonCard = ({ lesson }: CourseNextLessonCardProps) => {
                     icon={Car}
                     label="Pojazd"
                     value={lesson.vehicleName}
+                />
+                <CourseInfoStat
+                    icon={BookOpen}
+                    label="Temat"
+                    value={lesson.topicLabel}
                 />
             </div>
         </div>

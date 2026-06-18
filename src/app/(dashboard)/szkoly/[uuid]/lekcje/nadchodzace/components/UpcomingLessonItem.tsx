@@ -1,4 +1,4 @@
-import { Car, PackageCheck, User } from 'lucide-react';
+import { BookOpen, Car, PackageCheck, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
@@ -53,6 +53,13 @@ export const UpcomingLessonItem = ({
                         className="truncate text-xs"
                     >
                         {lesson.instructorName}
+                    </IconText>
+                    <IconText
+                        icon={BookOpen}
+                        iconClassName="size-3"
+                        className="truncate text-xs"
+                    >
+                        {lesson.topicLabel}
                     </IconText>
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <IconText
