@@ -220,6 +220,24 @@ export const schoolStudentsResponseSchema = z.object({
     totalCount: z.number().int().min(0),
 });
 
+const studentWaitEstimateLevelSchema = z.enum([
+    'ASSIGNED',
+    'UNKNOWN',
+    'SHORT',
+    'MEDIUM',
+    'LONG',
+    'VERY_LONG',
+]);
+
+const studentWaitEstimateSchema = z.object({
+    level: studentWaitEstimateLevelSchema,
+    label: z.string(),
+    description: z.string(),
+    queuePosition: z.number().int().min(1).nullable(),
+    waitingStudentsCount: z.number().int().min(0),
+    instructorActiveStudentsCount: z.number().int().min(0).nullable(),
+});
+
 const waitingInstructorFormalitiesSchema = z.object({
     status: z.enum(['READY', 'MISSING_DOCUMENTS', 'NEEDS_CORRECTION']),
     label: z.string(),
@@ -240,6 +258,7 @@ const waitingInstructorActiveProposalSchema = z.object({
 export const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({
     waitingSince: dateSchema,
     waitingDays: z.number().int().min(0),
+    waitEstimate: studentWaitEstimateSchema,
     preferredInstructorName: z.string(),
     waitingForLabel: z.string(),
     formalities: waitingInstructorFormalitiesSchema,
@@ -266,6 +285,7 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     ),
     risks: z.array(studentRiskSchema),
     timeline: z.array(studentTimelineItemSchema),
+    waitEstimate: studentWaitEstimateSchema,
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(
@@ -297,6 +317,7 @@ export const rawStudentInstructorOptionsResponseSchema = createRawSchema(
 
 export type StudentRisk = z.infer<typeof studentRiskSchema>;
 export type StudentTimelineItem = z.infer<typeof studentTimelineItemSchema>;
+export type StudentWaitEstimate = z.infer<typeof studentWaitEstimateSchema>;
 export type StudentInstructorOption = z.infer<
     typeof studentInstructorOptionSchema
 >;

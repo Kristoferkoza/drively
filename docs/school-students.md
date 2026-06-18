@@ -108,7 +108,7 @@ Backend endpoint:
 GET /api/v1/schools/memberships/{school_uuid}/students/waiting-instructor/
 ```
 
-The page shows active course enrollments without a factual assigned instructor. Each row includes the student, category, waiting days, preferred instructor, formalities summary, payment status, active instructor proposal if present and a link to the `Instruktor` tab on the student card. The route uses shared pagination params and validates the response with `rawSchoolWaitingInstructorStudentsResponseSchema`.
+The page shows active course enrollments without a factual assigned instructor. Each row includes the student, category, waiting days, estimated wait label, queue position, preferred instructor, formalities summary, payment status, active instructor proposal if present and a link to the `Instruktor` tab on the student card. The route uses shared pagination params and validates the response with `rawSchoolWaitingInstructorStudentsResponseSchema`.
 
 ## Student course card data
 
@@ -198,12 +198,13 @@ instructorAssignmentHistory
 instructorAssignmentProposals
 risks
 timeline
+waitEstimate
 ```
 
 `StudentCourseDetails` is a composition component. It keeps the page-level layout and delegates detail sections to focused cards grouped by tab:
 
 - `podsumowanie`: `StudentCourseOverviewTiles`, `StudentCourseProgressCard`, `StudentRisksCard` and `StudentNotesCard`,
-- `instruktor`: `StudentInstructorCard` with current assignment, proposals, history and assignment forms,
+- `instruktor`: `StudentInstructorCard` with current assignment, wait estimate, proposals, history and assignment forms,
 - `lekcje`: `StudentLessonSummaryCard` and `StudentCourseRecentLessonsCard`,
 - `formalnosci`: `CourseReadinessCard`, `StudentCourseDocumentsCard`, `StudentCoursePaymentsCard` and `StudentCourseExamsCard`,
 - `historia`: `StudentTimelineCard` for the operational timeline built from course, payment, instructor, document, lesson and exam events.

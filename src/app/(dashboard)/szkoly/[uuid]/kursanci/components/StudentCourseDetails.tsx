@@ -82,6 +82,7 @@ export const StudentCourseDetails = ({
                     schoolUuid={schoolUuid}
                     courseUuid={courseUuid}
                     instructor={student.instructor}
+                    waitEstimate={student.waitEstimate}
                     assignmentHistory={student.instructorAssignmentHistory}
                     assignmentProposals={student.instructorAssignmentProposals}
                     instructorOptions={instructorOptions}

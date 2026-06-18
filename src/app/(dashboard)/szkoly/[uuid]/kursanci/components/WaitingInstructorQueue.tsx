@@ -31,6 +31,15 @@ const getFormalitiesBadgeVariant = (
     return 'warning';
 };
 
+const getWaitEstimateBadgeVariant = (
+    level: SchoolWaitingInstructorStudent['waitEstimate']['level'],
+): BadgeVariant => {
+    if (level === 'VERY_LONG') return 'destructive';
+    if (level === 'LONG' || level === 'MEDIUM') return 'warning';
+    if (level === 'SHORT') return 'success';
+    return 'secondary';
+};
+
 const getWaitingInstructorColumns = (schoolUuid: string) => [
     createColumn<SchoolWaitingInstructorStudent>({
         header: 'Kursant',
@@ -68,6 +77,19 @@ const getWaitingInstructorColumns = (schoolUuid: string) => [
                 <div className="text-muted-foreground text-xs">
                     od <DateTime date={row.waitingSince} />
                 </div>
+                <Badge
+                    variant={getWaitEstimateBadgeVariant(
+                        row.waitEstimate.level,
+                    )}
+                    showIcon={false}
+                >
+                    {row.waitEstimate.label}
+                </Badge>
+                {row.waitEstimate.queuePosition && (
+                    <div className="text-muted-foreground text-xs">
+                        #{row.waitEstimate.queuePosition} w kolejce
+                    </div>
+                )}
             </div>
         ),
     }),
@@ -153,8 +175,8 @@ export const WaitingInstructorQueue = ({
     const withActiveProposal = students.filter(
         (student) => student.activeProposal,
     ).length;
-    const withMissingFormalities = students.filter(
-        (student) => student.formalities.status !== 'READY',
+    const withLongWaitEstimate = students.filter((student) =>
+        ['LONG', 'VERY_LONG'].includes(student.waitEstimate.level),
     ).length;
 
     if (students.length === 0) {
@@ -195,9 +217,9 @@ export const WaitingInstructorQueue = ({
                 />
                 <MetricTile
                     variant="summary"
-                    label="Braki formalne"
-                    value={withMissingFormalities}
-                    helper="Warto domknąć przed pierwszą jazdą"
+                    label="Długie oczekiwanie"
+                    value={withLongWaitEstimate}
+                    helper="Warto rozważyć alternatywnego instruktora"
                 />
             </MetricTileGrid>
 

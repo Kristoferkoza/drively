@@ -1,7 +1,7 @@
 import { Clock, Phone, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -10,16 +10,28 @@ import type {
     StudentInstructorAssignmentHistory,
     StudentInstructorAssignmentProposal,
     StudentInstructorOption,
+    StudentWaitEstimate,
 } from '../lib/schemas';
 import { StudentInstructorAssignmentForm } from './StudentInstructorAssignmentForm';
 import { StudentInstructorHistoryList } from './StudentInstructorHistoryList';
 import { StudentInstructorProposalForm } from './StudentInstructorProposalForm';
 import { StudentInstructorProposalList } from './StudentInstructorProposalList';
 
+
+const getWaitEstimateBadgeVariant = (
+    level: StudentWaitEstimate['level'],
+): BadgeVariant => {
+    if (level === 'VERY_LONG') return 'destructive';
+    if (level === 'LONG' || level === 'MEDIUM') return 'warning';
+    if (level === 'SHORT' || level === 'ASSIGNED') return 'success';
+    return 'secondary';
+};
+
 interface StudentInstructorCardProps {
     schoolUuid: string;
     courseUuid: string;
     instructor: SchoolStudentDetail['instructor'];
+    waitEstimate: StudentWaitEstimate;
     assignmentHistory?: StudentInstructorAssignmentHistory[];
     assignmentProposals?: StudentInstructorAssignmentProposal[];
     instructorOptions?: StudentInstructorOption[];
@@ -30,6 +42,7 @@ export const StudentInstructorCard = ({
     schoolUuid,
     courseUuid,
     instructor,
+    waitEstimate,
     assignmentHistory = [],
     assignmentProposals = [],
     instructorOptions = [],
@@ -72,6 +85,39 @@ export const StudentInstructorCard = ({
                             {instructor.assignmentNote}
                         </p>
                     )}
+                </div>
+
+                <div className="bg-muted/40 space-y-2 rounded-lg border p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold">
+                            Szacowanie kolejki
+                        </span>
+                        <Badge
+                            variant={getWaitEstimateBadgeVariant(
+                                waitEstimate.level,
+                            )}
+                            showIcon={false}
+                        >
+                            {waitEstimate.label}
+                        </Badge>
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                        {waitEstimate.description}
+                    </p>
+                    <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
+                        {waitEstimate.queuePosition && (
+                            <span>Pozycja: #{waitEstimate.queuePosition}</span>
+                        )}
+                        <span>
+                            Oczekujący: {waitEstimate.waitingStudentsCount}
+                        </span>
+                        {waitEstimate.instructorActiveStudentsCount !== null && (
+                            <span>
+                                Aktywni u instruktora:{' '}
+                                {waitEstimate.instructorActiveStudentsCount}
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 {instructor.phone && (
