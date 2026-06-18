@@ -185,6 +185,7 @@ def _append_lesson_events(events, enrollment):
     lessons = getattr(enrollment, "prefetched_recent_lessons", None)
     if lessons is None:
         lessons = enrollment.driving_lessons.select_related(
+            "completed_by",
             "instructor",
             "instructor__user",
             "vehicle",
@@ -207,9 +208,14 @@ def _append_lesson_events(events, enrollment):
             continue
         description = _get_lesson_description(lesson)
         occurred_at = lesson.starts_at
+        actor_name = ""
         if lesson.status == DrivingLessonStatus.COMPLETED:
             occurred_at = lesson.completed_at or lesson.ends_at
+            actor_name = _get_actor_name(lesson.completed_by)
+            if lesson.completion_note:
+                description = f"{description} · {lesson.completion_note}"
         elif lesson.status == DrivingLessonStatus.CANCELLED:
+            actor_name = _get_actor_name(lesson.cancelled_by)
             occurred_at = lesson.cancelled_at or lesson.updated_at
             if lesson.cancellation_reason:
                 description = f"{description} · {lesson.cancellation_reason}"
@@ -220,7 +226,7 @@ def _append_lesson_events(events, enrollment):
             category="LESSON",
             title=status_to_title[lesson.status],
             description=description,
-            actor_name=_get_actor_name(lesson.cancelled_by),
+            actor_name=actor_name,
             related_uuid=str(lesson.uuid),
             occurred_at=occurred_at,
         )

@@ -391,8 +391,11 @@ def test_school_student_detail_returns_recent_lessons():
         enrollment=enrollment,
         school=school,
         category=category,
-        status=DrivingLessonStatus.SCHEDULED,
+        status=DrivingLessonStatus.COMPLETED,
         topic=DrivingLessonTopic.PARKING,
+        completion_note="Powtórzyć parkowanie równoległe na kolejnej jeździe.",
+        completed_by=manager,
+        completed_at=timezone.now(),
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
@@ -409,6 +412,11 @@ def test_school_student_detail_returns_recent_lessons():
     assert response.data["recentLessons"][0]["uuid"] == str(lesson.uuid)
     assert response.data["recentLessons"][0]["topic"] == DrivingLessonTopic.PARKING
     assert response.data["recentLessons"][0]["topicLabel"] == "Parkowanie"
+    assert (
+        response.data["recentLessons"][0]["completionNote"]
+        == "Powtórzyć parkowanie równoległe na kolejnej jeździe."
+    )
+    assert response.data["recentLessons"][0]["completedByName"] == manager.email
     assert response.data["waitEstimate"]["level"] == "UNKNOWN"
     assert response.data["waitEstimate"]["label"] == "Do decyzji biura"
 
@@ -996,6 +1004,19 @@ def test_school_student_detail_returns_operational_timeline():
         starts_at=timezone.now() + timedelta(days=1),
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
+    completed_lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        category=category,
+        instructor=instructor,
+        status=DrivingLessonStatus.COMPLETED,
+        topic=DrivingLessonTopic.MANEUVERS,
+        completion_note="Kursant poprawił kontrolę sprzęgła na placu.",
+        completed_by=instructor_user,
+        completed_at=timezone.now() - timedelta(days=1),
+        starts_at=timezone.now() - timedelta(days=1, hours=2),
+        ends_at=timezone.now() - timedelta(days=1, minutes=30),
+    )
     CourseExam.objects.create(
         enrollment=enrollment,
         school=school,
@@ -1022,6 +1043,7 @@ def test_school_student_detail_returns_operational_timeline():
     assert "INSTRUCTOR_ASSIGNED" in timeline_types
     assert "DOCUMENT_ACCEPTED" in timeline_types
     assert "LESSON_SCHEDULED" in timeline_types
+    assert "LESSON_COMPLETED" in timeline_types
     assert "EXAM_SCHEDULED" in timeline_types
     lesson_event = next(
         item for item in timeline if item["type"] == "LESSON_SCHEDULED"
@@ -1030,6 +1052,14 @@ def test_school_student_detail_returns_operational_timeline():
     assert lesson_event["category"] == "LESSON"
     assert lesson_event["title"] == "Lekcja zaplanowana"
     assert "Trasy egzaminacyjne" in lesson_event["description"]
+    completed_lesson_event = next(
+        item for item in timeline if item["type"] == "LESSON_COMPLETED"
+    )
+    assert completed_lesson_event["relatedObjectUuid"] == str(completed_lesson.uuid)
+    assert "Kursant poprawił kontrolę sprzęgła na placu." in completed_lesson_event[
+        "description"
+    ]
+    assert completed_lesson_event["actorName"] == "Ewa Instruktorka"
     assert [item["occurredAt"] for item in timeline] == sorted(
         [item["occurredAt"] for item in timeline],
         reverse=True,

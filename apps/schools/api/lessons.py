@@ -28,6 +28,7 @@ from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_school_lesson_filters, get_driving_lesson_queryset
 from ..serializers.lessons import (
     DrivingLessonCancelSerializer,
+    DrivingLessonCompleteSerializer,
     DrivingLessonSerializer,
     DrivingLessonWriteSerializer,
     SchoolDrivingLessonListResponseSerializer,
@@ -371,8 +372,14 @@ class SchoolDrivingLessonCompleteView(APIView):
         if lesson.status == DrivingLessonStatus.CANCELLED:
             raise ValidationError("Odwołanej lekcji nie można oznaczyć jako zakończonej.")
 
+        serializer = DrivingLessonCompleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
         try:
-            lesson.complete()
+            lesson.complete(
+                completed_by=request.user,
+                completion_note=serializer.validated_data.get("completionNote", ""),
+            )
         except DjangoValidationError as exc:
             raise ValidationError(exc.messages) from exc
 

@@ -62,7 +62,7 @@ Driving lessons are scheduled against enrollment, school, category, instructor, 
 - vehicle conflicts,
 - active vehicle status.
 
-Lesson completion and hour totals may become part of readiness rules in future work.
+Lesson completion stores the user who marked the lesson as completed, the completion timestamp and an optional `completion_note`. Completed course lessons update practice progress, `last_lesson_at` and the next scheduled lesson pointer. Completion notes are returned by the lesson serializer and included in the school student timeline. Hour totals may become part of stricter readiness rules in future work.
 
 ## Step 6: Internal exams
 
@@ -117,4 +117,4 @@ Szczegóły kursanta w panelu szkoły zwracają pole `practiceBalance`. Jest to 
 
 ### Tematy jazd
 
-Lekcja jazdy przechowuje temat w polu `DrivingLesson.topic`. Pierwszy zestaw tematów obejmuje praktykę ogólną, plac manewrowy, parkowanie, ruch miejski, trasy egzaminacyjne, jazdę nocną, egzamin wewnętrzny, jazdę doszkalającą i temat własny. Temat jest zwracany w serializerze lekcji jako `topic` oraz `topicLabel`, trafia do osi czasu kursanta i jest uzupełniany w seedzie demo.
+Lekcja jazdy przechowuje temat w polu `DrivingLesson.topic`. Pierwszy zestaw tematów obejmuje praktykę ogólną, plac manewrowy, parkowanie, ruch miejski, trasy egzaminacyjne, jazdę nocną, egzamin wewnętrzny, jazdę doszkalającą i temat własny. Temat jest zwracany w serializerze lekcji jako `topic` oraz `topicLabel`, trafia do osi czasu kursanta i jest uzupełniany w seedzie demo. Demo seed uzupełnia też przykładowe notatki po wybranych zakończonych jazdach.

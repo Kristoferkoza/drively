@@ -52,15 +52,31 @@ def test_school_lesson_completion_updates_enrollment_progress():
     client.force_authenticate(user=instructor_user)
 
     response = client.post(
-        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/"
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
+        {
+            "completionNote": (
+                "Kursant ćwiczył parkowanie i wymaga jeszcze pracy nad lusterkami."
+            )
+        },
+        format="json",
     )
 
     assert response.status_code == 200
     assert response.data["status"] == "completed"
+    assert (
+        response.data["completionNote"]
+        == "Kursant ćwiczył parkowanie i wymaga jeszcze pracy nad lusterkami."
+    )
+    assert response.data["completedByName"] == "Adam Instruktor"
     lesson.refresh_from_db()
     enrollment.refresh_from_db()
     assert lesson.status == "COMPLETED"
     assert lesson.completed_at is not None
+    assert lesson.completed_by == instructor_user
+    assert (
+        lesson.completion_note
+        == "Kursant ćwiczył parkowanie i wymaga jeszcze pracy nad lusterkami."
+    )
     assert enrollment.practice_done == 7
     assert enrollment.last_lesson_at == lesson.starts_at
     assert enrollment.next_lesson_at is None

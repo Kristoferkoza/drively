@@ -16,6 +16,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "starts_at",
         "ends_at",
         "cancelled_by",
+        "completed_by",
     )
     search_fields = (
         "enrollment__user__email",
@@ -25,10 +26,25 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "instructor__user__email",
         "vehicle__brand",
         "vehicle__model",
+        "completion_note",
     )
     list_filter = ("status", "topic", "category", "school__city")
-    readonly_fields = ("uuid", "created_at", "updated_at", "completed_at", "cancelled_at")
-    autocomplete_fields = ("enrollment", "school", "instructor", "vehicle", "category")
+    readonly_fields = (
+        "uuid",
+        "created_at",
+        "updated_at",
+        "completed_at",
+        "cancelled_at",
+    )
+    autocomplete_fields = (
+        "enrollment",
+        "school",
+        "instructor",
+        "vehicle",
+        "category",
+        "completed_by",
+        "cancelled_by",
+    )
 
 
 @admin.register(InstructorAvailabilitySlot)

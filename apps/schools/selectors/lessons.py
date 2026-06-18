@@ -15,6 +15,7 @@ def get_driving_lesson_queryset():
         "driving_hour_balance",
         "driving_hour_balance__user",
         "driving_hour_balance__service",
+        "completed_by",
         "instructor",
         "instructor__user",
         "school",

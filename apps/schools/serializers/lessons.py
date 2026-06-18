@@ -28,6 +28,9 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     topic = serializers.CharField()
     topicLabel = serializers.CharField(source="get_topic_display")
     cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
+    completionNote = serializers.CharField(source="completion_note", allow_blank=True)
+    completedByName = serializers.SerializerMethodField()
+    completedAt = serializers.DateTimeField(source="completed_at", allow_null=True)
     canComplete = serializers.SerializerMethodField()
     canReschedule = serializers.SerializerMethodField()
     canCancel = serializers.SerializerMethodField()
@@ -57,6 +60,9 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "topic",
             "topicLabel",
             "cancellationReason",
+            "completionNote",
+            "completedByName",
+            "completedAt",
             "canComplete",
             "canReschedule",
             "canCancel",
@@ -120,6 +126,11 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             return ""
         return lesson.driving_hour_balance.service.name
 
+    def get_completedByName(self, lesson):
+        if lesson.completed_by_id:
+            return get_user_display_name(lesson.completed_by)
+        return ""
+
     def get_canComplete(self, lesson):
         can_complete = self.context.get("can_complete_lesson")
         if can_complete is None:
@@ -175,3 +186,12 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
 
 class DrivingLessonCancelSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255, allow_blank=False)
+
+
+class DrivingLessonCompleteSerializer(serializers.Serializer):
+    completionNote = serializers.CharField(
+        max_length=1200,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )

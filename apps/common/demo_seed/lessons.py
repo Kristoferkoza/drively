@@ -44,6 +44,7 @@ def lesson(
     practice_units=2,
     cancellation_reason="",
     topic=DrivingLessonTopic.GENERAL,
+    completion_note="",
 ):
     return {
         "enrollment": enrollment,
@@ -55,6 +56,7 @@ def lesson(
         "practice_units": practice_units,
         "cancellation_reason": cancellation_reason,
         "topic": topic,
+        "completion_note": completion_note,
     }
 
 
@@ -96,6 +98,9 @@ def create_demo_lessons(
             starts_at=now - timedelta(days=2, hours=3),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.MANEUVERS,
+            completion_note=(
+                "Pierwsza jazda po placu, do powtórzenia ruszanie pod górkę."
+            ),
         ),
         lesson(
             enrollments["student_b"],
@@ -157,6 +162,9 @@ def create_demo_lessons(
             starts_at=now - timedelta(days=8, hours=1),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.EXAM_ROUTES,
+            completion_note=(
+                "Trasy egzaminacyjne przejechane płynnie, kursant gotowy do egzaminu."
+            ),
         ),
         lesson(
             enrollments["exam_ready_b"],
@@ -190,6 +198,9 @@ def create_demo_lessons(
             starts_at=now - timedelta(days=5, hours=2),
             status=DrivingLessonStatus.COMPLETED,
             topic=DrivingLessonTopic.INTERNAL_EXAM,
+            completion_note=(
+                "Egzamin wewnętrzny niezaliczony przez błędy przy zmianie pasa."
+            ),
         ),
         lesson(
             enrollments["failed_exam_b"],
@@ -306,6 +317,12 @@ def create_demo_lessons(
                 "ends_at": starts_at + timedelta(minutes=90),
                 "practice_units": item["practice_units"],
                 "topic": item["topic"],
+                "completion_note": item["completion_note"],
+                "completed_by": (
+                    item["instructor"].user
+                    if item["status"] == DrivingLessonStatus.COMPLETED
+                    else None
+                ),
                 "cancellation_reason": item["cancellation_reason"],
                 "completed_at": starts_at + timedelta(minutes=90)
                 if item["status"] == DrivingLessonStatus.COMPLETED

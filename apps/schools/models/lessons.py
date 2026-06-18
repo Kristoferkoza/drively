@@ -74,6 +74,14 @@ class DrivingLesson(models.Model):
         blank=True,
     )
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    completion_note = models.TextField(blank=True)
+    completed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="completed_driving_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     completed_at = models.DateTimeField(null=True, blank=True)
     rescheduled_from = models.ForeignKey(
         "self",
@@ -128,7 +136,7 @@ class DrivingLesson(models.Model):
             return self.driving_hour_balance.user
         return None
 
-    def complete(self) -> bool:
+    def complete(self, *, completed_by=None, completion_note="") -> bool:
         if self.status != DrivingLessonStatus.SCHEDULED:
             return False
 
@@ -143,8 +151,18 @@ class DrivingLesson(models.Model):
             self.driving_hour_balance = balance
 
         self.status = DrivingLessonStatus.COMPLETED
+        self.completed_by = completed_by
+        self.completion_note = completion_note.strip()
         self.completed_at = now
-        self.save(update_fields=["status", "completed_at", "updated_at"])
+        self.save(
+            update_fields=[
+                "status",
+                "completion_note",
+                "completed_by",
+                "completed_at",
+                "updated_at",
+            ]
+        )
 
         if self.enrollment_id:
             self.update_enrollment_progress(now)
