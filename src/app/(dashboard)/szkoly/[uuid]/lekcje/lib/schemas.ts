@@ -23,6 +23,16 @@ export const completeLessonSchema = z.object({
         .default(''),
 });
 
+export const noShowLessonSchema = z.object({
+    schoolUuid: z.uuid(),
+    lessonUuid: z.uuid(),
+    note: z
+        .string()
+        .trim()
+        .max(1200, { error: 'Notatka może mieć maksymalnie 1200 znaków.' })
+        .default(''),
+});
+
 const timeInputSchema = z
     .string()
     .trim()
@@ -113,5 +123,6 @@ export const lessonScheduleSchema = z
 
 export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
 export type CompleteLessonInput = z.output<typeof completeLessonSchema>;
+export type NoShowLessonInput = z.output<typeof noShowLessonSchema>;
 export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
 export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;

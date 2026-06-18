@@ -7,6 +7,7 @@ import {
     cancelLessonAction as cancelLesson,
     completeLessonAction as completeLesson,
     createLessonAction as createLesson,
+    markLessonNoShowAction as markLessonNoShow,
     rescheduleLessonAction as rescheduleLesson,
 } from './lesson-actions';
 
@@ -37,4 +38,12 @@ export async function completeLessonAction(
     completionNote = '',
 ): Promise<FormState> {
     return completeLesson(schoolUuid, lessonUuid, completionNote);
+}
+
+export async function markLessonNoShowAction(
+    schoolUuid: string,
+    lessonUuid: string,
+    note = '',
+): Promise<FormState> {
+    return markLessonNoShow(schoolUuid, lessonUuid, note);
 }

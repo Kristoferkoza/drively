@@ -67,7 +67,7 @@ export const groupUpcomingLessonsByDay = (
 };
 
 /**
- * Returns completed and cancelled lessons grouped by calendar day.
+ * Returns past lessons grouped by calendar day.
  */
 export const groupPastLessonsByDay = (
     lessons: Lesson[],

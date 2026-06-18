@@ -94,6 +94,12 @@ export const StudentCourseRecentLessonsCard = ({
                                         Notatka: {lesson.completionNote}
                                     </p>
                                 ) : null}
+                                {lesson.status === 'no_show' &&
+                                lesson.noShowNote ? (
+                                    <p className="text-muted-foreground text-xs">
+                                        Nieobecność: {lesson.noShowNote}
+                                    </p>
+                                ) : null}
                             </div>
                             <LessonStatusBadge status={lesson.status} />
                         </div>

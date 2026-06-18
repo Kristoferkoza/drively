@@ -21,7 +21,7 @@ import {
     type LessonMutationInput,
     type LessonRescheduleInput,
 } from './lesson-action-payload';
-import { completeLessonSchema } from './schemas';
+import { completeLessonSchema, noShowLessonSchema } from './schemas';
 import type { CancelLessonInput } from './schemas';
 
 const getLessonPaths = (schoolUuid: string, courseUuid?: string) => {
@@ -168,5 +168,44 @@ export const completeLessonAction = async (
         }),
         errorMessage: 'Nie udało się oznaczyć lekcji jako zakończonej.',
         logLabel: 'completeLessonAction',
+    });
+};
+
+export const markLessonNoShowAction = async (
+    schoolUuid: string,
+    lessonUuid: string,
+    note = '',
+): Promise<FormState> => {
+    const parsed = noShowLessonSchema.safeParse({
+        schoolUuid,
+        lessonUuid,
+        note,
+    });
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: 'Notatka jest za długa.',
+        };
+    }
+
+    const input = parsed.data;
+
+    return runMutationAction({
+        mutate: () =>
+            api.post(
+                schoolsApiPaths.membershipLessonNoShow.format({
+                    schoolUuid: input.schoolUuid,
+                    lessonUuid: input.lessonUuid,
+                }),
+                { note: input.note },
+            ),
+        isSuccess: responseSucceeded,
+        revalidate: () => getLessonPaths(input.schoolUuid),
+        success: () => ({
+            success: true,
+            message: 'Nieobecność została oznaczona.',
+        }),
+        errorMessage: 'Nie udało się oznaczyć nieobecności.',
+        logLabel: 'markLessonNoShowAction',
     });
 };

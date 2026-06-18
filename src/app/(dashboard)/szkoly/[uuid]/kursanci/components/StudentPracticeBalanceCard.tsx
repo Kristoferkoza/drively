@@ -1,4 +1,4 @@
-import { Clock3, Gauge, TimerReset } from 'lucide-react';
+import { Clock3, Gauge, TimerReset, UserX } from 'lucide-react';
 
 import { MetricTile, MetricTileGrid } from '@/components/metrics';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +51,12 @@ export const StudentPracticeBalanceCard = ({
                     icon={TimerReset}
                     label="Odwołane"
                     value={formatUnits(balance.cancelledUnits)}
+                />
+                <MetricTile
+                    variant="bordered"
+                    icon={UserX}
+                    label="Nieobecności"
+                    value={formatUnits(balance.noShowUnits)}
                 />
                 <MetricTile
                     variant="bordered"

@@ -104,6 +104,13 @@ describe('api path builders', () => {
             '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/',
         );
         assert.equal(
+            schoolsApiPaths.membershipLessonNoShow.format({
+                schoolUuid: 'school-uuid',
+                lessonUuid: 'lesson-uuid',
+            }),
+            '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/no-show/',
+        );
+        assert.equal(
             schoolsApiPaths.membershipJoinRequestAction.format({
                 schoolUuid: 'school-uuid',
                 requestUuid: 'request-uuid',

@@ -1,4 +1,4 @@
-import { Car, Shield } from 'lucide-react';
+import { Car, Shield, UserX } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +20,7 @@ export const StudentLessonSummaryCard = ({
             <IconText icon={Car}>Zaplanowane: {lessons.scheduled}</IconText>
             <IconText icon={Shield}>Zakończone: {lessons.completed}</IconText>
             <IconText icon={Car}>Odwołane: {lessons.cancelled}</IconText>
+            <IconText icon={UserX}>Nieobecności: {lessons.noShow}</IconText>
         </CardContent>
     </Card>
 );

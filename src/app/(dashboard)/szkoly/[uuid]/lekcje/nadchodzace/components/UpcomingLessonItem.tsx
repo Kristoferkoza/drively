@@ -11,6 +11,7 @@ import type { Lesson } from '../lib/schemas';
 import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
 import { LessonScheduleDialog } from './LessonScheduleDialog';
+import { NoShowLessonButton } from './NoShowLessonButton';
 
 interface UpcomingLessonItemProps {
     lesson: Lesson;
@@ -75,6 +76,11 @@ export const UpcomingLessonItem = ({
                             Notatka: {lesson.completionNote}
                         </p>
                     ) : null}
+                    {lesson.status === 'no_show' && lesson.noShowNote ? (
+                        <p className="text-muted-foreground text-xs">
+                            Nieobecność: {lesson.noShowNote}
+                        </p>
+                    ) : null}
                 </div>
             </div>
 
@@ -95,6 +101,12 @@ export const UpcomingLessonItem = ({
                     )}
                 {lesson.status === 'scheduled' && lesson.canCancel && (
                     <CancelLessonDialog
+                        schoolUuid={schoolUuid}
+                        lessonUuid={lesson.uuid}
+                    />
+                )}
+                {lesson.status === 'scheduled' && lesson.canMarkNoShow && (
+                    <NoShowLessonButton
                         schoolUuid={schoolUuid}
                         lessonUuid={lesson.uuid}
                     />

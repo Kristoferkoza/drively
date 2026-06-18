@@ -17,7 +17,7 @@ export default async function PastLessonsPage({
         loadSchoolLessonsSearchParams(searchParams),
     ]);
     const lessons = await getSchoolLessons(uuid, {
-        status: ['COMPLETED', 'CANCELLED'],
+        status: ['SCHEDULED', 'COMPLETED', 'CANCELLED', 'NO_SHOW'],
         scope: 'past',
         limit: pagination.limit,
         offset: pagination.offset,

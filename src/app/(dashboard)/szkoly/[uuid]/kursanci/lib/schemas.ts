@@ -192,6 +192,7 @@ const studentLessonStatsSchema = z.object({
     scheduled: z.number().int().min(0),
     completed: z.number().int().min(0),
     cancelled: z.number().int().min(0),
+    noShow: z.number().int().min(0).default(0),
 });
 
 const studentAdditionalHourBalanceSchema = z.object({
@@ -210,6 +211,7 @@ const studentPracticeBalanceSchema = z.object({
     completedUnits: z.number().int().min(0),
     scheduledUnits: z.number().int().min(0),
     cancelledUnits: z.number().int().min(0),
+    noShowUnits: z.number().int().min(0),
     remainingUnits: z.number().int().min(0),
     remainingAfterScheduledUnits: z.number().int().min(0),
     lateCancellationLostUnits: z.number().int().min(0),

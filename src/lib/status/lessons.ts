@@ -13,6 +13,8 @@ export const getLessonStatusLabel = (status: WorkLessonStatus): string => {
             return 'Zakończona';
         case 'cancelled':
             return 'Odwołana';
+        case 'no_show':
+            return 'Nieobecność';
         default:
             return status;
     }
@@ -31,6 +33,8 @@ export const getCompactLessonStatusLabel = (
             return 'Zakończone';
         case 'cancelled':
             return 'Odwołane';
+        case 'no_show':
+            return 'Nieobecność';
         default:
             return status;
     }
@@ -48,6 +52,8 @@ export const getLessonStatusVariant = (
         case 'completed':
             return 'success';
         case 'cancelled':
+            return 'destructive';
+        case 'no_show':
             return 'destructive';
         default:
             return 'secondary';

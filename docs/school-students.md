@@ -300,4 +300,9 @@ Widok `/szkoly/{schoolUuid}/kursanci/instruktorzy/{instructorUuid}/kolejka` poka
 
 ## Tematy jazd na karcie kursanta
 
-Zakładka `Lekcje` pokazuje przy ostatnich i najbliższych jazdach etykietę tematu zwracaną przez backend w polu `topicLabel`. Ten sam temat można ustawić podczas planowania albo przełożenia jazdy w dialogu lekcji. Zakończone jazdy mogą dodatkowo pokazywać `completionNote`, czyli notatkę po jeździe wpisaną w dialogu `Zakończ`.
+Zakładka `Lekcje` pokazuje przy ostatnich i najbliższych jazdach etykietę tematu zwracaną przez backend w polu `topicLabel`. Ten sam temat można ustawić podczas planowania albo przełożenia jazdy w dialogu lekcji. Zakończone jazdy mogą dodatkowo pokazywać `completionNote`, czyli notatkę po jeździe wpisaną w dialogu `Zakończ`. Jazdy oznaczone jako `no_show` pokazują notatkę `noShowNote`, a karta salda godzin pokazuje `noShowUnits` jako osobną metrykę nieobecności.
+
+
+## Nieobecność kursanta na jeździe
+
+Lista lekcji obsługuje akcję `Nieobecność` dla zaplanowanych jazd, które mogą zostać zamknięte bez zwiększania postępu praktyki. Dialog przyjmuje opcjonalną notatkę, a po zapisaniu lekcja otrzymuje status `no_show`. Status jest obsługiwany przez wspólny badge, widoczny w przeszłych lekcjach, zakładce `Lekcje` na karcie kursanta oraz w metryce `Nieobecności` w saldzie godzin.
