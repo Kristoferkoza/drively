@@ -16,6 +16,8 @@ import {
     type SchoolStudentsResponse,
     type StudentInstructorAssignmentInput,
     type StudentInstructorOptionsResponse,
+    type StudentInstructorProposalCancelInput,
+    type StudentInstructorProposalInput,
 } from './schemas';
 import type { SchoolStudentsParams } from './types';
 
@@ -133,6 +135,51 @@ export const updateSchoolStudentInstructor = async (
     if (response.status === 403 || response.status === 404) return null;
     if (!response.ok) {
         throw new Error('SCHOOL_STUDENT_INSTRUCTOR_UPDATE_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawSchoolStudentDetailSchema.parse(raw);
+};
+
+export const createSchoolStudentInstructorProposal = async (
+    input: StudentInstructorProposalInput,
+): Promise<SchoolStudentDetail | null> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentInstructorProposals.format({
+            schoolUuid: input.schoolUuid,
+            courseUuid: input.courseUuid,
+        }),
+        {
+            instructorUuid: input.instructorUuid,
+            reason: input.reason,
+            message: input.message ?? '',
+        },
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('SCHOOL_STUDENT_INSTRUCTOR_PROPOSAL_CREATE_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawSchoolStudentDetailSchema.parse(raw);
+};
+
+export const cancelSchoolStudentInstructorProposal = async (
+    input: StudentInstructorProposalCancelInput,
+): Promise<SchoolStudentDetail | null> => {
+    const response = await api.patch(
+        schoolsApiPaths.membershipStudentInstructorProposalCancel.format({
+            schoolUuid: input.schoolUuid,
+            courseUuid: input.courseUuid,
+            proposalUuid: input.proposalUuid,
+        }),
+        { note: input.note ?? '' },
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('SCHOOL_STUDENT_INSTRUCTOR_PROPOSAL_CANCEL_FAILED');
     }
 
     const raw = await response.json();

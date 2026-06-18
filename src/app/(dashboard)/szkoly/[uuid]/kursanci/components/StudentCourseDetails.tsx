@@ -105,6 +105,7 @@ export const StudentCourseDetails = ({
                 courseUuid={courseUuid}
                 instructor={student.instructor}
                 assignmentHistory={student.instructorAssignmentHistory}
+                assignmentProposals={student.instructorAssignmentProposals}
                 instructorOptions={instructorOptions}
                 canManageInstructor={canManageInstructor}
             />

@@ -10,12 +10,18 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    cancelSchoolStudentInstructorProposal,
+    createSchoolStudentInstructorProposal,
     updateSchoolStudentInstructor,
     updateSchoolStudentReadiness,
 } from './api';
 import {
     studentInstructorAssignmentSchema,
+    studentInstructorProposalCancelSchema,
+    studentInstructorProposalSchema,
     type StudentInstructorAssignmentInput,
+    type StudentInstructorProposalCancelInput,
+    type StudentInstructorProposalInput,
 } from './schemas';
 
 const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
@@ -129,6 +135,95 @@ export const updateStudentInstructor = async (
         invalidMessage: 'Nieprawidłowe dane przypisania instruktora.',
         errorMessage: 'Nie udało się zapisać instruktora.',
         logLabel: 'updateStudentInstructor',
+    });
+
+    return mutation(_prev, formData);
+};
+
+const getInstructorProposalInput = (
+    formData: FormData,
+): ValidationResult<StudentInstructorProposalInput> => {
+    const getField = createFieldGetter(formData);
+    const parsed = studentInstructorProposalSchema.safeParse({
+        schoolUuid: getField('schoolUuid'),
+        courseUuid: getField('courseUuid'),
+        instructorUuid: getField('instructorUuid'),
+        reason: getField('reason'),
+        message: getField('message') ?? '',
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const createStudentInstructorProposal = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getInstructorProposalInput,
+        mutate: createSchoolStudentInstructorProposal,
+        isSuccess: Boolean,
+        revalidate: ({ input }) => [
+            schoolRoutes.dashboard.format({ schoolUuid: input.schoolUuid }),
+            schoolRoutes.students.format({ schoolUuid: input.schoolUuid }),
+            schoolRoutes.student.format({
+                schoolUuid: input.schoolUuid,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Propozycja instruktora została wysłana.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane propozycji instruktora.',
+        errorMessage: 'Nie udało się wysłać propozycji instruktora.',
+        logLabel: 'createStudentInstructorProposal',
+    });
+
+    return mutation(_prev, formData);
+};
+
+const getInstructorProposalCancelInput = (
+    formData: FormData,
+): ValidationResult<StudentInstructorProposalCancelInput> => {
+    const getField = createFieldGetter(formData);
+    const parsed = studentInstructorProposalCancelSchema.safeParse({
+        schoolUuid: getField('schoolUuid'),
+        courseUuid: getField('courseUuid'),
+        proposalUuid: getField('proposalUuid'),
+        note: getField('note') ?? '',
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const cancelStudentInstructorProposal = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getInstructorProposalCancelInput,
+        mutate: cancelSchoolStudentInstructorProposal,
+        isSuccess: Boolean,
+        revalidate: ({ input }) => [
+            schoolRoutes.dashboard.format({ schoolUuid: input.schoolUuid }),
+            schoolRoutes.students.format({ schoolUuid: input.schoolUuid }),
+            schoolRoutes.student.format({
+                schoolUuid: input.schoolUuid,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Propozycja instruktora została anulowana.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane anulowania propozycji.',
+        errorMessage: 'Nie udało się anulować propozycji instruktora.',
+        logLabel: 'cancelStudentInstructorProposal',
     });
 
     return mutation(_prev, formData);

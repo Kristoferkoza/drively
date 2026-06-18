@@ -48,6 +48,10 @@ const instructorAssignmentHistoryActionSchema = z.enum([
     'CHANGED',
     'UNASSIGNED',
     'NOTE_UPDATED',
+    'PROPOSAL_SENT',
+    'PROPOSAL_CANCELLED',
+    'PROPOSAL_ACCEPTED',
+    'PROPOSAL_DECLINED',
 ]);
 
 const studentInstructorAssignmentHistorySchema = z.object({
@@ -59,6 +63,41 @@ const studentInstructorAssignmentHistorySchema = z.object({
     assignedInstructorName: z.string(),
     changedByName: z.string(),
     note: z.string(),
+    createdAt: dateTimeSchema,
+});
+
+const instructorAssignmentProposalStatusSchema = z.enum([
+    'PENDING',
+    'ACCEPTED',
+    'DECLINED',
+    'EXPIRED',
+    'CANCELLED',
+]);
+
+export const instructorAssignmentProposalReasonSchema = z.enum([
+    'LONG_WAIT',
+    'VACATION',
+    'NO_AVAILABILITY',
+    'ORGANIZATION_CHANGE',
+    'OTHER',
+]);
+
+const studentInstructorAssignmentProposalSchema = z.object({
+    uuid: z.uuid(),
+    status: instructorAssignmentProposalStatusSchema,
+    reason: instructorAssignmentProposalReasonSchema,
+    reasonLabel: z.string(),
+    proposedInstructorUuid: z.uuid(),
+    proposedInstructorName: z.string(),
+    previousPreferredInstructorUuid: z.uuid().nullable(),
+    previousPreferredInstructorName: z.string().nullable(),
+    previousAssignedInstructorUuid: z.uuid().nullable(),
+    previousAssignedInstructorName: z.string(),
+    message: z.string(),
+    responseNote: z.string(),
+    expiresAt: dateTimeSchema,
+    respondedAt: dateTimeSchema.nullable(),
+    createdByName: z.string(),
     createdAt: dateTimeSchema,
 });
 
@@ -81,6 +120,21 @@ export const studentInstructorAssignmentSchema = z.object({
     courseUuid: z.uuid(),
     instructorUuid: z.uuid().or(z.literal('')).nullable(),
     note: z.string().max(255).optional(),
+});
+
+export const studentInstructorProposalSchema = z.object({
+    schoolUuid: z.uuid(),
+    courseUuid: z.uuid(),
+    instructorUuid: z.uuid(),
+    reason: instructorAssignmentProposalReasonSchema,
+    message: z.string().max(1200).optional(),
+});
+
+export const studentInstructorProposalCancelSchema = z.object({
+    schoolUuid: z.uuid(),
+    courseUuid: z.uuid(),
+    proposalUuid: z.uuid(),
+    note: z.string().max(1200).optional(),
 });
 
 const studentPaymentDetailSchema = z.object({
@@ -133,6 +187,9 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     instructorAssignmentHistory: z.array(
         studentInstructorAssignmentHistorySchema,
     ),
+    instructorAssignmentProposals: z.array(
+        studentInstructorAssignmentProposalSchema,
+    ),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(
@@ -159,9 +216,21 @@ export type StudentInstructorOption = z.infer<
 export type StudentInstructorAssignmentHistory = z.infer<
     typeof studentInstructorAssignmentHistorySchema
 >;
+export type StudentInstructorAssignmentProposal = z.infer<
+    typeof studentInstructorAssignmentProposalSchema
+>;
+export type InstructorAssignmentProposalReason = z.infer<
+    typeof instructorAssignmentProposalReasonSchema
+>;
 export type StudentInstructorOptionsResponse = z.infer<
     typeof studentInstructorOptionsResponseSchema
 >;
 export type StudentInstructorAssignmentInput = z.infer<
     typeof studentInstructorAssignmentSchema
+>;
+export type StudentInstructorProposalInput = z.infer<
+    typeof studentInstructorProposalSchema
+>;
+export type StudentInstructorProposalCancelInput = z.infer<
+    typeof studentInstructorProposalCancelSchema
 >;
