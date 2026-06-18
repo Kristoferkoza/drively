@@ -1,0 +1,79 @@
+import { History } from 'lucide-react';
+
+import { DateTime } from '@/components/time/DateTime';
+import { Badge } from '@/components/ui/badge';
+
+import type { StudentInstructorAssignmentHistory } from '../lib/schemas';
+
+const instructorAssignmentHistoryActionLabels = {
+    ASSIGNED: 'Przypisano',
+    CHANGED: 'Zmieniono',
+    UNASSIGNED: 'Usunięto',
+    NOTE_UPDATED: 'Notatka',
+} as const satisfies Record<StudentInstructorAssignmentHistory['action'], string>;
+
+interface StudentInstructorHistoryListProps {
+    history: StudentInstructorAssignmentHistory[];
+}
+
+const getInstructorName = (name: string): string => name || 'brak instruktora';
+
+const getHistoryTitle = ({
+    action,
+    previousInstructorName,
+    assignedInstructorName,
+}: StudentInstructorAssignmentHistory): string => {
+    if (action === 'ASSIGNED') {
+        return `Przypisano: ${getInstructorName(assignedInstructorName)}`;
+    }
+    if (action === 'CHANGED') {
+        return `${getInstructorName(previousInstructorName)} → ${getInstructorName(
+            assignedInstructorName,
+        )}`;
+    }
+    if (action === 'UNASSIGNED') {
+        return `Usunięto: ${getInstructorName(previousInstructorName)}`;
+    }
+    return 'Zaktualizowano notatkę przypisania';
+};
+
+export const StudentInstructorHistoryList = ({
+    history,
+}: StudentInstructorHistoryListProps) => {
+    if (history.length === 0) return null;
+
+    return (
+        <div className="space-y-3 border-t pt-4">
+            <div className="flex items-center gap-2 text-sm font-bold">
+                <History className="size-4" aria-hidden="true" />
+                Historia przypisań
+            </div>
+            <div className="space-y-2">
+                {history.map((entry) => (
+                    <div
+                        key={entry.uuid}
+                        className="bg-muted/40 rounded-md border p-3 text-sm"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="font-bold">{getHistoryTitle(entry)}</p>
+                            <Badge variant="secondary" showIcon={false}>
+                                {
+                                    instructorAssignmentHistoryActionLabels[
+                                        entry.action
+                                    ]
+                                }
+                            </Badge>
+                        </div>
+                        <p className="text-muted-foreground mt-1">
+                            <DateTime date={entry.createdAt} format="datetime" />
+                            {entry.changedByName && (
+                                <span> · {entry.changedByName}</span>
+                            )}
+                        </p>
+                        {entry.note && <p className="mt-2">{entry.note}</p>}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};

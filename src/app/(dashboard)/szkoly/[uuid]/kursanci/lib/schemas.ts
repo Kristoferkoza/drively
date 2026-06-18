@@ -43,6 +43,25 @@ const studentInstructorSchema = z.object({
     assignmentNote: z.string(),
 });
 
+const instructorAssignmentHistoryActionSchema = z.enum([
+    'ASSIGNED',
+    'CHANGED',
+    'UNASSIGNED',
+    'NOTE_UPDATED',
+]);
+
+const studentInstructorAssignmentHistorySchema = z.object({
+    uuid: z.uuid(),
+    action: instructorAssignmentHistoryActionSchema,
+    previousInstructorUuid: z.uuid().nullable(),
+    previousInstructorName: z.string(),
+    assignedInstructorUuid: z.uuid().nullable(),
+    assignedInstructorName: z.string(),
+    changedByName: z.string(),
+    note: z.string(),
+    createdAt: dateTimeSchema,
+});
+
 export const studentInstructorOptionSchema = z.object({
     uuid: z.uuid(),
     fullName: z.string(),
@@ -111,6 +130,9 @@ export const schoolStudentDetailSchema = schoolStudentSchema.extend({
     recentLessons: z.array(drivingLessonSchema),
     exams: z.array(courseExamSchema),
     schoolNotes: z.string(),
+    instructorAssignmentHistory: z.array(
+        studentInstructorAssignmentHistorySchema,
+    ),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(
@@ -133,6 +155,9 @@ export const rawStudentInstructorOptionsResponseSchema = createRawSchema(
 
 export type StudentInstructorOption = z.infer<
     typeof studentInstructorOptionSchema
+>;
+export type StudentInstructorAssignmentHistory = z.infer<
+    typeof studentInstructorAssignmentHistorySchema
 >;
 export type StudentInstructorOptionsResponse = z.infer<
     typeof studentInstructorOptionsResponseSchema

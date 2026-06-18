@@ -7,14 +7,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type {
     SchoolStudentDetail,
+    StudentInstructorAssignmentHistory,
     StudentInstructorOption,
 } from '../lib/schemas';
 import { StudentInstructorAssignmentForm } from './StudentInstructorAssignmentForm';
+import { StudentInstructorHistoryList } from './StudentInstructorHistoryList';
 
 interface StudentInstructorCardProps {
     schoolUuid: string;
     courseUuid: string;
     instructor: SchoolStudentDetail['instructor'];
+    assignmentHistory?: StudentInstructorAssignmentHistory[];
     instructorOptions?: StudentInstructorOption[];
     canManageInstructor?: boolean;
 }
@@ -23,6 +26,7 @@ export const StudentInstructorCard = ({
     schoolUuid,
     courseUuid,
     instructor,
+    assignmentHistory = [],
     instructorOptions = [],
     canManageInstructor = false,
 }: StudentInstructorCardProps) => (
@@ -66,6 +70,8 @@ export const StudentInstructorCard = ({
                     </a>
                 </Button>
             )}
+
+            <StudentInstructorHistoryList history={assignmentHistory} />
 
             {canManageInstructor && (
                 <StudentInstructorAssignmentForm
