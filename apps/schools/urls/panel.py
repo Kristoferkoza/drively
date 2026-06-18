@@ -38,6 +38,7 @@ from ..api.services import (
 from ..api.settings import SchoolSettingsView
 from ..api.staff import SchoolStaffDetailView, SchoolStaffListView
 from ..api.students import (
+    SchoolPreferredInstructorQueueView,
     SchoolStudentDetailView,
     SchoolStudentInstructorAssignmentView,
     SchoolStudentInstructorProposalCancelView,
@@ -172,6 +173,11 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/students/waiting-instructor/",
         SchoolStudentWaitingInstructorListView.as_view(),
         name="school-student-waiting-instructor-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/students/preferred-instructors/<uuid:instructor_uuid>/queue/",
+        SchoolPreferredInstructorQueueView.as_view(),
+        name="school-student-preferred-instructor-queue",
     ),
     path(
         "memberships/<uuid:school_uuid>/students/<uuid:enrollment_uuid>/",

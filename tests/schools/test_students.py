@@ -265,6 +265,109 @@ def test_school_waiting_instructor_list_returns_queue_context():
     assert item["actionHint"] == "Poczekaj na decyzję kursanta albo anuluj propozycję."
 
 
+def test_school_preferred_instructor_queue_returns_only_matching_students():
+    manager = create_user("students-preferred-queue-manager@example.com")
+    first_student = create_user(
+        "students-preferred-queue-first@example.com",
+        first_name="Alicja",
+        last_name="Pierwsza",
+    )
+    second_student = create_user(
+        "students-preferred-queue-second@example.com",
+        first_name="Bartek",
+        last_name="Drugi",
+    )
+    other_student = create_user("students-preferred-queue-other@example.com")
+    assigned_student = create_user("students-preferred-queue-assigned@example.com")
+    school = create_school("OSK Kolejka Preferowanego")
+    preferred_instructor = SchoolInstructor.objects.create(
+        school=school,
+        name="Marta Preferowana",
+        categories=["B"],
+    )
+    other_instructor = SchoolInstructor.objects.create(
+        school=school,
+        name="Adam Inny",
+        categories=["B"],
+    )
+    assigned_instructor = SchoolStaffMembership.objects.create(
+        user=create_user("students-preferred-queue-staff@example.com"),
+        school=school,
+        position="Instruktor",
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+    )
+    first_enrollment = CourseEnrollment.objects.create(
+        user=first_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=preferred_instructor,
+        started_at=date(2026, 1, 5),
+    )
+    second_enrollment = CourseEnrollment.objects.create(
+        user=second_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=preferred_instructor,
+        started_at=date(2026, 1, 10),
+    )
+    CourseEnrollment.objects.create(
+        user=other_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=other_instructor,
+        started_at=date(2026, 1, 1),
+    )
+    CourseEnrollment.objects.create(
+        user=assigned_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        preferred_instructor=preferred_instructor,
+        assigned_instructor=assigned_instructor,
+        instructor_name="Przypisany Instruktor",
+        started_at=date(2026, 1, 2),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/"
+        f"preferred-instructors/{preferred_instructor.uuid}/queue/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructor"] == {
+        "uuid": str(preferred_instructor.uuid),
+        "name": "Marta Preferowana",
+        "categories": ["B"],
+        "isActive": True,
+    }
+    assert response.data["totalCount"] == 2
+    assert [item["uuid"] for item in response.data["items"]] == [
+        str(first_enrollment.uuid),
+        str(second_enrollment.uuid),
+    ]
+    assert response.data["items"][0]["preferredInstructorUuid"] == str(
+        preferred_instructor.uuid
+    )
+    assert response.data["items"][0]["waitEstimate"]["queuePosition"] == 1
+    assert response.data["items"][1]["waitEstimate"]["queuePosition"] == 2
+
+
 def test_school_student_detail_returns_recent_lessons():
     manager = create_user("students-detail-manager@example.com")
     student = create_user("students-detail@example.com")

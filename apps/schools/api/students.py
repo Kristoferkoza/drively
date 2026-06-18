@@ -10,11 +10,13 @@ from ..models import (
     CourseDocument,
     CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
+    SchoolInstructor,
 )
 from ..selectors.exams import get_course_exam_queryset
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.students import (
     apply_school_student_filters,
+    get_school_preferred_instructor_queue_enrollments,
     get_school_student_enrollments,
     get_school_waiting_instructor_enrollments,
     order_school_student_enrollments,
@@ -25,6 +27,7 @@ from ..serializers.readiness import (
     CourseReadinessUpdateSerializer,
 )
 from ..serializers.students import (
+    SchoolPreferredInstructorQueueResponseSerializer,
     SchoolStudentDetailSerializer,
     SchoolStudentInstructorAssignmentSerializer,
     SchoolStudentInstructorOptionsResponseSerializer,
@@ -87,6 +90,32 @@ class SchoolStudentWaitingInstructorListView(APIView):
 
         serializer = SchoolStudentWaitingInstructorResponseSerializer(
             {"items": items, "totalCount": total_count}
+        )
+        return Response(serializer.data)
+
+
+class SchoolPreferredInstructorQueueView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, instructor_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        expire_school_instructor_assignment_proposals(membership.school)
+        instructor = get_object_or_404(
+            SchoolInstructor.objects.filter(school=membership.school),
+            uuid=instructor_uuid,
+        )
+        queryset = get_school_preferred_instructor_queue_enrollments(
+            membership.school,
+            instructor,
+        )
+
+        total_count = queryset.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        items = list(queryset[offset : offset + limit])
+
+        serializer = SchoolPreferredInstructorQueueResponseSerializer(
+            {"instructor": instructor, "items": items, "totalCount": total_count}
         )
         return Response(serializer.data)
 

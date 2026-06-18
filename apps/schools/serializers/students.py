@@ -167,6 +167,10 @@ class SchoolStudentListResponseSerializer(serializers.Serializer):
 
 
 class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializer):
+    preferredInstructorUuid = serializers.UUIDField(
+        source="preferred_instructor.uuid",
+        allow_null=True,
+    )
     waitingSince = serializers.DateField(source="started_at")
     waitingDays = serializers.SerializerMethodField()
     waitEstimate = serializers.SerializerMethodField()
@@ -178,6 +182,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
+            "preferredInstructorUuid",
             "waitingSince",
             "waitingDays",
             "waitEstimate",
@@ -283,6 +288,19 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
 
 
 class SchoolStudentWaitingInstructorResponseSerializer(serializers.Serializer):
+    items = SchoolStudentWaitingInstructorItemSerializer(many=True)
+    totalCount = serializers.IntegerField(min_value=0)
+
+
+class SchoolPreferredInstructorQueueInstructorSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+    categories = serializers.JSONField()
+    isActive = serializers.BooleanField(source="is_active")
+
+
+class SchoolPreferredInstructorQueueResponseSerializer(serializers.Serializer):
+    instructor = SchoolPreferredInstructorQueueInstructorSerializer()
     items = SchoolStudentWaitingInstructorItemSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
 
