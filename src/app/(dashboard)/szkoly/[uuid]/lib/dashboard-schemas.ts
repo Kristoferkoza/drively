@@ -11,6 +11,7 @@ import {
     firstLessonPlanningStudentSchema,
     instructorDashboardStudentSchema,
     pendingInstructorProposalSchema,
+    schoolWaitingInstructorStudentSchema,
     studentsCardStatsSchema,
 } from '../(students)/lib/schemas';
 import { vehiclesPreviewStatsSchema } from '../(vehicles)/lib/schemas';
@@ -39,6 +40,7 @@ export const schoolDashboardSchema = z.object({
     myTodayLessons: drivingLessonsSchema,
     myPendingLessons: drivingLessonsSchema,
     myStudents: z.array(instructorDashboardStudentSchema),
+    studentsWaitingForInstructor: z.array(schoolWaitingInstructorStudentSchema),
     studentsWithoutFirstLesson: z.array(firstLessonPlanningStudentSchema),
     pendingInstructorProposals: z.array(pendingInstructorProposalSchema),
     announcements: announcementsPreviewSchema,

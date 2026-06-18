@@ -11,8 +11,8 @@ import {
 } from '@/lib/schemas/transforms';
 
 const courseProgressSectionSchema = z.object({
-    done: z.number().int().min(0),
-    required: z.number().int().min(0),
+    done: z.number().min(0),
+    required: z.number().min(0),
 });
 
 const courseProgressSchema = z.object({

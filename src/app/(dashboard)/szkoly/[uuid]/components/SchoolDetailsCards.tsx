@@ -18,6 +18,7 @@ import { StaffCard } from '../(staff)/components/StaffCard';
 import { StudentsCard } from '../(students)/components/StudentsCard';
 import { UpcomingLessonsCard } from '../(upcoming-lessons)/components/UpcomingLessonsCard';
 import { VehiclesCard } from '../(vehicles)/components/VehiclesCard';
+import { WaitingInstructorDashboardCard } from '../(waiting-instructor)/components/WaitingInstructorDashboardCard';
 import type { SchoolDashboardData } from '../lib/dashboard-schemas';
 import type { SchoolDetails } from '../lib/schemas';
 
@@ -45,6 +46,7 @@ export const SchoolDetailsCards = ({
         showStudents &&
         showUpcomingLessons &&
         (p.canManageLessons || p.canManageStudents);
+    const showWaitingInstructorQueue = showStudents && p.canManageStudents;
     const showPendingInstructorProposals = showStudents && p.canManageStudents;
 
     return (
@@ -69,6 +71,13 @@ export const SchoolDetailsCards = ({
                         students={dashboard.myStudents}
                     />
                 </>
+            )}
+
+            {showWaitingInstructorQueue && (
+                <WaitingInstructorDashboardCard
+                    schoolUuid={schoolDetails.uuid}
+                    students={dashboard.studentsWaitingForInstructor}
+                />
             )}
 
             {showFirstLessonPlanning && (
