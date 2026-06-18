@@ -10,7 +10,11 @@ import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
 import { updateStudentReadiness } from '../lib/actions';
-import { getSchoolStudent, getSchoolStudentReadiness } from '../lib/api';
+import {
+    getSchoolStudent,
+    getSchoolStudentInstructorOptions,
+    getSchoolStudentReadiness,
+} from '../lib/api';
 
 export default async function StudentDetailsPage({
     params,
@@ -22,9 +26,12 @@ export default async function StudentDetailsPage({
     const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['studentView'],
     });
-    const [student, readiness] = await Promise.all([
+    const [student, readiness, instructorOptions] = await Promise.all([
         getSchoolStudent(uuid, courseuuid),
         getSchoolStudentReadiness(uuid, courseuuid),
+        access.canManageStudents
+            ? getSchoolStudentInstructorOptions(uuid, courseuuid)
+            : Promise.resolve(null),
     ]);
     if (!student || !readiness) notFound();
 
@@ -47,9 +54,13 @@ export default async function StudentDetailsPage({
             />
 
             <StudentCourseDetails
+                schoolUuid={uuid}
+                courseUuid={courseuuid}
                 student={student}
                 readiness={readiness}
                 canManageReadiness={access.canManageStudents}
+                canManageInstructor={Boolean(instructorOptions)}
+                instructorOptions={instructorOptions?.options ?? []}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
                     access.canManageStudents

@@ -27,10 +27,41 @@ const coursePaymentSchema = z.object({
     paidAt: dateTimeSchema.nullable(),
 });
 
+const studentInstructorPreferredSchema = z.object({
+    uuid: z.uuid().nullable(),
+    name: z.string(),
+    selected: z.boolean(),
+});
+
 const studentInstructorSchema = z.object({
+    uuid: z.uuid().nullable(),
     name: z.string(),
     phone: z.string().nullable(),
     assigned: z.boolean(),
+    assignedAt: dateTimeSchema.nullable(),
+    preferred: studentInstructorPreferredSchema,
+    assignmentNote: z.string(),
+});
+
+export const studentInstructorOptionSchema = z.object({
+    uuid: z.uuid(),
+    fullName: z.string(),
+    email: z.email(),
+    phoneNumber: z.string(),
+    categories: z.array(z.string()),
+    activeStudentsCount: z.number().int().min(0),
+});
+
+export const studentInstructorOptionsResponseSchema = z.object({
+    current: studentInstructorSchema,
+    options: z.array(studentInstructorOptionSchema),
+});
+
+export const studentInstructorAssignmentSchema = z.object({
+    schoolUuid: z.uuid(),
+    courseUuid: z.uuid(),
+    instructorUuid: z.uuid().or(z.literal('')).nullable(),
+    note: z.string().max(255).optional(),
 });
 
 const studentPaymentDetailSchema = z.object({
@@ -95,3 +126,17 @@ export type SchoolStudentsResponse = z.infer<
 >;
 export type SchoolStudentDetail = z.infer<typeof schoolStudentDetailSchema>;
 export type CourseProgressSection = z.infer<typeof courseProgressSectionSchema>;
+
+export const rawStudentInstructorOptionsResponseSchema = createRawSchema(
+    studentInstructorOptionsResponseSchema,
+);
+
+export type StudentInstructorOption = z.infer<
+    typeof studentInstructorOptionSchema
+>;
+export type StudentInstructorOptionsResponse = z.infer<
+    typeof studentInstructorOptionsResponseSchema
+>;
+export type StudentInstructorAssignmentInput = z.infer<
+    typeof studentInstructorAssignmentSchema
+>;

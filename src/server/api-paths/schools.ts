@@ -79,6 +79,9 @@ export const schoolsApiPaths = {
     membershipStudent: path(
         '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/',
     ),
+    membershipStudentInstructor: path(
+        '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/instructor/',
+    ),
     membershipStudentReadiness: path(
         '/api/v1/schools/memberships/{schoolUuid}/students/{courseUuid}/readiness/',
     ),

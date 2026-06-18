@@ -1,26 +1,63 @@
-import { Phone, User } from 'lucide-react';
+import { Clock, Phone, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { SchoolStudentDetail } from '../lib/schemas';
+import type {
+    SchoolStudentDetail,
+    StudentInstructorOption,
+} from '../lib/schemas';
+import { StudentInstructorAssignmentForm } from './StudentInstructorAssignmentForm';
 
 interface StudentInstructorCardProps {
+    schoolUuid: string;
+    courseUuid: string;
     instructor: SchoolStudentDetail['instructor'];
+    instructorOptions?: StudentInstructorOption[];
+    canManageInstructor?: boolean;
 }
 
 export const StudentInstructorCard = ({
+    schoolUuid,
+    courseUuid,
     instructor,
+    instructorOptions = [],
+    canManageInstructor = false,
 }: StudentInstructorCardProps) => (
     <Card>
         <CardHeader>
             <CardTitle>Instruktor</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-            <IconText icon={User} className="gap-2 font-bold">
-                {instructor.name}
-            </IconText>
+        <CardContent className="space-y-4">
+            <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <IconText icon={User} className="gap-2 font-bold">
+                        {instructor.name}
+                    </IconText>
+                    <Badge
+                        variant={instructor.assigned ? 'success' : 'secondary'}
+                        showIcon={false}
+                    >
+                        {instructor.assigned ? 'Przypisany' : 'Oczekuje'}
+                    </Badge>
+                </div>
+                {instructor.preferred.selected && (
+                    <IconText
+                        icon={Clock}
+                        className="text-muted-foreground gap-2 text-sm"
+                    >
+                        Preferencja kursanta: {instructor.preferred.name}
+                    </IconText>
+                )}
+                {instructor.assignmentNote && (
+                    <p className="text-muted-foreground text-sm">
+                        {instructor.assignmentNote}
+                    </p>
+                )}
+            </div>
+
             {instructor.phone && (
                 <Button variant="outline" className="w-full" asChild>
                     <a href={`tel:${instructor.phone.replace(/\s/g, '')}`}>
@@ -28,6 +65,15 @@ export const StudentInstructorCard = ({
                         Zadzwoń do instruktora
                     </a>
                 </Button>
+            )}
+
+            {canManageInstructor && (
+                <StudentInstructorAssignmentForm
+                    schoolUuid={schoolUuid}
+                    courseUuid={courseUuid}
+                    instructor={instructor}
+                    options={instructorOptions}
+                />
             )}
         </CardContent>
     </Card>

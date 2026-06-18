@@ -5,7 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import type { FormState } from '@/types/formState';
 
-import type { SchoolStudentDetail } from '../lib/schemas';
+import type {
+    SchoolStudentDetail,
+    StudentInstructorOption,
+} from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { StudentContactCard } from './StudentContactCard';
 import { StudentCourseDocumentsCard } from './StudentCourseDocumentsCard';
@@ -20,9 +23,13 @@ import { StudentNotesCard } from './StudentNotesCard';
 import { StudentStatusBadge } from './StudentStatusBadge';
 
 interface StudentCourseDetailsProps {
+    schoolUuid: string;
+    courseUuid: string;
     student: SchoolStudentDetail;
     readiness: CourseReadiness;
     canManageReadiness: boolean;
+    canManageInstructor?: boolean;
+    instructorOptions?: StudentInstructorOption[];
     updateReadinessAction: (
         prev: FormState,
         formData: FormData,
@@ -34,9 +41,13 @@ interface StudentCourseDetailsProps {
 }
 
 export const StudentCourseDetails = ({
+    schoolUuid,
+    courseUuid,
     student,
     readiness,
     canManageReadiness,
+    canManageInstructor = false,
+    instructorOptions = [],
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
@@ -81,7 +92,13 @@ export const StudentCourseDetails = ({
 
         <div className="space-y-4">
             <StudentContactCard student={student} />
-            <StudentInstructorCard instructor={student.instructor} />
+            <StudentInstructorCard
+                schoolUuid={schoolUuid}
+                courseUuid={courseUuid}
+                instructor={student.instructor}
+                instructorOptions={instructorOptions}
+                canManageInstructor={canManageInstructor}
+            />
             <StudentNotesCard schoolNotes={student.schoolNotes} />
             <StudentLessonSummaryCard lessons={student.lessons} />
         </div>

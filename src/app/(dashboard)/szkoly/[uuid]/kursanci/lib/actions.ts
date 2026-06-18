@@ -9,7 +9,14 @@ import { createFieldGetter } from '@/lib/form';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
-import { updateSchoolStudentReadiness } from './api';
+import {
+    updateSchoolStudentInstructor,
+    updateSchoolStudentReadiness,
+} from './api';
+import {
+    studentInstructorAssignmentSchema,
+    type StudentInstructorAssignmentInput,
+} from './schemas';
 
 const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
 
@@ -78,6 +85,50 @@ export const updateStudentReadiness = async (
         invalidMessage: 'Nieprawidłowe dane checklisty.',
         errorMessage: READINESS_UPDATE_ERROR_MESSAGE,
         logLabel: 'updateStudentReadiness',
+    });
+
+    return mutation(_prev, formData);
+};
+
+const getInstructorAssignmentInput = (
+    formData: FormData,
+): ValidationResult<StudentInstructorAssignmentInput> => {
+    const getField = createFieldGetter(formData);
+    const parsed = studentInstructorAssignmentSchema.safeParse({
+        schoolUuid: getField('schoolUuid'),
+        courseUuid: getField('courseUuid'),
+        instructorUuid: getField('instructorUuid') ?? '',
+        note: getField('note') ?? '',
+    });
+
+    if (!parsed.success) return { success: false };
+
+    return { success: true, data: parsed.data };
+};
+
+export const updateStudentInstructor = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getInstructorAssignmentInput,
+        mutate: updateSchoolStudentInstructor,
+        isSuccess: Boolean,
+        revalidate: ({ input }) => [
+            schoolRoutes.dashboard.format({ schoolUuid: input.schoolUuid }),
+            schoolRoutes.students.format({ schoolUuid: input.schoolUuid }),
+            schoolRoutes.student.format({
+                schoolUuid: input.schoolUuid,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Instruktor został zapisany na karcie kursanta.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane przypisania instruktora.',
+        errorMessage: 'Nie udało się zapisać instruktora.',
+        logLabel: 'updateStudentInstructor',
     });
 
     return mutation(_prev, formData);

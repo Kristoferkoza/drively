@@ -11,8 +11,11 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 import {
     rawSchoolStudentDetailSchema,
     rawSchoolStudentsResponseSchema,
+    rawStudentInstructorOptionsResponseSchema,
     type SchoolStudentDetail,
     type SchoolStudentsResponse,
+    type StudentInstructorAssignmentInput,
+    type StudentInstructorOptionsResponse,
 } from './schemas';
 import type { SchoolStudentsParams } from './types';
 
@@ -97,4 +100,41 @@ export const updateSchoolStudentReadiness = async (
 
     const raw = await response.json();
     return rawCourseReadinessSchema.parse(raw);
+};
+
+export const getSchoolStudentInstructorOptions = async (
+    schoolUuid: string,
+    courseUuid: string,
+): Promise<StudentInstructorOptionsResponse | null> => {
+    return query(
+        schoolsApiPaths.membershipStudentInstructor.format({
+            schoolUuid,
+            courseUuid,
+        }),
+        rawStudentInstructorOptionsResponseSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const updateSchoolStudentInstructor = async (
+    input: StudentInstructorAssignmentInput,
+): Promise<SchoolStudentDetail | null> => {
+    const response = await api.patch(
+        schoolsApiPaths.membershipStudentInstructor.format({
+            schoolUuid: input.schoolUuid,
+            courseUuid: input.courseUuid,
+        }),
+        {
+            instructorUuid: input.instructorUuid || null,
+            note: input.note ?? '',
+        },
+    );
+
+    if (response.status === 403 || response.status === 404) return null;
+    if (!response.ok) {
+        throw new Error('SCHOOL_STUDENT_INSTRUCTOR_UPDATE_FAILED');
+    }
+
+    const raw = await response.json();
+    return rawSchoolStudentDetailSchema.parse(raw);
 };
