@@ -9,6 +9,9 @@ export interface LessonFieldErrors {
     startsAt?: string;
     endsAt?: string;
     practiceUnits?: string;
+    topic?: string;
+    startLocation?: string;
+    startLocationNote?: string;
 }
 
 export interface LessonFormState extends FormState {
@@ -35,6 +38,11 @@ const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
     end: 'endsAt',
     practiceUnits: 'practiceUnits',
     practice_units: 'practiceUnits',
+    topic: 'topic',
+    startLocation: 'startLocation',
+    start_location: 'startLocation',
+    startLocationNote: 'startLocationNote',
+    start_location_note: 'startLocationNote',
 };
 
 export const getLessonErrorState = async (
