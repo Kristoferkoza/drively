@@ -11,6 +11,7 @@ import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
+import { LessonScheduleReadOnlyField } from './LessonScheduleReadOnlyField';
 import { getLessonSourceSelectOptions } from './lesson-schedule-options';
 
 type LessonScheduleForm = UseFormReturn<
@@ -25,6 +26,14 @@ interface LessonScheduleStudentFieldsProps {
     lesson?: DrivingLesson;
 }
 
+const getReadOnlyLessonSourceDescription = (lesson: DrivingLesson) => {
+    if (lesson.sourceType === 'driving_hour_balance') {
+        return `Saldo godzin · kat. ${lesson.category}`;
+    }
+
+    return `Kurs · kat. ${lesson.category}`;
+};
+
 export const LessonScheduleStudentFields = ({
     form,
     options,
@@ -35,14 +44,26 @@ export const LessonScheduleStudentFields = ({
         {lesson && <input type="hidden" {...form.register('lessonUuid')} />}
         <input type="hidden" {...form.register('category')} />
 
-        <SingleSelectFormField
-            control={form.control}
-            name="lessonSourceKey"
-            label="Kursant lub saldo godzin"
-            description="Wybierz aktywny kurs albo kupione saldo jazd doszkalających."
-            className="sm:col-span-2"
-            options={getLessonSourceSelectOptions(options, lesson)}
-            showClearOption={false}
-        />
+        {lesson ? (
+            <>
+                <input type="hidden" {...form.register('lessonSourceKey')} />
+                <LessonScheduleReadOnlyField
+                    label="Kursant"
+                    value={lesson.studentName}
+                    description={getReadOnlyLessonSourceDescription(lesson)}
+                    className="sm:col-span-2"
+                />
+            </>
+        ) : (
+            <SingleSelectFormField
+                control={form.control}
+                name="lessonSourceKey"
+                label="Kursant lub saldo godzin"
+                description="Wybierz aktywny kurs albo kupione saldo jazd doszkalających."
+                className="sm:col-span-2"
+                options={getLessonSourceSelectOptions(options, lesson)}
+                showClearOption={false}
+            />
+        )}
     </>
 );

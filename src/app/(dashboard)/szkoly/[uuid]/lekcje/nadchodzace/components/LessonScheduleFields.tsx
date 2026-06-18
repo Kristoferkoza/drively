@@ -72,23 +72,32 @@ export const LessonScheduleFields = ({
         () => getMatchingLessonVehicles(options, selectedCategory),
         [options, selectedCategory],
     );
+    const hasInstructor = lesson
+        ? Boolean(lesson.instructorUuid)
+        : instructorOptions.length > 0;
     const canSubmit =
         Boolean(selectedLessonSourceKey) &&
-        instructorOptions.length > 0 &&
+        hasInstructor &&
         vehicleOptions.length > 0;
 
     useEffect(() => {
         form.setValue('category', selectedCategory);
 
-        const currentInstructorUuid = form.getValues('instructorUuid');
-        if (
-            !instructorOptions.some(
-                (instructor) => instructor.uuid === currentInstructorUuid,
-            )
-        ) {
-            form.setValue('instructorUuid', instructorOptions[0]?.uuid ?? '', {
-                shouldValidate: true,
-            });
+        if (!lesson) {
+            const currentInstructorUuid = form.getValues('instructorUuid');
+            if (
+                !instructorOptions.some(
+                    (instructor) => instructor.uuid === currentInstructorUuid,
+                )
+            ) {
+                form.setValue(
+                    'instructorUuid',
+                    instructorOptions[0]?.uuid ?? '',
+                    {
+                        shouldValidate: true,
+                    },
+                );
+            }
         }
 
         const currentVehicleUuid = form.getValues('vehicleUuid');
@@ -101,7 +110,7 @@ export const LessonScheduleFields = ({
                 shouldValidate: true,
             });
         }
-    }, [form, instructorOptions, selectedCategory, vehicleOptions]);
+    }, [form, instructorOptions, lesson, selectedCategory, vehicleOptions]);
 
     return (
         <>
@@ -117,6 +126,7 @@ export const LessonScheduleFields = ({
                     selectedCategory={selectedCategory}
                     instructorOptions={instructorOptions}
                     vehicleOptions={vehicleOptions}
+                    lesson={lesson}
                 />
 
                 <DatePickerFormField

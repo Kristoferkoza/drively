@@ -109,11 +109,9 @@ export const getDefaultLessonScheduleValues = (
         schoolUuid,
         ...(lesson ? { lessonUuid: lesson.uuid } : {}),
         lessonSourceKey,
-        instructorUuid: getInstructorUuid(
-            options,
-            category,
-            lesson?.instructorUuid ?? defaultInstructorUuid,
-        ),
+        instructorUuid:
+            lesson?.instructorUuid ??
+            getInstructorUuid(options, category, defaultInstructorUuid),
         vehicleUuid: getVehicleUuid(options, category, lesson?.vehicleUuid),
         category,
         lessonDate: lesson ? formatIsoDate(lesson.date) : '',

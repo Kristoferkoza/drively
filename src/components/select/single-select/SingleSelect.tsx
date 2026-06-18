@@ -74,7 +74,7 @@ export const SingleSelect = <T extends readonly string[]>({
     );
 
     return (
-        <div className={cn('w-full space-y-2', containerClassName)}>
+        <div className={cn('grid w-full gap-2', containerClassName)}>
             <Label
                 htmlFor={selectId}
                 className={cn('whitespace-nowrap', !showLabel && 'sr-only')}

@@ -125,8 +125,8 @@ export const UpcomingLessonItem = ({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <IconText
                         icon={Car}
-                        iconClassName="size-3"
-                        className="min-w-0 max-w-full text-xs"
+                        size="xs"
+                        className="min-w-0 max-w-full"
                         textClassName="truncate"
                         childrenAsText
                     >
@@ -134,8 +134,8 @@ export const UpcomingLessonItem = ({
                     </IconText>
                     <IconText
                         icon={User}
-                        iconClassName="size-3"
-                        className="min-w-0 max-w-full text-xs"
+                        size="xs"
+                        className="min-w-0 max-w-full"
                         textClassName="truncate"
                         childrenAsText
                     >
@@ -143,8 +143,8 @@ export const UpcomingLessonItem = ({
                     </IconText>
                     <IconText
                         icon={BookOpen}
-                        iconClassName="size-3"
-                        className="min-w-0 max-w-full text-xs"
+                        size="xs"
+                        className="min-w-0 max-w-full"
                         textClassName="truncate"
                         childrenAsText
                     >
@@ -153,8 +153,8 @@ export const UpcomingLessonItem = ({
                     {lesson.startLocation ? (
                         <IconText
                             icon={MapPin}
-                            iconClassName="size-3"
-                            className="min-w-0 max-w-full text-xs"
+                            size="xs"
+                            className="min-w-0 max-w-full"
                             textClassName="truncate"
                             childrenAsText
                         >
@@ -164,8 +164,8 @@ export const UpcomingLessonItem = ({
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <IconText
                             icon={PackageCheck}
-                            iconClassName="size-3"
-                            className="min-w-0 max-w-full text-xs"
+                            size="xs"
+                            className="min-w-0 max-w-full"
                             textClassName="truncate"
                             childrenAsText
                         >

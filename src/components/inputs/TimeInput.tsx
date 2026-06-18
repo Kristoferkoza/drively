@@ -109,7 +109,7 @@ export const TimeInput = ({
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? popoverId : undefined}
                         className={cn(
-                            'pr-11 text-center tabular-nums',
+                            'pr-11 text-left tabular-nums',
                             canEdit && 'cursor-pointer',
                             className,
                         )}
