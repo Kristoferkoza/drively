@@ -51,7 +51,9 @@ export const StudentRisksCard = ({ risks }: StudentRisksCardProps) => (
                                     </p>
                                 </div>
                                 <Badge
-                                    variant={riskSeverityVariants[risk.severity]}
+                                    variant={
+                                        riskSeverityVariants[risk.severity]
+                                    }
                                     showIcon={false}
                                 >
                                     {riskSeverityLabels[risk.severity]}

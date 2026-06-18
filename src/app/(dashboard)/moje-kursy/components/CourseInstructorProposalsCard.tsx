@@ -30,7 +30,10 @@ const proposalStatusVariants = {
     DECLINED: 'destructive',
     EXPIRED: 'secondary',
     CANCELLED: 'secondary',
-} as const satisfies Record<InstructorAssignmentProposal['status'], BadgeVariant>;
+} as const satisfies Record<
+    InstructorAssignmentProposal['status'],
+    BadgeVariant
+>;
 
 export const CourseInstructorProposalsCard = ({
     courseUuid,
@@ -67,7 +70,9 @@ export const CourseInstructorProposalsCard = ({
                                 </p>
                             </div>
                             <Badge
-                                variant={proposalStatusVariants[proposal.status]}
+                                variant={
+                                    proposalStatusVariants[proposal.status]
+                                }
                                 showIcon={false}
                             >
                                 {proposalStatusLabels[proposal.status]}

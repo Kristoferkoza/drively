@@ -11,12 +11,11 @@ import {
 } from '@/components/form-fields';
 import { TimeInput } from '@/components/inputs/TimeInput';
 
-import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
-
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
+import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
 import type {
     LessonScheduleFormData,

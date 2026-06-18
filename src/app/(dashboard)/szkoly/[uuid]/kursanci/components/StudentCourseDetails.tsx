@@ -1,4 +1,5 @@
 import { CourseReadinessCard } from '@/components/course-readiness/CourseReadinessCard';
+
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';

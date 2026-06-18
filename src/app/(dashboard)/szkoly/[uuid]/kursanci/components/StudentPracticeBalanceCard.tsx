@@ -76,8 +76,9 @@ export const StudentPracticeBalanceCard = ({
                         </span>
                     </div>
                     <div className="text-muted-foreground text-xs">
-                        Kupione: {formatUnits(balance.additionalPurchasedUnits)} ·
-                        wykorzystane: {formatUnits(balance.additionalUsedUnits)} ·
+                        Kupione: {formatUnits(balance.additionalPurchasedUnits)}{' '}
+                        · wykorzystane:{' '}
+                        {formatUnits(balance.additionalUsedUnits)} ·
                         zaplanowane:{' '}
                         {formatUnits(balance.additionalScheduledUnits)}
                     </div>

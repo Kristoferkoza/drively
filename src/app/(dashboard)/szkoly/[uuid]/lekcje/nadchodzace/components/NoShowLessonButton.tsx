@@ -68,8 +68,8 @@ export const NoShowLessonButton = ({
                     <DialogTitle>Oznacz nieobecność</DialogTitle>
                     <DialogDescription>
                         Użyj tej akcji, gdy kursant nie pojawił się na
-                        zaplanowanej jeździe. Notatka będzie widoczna w
-                        historii lekcji i na karcie kursanta.
+                        zaplanowanej jeździe. Notatka będzie widoczna w historii
+                        lekcji i na karcie kursanta.
                     </DialogDescription>
                 </DialogHeader>
 

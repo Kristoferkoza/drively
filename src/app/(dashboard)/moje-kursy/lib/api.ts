@@ -105,7 +105,6 @@ export const getMyCourse = async (uuid: string): Promise<MyCourse | null> => {
     );
 };
 
-
 export interface MyCourseInstructorProposalMutationResult {
     course: MyCourse | null;
     errorMessage?: string;

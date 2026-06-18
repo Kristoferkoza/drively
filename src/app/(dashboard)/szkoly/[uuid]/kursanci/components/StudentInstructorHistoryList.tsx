@@ -15,7 +15,10 @@ const instructorAssignmentHistoryActionLabels = {
     PROPOSAL_ACCEPTED: 'Akceptacja',
     PROPOSAL_DECLINED: 'Odrzucenie',
     PROPOSAL_EXPIRED: 'Wygasła',
-} as const satisfies Record<StudentInstructorAssignmentHistory['action'], string>;
+} as const satisfies Record<
+    StudentInstructorAssignmentHistory['action'],
+    string
+>;
 
 interface StudentInstructorHistoryListProps {
     history: StudentInstructorAssignmentHistory[];
@@ -75,7 +78,9 @@ export const StudentInstructorHistoryList = ({
                         className="bg-muted/40 rounded-md border p-3 text-sm"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="font-bold">{getHistoryTitle(entry)}</p>
+                            <p className="font-bold">
+                                {getHistoryTitle(entry)}
+                            </p>
                             <Badge variant="secondary" showIcon={false}>
                                 {
                                     instructorAssignmentHistoryActionLabels[
@@ -85,7 +90,10 @@ export const StudentInstructorHistoryList = ({
                             </Badge>
                         </div>
                         <p className="text-muted-foreground mt-1">
-                            <DateTime date={entry.createdAt} format="datetime" />
+                            <DateTime
+                                date={entry.createdAt}
+                                format="datetime"
+                            />
                             {entry.changedByName && (
                                 <span> · {entry.changedByName}</span>
                             )}

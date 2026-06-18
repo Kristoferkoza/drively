@@ -141,8 +141,8 @@ export const StudentInstructorProposalForm = ({
                     textareaClassName="min-h-24"
                 />
                 <p className="text-muted-foreground text-xs">
-                    Propozycja będzie ważna 7 dni. Po akceptacji kursant zostanie
-                    przypisany do wskazanego instruktora.
+                    Propozycja będzie ważna 7 dni. Po akceptacji kursant
+                    zostanie przypisany do wskazanego instruktora.
                 </p>
                 <Button type="submit" size="sm" disabled={pending}>
                     {pending ? (

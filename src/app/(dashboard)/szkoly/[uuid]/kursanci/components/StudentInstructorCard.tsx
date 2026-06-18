@@ -114,7 +114,8 @@ export const StudentInstructorCard = ({
                         <span>
                             Oczekujący: {waitEstimate.waitingStudentsCount}
                         </span>
-                        {waitEstimate.instructorActiveStudentsCount !== null && (
+                        {waitEstimate.instructorActiveStudentsCount !==
+                            null && (
                             <span>
                                 Aktywni u instruktora:{' '}
                                 {waitEstimate.instructorActiveStudentsCount}
@@ -124,10 +125,13 @@ export const StudentInstructorCard = ({
                     {instructor.preferred.uuid && !instructor.assigned && (
                         <Button variant="outline" size="sm" asChild>
                             <Link
-                                href={schoolRoutes.preferredInstructorQueue.format({
-                                    schoolUuid,
-                                    instructorUuid: instructor.preferred.uuid,
-                                })}
+                                href={schoolRoutes.preferredInstructorQueue.format(
+                                    {
+                                        schoolUuid,
+                                        instructorUuid:
+                                            instructor.preferred.uuid,
+                                    },
+                                )}
                             >
                                 <Clock
                                     className="size-4 shrink-0"

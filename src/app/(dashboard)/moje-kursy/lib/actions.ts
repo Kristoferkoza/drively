@@ -108,7 +108,8 @@ export const respondToMyCourseInstructorProposalAction = async (
                 : 'Propozycja instruktora została odrzucona.',
         }),
         invalidMessage: 'Nieprawidłowa odpowiedź na propozycję instruktora.',
-        errorMessage: 'Nie udało się zapisać odpowiedzi na propozycję instruktora.',
+        errorMessage:
+            'Nie udało się zapisać odpowiedzi na propozycję instruktora.',
         logLabel: 'respondToMyCourseInstructorProposalAction',
     });
 

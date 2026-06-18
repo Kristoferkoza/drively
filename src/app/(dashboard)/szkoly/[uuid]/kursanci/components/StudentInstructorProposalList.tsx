@@ -19,7 +19,10 @@ const proposalStatusLabels = {
     DECLINED: 'Odrzucona',
     EXPIRED: 'Wygasła',
     CANCELLED: 'Anulowana',
-} as const satisfies Record<StudentInstructorAssignmentProposal['status'], string>;
+} as const satisfies Record<
+    StudentInstructorAssignmentProposal['status'],
+    string
+>;
 
 const proposalStatusVariants = {
     PENDING: 'pending',
@@ -66,7 +69,9 @@ export const StudentInstructorProposalList = ({
                                 </p>
                             </div>
                             <Badge
-                                variant={proposalStatusVariants[proposal.status]}
+                                variant={
+                                    proposalStatusVariants[proposal.status]
+                                }
                                 showIcon={false}
                             >
                                 {proposalStatusLabels[proposal.status]}
