@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { FormState } from '@/types/formState';
 
 import type {
@@ -29,7 +30,9 @@ interface StudentCourseDetailsProps {
     readiness: CourseReadiness;
     canManageReadiness: boolean;
     canManageInstructor?: boolean;
+    canManageLessons?: boolean;
     instructorOptions?: StudentInstructorOption[];
+    lessonSchedulingOptions?: LessonSchedulingOptions | null;
     updateReadinessAction: (
         prev: FormState,
         formData: FormData,
@@ -47,7 +50,9 @@ export const StudentCourseDetails = ({
     readiness,
     canManageReadiness,
     canManageInstructor = false,
+    canManageLessons = false,
     instructorOptions = [],
+    lessonSchedulingOptions = null,
     updateReadinessAction,
     uploadDocumentAction,
 }: StudentCourseDetailsProps) => (
@@ -85,7 +90,10 @@ export const StudentCourseDetails = ({
                 <StudentCourseDocumentsCard documents={student.documents} />
                 <StudentCoursePaymentsCard payments={student.payments} />
                 <StudentCourseRecentLessonsCard
-                    recentLessons={student.recentLessons}
+                    schoolUuid={schoolUuid}
+                    student={student}
+                    schedulingOptions={lessonSchedulingOptions}
+                    canManageLessons={canManageLessons}
                 />
             </CardContent>
         </Card>

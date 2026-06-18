@@ -52,6 +52,8 @@ interface SchoolLessonsParams {
     search?: string;
     term?: string;
     category?: string;
+    enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
     limit?: number;
     offset?: number;
 }
@@ -63,6 +65,8 @@ const buildLessonParams = (params: SchoolLessonsParams) =>
         szukaj: params.search,
         termin: params.term,
         kategoria: params.category,
+        enrollmentUuid: params.enrollmentUuid,
+        drivingHourBalanceUuid: params.drivingHourBalanceUuid,
         limit: params.limit,
         offset: params.offset,
     }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;

@@ -177,7 +177,7 @@ schoolNotes
 - `StudentCourseExamsCard` for exam history,
 - `StudentCourseDocumentsCard` for documents,
 - `StudentCoursePaymentsCard` for payment records,
-- `StudentCourseRecentLessonsCard` for recent lessons,
+- `StudentCourseRecentLessonsCard` for the student lesson list and the student-context scheduling entry point,
 - `StudentContactCard` for student contact actions,
 - `StudentInstructorCard` for instructor contact actions,
 - `StudentNotesCard` for school notes,
@@ -185,6 +185,8 @@ schoolNotes
 - `CourseReadinessCard` for the course-readiness checklist and document upload entry point.
 
 Keep new student-detail sections in separate cards instead of growing `StudentCourseDetails`. The parent component should only orchestrate data flow and layout. Section-level empty lists such as documents, payments, exams and recent lessons should render the shared `EmptyState` with the `inline` variant instead of ad-hoc muted paragraphs.
+
+The student lesson card can open the shared `LessonScheduleDialog` when the staff member can manage lessons. The card narrows scheduling options to the current course enrollment and category, defaults the instructor to the currently assigned instructor when possible, and still lets backend scheduling validation reject conflicts. This keeps student-context scheduling consistent with the main lessons module instead of introducing a second scheduling flow.
 
 Documents reuse schemas from `src/lib/course-readiness/schemas.ts` and render workflow statuses through `DocumentStatusBadge`, exams reuse `src/lib/course-exams/schemas.ts` and `ExamStatusBadge`, and lessons reuse `src/lib/lesson/schemas.ts` with `LessonStatusBadge`. The status labels and variants for those badges stay centralized in `src/lib/status/*`.
 

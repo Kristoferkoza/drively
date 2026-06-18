@@ -36,18 +36,26 @@ interface LessonScheduleDialogProps {
     schoolUuid: string;
     options: LessonSchedulingOptions;
     lesson?: DrivingLesson;
+    defaultInstructorUuid?: string | null;
 }
 
 export const LessonScheduleDialog = ({
     schoolUuid,
     options,
     lesson,
+    defaultInstructorUuid = null,
 }: LessonScheduleDialogProps) => {
     const [open, setOpen] = useState(false);
     const action = lesson ? rescheduleLessonAction : createLessonAction;
     const defaultFormValues = useMemo(
-        () => getDefaultLessonScheduleValues(schoolUuid, options, lesson),
-        [lesson, options, schoolUuid],
+        () =>
+            getDefaultLessonScheduleValues(
+                schoolUuid,
+                options,
+                lesson,
+                defaultInstructorUuid,
+            ),
+        [defaultInstructorUuid, lesson, options, schoolUuid],
     );
 
     const { form, formRef, handleSubmit, state, pending } =

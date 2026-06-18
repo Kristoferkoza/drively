@@ -23,13 +23,21 @@ import {
 } from './lesson-action-payload';
 import type { CancelLessonInput } from './schemas';
 
-const getLessonPaths = (schoolUuid: string) => [
-    myCourseRoutes.list.format(),
-    schoolRoutes.dashboard.format({ schoolUuid }),
-    schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
-    schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
-    myCourseRoutes.drivingHourBalances.format(),
-];
+const getLessonPaths = (schoolUuid: string, courseUuid?: string) => {
+    const paths = [
+        myCourseRoutes.list.format(),
+        schoolRoutes.dashboard.format({ schoolUuid }),
+        schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
+        schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
+        myCourseRoutes.drivingHourBalances.format(),
+    ];
+
+    if (courseUuid) {
+        paths.push(schoolRoutes.student.format({ schoolUuid, courseUuid }));
+    }
+
+    return paths;
+};
 
 const createLessonMutation = createMutationAction<
     LessonMutationInput,
@@ -45,7 +53,8 @@ const createLessonMutation = createMutationAction<
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
         getLessonErrorState(result, 'Nie udało się zaplanować lekcji.'),
-    revalidate: ({ input }) => getLessonPaths(input.schoolUuid),
+    revalidate: ({ input }) =>
+        getLessonPaths(input.schoolUuid, input.payload.enrollmentUuid),
     success: () => ({
         success: true,
         message: 'Lekcja została zaplanowana.',
@@ -72,7 +81,8 @@ const rescheduleLessonMutation = createMutationAction<
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
         getLessonErrorState(result, 'Nie udało się zmienić terminu lekcji.'),
-    revalidate: ({ input }) => getLessonPaths(input.schoolUuid),
+    revalidate: ({ input }) =>
+        getLessonPaths(input.schoolUuid, input.payload.enrollmentUuid),
     success: () => ({
         success: true,
         message: 'Termin lekcji został zmieniony.',

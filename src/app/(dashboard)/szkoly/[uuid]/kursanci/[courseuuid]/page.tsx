@@ -8,6 +8,7 @@ import { schoolRoutes } from '@/lib/routes';
 
 import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
 import { updateStudentReadiness } from '../lib/actions';
 import {
@@ -35,6 +36,10 @@ export default async function StudentDetailsPage({
     ]);
     if (!student || !readiness) notFound();
 
+    const lessonSchedulingOptions = access.canManageLessons
+        ? await getSchoolLessonSchedulingOptions(uuid, student.category)
+        : null;
+
     const updateReadinessAction = updateStudentReadiness.bind(
         null,
         uuid,
@@ -60,7 +65,9 @@ export default async function StudentDetailsPage({
                 readiness={readiness}
                 canManageReadiness={access.canManageStudents}
                 canManageInstructor={Boolean(instructorOptions)}
+                canManageLessons={access.canManageLessons}
                 instructorOptions={instructorOptions?.options ?? []}
+                lessonSchedulingOptions={lessonSchedulingOptions}
                 updateReadinessAction={updateReadinessAction}
                 uploadDocumentAction={
                     access.canManageStudents

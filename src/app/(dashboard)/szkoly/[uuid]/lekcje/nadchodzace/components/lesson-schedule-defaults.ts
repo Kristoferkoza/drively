@@ -86,6 +86,7 @@ export const getDefaultLessonScheduleValues = (
     schoolUuid: string,
     options: LessonSchedulingOptions,
     lesson?: DrivingLesson,
+    defaultInstructorUuid?: string | null,
 ): LessonScheduleFormInput => {
     const lessonSourceKey =
         getLessonSourceKey(lesson) ||
@@ -109,7 +110,7 @@ export const getDefaultLessonScheduleValues = (
         instructorUuid: getInstructorUuid(
             options,
             category,
-            lesson?.instructorUuid,
+            lesson?.instructorUuid ?? defaultInstructorUuid,
         ),
         vehicleUuid: getVehicleUuid(options, category, lesson?.vehicleUuid),
         category,

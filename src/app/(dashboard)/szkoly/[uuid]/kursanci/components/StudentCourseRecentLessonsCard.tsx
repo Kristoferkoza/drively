@@ -4,45 +4,102 @@ import { EmptyState } from '@/components/EmptyState';
 import { LessonStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
+import { LessonScheduleDialog } from '../../lekcje/nadchodzace/components/LessonScheduleDialog';
 import type { SchoolStudentDetail } from '../lib/schemas';
 
 interface StudentCourseRecentLessonsCardProps {
-    recentLessons: SchoolStudentDetail['recentLessons'];
+    schoolUuid: string;
+    student: SchoolStudentDetail;
+    schedulingOptions?: LessonSchedulingOptions | null;
+    canManageLessons: boolean;
 }
 
+const buildStudentSchedulingOptions = (
+    student: SchoolStudentDetail,
+    options: LessonSchedulingOptions,
+): LessonSchedulingOptions => ({
+    students: [
+        {
+            uuid: student.uuid,
+            name: student.fullName,
+            email: student.email,
+            category: student.category,
+        },
+    ],
+    drivingHourBalances: [],
+    instructors: options.instructors.filter((instructor) =>
+        instructor.categories.includes(student.category),
+    ),
+    vehicles: options.vehicles.filter(
+        (vehicle) => vehicle.category === student.category,
+    ),
+});
+
 export const StudentCourseRecentLessonsCard = ({
-    recentLessons,
-}: StudentCourseRecentLessonsCardProps) => (
-    <div className="space-y-3 rounded-xl border p-4">
-        <h2 className="text-sm font-bold">Ostatnie lekcje</h2>
-        {recentLessons.length > 0 ? (
-            <div className="space-y-2">
-                {recentLessons.map((lesson) => (
-                    <div
-                        key={lesson.uuid}
-                        className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                        <div className="space-y-1 text-sm">
-                            <div className="font-bold">
-                                <DateTime date={lesson.date} /> ·{' '}
-                                {lesson.startTime.slice(0, 5)}-
-                                {lesson.endTime.slice(0, 5)}
-                            </div>
-                            <div className="text-muted-foreground text-xs">
-                                {lesson.instructorName} · {lesson.vehicleName}
-                            </div>
-                        </div>
-                        <LessonStatusBadge status={lesson.status} />
-                    </div>
-                ))}
+    schoolUuid,
+    student,
+    schedulingOptions,
+    canManageLessons,
+}: StudentCourseRecentLessonsCardProps) => {
+    const studentSchedulingOptions = schedulingOptions
+        ? buildStudentSchedulingOptions(student, schedulingOptions)
+        : null;
+    const canScheduleLesson =
+        canManageLessons &&
+        studentSchedulingOptions !== null &&
+        studentSchedulingOptions.instructors.length > 0 &&
+        studentSchedulingOptions.vehicles.length > 0;
+
+    return (
+        <div className="space-y-3 rounded-xl border p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-sm font-bold">Lekcje kursanta</h2>
+                    <p className="text-muted-foreground text-xs">
+                        Ostatnie i najbliższe jazdy przypisane do tego kursu.
+                    </p>
+                </div>
+
+                {canScheduleLesson && studentSchedulingOptions ? (
+                    <LessonScheduleDialog
+                        schoolUuid={schoolUuid}
+                        options={studentSchedulingOptions}
+                        defaultInstructorUuid={student.instructor.uuid}
+                    />
+                ) : null}
             </div>
-        ) : (
-            <EmptyState
-                icon={CalendarDays}
-                title="Brak lekcji"
-                description="Ten kursant nie ma jeszcze lekcji w systemie."
-                variant="inline"
-            />
-        )}
-    </div>
-);
+
+            {student.recentLessons.length > 0 ? (
+                <div className="space-y-2">
+                    {student.recentLessons.map((lesson) => (
+                        <div
+                            key={lesson.uuid}
+                            className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                            <div className="space-y-1 text-sm">
+                                <div className="font-bold">
+                                    <DateTime date={lesson.date} /> ·{' '}
+                                    {lesson.startTime.slice(0, 5)}-
+                                    {lesson.endTime.slice(0, 5)}
+                                </div>
+                                <div className="text-muted-foreground text-xs">
+                                    {lesson.instructorName} · {lesson.vehicleName}
+                                </div>
+                            </div>
+                            <LessonStatusBadge status={lesson.status} />
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <EmptyState
+                    icon={CalendarDays}
+                    title="Brak lekcji"
+                    description="Ten kursant nie ma jeszcze lekcji w systemie."
+                    variant="inline"
+                />
+            )}
+        </div>
+    );
+};

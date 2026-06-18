@@ -29,13 +29,13 @@ The upcoming lessons page fetches license categories from the backend and stores
 
 Changing a filter resets `page` to `0`, so the page never remains on an out-of-range offset after narrowing the result set.
 
-The past lessons page also uses shared pagination params but does not currently expose extra filters.
+The past lessons page also uses shared pagination params but does not currently expose extra filters. Student-context fetches can additionally pass `enrollmentUuid` to narrow the backend list to one course, and standalone-hour-balance views can pass `drivingHourBalanceUuid`.
 
 ## Scheduling options and conflicts
 
 `getSchoolLessonSchedulingOptions()` fetches the scheduling options used by the lesson dialog. The backend can optionally filter options by category, but the current dialog fetches the full payload and `LessonScheduleFields` filters instructors and vehicles client-side after a student is selected. This lets staff switch students without a second request and prevents sending an instructor or vehicle that does not support the selected course category. Defaults and category-derived identifiers live in `lesson-schedule-defaults.ts`, while select filtering and option labels live in `lesson-schedule-options.ts`, so `LessonScheduleDialog` stays focused on open state, form wiring, submit handling and field composition.
 
-The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Backend scheduling conflicts use a stable field-level shape:
+The dialog disables submit when the selected category has no matching instructor or no active matching vehicle. Student detail pages reuse the same dialog with options narrowed to the current course enrollment and with the assigned instructor passed as the preferred default. Backend scheduling conflicts use a stable field-level shape:
 
 ```ts
 {
