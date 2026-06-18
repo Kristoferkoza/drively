@@ -9,6 +9,9 @@ from apps.schools.models import (
     CoursePayment,
     DrivingLesson,
     DrivingLessonStatus,
+    InstructorAssignmentProposal,
+    InstructorAssignmentProposalReason,
+    InstructorAssignmentProposalStatus,
     SchoolAnnouncement,
     SchoolCourseOffer,
     SchoolReview,
@@ -177,6 +180,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     assert response.data["myPendingLessons"] == []
     assert response.data["myStudents"] == []
     assert response.data["studentsWithoutFirstLesson"] == []
+    assert response.data["pendingInstructorProposals"] == []
     assert response.data["students"] == {
         "activeStudents": 2,
         "newStudentsThisMonth": 1,
@@ -294,6 +298,125 @@ def test_school_dashboard_returns_students_without_first_lesson():
     assert item["daysSinceInstructorAssigned"] == 4
 
 
+def test_school_dashboard_returns_pending_instructor_proposals():
+    manager = create_user(
+        "proposal-dashboard-manager@example.com",
+        first_name="Maria",
+        last_name="Biuro",
+    )
+    current_instructor = create_user(
+        "proposal-current-instructor@example.com",
+        first_name="Ewa",
+        last_name="Poprzednia",
+    )
+    proposed_instructor = create_user(
+        "proposal-new-instructor@example.com",
+        first_name="Jan",
+        last_name="Nowy",
+    )
+    student = create_user(
+        "proposal-student@example.com",
+        first_name="Marta",
+        last_name="Czekająca",
+        phone="+48 512 333 444",
+    )
+    accepted_student = create_user("proposal-accepted-student@example.com")
+    expired_student = create_user("proposal-expired-student@example.com")
+    school = create_school("OSK Propozycji")
+    SchoolStaffMembership.objects.create(
+        user=manager,
+        school=school,
+        permissions=MANAGER_WORK_PERMISSIONS,
+        position="Manager",
+    )
+    current_membership = SchoolStaffMembership.objects.create(
+        user=current_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    proposed_membership = SchoolStaffMembership.objects.create(
+        user=proposed_instructor,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        assigned_instructor=current_membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=8),
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+    active_proposal = InstructorAssignmentProposal.objects.create(
+        enrollment=enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_assigned_instructor=current_membership,
+        created_by=manager,
+        reason=InstructorAssignmentProposalReason.NO_AVAILABILITY,
+        message="Jan ma wolne terminy popołudniami.",
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    accepted_enrollment = CourseEnrollment.objects.create(
+        user=accepted_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=current_membership,
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=accepted_enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_assigned_instructor=current_membership,
+        created_by=manager,
+        status=InstructorAssignmentProposalStatus.ACCEPTED,
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    expired_enrollment = CourseEnrollment.objects.create(
+        user=expired_student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=current_membership,
+        started_at=timezone.localdate() - timedelta(days=12),
+    )
+    InstructorAssignmentProposal.objects.create(
+        enrollment=expired_enrollment,
+        school=school,
+        proposed_instructor=proposed_membership,
+        previous_assigned_instructor=current_membership,
+        created_by=manager,
+        expires_at=timezone.now() - timedelta(hours=1),
+    )
+
+    client = APIClient()
+    client.force_authenticate(user=manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert len(response.data["pendingInstructorProposals"]) == 1
+    item = response.data["pendingInstructorProposals"][0]
+    assert item["uuid"] == str(active_proposal.uuid)
+    assert item["enrollmentUuid"] == str(enrollment.uuid)
+    assert item["studentName"] == "Marta Czekająca"
+    assert item["studentPhone"] == "+48 512 333 444"
+    assert item["courseLabel"] == "Kurs standardowy"
+    assert item["proposedInstructorName"] == "Jan Nowy"
+    assert item["previousAssignedInstructorName"] == "Ewa Poprzednia"
+    assert item["reason"] == InstructorAssignmentProposalReason.NO_AVAILABILITY
+    assert item["reasonLabel"] == "Brak wolnych terminów"
+    assert item["message"] == "Jan ma wolne terminy popołudniami."
+    assert item["createdByName"] == "Maria Biuro"
+    assert item["daysUntilExpires"] == 2
+
+
 def test_school_dashboard_returns_instructor_today_lessons():
     instructor = create_user(
         "today-instructor@example.com",
@@ -407,6 +530,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert my_student["category"] == "B"
     assert my_student["practice"] == {"done": 6, "required": 30}
     assert response.data["studentsWithoutFirstLesson"] == []
+    assert response.data["pendingInstructorProposals"] == []
 
 
 def test_school_dashboard_requires_school_membership():

@@ -1,7 +1,7 @@
 from django.utils import timezone
 
 from ..presenters.users import get_user_display_name
-from .common import CourseEnrollment, serializers
+from .common import CourseEnrollment, InstructorAssignmentProposal, serializers
 from .lessons import DrivingLessonSerializer
 
 
@@ -84,12 +84,77 @@ class FirstLessonPlanningStudentSerializer(serializers.ModelSerializer):
         return max((timezone.localdate() - assigned_at).days, 0)
 
 
+class PendingInstructorProposalDashboardSerializer(serializers.ModelSerializer):
+    enrollmentUuid = serializers.UUIDField(source="enrollment.uuid")
+    studentUuid = serializers.UUIDField(source="enrollment.user.uuid")
+    studentName = serializers.SerializerMethodField()
+    studentPhone = serializers.CharField(source="enrollment.user.phone", allow_blank=True)
+    category = serializers.CharField(source="enrollment.category")
+    courseLabel = serializers.CharField(source="enrollment.course_label", allow_blank=True)
+    proposedInstructorName = serializers.SerializerMethodField()
+    previousPreferredInstructorName = serializers.SerializerMethodField()
+    previousAssignedInstructorName = serializers.SerializerMethodField()
+    reasonLabel = serializers.CharField(source="get_reason_display")
+    createdByName = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    expiresAt = serializers.DateTimeField(source="expires_at")
+    daysUntilExpires = serializers.SerializerMethodField()
+
+    class Meta:
+        model = InstructorAssignmentProposal
+        fields = (
+            "uuid",
+            "enrollmentUuid",
+            "studentUuid",
+            "studentName",
+            "studentPhone",
+            "category",
+            "courseLabel",
+            "proposedInstructorName",
+            "previousPreferredInstructorName",
+            "previousAssignedInstructorName",
+            "reason",
+            "reasonLabel",
+            "message",
+            "createdByName",
+            "createdAt",
+            "expiresAt",
+            "daysUntilExpires",
+        )
+
+    def get_studentName(self, proposal):
+        return get_user_display_name(proposal.enrollment.user)
+
+    def get_proposedInstructorName(self, proposal):
+        return get_user_display_name(proposal.proposed_instructor.user)
+
+    def get_previousPreferredInstructorName(self, proposal):
+        if proposal.previous_preferred_instructor is None:
+            return ""
+        return proposal.previous_preferred_instructor.name
+
+    def get_previousAssignedInstructorName(self, proposal):
+        if proposal.previous_assigned_instructor is None:
+            return ""
+        return get_user_display_name(proposal.previous_assigned_instructor.user)
+
+    def get_createdByName(self, proposal):
+        if proposal.created_by is None:
+            return ""
+        return get_user_display_name(proposal.created_by)
+
+    def get_daysUntilExpires(self, proposal):
+        expires_at = timezone.localtime(proposal.expires_at).date()
+        return max((expires_at - timezone.localdate()).days, 0)
+
+
 class SchoolDashboardSerializer(serializers.Serializer):
     upcomingLessons = DrivingLessonSerializer(many=True)
     myTodayLessons = DrivingLessonSerializer(many=True)
     myPendingLessons = DrivingLessonSerializer(many=True)
     myStudents = InstructorDashboardStudentSerializer(many=True)
     studentsWithoutFirstLesson = FirstLessonPlanningStudentSerializer(many=True)
+    pendingInstructorProposals = PendingInstructorProposalDashboardSerializer(many=True)
     announcements = serializers.DictField()
     students = serializers.DictField()
     staff = serializers.DictField()

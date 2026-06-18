@@ -8,6 +8,7 @@ from ...presenters.availability import (
 from ..availability import get_availability_slots
 from .announcements import get_school_dashboard_announcements
 from .finances import get_school_dashboard_finances
+from .instructor_proposals import get_pending_instructor_assignment_proposals
 from .lessons import (
     get_instructor_pending_lesson_completions,
     get_instructor_today_lessons,
@@ -34,6 +35,9 @@ def build_school_dashboard_payload(membership):
         "myStudents": list(get_instructor_dashboard_students(membership)),
         "studentsWithoutFirstLesson": list(
             get_students_without_first_lesson(membership),
+        ),
+        "pendingInstructorProposals": list(
+            get_pending_instructor_assignment_proposals(membership),
         ),
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(school, permissions),
