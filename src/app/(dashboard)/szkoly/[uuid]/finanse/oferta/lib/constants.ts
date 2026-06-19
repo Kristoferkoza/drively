@@ -24,8 +24,8 @@ interface FinanceOfferTabOption extends TabOption {
 export const getFinanceOfferTabOptions = (
     schoolUuid: string,
     permissions: WorkPermissions,
-): TabOption[] =>
-    [
+): TabOption[] => {
+    const options: FinanceOfferTabOption[] = [
         {
             value: '',
             label: 'Przegląd',
@@ -39,7 +39,7 @@ export const getFinanceOfferTabOptions = (
             label: 'Cennik kursów',
             icon: GraduationCap,
             href: schoolRoutes.pricing.format({ schoolUuid }),
-            canAccess: (userPermissions) =>
+            canAccess: (userPermissions: WorkPermissions) =>
                 canAccessSchoolSection(userPermissions, 'pricing'),
         },
         {
@@ -47,7 +47,7 @@ export const getFinanceOfferTabOptions = (
             label: 'Usługi',
             icon: Tags,
             href: schoolRoutes.services.format({ schoolUuid }),
-            canAccess: (userPermissions) =>
+            canAccess: (userPermissions: WorkPermissions) =>
                 canAccessSchoolSection(userPermissions, 'pricing'),
         },
         {
@@ -55,9 +55,10 @@ export const getFinanceOfferTabOptions = (
             label: 'Zamówienia',
             icon: ClipboardList,
             href: schoolRoutes.serviceOrders.format({ schoolUuid }),
-            canAccess: (userPermissions) =>
+            canAccess: (userPermissions: WorkPermissions) =>
                 canAccessSchoolSection(userPermissions, 'finances'),
         },
-    ].filter((option): option is FinanceOfferTabOption =>
-        option.canAccess(permissions),
-    );
+    ];
+
+    return options.filter((option) => option.canAccess(permissions));
+};
