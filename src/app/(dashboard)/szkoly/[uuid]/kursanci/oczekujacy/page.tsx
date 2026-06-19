@@ -1,12 +1,9 @@
-import { Clock } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-
 import { loadPaginationParams } from '@/lib/pagination';
-import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../components/WaitingInstructorQueue';
 import { getSchoolStudentsWaitingInstructor } from '../lib/api';
 
@@ -20,8 +17,8 @@ export default async function WaitingInstructorStudentsPage({
     const { uuid } = await params;
     const { limit, offset } = await loadPaginationParams(searchParams);
 
-    await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['studentView'],
+    const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
+        requireGroupsAny: ['studentManage'],
     });
 
     const queue = await getSchoolStudentsWaitingInstructor(uuid, {
@@ -30,23 +27,20 @@ export default async function WaitingInstructorStudentsPage({
     });
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Kolejka do instruktora"
-                description="Kursanci, którzy są aktywni, ale nadal nie mają faktycznie przypisanego instruktora."
-                icon={Clock}
-                iconColor="purple"
-                backLinkHref={schoolRoutes.students.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do kursantów"
-            />
+        <StudentsAreaShell schoolDetails={schoolDetails}>
+            <div className="space-y-1">
+                <h2 className="text-lg font-bold">Kolejka do instruktora</h2>
+                <p className="text-muted-foreground text-sm">
+                    Kursanci, którzy są aktywni, ale nadal nie mają faktycznie
+                    przypisanego instruktora.
+                </p>
+            </div>
 
             <WaitingInstructorQueue
                 schoolUuid={uuid}
                 students={queue.items}
                 totalCount={queue.totalCount}
             />
-        </div>
+        </StudentsAreaShell>
     );
 }

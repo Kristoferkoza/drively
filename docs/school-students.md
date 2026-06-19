@@ -6,8 +6,11 @@ The student pages live under:
 
 ```text
 /szkoly/[uuid]/kursanci
+/szkoly/[uuid]/kursanci/oczekujacy
 /szkoly/[uuid]/kursanci/[courseuuid]
 ```
+
+The top-level students area uses a route-backed `TabNav`. The default tab is the active student list, while operational tabs are shown only when the employee has enough permissions.
 
 Implementation files:
 
@@ -22,7 +25,7 @@ src/lib/course-readiness
 
 ## Access rules
 
-The list and details pages require the `studentView` permission group.
+The list and details pages require the `studentView` permission group. The waiting instructor queue requires `studentManage`, so employees with read-only student access still see the `Kursanci` area but do not see the queue tab and cannot open its URL directly.
 
 Checklist updates and document uploads from the student details page are available only when the access helper exposes `canManageStudents`.
 
@@ -108,7 +111,7 @@ Backend endpoint:
 GET /api/v1/schools/memberships/{school_uuid}/students/waiting-instructor/
 ```
 
-The page shows active course enrollments without a factual assigned instructor. Each row includes the student, category, waiting days, estimated wait label, queue position, preferred instructor, formalities summary, payment status, active instructor proposal if present and a link to the `Instruktor` tab on the student card. The route uses shared pagination params and validates the response with `rawSchoolWaitingInstructorStudentsResponseSchema`.
+The page is rendered as the `Kolejka do instruktora` tab inside the students area and shows active course enrollments without a factual assigned instructor. Each row includes the student, category, waiting days, estimated wait label, queue position, preferred instructor, formalities summary, payment status, active instructor proposal if present and a link to the `Instruktor` tab on the student card. The route uses shared pagination params and validates the response with `rawSchoolWaitingInstructorStudentsResponseSchema`.
 
 ## Student course card data
 

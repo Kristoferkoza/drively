@@ -1,15 +1,9 @@
-import Link from 'next/link';
-
-import { Clock, Users } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-import { Button } from '@/components/ui/button';
-
 import { getLicenseCategories } from '@/lib/category/api';
-import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { StudentsAreaShell } from './components/StudentsAreaShell';
 import { StudentsList } from './components/StudentsList';
 import { StudentsSummaryCards } from './components/StudentsSummaryCards';
 import { getSchoolStudents } from './lib/api';
@@ -35,7 +29,7 @@ export default async function StudentsPage({
         offset,
     } = await loadSchoolStudentsSearchParams(searchParams);
 
-    await getSchoolAccessOrNotFound(uuid, {
+    const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['studentView'],
     });
 
@@ -55,28 +49,7 @@ export default async function StudentsPage({
     ]);
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Kursanci"
-                icon={Users}
-                iconColor="purple"
-                backLinkHref={schoolRoutes.dashboard.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do strony głównej"
-            >
-                <Button variant="outline" size="sm" asChild>
-                    <Link
-                        href={schoolRoutes.studentsWaitingInstructor.format({
-                            schoolUuid: uuid,
-                        })}
-                    >
-                        <Clock className="size-4" aria-hidden="true" />
-                        Kolejka do instruktora
-                    </Link>
-                </Button>
-            </DashboardHeader>
-
+        <StudentsAreaShell schoolDetails={schoolDetails}>
             <StudentsSummaryCards
                 students={students.items}
                 totalCount={students.totalCount}
@@ -88,6 +61,6 @@ export default async function StudentsPage({
                 totalCount={students.totalCount}
                 categories={categories}
             />
-        </div>
+        </StudentsAreaShell>
     );
 }
