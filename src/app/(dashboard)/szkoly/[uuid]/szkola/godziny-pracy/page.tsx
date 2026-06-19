@@ -41,38 +41,34 @@ export default async function SchoolWorkingHoursPage({
                     </p>
                 </div>
 
-                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-                    <div className="space-y-4">
-                        <AvailabilityWeeklyEditor
-                            schoolUuid={uuid}
-                            title="Tygodniowe godziny pracy szkoły"
-                            description="Zaznacz dni, w których szkoła przyjmuje jazdy, i dodaj jeden lub wiele slotów godzinowych. Wyjątki dat nadpisują tygodniowy grafik."
+                <AvailabilityWeeklyEditor
+                    schoolUuid={uuid}
+                    title="Tygodniowe godziny pracy szkoły"
+                    description="Zaznacz dni, w których szkoła przyjmuje jazdy, i dodaj jeden lub wiele slotów godzinowych. Wyjątki dat nadpisują tygodniowy grafik."
+                    availability={availability.schoolAvailability}
+                    action={updateSchoolAvailabilityAction}
+                />
+
+                <AvailabilityDateExceptionsEditor
+                    schoolUuid={uuid}
+                    title="Zamknięcia i dodatkowe terminy"
+                    description="Dodaj zamknięcie szkoły w konkretnym dniu albo jednorazowy dodatkowy zakres dostępności. Zapis zostanie zablokowany, jeśli zmiana koliduje z zaplanowaną lekcją."
+                    emptyMessage="Brak wyjątków dostępności szkoły. Dodaj zamknięcie, święto albo dodatkowy termin, gdy tygodniowe godziny nie wystarczają."
+                    exceptions={availability.schoolDateExceptions}
+                    action={updateSchoolAvailabilityDateExceptionsAction}
+                />
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Podgląd godzin szkoły</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <WeeklyAvailabilityHours
                             availability={availability.schoolAvailability}
-                            action={updateSchoolAvailabilityAction}
+                            showClosedDays
                         />
-
-                        <AvailabilityDateExceptionsEditor
-                            schoolUuid={uuid}
-                            title="Zamknięcia i dodatkowe terminy"
-                            description="Dodaj zamknięcie szkoły w konkretnym dniu albo jednorazowy dodatkowy zakres dostępności. Zapis zostanie zablokowany, jeśli zmiana koliduje z zaplanowaną lekcją."
-                            emptyMessage="Brak wyjątków dostępności szkoły. Dodaj zamknięcie, święto albo dodatkowy termin, gdy tygodniowe godziny nie wystarczają."
-                            exceptions={availability.schoolDateExceptions}
-                            action={updateSchoolAvailabilityDateExceptionsAction}
-                        />
-                    </div>
-
-                    <Card className="h-fit">
-                        <CardHeader>
-                            <CardTitle>Podgląd godzin szkoły</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <WeeklyAvailabilityHours
-                                availability={availability.schoolAvailability}
-                                showClosedDays
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
+                    </CardContent>
+                </Card>
             </div>
         </SchoolProfileAreaShell>
     );

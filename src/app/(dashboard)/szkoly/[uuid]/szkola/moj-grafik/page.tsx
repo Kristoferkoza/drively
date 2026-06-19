@@ -37,27 +37,25 @@ export default async function MySchedulePage({
                     </p>
                 </div>
 
-                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-                    <AvailabilityWeeklyEditor
-                        schoolUuid={uuid}
-                        title="Tygodniowy grafik instruktora"
-                        description="Zaznacz stałe dni pracy i dodaj jeden lub wiele slotów godzinowych. Urlopy oraz jednorazowe wyjątki nadpisują ten tygodniowy grafik."
-                        availability={availability.weeklyAvailability}
-                        action={updateMyAvailabilityAction}
-                    />
+                <AvailabilityWeeklyEditor
+                    schoolUuid={uuid}
+                    title="Tygodniowy grafik instruktora"
+                    description="Zaznacz stałe dni pracy i dodaj jeden lub wiele slotów godzinowych. Urlopy oraz jednorazowe wyjątki nadpisują ten tygodniowy grafik."
+                    availability={availability.weeklyAvailability}
+                    action={updateMyAvailabilityAction}
+                />
 
-                    <Card className="h-fit">
-                        <CardHeader>
-                            <CardTitle>Aktualny podgląd</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <WeeklyAvailabilityHours
-                                availability={availability.weeklyAvailability}
-                                showClosedDays
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Aktualny podgląd</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <WeeklyAvailabilityHours
+                            availability={availability.weeklyAvailability}
+                            showClosedDays
+                        />
+                    </CardContent>
+                </Card>
             </div>
         </SchoolProfileAreaShell>
     );

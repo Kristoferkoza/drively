@@ -40,7 +40,7 @@ The same endpoint accepts partial updates. The weekly form sends only `weeklyAva
 
 ## Weekly availability
 
-`AvailabilityWeeklyEditor` edits the recurring weekly schedule and supports multiple slots per day. Each enabled day must have at least one non-overlapping range, so instructors and schools can model breaks, split shifts or evening availability without using one-off exceptions.
+`AvailabilityWeeklyEditor` edits the recurring weekly schedule and supports multiple slots per day. Each enabled day must have at least one non-overlapping range, so instructors and schools can model breaks, split shifts or evening availability without using one-off exceptions. The read-only weekly preview is rendered below the editor instead of in a side column, so long slot lists do not stretch the page horizontally on wide screens.
 
 ## Date exceptions and leave
 
