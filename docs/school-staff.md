@@ -17,6 +17,7 @@ src/app/(dashboard)/szkoly/[uuid]/pracownicy/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/pracownicy/[staffuuid]/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/pracownicy/oczekujacy/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/pracownicy/components
+  - StaffAreaShell.tsx
 src/app/(dashboard)/szkoly/[uuid]/pracownicy/lib
 src/app/(dashboard)/szkoly/[uuid]/pracownicy/oczekujacy/components
 src/app/(dashboard)/szkoly/[uuid]/pracownicy/oczekujacy/lib
@@ -94,7 +95,7 @@ The response shape is validated by `staffSchema`:
 
 `StaffList` renders URL-backed filters, the shared `StaticTable`, columns from `components/columns.tsx` and shared pagination.
 
-The staff area renders shared route-backed tabs from `src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts`. The `Zespół` tab is visible to users with staff view access. The `Zgłoszenia` tab is visible only to users who can manage staff or staff permissions. If the current user can review staff requests and there are pending requests, the staff list tab also shows a compact warning notice with a link to `/pracownicy/oczekujacy`.
+The staff list and pending requests pages share `StaffAreaShell`, which owns the area header, return link to the school dashboard and route-backed tabs from `src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts`. The `Zespół` tab is visible to users with staff view access. The `Zgłoszenia` tab is visible only to users who can manage staff or staff permissions. If the current user can review staff requests and there are pending requests, the staff list tab also shows a compact warning notice with a link to `/pracownicy/oczekujacy`.
 
 ## Staff member details
 
@@ -213,6 +214,7 @@ src/lib/status/lessons.ts
 
 ## Maintenance rules
 
+- Keep the top-level staff list and pending-request pages wrapped with `StaffAreaShell` so the area header and tabs stay consistent.
 - Keep staff endpoint builders in `src/server/api-paths/schools.ts`.
 - Keep access checks at page level before fetching sensitive staff details.
 - Keep staff list filters URL-backed and paginated.

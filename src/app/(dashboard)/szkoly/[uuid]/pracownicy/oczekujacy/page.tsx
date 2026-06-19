@@ -1,12 +1,7 @@
-import { Users } from 'lucide-react';
-
-import { DashboardHeader } from '@/components/DashboardHeader';
 import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
 
-import { schoolRoutes } from '@/lib/routes';
-
-import { SchoolStaffTabs } from '../../_shared/components/SchoolAreaTabs';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StaffAreaShell } from '../components/StaffAreaShell';
 import { PendingStaffList } from './components/PendingStaffList';
 import { getPendingStaffRequests } from './lib/api';
 
@@ -23,31 +18,15 @@ export default async function PendingStaffPage({
     const pendingStaff = await getPendingStaffRequests(uuid);
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Instruktorzy"
-                description="Zgłoszenia pracowników i dostęp do zespołu szkoły"
-                icon={Users}
-                iconColor="purple"
-                backLinkHref={schoolRoutes.dashboard.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do centrum szkoły"
-            />
+        <StaffAreaShell schoolDetails={schoolDetails}>
+            <div className="space-y-4">
+                <SchoolCodeDisplay schoolCode={schoolDetails.joinCode} />
 
-            <SchoolStaffTabs
-                schoolUuid={schoolDetails.uuid}
-                permissions={schoolDetails.permissions}
-            >
-                <div className="space-y-4">
-                    <SchoolCodeDisplay schoolCode={schoolDetails.joinCode} />
-
-                    <PendingStaffList
-                        schoolUuid={uuid}
-                        pendingStaff={pendingStaff}
-                    />
-                </div>
-            </SchoolStaffTabs>
-        </div>
+                <PendingStaffList
+                    schoolUuid={uuid}
+                    pendingStaff={pendingStaff}
+                />
+            </div>
+        </StaffAreaShell>
     );
 }
