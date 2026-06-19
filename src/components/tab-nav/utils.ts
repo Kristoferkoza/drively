@@ -1,5 +1,5 @@
 /** Removes trailing slashes from a href string. */
-const normalizeHref = (href: string): string => {
+export const normalizeHref = (href: string): string => {
     if (!href) return '/';
     return href.length > 1 ? href.replace(/\/+$/, '') : href;
 };
@@ -22,3 +22,7 @@ export const isHrefActive = (pathname: string, href: string): boolean => {
     // Subroute match
     return pathnameNormalized.startsWith(`${hrefNormalized}/`);
 };
+
+/** Checks whether href is active by exact normalized match only. */
+export const isHrefExactActive = (pathname: string, href: string): boolean =>
+    normalizeHref(pathname) === normalizeHref(href);

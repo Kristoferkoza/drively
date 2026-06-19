@@ -4,4 +4,6 @@ export interface TabOption {
     value: string;
     label: string;
     icon: LucideIcon;
+    href?: string;
+    exact?: boolean;
 }

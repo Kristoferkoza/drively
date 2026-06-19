@@ -1,0 +1,25 @@
+'use client';
+
+import { TabNav } from '@/components/tab-nav';
+
+import type { WorkPermissions } from '@/lib/work-permissions';
+
+import { getAccessibleOperationTabs } from '../lib/schoolAreaNavigation';
+
+export const SchoolOperationsTabs = ({
+    schoolUuid,
+    permissions,
+    children,
+}: {
+    schoolUuid: string;
+    permissions: WorkPermissions;
+    children: React.ReactNode;
+}) => {
+    const options = getAccessibleOperationTabs(schoolUuid, permissions);
+
+    return (
+        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
+            {children}
+        </TabNav>
+    );
+};

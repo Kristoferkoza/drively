@@ -10,7 +10,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 import type { TabOption } from './types';
-import { isHrefActive, joinHrefs } from './utils';
+import { isHrefActive, isHrefExactActive, joinHrefs } from './utils';
 
 interface TabOptionMapped extends TabOption {
     href: string;
@@ -40,8 +40,10 @@ export const TabNav = ({
     const optionsMapped: TabOptionMapped[] = useMemo(
         () =>
             options.map((option) => {
-                const href = joinHrefs(baseHref, option.value);
-                const active = isHrefActive(pathname, href);
+                const href = option.href ?? joinHrefs(baseHref, option.value);
+                const active = option.exact
+                    ? isHrefExactActive(pathname, href)
+                    : isHrefActive(pathname, href);
                 return { ...option, href, active };
             }),
         [baseHref, options, pathname],

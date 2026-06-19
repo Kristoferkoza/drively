@@ -27,6 +27,21 @@ describe('application route builders', () => {
             '/szkoly/school%20uuid/kursanci/course%2Fuuid/lekcje',
         );
         assert.equal(
+            schoolRoutes.school.format({ schoolUuid: 'school-uuid' }),
+            '/szkoly/school-uuid/szkola',
+        );
+        assert.equal(
+            schoolRoutes.operations.format({ schoolUuid: 'school-uuid' }),
+            '/szkoly/school-uuid/operacje',
+        );
+        assert.equal(
+            schoolRoutes.operationsTab.format({
+                schoolUuid: 'school-uuid',
+                tab: 'kolejka',
+            }),
+            '/szkoly/school-uuid/operacje/kolejka',
+        );
+        assert.equal(
             schoolRoutes.studentsWaitingInstructor.format({
                 schoolUuid: 'school-uuid',
             }),
