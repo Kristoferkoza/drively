@@ -63,7 +63,7 @@ const fetchApi = async (
     const response = await fetch(url, request);
     if (response.status !== 401) return response;
 
-    const refreshedAccess = await refreshAuthTokens();
+    const refreshedAccess = await refreshAuthTokens({ persist: false });
     if (!refreshedAccess) return response;
 
     return fetch(url, {

@@ -20,7 +20,7 @@ The shared API client lives in:
 src/server/api.ts
 ```
 
-It adds request headers through `getRequestHeaders`, forwards auth cookies as bearer tokens, appends query params, and serializes JSON bodies for mutation methods. When the access cookie is missing or a backend request returns `401`, the helper attempts a one-time refresh with the HTTP-only refresh cookie and retries the request with the new access token.
+It adds request headers through `getRequestHeaders`, forwards auth cookies as bearer tokens, appends query params, and serializes JSON bodies for mutation methods. When the access cookie is missing or a backend request returns `401`, the helper attempts a one-time refresh with the HTTP-only refresh cookie and retries the request with the new access token. Server Component reads must not persist refreshed cookies directly; cookie writes stay in middleware, route handlers and server actions, while read helpers retry with the refreshed token only for the current request.
 
 Use it from server-only code together with the domain path builders from `src/server/api-paths/`:
 
