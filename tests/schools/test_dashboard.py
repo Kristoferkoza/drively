@@ -326,7 +326,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         permissions=MANAGER_WORK_PERMISSIONS,
         position="Manager",
     )
-    SchoolStaffMembership.objects.create(
+    preferred_membership = SchoolStaffMembership.objects.create(
         user=preferred_instructor,
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,

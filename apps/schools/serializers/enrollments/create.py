@@ -259,11 +259,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     "uuid": uuid_text,
                     "sourceType": "school_service",
                     "name": service.name,
-                    "sourceLabel": (
-                        service.name
-                        if quantity == 1
-                        else f"{service.name} x {quantity} {service.unit_label}"
-                    ),
                     "serviceType": service.service_type,
                     "fulfillmentType": service.fulfillment_type,
                     "quantity": quantity,

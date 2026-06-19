@@ -62,6 +62,20 @@ def get_paid_total_amount_for_service(
     return int(line.total_amount)
 
 
+def build_service_order_source_label(
+    *,
+    service,
+    quantity: int,
+    unit_label: str,
+    source_label: str = "",
+) -> str:
+    if source_label:
+        return source_label[:180]
+    if quantity == 1:
+        return service.name[:180]
+    return f"{service.name} x {quantity} {unit_label}"[:180]
+
+
 def build_service_order_defaults(
     *,
     session,
@@ -261,7 +275,12 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
                 quantity=quantity,
                 unit_price=unit_price,
                 total_amount=paid_total_amount,
-                source_label=item.get("sourceLabel") or item.get("name") or service.name,
+                source_label=build_service_order_source_label(
+                    service=service,
+                    quantity=quantity,
+                    unit_label=order_metadata["unitLabel"],
+                    source_label=item.get("sourceLabel", ""),
+                ),
                 metadata=order_metadata,
             )
         )
@@ -324,7 +343,12 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
                 quantity=quantity,
                 unit_price=unit_price,
                 total_amount=paid_total_amount,
-                source_label=addon.get("sourceLabel") or addon.get("name") or service.name,
+                source_label=build_service_order_source_label(
+                    service=service,
+                    quantity=quantity,
+                    unit_label=order_metadata["unitLabel"],
+                    source_label=addon.get("sourceLabel", ""),
+                ),
                 metadata=order_metadata,
                 category_code=category_code,
             )
