@@ -22,7 +22,7 @@ const enrollmentResponseSchema = z.object({
         .optional(),
 });
 
-export interface CreateEnrollmentResult {
+interface CreateEnrollmentResult {
     success: boolean;
     message?: string;
     enrollmentUuid?: string;

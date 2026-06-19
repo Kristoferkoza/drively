@@ -10,7 +10,7 @@ import {
 
 const NOTIFICATION_PATHS = ['/powiadomienia', '/strona-glowna'];
 
-export interface NotificationActionState extends FormState {
+interface NotificationActionState extends FormState {
     unreadCount?: number;
 }
 

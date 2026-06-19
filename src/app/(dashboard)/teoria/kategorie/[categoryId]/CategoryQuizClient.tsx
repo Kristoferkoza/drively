@@ -18,10 +18,8 @@ import type {
 } from '../../lib/category-questions';
 import { getTheoryHrefWithLicenseCategory } from '../../lib/license-category-url';
 import { theoryQuestionScopeLabels } from '../../lib/question-format';
-import {
-    submitCategoryPracticeAnswerAction,
-    type CategoryPracticeAnswerResult,
-} from './actions';
+import { submitCategoryPracticeAnswerAction } from './actions';
+import type { CategoryPracticeAnswerResult } from './types';
 
 interface CategoryQuizClientProps {
     categoryId: string;

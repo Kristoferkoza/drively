@@ -5,16 +5,8 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { theoryModuleIdSchema } from '../../lib/categories';
 import type { AnswerKey } from '../../lib/category-questions';
-import {
-    submitPracticeAnswer,
-    type PracticeAnswerResult,
-} from '../../lib/practice-answer-actions';
-
-export type CategoryPracticeAnswerResult = PracticeAnswerResult;
-
-export type SubmitCategoryPracticeAnswerState =
-    | { success: true; result: CategoryPracticeAnswerResult }
-    | { success: false; message: string };
+import { submitPracticeAnswer } from '../../lib/practice-answer-actions';
+import type { SubmitCategoryPracticeAnswerState } from './types';
 
 export const submitCategoryPracticeAnswerAction = async (
     categoryId: string,

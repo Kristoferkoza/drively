@@ -16,7 +16,8 @@ import { useTheoryPracticeFlow } from '../hooks/useTheoryPracticeFlow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
 import { theoryQuestionScopeLabels } from '../lib/question-format';
-import { submitMistakeAnswerAction, type MistakeAnswerResult } from './actions';
+import { submitMistakeAnswerAction } from './actions';
+import type { MistakeAnswerResult } from './types';
 
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];

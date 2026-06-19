@@ -2,17 +2,9 @@
 
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
-import {
-    submitPracticeAnswer,
-    type PracticeAnswerResult,
-} from '../lib/practice-answer-actions';
+import { submitPracticeAnswer } from '../lib/practice-answer-actions';
 import type { QuickReviewAnswerKey } from '../lib/quick-review';
-
-export type QuickReviewAnswerResult = PracticeAnswerResult;
-
-export type SubmitQuickReviewAnswerState =
-    | { success: true; result: QuickReviewAnswerResult }
-    | { success: false; message: string };
+import type { SubmitQuickReviewAnswerState } from './types';
 
 export const submitQuickReviewAnswerAction = async (
     sourceQuestionId: string,

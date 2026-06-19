@@ -19,10 +19,8 @@ import type {
     QuickReviewAnswerKey,
     QuickReviewQuestion,
 } from '../lib/quick-review';
-import {
-    submitQuickReviewAnswerAction,
-    type QuickReviewAnswerResult,
-} from './actions';
+import { submitQuickReviewAnswerAction } from './actions';
+import type { QuickReviewAnswerResult } from './types';
 
 interface QuickReviewQuizClientProps {
     initialQuestions: QuickReviewQuestion[];

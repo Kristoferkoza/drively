@@ -6,6 +6,8 @@ import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
 
+import type { SubmitPracticeAnswerState } from './practice-answer-types';
+
 const practiceAnswerResultSchema = z.object({
     sourceQuestionId: z.string().min(1),
     selectedAnswer: z.enum(['TAK', 'NIE', 'A', 'B', 'C']),
@@ -15,12 +17,6 @@ const practiceAnswerResultSchema = z.object({
     answeredAt: z.string().min(1),
     resolved: z.boolean(),
 });
-
-export type PracticeAnswerResult = z.infer<typeof practiceAnswerResultSchema>;
-
-export type SubmitPracticeAnswerState =
-    | { success: true; result: PracticeAnswerResult }
-    | { success: false; message: string };
 
 interface SubmitPracticeAnswerConfig {
     sourceQuestionId: string;
