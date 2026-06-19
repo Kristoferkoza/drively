@@ -1,6 +1,7 @@
 'use client';
 
 import { TabNav } from '@/components/tab-nav';
+import type { TabOption } from '@/components/tab-nav';
 
 import type { WorkPermissions } from '@/lib/work-permissions';
 
@@ -15,16 +16,24 @@ import {
     getAccessibleVehicleTabs,
 } from '../lib/schoolAreaNavigation';
 
-export const SchoolProfileTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
+type SchoolAreaTabsProps = {
     schoolUuid: string;
     permissions: WorkPermissions;
     children: React.ReactNode;
-}) => {
-    const options = getAccessibleSchoolProfileTabs(schoolUuid, permissions);
+};
+
+type SchoolAreaTabsResolver = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+) => TabOption[];
+
+const SchoolAreaTabs = ({
+    schoolUuid,
+    permissions,
+    children,
+    getOptions,
+}: SchoolAreaTabsProps & { getOptions: SchoolAreaTabsResolver }) => {
+    const options = getOptions(schoolUuid, permissions);
 
     return (
         <TabNav baseHref={options[0]?.href ?? ''} options={options}>
@@ -33,128 +42,23 @@ export const SchoolProfileTabs = ({
     );
 };
 
-export const SchoolOperationsTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleOperationTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
+const createSchoolAreaTabs = (getOptions: SchoolAreaTabsResolver) => {
+    const SchoolAreaTabsWrapper = (props: SchoolAreaTabsProps) => (
+        <SchoolAreaTabs {...props} getOptions={getOptions} />
     );
+
+    return SchoolAreaTabsWrapper;
 };
 
-export const SchoolLessonsTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleLessonTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
-    );
-};
-
-export const SchoolStudentsTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleStudentTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
-    );
-};
-
-export const SchoolStaffTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleStaffTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
-    );
-};
-
-export const SchoolVehiclesTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleVehicleTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
-    );
-};
-
-export const SchoolFinancesTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleFinanceTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
-    );
-};
-
-export const SchoolQualityTabs = ({
-    schoolUuid,
-    permissions,
-    children,
-}: {
-    schoolUuid: string;
-    permissions: WorkPermissions;
-    children: React.ReactNode;
-}) => {
-    const options = getAccessibleQualityTabs(schoolUuid, permissions);
-
-    return (
-        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
-            {children}
-        </TabNav>
-    );
-};
+export const SchoolProfileTabs = createSchoolAreaTabs(
+    getAccessibleSchoolProfileTabs,
+);
+export const SchoolOperationsTabs = createSchoolAreaTabs(
+    getAccessibleOperationTabs,
+);
+export const SchoolLessonsTabs = createSchoolAreaTabs(getAccessibleLessonTabs);
+export const SchoolStudentsTabs = createSchoolAreaTabs(getAccessibleStudentTabs);
+export const SchoolStaffTabs = createSchoolAreaTabs(getAccessibleStaffTabs);
+export const SchoolVehiclesTabs = createSchoolAreaTabs(getAccessibleVehicleTabs);
+export const SchoolFinancesTabs = createSchoolAreaTabs(getAccessibleFinanceTabs);
+export const SchoolQualityTabs = createSchoolAreaTabs(getAccessibleQualityTabs);

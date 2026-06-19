@@ -25,7 +25,7 @@ Full school-panel lists that can grow should use `createPaginationLoader()` in r
 
 Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` and `(upcoming-lessons)` are intentionally short previews. Their local `slice(...)` calls are acceptable only for dashboard excerpts and should link to a full list route when users need to browse more records.
 
-Area roots should render useful overview pages when the dashboard card points to them. For example `/szkoly/[uuid]/lekcje` shows counters and shortcuts instead of redirecting immediately to `/lekcje/nadchodzace`, while detailed lists remain in route-backed tabs. Top-level school areas with multiple pages should keep the `DashboardHeader` and `TabNav` in an area shell component, such as `StudentsAreaShell`, `VehiclesAreaShell`, `ReviewsAreaShell` or `StaffAreaShell`, instead of duplicating wrapper markup in every page.
+Area roots should render useful overview pages when the dashboard card points to them. For example `/szkoly/[uuid]/lekcje` shows counters and shortcuts instead of redirecting immediately to `/lekcje/nadchodzace`, while detailed lists remain in route-backed tabs. Top-level school areas with multiple pages should keep the `DashboardHeader` and route-backed tabs in an area shell component, such as `StudentsAreaShell`, `VehiclesAreaShell`, `ReviewsAreaShell` or `StaffAreaShell`, instead of duplicating wrapper markup in every page. Area-specific tab wrappers should come from `src/app/(dashboard)/szkoly/[uuid]/_shared/components/SchoolAreaTabs.tsx`; do not add another local `TabNav` wrapper unless the area needs a second-level tab set, like `Finanse → Oferta` or `Szkoła → Ustawienia`.
 
 ## Finance and settlement copy
 
