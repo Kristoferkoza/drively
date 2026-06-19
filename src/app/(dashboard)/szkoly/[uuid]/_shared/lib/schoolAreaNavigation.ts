@@ -56,6 +56,7 @@ export type SchoolOperationTabKey =
     | 'lessonSettlements';
 
 export type SchoolLessonTabKey =
+    | 'overview'
     | 'upcoming'
     | 'today'
     | 'tomorrow'
@@ -355,6 +356,15 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
 ];
 
 export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
+    {
+        key: 'overview',
+        value: '',
+        label: 'Przegląd',
+        icon: ClipboardList,
+        href: (schoolUuid) => schoolRoutes.lessons.format({ schoolUuid }),
+        exact: true,
+        canAccess: canAccessLessonArea,
+    },
     {
         key: 'upcoming',
         value: 'nadchodzace',

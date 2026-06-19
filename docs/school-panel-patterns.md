@@ -25,6 +25,8 @@ Full school-panel lists that can grow should use `createPaginationLoader()` in r
 
 Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` and `(upcoming-lessons)` are intentionally short previews. Their local `slice(...)` calls are acceptable only for dashboard excerpts and should link to a full list route when users need to browse more records.
 
+Area roots should render useful overview pages when the dashboard card points to them. For example `/szkoly/[uuid]/lekcje` shows counters and shortcuts instead of redirecting immediately to `/lekcje/nadchodzace`, while detailed lists remain in route-backed tabs.
+
 ## Finance and settlement copy
 
 Finance and settlement views should use business-facing labels for schools. Prefer `wypłaty`, `koszt obsługi płatności`, `konto rozliczeniowe` and `środki szkoły` over implementation-oriented wording such as provider payouts or operator internals. Shared settlement status labels live in `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts` and are reused by both the finance overview and `/szkoly/[uuid]/finanse/rozliczenia`.

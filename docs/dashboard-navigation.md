@@ -27,6 +27,8 @@ The school dashboard at `/szkoly/[uuid]` is a compact area map. The `Szkoła` ca
 
 The `Kursanci` card opens `/szkoly/[uuid]/kursanci`. Student lists, the waiting-instructor queue, documents and exams are all tabs inside this area: `/kursanci`, `/kursanci/oczekujacy`, `/kursanci/dokumenty` and `/kursanci/egzaminy`. Avoid reintroducing standalone school root routes for documents or exams; these flows are part of the student/course lifecycle.
 
+The `Lekcje` card opens `/szkoly/[uuid]/lekcje`, which is a real overview tab with lesson counters and shortcuts. Operational lesson lists stay under route-backed tabs: `/lekcje/nadchodzace`, `/lekcje/dzisiaj`, `/lekcje/jutro`, `/lekcje/rozliczenia` and `/lekcje/przeszle`. Do not replace the root page with a redirect; the card should open the lesson area context first.
+
 ## School offer subpages
 
 The school offer area lives under `/szkoly/[uuid]/finanse/oferta`. Its second-level tabs are `/finanse/oferta/cennik` for course offers, `/finanse/oferta/uslugi` for the service catalog and `/finanse/oferta/zamowienia` for purchased service orders. Do not reintroduce standalone root routes for cennik, services or service orders; they belong to the finance offer context.

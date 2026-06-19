@@ -21,13 +21,14 @@ The response follows the shared list shape:
 
 The school lessons area uses route-backed tabs:
 
+- `/szkoly/{schoolUuid}/lekcje` - overview with counters and shortcuts to the operational lesson tabs.
 - `/szkoly/{schoolUuid}/lekcje/nadchodzace` - filterable upcoming lessons list.
 - `/szkoly/{schoolUuid}/lekcje/dzisiaj` - scheduled lessons for the current day.
 - `/szkoly/{schoolUuid}/lekcje/jutro` - scheduled lessons for the next day.
 - `/szkoly/{schoolUuid}/lekcje/rozliczenia` - past scheduled lessons that still require completion or no-show settlement. This tab is shown only to instructors and staff who can manage lessons.
 - `/szkoly/{schoolUuid}/lekcje/przeszle` - completed, cancelled, no-show and older scheduled lessons history.
 
-The tabs are built from the shared school area navigation config, so the frontend hides inaccessible entries before rendering `TabNav` and guards the restricted settlement tab against direct URL entry.
+The tabs are built from the shared school area navigation config, so the frontend hides inaccessible entries before rendering `TabNav` and guards the restricted settlement tab against direct URL entry. The root `/lekcje` route is a real overview page, not a redirect, so the school dashboard card always opens a contextual area with tabs.
 
 ## URL params
 
@@ -63,6 +64,8 @@ Relevant files:
 
 - `src/lib/lesson/schemas.ts` - `drivingLessonListResponseSchema`, scheduling options and related types.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/api.ts` - `getSchoolLessons` and `getSchoolLessonSchedulingOptions` fetchers.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/page.tsx` - lesson area overview with counters fetched from the membership lessons API.
+- `src/app/(dashboard)/szkoly/[uuid]/lekcje/components/LessonsOverview.tsx` - overview summary cards and shortcuts to route-backed lesson tabs.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/actions.ts` - stable server-action entrypoint re-exporting lesson mutations.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-actions.ts` - action composition in the `parse -> call API -> revalidate` shape.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-payload.ts` - `FormData` parsing and backend payload mapping.
