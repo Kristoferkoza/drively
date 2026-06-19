@@ -11,6 +11,7 @@ import {
     UserPlus,
     Users,
     WalletCards,
+    Wrench,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -48,6 +49,7 @@ export type SchoolLessonTabKey =
 
 export type SchoolStudentTabKey = 'active' | 'waitingInstructor';
 export type SchoolStaffTabKey = 'team' | 'requests';
+export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 
 export interface SchoolAreaDefinition {
     key: SchoolAreaKey;
@@ -98,6 +100,16 @@ export interface SchoolStaffTabDefinition {
     canAccess: (permissions: WorkPermissions) => boolean;
 }
 
+export interface SchoolVehicleTabDefinition {
+    key: SchoolVehicleTabKey;
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    href: (schoolUuid: string) => string;
+    exact?: boolean;
+    canAccess: (permissions: WorkPermissions) => boolean;
+}
+
 const canAccessStudentOperations = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
     permissions.canManageStudents;
@@ -110,6 +122,9 @@ export const canAccessLessonArea = (permissions: WorkPermissions) =>
 
 export const canAccessStaffArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'staff');
+
+export const canAccessVehicleArea = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'vehicles');
 
 export const canAccessPendingStaffRequests = (
     permissions: WorkPermissions,
@@ -179,8 +194,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         description: 'Flota, dostępność i status pojazdów',
         icon: CarFront,
         href: (schoolUuid) => schoolRoutes.vehicles.format({ schoolUuid }),
-        canAccess: (permissions) =>
-            canAccessSchoolSection(permissions, 'vehicles'),
+        canAccess: canAccessVehicleArea,
     },
     {
         key: 'finances',
@@ -288,6 +302,39 @@ export const schoolStaffTabDefinitions: SchoolStaffTabDefinition[] = [
         icon: UserPlus,
         href: (schoolUuid) => schoolRoutes.staffRequests.format({ schoolUuid }),
         canAccess: canAccessPendingStaffRequests,
+    },
+];
+
+export const schoolVehicleTabDefinitions: SchoolVehicleTabDefinition[] = [
+    {
+        key: 'fleet',
+        value: '',
+        label: 'Flota',
+        icon: CarFront,
+        href: (schoolUuid) => schoolRoutes.vehicles.format({ schoolUuid }),
+        exact: true,
+        canAccess: canAccessVehicleArea,
+    },
+    {
+        key: 'availability',
+        value: 'dostepnosc',
+        label: 'Dostępność',
+        icon: CalendarDays,
+        href: (schoolUuid) =>
+            schoolRoutes.vehiclesTab.format({
+                schoolUuid,
+                tab: 'dostepnosc',
+            }),
+        canAccess: canAccessVehicleArea,
+    },
+    {
+        key: 'service',
+        value: 'serwis',
+        label: 'Serwis',
+        icon: Wrench,
+        href: (schoolUuid) =>
+            schoolRoutes.vehiclesTab.format({ schoolUuid, tab: 'serwis' }),
+        canAccess: canAccessVehicleArea,
     },
 ];
 
@@ -407,6 +454,20 @@ export const getAccessibleStaffTabs = (
             exact: tab.exact,
         }));
 
+export const getAccessibleVehicleTabs = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+): TabOption[] =>
+    schoolVehicleTabDefinitions
+        .filter((tab) => tab.canAccess(permissions))
+        .map((tab) => ({
+            value: tab.value,
+            label: tab.label,
+            icon: tab.icon,
+            href: tab.href(schoolUuid),
+            exact: tab.exact,
+        }));
+
 export const canAccessOperationTab = (
     permissions: WorkPermissions,
     tab: SchoolOperationTabKey,
@@ -441,4 +502,14 @@ export const canAccessStaffTab = (
     Boolean(
         schoolStaffTabDefinitions.find((definition) => definition.key === tab)
             ?.canAccess(permissions),
+    );
+
+export const canAccessVehicleTab = (
+    permissions: WorkPermissions,
+    tab: SchoolVehicleTabKey,
+): boolean =>
+    Boolean(
+        schoolVehicleTabDefinitions.find(
+            (definition) => definition.key === tab,
+        )?.canAccess(permissions),
     );

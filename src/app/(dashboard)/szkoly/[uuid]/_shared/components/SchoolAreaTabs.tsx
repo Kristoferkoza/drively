@@ -9,6 +9,7 @@ import {
     getAccessibleOperationTabs,
     getAccessibleStaffTabs,
     getAccessibleStudentTabs,
+    getAccessibleVehicleTabs,
 } from '../lib/schoolAreaNavigation';
 
 export const SchoolOperationsTabs = ({
@@ -75,6 +76,24 @@ export const SchoolStaffTabs = ({
     children: React.ReactNode;
 }) => {
     const options = getAccessibleStaffTabs(schoolUuid, permissions);
+
+    return (
+        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
+            {children}
+        </TabNav>
+    );
+};
+
+export const SchoolVehiclesTabs = ({
+    schoolUuid,
+    permissions,
+    children,
+}: {
+    schoolUuid: string;
+    permissions: WorkPermissions;
+    children: React.ReactNode;
+}) => {
+    const options = getAccessibleVehicleTabs(schoolUuid, permissions);
 
     return (
         <TabNav baseHref={options[0]?.href ?? ''} options={options}>
