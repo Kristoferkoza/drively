@@ -10,7 +10,7 @@ It uses the shared school area pattern: `DashboardHeader`, route-backed `TabNav`
 
 ## Tabs
 
-- `Przegląd` (`/szkoly/[uuid]/szkola`) shows the school profile card, announcement preview and instructor self-availability preview.
+- `Przegląd` (`/szkoly/[uuid]/szkola`) shows the school profile card, announcement preview and instructor self-availability preview. These overview cards live in `szkola/components`, while announcement preview schemas live next to the announcement area in `szkola/ogloszenia/lib/preview-schemas.ts`.
 - `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. All school members can read announcements, while create/edit/delete actions still require `canManageAnnouncements`.
 - `Mój grafik` (`/szkoly/[uuid]/szkola/dostepnosc`) lets instructors or staff with availability management access edit their own working hours and date exceptions.
 - `Ustawienia` (`/szkoly/[uuid]/szkola/ustawienia`) contains the nested school settings tabs for profile data, school working hours, organization and preferences.
@@ -38,6 +38,10 @@ src/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/layout.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/components/SchoolProfileAreaShell.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/components/SchoolInfoCard.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/components/AnnouncementsCard.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/components/MyAvailabilityCard.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/lib/preview-schemas.ts
 src/app/(dashboard)/szkoly/[uuid]/_shared/components/SchoolAreaTabs.tsx
 src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts
 ```

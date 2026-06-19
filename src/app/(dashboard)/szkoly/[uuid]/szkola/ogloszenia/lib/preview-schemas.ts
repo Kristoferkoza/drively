@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const announcementSchema = z.object({
+export const announcementPreviewItemSchema = z.object({
     uuid: z.uuid(),
     title: z.string(),
     date: z.coerce.date(),
@@ -8,16 +8,18 @@ export const announcementSchema = z.object({
     preview: z.string(),
 });
 
-export type Announcement = z.infer<typeof announcementSchema>;
+export type AnnouncementPreviewItem = z.infer<
+    typeof announcementPreviewItemSchema
+>;
 
 export const announcementsPreviewSchema = z
     .object({
-        items: z.array(announcementSchema),
+        items: z.array(announcementPreviewItemSchema),
     })
     .transform(({ items }) => ({
         items,
         totalCount: items.length,
-        pinnedCount: items.filter((i) => i.pinned).length,
+        pinnedCount: items.filter((item) => item.pinned).length,
     }));
 
 export type AnnouncementsPreview = z.infer<typeof announcementsPreviewSchema>;

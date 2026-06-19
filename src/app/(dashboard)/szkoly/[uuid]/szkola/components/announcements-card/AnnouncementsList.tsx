@@ -1,13 +1,13 @@
 import { EmptyState } from '@/components/EmptyState';
 
-import type { Announcement } from '../lib/schemas';
+import type { AnnouncementPreviewItem } from '../../ogloszenia/lib/preview-schemas';
 import { AnnouncementItem } from './AnnouncementItem';
 
 export const AnnouncementsList = ({
     items,
     moreCount,
 }: {
-    items: Announcement[];
+    items: AnnouncementPreviewItem[];
     moreCount: number;
 }) => {
     if (items.length === 0) {

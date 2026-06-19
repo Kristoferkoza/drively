@@ -3,10 +3,10 @@ import { Megaphone } from 'lucide-react';
 import { schoolRoutes } from '@/lib/routes';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
-import type { AnnouncementsPreview } from '../lib/schemas';
-import { sortPinnedThenNewest } from '../lib/utils';
-import { AnnouncementsHeaderBadges } from './AnnouncementsHeaderBadges';
-import { AnnouncementsList } from './AnnouncementsList';
+import type { AnnouncementsPreview } from '../ogloszenia/lib/preview-schemas';
+import { sortPinnedThenNewest } from '../ogloszenia/lib/preview-utils';
+import { AnnouncementsHeaderBadges } from './announcements-card/AnnouncementsHeaderBadges';
+import { AnnouncementsList } from './announcements-card/AnnouncementsList';
 
 export const AnnouncementsCard = ({
     schoolUuid,

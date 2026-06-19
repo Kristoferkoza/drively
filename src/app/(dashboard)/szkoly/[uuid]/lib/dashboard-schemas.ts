@@ -4,7 +4,7 @@ import { drivingLessonsSchema } from '@/lib/lesson/schemas';
 import { createRawSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 
-import { announcementsPreviewSchema } from '../(announcement)/lib/schemas';
+import { announcementsPreviewSchema } from '../szkola/ogloszenia/lib/preview-schemas';
 import { monthlyIncomeSchema } from '../(finances)/lib/schemas';
 import { staffStatsSchema } from '../(staff)/lib/schemas';
 import {

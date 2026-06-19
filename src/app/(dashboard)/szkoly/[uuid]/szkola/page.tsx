@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 
-import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
-import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
-import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
+import { AnnouncementsCard } from './components/AnnouncementsCard';
+import { MyAvailabilityCard } from './components/MyAvailabilityCard';
+import { SchoolInfoCard } from './components/SchoolInfoCard';
 import { canAccessMyAvailability } from '../_shared/lib/schoolAreaNavigation';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolDashboard } from '../lib/api';

@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 
-import type { AnnouncementsPreview } from '../lib/schemas';
+import type { AnnouncementsPreview } from '../../ogloszenia/lib/preview-schemas';
 
 export const AnnouncementsHeaderBadges = ({
     data,
