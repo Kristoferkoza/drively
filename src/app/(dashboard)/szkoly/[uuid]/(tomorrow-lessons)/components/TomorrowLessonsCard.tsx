@@ -29,7 +29,6 @@ export const TomorrowLessonsCard = ({
         <DashboardCardWrapper
             title="Jutro w szkole"
             description="Zaplanowane jazdy na kolejny dzień"
-            schoolUuid={schoolUuid}
             icon={CalendarClock}
             iconColor="blue"
             headerRight={

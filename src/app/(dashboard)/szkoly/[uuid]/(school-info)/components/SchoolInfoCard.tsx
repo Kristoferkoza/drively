@@ -23,7 +23,6 @@ export const SchoolInfoCard = ({
 }: SchoolInfoCardProps) => (
     <DashboardCardWrapper
         title="Informacje o szkole"
-        schoolUuid={schoolDetails.uuid}
         icon={Building2}
         iconColor="gray"
         contentClassName="px-4 sm:px-3 pt-2"

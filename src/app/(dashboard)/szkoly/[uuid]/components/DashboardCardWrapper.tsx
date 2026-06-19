@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
-import { schoolRoutes } from '@/lib/routes';
 
 const dashboardCardHeaderVariants = cva('space-y-0', {
     variants: {
@@ -72,7 +71,6 @@ const getIconSize = (variant: DashboardCardVariant): BgIconSize => {
 
 interface DashboardCardProps {
     title: string;
-    schoolUuid: string;
     href?: string;
     icon: LucideIcon;
     iconColor?: BgIconColor;
@@ -87,7 +85,7 @@ interface DashboardCardProps {
     headerRight?: React.ReactNode;
 }
 
-type CardInnerProps = Omit<DashboardCardProps, 'href' | 'schoolUuid'> & {
+type CardInnerProps = Omit<DashboardCardProps, 'href'> & {
     clickable: boolean;
     resolvedVariant: DashboardCardVariant;
 };
@@ -177,7 +175,6 @@ const CardInner = ({
 
 export const DashboardCardWrapper = ({
     title,
-    schoolUuid,
     href,
     icon,
     iconColor,
@@ -211,13 +208,9 @@ export const DashboardCardWrapper = ({
 
     if (!href) return inner;
 
-    const resolvedHref = href.startsWith('/')
-        ? href
-        : schoolRoutes.section.format({ schoolUuid, section: href });
-
     return (
         <Link
-            href={resolvedHref}
+            href={href}
             className="group focus-ring block rounded-2xl"
             aria-label={`${title} - przejdź do szczegółów`}
         >

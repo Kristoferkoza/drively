@@ -3,7 +3,6 @@ import { routePath } from './path';
 export const schoolRoutes = {
     list: routePath('/szkoly'),
     dashboard: routePath('/szkoly/{schoolUuid}'),
-    section: routePath('/szkoly/{schoolUuid}/{section}'),
     school: routePath('/szkoly/{schoolUuid}/szkola'),
     schoolTab: routePath('/szkoly/{schoolUuid}/szkola/{tab}'),
     operations: routePath('/szkoly/{schoolUuid}/operacje'),

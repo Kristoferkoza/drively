@@ -40,7 +40,6 @@ export const MyPendingLessonsCard = ({
         <DashboardCardWrapper
             title="Do rozliczenia"
             description="Zaległe jazdy z poprzednich dni"
-            schoolUuid={schoolUuid}
             icon={ClipboardCheck}
             iconColor="yellow"
             headerRight={

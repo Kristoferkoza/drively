@@ -17,7 +17,6 @@ export const MyAvailabilityCard = ({
     return (
         <DashboardCardWrapper
             title="Mój grafik"
-            schoolUuid={schoolUuid}
             href={schoolRoutes.availability.format({ schoolUuid })}
             icon={Clock}
             iconColor="green"

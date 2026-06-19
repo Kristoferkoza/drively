@@ -1,12 +1,13 @@
 import { ClipboardCheck } from 'lucide-react';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 export const ExamsCard = ({ schoolUuid }: { schoolUuid: string }) => (
     <DashboardCardWrapper
         title="Egzaminy kursantów"
-        schoolUuid={schoolUuid}
-        href="egzaminy"
+        href={schoolRoutes.exams.format({ schoolUuid })}
         icon={ClipboardCheck}
         iconColor="blue"
     >

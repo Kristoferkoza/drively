@@ -2,6 +2,8 @@ import { CalendarDays } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { WorkLesson } from '../lib/schemas';
 import { UpcomingLessonItem } from './UpcomingLessonItem';
@@ -19,8 +21,7 @@ export function UpcomingLessonsCard({
     return (
         <DashboardCardWrapper
             title="Twoje lekcje"
-            schoolUuid={schoolUuid}
-            href="lekcje"
+            href={schoolRoutes.lessons.format({ schoolUuid })}
             icon={CalendarDays}
             contentClassName="px-4 pt-2"
         >

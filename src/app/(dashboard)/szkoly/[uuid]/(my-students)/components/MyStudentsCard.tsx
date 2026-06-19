@@ -36,7 +36,6 @@ export const MyStudentsCard = ({
         <DashboardCardWrapper
             title="Moi kursanci"
             description="Aktywne kursy przypisane do Ciebie"
-            schoolUuid={schoolUuid}
             icon={Users}
             iconColor="blue"
             headerRight={

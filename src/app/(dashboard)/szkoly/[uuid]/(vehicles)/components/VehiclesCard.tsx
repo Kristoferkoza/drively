@@ -1,5 +1,6 @@
 import { Car } from 'lucide-react';
 
+import { schoolRoutes } from '@/lib/routes';
 import { pluralizePl } from '@/utils/pluralizePl';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
@@ -18,8 +19,7 @@ export const VehiclesCard = ({
     return (
         <DashboardCardWrapper
             title="Pojazdy"
-            schoolUuid={schoolUuid}
-            href="pojazdy"
+            href={schoolRoutes.vehicles.format({ schoolUuid })}
             icon={Car}
             iconColor="green"
         >

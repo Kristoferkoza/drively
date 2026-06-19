@@ -29,7 +29,6 @@ export const MyTodayLessonsCard = ({
         <DashboardCardWrapper
             title="Dzisiaj prowadzę"
             description="Najbliższe jazdy przypisane do Ciebie"
-            schoolUuid={schoolUuid}
             icon={CalendarClock}
             iconColor="green"
             headerRight={

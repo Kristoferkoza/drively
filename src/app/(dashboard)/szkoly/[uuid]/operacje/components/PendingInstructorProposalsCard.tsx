@@ -43,7 +43,6 @@ export const PendingInstructorProposalsCard = ({
         <DashboardCardWrapper
             title="Propozycje instruktora"
             description="Oczekują na decyzję kursanta"
-            schoolUuid={schoolUuid}
             icon={UserRoundCog}
             iconColor="yellow"
             headerRight={

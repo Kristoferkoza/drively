@@ -1,13 +1,14 @@
 import { FileText } from 'lucide-react';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 export const ReportsCard = ({ schoolUuid }: { schoolUuid: string }) => {
     return (
         <DashboardCardWrapper
             title="Dokumenty kursantów"
-            schoolUuid={schoolUuid}
-            href="dokumenty"
+            href={schoolRoutes.documents.format({ schoolUuid })}
             icon={FileText}
             iconColor="green"
         >

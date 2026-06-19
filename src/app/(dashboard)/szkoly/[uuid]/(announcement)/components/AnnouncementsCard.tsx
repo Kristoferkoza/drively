@@ -24,7 +24,6 @@ export const AnnouncementsCard = ({
     return (
         <DashboardCardWrapper
             title="Ogłoszenia"
-            schoolUuid={schoolUuid}
             href={schoolRoutes.announcements.format({ schoolUuid })}
             icon={Megaphone}
             iconColor="red"

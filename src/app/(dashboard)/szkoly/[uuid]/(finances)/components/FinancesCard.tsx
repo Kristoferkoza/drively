@@ -1,5 +1,7 @@
 import { Wallet } from 'lucide-react';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { MonthlyIncome } from '../lib/schemas';
 import { FinancesChart } from './FinancesChart';
@@ -14,8 +16,7 @@ export const FinancesCard = ({
     return (
         <DashboardCardWrapper
             title="Finanse"
-            schoolUuid={schoolUuid}
-            href="finanse"
+            href={schoolRoutes.finances.format({ schoolUuid })}
             icon={Wallet}
             iconColor="purple"
         >

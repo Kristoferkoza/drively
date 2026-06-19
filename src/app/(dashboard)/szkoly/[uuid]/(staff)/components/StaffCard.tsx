@@ -2,6 +2,7 @@ import { UserPlus, Users } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 
+import { schoolRoutes } from '@/lib/routes';
 import { pluralizePl } from '@/utils/pluralizePl';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
@@ -20,8 +21,7 @@ export const StaffCard = ({
     return (
         <DashboardCardWrapper
             title="Pracownicy"
-            schoolUuid={schoolUuid}
-            href="pracownicy"
+            href={schoolRoutes.staff.format({ schoolUuid })}
             icon={Users}
             iconColor="purple"
         >

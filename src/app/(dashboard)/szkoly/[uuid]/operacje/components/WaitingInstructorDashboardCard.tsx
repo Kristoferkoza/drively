@@ -44,7 +44,6 @@ export const WaitingInstructorDashboardCard = ({
         <DashboardCardWrapper
             title="Kolejka do instruktora"
             description="Aktywni kursanci bez faktycznie przypisanego instruktora"
-            schoolUuid={schoolUuid}
             icon={UserRoundPlus}
             iconColor="purple"
             headerRight={

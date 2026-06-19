@@ -35,7 +35,6 @@ export const FirstLessonPlanningCard = ({
         <DashboardCardWrapper
             title="Pierwsza jazda"
             description="Kursanci z instruktorem, ale bez zaplanowanego startu praktyki"
-            schoolUuid={schoolUuid}
             icon={CalendarPlus}
             iconColor="yellow"
             headerRight={

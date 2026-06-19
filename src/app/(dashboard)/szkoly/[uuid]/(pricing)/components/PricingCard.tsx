@@ -4,6 +4,7 @@ import { MetricTileGrid } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 
 import { formatMoney } from '@/lib/formatters/money';
+import { schoolRoutes } from '@/lib/routes';
 import { pluralizePl } from '@/utils/pluralizePl';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
@@ -34,8 +35,7 @@ export const PricingCard = ({ schoolUuid, stats }: PricingCardProps) => {
     return (
         <DashboardCardWrapper
             title="Cennik"
-            schoolUuid={schoolUuid}
-            href="cennik"
+            href={schoolRoutes.pricing.format({ schoolUuid })}
             icon={BookOpen}
             iconColor="purple"
             description={getOffersDescription(stats.activeOffersCount)}

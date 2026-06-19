@@ -3,6 +3,8 @@ import { TrendingUp, UserX, Users } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { StudentsCardStats } from '../lib/schemas';
 
@@ -19,8 +21,7 @@ export const StudentsCard = ({
     return (
         <DashboardCardWrapper
             title="Kursanci"
-            schoolUuid={schoolUuid}
-            href="kursanci"
+            href={schoolRoutes.students.format({ schoolUuid })}
             icon={Users}
             iconColor="purple"
             contentClassName="pt-2 space-y-4"
