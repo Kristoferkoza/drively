@@ -16,6 +16,9 @@ export const schoolRoutes = {
     operationsTab: routePath('/szkoly/{schoolUuid}/operacje/{tab}'),
     mySchedule: routePath('/szkoly/{schoolUuid}/szkola/moj-grafik'),
     vacations: routePath('/szkoly/{schoolUuid}/szkola/urlopy'),
+    extraAvailability: routePath(
+        '/szkoly/{schoolUuid}/szkola/dodatkowa-dostepnosc',
+    ),
     lessons: routePath('/szkoly/{schoolUuid}/lekcje'),
     lessonTab: routePath('/szkoly/{schoolUuid}/lekcje/{tab}'),
     financeOffer: routePath('/szkoly/{schoolUuid}/finanse/oferta'),

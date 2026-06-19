@@ -61,6 +61,12 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/szkola/urlopy',
         );
         assert.equal(
+            schoolRoutes.extraAvailability.format({
+                schoolUuid: 'school-uuid',
+            }),
+            '/szkoly/school-uuid/szkola/dodatkowa-dostepnosc',
+        );
+        assert.equal(
             schoolRoutes.operations.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/operacje',
         );

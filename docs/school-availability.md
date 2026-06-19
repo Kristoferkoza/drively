@@ -10,10 +10,16 @@ Instructor recurring schedule:
 /szkoly/[uuid]/szkola/moj-grafik
 ```
 
-Instructor one-off leave and date exceptions:
+Instructor vacation and one-off unavailability:
 
 ```text
 /szkoly/[uuid]/szkola/urlopy
+```
+
+Instructor extra one-off availability:
+
+```text
+/szkoly/[uuid]/szkola/dodatkowa-dostepnosc
 ```
 
 School-wide working hours and school date exceptions:
@@ -36,30 +42,44 @@ School availability is backed by:
 GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
 ```
 
-The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`; the date-exception form sends only `dateExceptions`. Server actions keep this flow split into payload parsing, API call factory and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
+The same endpoint accepts partial updates. The weekly form sends only `weeklyAvailability`; vacation, extra availability and date-exception forms send only `dateExceptions`. Server actions keep this flow split into payload parsing, API call factory and route revalidation helpers, so `availability-actions.ts` stays a small composition module.
 
 ## Weekly availability
 
 `AvailabilityWeeklyEditor` edits the recurring weekly schedule and supports multiple slots per day. Each enabled day must have at least one non-overlapping range, so instructors and schools can model breaks, split shifts or evening availability without using one-off exceptions. The read-only weekly preview is rendered below the editor instead of in a side column, so long slot lists do not stretch the page horizontally on wide screens.
 
-## Date exceptions and leave
+## Vacations and extra availability
 
-`AvailabilityDateExceptionsEditor` edits one-off date slots and acts as a form shell. Instructor exceptions live in the `Urlopy` tab, while school-wide exceptions live in `Godziny pracy`. The instructor tab uses business labels and presets for `Dodaj urlop całodniowy`, `Dodaj niedostępność godzinową` and `Dodaj dodatkowy termin pracy`, while the school-wide tab keeps the generic exception copy for closures and extra school availability.
+Instructor date exceptions are split into two business flows instead of one technical exception editor:
 
-- `isAvailable=false` marks an unavailable range, such as instructor leave or school closure,
+- `Urlopy` creates full-day unavailable ranges from a date range `od-do` and stores them as `isAvailable=false` rows with `00:00-23:59` hours.
+- `Dodatkowa dostępność` creates a single-day extra work slot and stores it as an `isAvailable=true` row with the selected time range.
+
+Both flows show a confirmation dialog before saving. The vacation dialog summarizes the date range, calendar day count and how many selected days are part of the instructor's weekly schedule. The extra availability dialog summarizes the date, time range and additional hours, and warns when the selected range overlaps the standard weekly schedule. If the overlap leaves a clean extra range, the dialog offers that corrected range as a suggestion.
+
+Both views show already planned entries below the form. Vacation entries and extra availability entries are filtered separately in the UI, but saving still sends the full `dateExceptions` replacement list so one view does not accidentally remove rows owned by the other view.
+
+## School-wide date exceptions
+
+`AvailabilityDateExceptionsEditor` remains the generic one-off date exception form for school-wide working hours in `Godziny pracy`.
+
+- `isAvailable=false` marks an unavailable range, such as school closure,
 - `isAvailable=true` marks an additional available range, such as a weekend duty outside the weekly schedule,
-- `00:00-23:59` is used for full-day leave or closure; the instructor leave row has a shortcut that fills these hours and marks the row as unavailable.
+- `00:00-23:59` is used for full-day closure.
 
 Date exceptions are submitted as a full replacement list for the selected owner. Removing a row from the form removes that exception on save. Keep future row-level UI changes in `date-exceptions/AvailabilityDateExceptionRow.tsx` instead of growing the editor shell again.
 
 ## Conflict handling
 
-The backend rejects availability changes that would invalidate future scheduled lessons. When this happens, the server action shows the backend `conflicts` message as a toast, and the user must first reschedule or cancel the conflicting lessons.
+The backend rejects availability changes that would invalidate future scheduled lessons. When this happens, the server action shows the backend `conflicts` message as a toast, and the user must first reschedule or cancel the conflicting lessons. The current vacation dialog warns about this consequence, but exact lesson counts should come from a dedicated backend conflict endpoint in the next implementation step.
 
 ## Important files
 
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/components/VacationLeaveEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dodatkowa-dostepnosc/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dodatkowa-dostepnosc/components/ExtraAvailabilityEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/godziny-pracy/page.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/AvailabilityWeeklyEditor.tsx`
 - `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/AvailabilityDateExceptionsEditor.tsx`

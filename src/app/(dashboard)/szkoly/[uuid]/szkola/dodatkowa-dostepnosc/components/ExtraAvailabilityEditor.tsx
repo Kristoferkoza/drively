@@ -1,0 +1,389 @@
+'use client';
+
+import {
+    startTransition,
+    useActionState,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+import type { FormEvent } from 'react';
+
+import { useRouter } from 'next/navigation';
+
+import { AlertTriangle, CalendarPlus, Save } from 'lucide-react';
+
+import { TimeInput } from '@/components/inputs/TimeInput';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
+
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import type { AvailabilityDateException } from '@/lib/availability';
+import { formatDate } from '@/lib/formatters/date';
+import type { TimeRange, WeeklyAvailability } from '@/lib/time';
+import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
+import type { FormState } from '@/types/formState';
+
+import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exceptions/DateExceptionsHiddenFields';
+import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
+import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
+import {
+    buildExtraAvailabilityDateException,
+    getExtraAvailabilityOverlapSummary,
+    getHoursBetween,
+    getWeeklyRangesForDate,
+    mergeDateExceptions,
+    normalizeEditableDateExceptions,
+    toPlannedDateExceptionSummary,
+} from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
+
+interface ExtraAvailabilityConfirmation {
+    date: string;
+    from: string;
+    to: string;
+    hours: number;
+    hasOverlap: boolean;
+    effectiveExtraHours: number;
+    suggestedRanges: TimeRange[];
+}
+
+interface ExtraAvailabilityEditorProps {
+    schoolUuid: string;
+    exceptions: AvailabilityDateException[];
+    weeklyAvailability: WeeklyAvailability;
+    action: (state: FormState, formData: FormData) => Promise<FormState>;
+}
+
+const initialState: FormState = {
+    success: false,
+};
+
+const formatHours = (hours: number) =>
+    new Intl.NumberFormat('pl-PL', {
+        maximumFractionDigits: 2,
+        minimumFractionDigits: Number.isInteger(hours) ? 0 : 1,
+    }).format(hours);
+
+export const ExtraAvailabilityEditor = ({
+    schoolUuid,
+    exceptions,
+    weeklyAvailability,
+    action,
+}: ExtraAvailabilityEditorProps) => {
+    const router = useRouter();
+    const formRef = useRef<HTMLFormElement>(null);
+    const [state, formAction, pending] = useActionState(action, initialState);
+    const [date, setDate] = useState('');
+    const [from, setFrom] = useState('08:00');
+    const [to, setTo] = useState('16:00');
+    const [note, setNote] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const [confirmation, setConfirmation] =
+        useState<ExtraAvailabilityConfirmation | null>(null);
+    const [pendingExceptions, setPendingExceptions] =
+        useState<EditableAvailabilityDateException[] | null>(null);
+
+    const normalizedExceptions = useMemo(
+        () => normalizeEditableDateExceptions(exceptions),
+        [exceptions],
+    );
+    const plannedExtraAvailability = useMemo(
+        () =>
+            toPlannedDateExceptionSummary(
+                normalizedExceptions.filter((exception) => exception.isAvailable),
+            ),
+        [normalizedExceptions],
+    );
+    const hiddenExceptions = pendingExceptions ?? normalizedExceptions;
+
+    useFormStateToast(state, {
+        onSuccess: () => {
+            setDate('');
+            setFrom('08:00');
+            setTo('16:00');
+            setNote('');
+            setError(null);
+            setConfirmation(null);
+            setPendingExceptions(null);
+            router.refresh();
+        },
+    });
+
+    const prepareSubmission = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setError(null);
+
+        if (!date) {
+            setError('Wybierz dzień dodatkowej dostępności.');
+            return;
+        }
+
+        if (!isTimeHHmm(from) || !isTimeHHmm(to)) {
+            setError('Podaj godziny w formacie HH:mm.');
+            return;
+        }
+
+        if (timeToMinutes(from) >= timeToMinutes(to)) {
+            setError('Godzina końca musi być późniejsza niż godzina początku.');
+            return;
+        }
+
+        const weeklyRanges = getWeeklyRangesForDate(weeklyAvailability, date);
+        const overlapSummary = getExtraAvailabilityOverlapSummary({
+            from,
+            to,
+            weeklyRanges,
+        });
+        const extraAvailabilityException = buildExtraAvailabilityDateException({
+            date,
+            from,
+            to,
+            note,
+        });
+        const nextExceptions = mergeDateExceptions(normalizedExceptions, [
+            extraAvailabilityException,
+        ]);
+
+        setPendingExceptions(nextExceptions);
+        setConfirmation({
+            date,
+            from,
+            to,
+            hours: getHoursBetween(from, to),
+            hasOverlap: overlapSummary.hasOverlap,
+            effectiveExtraHours: overlapSummary.effectiveExtraHours,
+            suggestedRanges: overlapSummary.suggestedRanges,
+        });
+    };
+
+    const handleConfirm = () => {
+        if (!formRef.current) return;
+
+        startTransition(() => {
+            formAction(new FormData(formRef.current!));
+        });
+    };
+
+    const applySuggestedRange = (range: TimeRange) => {
+        setFrom(range.from);
+        setTo(range.to);
+        setConfirmation(null);
+        setPendingExceptions(null);
+    };
+
+    return (
+        <div className="space-y-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Dodaj dodatkową dostępność</CardTitle>
+                    <p className="text-muted-foreground text-sm">
+                        Użyj tego formularza tylko dla jednorazowego terminu poza
+                        standardowym grafikiem. Dla zwykłego tygodniowego planu
+                        pracy użyj zakładki Mój grafik.
+                    </p>
+                </CardHeader>
+                <CardContent>
+                    <form
+                        ref={formRef}
+                        className="space-y-4"
+                        onSubmit={prepareSubmission}
+                    >
+                        <input type="hidden" name="schoolUuid" value={schoolUuid} />
+                        <DateExceptionsHiddenFields exceptions={hiddenExceptions} />
+
+                        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem_10rem]">
+                            <div className="space-y-2">
+                                <Label htmlFor="extra-availability-date">
+                                    Dzień
+                                </Label>
+                                <Input
+                                    id="extra-availability-date"
+                                    type="date"
+                                    value={date}
+                                    onChange={(event) => setDate(event.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="extra-availability-from">Od</Label>
+                                <TimeInput
+                                    id="extra-availability-from"
+                                    value={from}
+                                    onChange={(event) => setFrom(event.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="extra-availability-to">Do</Label>
+                                <TimeInput
+                                    id="extra-availability-to"
+                                    value={to}
+                                    onChange={(event) => setTo(event.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="extra-availability-note">Opis</Label>
+                            <Textarea
+                                id="extra-availability-note"
+                                value={note}
+                                onChange={(event) => setNote(event.target.value)}
+                                placeholder="Np. sobotni dyżur, dodatkowy termin po południu"
+                            />
+                        </div>
+
+                        {error && (
+                            <p className="text-destructive text-sm font-bold">
+                                {error}
+                            </p>
+                        )}
+
+                        <Button
+                            type="submit"
+                            className="w-full sm:w-auto"
+                            disabled={pending}
+                        >
+                            {pending ? (
+                                <Spinner />
+                            ) : (
+                                <CalendarPlus
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                            )}
+                            Dodaj dodatkowy termin
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
+
+            <PlannedDateExceptionsList
+                title="Zaplanowane dodatkowe dostępności"
+                emptyMessage="Nie ma jeszcze zaplanowanych dodatkowych terminów pracy."
+                exceptions={plannedExtraAvailability}
+                badgeLabel="Dodatkowa dostępność"
+            />
+
+            <AlertDialog
+                open={confirmation !== null}
+                onOpenChange={(open) => {
+                    if (open) return;
+                    setConfirmation(null);
+                    setPendingExceptions(null);
+                }}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Potwierdzić dodatkową dostępność?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription asChild>
+                            <div className="space-y-4 text-left text-sm">
+                                {confirmation && (
+                                    <>
+                                        <div className="rounded-xl border p-4">
+                                            <p className="font-bold">
+                                                {formatDate(confirmation.date, {
+                                                    long: true,
+                                                })}
+                                            </p>
+                                            <p className="text-muted-foreground mt-1">
+                                                {confirmation.from} -{' '}
+                                                {confirmation.to}
+                                            </p>
+                                            <p className="text-muted-foreground">
+                                                Dodatkowy czas:{' '}
+                                                {formatHours(confirmation.hours)} h
+                                            </p>
+                                        </div>
+
+                                        {confirmation.hasOverlap && (
+                                            <div className="bg-destructive/10 text-destructive space-y-3 rounded-xl p-4">
+                                                <div className="flex gap-3">
+                                                    <AlertTriangle
+                                                        className="mt-0.5 size-4 shrink-0"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <div className="space-y-1">
+                                                        <p className="font-bold">
+                                                            Ten zakres nachodzi na
+                                                            standardowy grafik.
+                                                        </p>
+                                                        <p>
+                                                            Po pominięciu zwykłej
+                                                            dostępności realnie
+                                                            zostaje{' '}
+                                                            {formatHours(
+                                                                confirmation.effectiveExtraHours,
+                                                            )}{' '}
+                                                            h dodatkowego czasu.
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                {confirmation.suggestedRanges.length >
+                                                    0 && (
+                                                    <div className="space-y-2">
+                                                        <p className="font-bold">
+                                                            Czy chodziło o jeden z
+                                                            tych zakresów?
+                                                        </p>
+                                                        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                                                            {confirmation.suggestedRanges.map(
+                                                                (range) => (
+                                                                    <Button
+                                                                        key={`${range.from}-${range.to}`}
+                                                                        type="button"
+                                                                        variant="outline"
+                                                                        className="w-full sm:w-auto"
+                                                                        onClick={() =>
+                                                                            applySuggestedRange(
+                                                                                range,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {range.from} -{' '}
+                                                                        {range.to}
+                                                                    </Button>
+                                                                ),
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={pending}>
+                            Wróć
+                        </AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirm} disabled={pending}>
+                            {pending ? <Spinner /> : <Save className="size-4" />}
+                            Zapisz termin
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
+    );
+};

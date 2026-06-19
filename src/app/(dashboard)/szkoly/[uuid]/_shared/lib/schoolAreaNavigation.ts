@@ -3,6 +3,7 @@ import {
     Building2,
     CalendarDays,
     CalendarOff,
+    CalendarPlus,
     CarFront,
     ClipboardCheck,
     ClipboardList,
@@ -50,7 +51,8 @@ export type SchoolProfileTabKey =
     | 'preferences'
     | 'announcements'
     | 'mySchedule'
-    | 'vacations';
+    | 'vacations'
+    | 'extraAvailability';
 
 export type SchoolOperationTabKey =
     | 'todo'
@@ -417,6 +419,15 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         label: 'Urlopy',
         icon: CalendarOff,
         href: (schoolUuid) => schoolRoutes.vacations.format({ schoolUuid }),
+        canAccess: canAccessMyAvailability,
+    },
+    {
+        key: 'extraAvailability',
+        value: 'dodatkowa-dostepnosc',
+        label: 'Dodatkowa dostępność',
+        icon: CalendarPlus,
+        href: (schoolUuid) =>
+            schoolRoutes.extraAvailability.format({ schoolUuid }),
         canAccess: canAccessMyAvailability,
     },
 ];
