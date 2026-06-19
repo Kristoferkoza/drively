@@ -45,5 +45,6 @@ export const schoolRoutes = {
     financesExport: routePath('/szkoly/{schoolUuid}/finanse/export'),
     exams: routePath('/szkoly/{schoolUuid}/egzaminy'),
     reviews: routePath('/szkoly/{schoolUuid}/opinie'),
+    reviewsTab: routePath('/szkoly/{schoolUuid}/opinie/{tab}'),
     announcements: routePath('/szkoly/{schoolUuid}/ogloszenia'),
 } as const;

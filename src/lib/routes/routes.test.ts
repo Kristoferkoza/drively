@@ -80,6 +80,13 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/finanse/platnosci',
         );
         assert.equal(
+            schoolRoutes.reviewsTab.format({
+                schoolUuid: 'school-uuid',
+                tab: 'zdawalnosc',
+            }),
+            '/szkoly/school-uuid/opinie/zdawalnosc',
+        );
+        assert.equal(
             schoolRoutes.services.format({ schoolUuid: 'school-uuid' }),
             '/szkoly/school-uuid/uslugi',
         );

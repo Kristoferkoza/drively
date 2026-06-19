@@ -1,11 +1,10 @@
-import { Percent } from 'lucide-react';
+import { notFound } from 'next/navigation';
+
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-
-import { schoolRoutes } from '@/lib/routes';
-
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { canAccessQualityTab } from '../../_shared/lib/schoolAreaNavigation';
+import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { ReviewsAreaShell } from '../components/ReviewsAreaShell';
 import { PassRateSummaryCards } from './components/PassRateSummaryCards';
 import { PracticalExamAttemptsSection } from './components/PracticalExamAttemptsSection';
 import { getSchoolPracticalExamAttempts } from './lib/api';
@@ -21,10 +20,13 @@ export default async function PassRatePage({
     const { uuid } = await params;
     const { limit, offset } =
         await loadSchoolPassRateSearchParams(searchParams);
-
-    await getSchoolAccessOrNotFound(uuid, {
+    const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['reviewView'],
     });
+
+    if (!canAccessQualityTab(access.schoolDetails.permissions, 'passRate')) {
+        notFound();
+    }
 
     const practicalExamAttempts = await getSchoolPracticalExamAttempts(uuid, {
         limit,
@@ -32,24 +34,16 @@ export default async function PassRatePage({
     });
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Zdawalność"
-                description="Analizuj realną zdawalność z praktycznych egzaminów WORD oraz historię podejść kursantów."
-                icon={Percent}
-                iconColor="green"
-                backLinkHref={schoolRoutes.dashboard.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do strony głównej"
-            />
-
+        <ReviewsAreaShell
+            schoolUuid={uuid}
+            permissions={access.schoolDetails.permissions}
+        >
             <PassRateSummaryCards summary={practicalExamAttempts.summary} />
             <PracticalExamAttemptsSection
                 attempts={practicalExamAttempts.items}
                 summary={practicalExamAttempts.summary}
                 totalCount={practicalExamAttempts.totalCount}
             />
-        </div>
+        </ReviewsAreaShell>
     );
 }

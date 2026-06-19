@@ -8,6 +8,7 @@ import {
     getAccessibleFinanceTabs,
     getAccessibleLessonTabs,
     getAccessibleOperationTabs,
+    getAccessibleQualityTabs,
     getAccessibleStaffTabs,
     getAccessibleStudentTabs,
     getAccessibleVehicleTabs,
@@ -113,6 +114,25 @@ export const SchoolFinancesTabs = ({
     children: React.ReactNode;
 }) => {
     const options = getAccessibleFinanceTabs(schoolUuid, permissions);
+
+    return (
+        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
+            {children}
+        </TabNav>
+    );
+};
+
+
+export const SchoolQualityTabs = ({
+    schoolUuid,
+    permissions,
+    children,
+}: {
+    schoolUuid: string;
+    permissions: WorkPermissions;
+    children: React.ReactNode;
+}) => {
+    const options = getAccessibleQualityTabs(schoolUuid, permissions);
 
     return (
         <TabNav baseHref={options[0]?.href ?? ''} options={options}>

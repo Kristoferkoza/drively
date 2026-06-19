@@ -1,11 +1,7 @@
-import { Star } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-
-import { schoolRoutes } from '@/lib/routes';
-
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { ReviewsAreaShell } from './components/ReviewsAreaShell';
 import { ReviewsSection } from './components/ReviewsSection';
 import { ReviewsSummaryCards } from './components/ReviewsSummaryCards';
 import { getSchoolReviews } from './lib/api';
@@ -19,7 +15,7 @@ export default async function ReviewsPage({
     searchParams: Promise<SearchParams>;
 }) {
     const { uuid } = await params;
-    await getSchoolAccessOrNotFound(uuid, {
+    const access = await getSchoolAccessOrNotFound(uuid, {
         requireGroupsAny: ['reviewView'],
     });
 
@@ -36,24 +32,16 @@ export default async function ReviewsPage({
     });
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Opinie kursantów"
-                description="Analizuj opinie kursantów, ich statusy widoczności oraz rozkład ocen."
-                icon={Star}
-                iconColor="yellow"
-                backLinkHref={schoolRoutes.dashboard.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do strony głównej"
-            />
-
+        <ReviewsAreaShell
+            schoolUuid={uuid}
+            permissions={access.schoolDetails.permissions}
+        >
             <ReviewsSummaryCards summary={reviews.summary} />
             <ReviewsSection
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
             />
-        </div>
+        </ReviewsAreaShell>
     );
 }

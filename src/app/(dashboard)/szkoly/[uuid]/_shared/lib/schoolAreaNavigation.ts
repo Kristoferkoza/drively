@@ -8,6 +8,8 @@ import {
     CreditCard,
     History,
     Landmark,
+    MessageSquareText,
+    Percent,
     Star,
     Tags,
     UserCog,
@@ -58,6 +60,7 @@ export type SchoolFinanceTabKey =
     | 'payments'
     | 'settlements'
     | 'offer';
+export type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
 
 export interface SchoolAreaDefinition {
     key: SchoolAreaKey;
@@ -128,6 +131,16 @@ export interface SchoolFinanceTabDefinition {
     canAccess: (permissions: WorkPermissions) => boolean;
 }
 
+export interface SchoolQualityTabDefinition {
+    key: SchoolQualityTabKey;
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    href: (schoolUuid: string) => string;
+    exact?: boolean;
+    canAccess: (permissions: WorkPermissions) => boolean;
+}
+
 const canAccessStudentOperations = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
     permissions.canManageStudents;
@@ -146,6 +159,9 @@ export const canAccessVehicleArea = (permissions: WorkPermissions) =>
 
 export const canAccessFinanceArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'finances');
+
+export const canAccessQualityArea = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'reviews');
 
 export const canAccessFinanceOffer = (permissions: WorkPermissions) =>
     canAccessFinanceArea(permissions) &&
@@ -235,8 +251,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         description: 'Opinie, zdawalność i jakość obsługi',
         icon: Star,
         href: (schoolUuid) => schoolRoutes.reviews.format({ schoolUuid }),
-        canAccess: (permissions) =>
-            canAccessSchoolSection(permissions, 'reviews'),
+        canAccess: canAccessQualityArea,
     },
 ];
 
@@ -407,6 +422,37 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
     },
 ];
 
+
+export const schoolQualityTabDefinitions: SchoolQualityTabDefinition[] = [
+    {
+        key: 'reviews',
+        value: '',
+        label: 'Opinie',
+        icon: MessageSquareText,
+        href: (schoolUuid) => schoolRoutes.reviews.format({ schoolUuid }),
+        exact: true,
+        canAccess: canAccessQualityArea,
+    },
+    {
+        key: 'pending',
+        value: 'do-obslugi',
+        label: 'Do obsługi',
+        icon: Clock,
+        href: (schoolUuid) =>
+            schoolRoutes.reviewsTab.format({ schoolUuid, tab: 'do-obslugi' }),
+        canAccess: canAccessQualityArea,
+    },
+    {
+        key: 'passRate',
+        value: 'zdawalnosc',
+        label: 'Zdawalność',
+        icon: Percent,
+        href: (schoolUuid) =>
+            schoolRoutes.reviewsTab.format({ schoolUuid, tab: 'zdawalnosc' }),
+        canAccess: canAccessQualityArea,
+    },
+];
+
 export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
     {
         key: 'todo',
@@ -551,6 +597,20 @@ export const getAccessibleFinanceTabs = (
             exact: tab.exact,
         }));
 
+export const getAccessibleQualityTabs = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+): TabOption[] =>
+    schoolQualityTabDefinitions
+        .filter((tab) => tab.canAccess(permissions))
+        .map((tab) => ({
+            value: tab.value,
+            label: tab.label,
+            icon: tab.icon,
+            href: tab.href(schoolUuid),
+            exact: tab.exact,
+        }));
+
 export const canAccessOperationTab = (
     permissions: WorkPermissions,
     tab: SchoolOperationTabKey,
@@ -603,6 +663,16 @@ export const canAccessFinanceTab = (
 ): boolean =>
     Boolean(
         schoolFinanceTabDefinitions.find(
+            (definition) => definition.key === tab,
+        )?.canAccess(permissions),
+    );
+
+export const canAccessQualityTab = (
+    permissions: WorkPermissions,
+    tab: SchoolQualityTabKey,
+): boolean =>
+    Boolean(
+        schoolQualityTabDefinitions.find(
             (definition) => definition.key === tab,
         )?.canAccess(permissions),
     );

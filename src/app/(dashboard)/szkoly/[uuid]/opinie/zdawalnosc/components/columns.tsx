@@ -3,7 +3,7 @@ import { DateTime } from '@/components/time/DateTime';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
-import { ExamStatusBadge } from '../../egzaminy/components/ExamStatusBadge';
+import { ExamStatusBadge } from '../../../egzaminy/components/ExamStatusBadge';
 
 export const practicalExamAttemptColumns = [
     createColumn<CourseExam>({

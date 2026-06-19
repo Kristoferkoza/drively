@@ -21,7 +21,7 @@ Avoid creating route-specific copies of the same search + sheet markup. Route fi
 
 ## Pagination and dashboard excerpts
 
-Full school-panel lists that can grow should use `createPaginationLoader()` in route-local `lib/searchParams.ts`, pass `limit`/`offset` to the backend fetcher and render the shared `Pagination` component next to the list content. This includes students, lessons, documents, reviews, staff, exams, finances and practical WORD exam attempts on the pass-rate page.
+Full school-panel lists that can grow should use `createPaginationLoader()` in route-local `lib/searchParams.ts`, pass `limit`/`offset` to the backend fetcher and render the shared `Pagination` component next to the list content. This includes students, lessons, documents, reviews, staff, exams, finances and practical WORD exam attempts on the quality pass-rate tab.
 
 Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` and `(upcoming-lessons)` are intentionally short previews. Their local `slice(...)` calls are acceptable only for dashboard excerpts and should link to a full list route when users need to browse more records.
 
