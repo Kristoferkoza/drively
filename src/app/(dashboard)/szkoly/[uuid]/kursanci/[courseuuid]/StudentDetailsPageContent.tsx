@@ -6,10 +6,10 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { uploadSchoolCourseDocument } from '../../dokumenty/lib/actions';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
+import { uploadSchoolCourseDocument } from '../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
 import {
     getSchoolStudent,

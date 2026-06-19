@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../kursanci/lib/schemas';
+import type { SchoolStudent } from '../../lib/schemas';
 import { ExamDialog } from './ExamDialog';
 import { ExamStatusBadge } from './ExamStatusBadge';
 import {

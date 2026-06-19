@@ -1,13 +1,10 @@
-import { ClipboardCheck } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-
 import { getLicenseCategories } from '@/lib/category/api';
-import { schoolRoutes } from '@/lib/routes';
 
-import { getSchoolStudents } from '../kursanci/lib/api';
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StudentsAreaShell } from '../components/StudentsAreaShell';
+import { getSchoolStudents } from '../lib/api';
 import { ExamDialog } from './components/ExamDialog';
 import { ExamsSection } from './components/ExamsSection';
 import { ExamsSummaryCards } from './components/ExamsSummaryCards';
@@ -65,34 +62,25 @@ export default async function SchoolExamsPage({
         }),
         getLicenseCategories(),
     ]);
+    const canManageExams = access.canManageExams || access.canManageStudents;
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Egzaminy kursantów"
-                description="Oznaczaj egzaminy wewnętrzne i śledź ręcznie wpisane terminy oraz wyniki egzaminów WORD."
-                icon={ClipboardCheck}
-                iconColor="blue"
-                backLinkHref={schoolRoutes.dashboard.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do strony głównej"
-            >
-                {(access.canManageExams || access.canManageStudents) && (
+        <StudentsAreaShell
+            schoolDetails={access.schoolDetails}
+            headerActions={
+                canManageExams ? (
                     <ExamDialog schoolUuid={uuid} students={students.items} />
-                )}
-            </DashboardHeader>
-
+                ) : null
+            }
+        >
             <ExamsSummaryCards exams={exams} />
             <ExamsSection
                 schoolUuid={uuid}
                 exams={exams}
                 students={students.items}
                 categories={categories}
-                canManageExams={
-                    access.canManageExams || access.canManageStudents
-                }
+                canManageExams={canManageExams}
             />
-        </div>
+        </StudentsAreaShell>
     );
 }

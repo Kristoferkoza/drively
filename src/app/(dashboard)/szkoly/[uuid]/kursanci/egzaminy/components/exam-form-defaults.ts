@@ -1,6 +1,6 @@
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../kursanci/lib/schemas';
+import type { SchoolStudent } from '../../lib/schemas';
 
 const formatDateTimeLocal = (date: Date | null): string => {
     if (!date) return '';

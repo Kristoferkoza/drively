@@ -25,6 +25,8 @@ The dashboard navigation includes one user-facing entry named `Strefa kierowcy` 
 
 The school dashboard at `/szkoly/[uuid]` is a compact area map. The `Szkoła` card opens `/szkoly/[uuid]/szkola`, where profile, announcements, instructor self-availability and school settings are grouped under one route-backed tab area. Avoid reintroducing standalone root routes for announcement, availability or settings work; keep those flows inside `/szkoly/[uuid]/szkola/*` so the school profile context stays consistent.
 
+The `Kursanci` card opens `/szkoly/[uuid]/kursanci`. Student lists, the waiting-instructor queue, documents and exams are all tabs inside this area: `/kursanci`, `/kursanci/oczekujacy`, `/kursanci/dokumenty` and `/kursanci/egzaminy`. Avoid reintroducing standalone school root routes for documents or exams; these flows are part of the student/course lifecycle.
+
 ## School pricing subpages
 
 The main school cennik page remains `/szkoly/[uuid]/cennik` and manages course offers used by the current course checkout. The broader service catalog is available at `/szkoly/[uuid]/uslugi` and is linked from the cennik header instead of adding another top-level sidebar entry. Both pages use the pricing permission groups.

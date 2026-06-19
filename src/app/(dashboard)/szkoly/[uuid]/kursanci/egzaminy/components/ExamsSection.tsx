@@ -8,7 +8,7 @@ import { Pagination } from '@/components/pagination/Pagination';
 import type { LicenseCategory } from '@/lib/category';
 import type { CourseExamListResponse } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../kursanci/lib/schemas';
+import type { SchoolStudent } from '../../lib/schemas';
 import { ExamFilters } from './ExamFilters';
 import { ExamsTable } from './ExamsTable';
 

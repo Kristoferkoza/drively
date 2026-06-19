@@ -20,7 +20,7 @@ import type {
     courseExamWriteSchema,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../kursanci/lib/schemas';
+import type { SchoolStudent } from '../../lib/schemas';
 
 type CourseExamFormInput = z.input<typeof courseExamWriteSchema>;
 type CourseExamFormOutput = z.output<typeof courseExamWriteSchema>;

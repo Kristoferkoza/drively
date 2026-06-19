@@ -2,20 +2,25 @@
 
 The school students module lets authorized staff browse enrolled students, inspect a student's course state and update the course-readiness checklist.
 
-The student pages live under:
+The student area lives under:
 
 ```text
 /szkoly/[uuid]/kursanci
 /szkoly/[uuid]/kursanci/oczekujacy
+/szkoly/[uuid]/kursanci/dokumenty
+/szkoly/[uuid]/kursanci/egzaminy
 /szkoly/[uuid]/kursanci/[courseuuid]
 ```
 
-The top-level students area uses a route-backed `TabNav`. The default tab is the active student list, while operational tabs are shown only when the employee has enough permissions.
+The top-level students area uses a route-backed `TabNav`. The default tab is the active student list. `Kolejka do instruktora`, `Dokumenty` and `Egzaminy` are shown only when the employee has enough permissions. Documents and exams intentionally stay inside the `Kursanci` area instead of living as standalone school root routes.
 
 Implementation files:
 
 ```text
 src/app/(dashboard)/szkoly/[uuid]/kursanci/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/kursanci/oczekujacy/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/kursanci/dokumenty/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/kursanci/egzaminy/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/kursanci/[courseuuid]/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/kursanci/components
 src/app/(dashboard)/szkoly/[uuid]/kursanci/lib
@@ -25,7 +30,7 @@ src/lib/course-readiness
 
 ## Access rules
 
-The list and details pages require the `studentView` permission group. The waiting instructor queue requires `studentManage`, so employees with read-only student access still see the `Kursanci` area but do not see the queue tab and cannot open its URL directly.
+The list and details pages require the `studentView` permission group. The waiting instructor queue requires `studentManage`, so employees with read-only student access still see the `Kursanci` area but do not see the queue tab and cannot open its URL directly. The documents tab requires `documentView`, while the exams tab requires `examView`. The dashboard `Kursanci` card is visible when the employee can open at least one of those student-related tabs.
 
 Checklist updates and document uploads from the student details page are available only when the access helper exposes `canManageStudents`.
 
@@ -48,6 +53,8 @@ canManageStudents
 ```text
 canManageStudents
 ```
+
+`documentView` and `examView` also include student permissions, so student managers can work with formalities and exams without separate document or exam-only flags.
 
 ## Student list
 
@@ -268,7 +275,7 @@ The checklist should remain the single staff-facing place for manual readiness o
 
 When the current user can manage students, the details page passes `uploadSchoolCourseDocument` to `StudentCourseDetails`.
 
-The upload action belongs to the school documents module and uses the membership-scoped document upload endpoint. The student details page only exposes the upload entry point in course context.
+The upload action belongs to the `Kursanci > Dokumenty` tab and uses the membership-scoped document upload endpoint. The student details page only exposes the upload entry point in course context.
 
 See also:
 
@@ -281,8 +288,8 @@ docs/course-documents.md
 The student details page is an aggregate view. It displays related records but does not own most of their mutations:
 
 - lesson scheduling and completion belong to the lessons module,
-- exam creation/editing belongs to the school exams module,
-- document verification belongs to the documents module,
+- exam creation/editing belongs to the `Kursanci > Egzaminy` tab,
+- document verification belongs to the `Kursanci > Dokumenty` tab,
 - payment records belong to the finance/payment flow.
 
 Keep write actions in the owning modules and revalidate the student details page when those writes affect the course overview.

@@ -172,7 +172,10 @@ export const SchoolAreaGrid = ({
                             key={area.key}
                             title={area.title}
                             description={area.description}
-                            href={area.href(schoolDetails.uuid)}
+                            href={area.href(
+                                schoolDetails.uuid,
+                                schoolDetails.permissions,
+                            )}
                             icon={area.icon}
                             iconColor={getAreaIconColor(area.key)}
                             metrics={metrics}

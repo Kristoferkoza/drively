@@ -7,7 +7,7 @@ import {
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
 
-import type { SchoolStudent } from '../../kursanci/lib/schemas';
+import type { SchoolStudent } from '../../lib/schemas';
 import { ExamDialog } from './ExamDialog';
 import { ExamStatusBadge } from './ExamStatusBadge';
 

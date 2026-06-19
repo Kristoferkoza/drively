@@ -2,18 +2,18 @@
 
 The school exams module lets staff list, filter, create and edit course exam records from the school work panel.
 
-The staff page lives under:
+The exams tab lives under the `Kursanci` area:
 
 ```text
-/szkoly/[uuid]/egzaminy
+/szkoly/[uuid]/kursanci/egzaminy
 ```
 
 The implementation is split across:
 
 ```text
-src/app/(dashboard)/szkoly/[uuid]/egzaminy/page.tsx
-src/app/(dashboard)/szkoly/[uuid]/egzaminy/components
-src/app/(dashboard)/szkoly/[uuid]/egzaminy/lib
+src/app/(dashboard)/szkoly/[uuid]/kursanci/egzaminy/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/kursanci/egzaminy/components
+src/app/(dashboard)/szkoly/[uuid]/kursanci/egzaminy/lib
 src/lib/course-exams
 src/lib/status/exams.ts
 ```
@@ -28,7 +28,7 @@ src/lib/status/exams.ts
 
 The page renders:
 
-- `DashboardHeader` with a create button for staff allowed to manage exams or students,
+- `StudentsAreaShell` with the shared `Kursanci` header, route-backed tabs and a create button for staff allowed to manage exams or students,
 - `ExamsSummaryCards` with high-level counters,
 - `ExamsSection` with URL-backed filters, responsive list/table rendering and pagination.
 

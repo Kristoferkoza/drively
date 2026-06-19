@@ -18,7 +18,7 @@ import {
     type CourseExam,
 } from '@/lib/course-exams/schemas';
 
-import type { SchoolStudent } from '../../kursanci/lib/schemas';
+import type { SchoolStudent } from '../../lib/schemas';
 import { createSchoolCourseExam, updateSchoolCourseExam } from '../lib/actions';
 import { ExamFields } from './ExamFields';
 import { getExamDefaultFormValues } from './exam-form-defaults';

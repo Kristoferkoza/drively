@@ -9,22 +9,26 @@ import type { SchoolDetails } from '../../lib/schemas';
 
 export const StudentsAreaShell = ({
     schoolDetails,
+    headerActions,
     children,
 }: {
     schoolDetails: SchoolDetails;
+    headerActions?: React.ReactNode;
     children: React.ReactNode;
 }) => (
     <div className="space-y-6">
         <DashboardHeader
             title="Kursanci"
-            description="Lista, kolejka i operacyjne informacje o kursantach"
+            description="Lista kursantów, kolejka, dokumenty i egzaminy"
             icon={Users}
             iconColor="purple"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolUuid: schoolDetails.uuid,
             })}
             backLinkText="Wróć do centrum szkoły"
-        />
+        >
+            {headerActions}
+        </DashboardHeader>
 
         <SchoolStudentsTabs
             schoolUuid={schoolDetails.uuid}

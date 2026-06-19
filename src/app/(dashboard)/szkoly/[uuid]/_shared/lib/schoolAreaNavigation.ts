@@ -3,9 +3,11 @@ import {
     Building2,
     CalendarDays,
     CarFront,
+    ClipboardCheck,
     ClipboardList,
     Clock,
     CreditCard,
+    FileText,
     History,
     Landmark,
     Megaphone,
@@ -60,7 +62,11 @@ export type SchoolLessonTabKey =
     | 'settlements'
     | 'history';
 
-export type SchoolStudentTabKey = 'active' | 'waitingInstructor';
+export type SchoolStudentTabKey =
+    | 'active'
+    | 'waitingInstructor'
+    | 'documents'
+    | 'exams';
 export type SchoolStaffTabKey = 'team' | 'requests';
 export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 export type SchoolFinanceTabKey =
@@ -75,7 +81,7 @@ export interface SchoolAreaDefinition {
     title: string;
     description: string;
     icon: LucideIcon;
-    href: (schoolUuid: string) => string;
+    href: (schoolUuid: string, permissions: WorkPermissions) => string;
     canAccess: (permissions: WorkPermissions) => boolean;
 }
 
@@ -173,8 +179,19 @@ export const canAccessSchoolSettings = (permissions: WorkPermissions) =>
 export const canAccessMyAvailability = (permissions: WorkPermissions) =>
     permissions.canTeachLessons || permissions.canManageAvailability;
 
-export const canAccessStudentArea = (permissions: WorkPermissions) =>
+export const canAccessStudentList = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students');
+
+export const canAccessStudentDocuments = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'documents');
+
+export const canAccessStudentExams = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'exams');
+
+export const canAccessStudentArea = (permissions: WorkPermissions) =>
+    canAccessStudentList(permissions) ||
+    canAccessStudentDocuments(permissions) ||
+    canAccessStudentExams(permissions);
 
 export const canAccessLessonArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'lessons');
@@ -199,7 +216,7 @@ export const canAccessPendingStaffRequests = (permissions: WorkPermissions) =>
     permissions.canManageStaff || permissions.canManageStaffPermissions;
 
 export const canAccessWaitingInstructorQueue = (permissions: WorkPermissions) =>
-    canAccessStudentArea(permissions) && permissions.canManageStudents;
+    canAccessStudentList(permissions) && permissions.canManageStudents;
 
 export const canAccessFirstLessonPlanning = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
@@ -213,6 +230,25 @@ export const canAccessSchoolOperations = (permissions: WorkPermissions) =>
     canAccessStudentOperations(permissions) ||
     canAccessFirstLessonPlanning(permissions) ||
     canAccessLessonSettlements(permissions);
+
+const getDefaultStudentAreaHref = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+) => {
+    if (canAccessStudentList(permissions)) {
+        return schoolRoutes.students.format({ schoolUuid });
+    }
+
+    if (canAccessStudentDocuments(permissions)) {
+        return schoolRoutes.documents.format({ schoolUuid });
+    }
+
+    if (canAccessStudentExams(permissions)) {
+        return schoolRoutes.exams.format({ schoolUuid });
+    }
+
+    return schoolRoutes.students.format({ schoolUuid });
+};
 
 export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
     {
@@ -244,7 +280,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         title: 'Kursanci',
         description: 'Lista, postęp, dokumenty i egzaminy kursantów',
         icon: Users,
-        href: (schoolUuid) => schoolRoutes.students.format({ schoolUuid }),
+        href: getDefaultStudentAreaHref,
         canAccess: canAccessStudentArea,
     },
     {
@@ -374,7 +410,7 @@ export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
         icon: Users,
         href: (schoolUuid) => schoolRoutes.students.format({ schoolUuid }),
         exact: true,
-        canAccess: canAccessStudentArea,
+        canAccess: canAccessStudentList,
     },
     {
         key: 'waitingInstructor',
@@ -384,6 +420,22 @@ export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
         href: (schoolUuid) =>
             schoolRoutes.studentsWaitingInstructor.format({ schoolUuid }),
         canAccess: canAccessWaitingInstructorQueue,
+    },
+    {
+        key: 'documents',
+        value: 'dokumenty',
+        label: 'Dokumenty',
+        icon: FileText,
+        href: (schoolUuid) => schoolRoutes.documents.format({ schoolUuid }),
+        canAccess: canAccessStudentDocuments,
+    },
+    {
+        key: 'exams',
+        value: 'egzaminy',
+        label: 'Egzaminy',
+        icon: ClipboardCheck,
+        href: (schoolUuid) => schoolRoutes.exams.format({ schoolUuid }),
+        canAccess: canAccessStudentExams,
     },
 ];
 

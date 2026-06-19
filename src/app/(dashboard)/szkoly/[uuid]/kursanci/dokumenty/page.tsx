@@ -1,12 +1,9 @@
-import { FileText } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-
 import { getLicenseCategories } from '@/lib/category/api';
-import { schoolRoutes } from '@/lib/routes';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { DocumentsSection } from './components/DocumentsSection';
 import { DocumentsSummaryCards } from './components/DocumentsSummaryCards';
 import { getSchoolCourseDocuments } from './lib/api';
@@ -40,18 +37,7 @@ export default async function DocumentsPage({
     ]);
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Dokumenty kursantów"
-                description="Monitoruj PKK, orzeczenia i zgody wymagane do realizacji kursów prawa jazdy."
-                icon={FileText}
-                iconColor="green"
-                backLinkHref={schoolRoutes.dashboard.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do strony głównej"
-            />
-
+        <StudentsAreaShell schoolDetails={access.schoolDetails}>
             <DocumentsSummaryCards documents={documents} />
             <DocumentsSection
                 schoolUuid={uuid}
@@ -59,6 +45,6 @@ export default async function DocumentsPage({
                 canManageDocuments={access.canManageDocuments}
                 categories={categories}
             />
-        </div>
+        </StudentsAreaShell>
     );
 }

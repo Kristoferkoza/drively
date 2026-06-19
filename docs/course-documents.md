@@ -3,7 +3,7 @@
 The frontend supports course document upload in two places:
 
 - student course details: `/moje-kursy/[uuid]`,
-- school documents panel and student details: `/szkoly/[uuid]/dokumenty` and `/szkoly/[uuid]/kursanci/[courseuuid]`.
+- school `Kursanci > Dokumenty` tab and student details: `/szkoly/[uuid]/kursanci/dokumenty` and `/szkoly/[uuid]/kursanci/[courseuuid]`.
 
 ## Data contract
 
@@ -50,7 +50,7 @@ item as completed. A school staff member must verify the file and set the docume
 ## Server actions
 
 - Student upload: `uploadMyCourseDocumentAction`.
-- School upload: `uploadSchoolCourseDocument`.
+- School upload: `uploadSchoolCourseDocument` from the `Kursanci > Dokumenty` tab.
 
 Both actions revalidate the affected course, documents and student pages after a
 successful upload.
