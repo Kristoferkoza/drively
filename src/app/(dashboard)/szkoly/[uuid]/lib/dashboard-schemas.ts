@@ -5,7 +5,7 @@ import { createRawSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 
 import { announcementsPreviewSchema } from '../szkola/ogloszenia/lib/preview-schemas';
-import { monthlyIncomeSchema } from '../(finances)/lib/schemas';
+import { monthlyIncomeSchema } from '../finanse/lib/monthly-income-schema';
 import { staffStatsSchema } from '../(staff)/lib/schemas';
 import {
     firstLessonPlanningStudentSchema,

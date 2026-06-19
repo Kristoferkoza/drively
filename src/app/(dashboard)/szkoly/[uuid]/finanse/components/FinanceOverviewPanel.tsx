@@ -1,4 +1,4 @@
-import { FinancesChart } from '../../(finances)/components/FinancesChart';
+import { FinancesChart } from './FinancesChart';
 import type { FinanceOverview } from '../lib/schemas';
 import { FinanceCategoryTotals } from './FinanceCategoryTotals';
 import { FinanceSettlementCard } from './FinanceSettlementCard';

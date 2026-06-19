@@ -7,7 +7,7 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-import { monthlyIncomeSchema } from '../../(finances)/lib/schemas';
+import { monthlyIncomeSchema } from './monthly-income-schema';
 
 export const financePaymentStatusSchema = z.enum([
     'SUCCEEDED',

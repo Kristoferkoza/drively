@@ -10,7 +10,7 @@ import {
 
 import { formatChartMoneyTick, formatMoney } from '@/lib/formatters/money';
 
-import type { MonthlyIncome } from '../lib/schemas';
+import type { MonthlyIncome } from '../lib/monthly-income-schema';
 
 const chartConfig = {
     revenue: {

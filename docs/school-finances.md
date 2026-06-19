@@ -15,4 +15,4 @@ The financial overview, payment list, settlement tab, and service-order tab requ
 
 ## Routing notes
 
-The old standalone settlement, cennik, service catalog and service-order pages have been removed to avoid maintaining competing finance and offer entry points. Use the route-backed tabs inside `/szkoly/{schoolUuid}/finanse`.
+The old standalone settlement, cennik, service catalog and service-order pages have been removed to avoid maintaining competing finance and offer entry points. Use the route-backed tabs inside `/szkoly/{schoolUuid}/finanse`. Finance overview-only UI, including `FinancesChart`, and the monthly income schema live directly under `src/app/(dashboard)/szkoly/[uuid]/finanse` instead of a legacy `(finances)` route group.
