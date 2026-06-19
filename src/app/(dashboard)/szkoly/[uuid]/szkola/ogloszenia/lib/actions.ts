@@ -32,8 +32,6 @@ import {
 import type { Announcement, UpdateAnnouncementInput } from './schemas';
 import type { AnnouncementMutationResult } from './types';
 
-export type { AnnouncementActionResult } from './announcement-actions/types';
-
 const createAnnouncementMutation = createMutationAction<
     CreateAnnouncementInput,
     AnnouncementMutationResult,
@@ -63,17 +61,18 @@ const createAnnouncementMutation = createMutationAction<
     logLabel: 'createAnnouncement',
 });
 
-export const createAnnouncement = async (
+export async function createAnnouncement(
     previousState: AnnouncementActionResult,
     formData: FormData,
-): Promise<AnnouncementActionResult> =>
-    createAnnouncementMutation(previousState, formData);
+): Promise<AnnouncementActionResult> {
+    return createAnnouncementMutation(previousState, formData);
+}
 
-export const updateAnnouncement = async (
+export async function updateAnnouncement(
     schoolUuid: string,
     announcementUuid: string,
     input: UpdateAnnouncementInput,
-): Promise<AnnouncementActionResult> => {
+): Promise<AnnouncementActionResult> {
     const validation = getAnnouncementUpdateInput(
         schoolUuid,
         announcementUuid,
@@ -110,12 +109,12 @@ export const updateAnnouncement = async (
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'updateAnnouncement',
     });
-};
+}
 
-export const deleteAnnouncement = async (
+export async function deleteAnnouncement(
     schoolUuid: string,
     announcementUuid: string,
-): Promise<FormState> => {
+): Promise<FormState> {
     return runMutationAction({
         mutate: () => deleteAnnouncementService(schoolUuid, announcementUuid),
         isSuccess: announcementMutationSucceeded,
@@ -131,4 +130,4 @@ export const deleteAnnouncement = async (
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deleteAnnouncement',
     });
-};
+}
