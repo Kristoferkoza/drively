@@ -5,8 +5,11 @@ import {
     Clock,
     CarFront,
     ClipboardList,
+    CreditCard,
     History,
+    Landmark,
     Star,
+    Tags,
     UserCog,
     UserPlus,
     Users,
@@ -50,6 +53,11 @@ export type SchoolLessonTabKey =
 export type SchoolStudentTabKey = 'active' | 'waitingInstructor';
 export type SchoolStaffTabKey = 'team' | 'requests';
 export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
+export type SchoolFinanceTabKey =
+    | 'overview'
+    | 'payments'
+    | 'settlements'
+    | 'offer';
 
 export interface SchoolAreaDefinition {
     key: SchoolAreaKey;
@@ -110,6 +118,16 @@ export interface SchoolVehicleTabDefinition {
     canAccess: (permissions: WorkPermissions) => boolean;
 }
 
+export interface SchoolFinanceTabDefinition {
+    key: SchoolFinanceTabKey;
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    href: (schoolUuid: string) => string;
+    exact?: boolean;
+    canAccess: (permissions: WorkPermissions) => boolean;
+}
+
 const canAccessStudentOperations = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
     permissions.canManageStudents;
@@ -125,6 +143,13 @@ export const canAccessStaffArea = (permissions: WorkPermissions) =>
 
 export const canAccessVehicleArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'vehicles');
+
+export const canAccessFinanceArea = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'finances');
+
+export const canAccessFinanceOffer = (permissions: WorkPermissions) =>
+    canAccessFinanceArea(permissions) &&
+    canAccessSchoolSection(permissions, 'pricing');
 
 export const canAccessPendingStaffRequests = (
     permissions: WorkPermissions,
@@ -202,8 +227,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         description: 'Wpłaty, rozliczenia, oferta i ceny',
         icon: WalletCards,
         href: (schoolUuid) => schoolRoutes.finances.format({ schoolUuid }),
-        canAccess: (permissions) =>
-            canAccessSchoolSection(permissions, 'finances'),
+        canAccess: canAccessFinanceArea,
     },
     {
         key: 'quality',
@@ -338,6 +362,51 @@ export const schoolVehicleTabDefinitions: SchoolVehicleTabDefinition[] = [
     },
 ];
 
+export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
+    {
+        key: 'overview',
+        value: '',
+        label: 'Przegląd',
+        icon: WalletCards,
+        href: (schoolUuid) => schoolRoutes.finances.format({ schoolUuid }),
+        exact: true,
+        canAccess: canAccessFinanceArea,
+    },
+    {
+        key: 'payments',
+        value: 'platnosci',
+        label: 'Płatności',
+        icon: CreditCard,
+        href: (schoolUuid) =>
+            schoolRoutes.financesTab.format({
+                schoolUuid,
+                tab: 'platnosci',
+            }),
+        canAccess: canAccessFinanceArea,
+    },
+    {
+        key: 'settlements',
+        value: 'rozliczenia',
+        label: 'Rozliczenia',
+        icon: Landmark,
+        href: (schoolUuid) =>
+            schoolRoutes.financesTab.format({
+                schoolUuid,
+                tab: 'rozliczenia',
+            }),
+        canAccess: canAccessFinanceArea,
+    },
+    {
+        key: 'offer',
+        value: 'oferta',
+        label: 'Oferta',
+        icon: Tags,
+        href: (schoolUuid) =>
+            schoolRoutes.financesTab.format({ schoolUuid, tab: 'oferta' }),
+        canAccess: canAccessFinanceOffer,
+    },
+];
+
 export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
     {
         key: 'todo',
@@ -468,6 +537,20 @@ export const getAccessibleVehicleTabs = (
             exact: tab.exact,
         }));
 
+export const getAccessibleFinanceTabs = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+): TabOption[] =>
+    schoolFinanceTabDefinitions
+        .filter((tab) => tab.canAccess(permissions))
+        .map((tab) => ({
+            value: tab.value,
+            label: tab.label,
+            icon: tab.icon,
+            href: tab.href(schoolUuid),
+            exact: tab.exact,
+        }));
+
 export const canAccessOperationTab = (
     permissions: WorkPermissions,
     tab: SchoolOperationTabKey,
@@ -510,6 +593,16 @@ export const canAccessVehicleTab = (
 ): boolean =>
     Boolean(
         schoolVehicleTabDefinitions.find(
+            (definition) => definition.key === tab,
+        )?.canAccess(permissions),
+    );
+
+export const canAccessFinanceTab = (
+    permissions: WorkPermissions,
+    tab: SchoolFinanceTabKey,
+): boolean =>
+    Boolean(
+        schoolFinanceTabDefinitions.find(
             (definition) => definition.key === tab,
         )?.canAccess(permissions),
     );

@@ -29,7 +29,12 @@ export const FinanceSettlementCard = ({
                 size="sm"
                 className="w-full sm:w-fit"
             >
-                <Link href={schoolRoutes.settlements.format({ schoolUuid })}>
+                <Link
+                    href={schoolRoutes.financesTab.format({
+                        schoolUuid,
+                        tab: 'rozliczenia',
+                    })}
+                >
                     <Landmark className="size-4" aria-hidden="true" />
                     Szczegóły rozliczeń
                 </Link>

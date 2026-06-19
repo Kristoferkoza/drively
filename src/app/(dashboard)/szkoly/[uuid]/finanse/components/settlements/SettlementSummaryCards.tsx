@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { FinanceSettlement } from '../../finanse/lib/schemas';
+import type { FinanceSettlement } from '../../lib/schemas';
 
 interface SettlementSummaryCardsProps {
     settlement: FinanceSettlement;

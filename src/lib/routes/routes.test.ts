@@ -73,8 +73,11 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/pojazdy/serwis',
         );
         assert.equal(
-            schoolRoutes.settlements.format({ schoolUuid: 'school-uuid' }),
-            '/szkoly/school-uuid/rozliczenia',
+            schoolRoutes.financesTab.format({
+                schoolUuid: 'school-uuid',
+                tab: 'platnosci',
+            }),
+            '/szkoly/school-uuid/finanse/platnosci',
         );
         assert.equal(
             schoolRoutes.services.format({ schoolUuid: 'school-uuid' }),

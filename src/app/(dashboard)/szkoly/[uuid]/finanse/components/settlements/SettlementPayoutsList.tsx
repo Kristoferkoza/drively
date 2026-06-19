@@ -4,11 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { FinancePayout } from '../../finanse/lib/schemas';
+import type { FinancePayout } from '../../lib/schemas';
 import {
     getFinancePayoutStatusLabel,
     getFinancePayoutStatusVariant,
-} from '../../finanse/lib/settlement-labels';
+} from '../../lib/settlement-labels';
 
 interface SettlementPayoutsListProps {
     payouts: FinancePayout[];

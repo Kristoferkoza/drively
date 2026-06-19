@@ -21,7 +21,7 @@ Wdrożony frontend obejmuje:
 9. zakładkę `/profil/platnosci` z historią płatności, aktywnymi dostępami, źródłem nadania uprawnień i subskrypcjami,
 10. mockowe anulowanie odnowienia subskrypcji z panelu profilu i prezentację subskrypcji wygasłych po końcu opłaconego okresu,
 11. panel finansów szkoły z agregatem konta rozliczeniowego szkoły: kwota oczekująca, zaplanowane wypłaty, ostatnia wypłata, prowizja Drively i koszt obsługi płatności,
-12. stronę `/szkoly/[uuid]/rozliczenia` z historią wypłat i transakcjami rozliczeniowymi,
+12. stronę `/szkoly/[uuid]/finanse/rozliczenia` z historią wypłat i transakcjami rozliczeniowymi,
 13. dedykowaną stronę `/platnosci/cennik` z przyjaznym cennikiem dla planów teorii i Drively Premium,
 14. wspólny komponent `PaymentCheckoutButton` używany przez pojedyncze płatne materiały, samodzielne usługi szkoły oraz wspólne helpery checkoutu używane przez selektor planów teorii/Premium,
 15. pojedynczy checkbox zgód checkoutu dla zaznaczonego planu subskrypcji, materiału cyfrowego albo usługi szkoły,

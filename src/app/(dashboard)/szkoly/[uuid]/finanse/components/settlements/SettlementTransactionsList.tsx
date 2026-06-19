@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
-import type { FinanceSettlementTransaction } from '../../finanse/lib/schemas';
+import type { FinanceSettlementTransaction } from '../../lib/schemas';
 
 interface SettlementTransactionsListProps {
     transactions: FinanceSettlementTransaction[];

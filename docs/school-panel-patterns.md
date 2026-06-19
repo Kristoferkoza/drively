@@ -27,7 +27,7 @@ Dashboard cards under route-group folders such as `(announcement)`, `(reviews)` 
 
 ## Finance and settlement copy
 
-Finance and settlement views should use business-facing labels for schools. Prefer `wypłaty`, `koszt obsługi płatności`, `konto rozliczeniowe` and `środki szkoły` over implementation-oriented wording such as provider payouts or operator internals. Shared settlement status labels live in `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts` and are reused by both the finance overview and `/szkoly/[uuid]/rozliczenia`.
+Finance and settlement views should use business-facing labels for schools. Prefer `wypłaty`, `koszt obsługi płatności`, `konto rozliczeniowe` and `środki szkoły` over implementation-oriented wording such as provider payouts or operator internals. Shared settlement status labels live in `src/app/(dashboard)/szkoly/[uuid]/finanse/lib/settlement-labels.ts` and are reused by both the finance overview and `/szkoly/[uuid]/finanse/rozliczenia`.
 
 ## School services catalog
 
