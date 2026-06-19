@@ -1,7 +1,10 @@
 import type { FieldArrayWithId, UseFormReturn } from 'react-hook-form';
 
 import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
-import { AvailabilityDateExceptionRow } from './AvailabilityDateExceptionRow';
+import {
+    AvailabilityDateExceptionRow,
+    type AvailabilityDateExceptionRowLabels,
+} from './AvailabilityDateExceptionRow';
 
 interface AvailabilityDateExceptionsListProps {
     form: UseFormReturn<AvailabilityDateExceptionsFormInput>;
@@ -11,6 +14,7 @@ interface AvailabilityDateExceptionsListProps {
         'id'
     >[];
     emptyMessage: string;
+    rowLabels: AvailabilityDateExceptionRowLabels;
     onRemove: (index: number) => void;
 }
 
@@ -18,6 +22,7 @@ export const AvailabilityDateExceptionsList = ({
     form,
     fields,
     emptyMessage,
+    rowLabels,
     onRemove,
 }: AvailabilityDateExceptionsListProps) => (
     <div className="space-y-3">
@@ -32,6 +37,7 @@ export const AvailabilityDateExceptionsList = ({
                 key={field.id}
                 form={form}
                 index={index}
+                labels={rowLabels}
                 onRemove={onRemove}
             />
         ))}

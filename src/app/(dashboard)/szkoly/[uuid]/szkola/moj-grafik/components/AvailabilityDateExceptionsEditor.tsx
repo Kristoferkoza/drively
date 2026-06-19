@@ -16,10 +16,13 @@ import {
     availabilityDateExceptionsFormSchema,
     type AvailabilityDateExceptionsFormInput,
 } from '../../../lib/availability-schemas';
-import { AvailabilityDateExceptionsActions } from './date-exceptions/AvailabilityDateExceptionsActions';
-import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
 import {
-    createEmptyException,
+    AvailabilityDateExceptionsActions,
+    type AvailabilityDateExceptionPreset,
+} from './date-exceptions/AvailabilityDateExceptionsActions';
+import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
+import type { AvailabilityDateExceptionRowLabels } from './date-exceptions/AvailabilityDateExceptionRow';
+import {
     normalizeDateException,
     sortDateExceptions,
 } from './date-exceptions/dateExceptionHelpers';
@@ -29,6 +32,26 @@ type AvailabilityAction = (
     formData: FormData,
 ) => Promise<FormState>;
 
+const defaultRowLabels: AvailabilityDateExceptionRowLabels = {
+    date: 'Data',
+    from: 'Od',
+    to: 'Do',
+    type: 'Typ',
+    unavailable: 'Niedostępność',
+    available: 'Dodatkowa dostępność',
+    note: 'Notatka',
+    notePlaceholder:
+        'Np. urlop instruktora, zamknięcie szkoły, dodatkowy dyżur',
+    removeAriaLabel: 'Usuń wyjątek dostępności',
+};
+
+const defaultAddPresets: AvailabilityDateExceptionPreset[] = [
+    {
+        label: 'Dodaj wyjątek',
+        preset: 'empty',
+    },
+];
+
 interface AvailabilityDateExceptionsEditorProps {
     schoolUuid: string;
     title: string;
@@ -36,6 +59,9 @@ interface AvailabilityDateExceptionsEditorProps {
     emptyMessage: string;
     exceptions: AvailabilityDateException[];
     action: AvailabilityAction;
+    addPresets?: AvailabilityDateExceptionPreset[];
+    rowLabels?: AvailabilityDateExceptionRowLabels;
+    saveButtonLabel?: string;
 }
 
 export const AvailabilityDateExceptionsEditor = ({
@@ -45,6 +71,9 @@ export const AvailabilityDateExceptionsEditor = ({
     emptyMessage,
     exceptions,
     action,
+    addPresets = defaultAddPresets,
+    rowLabels = defaultRowLabels,
+    saveButtonLabel = 'Zapisz wyjątki',
 }: AvailabilityDateExceptionsEditorProps) => {
     const defaultFormValues = useMemo<AvailabilityDateExceptionsFormInput>(
         () => ({
@@ -94,13 +123,15 @@ export const AvailabilityDateExceptionsEditor = ({
                             form={form}
                             fields={fields}
                             emptyMessage={emptyMessage}
+                            rowLabels={rowLabels}
                             onRemove={remove}
                         />
 
                         <AvailabilityDateExceptionsActions
                             pending={pending}
                             onAppend={append}
-                            createRow={createEmptyException}
+                            addPresets={addPresets}
+                            saveButtonLabel={saveButtonLabel}
                         />
                     </form>
                 </Form>

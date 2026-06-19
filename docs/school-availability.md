@@ -44,11 +44,11 @@ The same endpoint accepts partial updates. The weekly form sends only `weeklyAva
 
 ## Date exceptions and leave
 
-`AvailabilityDateExceptionsEditor` edits one-off date slots and acts as a form shell. Instructor exceptions live in the `Urlopy` tab, while school-wide exceptions live in `Godziny pracy`.
+`AvailabilityDateExceptionsEditor` edits one-off date slots and acts as a form shell. Instructor exceptions live in the `Urlopy` tab, while school-wide exceptions live in `Godziny pracy`. The instructor tab uses business labels and presets for `Dodaj urlop całodniowy`, `Dodaj niedostępność godzinową` and `Dodaj dodatkowy termin pracy`, while the school-wide tab keeps the generic exception copy for closures and extra school availability.
 
 - `isAvailable=false` marks an unavailable range, such as instructor leave or school closure,
 - `isAvailable=true` marks an additional available range, such as a weekend duty outside the weekly schedule,
-- `00:00-23:59` is used for full-day leave or closure.
+- `00:00-23:59` is used for full-day leave or closure; the instructor leave row has a shortcut that fills these hours and marks the row as unavailable.
 
 Date exceptions are submitted as a full replacement list for the selected owner. Removing a row from the form removes that exception on save. Keep future row-level UI changes in `date-exceptions/AvailabilityDateExceptionRow.tsx` instead of growing the editor shell again.
 
