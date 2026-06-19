@@ -7,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { AvailabilityDateExceptionsEditor } from '../../dostepnosc/components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from '../../dostepnosc/components/AvailabilityWeeklyEditor';
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { getSchoolAvailability } from '../../lib/api';
+import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import { getSchoolAvailability } from '../../../lib/api';
 import {
     updateSchoolAvailabilityAction,
     updateSchoolAvailabilityDateExceptionsAction,
-} from '../../lib/availability-actions';
+} from '../../../lib/availability-actions';
 
 export default async function SchoolAvailabilityPage({
     params,

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { getSchoolAccessOrRedirect } from '../lib/access';
+import { getSchoolAccessOrRedirect } from '../../lib/access';
 import { getSchoolSettingsTabOptions } from './lib/constants';
 
 export async function GET(

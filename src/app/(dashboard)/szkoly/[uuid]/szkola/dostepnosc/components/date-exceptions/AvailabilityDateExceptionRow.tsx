@@ -10,7 +10,7 @@ import {
 import { TimeInput } from '@/components/inputs/TimeInput';
 import { Button } from '@/components/ui/button';
 
-import type { AvailabilityDateExceptionsFormInput } from '../../../lib/availability-schemas';
+import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
 
 interface AvailabilityDateExceptionRowProps {
     form: UseFormReturn<AvailabilityDateExceptionsFormInput>;

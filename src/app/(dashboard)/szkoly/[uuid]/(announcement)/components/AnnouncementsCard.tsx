@@ -1,5 +1,7 @@
 import { Megaphone } from 'lucide-react';
 
+import { schoolRoutes } from '@/lib/routes';
+
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { AnnouncementsPreview } from '../lib/schemas';
 import { sortPinnedThenNewest } from '../lib/utils';
@@ -23,7 +25,7 @@ export const AnnouncementsCard = ({
         <DashboardCardWrapper
             title="Ogłoszenia"
             schoolUuid={schoolUuid}
-            href="ogloszenia"
+            href={schoolRoutes.announcements.format({ schoolUuid })}
             icon={Megaphone}
             iconColor="red"
             contentClassName="px-4 pt-2"

@@ -15,7 +15,7 @@ import type { FormState } from '@/types/formState';
 import {
     availabilityDateExceptionsFormSchema,
     type AvailabilityDateExceptionsFormInput,
-} from '../../lib/availability-schemas';
+} from '../../../lib/availability-schemas';
 import { AvailabilityDateExceptionsActions } from './date-exceptions/AvailabilityDateExceptionsActions';
 import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
 import {

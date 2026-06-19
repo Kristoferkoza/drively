@@ -1,6 +1,6 @@
 import type { FieldArrayWithId, UseFormReturn } from 'react-hook-form';
 
-import type { AvailabilityDateExceptionsFormInput } from '../../../lib/availability-schemas';
+import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
 import { AvailabilityDateExceptionRow } from './AvailabilityDateExceptionRow';
 
 interface AvailabilityDateExceptionsListProps {

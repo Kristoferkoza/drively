@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import { getSchoolAccessOrNotFound } from '../../../lib/access';
 import { SchoolOrganizationSettingsForm } from '../components/SchoolOrganizationSettingsForm';
 import { getSchoolSettings } from '../lib/api';
 

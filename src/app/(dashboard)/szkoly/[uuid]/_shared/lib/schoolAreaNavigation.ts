@@ -8,8 +8,10 @@ import {
     CreditCard,
     History,
     Landmark,
+    Megaphone,
     MessageSquareText,
     Percent,
+    Settings,
     Star,
     Tags,
     UserCog,
@@ -37,6 +39,12 @@ export type SchoolAreaKey =
     | 'vehicles'
     | 'finances'
     | 'quality';
+
+export type SchoolProfileTabKey =
+    | 'overview'
+    | 'announcements'
+    | 'availability'
+    | 'settings';
 
 export type SchoolOperationTabKey =
     | 'todo'
@@ -68,6 +76,16 @@ export interface SchoolAreaDefinition {
     description: string;
     icon: LucideIcon;
     href: (schoolUuid: string) => string;
+    canAccess: (permissions: WorkPermissions) => boolean;
+}
+
+export interface SchoolProfileTabDefinition {
+    key: SchoolProfileTabKey;
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    href: (schoolUuid: string) => string;
+    exact?: boolean;
     canAccess: (permissions: WorkPermissions) => boolean;
 }
 
@@ -145,6 +163,16 @@ const canAccessStudentOperations = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
     permissions.canManageStudents;
 
+export const canAccessSchoolProfileArea = () => true;
+
+export const canAccessSchoolSettings = (permissions: WorkPermissions) =>
+    permissions.canViewSchoolSettings ||
+    permissions.canEditSchoolSettings ||
+    permissions.canManageAvailability;
+
+export const canAccessMyAvailability = (permissions: WorkPermissions) =>
+    permissions.canTeachLessons || permissions.canManageAvailability;
+
 export const canAccessStudentArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students');
 
@@ -193,7 +221,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         description: 'Profil, ogłoszenia i ustawienia organizacyjne',
         icon: Building2,
         href: (schoolUuid) => schoolRoutes.school.format({ schoolUuid }),
-        canAccess: () => true,
+        canAccess: canAccessSchoolProfileArea,
     },
     {
         key: 'operations',
@@ -250,6 +278,43 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         icon: Star,
         href: (schoolUuid) => schoolRoutes.reviews.format({ schoolUuid }),
         canAccess: canAccessQualityArea,
+    },
+];
+
+export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
+    {
+        key: 'overview',
+        value: '',
+        label: 'Przegląd',
+        icon: Building2,
+        href: (schoolUuid) => schoolRoutes.school.format({ schoolUuid }),
+        exact: true,
+        canAccess: canAccessSchoolProfileArea,
+    },
+    {
+        key: 'announcements',
+        value: 'ogloszenia',
+        label: 'Ogłoszenia',
+        icon: Megaphone,
+        href: (schoolUuid) =>
+            schoolRoutes.announcements.format({ schoolUuid }),
+        canAccess: canAccessSchoolProfileArea,
+    },
+    {
+        key: 'availability',
+        value: 'dostepnosc',
+        label: 'Mój grafik',
+        icon: Clock,
+        href: (schoolUuid) => schoolRoutes.availability.format({ schoolUuid }),
+        canAccess: canAccessMyAvailability,
+    },
+    {
+        key: 'settings',
+        value: 'ustawienia',
+        label: 'Ustawienia',
+        icon: Settings,
+        href: (schoolUuid) => schoolRoutes.settings.format({ schoolUuid }),
+        canAccess: canAccessSchoolSettings,
     },
 ];
 
@@ -509,6 +574,20 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
 
 export const getAccessibleSchoolAreas = (permissions: WorkPermissions) =>
     schoolAreaDefinitions.filter((area) => area.canAccess(permissions));
+
+export const getAccessibleSchoolProfileTabs = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+): TabOption[] =>
+    schoolProfileTabDefinitions
+        .filter((tab) => tab.canAccess(permissions))
+        .map((tab) => ({
+            value: tab.value,
+            label: tab.label,
+            icon: tab.icon,
+            href: tab.href(schoolUuid),
+            exact: tab.exact,
+        }));
 
 export const getAccessibleOperationTabs = (
     schoolUuid: string,

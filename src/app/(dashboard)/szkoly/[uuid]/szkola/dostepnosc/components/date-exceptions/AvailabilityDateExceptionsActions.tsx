@@ -4,7 +4,7 @@ import type { UseFieldArrayAppend } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-import type { AvailabilityDateExceptionsFormInput } from '../../../lib/availability-schemas';
+import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
 import type { EditableAvailabilityDateException } from './dateExceptionHelpers';
 
 interface AvailabilityDateExceptionsActionsProps {

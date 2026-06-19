@@ -3,7 +3,7 @@
 School settings live under:
 
 ```text
-/szkoly/[uuid]/ustawienia
+/szkoly/[uuid]/szkola/ustawienia
 ```
 
 The settings area is available to staff memberships with the `schoolSettingsView` permission group. The `Godziny pracy` tab is also available to memberships with the `schoolAvailabilityManage` permission group, because availability has its own permission model. Data, organization and preferences forms become read-only when the user can view settings but does not have `canEditSchoolSettings`.
@@ -15,7 +15,7 @@ The settings area is available to staff memberships with the `schoolSettingsView
 Route:
 
 ```text
-/szkoly/[uuid]/ustawienia/dane
+/szkoly/[uuid]/szkola/ustawienia/dane
 ```
 
 Backed by:
@@ -43,7 +43,7 @@ This tab edits the `data` section of the settings payload:
 Route:
 
 ```text
-/szkoly/[uuid]/ustawienia/dostepnosc
+/szkoly/[uuid]/szkola/ustawienia/dostepnosc
 ```
 
 Backed by the existing availability endpoint:
@@ -59,7 +59,7 @@ This tab stays separate from the settings endpoint because availability has its 
 Route:
 
 ```text
-/szkoly/[uuid]/ustawienia/organizacja
+/szkoly/[uuid]/szkola/ustawienia/organizacja
 ```
 
 Backed by the `organization` section of the settings payload.
@@ -85,7 +85,7 @@ The counter tiles link to the related school panel modules.
 Route:
 
 ```text
-/szkoly/[uuid]/ustawienia/preferencje
+/szkoly/[uuid]/szkola/ustawienia/preferencje
 ```
 
 Backed by the `preferences` section of the settings payload.
@@ -107,12 +107,12 @@ Current editable preference:
 
 ## Important files
 
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/SchoolSettingsTabs.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/api.ts`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/actions.ts`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/lib/schemas.ts`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolDataSettingsForm.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/school-data-settings/*`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/school-organization-settings/*`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/SchoolSettingsTabs.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/lib/api.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/lib/actions.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/lib/schemas.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/SchoolDataSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/school-data-settings/*`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/school-organization-settings/*`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/SchoolPreferencesSettingsForm.tsx`

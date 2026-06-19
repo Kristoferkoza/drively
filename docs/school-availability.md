@@ -7,13 +7,13 @@ Availability pages manage the real working calendar used when staff schedule dri
 Instructor self-service page:
 
 ```text
-/szkoly/[uuid]/dostepnosc
+/szkoly/[uuid]/szkola/dostepnosc
 ```
 
 School-wide settings tab:
 
 ```text
-/szkoly/[uuid]/ustawienia/dostepnosc
+/szkoly/[uuid]/szkola/ustawienia/dostepnosc
 ```
 
 ## Backend endpoints
@@ -52,11 +52,11 @@ The backend rejects availability changes that would invalidate future scheduled 
 
 ## Important files
 
-- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/page.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/ustawienia/dostepnosc/page.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/dostepnosc/components/date-exceptions/*`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/dostepnosc/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/components/date-exceptions/*`
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-actions.ts` - action exports for instructor and school availability.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-payload.ts` - `FormData` parsing, Zod validation and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-action-factory.ts` - shared PATCH action factory.

@@ -211,9 +211,13 @@ export const DashboardCardWrapper = ({
 
     if (!href) return inner;
 
+    const resolvedHref = href.startsWith('/')
+        ? href
+        : schoolRoutes.section.format({ schoolUuid, section: href });
+
     return (
         <Link
-            href={schoolRoutes.section.format({ schoolUuid, section: href })}
+            href={resolvedHref}
             className="group focus-ring block rounded-2xl"
             aria-label={`${title} - przejdź do szczegółów`}
         >

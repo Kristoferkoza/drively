@@ -25,7 +25,7 @@ import { safeGet } from '@/utils/safeGet';
 import {
     availabilityWeeklyFormSchema,
     type AvailabilityWeeklyFormInput,
-} from '../../lib/availability-schemas';
+} from '../../../lib/availability-schemas';
 
 type AvailabilityAction = (
     state: FormState,

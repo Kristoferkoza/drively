@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { SchoolDataSettingsForm } from '../components/SchoolDataSettingsForm';
+import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import { SchoolPreferencesSettingsForm } from '../components/SchoolPreferencesSettingsForm';
 import { getSchoolSettings } from '../lib/api';
 
-export default async function SchoolDataPage({
+export default async function SchoolPreferencesPage({
     params,
 }: {
     params: Promise<{ uuid: string }>;
@@ -17,9 +17,9 @@ export default async function SchoolDataPage({
     if (!settings) notFound();
 
     return (
-        <SchoolDataSettingsForm
+        <SchoolPreferencesSettingsForm
             schoolUuid={uuid}
-            settings={settings.data}
+            preferences={settings.preferences}
             canEdit={access.canEditSchoolSettings}
         />
     );
