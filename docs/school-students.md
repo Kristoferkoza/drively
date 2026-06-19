@@ -304,7 +304,7 @@ Keep write actions in the owning modules and revalidate the student details page
 
 ## Kolejka preferowanego instruktora
 
-Widok `/szkoly/{schoolUuid}/kursanci/instruktorzy/{instructorUuid}/kolejka` pokazuje kursantów oczekujących na konkretnego preferowanego instruktora. Jest dostępny z ogólnej kolejki do instruktora oraz z zakładki `Instruktor` na karcie kursanta, jeśli kursant wskazał preferencję i nadal nie ma faktycznie przypisanego instruktora. Widok używa wspólnych metryk, tabeli i paginacji z kolejką ogólną.
+Widok `/szkoly/{schoolUuid}/kursanci/oczekujacy/instruktorzy/{instructorUuid}` pokazuje kursantów oczekujących na konkretnego preferowanego instruktora. Jest dostępny z ogólnej kolejki do instruktora oraz z zakładki `Instruktor` na karcie kursanta, jeśli kursant wskazał preferencję i nadal nie ma faktycznie przypisanego instruktora. Widok działa wewnątrz obszaru `Kursanci`, używa tych samych zakładek, wspólnych metryk, tabeli oraz paginacji co kolejka ogólna, ale pobiera dane z endpointu preferowanego instruktora i pokazuje kontekst wybranego instruktora nad tabelą.
 
 ## Tematy jazd na karcie kursanta
 

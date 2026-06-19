@@ -33,7 +33,7 @@ export const schoolRoutes = {
         '/szkoly/{schoolUuid}/kursanci/oczekujacy',
     ),
     preferredInstructorQueue: routePath(
-        '/szkoly/{schoolUuid}/kursanci/instruktorzy/{instructorUuid}/kolejka',
+        '/szkoly/{schoolUuid}/kursanci/oczekujacy/instruktorzy/{instructorUuid}',
     ),
     student: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}'),
     studentTab: routePath('/szkoly/{schoolUuid}/kursanci/{courseUuid}/{tab}'),

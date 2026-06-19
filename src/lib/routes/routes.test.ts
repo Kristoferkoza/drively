@@ -89,7 +89,7 @@ describe('application route builders', () => {
                 schoolUuid: 'school-uuid',
                 instructorUuid: 'instructor uuid',
             }),
-            '/szkoly/school-uuid/kursanci/instruktorzy/instructor%20uuid/kolejka',
+            '/szkoly/school-uuid/kursanci/oczekujacy/instruktorzy/instructor%20uuid',
         );
         assert.equal(
             schoolRoutes.staffRequests.format({ schoolUuid: 'school-uuid' }),
