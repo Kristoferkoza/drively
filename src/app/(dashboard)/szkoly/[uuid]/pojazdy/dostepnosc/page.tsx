@@ -20,7 +20,9 @@ export default async function VehicleAvailabilityPage({
         getLicenseCategories(),
     ]);
 
-    if (!canAccessVehicleTab(access.schoolDetails.permissions, 'availability')) {
+    if (
+        !canAccessVehicleTab(access.schoolDetails.permissions, 'availability')
+    ) {
         notFound();
     }
 

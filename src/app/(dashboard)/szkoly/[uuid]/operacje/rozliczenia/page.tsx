@@ -16,7 +16,9 @@ export default async function SchoolOperationsSettlementsPage({
         getSchoolDashboard(uuid),
     ]);
 
-    if (!canAccessOperationTab(schoolDetails.permissions, 'lessonSettlements')) {
+    if (
+        !canAccessOperationTab(schoolDetails.permissions, 'lessonSettlements')
+    ) {
         notFound();
     }
     if (!dashboard) notFound();

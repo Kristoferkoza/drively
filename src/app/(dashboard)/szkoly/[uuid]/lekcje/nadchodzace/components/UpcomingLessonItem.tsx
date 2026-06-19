@@ -44,10 +44,10 @@ const LessonActionsPopover = ({
         lesson.canReschedule &&
         Boolean(schedulingOptions);
     const canCancel = lesson.status === 'scheduled' && lesson.canCancel;
-    const canMarkNoShow =
-        lesson.status === 'scheduled' && lesson.canMarkNoShow;
+    const canMarkNoShow = lesson.status === 'scheduled' && lesson.canMarkNoShow;
     const canComplete = lesson.status === 'scheduled' && lesson.canComplete;
-    const hasActions = canReschedule || canCancel || canMarkNoShow || canComplete;
+    const hasActions =
+        canReschedule || canCancel || canMarkNoShow || canComplete;
 
     if (!hasActions) return null;
 
@@ -126,7 +126,7 @@ export const UpcomingLessonItem = ({
                     <IconText
                         icon={Car}
                         size="xs"
-                        className="min-w-0 max-w-full"
+                        className="max-w-full min-w-0"
                         textClassName="truncate text-[11px]"
                         childrenAsText
                     >
@@ -135,7 +135,7 @@ export const UpcomingLessonItem = ({
                     <IconText
                         icon={User}
                         size="xs"
-                        className="min-w-0 max-w-full"
+                        className="max-w-full min-w-0"
                         textClassName="truncate text-[11px]"
                         childrenAsText
                     >
@@ -144,7 +144,7 @@ export const UpcomingLessonItem = ({
                     <IconText
                         icon={BookOpen}
                         size="xs"
-                        className="min-w-0 max-w-full"
+                        className="max-w-full min-w-0"
                         textClassName="truncate text-[11px]"
                         childrenAsText
                     >
@@ -154,7 +154,7 @@ export const UpcomingLessonItem = ({
                         <IconText
                             icon={MapPin}
                             size="xs"
-                            className="min-w-0 max-w-full"
+                            className="max-w-full min-w-0"
                             textClassName="truncate text-[11px]"
                             childrenAsText
                         >
@@ -165,7 +165,7 @@ export const UpcomingLessonItem = ({
                         <IconText
                             icon={PackageCheck}
                             size="xs"
-                            className="min-w-0 max-w-full"
+                            className="max-w-full min-w-0"
                             textClassName="truncate text-[11px]"
                             childrenAsText
                         >

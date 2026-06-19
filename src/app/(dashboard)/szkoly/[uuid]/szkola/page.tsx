@@ -7,8 +7,8 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 
 import { AnnouncementsCard } from '../(announcement)/components/AnnouncementsCard';
-import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { MyAvailabilityCard } from '../(my-availability)/components/MyAvailabilityCard';
+import { SchoolInfoCard } from '../(school-info)/components/SchoolInfoCard';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolDashboard } from '../lib/api';
 

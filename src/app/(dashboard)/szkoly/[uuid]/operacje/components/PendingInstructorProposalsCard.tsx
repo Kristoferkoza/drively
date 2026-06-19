@@ -15,8 +15,8 @@ import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { PendingInstructorProposal } from '../../(students)/lib/schemas';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 const PENDING_PROPOSALS_LIMIT = 4;
 const EMPTY_DESCRIPTION =
@@ -104,7 +104,9 @@ export const PendingInstructorProposalsCard = ({
                                                 className="truncate"
                                             >
                                                 Obecnie:{' '}
-                                                {proposal.previousAssignedInstructorName}
+                                                {
+                                                    proposal.previousAssignedInstructorName
+                                                }
                                             </IconText>
                                         )}
 

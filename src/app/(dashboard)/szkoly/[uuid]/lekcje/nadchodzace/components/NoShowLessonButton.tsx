@@ -60,7 +60,12 @@ export const NoShowLessonButton = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant="outline" size="xs" className={triggerClassName}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className={triggerClassName}
+                >
                     <UserX className="size-4" />
                     Nieobecność
                 </Button>

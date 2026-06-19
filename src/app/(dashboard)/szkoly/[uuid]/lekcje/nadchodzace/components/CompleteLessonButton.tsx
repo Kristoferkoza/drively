@@ -62,7 +62,12 @@ export const CompleteLessonButton = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant="success" size="xs" className={triggerClassName}>
+                <Button
+                    type="button"
+                    variant="success"
+                    size="xs"
+                    className={triggerClassName}
+                >
                     <Check className="size-4" />
                     Zakończ
                 </Button>

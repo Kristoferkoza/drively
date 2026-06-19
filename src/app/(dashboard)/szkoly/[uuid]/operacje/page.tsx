@@ -20,6 +20,9 @@ export default async function SchoolOperationsPage({
     if (!dashboard) notFound();
 
     return (
-        <OperationsOverview schoolDetails={schoolDetails} dashboard={dashboard} />
+        <OperationsOverview
+            schoolDetails={schoolDetails}
+            dashboard={dashboard}
+        />
     );
 }

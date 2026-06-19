@@ -43,8 +43,8 @@ export const FinanceOfferPanel = ({ schoolUuid }: FinanceOfferPanelProps) => (
         <div className="space-y-1">
             <h2 className="text-xl font-bold">Oferta i sprzedaż</h2>
             <p className="text-muted-foreground text-sm">
-                Zarządzaj tym, co szkoła sprzedaje kursantom: kursami,
-                dodatkami i zamówieniami usług.
+                Zarządzaj tym, co szkoła sprzedaje kursantom: kursami, dodatkami
+                i zamówieniami usług.
             </p>
         </div>
 

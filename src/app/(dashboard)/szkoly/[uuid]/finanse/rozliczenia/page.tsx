@@ -64,7 +64,8 @@ export default async function FinanceSettlementsPage({
                             </span>{' '}
                             · onboarding:{' '}
                             <span className="text-foreground font-bold">
-                                {settlement.summary.onboardingStatus || 'ACTIVE'}
+                                {settlement.summary.onboardingStatus ||
+                                    'ACTIVE'}
                             </span>
                         </p>
                     </CardContent>
@@ -73,13 +74,13 @@ export default async function FinanceSettlementsPage({
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                     <SettlementPayoutsList
                         payouts={settlement.providerPayouts}
-                        payoutsTotalCount={
-                            settlement.providerPayoutsTotalCount
-                        }
+                        payoutsTotalCount={settlement.providerPayoutsTotalCount}
                     />
                     <SettlementTransactionsList
                         transactions={settlement.transactions}
-                        transactionsTotalCount={settlement.transactionsTotalCount}
+                        transactionsTotalCount={
+                            settlement.transactionsTotalCount
+                        }
                     />
                 </div>
             </div>

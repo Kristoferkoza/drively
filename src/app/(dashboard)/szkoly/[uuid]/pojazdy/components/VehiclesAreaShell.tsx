@@ -38,7 +38,10 @@ export const VehiclesAreaShell = ({
             backLinkText="Wróć do centrum szkoły"
         >
             {canManageVehicles ? (
-                <VehicleDialog schoolUuid={schoolUuid} categories={categories} />
+                <VehicleDialog
+                    schoolUuid={schoolUuid}
+                    categories={categories}
+                />
             ) : null}
         </DashboardHeader>
 

@@ -60,7 +60,9 @@ export const LessonScheduleResourceFields = ({
                     control={form.control}
                     name="instructorUuid"
                     label="Instruktor"
-                    options={getLessonInstructorSelectOptions(instructorOptions)}
+                    options={getLessonInstructorSelectOptions(
+                        instructorOptions,
+                    )}
                     placeholder={`Brak instruktora dla kat. ${selectedCategory}`}
                     disabled={!hasMatchingInstructor}
                     showClearOption={false}

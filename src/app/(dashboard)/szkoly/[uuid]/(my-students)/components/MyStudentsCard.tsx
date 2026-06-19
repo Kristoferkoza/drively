@@ -11,8 +11,8 @@ import { Progress } from '@/components/ui/progress';
 import { formatDateTime } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 
-import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { InstructorDashboardStudent } from '../../(students)/lib/schemas';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 const MY_STUDENTS_LIMIT = 4;
 
@@ -73,10 +73,13 @@ export const MyStudentsCard = ({
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0 space-y-1">
                                             <Link
-                                                href={schoolRoutes.student.format({
-                                                    schoolUuid,
-                                                    courseUuid: student.uuid,
-                                                })}
+                                                href={schoolRoutes.student.format(
+                                                    {
+                                                        schoolUuid,
+                                                        courseUuid:
+                                                            student.uuid,
+                                                    },
+                                                )}
                                                 className="hover:text-primary block truncate text-sm font-bold transition-colors"
                                             >
                                                 {student.fullName}

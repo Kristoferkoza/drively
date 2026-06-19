@@ -2,9 +2,9 @@ import {
     BookOpenCheck,
     Building2,
     CalendarDays,
-    Clock,
     CarFront,
     ClipboardList,
+    Clock,
     CreditCard,
     History,
     Landmark,
@@ -167,13 +167,11 @@ export const canAccessFinanceOffer = (permissions: WorkPermissions) =>
     canAccessFinanceArea(permissions) &&
     canAccessSchoolSection(permissions, 'pricing');
 
-export const canAccessPendingStaffRequests = (
-    permissions: WorkPermissions,
-) => permissions.canManageStaff || permissions.canManageStaffPermissions;
+export const canAccessPendingStaffRequests = (permissions: WorkPermissions) =>
+    permissions.canManageStaff || permissions.canManageStaffPermissions;
 
-export const canAccessWaitingInstructorQueue = (
-    permissions: WorkPermissions,
-) => canAccessStudentArea(permissions) && permissions.canManageStudents;
+export const canAccessWaitingInstructorQueue = (permissions: WorkPermissions) =>
+    canAccessStudentArea(permissions) && permissions.canManageStudents;
 
 export const canAccessFirstLessonPlanning = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
@@ -422,7 +420,6 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
     },
 ];
 
-
 export const schoolQualityTabDefinitions: SchoolQualityTabDefinition[] = [
     {
         key: 'reviews',
@@ -616,7 +613,8 @@ export const canAccessOperationTab = (
     tab: SchoolOperationTabKey,
 ): boolean =>
     Boolean(
-        schoolOperationTabDefinitions.find((definition) => definition.key === tab)
+        schoolOperationTabDefinitions
+            .find((definition) => definition.key === tab)
             ?.canAccess(permissions),
     );
 
@@ -625,7 +623,8 @@ export const canAccessLessonTab = (
     tab: SchoolLessonTabKey,
 ): boolean =>
     Boolean(
-        schoolLessonTabDefinitions.find((definition) => definition.key === tab)
+        schoolLessonTabDefinitions
+            .find((definition) => definition.key === tab)
             ?.canAccess(permissions),
     );
 
@@ -634,7 +633,8 @@ export const canAccessStudentTab = (
     tab: SchoolStudentTabKey,
 ): boolean =>
     Boolean(
-        schoolStudentTabDefinitions.find((definition) => definition.key === tab)
+        schoolStudentTabDefinitions
+            .find((definition) => definition.key === tab)
             ?.canAccess(permissions),
     );
 
@@ -643,7 +643,8 @@ export const canAccessStaffTab = (
     tab: SchoolStaffTabKey,
 ): boolean =>
     Boolean(
-        schoolStaffTabDefinitions.find((definition) => definition.key === tab)
+        schoolStaffTabDefinitions
+            .find((definition) => definition.key === tab)
             ?.canAccess(permissions),
     );
 
@@ -652,9 +653,9 @@ export const canAccessVehicleTab = (
     tab: SchoolVehicleTabKey,
 ): boolean =>
     Boolean(
-        schoolVehicleTabDefinitions.find(
-            (definition) => definition.key === tab,
-        )?.canAccess(permissions),
+        schoolVehicleTabDefinitions
+            .find((definition) => definition.key === tab)
+            ?.canAccess(permissions),
     );
 
 export const canAccessFinanceTab = (
@@ -662,9 +663,9 @@ export const canAccessFinanceTab = (
     tab: SchoolFinanceTabKey,
 ): boolean =>
     Boolean(
-        schoolFinanceTabDefinitions.find(
-            (definition) => definition.key === tab,
-        )?.canAccess(permissions),
+        schoolFinanceTabDefinitions
+            .find((definition) => definition.key === tab)
+            ?.canAccess(permissions),
     );
 
 export const canAccessQualityTab = (
@@ -672,7 +673,7 @@ export const canAccessQualityTab = (
     tab: SchoolQualityTabKey,
 ): boolean =>
     Boolean(
-        schoolQualityTabDefinitions.find(
-            (definition) => definition.key === tab,
-        )?.canAccess(permissions),
+        schoolQualityTabDefinitions
+            .find((definition) => definition.key === tab)
+            ?.canAccess(permissions),
     );

@@ -122,7 +122,6 @@ export const SchoolFinancesTabs = ({
     );
 };
 
-
 export const SchoolQualityTabs = ({
     schoolUuid,
     permissions,

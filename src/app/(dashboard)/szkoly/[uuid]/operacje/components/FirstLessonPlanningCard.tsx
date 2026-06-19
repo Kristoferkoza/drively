@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 import type { FirstLessonPlanningStudent } from '../../(students)/lib/schemas';
+import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
 
 const FIRST_LESSON_PLANNING_LIMIT = 4;
 

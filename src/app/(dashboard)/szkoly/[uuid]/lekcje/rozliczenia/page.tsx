@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+
 import type { SearchParams } from 'nuqs/server';
 
 import { canAccessLessonTab } from '../../_shared/lib/schoolAreaNavigation';

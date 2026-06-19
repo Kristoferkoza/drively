@@ -70,7 +70,7 @@ export const VehicleAvailabilityPanel = ({
                                     />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-2xl font-bold leading-tight">
+                                    <div className="text-2xl leading-tight font-bold">
                                         {summary.value}
                                     </div>
                                     <div className="text-sm font-bold">

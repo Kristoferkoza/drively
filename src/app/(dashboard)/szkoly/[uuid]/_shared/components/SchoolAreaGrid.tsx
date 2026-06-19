@@ -2,10 +2,10 @@ import type { BgIconColor } from '@/components/BgIcon';
 
 import { cn } from '@/lib/cn';
 
-import type { SchoolAreaDefinition } from '../lib/schoolAreaNavigation';
-import { getAccessibleSchoolAreas } from '../lib/schoolAreaNavigation';
 import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolDetails } from '../../lib/schemas';
+import type { SchoolAreaDefinition } from '../lib/schoolAreaNavigation';
+import { getAccessibleSchoolAreas } from '../lib/schoolAreaNavigation';
 import { SchoolAreaCard, type SchoolAreaMetric } from './SchoolAreaCard';
 
 const formatMoney = (amount: number) =>
@@ -76,7 +76,10 @@ const getAreaMetrics = (
             ];
         case 'lessons':
             return [
-                { label: 'Nadchodzące', value: dashboard.upcomingLessons.length },
+                {
+                    label: 'Nadchodzące',
+                    value: dashboard.upcomingLessons.length,
+                },
                 { label: 'Jutro', value: dashboard.tomorrowLessons.length },
                 { label: 'Dzisiaj', value: dashboard.myTodayLessons.length },
             ];

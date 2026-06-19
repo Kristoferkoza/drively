@@ -78,7 +78,10 @@ const sortByServicePriority = (vehicles: SchoolVehicle[]) =>
             getServicePriority(first) - getServicePriority(second);
         if (priorityDiff !== 0) return priorityDiff;
 
-        return getVehicleName(first).localeCompare(getVehicleName(second), 'pl');
+        return getVehicleName(first).localeCompare(
+            getVehicleName(second),
+            'pl',
+        );
     });
 
 export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
@@ -134,7 +137,9 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                 )}
                                             </span>
                                             <Badge
-                                                variant={inspectionStatus.variant}
+                                                variant={
+                                                    inspectionStatus.variant
+                                                }
                                             >
                                                 {inspectionStatus.label}
                                             </Badge>
@@ -152,7 +157,9 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                 )}
                                             </span>
                                             <Badge
-                                                variant={insuranceStatus.variant}
+                                                variant={
+                                                    insuranceStatus.variant
+                                                }
                                             >
                                                 {insuranceStatus.label}
                                             </Badge>
@@ -164,7 +171,9 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
                                                     aria-hidden="true"
                                                 />
-                                                <span>{vehicle.serviceNotes}</span>
+                                                <span>
+                                                    {vehicle.serviceNotes}
+                                                </span>
                                             </div>
                                         ) : null}
 
