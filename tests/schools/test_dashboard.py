@@ -14,6 +14,7 @@ from apps.schools.models import (
     InstructorAssignmentProposalStatus,
     SchoolAnnouncement,
     SchoolCourseOffer,
+    SchoolInstructor,
     SchoolReview,
     SchoolReviewStatus,
     SchoolStaffJoinRequest,
@@ -325,10 +326,15 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         permissions=MANAGER_WORK_PERMISSIONS,
         position="Manager",
     )
-    preferred_membership = SchoolStaffMembership.objects.create(
+    SchoolStaffMembership.objects.create(
         user=preferred_instructor,
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    preferred_public_instructor = SchoolInstructor.objects.create(
+        school=school,
+        name="Marta Preferowana",
         categories=["B"],
     )
     proposed_membership = SchoolStaffMembership.objects.create(
@@ -343,14 +349,14 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         category="B",
         course_label="Kurs standardowy",
         status="ACTIVE",
-        preferred_instructor=preferred_membership,
+        preferred_instructor=preferred_public_instructor,
         started_at=timezone.localdate() - timedelta(days=9),
     )
     InstructorAssignmentProposal.objects.create(
         enrollment=waiting_enrollment,
         school=school,
         proposed_instructor=proposed_membership,
-        previous_preferred_instructor=preferred_membership,
+        previous_preferred_instructor=preferred_public_instructor,
         created_by=manager,
         reason=InstructorAssignmentProposalReason.LONG_WAIT,
         expires_at=timezone.now() + timedelta(days=2),

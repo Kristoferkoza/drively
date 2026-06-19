@@ -46,7 +46,7 @@ class FirstLessonPlanningStudentSerializer(serializers.ModelSerializer):
     fullName = serializers.SerializerMethodField()
     phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
     courseLabel = serializers.CharField(source="course_label", allow_blank=True)
-    assignedInstructorUuid = serializers.UUIDField(source="assigned_instructor.uuid")
+    assignedInstructorUuid = serializers.UUIDField(source="assigned_instructor.user.uuid")
     assignedInstructorName = serializers.SerializerMethodField()
     assignedInstructorAt = serializers.DateTimeField(
         source="assigned_instructor_at",

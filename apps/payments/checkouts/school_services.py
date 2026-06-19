@@ -107,6 +107,7 @@ def serialize_school_service_checkout_item(
     return {
         "uuid": str(service.uuid),
         "name": service.name,
+        "sourceLabel": item.source_label,
         "serviceType": service.service_type,
         "fulfillmentType": service.fulfillment_type,
         "purchaseContext": "STANDALONE",

@@ -261,7 +261,7 @@ def ensure_standalone_service_orders_for_session(session) -> list[SchoolServiceO
                 quantity=quantity,
                 unit_price=unit_price,
                 total_amount=paid_total_amount,
-                source_label=item.get("name") or service.name,
+                source_label=item.get("sourceLabel") or item.get("name") or service.name,
                 metadata=order_metadata,
             )
         )
@@ -324,7 +324,7 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
                 quantity=quantity,
                 unit_price=unit_price,
                 total_amount=paid_total_amount,
-                source_label=addon.get("name") or service.name,
+                source_label=addon.get("sourceLabel") or addon.get("name") or service.name,
                 metadata=order_metadata,
                 category_code=category_code,
             )
