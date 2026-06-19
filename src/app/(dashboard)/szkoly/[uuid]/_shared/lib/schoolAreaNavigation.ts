@@ -213,6 +213,21 @@ export const canAccessFinanceOffer = (permissions: WorkPermissions) =>
     canAccessFinanceArea(permissions) ||
     canAccessSchoolSection(permissions, 'pricing');
 
+const getDefaultFinanceAreaHref = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+) => {
+    if (canAccessFinanceArea(permissions)) {
+        return schoolRoutes.finances.format({ schoolUuid });
+    }
+
+    if (canAccessFinanceOffer(permissions)) {
+        return schoolRoutes.financeOffer.format({ schoolUuid });
+    }
+
+    return schoolRoutes.finances.format({ schoolUuid });
+};
+
 export const canAccessPendingStaffRequests = (permissions: WorkPermissions) =>
     permissions.canManageStaff || permissions.canManageStaffPermissions;
 
@@ -305,8 +320,8 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         title: 'Finanse',
         description: 'Wpłaty, rozliczenia, oferta i ceny',
         icon: WalletCards,
-        href: (schoolUuid) => schoolRoutes.finances.format({ schoolUuid }),
-        canAccess: canAccessFinanceArea,
+        href: getDefaultFinanceAreaHref,
+        canAccess: canAccessFinanceOffer,
     },
     {
         key: 'quality',

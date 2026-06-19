@@ -33,6 +33,8 @@ The `Lekcje` card opens `/szkoly/[uuid]/lekcje`, which is a real overview tab wi
 
 The school offer area lives under `/szkoly/[uuid]/finanse/oferta`. Its second-level tabs are `/finanse/oferta/cennik` for course offers, `/finanse/oferta/uslugi` for the service catalog and `/finanse/oferta/zamowienia` for purchased service orders. Do not reintroduce standalone root routes for cennik, services or service orders; they belong to the finance offer context.
 
+The `Finanse` dashboard card is visible for staff with finance access or pricing/offer access. Staff with finance access open `/szkoly/[uuid]/finanse`, while staff with pricing access only open `/szkoly/[uuid]/finanse/oferta` so they do not land on a forbidden finance overview.
+
 ## Learner course area and standalone hours
 
 The `Moje kursy` navigation item is visible whenever the learning section is enabled, not only when the user already has an enrollment. This keeps the learner area reachable for users who bought standalone driving-hour packages without enrolling in a full course.

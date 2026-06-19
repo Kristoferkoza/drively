@@ -11,7 +11,7 @@ The school finances area is available from `/szkoly/{schoolUuid}/finanse` for st
 
 ## Access rules
 
-The financial overview, payment list, settlement tab, and service-order tab require the `financeView` permission group. Course pricing and service catalog tabs require `pricingView`. The route guards use the same tab definitions that power the `TabNav`, so users do not see tabs they cannot open directly.
+The financial overview, payment list, settlement tab, and service-order tab require the `financeView` permission group. Course pricing and service catalog tabs require `pricingView`. Staff with pricing access but no finance access can still enter the area from the dashboard; the card points them directly to `/finanse/oferta` instead of the finance overview. The route guards use the same tab definitions that power the `TabNav`, so users do not see tabs they cannot open directly.
 
 ## Routing notes
 
