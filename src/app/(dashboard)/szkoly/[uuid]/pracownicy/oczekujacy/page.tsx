@@ -5,6 +5,7 @@ import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
 
 import { schoolRoutes } from '@/lib/routes';
 
+import { SchoolStaffTabs } from '../../_shared/components/SchoolAreaTabs';
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { PendingStaffList } from './components/PendingStaffList';
 import { getPendingStaffRequests } from './lib/api';
@@ -24,17 +25,29 @@ export default async function PendingStaffPage({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                title="Lista oczekujących"
-                description="Pracownicy, którzy czekają na zatwierdzenie"
+                title="Instruktorzy"
+                description="Zgłoszenia pracowników i dostęp do zespołu szkoły"
                 icon={Users}
                 iconColor="purple"
-                backLinkHref={schoolRoutes.staff.format({ schoolUuid: uuid })}
-                backLinkText="Wróć do listy pracowników"
+                backLinkHref={schoolRoutes.dashboard.format({
+                    schoolUuid: uuid,
+                })}
+                backLinkText="Wróć do centrum szkoły"
             />
 
-            <SchoolCodeDisplay schoolCode={schoolDetails.joinCode} />
+            <SchoolStaffTabs
+                schoolUuid={schoolDetails.uuid}
+                permissions={schoolDetails.permissions}
+            >
+                <div className="space-y-4">
+                    <SchoolCodeDisplay schoolCode={schoolDetails.joinCode} />
 
-            <PendingStaffList schoolUuid={uuid} pendingStaff={pendingStaff} />
+                    <PendingStaffList
+                        schoolUuid={uuid}
+                        pendingStaff={pendingStaff}
+                    />
+                </div>
+            </SchoolStaffTabs>
         </div>
     );
 }

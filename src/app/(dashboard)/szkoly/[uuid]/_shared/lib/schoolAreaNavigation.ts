@@ -8,6 +8,7 @@ import {
     History,
     Star,
     UserCog,
+    UserPlus,
     Users,
     WalletCards,
     type LucideIcon,
@@ -46,6 +47,7 @@ export type SchoolLessonTabKey =
     | 'history';
 
 export type SchoolStudentTabKey = 'active' | 'waitingInstructor';
+export type SchoolStaffTabKey = 'team' | 'requests';
 
 export interface SchoolAreaDefinition {
     key: SchoolAreaKey;
@@ -86,6 +88,16 @@ export interface SchoolStudentTabDefinition {
     canAccess: (permissions: WorkPermissions) => boolean;
 }
 
+export interface SchoolStaffTabDefinition {
+    key: SchoolStaffTabKey;
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    href: (schoolUuid: string) => string;
+    exact?: boolean;
+    canAccess: (permissions: WorkPermissions) => boolean;
+}
+
 const canAccessStudentOperations = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students') &&
     permissions.canManageStudents;
@@ -95,6 +107,13 @@ export const canAccessStudentArea = (permissions: WorkPermissions) =>
 
 export const canAccessLessonArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'lessons');
+
+export const canAccessStaffArea = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'staff');
+
+export const canAccessPendingStaffRequests = (
+    permissions: WorkPermissions,
+) => permissions.canManageStaff || permissions.canManageStaffPermissions;
 
 export const canAccessWaitingInstructorQueue = (
     permissions: WorkPermissions,
@@ -152,7 +171,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         description: 'Zespół, dostępność i obłożenie instruktorów',
         icon: UserCog,
         href: (schoolUuid) => schoolRoutes.staff.format({ schoolUuid }),
-        canAccess: (permissions) => canAccessSchoolSection(permissions, 'staff'),
+        canAccess: canAccessStaffArea,
     },
     {
         key: 'vehicles',
@@ -249,6 +268,26 @@ export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
         href: (schoolUuid) =>
             schoolRoutes.studentsWaitingInstructor.format({ schoolUuid }),
         canAccess: canAccessWaitingInstructorQueue,
+    },
+];
+
+export const schoolStaffTabDefinitions: SchoolStaffTabDefinition[] = [
+    {
+        key: 'team',
+        value: '',
+        label: 'Zespół',
+        icon: UserCog,
+        href: (schoolUuid) => schoolRoutes.staff.format({ schoolUuid }),
+        exact: true,
+        canAccess: canAccessStaffArea,
+    },
+    {
+        key: 'requests',
+        value: 'oczekujacy',
+        label: 'Zgłoszenia',
+        icon: UserPlus,
+        href: (schoolUuid) => schoolRoutes.staffRequests.format({ schoolUuid }),
+        canAccess: canAccessPendingStaffRequests,
     },
 ];
 
@@ -354,6 +393,20 @@ export const getAccessibleStudentTabs = (
             exact: tab.exact,
         }));
 
+export const getAccessibleStaffTabs = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+): TabOption[] =>
+    schoolStaffTabDefinitions
+        .filter((tab) => tab.canAccess(permissions))
+        .map((tab) => ({
+            value: tab.value,
+            label: tab.label,
+            icon: tab.icon,
+            href: tab.href(schoolUuid),
+            exact: tab.exact,
+        }));
+
 export const canAccessOperationTab = (
     permissions: WorkPermissions,
     tab: SchoolOperationTabKey,
@@ -378,5 +431,14 @@ export const canAccessStudentTab = (
 ): boolean =>
     Boolean(
         schoolStudentTabDefinitions.find((definition) => definition.key === tab)
+            ?.canAccess(permissions),
+    );
+
+export const canAccessStaffTab = (
+    permissions: WorkPermissions,
+    tab: SchoolStaffTabKey,
+): boolean =>
+    Boolean(
+        schoolStaffTabDefinitions.find((definition) => definition.key === tab)
             ?.canAccess(permissions),
     );

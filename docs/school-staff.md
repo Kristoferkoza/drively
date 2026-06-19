@@ -1,13 +1,13 @@
 # School staff
 
-The school staff module lets authorized school users browse staff, review pending join requests and inspect a staff member's students, lessons, permissions and availability.
+The school staff module lets authorized school users browse staff, review pending join requests and inspect a staff member's students, lessons, permissions and availability. The top-level staff area uses a route-backed `TabNav`, so users can link directly to the staff list or pending join requests.
 
 The staff pages live under:
 
 ```text
-/szkoly/[uuid]/pracownicy
-/szkoly/[uuid]/pracownicy/[staffuuid]
-/szkoly/[uuid]/pracownicy/oczekujacy
+/szkoly/[uuid]/pracownicy              # Zespół
+/szkoly/[uuid]/pracownicy/oczekujacy   # Zgłoszenia
+/szkoly/[uuid]/pracownicy/[staffuuid]  # Szczegóły pracownika
 ```
 
 Implementation files:
@@ -24,9 +24,9 @@ src/app/(dashboard)/szkoly/[uuid]/pracownicy/oczekujacy/lib
 
 ## Access rules
 
-The staff list and staff details require the `staffView` permission group.
+The staff list, staff area wrapper and staff details require the `staffView` permission group.
 
-The pending join requests page requires the `staffManage` permission group.
+The pending join requests page and the `Zgłoszenia` tab require the `staffManage` permission group.
 
 Permission groups are resolved in:
 
@@ -94,7 +94,7 @@ The response shape is validated by `staffSchema`:
 
 `StaffList` renders URL-backed filters, the shared `StaticTable`, columns from `components/columns.tsx` and shared pagination.
 
-If the current user can manage staff, the page also shows a notice with the number of pending join requests and a link to `/pracownicy/oczekujacy`.
+The staff area renders shared route-backed tabs from `src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts`. The `Zespół` tab is visible to users with staff view access. The `Zgłoszenia` tab is visible only to users who can manage staff or staff permissions. If the current user can review staff requests and there are pending requests, the staff list tab also shows a compact warning notice with a link to `/pracownicy/oczekujacy`.
 
 ## Staff member details
 

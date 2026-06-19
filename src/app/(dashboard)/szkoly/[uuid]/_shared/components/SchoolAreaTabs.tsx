@@ -7,6 +7,7 @@ import type { WorkPermissions } from '@/lib/work-permissions';
 import {
     getAccessibleLessonTabs,
     getAccessibleOperationTabs,
+    getAccessibleStaffTabs,
     getAccessibleStudentTabs,
 } from '../lib/schoolAreaNavigation';
 
@@ -56,6 +57,24 @@ export const SchoolStudentsTabs = ({
     children: React.ReactNode;
 }) => {
     const options = getAccessibleStudentTabs(schoolUuid, permissions);
+
+    return (
+        <TabNav baseHref={options[0]?.href ?? ''} options={options}>
+            {children}
+        </TabNav>
+    );
+};
+
+export const SchoolStaffTabs = ({
+    schoolUuid,
+    permissions,
+    children,
+}: {
+    schoolUuid: string;
+    permissions: WorkPermissions;
+    children: React.ReactNode;
+}) => {
+    const options = getAccessibleStaffTabs(schoolUuid, permissions);
 
     return (
         <TabNav baseHref={options[0]?.href ?? ''} options={options}>

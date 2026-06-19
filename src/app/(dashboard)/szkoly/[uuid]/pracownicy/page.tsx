@@ -6,6 +6,7 @@ import { NoticeBox } from '@/components/NoticeBox';
 
 import { schoolRoutes } from '@/lib/routes';
 
+import { SchoolStaffTabs } from '../_shared/components/SchoolAreaTabs';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { StaffList } from './components/StaffList';
 import { getSchoolStaff } from './lib/api';
@@ -21,9 +22,10 @@ export default async function StaffPage({
     const { uuid } = await params;
     const { szukaj, rola, sortowanie, status, dostep, limit, offset } =
         await loadStaffListSearchParams(searchParams);
-    const { canManageStaff } = await getSchoolAccessOrNotFound(uuid, {
-        requireGroupsAny: ['staffView'],
-    });
+    const { canManageStaff, canManageStaffPermissions, schoolDetails } =
+        await getSchoolAccessOrNotFound(uuid, {
+            requireGroupsAny: ['staffView'],
+        });
 
     const staff = await getSchoolStaff(uuid, {
         search: szukaj,
@@ -34,44 +36,47 @@ export default async function StaffPage({
         limit,
         offset,
     });
-    const numberOfPendingStaff = canManageStaff
+    const canReviewStaffRequests = canManageStaff || canManageStaffPermissions;
+    const numberOfPendingStaff = canReviewStaffRequests
         ? staff.pendingRequestsCount
         : 0;
 
     return (
         <div className="space-y-6">
             <DashboardHeader
-                title="Pracownicy"
+                title="Instruktorzy"
+                description="Zespół szkoły, zgłoszenia pracowników i dostęp do szczegółów pracy instruktorów"
                 icon={Users}
                 iconColor="purple"
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolUuid: uuid,
                 })}
-                backLinkText="Wróć do strony głównej"
+                backLinkText="Wróć do centrum szkoły"
             />
 
-            {canManageStaff &&
-                (numberOfPendingStaff > 0 ? (
-                    <NoticeBox
-                        variant="warning"
-                        title={`${numberOfPendingStaff} pracowników oczekuje na zatwierdzenie`}
-                        description={
-                            'Sprawdź listę oczekujących pracowników i zarządzaj ich dostępem do systemu.'
-                        }
-                        actionText="Przejdź do zgłoszeń"
-                        actionHref={schoolRoutes.staffRequests.format({
-                            schoolUuid: uuid,
-                        })}
-                    />
-                ) : (
-                    <NoticeBox
-                        variant="info"
-                        title="Brak oczekujących zgłoszeń"
-                        description="W tej chwili żaden pracownik nie czeka na zatwierdzenie."
-                    />
-                ))}
+            <SchoolStaffTabs
+                schoolUuid={schoolDetails.uuid}
+                permissions={schoolDetails.permissions}
+            >
+                <div className="space-y-4">
+                    {canReviewStaffRequests && numberOfPendingStaff > 0 ? (
+                        <NoticeBox
+                            variant="warning"
+                            title={`${numberOfPendingStaff} pracowników oczekuje na zatwierdzenie`}
+                            description="Sprawdź listę zgłoszeń i zarządzaj dostępem do szkoły."
+                            actionText="Przejdź do zgłoszeń"
+                            actionHref={schoolRoutes.staffRequests.format({
+                                schoolUuid: uuid,
+                            })}
+                        />
+                    ) : null}
 
-            <StaffList staff={staff.items} totalCount={staff.totalCount} />
+                    <StaffList
+                        staff={staff.items}
+                        totalCount={staff.totalCount}
+                    />
+                </div>
+            </SchoolStaffTabs>
         </div>
     );
 }
