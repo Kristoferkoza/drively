@@ -35,8 +35,9 @@ export default async function SchoolWorkingHoursPage({
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">Godziny pracy</h2>
                     <p className="text-muted-foreground text-sm">
-                        Skonfiguruj tygodniowe godziny szkoły oraz dni, w
-                        których szkoła jest zamknięta albo wyjątkowo dostępna.
+                        Skonfiguruj tygodniowe godziny szkoły jako jeden lub
+                        wiele slotów w ciągu dnia oraz dni, w których szkoła jest
+                        zamknięta albo wyjątkowo dostępna.
                     </p>
                 </div>
 
@@ -45,7 +46,7 @@ export default async function SchoolWorkingHoursPage({
                         <AvailabilityWeeklyEditor
                             schoolUuid={uuid}
                             title="Tygodniowe godziny pracy szkoły"
-                            description="Zaznacz dni, w których szkoła przyjmuje jazdy, i ustaw podstawowy zakres godzin. Wyjątki dat nadpisują tygodniowy grafik."
+                            description="Zaznacz dni, w których szkoła przyjmuje jazdy, i dodaj jeden lub wiele slotów godzinowych. Wyjątki dat nadpisują tygodniowy grafik."
                             availability={availability.schoolAvailability}
                             action={updateSchoolAvailabilityAction}
                         />

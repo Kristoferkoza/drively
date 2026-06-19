@@ -40,7 +40,7 @@ The same endpoint accepts partial updates. The weekly form sends only `weeklyAva
 
 ## Weekly availability
 
-`AvailabilityWeeklyEditor` edits the recurring weekly schedule. The current UI keeps one range per day, matching the previous behavior, while the API contract still supports multiple ranges per day. The next frontend iteration should expose dynamic per-day slots so users can add more than one availability range on the same day.
+`AvailabilityWeeklyEditor` edits the recurring weekly schedule and supports multiple slots per day. Each enabled day must have at least one non-overlapping range, so instructors and schools can model breaks, split shifts or evening availability without using one-off exceptions.
 
 ## Date exceptions and leave
 
@@ -68,4 +68,4 @@ The backend rejects availability changes that would invalidate future scheduled 
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-payload.ts` - `FormData` parsing, Zod validation and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-action-factory.ts` - shared PATCH action factory.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-revalidation.ts` - route revalidation paths.
-- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-schemas.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/lib/availability-schemas.ts` - validates enabled days, per-day slots and overlapping ranges.

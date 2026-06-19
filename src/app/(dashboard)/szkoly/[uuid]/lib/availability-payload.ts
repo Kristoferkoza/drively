@@ -43,44 +43,6 @@ const getBooleanValue = (formData: FormData, name: string): boolean => {
     return value === 'true' || value === 'on';
 };
 
-const buildAvailabilityDayInput = (formData: FormData, day: DayOfWeek) => ({
-    enabled: getBooleanValue(formData, `${day}.enabled`),
-    from: getTimeValue(formData, `${day}.from`, '08:00'),
-    to: getTimeValue(formData, `${day}.to`, '16:00'),
-});
-
-const buildWeeklyAvailabilityInput = (formData: FormData) => ({
-    schoolUuid: getStringValue(formData, 'schoolUuid'),
-    MONDAY: buildAvailabilityDayInput(formData, 'MONDAY'),
-    TUESDAY: buildAvailabilityDayInput(formData, 'TUESDAY'),
-    WEDNESDAY: buildAvailabilityDayInput(formData, 'WEDNESDAY'),
-    THURSDAY: buildAvailabilityDayInput(formData, 'THURSDAY'),
-    FRIDAY: buildAvailabilityDayInput(formData, 'FRIDAY'),
-    SATURDAY: buildAvailabilityDayInput(formData, 'SATURDAY'),
-    SUNDAY: buildAvailabilityDayInput(formData, 'SUNDAY'),
-});
-
-const toDayAvailability = ({
-    enabled,
-    from,
-    to,
-}: AvailabilityWeeklyFormData[DayOfWeek]): DayAvailability =>
-    enabled
-        ? { enabled: true, ranges: [{ from, to }] }
-        : { enabled: false, ranges: [] };
-
-const toWeeklyAvailability = (
-    values: AvailabilityWeeklyFormData,
-): WeeklyAvailability => ({
-    MONDAY: toDayAvailability(values.MONDAY),
-    TUESDAY: toDayAvailability(values.TUESDAY),
-    WEDNESDAY: toDayAvailability(values.WEDNESDAY),
-    THURSDAY: toDayAvailability(values.THURSDAY),
-    FRIDAY: toDayAvailability(values.FRIDAY),
-    SATURDAY: toDayAvailability(values.SATURDAY),
-    SUNDAY: toDayAvailability(values.SUNDAY),
-});
-
 const getFormArrayIndexes = (
     formData: FormData,
     fieldName: string,
@@ -101,6 +63,43 @@ const getFormArrayIndexes = (
 
     return [...indexes].sort((first, second) => first - second);
 };
+
+const buildAvailabilityDayInput = (formData: FormData, day: DayOfWeek) => ({
+    enabled: getBooleanValue(formData, `${day}.enabled`),
+    ranges: getFormArrayIndexes(formData, `${day}.ranges`).map((index) => ({
+        from: getTimeValue(formData, `${day}.ranges.${index}.from`, '08:00'),
+        to: getTimeValue(formData, `${day}.ranges.${index}.to`, '16:00'),
+    })),
+});
+
+const buildWeeklyAvailabilityInput = (formData: FormData) => ({
+    schoolUuid: getStringValue(formData, 'schoolUuid'),
+    MONDAY: buildAvailabilityDayInput(formData, 'MONDAY'),
+    TUESDAY: buildAvailabilityDayInput(formData, 'TUESDAY'),
+    WEDNESDAY: buildAvailabilityDayInput(formData, 'WEDNESDAY'),
+    THURSDAY: buildAvailabilityDayInput(formData, 'THURSDAY'),
+    FRIDAY: buildAvailabilityDayInput(formData, 'FRIDAY'),
+    SATURDAY: buildAvailabilityDayInput(formData, 'SATURDAY'),
+    SUNDAY: buildAvailabilityDayInput(formData, 'SUNDAY'),
+});
+
+const toDayAvailability = ({
+    enabled,
+    ranges,
+}: AvailabilityWeeklyFormData[DayOfWeek]): DayAvailability =>
+    enabled ? { enabled: true, ranges } : { enabled: false, ranges: [] };
+
+const toWeeklyAvailability = (
+    values: AvailabilityWeeklyFormData,
+): WeeklyAvailability => ({
+    MONDAY: toDayAvailability(values.MONDAY),
+    TUESDAY: toDayAvailability(values.TUESDAY),
+    WEDNESDAY: toDayAvailability(values.WEDNESDAY),
+    THURSDAY: toDayAvailability(values.THURSDAY),
+    FRIDAY: toDayAvailability(values.FRIDAY),
+    SATURDAY: toDayAvailability(values.SATURDAY),
+    SUNDAY: toDayAvailability(values.SUNDAY),
+});
 
 const buildDateExceptionsInput = (formData: FormData) => ({
     schoolUuid: getStringValue(formData, 'schoolUuid'),

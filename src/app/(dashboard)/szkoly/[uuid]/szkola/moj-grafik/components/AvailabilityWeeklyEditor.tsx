@@ -1,11 +1,9 @@
 'use client';
 
-import { Save } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react';
+import type { FieldPath, UseFormReturn } from 'react-hook-form';
 
-import {
-    CheckboxFormField,
-    TimeRangeFormFields,
-} from '@/components/form-fields';
+import { CheckboxFormField, TimeRangeFormFields } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -16,6 +14,8 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import {
     WEEKDAYS,
     type DayAvailability,
+    type DayOfWeek,
+    type TimeRange,
     type WeeklyAvailability,
 } from '@/lib/time';
 import { getDayLabel } from '@/lib/time/utils';
@@ -24,6 +24,7 @@ import { safeGet } from '@/utils/safeGet';
 
 import {
     availabilityWeeklyFormSchema,
+    type AvailabilityWeeklyFormData,
     type AvailabilityWeeklyFormInput,
 } from '../../../lib/availability-schemas';
 
@@ -40,15 +41,49 @@ interface AvailabilityWeeklyEditorProps {
     action: AvailabilityAction;
 }
 
+type AvailabilityWeeklyForm = UseFormReturn<
+    AvailabilityWeeklyFormInput,
+    unknown,
+    AvailabilityWeeklyFormData
+>;
+
+type EnabledFieldPath = `${DayOfWeek}.enabled`;
+type RangesFieldPath = `${DayOfWeek}.ranges`;
+type RangeInput = NonNullable<AvailabilityWeeklyFormInput[DayOfWeek]['ranges']>;
+
+const DAY_FORM_PATHS = {
+    MONDAY: { enabled: 'MONDAY.enabled', ranges: 'MONDAY.ranges' },
+    TUESDAY: { enabled: 'TUESDAY.enabled', ranges: 'TUESDAY.ranges' },
+    WEDNESDAY: { enabled: 'WEDNESDAY.enabled', ranges: 'WEDNESDAY.ranges' },
+    THURSDAY: { enabled: 'THURSDAY.enabled', ranges: 'THURSDAY.ranges' },
+    FRIDAY: { enabled: 'FRIDAY.enabled', ranges: 'FRIDAY.ranges' },
+    SATURDAY: { enabled: 'SATURDAY.enabled', ranges: 'SATURDAY.ranges' },
+    SUNDAY: { enabled: 'SUNDAY.enabled', ranges: 'SUNDAY.ranges' },
+} satisfies Record<
+    DayOfWeek,
+    { enabled: EnabledFieldPath; ranges: RangesFieldPath }
+>;
+
+const DEFAULT_RANGE: TimeRange = {
+    from: '08:00',
+    to: '16:00',
+};
+
+const getFallbackRange = (ranges: readonly TimeRange[]): TimeRange => {
+    const lastRange = ranges.at(-1);
+    return lastRange ? { ...lastRange } : { ...DEFAULT_RANGE };
+};
+
 const getDayDefaultValues = (
     dayAvailability?: DayAvailability | null,
 ): AvailabilityWeeklyFormInput['MONDAY'] => {
-    const firstRange = dayAvailability?.ranges[0];
+    const ranges = dayAvailability?.ranges.length
+        ? dayAvailability.ranges
+        : [DEFAULT_RANGE];
 
     return {
         enabled: dayAvailability?.enabled ?? false,
-        from: firstRange?.from ?? '08:00',
-        to: firstRange?.to ?? '16:00',
+        ranges: ranges.map((range) => ({ ...range })),
     };
 };
 
@@ -65,6 +100,129 @@ const getDefaultValues = (
     SATURDAY: getDayDefaultValues(safeGet(availability, 'SATURDAY')),
     SUNDAY: getDayDefaultValues(safeGet(availability, 'SUNDAY')),
 });
+
+const getDayFormPaths = (day: DayOfWeek) => safeGet(DAY_FORM_PATHS, day);
+
+interface AvailabilityDaySlotsEditorProps {
+    day: DayOfWeek;
+    form: AvailabilityWeeklyForm;
+}
+
+const AvailabilityDaySlotsEditor = ({
+    day,
+    form,
+}: AvailabilityDaySlotsEditorProps) => {
+    const paths = getDayFormPaths(day);
+    if (!paths) return null;
+
+    const enabled = form.watch(paths.enabled) === true;
+    const ranges = (form.watch(paths.ranges) ?? []) as RangeInput;
+    const dayError = safeGet(form.formState.errors, day)?.ranges?.message;
+
+    const setRanges = (nextRanges: RangeInput) => {
+        form.setValue(paths.ranges, nextRanges, {
+            shouldDirty: true,
+            shouldTouch: true,
+            shouldValidate: true,
+        });
+    };
+
+    const addRange = () => setRanges([...ranges, getFallbackRange(ranges)]);
+    const removeRange = (indexToRemove: number) =>
+        setRanges(
+            ranges.filter((_range, index) => index !== indexToRemove),
+        );
+
+    return (
+        <div className="space-y-3 rounded-xl border p-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <CheckboxFormField<
+                    AvailabilityWeeklyFormInput,
+                    EnabledFieldPath,
+                    AvailabilityWeeklyFormData
+                >
+                    control={form.control}
+                    name={paths.enabled}
+                    label={getDayLabel(day)}
+                    className="border-0 p-0"
+                    labelClassName="cursor-pointer capitalize"
+                />
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={addRange}
+                >
+                    <Plus className="size-4" aria-hidden="true" />
+                    Dodaj slot
+                </Button>
+            </div>
+
+            {enabled ? (
+                <div className="space-y-3">
+                    {ranges.map((_range, index) => {
+                        const rangePrefix = `${paths.ranges}.${index}`;
+                        const fromName =
+                            `${rangePrefix}.from` as FieldPath<AvailabilityWeeklyFormInput>;
+                        const toName =
+                            `${rangePrefix}.to` as FieldPath<AvailabilityWeeklyFormInput>;
+
+                        return (
+                            <div
+                                key={rangePrefix}
+                                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+                            >
+                                <TimeRangeFormFields<
+                                    AvailabilityWeeklyFormInput,
+                                    AvailabilityWeeklyFormData
+                                >
+                                    control={form.control}
+                                    fromName={fromName}
+                                    toName={toName}
+                                    fromLabel={`Slot ${index + 1} od`}
+                                    toLabel="Do"
+                                />
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="circle"
+                                    className="justify-self-start sm:mb-0 sm:justify-self-auto"
+                                    onClick={() => removeRange(index)}
+                                    disabled={ranges.length <= 1}
+                                    aria-label="Usuń slot dostępności"
+                                >
+                                    <Trash2
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                </Button>
+                            </div>
+                        );
+                    })}
+
+                    {ranges.length === 0 && (
+                        <div className="text-muted-foreground rounded-lg border border-dashed p-3 text-sm">
+                            Dodaj przynajmniej jeden slot albo odznacz dzień jako
+                            niedostępny.
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-sm">
+                    Ten dzień jest niedostępny. Zaznacz dzień, aby aktywować
+                    zapisane sloty albo dodać nowe.
+                </p>
+            )}
+
+            {dayError && (
+                <p className="text-destructive text-sm">{String(dayError)}</p>
+            )}
+        </div>
+    );
+};
 
 export const AvailabilityWeeklyEditor = ({
     schoolUuid,
@@ -99,31 +257,13 @@ export const AvailabilityWeeklyEditor = ({
                         <input type="hidden" {...form.register('schoolUuid')} />
 
                         <div className="space-y-3">
-                            {WEEKDAYS.map((day) => {
-                                const enabledName = `${day}.enabled` as const;
-                                const fromName = `${day}.from` as const;
-                                const toName = `${day}.to` as const;
-
-                                return (
-                                    <div
-                                        key={day}
-                                        className="grid gap-3 rounded-xl border p-3 sm:grid-cols-[minmax(0,1fr)_18rem] sm:items-start"
-                                    >
-                                        <CheckboxFormField
-                                            control={form.control}
-                                            name={enabledName}
-                                            label={getDayLabel(day)}
-                                            className="border-0 p-0 sm:pt-8"
-                                            labelClassName="cursor-pointer capitalize"
-                                        />
-                                        <TimeRangeFormFields
-                                            control={form.control}
-                                            fromName={fromName}
-                                            toName={toName}
-                                        />
-                                    </div>
-                                );
-                            })}
+                            {WEEKDAYS.map((day) => (
+                                <AvailabilityDaySlotsEditor
+                                    key={day}
+                                    day={day}
+                                    form={form}
+                                />
+                            ))}
                         </div>
 
                         <div className="flex justify-end">

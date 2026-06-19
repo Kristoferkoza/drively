@@ -1,24 +1,96 @@
 import { z } from 'zod';
 
 import { timeHHmmSchema } from '@/lib/time/schemas';
-import { timeToMinutes } from '@/lib/time/utils';
+import {
+    hasOverlapsInSortedRanges,
+    isTimeHHmm,
+    timeToMinutes,
+} from '@/lib/time/utils';
+
+const availabilityTimeRangeFormSchema = z
+    .object({
+        from: z.string().trim(),
+        to: z.string().trim(),
+    })
+    .strict();
+
+const addTimeFormatIssue = (
+    ctx: z.RefinementCtx,
+    index: number,
+    field: 'from' | 'to',
+) => {
+    ctx.addIssue({
+        code: 'custom',
+        path: ['ranges', index, field],
+        message: 'Podaj godzinę w formacie HH:mm.',
+    });
+};
 
 const availabilityDayFormSchema = z
     .object({
         enabled: z.boolean().default(false),
-        from: timeHHmmSchema,
-        to: timeHHmmSchema,
+        ranges: z.array(availabilityTimeRangeFormSchema).default([]),
     })
     .strict()
     .superRefine((value, ctx) => {
         if (!value.enabled) return;
 
-        if (timeToMinutes(value.from) >= timeToMinutes(value.to)) {
+        if (value.ranges.length === 0) {
             ctx.addIssue({
                 code: 'custom',
-                path: ['to'],
-                message:
-                    'Godzina końca musi być późniejsza niż godzina początku.',
+                path: ['ranges'],
+                message: 'Dodaj przynajmniej jeden slot dostępności.',
+            });
+            return;
+        }
+
+        const validRanges: { from: string; to: string }[] = [];
+
+        for (const [index, range] of value.ranges.entries()) {
+            const hasValidFrom = isTimeHHmm(range.from);
+            const hasValidTo = isTimeHHmm(range.to);
+
+            if (!hasValidFrom) {
+                addTimeFormatIssue(ctx, index, 'from');
+            }
+
+            if (!hasValidTo) {
+                addTimeFormatIssue(ctx, index, 'to');
+            }
+
+            if (!hasValidFrom || !hasValidTo) continue;
+
+            if (timeToMinutes(range.from) >= timeToMinutes(range.to)) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: ['ranges', index, 'to'],
+                    message:
+                        'Godzina końca musi być późniejsza niż godzina początku.',
+                });
+                continue;
+            }
+
+            validRanges.push(range);
+        }
+
+        if (validRanges.length !== value.ranges.length) return;
+
+        const sortedRanges = [...validRanges].sort(
+            (first, second) =>
+                timeToMinutes(first.from) - timeToMinutes(second.from),
+        );
+
+        if (
+            hasOverlapsInSortedRanges(
+                sortedRanges,
+                (range) => range.from,
+                (range) => range.to,
+            )
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['ranges'],
+                message: 'Sloty dostępności nie mogą na siebie nachodzić.',
             });
         }
     });

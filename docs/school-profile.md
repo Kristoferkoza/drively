@@ -11,11 +11,11 @@ The area uses one route-backed `TabNav`. It does not render a separate overview 
 ## Tabs
 
 - `Dane szkoły` (`/szkoly/[uuid]/szkola/dane`) contains the public profile data form: name, description, address, contact data, links and opening-hours copy.
-- `Godziny pracy` (`/szkoly/[uuid]/szkola/godziny-pracy`) configures school-wide recurring working hours and school-wide date exceptions.
+- `Godziny pracy` (`/szkoly/[uuid]/szkola/godziny-pracy`) configures school-wide recurring working hours with multiple slots per day and school-wide date exceptions.
 - `Organizacja` (`/szkoly/[uuid]/szkola/organizacja`) contains registry and organization metadata.
 - `Preferencje` (`/szkoly/[uuid]/szkola/preferencje`) contains school-level preferences.
 - `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. Cards use a full-width list on smaller screens and two columns on wide screens.
-- `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) edits the instructor recurring weekly schedule.
+- `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) edits the instructor recurring weekly schedule with multiple availability slots per day.
 - `Urlopy` (`/szkoly/[uuid]/szkola/urlopy`) edits one-off instructor leave, unavailable periods and additional available date slots.
 
 ## Access rules

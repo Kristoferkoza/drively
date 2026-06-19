@@ -31,8 +31,9 @@ export default async function MySchedulePage({
                 <div className="space-y-1">
                     <h2 className="text-lg font-bold">Mój grafik</h2>
                     <p className="text-muted-foreground text-sm">
-                        Ustaw stałą tygodniową dostępność instruktora. Urlopy i
-                        jednorazowe wyjątki są dostępne w osobnej zakładce.
+                        Ustaw stałą tygodniową dostępność instruktora jako
+                        wiele slotów w ciągu dnia. Urlopy i jednorazowe
+                        wyjątki są dostępne w osobnej zakładce.
                     </p>
                 </div>
 
@@ -40,7 +41,7 @@ export default async function MySchedulePage({
                     <AvailabilityWeeklyEditor
                         schoolUuid={uuid}
                         title="Tygodniowy grafik instruktora"
-                        description="Zaznacz stałe dni pracy i podstawowy zakres godzin. Urlopy oraz jednorazowe wyjątki nadpisują ten tygodniowy grafik."
+                        description="Zaznacz stałe dni pracy i dodaj jeden lub wiele slotów godzinowych. Urlopy oraz jednorazowe wyjątki nadpisują ten tygodniowy grafik."
                         availability={availability.weeklyAvailability}
                         action={updateMyAvailabilityAction}
                     />
