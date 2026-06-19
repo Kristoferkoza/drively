@@ -18,7 +18,7 @@ export const AnnouncementsListItem = ({
     <button
         type="button"
         onClick={onClick}
-        className="hover:bg-muted/50 border-border hover:border-primary rounded-md border bg-white p-4 text-left transition-colors"
+        className="hover:bg-muted/50 border-border hover:border-primary w-full rounded-md border bg-white p-4 text-left transition-colors"
     >
         <div className="flex items-start gap-2">
             <div className="space-y-2">

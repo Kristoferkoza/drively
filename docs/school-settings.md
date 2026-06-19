@@ -1,21 +1,15 @@
 # School settings
 
-School settings live under:
+School settings are part of the top-level `Szkoła` area. They are no longer grouped under a nested `/ustawienia` route, because the school area should use a single `TabNav`.
 
-```text
-/szkoly/[uuid]/szkola/ustawienia
-```
+## Tabs and routes
 
-The settings area is available to staff memberships with the `schoolSettingsView` permission group. The `Godziny pracy` tab is also available to memberships with the `schoolAvailabilityManage` permission group, because availability has its own permission model. Data, organization and preferences forms become read-only when the user can view settings but does not have `canEditSchoolSettings`.
-
-## Tabs
-
-### Dane
+### Dane szkoły
 
 Route:
 
 ```text
-/szkoly/[uuid]/szkola/ustawienia/dane
+/szkoly/[uuid]/szkola/dane
 ```
 
 Backed by:
@@ -38,28 +32,12 @@ This tab edits the `data` section of the settings payload:
 - image URL,
 - opening hours.
 
-### Godziny pracy
-
-Route:
-
-```text
-/szkoly/[uuid]/szkola/ustawienia/dostepnosc
-```
-
-Backed by the existing availability endpoint:
-
-```text
-GET/PATCH /api/v1/schools/memberships/{school_uuid}/availability/
-```
-
-This tab stays separate from the settings endpoint because availability has its own weekly/date-exception model and validation rules. See [School availability](school-availability.md) for the editor flow, date exceptions and conflict behavior.
-
 ### Organizacja
 
 Route:
 
 ```text
-/szkoly/[uuid]/szkola/ustawienia/organizacja
+/szkoly/[uuid]/szkola/organizacja
 ```
 
 Backed by the `organization` section of the settings payload.
@@ -85,7 +63,7 @@ The counter tiles link to the related school panel modules.
 Route:
 
 ```text
-/szkoly/[uuid]/szkola/ustawienia/preferencje
+/szkoly/[uuid]/szkola/preferencje
 ```
 
 Backed by the `preferences` section of the settings payload.
@@ -96,23 +74,26 @@ Current editable preference:
 
 ## Client/server flow
 
-- The settings layout filters available tabs on the server and passes only serializable tab values to `SchoolSettingsTabs`; the client component maps those values back to local tab metadata and icons.
 - Pages fetch settings on the server with `getSchoolSettings()`.
 - Client forms submit through `updateSchoolSettingsAction()`.
-- Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action. Data fields are split into public, address/location, contact and links sections under `components/school-data-settings/*`. Organization metadata, counters and editable registry fields live under `components/school-organization-settings/*`.
+- Data, organization and preference forms use React Hook Form, shadcn `Form` primitives and section-specific Zod schemas before submitting to the shared action.
+- Data fields are split into public, address/location, contact and links sections under `components/school-data-settings/*`.
+- Organization metadata, counters and editable registry fields live under `components/school-organization-settings/*`.
 - The data form sends latitude and longitude as numbers or `null`; both coordinate fields must be filled or cleared together.
 - The action sends a partial nested payload to the backend, based on the edited tab.
-- After successful save, the school dashboard, public Google Maps links and all settings tabs are revalidated. The main school overview card reads the same public-profile fields from the membership detail endpoint, so changes to profile data are visible without duplicating settings state in the UI.
+- After successful save, the school dashboard and all top-level school settings tabs are revalidated.
 - Toasts show success or backend validation errors.
 
 ## Important files
 
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/SchoolSettingsTabs.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/lib/api.ts`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/lib/actions.ts`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/lib/schemas.ts`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/SchoolDataSettingsForm.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/school-data-settings/*`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/SchoolOrganizationSettingsForm.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/school-organization-settings/*`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/components/SchoolPreferencesSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/dane/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/organizacja/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/preferencje/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/lib/settings/api.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/lib/settings/actions.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/lib/settings/schemas.ts`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/SchoolDataSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/school-data-settings/*`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/SchoolOrganizationSettingsForm.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/school-organization-settings/*`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/components/settings/SchoolPreferencesSettingsForm.tsx`

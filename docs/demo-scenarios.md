@@ -41,9 +41,9 @@ Use `[uuid]` from the list item opened in the UI. The backend returns stable rec
 
 | Account                              | Main scenario                                                      | First routes to check                                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `owner@drively.com`                  | AUTOWERA owner with full school-panel access.                      | `/szkoly`, `/szkoly/[uuid]`, `/szkoly/[uuid]/szkola/ustawienia`, `/szkoly/[uuid]/finanse/rozliczenia`              |
+| `owner@drively.com`                  | AUTOWERA owner with full school-panel access.                      | `/szkoly`, `/szkoly/[uuid]`, `/szkoly/[uuid]/szkola/dane`, `/szkoly/[uuid]/finanse/rozliczenia`              |
 | `manager@drively.com`                | AUTOWERA manager for daily operations.                             | `/szkoly/[uuid]/kursanci`, `/szkoly/[uuid]/lekcje`, `/szkoly/[uuid]/kursanci/dokumenty`, `/szkoly/[uuid]/pracownicy` |
-| `instructor@drively.com`             | AUTOWERA instructor with scheduled and completed lessons.          | `/szkoly`, `/szkoly/[uuid]/lekcje`, `/szkoly/[uuid]/szkola/dostepnosc`                                             |
+| `instructor@drively.com`             | AUTOWERA instructor with scheduled and completed lessons.          | `/szkoly`, `/szkoly/[uuid]/lekcje`, `/szkoly/[uuid]/szkola/moj-grafik`                                             |
 | `instructor-two-schools@drively.com` | Instructor working in AUTOWERA and OSK Bulwar.                   | `/szkoly`, both school dashboards, `/szkoly/[uuid]/lekcje`                                                  |
 | `school-office@drively.com`          | Office worker handling documents, course data, exams and vehicles. | `/szkoly/[uuid]/kursanci/dokumenty`, `/szkoly/[uuid]/kursanci/egzaminy`, `/szkoly/[uuid]/pojazdy`                             |
 | `payments-staff@drively.com`         | Platform staff account for payment operations and complaints.      | `/platnosci/operacje`, `/platnosci/reklamacje`                                                              |
@@ -91,7 +91,7 @@ After `seed_school_course_offers --reset`, public discovery should be rich enoug
 
 1. Sign in as `owner@drively.com` or `manager@drively.com`.
 2. Open `/szkoly`, select AUTOWERA and review the dashboard summary.
-3. Check `/kursanci`, `/lekcje`, `/kursanci/dokumenty`, `/kursanci/egzaminy`, `/pojazdy`, `/pracownicy`, `/finanse`, `/finanse/rozliczenia` and `/szkola/ustawienia` inside the selected school.
+3. Check `/kursanci`, `/lekcje`, `/kursanci/dokumenty`, `/kursanci/egzaminy`, `/pojazdy`, `/pracownicy`, `/finanse`, `/finanse/rozliczenia` and `/szkola/dane` inside the selected school.
 4. Use `instructor-two-schools@drively.com` to verify that the user sees two schools and that lesson lists remain scoped to the selected school.
 5. Use `candidate@drively.com` and a manager account to verify the pending staff-request flow.
 

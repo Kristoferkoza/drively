@@ -23,7 +23,7 @@ export const SchoolProfileAreaShell = ({
     <div className="space-y-6">
         <DashboardHeader
             title="Szkoła"
-            description="Profil, ogłoszenia, dostępność i ustawienia organizacyjne"
+            description="Dane szkoły, godziny pracy, organizacja, ogłoszenia i grafiki"
             icon={Building2}
             iconColor="blue"
             backLinkHref={schoolRoutes.dashboard.format({ schoolUuid })}

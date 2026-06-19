@@ -4,16 +4,22 @@ Availability pages manage the real working calendar used when staff schedule dri
 
 ## Routes
 
-Instructor self-service page:
+Instructor recurring schedule:
 
 ```text
-/szkoly/[uuid]/szkola/dostepnosc
+/szkoly/[uuid]/szkola/moj-grafik
 ```
 
-School-wide settings tab:
+Instructor one-off leave and date exceptions:
 
 ```text
-/szkoly/[uuid]/szkola/ustawienia/dostepnosc
+/szkoly/[uuid]/szkola/urlopy
+```
+
+School-wide working hours and school date exceptions:
+
+```text
+/szkoly/[uuid]/szkola/godziny-pracy
 ```
 
 ## Backend endpoints
@@ -34,11 +40,11 @@ The same endpoint accepts partial updates. The weekly form sends only `weeklyAva
 
 ## Weekly availability
 
-`AvailabilityWeeklyEditor` edits the recurring weekly schedule. The current UI keeps one range per day, matching the previous behavior, while the API contract still supports multiple ranges per day.
+`AvailabilityWeeklyEditor` edits the recurring weekly schedule. The current UI keeps one range per day, matching the previous behavior, while the API contract still supports multiple ranges per day. The next frontend iteration should expose dynamic per-day slots so users can add more than one availability range on the same day.
 
-## Date exceptions
+## Date exceptions and leave
 
-`AvailabilityDateExceptionsEditor` edits one-off date slots and now acts as a form shell. Date row rendering, the empty state and add/save actions live in `components/date-exceptions/*`, while date normalization, sorting and the default new-row value live in `dateExceptionHelpers.ts`.
+`AvailabilityDateExceptionsEditor` edits one-off date slots and acts as a form shell. Instructor exceptions live in the `Urlopy` tab, while school-wide exceptions live in `Godziny pracy`.
 
 - `isAvailable=false` marks an unavailable range, such as instructor leave or school closure,
 - `isAvailable=true` marks an additional available range, such as a weekend duty outside the weekly schedule,
@@ -52,11 +58,12 @@ The backend rejects availability changes that would invalidate future scheduled 
 
 ## Important files
 
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/page.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/dostepnosc/page.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/components/AvailabilityWeeklyEditor.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/components/AvailabilityDateExceptionsEditor.tsx`
-- `src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/components/date-exceptions/*`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/godziny-pracy/page.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/AvailabilityWeeklyEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/AvailabilityDateExceptionsEditor.tsx`
+- `src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/components/date-exceptions/*`
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-actions.ts` - action exports for instructor and school availability.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-payload.ts` - `FormData` parsing, Zod validation and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lib/availability-action-factory.ts` - shared PATCH action factory.

@@ -17,7 +17,7 @@ export const AnnouncementsList = ({
     }
 
     return (
-        <div className="space-y-3">
+        <div className="grid gap-3 xl:grid-cols-2">
             {announcements.map((announcement) => (
                 <AnnouncementsListItem
                     key={announcement.uuid}

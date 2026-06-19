@@ -2,6 +2,7 @@ import {
     BookOpenCheck,
     Building2,
     CalendarDays,
+    CalendarOff,
     CarFront,
     ClipboardCheck,
     ClipboardList,
@@ -13,7 +14,7 @@ import {
     Megaphone,
     MessageSquareText,
     Percent,
-    Settings,
+    SlidersHorizontal,
     Star,
     Tags,
     UserCog,
@@ -43,10 +44,13 @@ export type SchoolAreaKey =
     | 'quality';
 
 export type SchoolProfileTabKey =
-    | 'overview'
+    | 'data'
+    | 'workingHours'
+    | 'organization'
+    | 'preferences'
     | 'announcements'
-    | 'availability'
-    | 'settings';
+    | 'mySchedule'
+    | 'vacations';
 
 export type SchoolOperationTabKey =
     | 'todo'
@@ -173,8 +177,9 @@ const canAccessStudentOperations = (permissions: WorkPermissions) =>
 export const canAccessSchoolProfileArea = () => true;
 
 export const canAccessSchoolSettings = (permissions: WorkPermissions) =>
-    permissions.canViewSchoolSettings ||
-    permissions.canEditSchoolSettings ||
+    permissions.canViewSchoolSettings || permissions.canEditSchoolSettings;
+
+export const canAccessSchoolWorkingHours = (permissions: WorkPermissions) =>
     permissions.canManageAvailability;
 
 export const canAccessMyAvailability = (permissions: WorkPermissions) =>
@@ -228,6 +233,25 @@ const getDefaultFinanceAreaHref = (
     return schoolRoutes.finances.format({ schoolUuid });
 };
 
+export const getDefaultSchoolProfileAreaHref = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+) => {
+    if (canAccessSchoolSettings(permissions)) {
+        return schoolRoutes.schoolData.format({ schoolUuid });
+    }
+
+    if (canAccessSchoolWorkingHours(permissions)) {
+        return schoolRoutes.schoolWorkingHours.format({ schoolUuid });
+    }
+
+    if (canAccessMyAvailability(permissions)) {
+        return schoolRoutes.mySchedule.format({ schoolUuid });
+    }
+
+    return schoolRoutes.announcements.format({ schoolUuid });
+};
+
 export const canAccessPendingStaffRequests = (permissions: WorkPermissions) =>
     permissions.canManageStaff || permissions.canManageStaffPermissions;
 
@@ -270,9 +294,10 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
     {
         key: 'school',
         title: 'Szkoła',
-        description: 'Profil, ogłoszenia i ustawienia organizacyjne',
+        description: 'Dane szkoły, godziny pracy, ogłoszenia i grafiki',
         icon: Building2,
-        href: (schoolUuid) => schoolRoutes.school.format({ schoolUuid }),
+        href: (schoolUuid, permissions) =>
+            getDefaultSchoolProfileAreaHref(schoolUuid, permissions),
         canAccess: canAccessSchoolProfileArea,
     },
     {
@@ -335,13 +360,39 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
 
 export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
     {
-        key: 'overview',
-        value: '',
-        label: 'Przegląd',
+        key: 'data',
+        value: 'dane',
+        label: 'Dane szkoły',
+        icon: FileText,
+        href: (schoolUuid) => schoolRoutes.schoolData.format({ schoolUuid }),
+        canAccess: canAccessSchoolSettings,
+    },
+    {
+        key: 'workingHours',
+        value: 'godziny-pracy',
+        label: 'Godziny pracy',
+        icon: CalendarDays,
+        href: (schoolUuid) =>
+            schoolRoutes.schoolWorkingHours.format({ schoolUuid }),
+        canAccess: canAccessSchoolWorkingHours,
+    },
+    {
+        key: 'organization',
+        value: 'organizacja',
+        label: 'Organizacja',
         icon: Building2,
-        href: (schoolUuid) => schoolRoutes.school.format({ schoolUuid }),
-        exact: true,
-        canAccess: canAccessSchoolProfileArea,
+        href: (schoolUuid) =>
+            schoolRoutes.schoolOrganization.format({ schoolUuid }),
+        canAccess: canAccessSchoolSettings,
+    },
+    {
+        key: 'preferences',
+        value: 'preferencje',
+        label: 'Preferencje',
+        icon: SlidersHorizontal,
+        href: (schoolUuid) =>
+            schoolRoutes.schoolPreferences.format({ schoolUuid }),
+        canAccess: canAccessSchoolSettings,
     },
     {
         key: 'announcements',
@@ -353,20 +404,20 @@ export const schoolProfileTabDefinitions: SchoolProfileTabDefinition[] = [
         canAccess: canAccessSchoolProfileArea,
     },
     {
-        key: 'availability',
-        value: 'dostepnosc',
+        key: 'mySchedule',
+        value: 'moj-grafik',
         label: 'Mój grafik',
         icon: Clock,
-        href: (schoolUuid) => schoolRoutes.availability.format({ schoolUuid }),
+        href: (schoolUuid) => schoolRoutes.mySchedule.format({ schoolUuid }),
         canAccess: canAccessMyAvailability,
     },
     {
-        key: 'settings',
-        value: 'ustawienia',
-        label: 'Ustawienia',
-        icon: Settings,
-        href: (schoolUuid) => schoolRoutes.settings.format({ schoolUuid }),
-        canAccess: canAccessSchoolSettings,
+        key: 'vacations',
+        value: 'urlopy',
+        label: 'Urlopy',
+        icon: CalendarOff,
+        href: (schoolUuid) => schoolRoutes.vacations.format({ schoolUuid }),
+        canAccess: canAccessMyAvailability,
     },
 ];
 

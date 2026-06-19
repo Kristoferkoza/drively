@@ -4,29 +4,27 @@ export const schoolRoutes = {
     list: routePath('/szkoly'),
     dashboard: routePath('/szkoly/{schoolUuid}'),
     school: routePath('/szkoly/{schoolUuid}/szkola'),
-    schoolTab: routePath('/szkoly/{schoolUuid}/szkola/{tab}'),
+    schoolData: routePath('/szkoly/{schoolUuid}/szkola/dane'),
+    schoolWorkingHours: routePath(
+        '/szkoly/{schoolUuid}/szkola/godziny-pracy',
+    ),
+    schoolOrganization: routePath(
+        '/szkoly/{schoolUuid}/szkola/organizacja',
+    ),
+    schoolPreferences: routePath('/szkoly/{schoolUuid}/szkola/preferencje'),
     operations: routePath('/szkoly/{schoolUuid}/operacje'),
     operationsTab: routePath('/szkoly/{schoolUuid}/operacje/{tab}'),
-    availability: routePath('/szkoly/{schoolUuid}/szkola/dostepnosc'),
+    mySchedule: routePath('/szkoly/{schoolUuid}/szkola/moj-grafik'),
+    vacations: routePath('/szkoly/{schoolUuid}/szkola/urlopy'),
     lessons: routePath('/szkoly/{schoolUuid}/lekcje'),
     lessonTab: routePath('/szkoly/{schoolUuid}/lekcje/{tab}'),
-    settings: routePath('/szkoly/{schoolUuid}/szkola/ustawienia'),
-    settingsTab: routePath('/szkoly/{schoolUuid}/szkola/ustawienia/{tab}'),
-    settingsAvailability: routePath(
-        '/szkoly/{schoolUuid}/szkola/ustawienia/dostepnosc',
-    ),
-    settingsData: routePath('/szkoly/{schoolUuid}/szkola/ustawienia/dane'),
-    settingsOrganization: routePath(
-        '/szkoly/{schoolUuid}/szkola/ustawienia/organizacja',
-    ),
-    settingsPreferences: routePath(
-        '/szkoly/{schoolUuid}/szkola/ustawienia/preferencje',
-    ),
     financeOffer: routePath('/szkoly/{schoolUuid}/finanse/oferta'),
     financeOfferTab: routePath('/szkoly/{schoolUuid}/finanse/oferta/{tab}'),
     pricing: routePath('/szkoly/{schoolUuid}/finanse/oferta/cennik'),
     services: routePath('/szkoly/{schoolUuid}/finanse/oferta/uslugi'),
-    serviceOrders: routePath('/szkoly/{schoolUuid}/finanse/oferta/zamowienia'),
+    serviceOrders: routePath(
+        '/szkoly/{schoolUuid}/finanse/oferta/zamowienia',
+    ),
     students: routePath('/szkoly/{schoolUuid}/kursanci'),
     studentsWaitingInstructor: routePath(
         '/szkoly/{schoolUuid}/kursanci/oczekujacy',

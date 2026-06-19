@@ -23,7 +23,7 @@ The dashboard navigation includes one user-facing entry named `Strefa kierowcy` 
 
 ## School dashboard areas
 
-The school dashboard at `/szkoly/[uuid]` is a compact area map. The `Szkoła` card opens `/szkoly/[uuid]/szkola`, where profile, announcements, instructor self-availability and school settings are grouped under one route-backed tab area. Avoid reintroducing standalone root routes for announcement, availability or settings work; keep those flows inside `/szkoly/[uuid]/szkola/*` so the school profile context stays consistent.
+The school dashboard at `/szkoly/[uuid]` is a compact area map. The `Szkoła` card opens the first accessible top-level school tab, usually `/szkoly/[uuid]/szkola/dane`. School profile data, working hours, organization, preferences, announcements, instructor schedule and leave are grouped under one route-backed tab area. Avoid reintroducing standalone root routes or nested settings tabs for this work; keep those flows inside top-level `/szkoly/[uuid]/szkola/*` tabs so the school profile context stays consistent.
 
 The `Kursanci` card opens `/szkoly/[uuid]/kursanci`. Student lists, the waiting-instructor queue, documents and exams are all tabs inside this area: `/kursanci`, `/kursanci/oczekujacy`, `/kursanci/dokumenty` and `/kursanci/egzaminy`. Avoid reintroducing standalone school root routes for documents or exams; these flows are part of the student/course lifecycle.
 

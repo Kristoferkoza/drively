@@ -6,42 +6,44 @@ The school profile area is opened from the main school dashboard card `Szkoła`:
 /szkoly/[uuid]/szkola
 ```
 
-It uses the shared school area pattern: `DashboardHeader`, route-backed `TabNav`, tab visibility derived from `src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts`, and focused tab pages instead of a long standalone dashboard view.
+The area uses one route-backed `TabNav`. It does not render a separate overview tab or nested settings tabs. The `/szkola` root redirects to the first tab available for the current membership, usually `Dane szkoły`.
 
 ## Tabs
 
-- `Przegląd` (`/szkoly/[uuid]/szkola`) shows the school profile card, announcement preview and instructor self-availability preview. These overview cards live in `szkola/components`, while announcement preview schemas live next to the announcement area in `szkola/ogloszenia/lib/preview-schemas.ts`.
-- `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. All school members can read announcements, while create/edit/delete actions still require `canManageAnnouncements`.
-- `Mój grafik` (`/szkoly/[uuid]/szkola/dostepnosc`) lets instructors or staff with availability management access edit their own working hours and date exceptions.
-- `Ustawienia` (`/szkoly/[uuid]/szkola/ustawienia`) contains the nested school settings tabs for profile data, school working hours, organization and preferences.
+- `Dane szkoły` (`/szkoly/[uuid]/szkola/dane`) contains the public profile data form: name, description, address, contact data, links and opening-hours copy.
+- `Godziny pracy` (`/szkoly/[uuid]/szkola/godziny-pracy`) configures school-wide recurring working hours and school-wide date exceptions.
+- `Organizacja` (`/szkoly/[uuid]/szkola/organizacja`) contains registry and organization metadata.
+- `Preferencje` (`/szkoly/[uuid]/szkola/preferencje`) contains school-level preferences.
+- `Ogłoszenia` (`/szkoly/[uuid]/szkola/ogloszenia`) contains the full announcement management list. Cards use a full-width list on smaller screens and two columns on wide screens.
+- `Mój grafik` (`/szkoly/[uuid]/szkola/moj-grafik`) edits the instructor recurring weekly schedule.
+- `Urlopy` (`/szkoly/[uuid]/szkola/urlopy`) edits one-off instructor leave, unavailable periods and additional available date slots.
 
 ## Access rules
 
-The `Szkoła` overview and `Ogłoszenia` tabs are visible to every school member who can open the school panel.
+`Ogłoszenia` are visible to every school member who can open the school panel.
 
-`Mój grafik` is visible only when the membership can edit instructor availability through `canTeachLessons` or `canManageAvailability`.
+`Dane szkoły`, `Organizacja` and `Preferencje` require the school settings permission group. Forms become read-only when the user can view settings but does not have `canEditSchoolSettings`.
 
-`Ustawienia` is visible when the membership can view school settings or manage school-wide availability. The nested settings tabs still enforce their own permission checks:
+`Godziny pracy` requires the school availability management group.
 
-- `Dane`, `Organizacja` and `Preferencje` require the school settings permission group,
-- `Godziny pracy` requires the school availability management group.
+`Mój grafik` and `Urlopy` are visible when the membership can edit instructor availability through `canTeachLessons` or `canManageAvailability`.
 
 ## Routing notes
 
-The old standalone announcement, instructor availability and settings routes were removed from the school root. Use the routes under `/szkoly/[uuid]/szkola/*` so the user keeps the same school-profile tab context while moving between profile, communication, availability and configuration work.
+The old `/szkoly/[uuid]/szkola/ustawienia/*` nested settings routes and `/szkoly/[uuid]/szkola/dostepnosc` route were removed. Use top-level `/szkola/*` tabs so the user does not move through two independent tab navigations inside the same area.
 
 ## Important files
 
 ```text
 src/app/(dashboard)/szkoly/[uuid]/szkola/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/dane/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/godziny-pracy/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/organizacja/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/preferencje/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/page.tsx
-src/app/(dashboard)/szkoly/[uuid]/szkola/dostepnosc/page.tsx
-src/app/(dashboard)/szkoly/[uuid]/szkola/ustawienia/layout.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/moj-grafik/page.tsx
+src/app/(dashboard)/szkoly/[uuid]/szkola/urlopy/page.tsx
 src/app/(dashboard)/szkoly/[uuid]/szkola/components/SchoolProfileAreaShell.tsx
-src/app/(dashboard)/szkoly/[uuid]/szkola/components/SchoolInfoCard.tsx
-src/app/(dashboard)/szkoly/[uuid]/szkola/components/AnnouncementsCard.tsx
-src/app/(dashboard)/szkoly/[uuid]/szkola/components/MyAvailabilityCard.tsx
-src/app/(dashboard)/szkoly/[uuid]/szkola/ogloszenia/lib/preview-schemas.ts
 src/app/(dashboard)/szkoly/[uuid]/_shared/components/SchoolAreaTabs.tsx
 src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts
 ```

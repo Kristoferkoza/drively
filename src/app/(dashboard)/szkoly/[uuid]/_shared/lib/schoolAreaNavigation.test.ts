@@ -7,11 +7,62 @@ import { EMPTY_WORK_PERMISSIONS } from '@/lib/work-permissions';
 import {
     getAccessibleFinanceTabs,
     getAccessibleSchoolAreas,
+    getAccessibleSchoolProfileTabs,
 } from './schoolAreaNavigation';
 
 const schoolUuid = 'school-uuid';
 
 describe('school area navigation', () => {
+    it('opens school data as the default school area tab for settings staff', () => {
+        const permissions = {
+            ...EMPTY_WORK_PERMISSIONS,
+            canViewSchoolSettings: true,
+        };
+
+        const schoolArea = getAccessibleSchoolAreas(permissions).find(
+            (area) => area.key === 'school',
+        );
+        const schoolTabs = getAccessibleSchoolProfileTabs(
+            schoolUuid,
+            permissions,
+        );
+
+        assert.ok(schoolArea);
+        assert.equal(
+            schoolArea.href(schoolUuid, permissions),
+            schoolRoutes.schoolData.format({ schoolUuid }),
+        );
+        assert.deepEqual(
+            schoolTabs.map((tab) => tab.value),
+            ['dane', 'organizacja', 'preferencje', 'ogloszenia'],
+        );
+    });
+
+    it('opens instructor schedule when school settings are unavailable', () => {
+        const permissions = {
+            ...EMPTY_WORK_PERMISSIONS,
+            canTeachLessons: true,
+        };
+
+        const schoolArea = getAccessibleSchoolAreas(permissions).find(
+            (area) => area.key === 'school',
+        );
+        const schoolTabs = getAccessibleSchoolProfileTabs(
+            schoolUuid,
+            permissions,
+        );
+
+        assert.ok(schoolArea);
+        assert.equal(
+            schoolArea.href(schoolUuid, permissions),
+            schoolRoutes.mySchedule.format({ schoolUuid }),
+        );
+        assert.deepEqual(
+            schoolTabs.map((tab) => tab.value),
+            ['ogloszenia', 'moj-grafik', 'urlopy'],
+        );
+    });
+
     it('opens the finance overview for staff with finance access', () => {
         const permissions = {
             ...EMPTY_WORK_PERMISSIONS,
