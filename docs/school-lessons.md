@@ -17,6 +17,18 @@ The response follows the shared list shape:
 
 `totalCount` is counted by the backend after filters and before pagination. The frontend should render only the current page and pass `limit` and `offset` derived from the URL pagination params.
 
+## Area navigation
+
+The school lessons area uses route-backed tabs:
+
+- `/szkoly/{schoolUuid}/lekcje/nadchodzace` - filterable upcoming lessons list.
+- `/szkoly/{schoolUuid}/lekcje/dzisiaj` - scheduled lessons for the current day.
+- `/szkoly/{schoolUuid}/lekcje/jutro` - scheduled lessons for the next day.
+- `/szkoly/{schoolUuid}/lekcje/rozliczenia` - past scheduled lessons that still require completion or no-show settlement. This tab is shown only to instructors and staff who can manage lessons.
+- `/szkoly/{schoolUuid}/lekcje/przeszle` - completed, cancelled, no-show and older scheduled lessons history.
+
+The tabs are built from the shared school area navigation config, so the frontend hides inaccessible entries before rendering `TabNav` and guards the restricted settlement tab against direct URL entry.
+
 ## URL params
 
 The upcoming lessons page fetches license categories from the backend and stores these params in the URL:
@@ -29,7 +41,7 @@ The upcoming lessons page fetches license categories from the backend and stores
 
 Changing a filter resets `page` to `0`, so the page never remains on an out-of-range offset after narrowing the result set.
 
-The past lessons page also uses shared pagination params but does not currently expose extra filters. Student-context fetches can additionally pass `enrollmentUuid` to narrow the backend list to one course, and standalone-hour-balance views can pass `drivingHourBalanceUuid`.
+The today, tomorrow, settlement and past lessons pages also use shared pagination params but do not currently expose extra filters. Student-context fetches can additionally pass `enrollmentUuid` to narrow the backend list to one course, and standalone-hour-balance views can pass `drivingHourBalanceUuid`.
 
 ## Scheduling options and conflicts
 
@@ -55,6 +67,7 @@ Relevant files:
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-actions.ts` - action composition in the `parse -> call API -> revalidate` shape.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-payload.ts` - `FormData` parsing and backend payload mapping.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/lesson-action-errors.ts` - backend conflict and field-error mapping.
+- `src/app/(dashboard)/szkoly/[uuid]/_shared/lib/schoolAreaNavigation.ts` - route-backed lesson tab config and access rules.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/lib/searchParams.ts` - URL pagination/filter loader.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/UpcomingLessons.tsx` - shared list renderer for upcoming and past lessons.
 - `src/app/(dashboard)/szkoly/[uuid]/lekcje/nadchodzace/components/LessonScheduleDialog.tsx` - category-aware dialog shell for lesson scheduling.

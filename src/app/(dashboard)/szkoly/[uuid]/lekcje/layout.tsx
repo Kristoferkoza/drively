@@ -4,9 +4,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
 
+import { SchoolLessonsTabs } from '../_shared/components/SchoolAreaTabs';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../lib/api';
-import { LessonsTabs } from './LessonsTabs';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
 
 export default async function LessonsLayout({
@@ -17,7 +17,9 @@ export default async function LessonsLayout({
     params: Promise<{ uuid: string }>;
 }) {
     const { uuid } = await params;
-    await getSchoolAccessOrNotFound(uuid, { requireGroupsAny: ['lessonView'] });
+    const { schoolDetails } = await getSchoolAccessOrNotFound(uuid, {
+        requireGroupsAny: ['lessonView'],
+    });
 
     const schedulingOptions = await getSchoolLessonSchedulingOptions(uuid);
     const canScheduleLessons = schedulingOptions
@@ -29,13 +31,13 @@ export default async function LessonsLayout({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                title="Twoje lekcje"
-                description="Przeglądaj nadchodzące i przeszłe jazdy"
+                title="Lekcje"
+                description="Plan jazd, najbliższe dni, rozliczenia i historia zajęć"
                 icon={Calendar}
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolUuid: uuid,
                 })}
-                backLinkText="Wróć do strony głównej"
+                backLinkText="Wróć do centrum szkoły"
             >
                 {canScheduleLessons && schedulingOptions ? (
                     <LessonScheduleDialog
@@ -45,7 +47,12 @@ export default async function LessonsLayout({
                 ) : null}
             </DashboardHeader>
 
-            <LessonsTabs uuid={uuid}>{children}</LessonsTabs>
+            <SchoolLessonsTabs
+                schoolUuid={schoolDetails.uuid}
+                permissions={schoolDetails.permissions}
+            >
+                {children}
+            </SchoolLessonsTabs>
         </div>
     );
 }

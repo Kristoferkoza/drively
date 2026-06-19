@@ -45,6 +45,16 @@ const createDayGroups = (lessons: Lesson[]): LessonDayGroup[] => {
     return Array.from(groups.values());
 };
 
+export const groupLessonsByDay = (lessons: Lesson[]): LessonDayGroup[] => {
+    const sortedLessons = [...lessons].sort(
+        (a, b) =>
+            getLessonStartDateTime(a).getTime() -
+            getLessonStartDateTime(b).getTime(),
+    );
+
+    return createDayGroups(sortedLessons);
+};
+
 /**
  * Returns upcoming lessons grouped by calendar day.
  * A lesson is treated as upcoming when its end time is not earlier than now.

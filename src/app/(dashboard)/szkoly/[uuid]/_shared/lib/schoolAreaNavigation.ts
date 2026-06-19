@@ -5,6 +5,7 @@ import {
     Clock,
     CarFront,
     ClipboardList,
+    History,
     Star,
     UserCog,
     Users,
@@ -37,6 +38,13 @@ export type SchoolOperationTabKey =
     | 'proposals'
     | 'lessonSettlements';
 
+export type SchoolLessonTabKey =
+    | 'upcoming'
+    | 'today'
+    | 'tomorrow'
+    | 'settlements'
+    | 'history';
+
 export type SchoolStudentTabKey = 'active' | 'waitingInstructor';
 
 export interface SchoolAreaDefinition {
@@ -50,6 +58,16 @@ export interface SchoolAreaDefinition {
 
 export interface SchoolOperationTabDefinition {
     key: SchoolOperationTabKey;
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    href: (schoolUuid: string) => string;
+    exact?: boolean;
+    canAccess: (permissions: WorkPermissions) => boolean;
+}
+
+export interface SchoolLessonTabDefinition {
+    key: SchoolLessonTabKey;
     value: string;
     label: string;
     icon: LucideIcon;
@@ -74,6 +92,9 @@ const canAccessStudentOperations = (permissions: WorkPermissions) =>
 
 export const canAccessStudentArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'students');
+
+export const canAccessLessonArea = (permissions: WorkPermissions) =>
+    canAccessSchoolSection(permissions, 'lessons');
 
 export const canAccessWaitingInstructorQueue = (
     permissions: WorkPermissions,
@@ -115,7 +136,7 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
         description: 'Plan jazd, historia i rozliczanie zajęć',
         icon: CalendarDays,
         href: (schoolUuid) => schoolRoutes.lessons.format({ schoolUuid }),
-        canAccess: (permissions) => canAccessSchoolSection(permissions, 'lessons'),
+        canAccess: canAccessLessonArea,
     },
     {
         key: 'students',
@@ -162,6 +183,53 @@ export const schoolAreaDefinitions: SchoolAreaDefinition[] = [
     },
 ];
 
+export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
+    {
+        key: 'upcoming',
+        value: 'nadchodzace',
+        label: 'Nadchodzące',
+        icon: CalendarDays,
+        href: (schoolUuid) =>
+            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'nadchodzace' }),
+        canAccess: canAccessLessonArea,
+    },
+    {
+        key: 'today',
+        value: 'dzisiaj',
+        label: 'Dzisiaj',
+        icon: Clock,
+        href: (schoolUuid) =>
+            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'dzisiaj' }),
+        canAccess: canAccessLessonArea,
+    },
+    {
+        key: 'tomorrow',
+        value: 'jutro',
+        label: 'Jutro',
+        icon: CalendarDays,
+        href: (schoolUuid) =>
+            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'jutro' }),
+        canAccess: canAccessLessonArea,
+    },
+    {
+        key: 'settlements',
+        value: 'rozliczenia',
+        label: 'Do rozliczenia',
+        icon: BookOpenCheck,
+        href: (schoolUuid) =>
+            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'rozliczenia' }),
+        canAccess: canAccessLessonSettlements,
+    },
+    {
+        key: 'history',
+        value: 'przeszle',
+        label: 'Historia',
+        icon: History,
+        href: (schoolUuid) =>
+            schoolRoutes.lessonTab.format({ schoolUuid, tab: 'przeszle' }),
+        canAccess: canAccessLessonArea,
+    },
+];
 
 export const schoolStudentTabDefinitions: SchoolStudentTabDefinition[] = [
     {
@@ -258,6 +326,20 @@ export const getAccessibleOperationTabs = (
             exact: tab.exact,
         }));
 
+export const getAccessibleLessonTabs = (
+    schoolUuid: string,
+    permissions: WorkPermissions,
+): TabOption[] =>
+    schoolLessonTabDefinitions
+        .filter((tab) => tab.canAccess(permissions))
+        .map((tab) => ({
+            value: tab.value,
+            label: tab.label,
+            icon: tab.icon,
+            href: tab.href(schoolUuid),
+            exact: tab.exact,
+        }));
+
 export const getAccessibleStudentTabs = (
     schoolUuid: string,
     permissions: WorkPermissions,
@@ -281,6 +363,14 @@ export const canAccessOperationTab = (
             ?.canAccess(permissions),
     );
 
+export const canAccessLessonTab = (
+    permissions: WorkPermissions,
+    tab: SchoolLessonTabKey,
+): boolean =>
+    Boolean(
+        schoolLessonTabDefinitions.find((definition) => definition.key === tab)
+            ?.canAccess(permissions),
+    );
 
 export const canAccessStudentTab = (
     permissions: WorkPermissions,

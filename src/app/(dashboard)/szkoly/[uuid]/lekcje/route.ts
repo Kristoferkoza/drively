@@ -3,14 +3,12 @@ import { redirect } from 'next/navigation';
 import { schoolRoutes } from '@/lib/routes';
 
 import { getSchoolAccessOrRedirect } from '../lib/access';
-import { tabOptions } from './lib/constants';
 
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ uuid: string }> },
 ) {
     const { uuid } = await params;
-    const defaultTabValue = tabOptions[0].value;
 
     await getSchoolAccessOrRedirect(uuid, {
         requireGroupsAny: ['lessonView'],
@@ -20,7 +18,7 @@ export async function GET(
     redirect(
         schoolRoutes.lessonTab.format({
             schoolUuid: uuid,
-            tab: defaultTabValue,
+            tab: 'nadchodzace',
         }),
     );
 }
