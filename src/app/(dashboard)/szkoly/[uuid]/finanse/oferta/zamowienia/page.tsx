@@ -1,7 +1,5 @@
-import { ClipboardList } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
 import {
     Card,
     CardContent,
@@ -10,9 +8,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { schoolRoutes } from '@/lib/routes';
-
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrNotFound } from '../../../lib/access';
 import { ServiceOrdersSection } from './components/ServiceOrdersSection';
 import { getSchoolServiceOrders } from './lib/api';
 import { loadSchoolServiceOrdersSearchParams } from './lib/searchParams';
@@ -44,17 +40,14 @@ export default async function SchoolServiceOrdersPage({
     });
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Zamówienia usług"
-                description="Monitoruj opłacone usługi dodatkowe i zarządzaj ich realizacją operacyjną."
-                icon={ClipboardList}
-                iconColor="purple"
-                backLinkHref={schoolRoutes.finances.format({
-                    schoolUuid: uuid,
-                })}
-                backLinkText="Wróć do finansów"
-            />
+        <div className="space-y-4">
+            <div className="space-y-1">
+                <h3 className="text-xl font-bold">Zamówienia usług</h3>
+                <p className="text-muted-foreground text-sm">
+                    Monitoruj opłacone usługi dodatkowe i zarządzaj ich
+                    realizacją operacyjną.
+                </p>
+            </div>
 
             <Card>
                 <CardHeader>

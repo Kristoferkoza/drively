@@ -31,7 +31,7 @@ Finance and settlement views should use business-facing labels for schools. Pref
 
 ## School services catalog
 
-The school services catalog lives at `/szkoly/[uuid]/uslugi` and uses the same pricing permission groups as the course-offer cennik. `pricingView` allows reading services, while `pricingManage` allows creating, editing and deactivating them.
+The school services catalog lives at `/szkoly/[uuid]/finanse/oferta/uslugi` and uses the same pricing permission groups as the course-offer cennik. `pricingView` allows reading services, while `pricingManage` allows creating, editing and deactivating them.
 
 Services are the only supported source of course add-ons. A service can be visible as a course add-on, standalone purchase, or both. The frontend keeps both price contexts in the form:
 
@@ -42,4 +42,4 @@ Do not add course-checkout logic to the service management page. The catalog pag
 
 ## School service orders
 
-Standalone service purchases are operationally handled in `/szkoly/[uuid]/zamowienia-uslug`. Keep this page separate from the service catalog: `/uslugi` defines what the school sells, while `/zamowienia-uslug` tracks who bought a service and whether it has been fulfilled. Filters should stay URL-based for list state, but fulfillment edits should go through server actions and revalidate the order page.
+Standalone service purchases are operationally handled in `/szkoly/[uuid]/finanse/oferta/zamowienia`. Keep this tab separate from the service catalog: `/finanse/oferta/uslugi` defines what the school sells, while `/finanse/oferta/zamowienia` tracks who bought a service and whether it has been fulfilled. Filters should stay URL-based for list state, but fulfillment edits should go through server actions and revalidate the order page.

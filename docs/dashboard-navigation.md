@@ -27,9 +27,9 @@ The school dashboard at `/szkoly/[uuid]` is a compact area map. The `Szkoła` ca
 
 The `Kursanci` card opens `/szkoly/[uuid]/kursanci`. Student lists, the waiting-instructor queue, documents and exams are all tabs inside this area: `/kursanci`, `/kursanci/oczekujacy`, `/kursanci/dokumenty` and `/kursanci/egzaminy`. Avoid reintroducing standalone school root routes for documents or exams; these flows are part of the student/course lifecycle.
 
-## School pricing subpages
+## School offer subpages
 
-The main school cennik page remains `/szkoly/[uuid]/cennik` and manages course offers used by the current course checkout. The broader service catalog is available at `/szkoly/[uuid]/uslugi` and is linked from the cennik header instead of adding another top-level sidebar entry. Both pages use the pricing permission groups.
+The school offer area lives under `/szkoly/[uuid]/finanse/oferta`. Its second-level tabs are `/finanse/oferta/cennik` for course offers, `/finanse/oferta/uslugi` for the service catalog and `/finanse/oferta/zamowienia` for purchased service orders. Do not reintroduce standalone root routes for cennik, services or service orders; they belong to the finance offer context.
 
 ## Learner course area and standalone hours
 
@@ -37,4 +37,4 @@ The `Moje kursy` navigation item is visible whenever the learning section is ena
 
 Standalone service orders live under `/moje-kursy/uslugi`, while driving-hour balances live under `/moje-kursy/jazdy-doszkalajace`. The main `/moje-kursy` header links to both pages, and the existing course detail routes remain under `/moje-kursy/[uuid]`.
 
-The service order management page lives at `/szkoly/[uuid]/zamowienia-uslug`. It is linked from the school finances page and the service catalog header when the user can view finances. Viewing requires the finance view permission group, while fulfillment updates require `canManageFinances`.
+The service order management tab lives at `/szkoly/[uuid]/finanse/oferta/zamowienia`. Viewing requires the finance view permission group, while fulfillment updates require `canManageFinances`.

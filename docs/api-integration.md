@@ -158,9 +158,9 @@ Public school details expose standalone services in `standaloneServices`, and pu
 
 Standalone service checkout goes through the shared frontend payment route handlers with `sourceType=school_service`, `sourceUuid` and `quantity`. Keep this flow in `PaymentCheckoutButton` instead of creating a service-specific browser request directly to the backend.
 
-School service management uses the authenticated school membership endpoints under `schoolsApiPaths.membershipServices`, `membershipService` and `membershipServiceDeactivate`. The route-local module `src/app/(dashboard)/szkoly/[uuid]/uslugi/lib/` validates the list and mutation responses with Zod and keeps the server actions responsible for revalidating the dashboard, cennik, services page and public search.
+School service management uses the authenticated school membership endpoints under `schoolsApiPaths.membershipServices`, `membershipService` and `membershipServiceDeactivate`. The route-local module `src/app/(dashboard)/szkoly/[uuid]/finanse/oferta/uslugi/lib/` validates the list and mutation responses with Zod and keeps the server actions responsible for revalidating the dashboard, cennik, services page and public search.
 
-The service catalog is the only supported source of course add-ons. Course-offer payloads no longer expose old inline add-ons, and checkout payloads send course add-ons through the broader `/uslugi` catalog and `selectedServiceAddons`.
+The service catalog is the only supported source of course add-ons. Course-offer payloads no longer expose old inline add-ons, and checkout payloads send course add-ons through the broader `/finanse/oferta/uslugi` catalog and `selectedServiceAddons`.
 
 ## Driving hour balances
 
@@ -168,6 +168,6 @@ Learner balances are fetched through `myCoursesApiPaths.drivingHourBalances`, wh
 
 School lesson scheduling options include `drivingHourBalances` for staff-side planning. The frontend form uses a single source selector and converts the selected source to either `enrollmentUuid` or `drivingHourBalanceUuid` in `lesson-action-payload.ts`.
 
-School service order management uses `schoolsApiPaths.membershipServiceOrders` and `membershipServiceOrder`. The panel page `/szkoly/[uuid]/zamowienia-uslug` reads paid standalone `SchoolServiceOrder` records, keeps payment `status` separate from operational `fulfillmentStatus`, and updates only fulfillment fields through the PATCH endpoint.
+School service order management uses `schoolsApiPaths.membershipServiceOrders` and `membershipServiceOrder`. The panel page `/szkoly/[uuid]/finanse/oferta/zamowienia` reads paid standalone `SchoolServiceOrder` records, keeps payment `status` separate from operational `fulfillmentStatus`, and updates only fulfillment fields through the PATCH endpoint.
 
 Learner service orders use `myCoursesApiPaths.serviceOrders` and `serviceOrder`, mapped to `/api/v1/schools/my-service-orders/`. The learner page `/moje-kursy/uslugi` validates its own payload without customer e-mail/name fields and uses URL filters only for list search and status filters, not for checkout draft state.

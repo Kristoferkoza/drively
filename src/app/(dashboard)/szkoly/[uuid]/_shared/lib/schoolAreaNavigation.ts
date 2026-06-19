@@ -209,7 +209,7 @@ export const canAccessQualityArea = (permissions: WorkPermissions) =>
     canAccessSchoolSection(permissions, 'reviews');
 
 export const canAccessFinanceOffer = (permissions: WorkPermissions) =>
-    canAccessFinanceArea(permissions) &&
+    canAccessFinanceArea(permissions) ||
     canAccessSchoolSection(permissions, 'pricing');
 
 export const canAccessPendingStaffRequests = (permissions: WorkPermissions) =>
@@ -531,8 +531,7 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
         value: 'oferta',
         label: 'Oferta',
         icon: Tags,
-        href: (schoolUuid) =>
-            schoolRoutes.financesTab.format({ schoolUuid, tab: 'oferta' }),
+        href: (schoolUuid) => schoolRoutes.financeOffer.format({ schoolUuid }),
         canAccess: canAccessFinanceOffer,
     },
 ];

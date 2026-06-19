@@ -7,9 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { schoolRoutes } from '@/lib/routes';
+import {
+    canAccessSchoolSection,
+    type WorkPermissions,
+} from '@/lib/work-permissions';
 
 interface FinanceOfferPanelProps {
     schoolUuid: string;
+    permissions: WorkPermissions;
 }
 
 const offerLinks = [
@@ -19,6 +24,8 @@ const offerLinks = [
         icon: GraduationCap,
         href: (schoolUuid: string) =>
             schoolRoutes.pricing.format({ schoolUuid }),
+        canAccess: (permissions: WorkPermissions) =>
+            canAccessSchoolSection(permissions, 'pricing'),
     },
     {
         title: 'Usługi szkoły',
@@ -27,6 +34,8 @@ const offerLinks = [
         icon: Tags,
         href: (schoolUuid: string) =>
             schoolRoutes.services.format({ schoolUuid }),
+        canAccess: (permissions: WorkPermissions) =>
+            canAccessSchoolSection(permissions, 'pricing'),
     },
     {
         title: 'Zamówienia usług',
@@ -35,21 +44,22 @@ const offerLinks = [
         icon: ClipboardList,
         href: (schoolUuid: string) =>
             schoolRoutes.serviceOrders.format({ schoolUuid }),
+        canAccess: (permissions: WorkPermissions) =>
+            canAccessSchoolSection(permissions, 'finances'),
     },
 ];
 
-export const FinanceOfferPanel = ({ schoolUuid }: FinanceOfferPanelProps) => (
-    <div className="space-y-4">
-        <div className="space-y-1">
-            <h2 className="text-xl font-bold">Oferta i sprzedaż</h2>
-            <p className="text-muted-foreground text-sm">
-                Zarządzaj tym, co szkoła sprzedaje kursantom: kursami, dodatkami
-                i zamówieniami usług.
-            </p>
-        </div>
+export const FinanceOfferPanel = ({
+    schoolUuid,
+    permissions,
+}: FinanceOfferPanelProps) => {
+    const accessibleLinks = offerLinks.filter((item) =>
+        item.canAccess(permissions),
+    );
 
+    return (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {offerLinks.map((item) => (
+            {accessibleLinks.map((item) => (
                 <Card key={item.title} className="h-full">
                     <CardHeader className="flex flex-row items-start gap-3 space-y-0">
                         <BgIcon icon={item.icon} color="purple" />
@@ -76,5 +86,5 @@ export const FinanceOfferPanel = ({ schoolUuid }: FinanceOfferPanelProps) => (
                 </Card>
             ))}
         </div>
-    </div>
-);
+    );
+};
