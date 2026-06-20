@@ -16,6 +16,8 @@ from ..serializers.availability import (
 )
 from ..services.availability import (
     build_availability_change_preview,
+    create_availability_date_exception,
+    delete_availability_date_exception,
     replace_availability_slots,
 )
 from .memberships import (
@@ -23,6 +25,137 @@ from .memberships import (
     get_school_availability_management_membership,
     get_school_availability_membership,
 )
+
+
+def _validate_single_date_exception(data):
+    serializer = AvailabilityWriteSerializer(data={"dateExceptions": [data]})
+    serializer.is_valid(raise_exception=True)
+    return serializer.validated_data["dateExceptions"][0]
+
+
+def _build_school_availability_response(school):
+    serializer = SchoolAvailabilitySerializer(build_school_availability_payload(school))
+    return Response(serializer.data)
+
+
+def _build_my_instructor_availability_response(membership):
+    serializer = MyInstructorAvailabilitySerializer(
+        build_instructor_availability_profile(membership)
+    )
+    return Response(serializer.data)
+
+
+def _build_instructor_availability_response(instructor):
+    serializer = InstructorAvailabilityProfileSerializer(
+        build_instructor_availability_profile(instructor)
+    )
+    return Response(serializer.data)
+
+
+class SchoolAvailabilityDateExceptionListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        create_availability_date_exception(
+            membership.school,
+            None,
+            _validate_single_date_exception(request.data),
+        )
+        return _build_school_availability_response(membership.school)
+
+
+class SchoolAvailabilityDateExceptionDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def delete(self, request, school_uuid, exception_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        delete_availability_date_exception(membership.school, None, exception_uuid)
+        return _build_school_availability_response(membership.school)
+
+
+class MyInstructorAvailabilityDateExceptionListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_instructor_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        create_availability_date_exception(
+            membership.school,
+            membership,
+            _validate_single_date_exception(request.data),
+        )
+        return _build_my_instructor_availability_response(membership)
+
+
+class MyInstructorAvailabilityDateExceptionDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def delete(self, request, school_uuid, exception_uuid):
+        membership = get_instructor_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        delete_availability_date_exception(
+            membership.school,
+            membership,
+            exception_uuid,
+        )
+        return _build_my_instructor_availability_response(membership)
+
+
+class InstructorAvailabilityDateExceptionListView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def post(self, request, school_uuid, instructor_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        instructor = get_instructor_availability_profile(
+            membership.school,
+            instructor_uuid,
+        )
+        create_availability_date_exception(
+            membership.school,
+            instructor,
+            _validate_single_date_exception(request.data),
+        )
+        return _build_instructor_availability_response(instructor)
+
+
+class InstructorAvailabilityDateExceptionDetailView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    @transaction.atomic
+    def delete(self, request, school_uuid, instructor_uuid, exception_uuid):
+        membership = get_school_availability_management_membership(
+            request.user,
+            school_uuid,
+        )
+        instructor = get_instructor_availability_profile(
+            membership.school,
+            instructor_uuid,
+        )
+        delete_availability_date_exception(
+            membership.school,
+            instructor,
+            exception_uuid,
+        )
+        return _build_instructor_availability_response(instructor)
 
 
 class SchoolAvailabilityView(APIView):

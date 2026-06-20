@@ -302,3 +302,172 @@ def test_my_instructor_availability_preview_suggests_extra_range_after_weekly_ov
             "isFullyCovered": False,
         }
     ]
+
+
+def test_my_instructor_date_exception_create_preserves_existing_exceptions():
+    from datetime import date, time
+
+    instructor_user = create_user("availability-create-date-exception@example.com")
+    school = create_school("OSK Dodawanie Wyjątków")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=membership,
+        date=date(2026, 7, 4),
+        starts_at=time(9, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+        note="Dodatkowy termin",
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
+        {
+            "date": "2026-07-05",
+            "from": "00:00",
+            "to": "23:59",
+            "isAvailable": False,
+            "note": "Urlop",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=school,
+        instructor=membership,
+        date__isnull=False,
+    ).count() == 2
+    assert [item["date"] for item in response.data["dateExceptions"]] == [
+        "2026-07-04",
+        "2026-07-05",
+    ]
+
+
+def test_my_instructor_date_exception_create_rejects_overlapping_exception():
+    from datetime import date, time
+
+    instructor_user = create_user("availability-overlap-date-exception@example.com")
+    school = create_school("OSK Nakładające Wyjątki")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=membership,
+        date=date(2026, 7, 4),
+        starts_at=time(9, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+        note="Dodatkowy termin",
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
+        {
+            "date": "2026-07-04",
+            "from": "11:00",
+            "to": "13:00",
+            "isAvailable": False,
+            "note": "Niedostępność",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "dateExceptions" in response.data
+
+
+def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():
+    from datetime import date, time
+
+    instructor_user = create_user("availability-delete-date-exception@example.com")
+    school = create_school("OSK Usuwanie Wyjątków")
+    membership = SchoolStaffMembership.objects.create(
+        user=instructor_user,
+        school=school,
+        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    removed_slot = InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=membership,
+        date=date(2026, 7, 4),
+        starts_at=time(9, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+        note="Dodatkowy termin",
+    )
+    kept_slot = InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=membership,
+        date=date(2026, 7, 5),
+        starts_at=time(0, 0),
+        ends_at=time(23, 59),
+        is_available=False,
+        note="Urlop",
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/"
+        f"date-exceptions/{removed_slot.uuid}/",
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert not InstructorAvailabilitySlot.objects.filter(id=removed_slot.id).exists()
+    assert InstructorAvailabilitySlot.objects.filter(id=kept_slot.id).exists()
+    assert [item["uuid"] for item in response.data["dateExceptions"]] == [
+        str(kept_slot.uuid)
+    ]
+
+
+def test_my_instructor_date_exception_delete_rejects_if_lesson_depends_on_extra_availability():
+    from datetime import datetime, time, timedelta
+
+    from django.utils import timezone
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    lesson_date = timezone.localdate() + timedelta(days=1)
+    while lesson_date.weekday() != 5:
+        lesson_date += timedelta(days=1)
+    lesson_start = timezone.make_aware(datetime.combine(lesson_date, time(10, 0)))
+    lesson.starts_at = lesson_start
+    lesson.ends_at = lesson_start + timedelta(minutes=90)
+    lesson.save(update_fields=["starts_at", "ends_at"])
+    extra_slot = InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=lesson_date,
+        starts_at=time(9, 0),
+        ends_at=time(12, 0),
+        is_available=True,
+        note="Dodatkowy termin",
+    )
+    client = APIClient()
+    client.force_authenticate(user=instructor_user)
+
+    response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/"
+        f"date-exceptions/{extra_slot.uuid}/",
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "conflicts" in response.data
+    assert InstructorAvailabilitySlot.objects.filter(id=extra_slot.id).exists()

@@ -3,10 +3,16 @@
 from django.urls import path
 
 from ..api.availability import (
+    InstructorAvailabilityDateExceptionDetailView,
+    InstructorAvailabilityDateExceptionListView,
     InstructorAvailabilityDetailView,
     InstructorAvailabilityPreviewView,
+    MyInstructorAvailabilityDateExceptionDetailView,
+    MyInstructorAvailabilityDateExceptionListView,
     MyInstructorAvailabilityPreviewView,
     MyInstructorAvailabilityView,
+    SchoolAvailabilityDateExceptionDetailView,
+    SchoolAvailabilityDateExceptionListView,
     SchoolAvailabilityPreviewView,
     SchoolAvailabilityView,
 )
@@ -42,6 +48,16 @@ urlpatterns = [
         name="school-availability-preview",
     ),
     path(
+        "memberships/<uuid:school_uuid>/availability/date-exceptions/",
+        SchoolAvailabilityDateExceptionListView.as_view(),
+        name="school-availability-date-exception-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/date-exceptions/<uuid:exception_uuid>/",
+        SchoolAvailabilityDateExceptionDetailView.as_view(),
+        name="school-availability-date-exception-detail",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/reviews/",
         SchoolReviewListView.as_view(),
         name="school-review-list",
@@ -62,6 +78,16 @@ urlpatterns = [
         name="my-instructor-availability-preview",
     ),
     path(
+        "memberships/<uuid:school_uuid>/availability/me/date-exceptions/",
+        MyInstructorAvailabilityDateExceptionListView.as_view(),
+        name="my-instructor-availability-date-exception-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/me/date-exceptions/<uuid:exception_uuid>/",
+        MyInstructorAvailabilityDateExceptionDetailView.as_view(),
+        name="my-instructor-availability-date-exception-detail",
+    ),
+    path(
         "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/",
         InstructorAvailabilityDetailView.as_view(),
         name="instructor-availability",
@@ -70,6 +96,18 @@ urlpatterns = [
         "memberships/<uuid:school_uuid>/availability/instructors/<uuid:instructor_uuid>/preview/",
         InstructorAvailabilityPreviewView.as_view(),
         name="instructor-availability-preview",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/"
+        "instructors/<uuid:instructor_uuid>/date-exceptions/",
+        InstructorAvailabilityDateExceptionListView.as_view(),
+        name="instructor-availability-date-exception-list",
+    ),
+    path(
+        "memberships/<uuid:school_uuid>/availability/"
+        "instructors/<uuid:instructor_uuid>/date-exceptions/<uuid:exception_uuid>/",
+        InstructorAvailabilityDateExceptionDetailView.as_view(),
+        name="instructor-availability-date-exception-detail",
     ),
     path(
         "memberships/<uuid:school_uuid>/exams/",

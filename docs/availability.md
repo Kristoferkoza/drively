@@ -29,6 +29,14 @@ Aktualizuje dostępność szkoły. Wymaga uprawnień `canManageAvailability` alb
 
 Symuluje zmianę dostępności szkoły bez zapisu. Przyjmuje ten sam payload co `PATCH` i zwraca listę przyszłych lekcji, które po zmianie wypadłyby poza dostępność.
 
+`POST /api/v1/schools/memberships/{schoolUuid}/availability/date-exceptions/`
+
+Dodaje pojedynczy wyjątek daty szkoły bez wysyłania pełnej listy `dateExceptions`. Endpoint zwraca aktualny payload dostępności szkoły.
+
+`DELETE /api/v1/schools/memberships/{schoolUuid}/availability/date-exceptions/{exceptionUuid}/`
+
+Usuwa pojedynczy wyjątek daty szkoły i zwraca aktualny payload dostępności szkoły. Usunięcie zostanie odrzucone, jeśli zaplanowana lekcja zależy od usuwanego dodatkowego zakresu dostępności.
+
 ### Moja dostępność instruktora
 
 `GET /api/v1/schools/memberships/{schoolUuid}/availability/me/`
@@ -43,6 +51,14 @@ Aktualizuje dostępność aktualnie zalogowanego instruktora. Instruktor może z
 
 Symuluje zmianę dostępności aktualnie zalogowanego instruktora bez zapisu. Frontend używa go przed potwierdzeniem urlopu albo dodatkowej dostępności, żeby pokazać kolidujące lekcje i ostrzec przed zakresem pokrywającym się ze standardowym grafikiem.
 
+`POST /api/v1/schools/memberships/{schoolUuid}/availability/me/date-exceptions/`
+
+Dodaje pojedynczy urlop, niedostępność godzinową albo dodatkowy termin aktualnie zalogowanego instruktora. Endpoint przyjmuje jeden obiekt wyjątku daty i zwraca aktualną dostępność instruktora, dzięki czemu frontend nie musi wykonywać pełnego replacementu `dateExceptions` przy każdej pojedynczej akcji.
+
+`DELETE /api/v1/schools/memberships/{schoolUuid}/availability/me/date-exceptions/{exceptionUuid}/`
+
+Usuwa pojedynczy wyjątek daty aktualnie zalogowanego instruktora i zwraca aktualną dostępność. Usunięcie dodatkowej dostępności zostanie odrzucone, jeśli jakaś przyszła lekcja zależy od tego wyjątku.
+
 ### Dostępność wskazanego instruktora
 
 `GET /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/`
@@ -56,6 +72,14 @@ Aktualizuje dostępność konkretnego instruktora. Wymaga uprawnień `canManageA
 `POST /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/preview/`
 
 Symuluje zmianę dostępności wskazanego instruktora bez zapisu. Endpoint jest przeznaczony dla widoków administracyjnych zarządzających grafikiem kadry.
+
+`POST /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/date-exceptions/`
+
+Dodaje pojedynczy wyjątek daty wskazanego instruktora i zwraca aktualną dostępność tego instruktora.
+
+`DELETE /api/v1/schools/memberships/{schoolUuid}/availability/instructors/{instructorUuid}/date-exceptions/{exceptionUuid}/`
+
+Usuwa pojedynczy wyjątek daty wskazanego instruktora i zwraca aktualną dostępność tego instruktora.
 
 ## Format zapisu tygodniowego
 
@@ -90,6 +114,8 @@ Symuluje zmianę dostępności wskazanego instruktora bez zapisu. Endpoint jest 
 ```
 
 `isAvailable=false` oznacza niedostępność. `isAvailable=true` oznacza dodatkową dostępność w konkretnej dacie, na przykład jednorazowy dyżur poza standardowym tygodniowym grafikiem. Zakres `00:00-23:59` jest używany jako całodniowy urlop albo całodzienne zamknięcie szkoły.
+
+Ten sam obiekt jest ciałem żądania w endpointach `date-exceptions/`, ale bez zewnętrznej tablicy `dateExceptions`.
 
 ## Format odpowiedzi preview
 
@@ -127,7 +153,7 @@ Endpointy `preview` zwracają między innymi:
 
 Przed zapisem backend symuluje nową dostępność i sprawdza wszystkie przyszłe zaplanowane lekcje. Zapis zostanie odrzucony z polem `conflicts`, jeżeli nowy grafik, urlop instruktora albo zamknięcie szkoły spowodowałyby, że istniejąca lekcja wypadnie poza dostępność szkoły lub instruktora. Najpierw trzeba przełożyć albo odwołać kolidujące lekcje.
 
-Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty.
+Wyjątki dat nie mogą nachodzić na siebie w obrębie tej samej daty. Endpointy pojedynczych wyjątków wykonują tę samą walidację overlapów oraz konfliktów lekcji, ale zapisują albo usuwają tylko wskazany wpis zamiast zastępować całą listę wyjątków.
 
 ## Walidacja planowania lekcji
 

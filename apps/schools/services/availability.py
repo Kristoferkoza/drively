@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -338,16 +339,7 @@ def build_availability_change_preview(school, instructor, validated_data):
     }
 
 
-def validate_availability_change_conflicts(school, instructor, validated_data):
-    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
-    conflicting_lessons = get_availability_conflicting_lessons(
-        school,
-        instructor,
-        proposed_slots,
-    )
-    if not conflicting_lessons:
-        return
-
+def _raise_availability_conflict_error(conflicting_lessons):
     examples = [_format_lesson_conflict(lesson) for lesson in conflicting_lessons[:3]]
     extra_count = len(conflicting_lessons) - len(examples)
     suffix = f" oraz {extra_count} kolejne" if extra_count > 0 else ""
@@ -359,6 +351,155 @@ def validate_availability_change_conflicts(school, instructor, validated_data):
             ]
         }
     )
+
+
+def validate_availability_change_conflicts(school, instructor, validated_data):
+    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
+    conflicting_lessons = get_availability_conflicting_lessons(
+        school,
+        instructor,
+        proposed_slots,
+    )
+    if conflicting_lessons:
+        _raise_availability_conflict_error(conflicting_lessons)
+
+
+def _get_date_exception_slots(school, instructor):
+    return list(
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=instructor,
+            date__isnull=False,
+        ).order_by("date", "starts_at", "id")
+    )
+
+
+def _slot_overlaps_date_exception(slot, date_value, starts_at, ends_at):
+    return (
+        slot.date == date_value
+        and slot.starts_at < ends_at
+        and slot.ends_at > starts_at
+    )
+
+
+def _validate_date_exception_overlap(
+    school,
+    instructor,
+    date_value,
+    starts_at,
+    ends_at,
+    exclude_uuid=None,
+):
+    conflicting_slots = _get_date_exception_slots(school, instructor)
+    for slot in conflicting_slots:
+        if exclude_uuid is not None and slot.uuid == exclude_uuid:
+            continue
+        if _slot_overlaps_date_exception(slot, date_value, starts_at, ends_at):
+            raise ValidationError(
+                {
+                    "dateExceptions": [
+                        "Zakres wyjątku dostępności nachodzi na istniejący wpis."
+                    ]
+                }
+            )
+
+
+def _build_proposed_slots_with_created_date_exception(
+    school,
+    instructor,
+    date_value,
+    starts_at,
+    ends_at,
+    is_available,
+    note,
+):
+    existing_slots = list(
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=instructor,
+        )
+    )
+    return [
+        *existing_slots,
+        {
+            "school": school,
+            "instructor": instructor,
+            "weekday": None,
+            "date": date_value,
+            "starts_at": starts_at,
+            "ends_at": ends_at,
+            "is_available": is_available,
+            "note": note,
+        },
+    ]
+
+
+def create_availability_date_exception(school, instructor, validated_data):
+    date_value = validated_data["date"]
+    starts_at = validated_data["starts_at"]
+    ends_at = validated_data["ends_at"]
+    is_available = validated_data["is_available"]
+    note = validated_data["note"]
+
+    _validate_date_exception_overlap(
+        school,
+        instructor,
+        date_value,
+        starts_at,
+        ends_at,
+    )
+    proposed_slots = _build_proposed_slots_with_created_date_exception(
+        school,
+        instructor,
+        date_value,
+        starts_at,
+        ends_at,
+        is_available,
+        note,
+    )
+    conflicting_lessons = get_availability_conflicting_lessons(
+        school,
+        instructor,
+        proposed_slots,
+    )
+    if conflicting_lessons:
+        _raise_availability_conflict_error(conflicting_lessons)
+
+    return InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=instructor,
+        date=date_value,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        is_available=is_available,
+        note=note,
+    )
+
+
+def delete_availability_date_exception(school, instructor, exception_uuid):
+    slot = get_object_or_404(
+        InstructorAvailabilitySlot,
+        school=school,
+        instructor=instructor,
+        uuid=exception_uuid,
+        date__isnull=False,
+    )
+    proposed_slots = list(
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor=instructor,
+        ).exclude(id=slot.id)
+    )
+    conflicting_lessons = get_availability_conflicting_lessons(
+        school,
+        instructor,
+        proposed_slots,
+    )
+    if conflicting_lessons:
+        _raise_availability_conflict_error(conflicting_lessons)
+
+    slot.delete()
+    return slot
 
 
 def replace_availability_slots(school, instructor, validated_data):
